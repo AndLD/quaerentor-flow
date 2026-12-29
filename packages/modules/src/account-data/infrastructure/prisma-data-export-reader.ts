@@ -31,7 +31,10 @@ const ownParams = (kind: string, params: Record<string, string | number>): Recor
     : params
 
 /** A bot's public profile as the export gives it: what the user set and what they were told of; the pictures only as a yes or no, and no rule of the review. */
-const exportedProfile = (botId: string, profile: BotProfile): NonNullable<DataExport['botProfiles']>[number] => ({
+const exportedProfile = (
+  botId: string,
+  profile: BotProfile & { landing: readonly unknown[] }
+): NonNullable<DataExport['botProfiles']>[number] => ({
   botId,
   published: profile.published,
   publishedAt: isoOrNull(profile.publishedAt),
@@ -43,7 +46,8 @@ const exportedProfile = (botId: string, profile: BotProfile): NonNullable<DataEx
   blockedAt: isoOrNull(profile.blockedAt),
   blockedReason: profile.blockedReason,
   promoted: profile.promotedOrder !== null,
-  onLandingPage: profile.landingOrder !== null,
+  // In a list of the landing page, whatever its language (I-234)
+  onLandingPage: profile.landing.length > 0,
   review: profile.review,
   reviewReason: profile.reviewReason,
   reviewAskedAt: isoOrNull(profile.reviewAskedAt),
@@ -112,7 +116,7 @@ export class PrismaDataExportReader implements DataExportReader {
           include: {
             versions: { orderBy: { version: 'asc' } },
             draft: true,
-            profile: true,
+            profile: { include: { landing: { select: { botId: true } } } },
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
             apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } },

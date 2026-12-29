@@ -222,5 +222,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | 1 | — |
 | [I-232](./I-232.md) | The privacy policy names the invitations to a bot, its guests and its handover, as a new version that every user accepts | Unclassified | 1 | — |
 | [I-233](./I-233.md) | A guest of a bot may be its manager, who does all that its owner does but share it, hand it over and delete it | Unclassified | 5 | — |
+| [I-234](./I-234.md) | An admin chooses the bots of the landing page for each language of the website, in an order of its own, by two views of the same lists | Unclassified | 3 | — |
 | [I-235](./I-235.md) | An admin chooses another intro video for a computer and for a phone, in each language of the website, each with a player of its own shape | Unclassified | 3 | — |
 <!-- issue-queue:end -->

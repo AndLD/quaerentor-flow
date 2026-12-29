@@ -327,7 +327,7 @@
     "botsLibrary": "Bots library",
     "botsLibraryPage": {
       "title": "Bots library",
-      "lead": "The public shelf of bots, not the library of sources: the bots that users published, with their owners (which the public never sees), likes and copies. Block a bot, promote it, mark it for the landing page. A user’s right to publish is on the user’s page."
+      "lead": "The public shelf of bots, not the library of sources: the bots that users published, with their owners (which the public never sees), likes and copies. Block a bot, promote it, choose it for the landing page. A user’s right to publish is on the user’s page."
     },
     "library": "Sources library",
     "libraryPage": {
@@ -387,8 +387,7 @@
       "likes": "Most liked",
       "copies": "Most copies",
       "copiers": "Most people who copied",
-      "promoted": "Place among the promoted",
-      "landing": "Place on the landing page"
+      "promoted": "Place among the promoted"
     },
     "tagLabel": "Tag",
     "searchInvalid": "The search can be at most 100 characters.",
@@ -424,7 +423,7 @@
     "notPromoted": "Not promoted",
     "promotedAt": "Promoted, place {place}",
     "notOnLanding": "Not on the landing page",
-    "landingAt": "Marked for the landing page, place {place}",
+    "onLanding": "On the landing page: {languages}",
     "block": "Block this bot",
     "confirmBlock": "Block {name}? It leaves the library at once, its runs go on, and its owner is told why.",
     "reasonLabel": "Reason",
@@ -439,13 +438,6 @@
       "set": "Promote",
       "change": "Change the place",
       "take": "Take out of the promoted"
-    },
-    "landing": {
-      "label": "Place on the landing page",
-      "hint": "The landing page shows the marked bots that are public; the lowest place first. The author is told that the bot was chosen, once a day at most; the page shows six bots at most.",
-      "set": "Mark for the landing page",
-      "change": "Change the place",
-      "take": "Take the mark away"
     },
     "placeInvalid": "A whole number from 1 to {highest}.",
     "saving": "Saving…",
@@ -514,6 +506,63 @@
         "update": "The user updated the bot on {date}; the snapshot that is public stays public until you approve this one. It differs from the public one in:",
         "publishing": "The user published the bot on {date}; no one sees it until you approve it."
       }
+    },
+    "landingLists": {
+      "title": "Bots of the landing page, by language",
+      "lead": "Each language of the website has its own saved list of bots, in the order that visitors see. The two views below show the same lists: what you change in one is changed in the other. The places among the promoted bots of the library are another thing and stay as they are.",
+      "saving": "Saving…",
+      "numbers": {
+        "title": "Numbers of the landing page",
+        "shown": "Bots visitors see",
+        "shownHint": "How many bots visitors see, from {min} to {max}; the same for every language. The samples follow them.",
+        "reserve": "Places in reserve",
+        "reserveHint": "How many more bots a list holds, so that the next one shows by itself when a bot before it leaves or stops being public, from 0 to {max}.",
+        "invalid": "A whole number from {min} to {max}.",
+        "save": "Save the numbers",
+        "saved": "The numbers are saved. A lowered number takes no bot out of a list."
+      },
+      "views": "Views of the lists",
+      "view": {
+        "language": "By language",
+        "bot": "By bot"
+      },
+      "changedMeanwhile": "Another admin changed a list after this page read it. The lists are shown as they are now: make your change again.",
+      "language": "Language of the website",
+      "byLanguageLead": "The list of {language} stands in the order that its visitors see. Drag a bot by its handle, or use the buttons; a new order is saved at once and changes this language alone.",
+      "empty": "No bot is in the list of {language}: its visitors see the samples alone.",
+      "list": "Bots of the list",
+      "drag": "Drag {name} to move it",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "takeOut": "Take {name} out of the list",
+      "mark": {
+        "shown": "Shown",
+        "reserve": "In reserve",
+        "not-shown": "Not shown",
+        "not-public": "Not public now"
+      },
+      "count": "{count} of {capacity} places taken",
+      "full": "The list is full: take a bot out before you add another.",
+      "add": {
+        "title": "Add a bot",
+        "searchLabel": "Search the public bots by name, owner’s email or id",
+        "search": "Find",
+        "searching": "Searching…",
+        "results": "Public bots found",
+        "add": "Add {name}",
+        "none": "No public bot matches, or the list holds them all."
+      },
+      "copy": {
+        "label": "Use this order for all languages",
+        "question": "Give the order of the list of {language} to all the other lists? A bot that two lists share comes first, in this order; a bot that only the other list holds follows them in the order it had. No bot is added or taken out.",
+        "confirm": "Use this order now"
+      },
+      "byBotLead": "The public bots, searched and sorted as the list below is. A tick puts the bot at the end of that language’s list; an untick takes it out, and those below move up. Nothing here changes an order.",
+      "sortLabel": "Order",
+      "botsList": "Public bots",
+      "boxesOf": "Lists of {name}",
+      "position": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+      "listFull": "The list of {language} is full: take a bot out of it first."
     }
   },
   "AdminDeletions": {
@@ -1216,7 +1265,10 @@
     "readerNotActive": "Only a reader who gets the posts is added to a bot. Copy a link and send it to the others.",
     "readerNotRemoved": "Only a reader whom an admin removed is added back.",
     "readerHasAccount": "This reader has an account, so their language is the account's.",
-    "readerNoServiceBot": "The service has no Telegram bot yet, so a link would lead nowhere."
+    "readerNoServiceBot": "The service has no Telegram bot yet, so a link would lead nowhere.",
+    "landingListStale": "Another admin saved this list after this page read it. The lists were read again.",
+    "landingListFull": "The list holds as many bots as the two numbers say. Take one out before you add another.",
+    "landingBotNotPublic": "That bot is not public now, so it cannot be added to a list."
   },
   "SignIn": {
     "title": "Sign in",
@@ -3268,7 +3320,10 @@
       "reader_add_back": "Reader added back",
       "reader_language": "Reader's language changed",
       "reader_delete": "Reader's record deleted",
-      "readers_cleanup": "Clean-up of the readers changed"
+      "readers_cleanup": "Clean-up of the readers changed",
+      "bots_library_landing_list": "List of the landing page changed",
+      "bots_library_landing_copy": "Order of a landing page list given to the others",
+      "bots_library_landing_settings": "Numbers of the landing page set"
     }
   },
   "AdminPosts": {

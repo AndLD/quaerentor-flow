@@ -5,6 +5,8 @@ import { type AccountLanguage, createAccount, signInThroughApi } from './support
 import { adminOf } from './support/admin'
 import { type LibraryEntry, makeBot, publishInLibrary } from './support/bots'
 import { fitsDevice } from './support/device-width'
+import { emptyListsInPage, fillListInPage } from './support/landing-lists'
+import { picture } from './support/pictures'
 import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 
 // The page of the bots library (task 25.3), at the phone's width and on the desktop, in the three languages. Whether the page is visible is the
@@ -323,6 +325,7 @@ for (const language of LANGUAGES) {
       const landing = messages[language].Landing
       const admin = messages[language].AdminBotsLibrary
       const guest = await visitor(browser)
+      const adminLanguage = language === 'ru' ? 'en' : language
       const shelf = guest.getByTestId('landing-bots')
       /** The landing page as a visitor reads it, read again until the server's kept list follows the act of the admin (it ends a moment after the act). */
       const landingShows = async (cards: number): Promise<void> => {
@@ -341,30 +344,36 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/admin/bots-library`)
         await page.getByLabel(admin.searchLabel).fill(name)
         await page.getByRole('button', { name: admin.search, exact: true }).click()
-        const card = page.getByRole('listitem').filter({ hasText: name })
+        // The list of the bots, and not the landing page's lists above it, which hold the same names
+        const card = page.getByRole('list', { name: admin.listLabel }).getByRole('listitem').filter({ hasText: name })
         await expect(card).toHaveCount(1)
         return card
       }
 
       await landingShows(0)
       await samplesShown()
-      await adminOf(page, language === 'ru' ? 'en' : language, ['bots_library.view', 'bots_library.manage'])
+      await adminOf(page, adminLanguage, ['bots_library.view', 'bots_library.manage'])
       try {
-        // The sport bot at the first place and the bot of the news at the second
-        for (const [name, place] of [
-          [bots.sport.name, '1'],
-          [bots.news.name, '2']
-        ] as const) {
-          const card = await cardOfBot(name)
-          await card.getByLabel(admin.landing.label).fill(place)
-          await card.getByRole('button', { name: admin.landing.set }).click()
-          await expect(card.getByRole('button', { name: admin.landing.take })).toBeVisible()
-        }
+        // The sport bot at the first place of this language's list and the bot of the news at the second; the list of another language holds them the other way round
+        // (the admin's page makes the lists, and its own spec reads it: this one reads the landing page)
+        const other = language === 'uk' ? 'en' : 'uk'
+        await fillListInPage(page, adminLanguage, other, [bots.news.name, bots.sport.name])
+        await fillListInPage(page, adminLanguage, language, [bots.sport.name, bots.news.name])
 
         // The cards of the library come before the samples, in the admin's order, with the way to the whole library, and the note of the samples is theirs alone
         await landingShows(2)
         await expect(shelf.getByTestId('bot-card').first()).toContainText(bots.sport.name)
         await expect(shelf.getByTestId('bot-card').last()).toContainText(bots.news.name)
+        await picture(guest, shelf, `landing-${language}`)
+        // The page of another language shows the other list, in its own order (I-234)
+        await expect(async () => {
+          await guest.goto(`/${other}`)
+          await expect(guest.getByTestId('landing-bots').getByTestId('bot-card')).toHaveCount(2, { timeout: 1000 })
+        }).toPass()
+        await expect(guest.getByTestId('landing-bots').getByTestId('bot-card').first()).toContainText(bots.news.name)
+        await expect(guest.getByTestId('landing-bots').getByTestId('bot-card').last()).toContainText(bots.sport.name)
+        await picture(guest, guest.getByTestId('landing-bots'), `landing-${other}`)
+        await guest.goto(`/${language}`)
         await expect(shelf.getByRole('link', { name: bots.sport.name })).toHaveAttribute(
           'href',
           `${address}/${ids.sport}`
@@ -397,14 +406,9 @@ for (const language of LANGUAGES) {
         await expect(sport.getByText(admin.state.public, { exact: true })).toBeVisible()
         await landingShows(2)
       } finally {
-        // The marks are taken away in the admin's page, whatever happened, which also ends the kept list: the other specs read the landing page as it was
-        for (const name of [bots.sport.name, bots.news.name]) {
-          const card = await cardOfBot(name)
-          if ((await card.getByRole('button', { name: admin.landing.take }).count()) > 0) {
-            await card.getByRole('button', { name: admin.landing.take }).click()
-            await expect(card.getByRole('button', { name: admin.landing.set })).toBeVisible()
-          }
-        }
+        // The lists are emptied in the admin's page (which ends the kept list at once, as the acts of filling them did), whatever happened: the other specs read the landing page as it was.
+        // A bot chosen for the first time is also in the list of its own language, so the lists of all three are emptied
+        await emptyListsInPage(page, adminLanguage, ['uk', 'en', language])
       }
       await landingShows(0)
       await samplesShown()

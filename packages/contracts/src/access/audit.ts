@@ -74,8 +74,15 @@ export const AUDIT_ACTION = {
   BotsLibraryUnblock: 'bots_library.unblock',
   BotsLibraryPromote: 'bots_library.promote',
   BotsLibraryUnpromote: 'bots_library.unpromote',
+  /** A mark of a bot for the landing page and its end, until 0.2.12: the log still holds them, and nothing writes them now (I-234). */
   BotsLibraryLanding: 'bots_library.landing',
   BotsLibraryUnlanding: 'bots_library.unlanding',
+  /** The landing page's list of one language was saved: its content, its order (I-234). */
+  BotsLibraryLandingList: 'bots_library.landing_list',
+  /** The order of one list was given to the others (I-234). */
+  BotsLibraryLandingCopy: 'bots_library.landing_copy',
+  /** The two numbers of the landing page's lists were set (I-234). */
+  BotsLibraryLandingSettings: 'bots_library.landing_settings',
   BotsLibraryApprove: 'bots_library.approve',
   BotsLibraryReject: 'bots_library.reject',
   /** An admin changed the rules of the review before the bots library (task 25.10). */

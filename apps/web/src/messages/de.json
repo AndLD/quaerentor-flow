@@ -327,7 +327,7 @@
     "botsLibrary": "Bot-Bibliothek",
     "botsLibraryPage": {
       "title": "Bot-Bibliothek",
-      "lead": "Das öffentliche Regal der Bots, nicht die Bibliothek der Quellen: die Bots, die Nutzer veröffentlicht haben, mit ihren Eigentümern (die die Öffentlichkeit nie sieht), Likes und Kopien. Sperren Sie einen Bot, heben Sie ihn hervor, markieren Sie ihn für die Startseite. Das Recht eines Nutzers zu veröffentlichen steht auf der Seite des Nutzers."
+      "lead": "Das öffentliche Regal der Bots, nicht die Quellenbibliothek: die Bots, die Nutzer veröffentlicht haben, mit ihren Eigentümern (die die Öffentlichkeit nie sieht), Likes und Kopien. Sperren Sie einen Bot, empfehlen Sie ihn, wählen Sie ihn für die Startseite. Das Recht eines Nutzers zu veröffentlichen steht auf der Seite des Nutzers."
     },
     "library": "Quellenbibliothek",
     "libraryPage": {
@@ -387,8 +387,7 @@
       "likes": "Meiste Likes",
       "copies": "Meiste Kopien",
       "copiers": "Meiste Personen, die kopiert haben",
-      "promoted": "Platz unter den Hervorgehobenen",
-      "landing": "Platz auf der Startseite"
+      "promoted": "Platz unter den Hervorgehobenen"
     },
     "tagLabel": "Tag",
     "searchInvalid": "Die Suche darf höchstens 100 Zeichen lang sein.",
@@ -424,7 +423,7 @@
     "notPromoted": "Nicht hervorgehoben",
     "promotedAt": "Hervorgehoben, Platz {place}",
     "notOnLanding": "Nicht auf der Startseite",
-    "landingAt": "Für die Startseite markiert, Platz {place}",
+    "onLanding": "Auf der Startseite: {languages}",
     "block": "Diesen Bot sperren",
     "confirmBlock": "{name} sperren? Er verschwindet sofort aus der Bibliothek, seine Läufe gehen weiter, und sein Eigentümer erfährt den Grund.",
     "reasonLabel": "Grund",
@@ -439,13 +438,6 @@
       "set": "Hervorheben",
       "change": "Platz ändern",
       "take": "Aus den Hervorgehobenen nehmen"
-    },
-    "landing": {
-      "label": "Platz auf der Startseite",
-      "hint": "Die Startseite zeigt die markierten Bots, die öffentlich sind, der niedrigste Platz vorn. Der Autor wird informiert, dass der Bot ausgewählt wurde, höchstens einmal am Tag; die Seite zeigt höchstens sechs Bots.",
-      "set": "Für die Startseite markieren",
-      "change": "Platz ändern",
-      "take": "Markierung entfernen"
     },
     "placeInvalid": "Eine ganze Zahl von 1 bis {highest}.",
     "saving": "Wird gespeichert …",
@@ -514,6 +506,63 @@
         "update": "Der Nutzer hat den Bot am {date} aktualisiert; der Stand, der öffentlich ist, bleibt öffentlich, bis Sie diesen freigeben. Er unterscheidet sich vom öffentlichen in:",
         "publishing": "Der Nutzer hat den Bot am {date} veröffentlicht; niemand sieht ihn, bis Sie ihn freigeben."
       }
+    },
+    "landingLists": {
+      "title": "Bots der Startseite, nach Sprache",
+      "lead": "Jede Sprache der Website hat ihre eigene gespeicherte Liste von Bots, in der Reihenfolge, die Besucher sehen. Die beiden Ansichten unten zeigen dieselben Listen: Was Sie in der einen ändern, ist auch in der anderen geändert. Die Plätze unter den empfohlenen Bots der Bibliothek sind etwas anderes und bleiben, wie sie sind.",
+      "saving": "Wird gespeichert…",
+      "numbers": {
+        "title": "Zahlen der Startseite",
+        "shown": "Bots, die Besucher sehen",
+        "shownHint": "Wie viele Bots Besucher sehen, von {min} bis {max}; für alle Sprachen gleich. Die Beispiele folgen darauf.",
+        "reserve": "Plätze in Reserve",
+        "reserveHint": "Wie viele Bots eine Liste darüber hinaus hält, damit der nächste von selbst erscheint, wenn ein Bot vor ihm geht oder nicht mehr öffentlich ist, von 0 bis {max}.",
+        "invalid": "Eine ganze Zahl von {min} bis {max}.",
+        "save": "Zahlen speichern",
+        "saved": "Die Zahlen sind gespeichert. Eine verringerte Zahl nimmt keinen Bot aus einer Liste."
+      },
+      "views": "Ansichten der Listen",
+      "view": {
+        "language": "Nach Sprache",
+        "bot": "Nach Bot"
+      },
+      "changedMeanwhile": "Ein anderer Admin hat eine Liste geändert, nachdem diese Seite sie gelesen hatte. Die Listen werden so gezeigt, wie sie jetzt sind: Machen Sie Ihre Änderung noch einmal.",
+      "language": "Sprache der Website",
+      "byLanguageLead": "Die Liste der Sprache „{language}“ steht in der Reihenfolge, die ihre Besucher sehen. Ziehen Sie einen Bot am Griff oder nutzen Sie die Schaltflächen; eine neue Reihenfolge wird sofort gespeichert und ändert nur diese Sprache.",
+      "empty": "In der Liste der Sprache „{language}“ ist kein Bot: Ihre Besucher sehen nur die Beispiele.",
+      "list": "Bots der Liste",
+      "drag": "{name} zum Verschieben ziehen",
+      "up": "{name} nach oben",
+      "down": "{name} nach unten",
+      "takeOut": "{name} aus der Liste nehmen",
+      "mark": {
+        "shown": "Angezeigt",
+        "reserve": "In Reserve",
+        "not-shown": "Nicht angezeigt",
+        "not-public": "Gerade nicht öffentlich"
+      },
+      "count": "{count} von {capacity} Plätzen belegt",
+      "full": "Die Liste ist voll: Nehmen Sie einen Bot heraus, bevor Sie einen weiteren hinzufügen.",
+      "add": {
+        "title": "Bot hinzufügen",
+        "searchLabel": "Öffentliche Bots nach Name, E-Mail des Eigentümers oder ID suchen",
+        "search": "Finden",
+        "searching": "Suche läuft…",
+        "results": "Gefundene öffentliche Bots",
+        "add": "{name} hinzufügen",
+        "none": "Kein öffentlicher Bot passt, oder die Liste enthält sie alle."
+      },
+      "copy": {
+        "label": "Diese Reihenfolge für alle Sprachen verwenden",
+        "question": "Die Reihenfolge der Liste der Sprache „{language}“ an alle anderen Listen geben? Ein Bot, den zwei Listen gemeinsam haben, steht zuerst, in dieser Reihenfolge; ein Bot, den nur die andere Liste enthält, folgt ihnen in der Reihenfolge, die er hatte. Kein Bot wird hinzugefügt oder herausgenommen.",
+        "confirm": "Reihenfolge jetzt verwenden"
+      },
+      "byBotLead": "Die öffentlichen Bots, gesucht und sortiert wie die Liste darunter. Ein Häkchen setzt den Bot ans Ende der Liste dieser Sprache; ohne Häkchen wird er herausgenommen, und die darunter rücken nach oben. Nichts hier ändert eine Reihenfolge.",
+      "sortLabel": "Reihenfolge",
+      "botsList": "Öffentliche Bots",
+      "boxesOf": "Listen von {name}",
+      "position": "{place}.",
+      "listFull": "Die Liste der Sprache „{language}“ ist voll: Nehmen Sie zuerst einen Bot heraus."
     }
   },
   "AdminDeletions": {
@@ -1216,7 +1265,10 @@
     "readerNotActive": "Nur ein Leser, der die Beiträge erhält, wird zu einem Bot hinzugefügt. Kopieren Sie den anderen einen Link und senden Sie ihn.",
     "readerNotRemoved": "Nur ein Leser, den ein Admin entfernt hat, wird wieder hinzugefügt.",
     "readerHasAccount": "Dieser Leser hat ein Konto, seine Sprache ist also die des Kontos.",
-    "readerNoServiceBot": "Der Dienst hat noch keinen Telegram-Bot, ein Link würde also nirgendwohin führen."
+    "readerNoServiceBot": "Der Dienst hat noch keinen Telegram-Bot, ein Link würde also nirgendwohin führen.",
+    "landingListStale": "Ein anderer Admin hat diese Liste gespeichert, nachdem diese Seite sie gelesen hatte. Die Listen wurden neu gelesen.",
+    "landingListFull": "Die Liste enthält so viele Bots, wie die beiden Zahlen sagen. Nehmen Sie einen heraus, bevor Sie einen weiteren hinzufügen.",
+    "landingBotNotPublic": "Dieser Bot ist gerade nicht öffentlich und kann deshalb keiner Liste hinzugefügt werden."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -3268,7 +3320,10 @@
       "reader_add_back": "Leser wieder hinzugefügt",
       "reader_language": "Sprache des Lesers geändert",
       "reader_delete": "Eintrag des Lesers gelöscht",
-      "readers_cleanup": "Bereinigung der Leser geändert"
+      "readers_cleanup": "Bereinigung der Leser geändert",
+      "bots_library_landing_list": "Liste der Startseite geändert",
+      "bots_library_landing_copy": "Reihenfolge einer Liste der Startseite an die anderen gegeben",
+      "bots_library_landing_settings": "Zahlen der Startseite festgelegt"
     }
   },
   "AdminPosts": {

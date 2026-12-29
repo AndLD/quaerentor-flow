@@ -8,7 +8,7 @@ import { fitsDevice } from './support/device-width'
 import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 
 // The bots library in the admin area (task 25.7), not the library of sources: the list of the bots with their owners and counts, the block of a
-// bot, its place among the promoted and on the landing page, and the right to publish on a user's page, in the three languages, on the desktop
+// bot, its place among the promoted, and the right to publish on a user's page, in the three languages, on the desktop
 // and at the phone's width. A bot is named with the token of this run, so that the other specs' bots are never read. What the API says of a bot to
 // the public is read at its address, which does not depend on whether the library's page is visible.
 
@@ -109,7 +109,7 @@ for (const language of LANGUAGES) {
       expect(await publicStatus(page, bot)).toBe(200)
     })
 
-    test('sets and takes away the places among the promoted and on the landing page', async ({ browser, page }) => {
+    test('sets and takes away the place among the promoted', async ({ browser, page }) => {
       const { bot } = await maker(browser, language, `Placed ${RUN}-${language}`)
       await adminOf(page, account, PERMISSIONS)
       await page.goto(`/${language}/admin/bots-library`)
@@ -122,10 +122,7 @@ for (const language of LANGUAGES) {
         await card.getByLabel(text.promotion.label).fill('2')
         await card.getByRole('button', { name: text.promotion.set }).click()
         await expect(card.getByRole('button', { name: text.promotion.take })).toBeVisible()
-        await card.getByLabel(text.landing.label).fill('1')
-        await card.getByRole('button', { name: text.landing.set }).click()
-        await expect(card.getByRole('button', { name: text.landing.take })).toBeVisible()
-        await expectFits(page, 'a bot with its places')
+        await expectFits(page, 'a bot with its place')
 
         // The places are read again by the next search
         await page.getByLabel(text.showLabel).selectOption('promoted')
@@ -134,7 +131,6 @@ for (const language of LANGUAGES) {
       } finally {
         // The promoted stand first in the library, which other specs read: the place is taken away whatever happened
         await page.request.delete(`/api/admin/bots-library/${bot}/promotion`)
-        await page.request.delete(`/api/admin/bots-library/${bot}/landing`)
       }
     })
 

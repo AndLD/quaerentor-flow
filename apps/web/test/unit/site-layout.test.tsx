@@ -11,6 +11,8 @@ let mockSessionFails = false
 let mockSignUpOpen = true
 let mockHiddenSamples: readonly string[] = []
 let mockBots: readonly PublicBotCard[] = []
+let mockLocale = 'en'
+const mockBotsAskedFor: string[] = []
 
 jest.mock('../../src/lib/site/content', () => ({
   readContentAccessOf: (key: string) => Promise.resolve(key === 'bots-library' ? mockLibrary : mockSocial)
@@ -33,7 +35,13 @@ jest.mock('../../src/lib/site/site-words', () => ({
       introPlaces: []
     })
 }))
-jest.mock('../../src/lib/bots-library/read-landing-bots', () => ({ readLandingBots: () => Promise.resolve(mockBots) }))
+jest.mock('../../src/lib/bots-library/read-landing-bots', () => ({
+  readLandingBots: (language: string) => {
+    mockBotsAskedFor.push(language)
+    return Promise.resolve(mockBots)
+  }
+}))
+jest.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve(mockLocale) }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), prefetch: jest.fn() })
@@ -47,6 +55,8 @@ beforeEach(() => {
   mockSignUpOpen = true
   mockHiddenSamples = []
   mockBots = []
+  mockLocale = 'en'
+  mockBotsAskedFor.length = 0
 })
 
 const header = (): HTMLElement => screen.getByRole('banner')
@@ -113,6 +123,15 @@ describe('the layout of the public pages: what it tells the header (I-226)', () 
     mockLibrary = 'visible'
     renderIn('en', await SiteLayout({ children: 'page' }))
     expect(servicesPaths()).toEqual(['/en#how', '/en#examples'])
+  })
+
+  it('asks for the bots of the page’s language, since the landing page shows the list of that language (I-234)', async () => {
+    mockLibrary = 'visible'
+    mockLocale = 'pl'
+    mockHiddenSamples = ['news', 'prices', 'tickets']
+    renderIn('pl', await SiteLayout({ children: 'page' }))
+
+    expect(mockBotsAskedFor).toEqual(['pl'])
   })
 })
 

@@ -221,6 +221,12 @@ export const API_ERROR_CODE = {
   ReviewSettingsStale: 'review_settings_stale',
   /** A bot that does not wait for a review cannot be approved or rejected (task 25.10). */
   ReviewNotWaiting: 'review_not_waiting',
+  /** The list of the landing page was saved by another admin after this page read it: it is read again (I-234). */
+  LandingListStale: 'landing_list_stale',
+  /** A bot cannot be added to a list of the landing page that holds as many as its two numbers say (I-234). */
+  LandingListFull: 'landing_list_full',
+  /** A bot that is not public now cannot be added to a list of the landing page (I-234). */
+  LandingBotNotPublic: 'landing_bot_not_public',
   /** The super-admin role, which is never changed or deleted. */
   RoleBuiltIn: 'role_built_in',
   /** Another role has the name already. */

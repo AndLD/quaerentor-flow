@@ -38,7 +38,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 ## The pages
 
 - **The landing page,** in this order: the promise in one line with the intro video of the page's language ([below](#the-intro-video)); how it works in
-  three steps; the examples: the real bots that an admin marked, as cards of the [bots library](./bots-library.md#on-the-landing-page), and then samples of posts written by hand on several subjects (news, prices, tickets), each of which an admin can hide (the section is not on the page when every sample is hidden and no bot is marked); the features; the plans; the testimonials (hidden while
+  three steps; the examples: the real bots of the list that an admin made for the page's language, as cards of the [bots library](./bots-library.md#on-the-landing-page), and then samples of posts written by hand on several subjects (news, prices, tickets), each of which an admin can hide (the section is not on the page when every sample is hidden and the language's list shows no bot); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
   Its main button follows the switches of the [sign-up](./accounts.md#signing-up): "Join the waiting list" while the list is on or the cap is reached, with a line on

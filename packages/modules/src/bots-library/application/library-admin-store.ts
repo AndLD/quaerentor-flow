@@ -1,4 +1,4 @@
-import type { AdminBotsLibraryShow, BotReviewState, ReviewBasis, UserTag } from '@quaerentor/contracts'
+import type { AdminBotsLibraryShow, BotReviewState, ReviewBasis, SiteLanguage, UserTag } from '@quaerentor/contracts'
 import type { BotSnapshots } from './bots-library-store.js'
 import type { OwnerFacts } from './public-rule.js'
 
@@ -16,7 +16,8 @@ export interface AdminLibraryRecord {
   readonly blockedAt: Date | null
   readonly blockedReason: string | null
   readonly promotedOrder: number | null
-  readonly landingOrder: number | null
+  /** The languages whose list of the landing page holds the bot, in the order of the website's languages (I-234). */
+  readonly landing: readonly SiteLanguage[]
   readonly review: BotReviewState
   readonly reviewReason: string | null
   /** Which value of the review asked for it, and the rule by tags with its tags as they stand (none when the rule was taken out). */
@@ -25,7 +26,7 @@ export interface AdminLibraryRecord {
   readonly reviewAskedAt: Date | null
   readonly reviewedAt: Date | null
   /**
-   * The snapshot of an approved bot, or of one that has a place among the promoted or on the landing page, was updated by its user since an admin approved it,
+   * The snapshot of an approved bot, or of one that has a place among the promoted or in a list of the landing page, was updated by its user since an admin approved it,
    * gave it the place or looked again, with no update waiting (I-199, I-208). An automatic update (I-203) never marks. A bot that is not approved is marked
    * only while it is public: the list reads that from its state.
    */
@@ -39,7 +40,6 @@ export interface AdminLibraryKey {
   readonly botId: string
   readonly publishedAt: Date | null
   readonly promotedOrder: number | null
-  readonly landingOrder: number | null
 }
 
 /** What the list is asked to find, before the counts sort it. */
@@ -129,8 +129,6 @@ export interface LibraryAdminStore {
   setBlock(botId: string, reason: string | null, at: Date): Promise<LibraryWrite>
   /** Sets the place of a bot among the promoted, or takes it out (`order` none). */
   setPromotion(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
-  /** Sets the place of a bot on the landing page, or takes the mark away (`order` none). */
-  setLanding(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
   /**
    * Takes the right to tell the author of a bot of a mark that was just set (I-200): true, and the day of the notice is kept, when the author was
    * not told of that mark in the day before `at`; false when they were, so a mark set again within a day tells no one.
