@@ -59,6 +59,8 @@
     ["10k"],
     ["I-234", "I-235", "I-237"],
     ["10m"],
+    ["I-238"],
+    ["10o"],
     ["12"]
   ],
   "areas": {
@@ -227,6 +229,7 @@
     "I-234": ["web: admin bots library", "web: landing bots", "modules: landing bots"],
     "I-235": ["web: landing intro video", "web: admin intro videos", "modules: intro videos"],
     "I-237": ["web: bot from a sentence", "modules: bot ideas"],
+    "I-238": ["modules: sending of digests", "web: channels of a bot"],
     "27.2": ["modules: sending of digests"],
     "27.3": ["modules: admin readers", "web: admin readers"],
     "27.4": ["web: channels of a bot", "modules: readers of a bot"],
