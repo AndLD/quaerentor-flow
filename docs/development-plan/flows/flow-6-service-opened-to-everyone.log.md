@@ -3710,3 +3710,43 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-29 00:41 — decision D2: I-236 is taken out of `0.2.13`
 - **By the owner, on 2026-12-29:** it was asked for in the belief that the "Test" of the digest to the private chat spends the service's keys. It spends the user's own already ("Post a test here"), so nothing has to change: "Test your bot for free" stays on the service's keys and is shown as today
 - **The plan:** the issue was never started and its file is deleted; its number is not used again. Step 10l has 8 SP: I-234, I-235, I-237 · **Decided by:** owner
+
+### 2026-12-29 01:03 — decision D2: the readers of a bot get its posts on the service's keys too (step 10j)
+- **By the owner:** read in the report on `0.2.12`; it replaces the rule that such posts go to the owner's own chat alone
+- **Who builds it:** 27.2, told before its pull request #824 merges, takes the verdict out of the code, the contracts, the messages, the specification and record 0013; 27.3 is told to use no such verdict; 27.4.md is corrected here, and its "Go:" names the change · **Decided by:** owner
+
+### 2026-12-29 01:28 — decision D2: `0.2.13` follows `0.2.12` without a question (steps 10l and 10m)
+- **By the owner:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me. No intermediate ask needed." It takes away the stop after `0.2.12` and the one of the cut 10m; the flow stops after the release of `0.2.13`, before the acceptance (step 12)
+- **Held sessions, opened now** since the app starts one only on a turn of the owner; each waits for "Go:" · I-234 `local_f61f5d79-72b2-46d0-bab6-3fa367732972` (f6-r55-i-234) · I-235 `local_9ee607b8-4fc8-4aa1-a179-a106748dbd4f` (f6-r55-i-235) · I-237 `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · the cut `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13)
+- **Row 55 starts** once `0.2.12` is on both servers and checked: its units start from what production runs · **Decided by:** owner (the chain), orchestrator (the order)
+
+### 2026-12-29 02:17 — decision D0: the pushes of row 52 take turns
+- **Seen:** the pre-push gates of 27.2, 27.3 and 27.5 ran at once from 01:35 (a load of over 30); the databases of the tests started too slowly, 54 hooks ran into their 30 seconds, and commits waited 40 minutes for a push with no fault in the code
+- **Choice:** one gate at a time, in the order 27.2 (the fix of the rule on the service's keys, which 27.4 needs), 27.3, 27.5; a branch that is only behind is brought up to date on the host. The "Go:" of the next rows says so from the start · **Decided by:** orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.2
+- **Status:** done, #824 (24583273) and its follow-up #830 (c38301a6), 21 checks green each, the trees equal: one post sent to several chats; migration `20270104110000`; an Opus review. #830 brings the owner's rule of the service's keys, and the old verdict is gone from the code, the contracts and the six message files
+- **Left to others:** the erasure of a reader's deliveries in others' bots (27.6), the next run shown for a bot that lives on its readers (27.4). **Not taken:** the page of a run has no "Resend" for a reader whose failure is lasting; the API's resend does it
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.5
+- **Status:** done, #823 (e7f50c9b), 21 checks green, the trees equal: the page of an invitation at `/<language>/invite/<code>`; one end-to-end failure was the specs racing the page's own opening of Telegram, fixed in them. Its pictures were looked at by the orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.3
+- **Status:** done, #825 (40e82f5f), 21 checks green, the trees equal: the admin page of the readers, their links and actions, and the clean-up (off); migration `20270104120000`; an Opus review with no high finding
+
+### 2026-12-29 03:51 — decision D0: wave 52 done; wave 53 started: 27.4, 27.6
+- **Units:** 27.4 (3 SP), 27.6 (2 SP), side by side; each "Go:" names the changed rule of the keys, what 27.2 left to it, and that pushes take turns
+- **Gate:** 5-hour 4% (resets 08:20), week 34%: both fit. Row 52 took about 10% of the week with the plan work beside it
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.4
+- **Executor:** session · **Worker:** `local_4d6e1b74-a925-4821-9c6f-246acb48c7d7` (f6-r53-27-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.6
+- **Executor:** session · **Worker:** `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7` (f6-r53-27-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53
