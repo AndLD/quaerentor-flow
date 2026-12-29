@@ -6,6 +6,19 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-29
+
+Migration note: [docs/migrations/0.2.13.md](docs/migrations/0.2.13.md)
+
+### Added
+
+- an admin chooses another intro video for a phone or for a computer, in each language of the website. A video that is given to a language is shared by both devices, as it always was; a control "Another video for a phone" (or for a computer) opens a second choice, and the way back to the shared video is always there. The shape of the player (horizontal, vertical or square) is chosen for each language and each device, whether the video is shared or not, with the one worked out beforehand from the video of that place marked. The admin area has a form for each language under the list of the videos, which keeps the upload, the name, the poster and the subtitles; each card says where its video stands, and a deletion names the places that lose it. At most 24 videos are kept, up from 10, and the texts are in the six languages. The landing page's browser asks for one poster only, the one of its screen, and for nothing of a video before the press; a phone turned on its side while the video plays goes on playing it. What was stored moves by itself, and the website looks the same after the release: each language shows its video on both devices, with the two shapes that the video had. Going back to `0.2.12` reads the shared videos and loses the other videos for a device and the shapes of the languages except those of each video's first language; with more than ten videos kept, `0.2.12` cannot read the list, so they are deleted down to ten first (see the note of the release).
+
+### Changed
+
+- the bots of the landing page are now chosen for each language of the website, in an order of their own. An admin of the bots library has a card with the two numbers (bots shown, 6 by default; places in reserve, 0 by default) and two views of the same lists, by language and by bot; a bot is moved by dragging, with a mouse or a finger, or by buttons that work by the keyboard, and the order of one language can be given to all of them. A visitor sees the bots of the list of the page's language; a language with no bot shows the samples alone. The place that a bot had on the landing page went into the list of its own language (the old field "Place on the landing page" and the sort by it are gone), and its author is told once, when it gets its first place in any list. Going back to `0.2.12` shows the places that were there at the release and loses the lists made since (see the note of the release). The admin's texts are in the six languages.
+- the bots that a user may have proposed from a sentence now count in one window of 24 hours that begins with their first request and gives all of them back at its end, and the page says it: under the field of the sentence, "AI suggestions: 3 of 10 left. All 10 are back today at 18:40, in 5 h 20 min", in the user's own time zone, while they may still make more bots than they have proposals left. With none left, the page says so before anything is typed, the button cannot be pressed, what was typed stays, and the way to a bot made by hand is there; where the service's own proposals are used up for a user with no key, it says there are none for now and that a key of their own opens them. In the six languages.
+
 ## [0.2.12] - 2026-12-29
 
 Migration note: [docs/migrations/0.2.12.md](docs/migrations/0.2.12.md)
@@ -538,7 +551,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.12...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.13...HEAD
+[0.2.13]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.9...v0.2.10
