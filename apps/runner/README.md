@@ -35,3 +35,9 @@ npm run test -w apps/runner
 [`@quaerentor/modules`](../../packages/modules/README.md) through each module's public entry, the
 [contracts](../../packages/contracts/README.md) and the [kernel](../../packages/kernel/README.md); never another app
 (`npm run check:boundaries`).
+
+## The fetching server
+
+The same image also runs a **fetching server** (record 0015, task 28.4): `node dist/fetcher-main.js`, a process of its own with no store, no queue and no key, only its secret
+(`FETCHER_SECRET`, in `.env.example`); `node dist/fetching-servers.js` fills the list of them until the admins' page does
+([the guide](../../docs/operations/service-deployment.md#9-the-fetching-servers)). Production runs none in `0.2.15`.

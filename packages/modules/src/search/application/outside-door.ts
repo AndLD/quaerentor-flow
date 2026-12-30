@@ -17,7 +17,8 @@ import { OutsideTally } from './outside-tally.js'
 import type { DataRequestSpec } from './data-requests.js'
 import { DataRequestFailed, type DataRequestAnswer, DataRequestRefused } from './guarded-fetcher.js'
 import type { OutsideLimits } from './outside-limits.js'
-import type { OutsideTransport, TransportChoice } from './outside-transport.js'
+import { type OutsideTransport, type TransportChoice, TransportUnavailable } from './outside-transport.js'
+import { mayLeaveTheMainServer } from '../domain/fetching-servers.js'
 import type { TurnTicket, Turns } from '@quaerentor/kernel'
 
 /** The token of the door among the providers. */
@@ -69,7 +70,7 @@ export interface OutsideEvent {
 export interface OutsideObserver {
   observe(event: OutsideEvent): void
   /** A run left out a search of the source after all its tries (28.2). */
-  leftOut(source: string): void
+  leftOut?(source: string): void
 }
 
 /** An observer that hears nothing, for a process that counts nothing. */
@@ -127,7 +128,7 @@ export class OutsideDoor {
   /** What one run's reading of a source costs, for its requests to keep and its sources to read (28.2): the searches it leaves out are counted for the page of the admins. */
   tallyOf(source: string): OutsideTally {
     return new OutsideTally(source, PATIENCE_MS, () => {
-      this.parts.observer.leftOut(source)
+      this.parts.observer.leftOut?.(source)
     })
   }
 
@@ -166,23 +167,34 @@ export class OutsideDoor {
     let failure: Error | undefined
     try {
       for (;;) {
+        const deadline = this.now() + request.maxWaitMs
         const turnAt = this.now()
-        const turn = await this.turnOf(request, sentBy).catch((error: unknown) => {
+        const turn = await this.turnOf(request, sentBy, deadline).catch((error: unknown) => {
           // A turn that does not come after a try that failed leaves that failure as the request's, which says more
           if (failure !== undefined && error instanceof OutsideNoTurn) throw failure
           throw error
         })
         const { transport, held, limit } = turn
         address = transport.address
-        sentBy = transport
         waitedMs += this.now() - turnAt
-        tries += 1
         let result: Tried
         try {
           result = await this.attempt(transport, request)
         } finally {
           if (held !== undefined) await this.parts.turns.release(held, address)
         }
+        if ('unavailable' in result) {
+          // A server that could not take the request, never having been sent it, is left out by the choice: the request asks again for a turn and meets
+          // the others, in the time it was given. One that was sent once and is gone is a lost connection, tried again at the same server, and no other
+          if (sentBy === undefined) {
+            if (this.now() >= deadline) throw result.unavailable
+            continue
+          }
+          // The failure that stands is the one of the try that was sent: the server's being gone now is not the answer of the site
+          result = { fault: { verdict: TRY_VERDICT.Lost }, error: failure ?? result.unavailable }
+        }
+        tries += 1
+        sentBy = transport
         if ('answer' in result) {
           const empty = request.spec.feed === true && feedItemCount(result.answer.body) === 0
           this.tell({
@@ -268,6 +280,7 @@ export class OutsideDoor {
         )
       }
     } catch (error) {
+      if (error instanceof TransportUnavailable) return { unavailable: error }
       if (error instanceof DataRequestFailed) {
         const fault =
           error.status === undefined ? { verdict: TRY_VERDICT.Lost } : faultOfStatus(error.status, error.retryAfterMs)
@@ -322,17 +335,35 @@ export class OutsideDoor {
   /** The transport that may fetch the request now, and the turn it holds when a limit or a pause gave one. A try again keeps to `sentBy`, the server that sent the first. */
   private async turnOf(
     request: OutsideRequest,
-    sentBy: OutsideTransport | undefined
+    sentBy: OutsideTransport | undefined,
+    deadline: number
   ): Promise<{ transport: OutsideTransport; held?: TurnTicket; limit: SourceLimit }> {
     const { source } = request
-    const deadline = this.now() + request.maxWaitMs
+    const scope = {
+      mainOnly: !mayLeaveTheMainServer({ ...request.spec, ...(request.key !== undefined && { key: request.key }) })
+    }
     const ticket: TurnTicket = { source, key: keyIdOf(request.key), ticket: this.newTicket() }
     let entered = false
     try {
       for (;;) {
         const limit = await this.parts.limits.limitOf(source)
-        const candidates = sentBy === undefined ? this.parts.choice.candidatesOf(source) : [sentBy]
-        if (candidates[0] === undefined) throw new OutsideNoTurn(source, 'no server may fetch it')
+        let candidates: readonly OutsideTransport[]
+        if (sentBy === undefined) {
+          await this.parts.choice.refresh?.()
+          candidates = this.parts.choice.candidatesOf(source, scope)
+          if (candidates[0] === undefined) {
+            // A server that the rules give the source but that is out for a moment is waited for, as a request waits for its turn: it has none only when no server may read it
+            const left = deadline - this.now()
+            if (!(this.parts.choice.outForNow?.(source, scope) ?? false) || left <= 0) {
+              throw new OutsideNoTurn(source, 'no server may fetch it')
+            }
+            await this.sleep(Math.min(left, LONGEST_SLEEP_MS))
+            continue
+          }
+        } else {
+          // A try again goes to the server that sent the first, whatever the rules say now
+          candidates = [sentBy]
+        }
         if (isUnlimited(limit)) {
           // A refusal's pause holds back a source with no limit too, at the addresses it was refused at
           const free = await this.firstNotPaused(ticket, candidates)
@@ -348,7 +379,8 @@ export class OutsideDoor {
         const now = this.now()
         const answer = await this.parts.turns.take({
           ...ticket,
-          addresses: candidates.map(({ address }) => address),
+          // Two servers of one public address share its limit: the address is asked once
+          addresses: [...new Set(candidates.map(({ address }) => address))],
           limit,
           pauseMs: drawPause(limit.pause, this.chance),
           pauseCapMs: limit.pause?.toMs ?? 0,
@@ -403,5 +435,8 @@ export class OutsideDoor {
   }
 }
 
-/** What one try came to: an answer, or the failure with how the rule reads it. */
-type Tried = { readonly answer: DataRequestAnswer } | { readonly fault: TryFault; readonly error: Error }
+/** What one try came to: an answer, the failure with how the rule reads it, or a transport that could not take the request at all. */
+type Tried =
+  | { readonly answer: DataRequestAnswer }
+  | { readonly fault: TryFault; readonly error: Error }
+  | { readonly unavailable: TransportUnavailable }

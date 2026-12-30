@@ -7,7 +7,7 @@ import {
   type OutsideObserver
 } from '../../../../src/search/application/outside-door.js'
 import { OutsideTally } from '../../../../src/search/application/outside-tally.js'
-import type { OutsideTransport } from '../../../../src/search/application/outside-transport.js'
+import { type OutsideTransport, TransportUnavailable } from '../../../../src/search/application/outside-transport.js'
 import { GOOGLE_NEWS_SOURCE, NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { InMemoryTurns } from '../../../../src/queue/index.js'
 
@@ -420,6 +420,59 @@ describe('the tries of a request at the door of the outside sources', () => {
       candidates = [transportAt('main', [failed(429), ok()])]
       await expect(send(door(), { spec: post })).rejects.toMatchObject({ status: 429 })
       expect(await turns.pausedUntil({ source: 'example.com', key: '' }, 'main', now)).toBeGreaterThan(now)
+    })
+  })
+
+  describe('with a fetching server (28.4)', () => {
+    const unavailable = (): Error => new TransportUnavailable('far', 'it does not answer')
+
+    it('does not count a server that could not take the request as a try, and asks for another turn at another server', async () => {
+      limit = { ...NO_LIMIT, tries: 1 }
+      const down = transportAt('far', [unavailable()])
+      const near = transportAt('main', [ok()])
+      let asked = 0
+      const changing = new OutsideDoor({
+        limits: { limitOf: () => Promise.resolve(limit) },
+        turns,
+        choice: { candidatesOf: () => (++asked === 1 ? [down] : [near]) },
+        observer,
+        now: () => now,
+        sleep: (ms) => {
+          now += ms
+          return Promise.resolve()
+        }
+      })
+
+      const answer = await send(changing)
+
+      expect(answer.body).toBe(FEED)
+      expect(down.sentAt).toHaveLength(1)
+      expect(near.sentAt).toHaveLength(1)
+      // One try: the first never was one
+      expect(events).toEqual([{ source: 'example.com', address: 'main', outcome: 'answered', waitedMs: 0 }])
+    })
+
+    it('finishes a request that was sent once at the server that sent it, though it is gone when the try again comes: the failure that stands is the first', async () => {
+      const first = new DataRequestFailed('far: socket hang up')
+      const gone = transportAt('far', [first, unavailable()])
+      const other = transportAt('main', [ok()])
+      candidates = [gone]
+      const changing = new OutsideDoor({
+        limits: { limitOf: () => Promise.resolve(limit) },
+        turns,
+        choice: { candidatesOf: () => (gone.sentAt.length === 0 ? [gone] : [other]) },
+        observer,
+        now: () => now,
+        sleep: (ms) => {
+          now += ms
+          return Promise.resolve()
+        }
+      })
+
+      await expect(send(changing)).rejects.toBe(first)
+
+      expect(other.sentAt).toHaveLength(0)
+      expect(gone.sentAt).toHaveLength(3)
     })
   })
 
