@@ -3962,3 +3962,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 06:36 — decision D2: I-240 goes back to `0.2.15`
 - **By the owner, on 2026-12-30:** "Can we return only Readers page changes from 0.2.16 to 0.2.15?"
 - **Choice:** I-240 (2 SP) stands beside 28.1, since it needs nothing; step 10p is 26 SP and step 10r 17; the flow keeps its 647 SP. Both steps stay held · **Decided by:** owner
+
+### 2026-12-30 06:37 — decision D0: I-242 stands a row after 28.6
+- **Choice:** the privacy policy says of Bing News what the code does, so it needs 28.6 and is built beside 28.7 and 28.8; its file now says so, and the check of the map holds it. Found when the owner asked to verify the map · **Decided by:** orchestrator
