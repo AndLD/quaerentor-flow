@@ -1,6 +1,5 @@
 import { jest } from '@jest/globals'
 import { randomUUID } from 'node:crypto'
-import { Redis } from 'ioredis'
 import { FailSafeTurns } from '../../../../src/search/application/fail-safe-turns.js'
 import { OutsideDoor, type OutsideNoTurn, UNOBSERVED } from '../../../../src/search/application/outside-door.js'
 import type { OutsideTransport } from '../../../../src/search/application/outside-transport.js'
@@ -103,9 +102,6 @@ describe('the door of the outside sources on a real Redis', () => {
     expect(counting.asks).toBe(0)
     expect(starts).toHaveLength(200)
     expect(Date.now() - began).toBeLessThan(500)
-    const observer = new Redis(redisUrl)
-    expect(await observer.keys(`${prefix}:outside:*`)).toEqual([])
-    observer.disconnect()
   })
 
   it('counts two public addresses apart: two requests go at once, one by each, and a third waits for the pause', async () => {

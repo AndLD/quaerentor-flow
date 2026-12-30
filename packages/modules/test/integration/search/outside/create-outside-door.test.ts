@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { Redis } from 'ioredis'
 import { createDatabase, type Database, migrateDatabase } from '../../../../src/database/index.js'
 import { createOutsideDoor } from '../../../../src/search/infrastructure/outside/create-outside-door.js'
 import { createTestDatabase } from '../../support/test-database.js'
@@ -46,20 +45,20 @@ describe('the door that a process builds', () => {
     expect(Date.now() - began).toBeGreaterThanOrEqual(1900)
   })
 
-  it('keeps the turns on the queue’s Redis where it has one, and reads the limits of the store', async () => {
+  it('keeps the turns on the queue’s Redis where it has one, shared with the other processes, and reads the limits of the store', async () => {
     const source = `limited-${randomUUID()}.example`
     await database.outsideSourceLimit.create({
       data: { source, pauseFromMs: 300, pauseToMs: 300, updatedAt: new Date() }
     })
-    const door = createOutsideDoor({ requests, database, log: silent, redisUrl: process.env['TEST_REDIS_URL'] ?? '' })
+    const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
+    const one = createOutsideDoor({ requests, database, log: silent, redisUrl })
+    const other = createOutsideDoor({ requests, database, log: silent, redisUrl })
 
+    // Two doors, as of two processes: the pause that one request sets holds the other's
     const began = Date.now()
-    await door.requestsOf(source, 10_000).fetch(SPEC)
-    await door.requestsOf(source, 10_000).fetch(SPEC)
+    await one.requestsOf(source, 10_000).fetch(SPEC)
+    await other.requestsOf(source, 10_000).fetch(SPEC)
 
     expect(Date.now() - began).toBeGreaterThanOrEqual(280)
-    const watcher = new Redis(process.env['TEST_REDIS_URL'] ?? '')
-    expect((await watcher.keys(`*outside*${encodeURIComponent(source)}*`)).length).toBeGreaterThan(0)
-    watcher.disconnect()
   })
 })
