@@ -100,3 +100,7 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-30 06:22 — decision D3: the guards of a connected account are approved; a container on the main VM is allowed (23.1, 23.8, 23.9)
 - **By the owner, on 2026-12-30:** "I approve the rest", to the list of the guards, and "Allow the container", to the question who may open the keys when there is no other server
 - **Choice:** step 1 stops for nothing, unless a guard has to change; step 2 still stops for the server, or for the container in its place. A server with an address of its own stays the first choice for production · **Decided by:** owner (the guards, the container), orchestrator (never the main app, the warning about the shared address)
+
+### 2026-12-30 06:23 — decision D2: the warning of reading Telegram from the address that publishes (23.8, 23.9)
+- **By the owner, on 2026-12-30:** "make it to go with clear warning/note for admin that running Telegram fetching on main server can break all publishing to Telegram"
+- **Choice:** one text in three places (the form, a window to confirm, a standing note), and Telegram off for the main server until it is confirmed; no change of a size or a step · **Decided by:** owner (the warning), orchestrator (the places, the text, off at first)
