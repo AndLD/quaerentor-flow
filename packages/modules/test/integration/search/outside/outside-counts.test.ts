@@ -123,12 +123,14 @@ describe.each(adapters)('the counts of the outside sources: $name', (adapter) =>
     })
   })
 
-  it('never fails a count: a connection that is away loses it', () => {
+  it('never fails a count: a connection that is away loses it', async () => {
     const away = new RedisOutsideCounts('redis://127.0.0.1:1', 'test-away', () => now)
 
     expect(() => {
       away.add('google-news', OUTSIDE_COUNTER.Requests)
     }).not.toThrow()
+    // The count that could not be sent is lost, and nothing is left unhandled when the connection gives up
+    await new Promise((resolve) => setTimeout(resolve, 300))
     away.close()
   })
 })
