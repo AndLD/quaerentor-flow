@@ -221,7 +221,7 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
 **The rules of this move** (the owner's word: the safest way for the bots that work now, and `0.1.1` kept as it is where it is).
 
 - **One runner at any moment, and one reader of the service's Telegram bot** (the runner reads its updates by long polling; two readers would fight over them, and two runners would publish twice). The standby has none (step 6 shows `services: caddy web api redis`). The order guarantees the rest: step 9 stops the old stack and **sees it stopped** (`podman ps` on `<old>` names no container of the release) before anything of steps 10 to 12 begins, and the new runner starts only in step 12's deployment, which only a person starts after it. **What stops the old stack from coming back by itself:** a reboot of `<old>` would run its user unit `quaerentor.service` (`service.sh up`, which also takes off the mark of the stop), so step 10 disables the unit; the containers' own `restart: unless-stopped` leaves a container that was stopped by hand stopped; the watch only tells and never starts anything; and a deployment from GitHub goes to `SERVICE_VM_HOST`, which is `<old>` until step 12 (hence the rule that nothing merges into `main` in the meantime) and `<new>` after it.
-- **`0.1.1` is not touched.** The deployments of steps 6 and 12 run from the branch `release/0.2.15`, whose tree is the same as `main`'s (the difference is empty): on a release branch the job `deploy`, which restarts the bot of `0.1.1` on its own VM, is **skipped**, and the service's jobs run (`service-images` takes a release branch by hand, and `service.sh deploy` takes a commit that `main` or a release branch holds). Nothing of 16.12 stops, changes or removes that VM, its network or its address: the Terraform state of the old servers does not hold them. The proof is read-only, before step 9 and after step 13, on the VM of `0.1.1` with the key the owner already uses there:
+- **`0.1.1` is not touched.** The job `deploy`, which restarts the bot of `0.1.1` on its own VM, is **skipped** by the input `server=next` (the standby, step 6, runs from `main`) and by a release branch (the takeover, step 12, runs from `release/0.2.15`, whose tree is the same as `main`'s: the difference is empty); the service's jobs run (`service-images` takes a release branch by hand, and `service.sh deploy` takes a commit that `main` or a release branch holds). **The environment `production` lets only `main` and `release/0.2.0` deploy**, so the takeover needs the owner's yes to allow `release/0.2.15` for it, and the allowance is taken off the list again once the switch is done (as it was on 2026-12-30). Nothing of 16.12 stops, changes or removes that VM, its network or its address: the Terraform state of the old servers does not hold them. The proof is read-only, before step 9 and after step 13, on the VM of `0.1.1` with the key the owner already uses there:
 
   ```bash
   ssh -i ~/.ssh/news-bot-vm ubuntu@<the VM of 0.1.1> "podman inspect news-bot --format '{{.State.StartedAt}}'"
@@ -261,14 +261,14 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
 6. **A:** the release **stands by**: the same commit that runs, no runner, plain HTTP on the server itself. From here to the takeover **nothing merges into `main`** (a merge deploys to `<old>`, runs the job of `0.1.1` too, and leaves this one behind; if it happens, run this step again):
 
    ```bash
-   gh workflow run deploy.yml --ref release/0.2.15 -f server=next
+   gh workflow run deploy.yml --ref main -f server=next
    ```
 
    ```bash
    ssh -i ~/.ssh/quaerentor-production ubuntu@<new> quaerentor/deploy/service/server/service.sh status
    ```
 
-   *Expect:* `deploy` (the bot of `0.1.1`) **skipped** and the service's jobs green; `services: caddy web api redis` (no `runner`) and the commit of `origin/release/0.2.15` (`git rev-parse origin/release/0.2.15`), not `main`'s. The environment `production` must admit the branch: `gh api repos/{owner}/{repo}/environments/production/deployment-branch-policies --jq '.branch_policies[].name'` names `release/0.2.15` (or a pattern that holds it); if not, that is the owner's to admit, as in section 3 (`gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies -f name='release/0.2.15' -f type=branch`). Through `ssh -i ~/.ssh/quaerentor-production -N -L 8080:127.0.0.1:80 ubuntu@<new>`, `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/ready` says `200`. Memory: `ssh … 'free -m'` shows well under 3,000 MB used. *Back:* `service.sh stop` on `<new>`: the old server serves as before.
+   *Expect:* `deploy` (the bot of `0.1.1`) **skipped** and the service's jobs green; `services: caddy web api redis` (no `runner`) and the commit of `origin/main`. The standby needs no new branch in the environment. The takeover (step 12) does: read `gh api repos/{owner}/{repo}/environments/production/deployment-branch-policies --jq '.branch_policies[].name'`; if `release/0.2.15` is not there, the owner allows it, once, as in section 3 (`gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies -f name='release/0.2.15' -f type=branch`), and it is deleted from the list again after the switch. Through `ssh -i ~/.ssh/quaerentor-production -N -L 8080:127.0.0.1:80 ubuntu@<new>`, `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/ready` says `200`. Memory: `ssh … 'free -m'` shows well under 3,000 MB used. *Back:* `service.sh stop` on `<new>`: the old server serves as before.
 6b. **A: the gate of the address,** on the standby, with nothing published and nothing written into the store. Google News and others refuse some providers' addresses that they accept from another, so the new address is tried before it is trusted. [`egress-gate.sh`](../../deploy/service/server/egress-gate.sh) only reads, at the pace of the limit (2 to 3 seconds apart): five searches of Google News of the kind a bot makes, the addresses of Telegram's and Gemini's APIs and Tavily's, with **no key** (a refusal of the missing key is the proof that the API answered), and the feeds of the active bots' outlets, of which it prints only the host. The feeds are one address a line in a file that the agent reads from the store by a select (private feeds' addresses may hold a secret, so the file is kept off the repository and removed after). Run it on the new server and on the old one, and compare:
 
    ```bash
@@ -280,7 +280,7 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
    ```
 
    *Expect:* `GATE OPEN` on `<new>` (exit 0), five `ok` searches (or four: one in five refused is allowed), `reached` for the three APIs, and feeds answering about as from `<old>`. **`GATE CLOSED`, or more than one search of five refused, or Telegram, Gemini or Tavily not reached: no switch; the agent stops and asks the owner.** *Back:* nothing to undo (it writes nothing).
-7. **A:** the backups and the watch on the new server, with the file of values that the old server was given (the same bucket, in Oracle's storage, and the same alarm chat), the domain's day as the old server has it, and a backup by hand ([section 7](#7-backups-and-the-watch), steps 4 and 5, with `<new>`):
+7. **A:** the backups and the watch on the new server, with the file of values that the old server was given (the same bucket, in Oracle's storage, and the same alarm chat; **`monitoring.sh configure` with that file is the owner's to run**: an agent may not read it), the domain's day as the old server has it, and a backup by hand ([section 7](#7-backups-and-the-watch), steps 4 and 5, with `<new>`):
 
    ```bash
    ssh -i ~/.ssh/quaerentor-production ubuntu@<new> quaerentor/deploy/service/server/monitoring.sh configure < deploy/service/.env.monitoring
@@ -309,6 +309,8 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
 8b. **O, then A: the maintenance mode.** In the admin area, Maintenance, "start at once", with the expected end 30 minutes later: from then every change by a user is refused with 503 (nobody starts a test run or edits a bot while the old service stops), the admin area and the sign-in stay open, what only reads goes through (so `/api/ready` answers, and neither watch rings for the mode), and the scheduled runs do not stop by it. Its state is in the database, so it is **still on after the takeover**. Then A reads step 8's gate again: no run at work, and nothing waiting in the queues, **the emails and notices of the start included** (they live in Redis: wait about a minute until they are sent). Only then step 9. *Back:* the owner ends the mode.
 
 **The window, in this order, with no pause but the checks** (the site is away from step 9 to step 12):
+
+**The order that was used on 2026-12-30 (and the one to use again):** 8b the maintenance mode, then **11 the records changed by the owner**, then **9 the old service stopped and 12 the takeover back to back**, then 10; the site was away about five minutes. After the records change, `<domain>` reaches the new server, so `<old>` is reached by its address with `-o HostKeyAlias=<domain>` (its host key is known under the domain's name). The steps below keep their numbers, which the facts refer to.
 
 9. **A:** stop the old service. Its watch is silent from then on (`service.sh stop` leaves its mark):
 
@@ -367,18 +369,18 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
 
 ### The facts of the move
 
-Filled in after it, by the agent that made it, with no address, key or value: the day and the hour of each step (the stop, the records, the end of the deployment) and how long the site was away; the result of the gate of the address on both servers; the schedules compared; the first scheduled run; the start time of the bot of `0.1.1` before and after; what went wrong, and what was done.
+Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). Not done yet when this was written: the end of the maintenance mode, a test post, the scheduled runs of 2026-12-31, the night's backup from the new server, and the removal of the E5 (step 16); the task stays open for them.
 
 | What | Result |
 | ---- | ------ |
-| The plan (step 4), the day of the deletion | |
-| The gate of the address, `<new>` and `<old>` (step 6b) | |
-| The window: stop, records, takeover finished, away for | |
-| The schedules, old and new (step 13a) | |
-| The first scheduled runs (step 13c) | |
-| The bot of `0.1.1`, its start time before and after | |
-| What went wrong | |
-
+| The plan (step 4), the day of the deletion | the plan said `7 to add` after the 6 that were made: Lightsail refused the machine and the address while the key pair held the same name, so the three names differ |
+| The gate of the address, `<new>` and `<old>` (step 6b) | from AWS's address Google News answered 5 of 5; one outlet's host (`sud.ua`) answered 403 |
+| The window: stop, records, takeover finished, away for | maintenance on, the records changed by the owner, the old service stopped and the takeover at once: away about five minutes; the standby from `main` with `server=next`, the takeover from `release/0.2.15` after the owner allowed that branch, taken off the list again after it |
+| The values of the monitoring (step 7) | `monitoring.sh configure` with the file is the owner's to run |
+| The schedules, old and new (step 13a) | to be read from the log of the move |
+| The first scheduled runs (step 13c) | not yet |
+| The bot of `0.1.1`, its start time before and after | to be read from the log of the move |
+| What went wrong | the names of Lightsail (above) |
 
 ## 7. Backups and the watch
 
