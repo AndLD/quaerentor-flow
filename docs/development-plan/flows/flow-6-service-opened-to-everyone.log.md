@@ -3946,3 +3946,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 05:35 — decision D2: what several fetching servers read is one change (28.4, 28.10)
 - **By the owner, on 2026-12-30:** they accepted the orchestrator's three improvements (what a server reads is chosen as it is added, the main server gives it up in the same place, a pause with a warning in place of a refusal) and asked "to update several servers routings under a single submit button", as an atomic operation
 - **Choice:** one form for all the servers, one record with one version, a look at who reads each source before the save; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the three and the single save), orchestrator (the look before the save, the rule for two admins)
+
+### 2026-12-30 05:40 — decision D2: the requests that wait follow the changed rules of the servers (28.4, 28.10, 23.8)
+- **By the owner, on 2026-12-30:** "we should be able to manually change rules for main server or any other server", such as two servers that change their sources with each other, and the question of what becomes of the requests that wait
+- **Choice:** the server of a request is chosen when its turn comes; a pause stays with the address that was refused, and a refused request never moves; a save that takes Telegram from a server with accounts fixed to it is refused. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the rules changed by hand), orchestrator (the rules of the waiting requests)
