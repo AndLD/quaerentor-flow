@@ -33,4 +33,5 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-239](./I-239.md) | The feeds of the sites that a bot's runs found are never read, unless its user added a feed by hand | Unclassified | C2 | 2 | ⬜ | — |
 | [I-240](./I-240.md) | The admins' page of the readers: the list of the invitation links folded, the clean-up behind a button, and the names of the bots as links | Unclassified | C1 | 2 | ⬜ | — |
+| [I-241](./I-241.md) | The admins' page Defaults holds all that a new bot starts with and the limits of the users, in three sections, and each place that a setting leaves links to its new one | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->
