@@ -135,6 +135,9 @@ function problemsOf(
       source: sourceId,
       reason: clean(reason)
     })),
+    searchesLeftOut: (stages[STAGE.Search].outside ?? [])
+      .filter(({ leftOut }) => leftOut > 0)
+      .map(({ sourceId, leftOut, reason }) => ({ source: sourceId, count: leftOut, reason: clean(reason) })),
     leftOutItems: leftOut.map(({ itemId, reason }) => ({
       item: items.find(({ id }) => id === itemId)?.text ?? itemId,
       reason: clean(reason)

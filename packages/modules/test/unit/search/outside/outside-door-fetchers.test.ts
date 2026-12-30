@@ -9,7 +9,7 @@ import {
 import { NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { InMemoryTurns } from '../../../../src/queue/index.js'
 
-const SPEC: DataRequestSpec = { method: 'GET', url: 'https://news.example/rss', headers: {}, feed: true }
+const SPEC: DataRequestSpec = { method: 'GET', url: 'https://news.example/rss', headers: {} }
 
 const transport = (
   address: string,

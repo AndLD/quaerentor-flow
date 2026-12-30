@@ -43,8 +43,11 @@ describe('the limits of the outside sources in the store', () => {
 
     expect(await store.all()).toEqual(
       new Map([
-        ['tavily', { pause: null, perMinute: 30, perHour: 500, atOnce: 3 }],
-        ['bing.example', { pause: { fromMs: 1000, toMs: 4000 }, perMinute: null, perHour: null, atOnce: null }],
+        ['tavily', { pause: null, perMinute: 30, perHour: 500, atOnce: 3, tries: 3 }],
+        [
+          'bing.example',
+          { pause: { fromMs: 1000, toMs: 4000 }, perMinute: null, perHour: null, atOnce: null, tries: 3 }
+        ],
         [GOOGLE_NEWS_SOURCE, NO_LIMIT]
       ])
     )
@@ -62,10 +65,29 @@ describe('the limits of the outside sources in the store', () => {
     ['a pause under 0', { pauseFromMs: -1, pauseToMs: 5 }],
     ['0 requests in a minute', { perMinute: 0 }],
     ['0 requests in an hour', { perHour: 0 }],
-    ['0 requests at once', { atOnce: 0 }]
+    ['0 requests at once', { atOnce: 0 }],
+    ['no tries', { tries: 0 }],
+    ['six tries', { tries: 6 }]
   ])('refuses %s', async (_case, part) => {
     await expect(
       database.outsideSourceLimit.create({ data: { source: 'example.com', updatedAt: at, ...part } })
     ).rejects.toThrow()
+  })
+
+  it('reads the number of tries of a source: three where a row says nothing, and from one to five where it does (28.2)', async () => {
+    await database.outsideSourceLimit.createMany({
+      data: [
+        { source: 'one.example', tries: 1, updatedAt: at },
+        { source: 'five.example', tries: 5, perMinute: 10, updatedAt: at },
+        { source: 'default.example', updatedAt: at }
+      ]
+    })
+    const limits = new SourceLimits(new PrismaSourceLimits(database), silent)
+
+    expect((await limits.limitOf('one.example')).tries).toBe(1)
+    expect(await limits.limitOf('five.example')).toEqual({ ...NO_LIMIT, perMinute: 10, tries: 5 })
+    expect((await limits.limitOf('default.example')).tries).toBe(3)
+    // A source with no row has the code's
+    expect((await limits.limitOf('none.example')).tries).toBe(3)
   })
 })

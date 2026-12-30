@@ -79,6 +79,8 @@ export class SearchStage {
       asked = sources
       named = namedOf
       const found = await this.searchWindow(run, run.timeWindow, queries, sources)
+      // A source that left searches out and answered none has failed, and a run with no source left fails here as it always did
+      sources.settle()
       await this.runs.recordCandidates(runId, found)
       await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']), named)
       await this.tellOfSources(run, sources)
@@ -141,8 +143,8 @@ export class SearchStage {
   }
 
   /**
-   * Keeps with the run, for its page, the sources that failed (a search that succeeds without them says nothing else of them) and how many
-   * links the option to leave out the media of Russia kept out (I-94), so that an empty post is understood. One mark: a second would
+   * Keeps with the run, for its page, the sources that failed (a search that succeeds without them says nothing else of them), the searches that
+   * were left out and what the door spent on them (28.2), and how many links the option to leave out the media of Russia kept out (I-94), so that an empty post is understood. One mark: a second would
    * write the stage's record over the first.
    */
   private async recordFindings(
@@ -155,9 +157,13 @@ export class SearchStage {
       .failures()
       .map(({ sourceId, reason }) => ({ sourceId, reason: clean(named(reason, sourceId)) }))
     const leftOutOfRussia = sources.leftOutOfRussia()
-    if (failedSources.length === 0 && leftOutOfRussia === 0) return
+    const outside = sources
+      .work()
+      .map(({ sourceId, reason, ...counts }) => ({ sourceId, reason: clean(named(reason, sourceId)), ...counts }))
+    if (failedSources.length === 0 && leftOutOfRussia === 0 && outside.length === 0) return
     await this.runs.mark(run, STAGE.Search, {
       ...(failedSources.length > 0 && { failedSources }),
+      ...(outside.length > 0 && { outside }),
       ...(leftOutOfRussia > 0 && { leftOutOfRussia })
     })
   }

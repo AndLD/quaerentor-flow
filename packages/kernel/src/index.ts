@@ -41,6 +41,16 @@ export {
   type SampleResolution
 } from './resource-samples.js'
 export {
+  COUNT_HOUR_MS,
+  COUNTS_KEPT_DAYS,
+  hourOf,
+  NO_COUNTS,
+  OUTSIDE_COUNTER,
+  type OutsideCounter,
+  type OutsideCounts,
+  type OutsideCountsOf
+} from './outside-counts.js'
+export {
   BEHIND_POLL_MS,
   BUSY_POLL_MS,
   HOUR_MS,

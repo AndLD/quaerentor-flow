@@ -19,6 +19,16 @@ export interface StageRecord {
   readonly busy?: boolean
   /** The sources that failed in the run; only the search stage's record has them. */
   readonly failedSources?: readonly { readonly sourceId: string; readonly reason: string }[]
+  /** What the run's searches cost at the door, for each source that reads through the door and any other that cost anything (28.2): the searches asked, those left out and why, the refusals, the tries made again and the wait after them; only the search stage's record has it. */
+  readonly outside?: readonly {
+    readonly sourceId: string
+    readonly searches: number
+    readonly leftOut: number
+    readonly reason: string
+    readonly refused: number
+    readonly triedAgain: number
+    readonly waitedMs: number
+  }[]
   /** How many links the option to leave out the media of Russia kept out of the search (I-94); only the search stage's record has it. */
   readonly leftOutOfRussia?: number
   /** The destinations whose footer line shows its fallback, and why; only the writing stage's record has them. */

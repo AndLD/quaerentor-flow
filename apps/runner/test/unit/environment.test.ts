@@ -18,11 +18,20 @@ describe("the runner's environment", () => {
     expect(() => readEnvironment(environmentSchema, { ...base, RUNNER_GROUP: 'a.b' })).toThrow(/RUNNER_GROUP/)
   })
 
-  it("takes each stage's number of jobs at once, four unless set, and refuses none or too many", () => {
+  it("takes each stage's number of jobs at once, four unless set (the search stage's 24), and refuses none or too many", () => {
     const base = { DATABASE_URL: 'postgresql://a:b@c/d', REDIS_URL: 'redis://c' }
 
     expect(stageConcurrencyOf(readEnvironment(environmentSchema, { ...base, RUNNER_SEARCH_CONCURRENCY: '7' }))).toEqual(
       { runs: 4, search: 7, writing: 4, publishing: 4 }
+    )
+    expect(stageConcurrencyOf(readEnvironment(environmentSchema, base))).toEqual({
+      runs: 4,
+      search: 24,
+      writing: 4,
+      publishing: 4
+    })
+    expect(() => readEnvironment(environmentSchema, { ...base, RUNNER_SEARCH_CONCURRENCY: '65' })).toThrow(
+      /RUNNER_SEARCH_CONCURRENCY/
     )
     for (const value of ['0', '17']) {
       expect(() => readEnvironment(environmentSchema, { ...base, RUNNER_WRITING_CONCURRENCY: value })).toThrow(

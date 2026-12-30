@@ -12,6 +12,12 @@ import { z } from 'zod'
 
 /** Jobs wait for answers most of the time, so several fit in the runner; the bound keeps them within its memory and its store's connections. */
 const concurrencySchema = z.coerce.number().int().min(1).max(16).default(4)
+/**
+ * The search stage waits more than any other: a run that waits for a source that refused it holds its place for minutes, and the runs of bots that
+ * do not use that source must not stand behind it (28.2). Its jobs hold little but a query and a wait, so it takes many.
+ */
+export const SEARCH_CONCURRENCY_DEFAULT = 24
+const searchConcurrencySchema = z.coerce.number().int().min(1).max(64).default(SEARCH_CONCURRENCY_DEFAULT)
 
 export const environmentSchema = z.object({
   /** The pooled connection (record 0003). */
@@ -22,7 +28,7 @@ export const environmentSchema = z.object({
   RUNNER_HEALTH_PORT: portSchema.default(3002),
   /** How many jobs of each stage run at once (record 0002): a slow answer then holds one of them, not every bot's runs. */
   RUNNER_RUNS_CONCURRENCY: concurrencySchema,
-  RUNNER_SEARCH_CONCURRENCY: concurrencySchema,
+  RUNNER_SEARCH_CONCURRENCY: searchConcurrencySchema,
   RUNNER_WRITING_CONCURRENCY: concurrencySchema,
   RUNNER_PUBLISHING_CONCURRENCY: concurrencySchema,
   /** The secrets (record 0008): the current public key, and the private keys, the retiring ones too, separated by commas; none refuses the runs that need a secret. */

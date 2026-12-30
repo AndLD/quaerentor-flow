@@ -13,6 +13,8 @@ const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
 /** Counts the asks that reach the shared turns. */
 class Counting implements Turns {
   asks = 0
+  /** The reads of a refusal's pause that reached the shared turns. */
+  reads = 0
 
   constructor(private readonly turns: Turns) {}
 
@@ -27,6 +29,15 @@ class Counting implements Turns {
 
   leave(ticket: TurnTicket): Promise<void> {
     return this.turns.leave(ticket)
+  }
+
+  pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
+    return this.turns.pause(ticket, address, untilMs)
+  }
+
+  pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    this.reads += 1
+    return this.turns.pausedUntil(ticket, address, now)
   }
 }
 
@@ -43,7 +54,11 @@ describe('the door of the outside sources on a real Redis', () => {
     fetch: async () => {
       starts.push({ address, at: Date.now(), order: starts.length })
       if (stay > 0) await new Promise((resolve) => setTimeout(resolve, stay))
-      return { status: 200, contentType: 'text/xml', body: address }
+      return {
+        status: 200,
+        contentType: 'text/xml',
+        body: `<rss><channel><item><title>${address}</title></item></channel></rss>`
+      }
     }
   })
 
@@ -100,6 +115,8 @@ describe('the door of the outside sources on a real Redis', () => {
     await Promise.all(Array.from({ length: 200 }, () => door.requestsOf('example.com', 1000).fetch(SPEC)))
 
     expect(counting.asks).toBe(0)
+    // A refusal's pause is read once for the requests that come together, and again a second later at the soonest
+    expect(counting.reads).toBe(1)
     expect(starts).toHaveLength(200)
     expect(Date.now() - began).toBeLessThan(500)
   })
@@ -133,7 +150,7 @@ describe('the door of the outside sources on a real Redis', () => {
           most = Math.max(most, onTheirWay)
           await new Promise((resolve) => setTimeout(resolve, 60))
           onTheirWay -= 1
-          return { status: 200, contentType: 'text/xml', body: '' }
+          return { status: 200, contentType: 'text/xml', body: '<rss><channel><item/></channel></rss>' }
         }
       }
     ])

@@ -52,4 +52,11 @@ export interface Turns {
   release(ticket: TurnTicket, address: string): Promise<void>
   /** The ticket gives up its place in the line. */
   leave(ticket: TurnTicket): Promise<void>
+  /**
+   * A site refused a request at `address` (28.2): no request of the source goes out by it, for any bot, before `untilMs`. A pause that lasts longer
+   * stands, so a late refusal never shortens one; the limit's own pause does not cap it.
+   */
+  pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void>
+  /** Until when a refusal pauses the source at `address`, as seen at `now`: 0 when it is not paused. */
+  pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number>
 }

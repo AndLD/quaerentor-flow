@@ -18,12 +18,12 @@ const COMMAND_TIMEOUT_MS = 2000
 const LINE_TTL_SECONDS = 3600
 const LANE_TTL_SECONDS = 3 * 3600
 const KEYS_BEFORE_LANES = 3
-const KEYS_OF_A_LANE = 4
+const KEYS_OF_A_LANE = 5
 
 /**
  * One ask for a turn, in one step that two processes cannot do at once. KEYS: the line of the source (tickets by the order asked), the time each
- * ticket asked last, the counter of the order; then, for each address in the order of the choice, four keys: the next free time, the grants of
- * the last minute and of the last hour, and the requests on their way. ARGV: the time, the ticket, the pause drawn, the most in a minute, in an
+ * ticket asked last, the counter of the order; then, for each address in the order of the choice, five keys: the next free time, the grants of
+ * the last minute and of the last hour, the requests on their way, and the time until which a refusal pauses the lane (28.2). ARGV: the time, the ticket, the pause drawn, the most in a minute, in an
  * hour and at once (0 for none), how long a request on its way is held, how old an ask must be to be left, the seconds the keys of a lane live, and the longest pause that the limit allows now.
  * Returns {granted, the lane's number or the wait in milliseconds, whether the ticket is first}.
  */
@@ -63,10 +63,12 @@ end
 local soonest = -1
 for lane = 1, lanes do
   local at = ${String(KEYS_BEFORE_LANES)} + (lane - 1) * ${String(KEYS_OF_A_LANE)}
-  local nextKey, minuteKey, hourKey, holdKey = KEYS[at + 1], KEYS[at + 2], KEYS[at + 3], KEYS[at + 4]
+  local nextKey, minuteKey, hourKey, holdKey, haltKey = KEYS[at + 1], KEYS[at + 2], KEYS[at + 3], KEYS[at + 4], KEYS[at + 5]
   local wait = 0
   local nextAt = tonumber(redis.call('GET', nextKey))
   if nextAt and nextAt > now then wait = math.min(nextAt - now, pauseCap) end
+  local haltAt = tonumber(redis.call('GET', haltKey))
+  if haltAt and haltAt > now then wait = math.max(wait, haltAt - now) end
   if perMinute > 0 then wait = math.max(wait, windowWait(minuteKey, perMinute, ${String(MINUTE_MS)})) end
   if perHour > 0 then wait = math.max(wait, windowWait(hourKey, perHour, ${String(HOUR_MS)})) end
   if atOnce > 0 then
@@ -85,6 +87,16 @@ for lane = 1, lanes do
   if soonest < 0 or wait < soonest then soonest = wait end
 end
 return {0, soonest, 1}
+`
+
+/** A refusal's pause: the later of the time stored and the one given, kept a minute past its end. KEYS: the lane's key. ARGV: the time it ends, the time now. */
+const PAUSE = `
+local until_ = tonumber(ARGV[1])
+local current = tonumber(redis.call('GET', KEYS[1]))
+if not current or current < until_ then
+  redis.call('SET', KEYS[1], until_, 'PX', math.max(until_ - tonumber(ARGV[2]), 0) + 60000)
+end
+return 1
 `
 
 /** Where the keys of the turns live: the line of a source and the lanes of its addresses and keys. Each part is encoded, so none can pass for another. */
@@ -116,7 +128,7 @@ export class RedisTurns implements Turns {
     const { ticket, limit, addresses } = ask
     const keys = ['line', 'asked', 'order'].map((name) => this.lineKey(ask, name))
     for (const address of addresses) {
-      keys.push(...['next', 'minute', 'hour', 'holders'].map((name) => this.laneKey(ask, address, name)))
+      keys.push(...['next', 'minute', 'hour', 'holders', 'halt'].map((name) => this.laneKey(ask, address, name)))
     }
     const [granted, second, first] = (await this.connection.eval(
       TAKE,
@@ -149,16 +161,26 @@ export class RedisTurns implements Turns {
       .exec()
   }
 
+  async pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
+    await this.connection.eval(PAUSE, 1, this.laneKey(ticket, address, 'halt'), untilMs, Date.now())
+  }
+
+  async pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    const stored = await this.connection.get(this.laneKey(ticket, address, 'halt'))
+    const until = stored === null ? 0 : Number(stored)
+    return Number.isFinite(until) && until > now ? until : 0
+  }
+
   async close(): Promise<void> {
     this.connection.disconnect()
     return Promise.resolve()
   }
 
-  private lineKey({ source, key }: TurnTicket, name: string): string {
+  private lineKey({ source, key }: Pick<TurnTicket, 'source' | 'key'>, name: string): string {
     return `${this.prefix}:outside:${part(source)}:${part(key)}:${name}`
   }
 
-  private laneKey({ source, key }: TurnTicket, address: string, name: string): string {
+  private laneKey({ source, key }: Pick<TurnTicket, 'source' | 'key'>, address: string, name: string): string {
     return `${this.prefix}:outside:${part(source)}:${part(address)}:${part(key)}:${name}`
   }
 }
