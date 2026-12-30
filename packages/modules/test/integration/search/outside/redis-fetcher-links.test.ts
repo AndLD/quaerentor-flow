@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { jest } from '@jest/globals'
 import { Redis } from 'ioredis'
 import { FETCHER_CHECK_OUTCOME } from '@quaerentor/kernel'
 import { RedisFetcherChecks } from '../../../../src/queue/redis-fetcher-checks.js'
@@ -75,6 +76,56 @@ describe('what the admin area and the runners say to each other on a real Redis'
       expect(asked).toEqual([])
     })
 
+    it('passes what is not an ask, and answers no runner to an answer that is not one', async () => {
+      const direct = new Redis(redisUrl)
+      closers.push(() => {
+        direct.disconnect()
+      })
+      const asked: string[] = []
+      const serving = checks().serve((ask) => {
+        asked.push(ask.name)
+        return Promise.resolve({ outcome: FETCHER_CHECK_OUTCOME.Ok })
+      })
+      closers.push(() => serving.stop())
+      await direct.lpush(`${prefix}:fetcher-checks`, 'not json')
+      await direct.lpush(`${prefix}:fetcher-checks`, JSON.stringify({ id: 1 }))
+      await settle(300)
+      expect(asked).toEqual([])
+    })
+
+    it('says no runner when Redis does not answer, and for an answer that is not JSON', async () => {
+      const away = new RedisFetcherChecks('redis://127.0.0.1:9', prefix)
+      expect(await away.ask({ name: 'second', trustNewCertificate: false }, 300)).toEqual({
+        outcome: FETCHER_CHECK_OUTCOME.NoRunner
+      })
+
+      const direct = new Redis(redisUrl)
+      closers.push(() => {
+        direct.disconnect()
+      })
+      const asking = checks().ask({ name: 'second', trustNewCertificate: false }, 3000)
+      await settle(200)
+      const [body] = await direct.lrange(`${prefix}:fetcher-checks`, 0, -1)
+      const { id } = JSON.parse(body ?? '{}') as { id: string }
+      await direct.set(`${prefix}:fetcher-check:${id}`, 'not json')
+
+      expect(await asking).toEqual({ outcome: FETCHER_CHECK_OUTCOME.NoRunner })
+    })
+
+    it('says no runner to an answer that is not a result of a check', async () => {
+      const direct = new Redis(redisUrl)
+      closers.push(() => {
+        direct.disconnect()
+      })
+      const asking = checks().ask({ name: 'second', trustNewCertificate: false }, 3000)
+      await settle(200)
+      const [body] = await direct.lrange(`${prefix}:fetcher-checks`, 0, -1)
+      const { id } = JSON.parse(body ?? '{}') as { id: string }
+      await direct.set(`${prefix}:fetcher-check:${id}`, JSON.stringify({ outcome: 'something else' }))
+
+      expect(await asking).toEqual({ outcome: FETCHER_CHECK_OUTCOME.NoRunner })
+    })
+
     it('goes on serving when the handler is slow, one ask after the other', async () => {
       const area = checks()
       const order: string[] = []
@@ -125,6 +176,62 @@ describe('what the admin area and the runners say to each other on a real Redis'
       first.record('alpha', 0)
       await settle()
       expect((await area.all()).get('alpha')).toBe(3)
+    })
+
+    it('loses a number that Redis does not take, and fails nothing', () => {
+      const away = new RedisFetcherLoad('redis://127.0.0.1:9', prefix)
+      closers.push(() => {
+        away.close()
+      })
+
+      expect(() => {
+        away.record('alpha', 1)
+        away.record('alpha', 0)
+      }).not.toThrow()
+    })
+
+    it('writes again by itself while it holds something open', async () => {
+      jest.useFakeTimers({
+        doNotFake: [
+          'Date',
+          'setTimeout',
+          'clearTimeout',
+          'setImmediate',
+          'clearImmediate',
+          'nextTick',
+          'queueMicrotask',
+          'performance',
+          'hrtime'
+        ]
+      })
+      try {
+        let now = 1_000_000
+        const runner = load(() => now)
+        const area = load(() => now)
+        runner.record('alpha', 2)
+        await settle()
+        now += 80_000
+        jest.advanceTimersByTime(30_000)
+        await settle()
+        now += 20_000
+        expect((await area.all()).get('alpha')).toBe(2)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
+    it('writes again what it holds open, so that it is not taken for gone', async () => {
+      let now = 1_000_000
+      const runner = load(() => now)
+      const area = load(() => now)
+      runner.record('alpha', 2)
+      await settle()
+      now += 80_000
+      runner.keepFresh()
+      await settle()
+      now += 80_000
+
+      expect((await area.all()).get('alpha')).toBe(2)
     })
 
     it('forgets what a process that stopped writing held open, after a minute and a half', async () => {

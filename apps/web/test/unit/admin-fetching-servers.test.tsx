@@ -483,4 +483,168 @@ describe('the fetching servers of the admin area (task 28.10)', () => {
     expect(screen.getByRole('form', { name: 'Що читає кожен сервер' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Додати сервер читання' })).toBeInTheDocument()
   })
+
+  describe('the paths that go another way', () => {
+    it('says that a call could not be done when the network or the API fails, and keeps the server as it was', async () => {
+      stubApi({})
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Check' }))
+      expect(await within(card('alpha')).findByText('That could not be done. Try again.')).toBeInTheDocument()
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Pause' }))
+      expect(await within(card('alpha')).findByText('That could not be done. Try again.')).toBeInTheDocument()
+      expect(within(card('alpha')).getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+    })
+
+    it('says an outcome of a check that it does not know as a failure', async () => {
+      stubApi({
+        'POST /api/admin/fetching-servers/alpha/check': () =>
+          json({ outcome: 'something-new', detail: null, pinned: false, servers: view() })
+      })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Check' }))
+
+      expect(await within(card('alpha')).findByText('That could not be done. Try again.')).toBeInTheDocument()
+    })
+
+    it('lets the admin cancel each question, and lets a paused server work again', async () => {
+      reads(view([MAIN, server('alpha', { paused: true })]))
+      const asked = stubApi({
+        'POST /api/admin/fetching-servers/alpha/pause': () => json(view([MAIN, server('alpha')], 4))
+      })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'New secret' }))
+      fireEvent.click(within(within(card('alpha')).getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Take away' }))
+      fireEvent.click(within(within(card('alpha')).getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+      expect(within(card('alpha')).queryByRole('alertdialog')).not.toBeInTheDocument()
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Let it work again' }))
+
+      expect(await within(card('alpha')).findByText('It works again.')).toBeInTheDocument()
+      expect(asked[0]?.body).toEqual({ paused: false, confirmed: false })
+    })
+
+    it('cancels the question before a pause of a server that alone reads a source', async () => {
+      reads(view([{ ...MAIN, reads: { kind: 'except', sources: ['google-news'] } }, server('alpha')]))
+      stubApi({})
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Pause' }))
+      fireEvent.click(within(within(card('alpha')).getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
+
+      expect(within(card('alpha')).queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+
+    it('says how many requests a server has left when it is taken away before they are finished', async () => {
+      const busy = view([MAIN, server('alpha', { open: 3 })], 4)
+      const asked = stubApi({
+        'POST /api/admin/fetching-servers/alpha/remove': () => json({ code: 'fetching_busy', message: 'busy' }, 409),
+        'GET /api/admin/fetching-servers': () => json(busy)
+      })
+      reads(view([MAIN, server('alpha', { open: 0 })]))
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Take away' }))
+      fireEvent.click(
+        within(within(card('alpha')).getByRole('alertdialog')).getByRole('button', { name: 'Take it away' })
+      )
+
+      expect(await within(card('alpha')).findByText('It has 3 requests that it has not finished.')).toBeInTheDocument()
+      expect(asked.map(({ method }) => method)).toEqual(['POST', 'GET'])
+    })
+
+    it('copies the command, reads the servers again at the admin’s word, and says a failed save as one', async () => {
+      const copied: string[] = []
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: (text: string) => Promise.resolve(void copied.push(text)) }
+      })
+      stubApi({
+        'POST /api/admin/fetching-servers/alpha/secret': () =>
+          json({ servers: view(), secret: 'NEW', command: 'run NEW' }, 201),
+        'GET /api/admin/fetching-servers': () => json(view([MAIN, server('alpha'), server('late')], 5)),
+        'PUT /api/admin/fetching-servers/rules': () => json({ code: 'internal', message: 'broke' }, 500)
+      })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(card('alpha')).getByRole('button', { name: 'New secret' }))
+      fireEvent.click(
+        within(within(card('alpha')).getByRole('alertdialog')).getByRole('button', { name: 'Give a new secret' })
+      )
+      fireEvent.click(await screen.findByRole('button', { name: 'Copy the command' }))
+      expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+      expect(copied).toEqual(['run NEW'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Read the servers again' }))
+      expect(await screen.findByRole('region', { name: 'late' })).toBeInTheDocument()
+
+      fireEvent.click(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' }))
+      fireEvent.click(within(form()).getByRole('button', { name: 'Save all the servers at once' }))
+      expect(await screen.findByText('The servers could not be saved. Try again.')).toBeInTheDocument()
+      fireEvent.click(within(form()).getByRole('button', { name: 'Put the form back' }))
+      expect(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' })).not.toBeChecked()
+    })
+
+    it('says that the save was refused for a source with no server, as the API says it', async () => {
+      stubApi({
+        'PUT /api/admin/fetching-servers/rules': () =>
+          json({ code: 'fetching_unread', message: 'no server would read feeds' }, 409)
+      })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' }))
+      fireEvent.click(within(form()).getByRole('button', { name: 'Save all the servers at once' }))
+
+      expect(
+        await screen.findByText('The save was refused: a source would be left with no server.')
+      ).toBeInTheDocument()
+    })
+
+    it('keeps the form of the admin over the change of another, when the admin says so, and reads the panel of the sources again', async () => {
+      const theirs = view(
+        [
+          MAIN,
+          server('alpha', { reads: { kind: 'only', sources: ['google-news'] } }),
+          server('gamma', { reads: null })
+        ],
+        5
+      )
+      stubApi({
+        'PUT /api/admin/fetching-servers/rules': () => json({ code: 'fetching_changed', message: 'changed' }, 409),
+        'GET /api/admin/fetching-servers': () => json(theirs),
+        'GET /api/admin/outside-sources': () => json(outside())
+      })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+      fireEvent.click(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' }))
+      fireEvent.click(within(form()).getByRole('button', { name: 'Save all the servers at once' }))
+      const panel = (await screen.findByText('Another admin changed the servers since you opened this form.')).closest(
+        '[role="alert"]'
+      ) as HTMLElement
+
+      fireEvent.click(within(panel).getByRole('button', { name: 'Keep my form on top of their change' }))
+
+      await waitFor(() => {
+        expect(
+          screen.queryByText('Another admin changed the servers since you opened this form.')
+        ).not.toBeInTheDocument()
+      })
+      expect(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' })).toBeChecked()
+      expect(screen.getByRole('region', { name: 'gamma' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Read again' }))
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Read again' })).toBeEnabled()
+      })
+    })
+
+    it('says that the sources could not be read again when the API does not answer, and when it answers with none', async () => {
+      stubApi({ 'GET /api/admin/outside-sources': () => json({ code: 'internal', message: 'x' }, 500) })
+      renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+      fireEvent.click(screen.getByRole('button', { name: 'Read again' }))
+
+      expect(await screen.findAllByRole('alert')).not.toHaveLength(0)
+    })
+  })
 })

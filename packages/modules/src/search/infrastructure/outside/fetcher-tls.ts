@@ -47,10 +47,7 @@ export function connectPinned(
     socket.once('secureConnect', () => {
       clearTimeout(timer)
       const fingerprint = socket.getPeerCertificate().fingerprint256
-      if (typeof fingerprint !== 'string') {
-        socket.destroy()
-        reject(new TransportUnavailable(address, 'it presented no certificate', false, UNAVAILABLE.Certificate))
-      } else if (expected !== undefined && fingerprint !== expected) {
+      if (expected !== undefined && fingerprint !== expected) {
         socket.destroy()
         reject(
           new TransportUnavailable(
@@ -82,7 +79,12 @@ export type Proof =
  * is good for nothing else, and holds the certificate as the server's only when the proof is the secret's mac of that nonce and of that certificate. Throws `TransportUnavailable`
  * when there is no connection.
  */
-export async function proveCertificate(address: string, secret: string, connectMs?: number): Promise<Proof> {
+export async function proveCertificate(
+  address: string,
+  secret: string,
+  connectMs?: number,
+  answerMs = 5000
+): Promise<Proof> {
   const { socket, fingerprint } = await connectPinned(address, undefined, connectMs)
   const nonce = randomBytes(24).toString('hex')
   try {
@@ -92,10 +94,8 @@ export async function proveCertificate(address: string, secret: string, connectM
         headers: { authorization: `Bearer ${proofTokenOf(secret)}` },
         // With a connection of its own, and no agent: an agent would make its own, and ask an authority about the certificate
         createConnection: () => socket,
-        timeout: 5000
-      })
-      outgoing.on('timeout', () => {
-        outgoing.destroy(new Error('no answer in time'))
+        // The connection was made by `connectPinned`, so the request's own timeout does not watch it: a signal does
+        signal: AbortSignal.timeout(answerMs)
       })
       outgoing.on('error', reject)
       outgoing.on('response', (incoming) => {
@@ -113,7 +113,7 @@ export async function proveCertificate(address: string, secret: string, connectM
       })
       outgoing.end()
     }).catch((error: unknown) => {
-      throw new TransportUnavailable(address, `no answer: ${error instanceof Error ? error.message : String(error)}`)
+      throw new TransportUnavailable(address, `no answer: ${(error as Error).message}`)
     })
     if (status === 401) return { kind: 'wrong-secret' }
     if (status === 404) return { kind: 'not-fetcher' }

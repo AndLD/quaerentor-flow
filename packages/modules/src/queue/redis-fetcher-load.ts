@@ -3,6 +3,9 @@ import { Redis } from 'ioredis'
 import type { FetcherLoad } from '@quaerentor/kernel'
 import { KEY_PREFIX } from './key-prefix.js'
 
+/** A write that fails is lost, and a connection that fails is told by the next write: neither is worth a word. */
+const ignore = (): void => undefined
+
 /** A number that was not written again for this long is no one's any more: the process that wrote it is gone. */
 const FRESH_MS = 90_000
 /** A process writes again, while a server has requests of it open, this often. */
@@ -24,9 +27,9 @@ export class RedisFetcherLoad implements FetcherLoad {
     private readonly now: () => number = Date.now
   ) {
     this.connection = new Redis(url, { maxRetriesPerRequest: 1, commandTimeout: 2000, lazyConnect: true })
-    this.connection.on('error', () => undefined)
+    this.connection.on('error', ignore)
     this.timer = setInterval(() => {
-      for (const [name, open] of this.open) this.write(name, open)
+      this.keepFresh()
     }, KEEP_FRESH_MS)
     this.timer.unref()
   }
@@ -49,6 +52,11 @@ export class RedisFetcherLoad implements FetcherLoad {
     return total
   }
 
+  /** Writes again what this process holds open, so that it is not taken for gone. */
+  keepFresh(): void {
+    for (const [name, open] of this.open) this.write(name, open)
+  }
+
   close(): void {
     clearInterval(this.timer)
     this.connection.disconnect()
@@ -60,7 +68,7 @@ export class RedisFetcherLoad implements FetcherLoad {
       open > 0
         ? this.connection.hset(this.key(), field, `${String(open)}|${String(this.now())}`)
         : this.connection.hdel(this.key(), field)
-    done.catch(() => undefined)
+    done.catch(ignore)
   }
 
   private key(): string {

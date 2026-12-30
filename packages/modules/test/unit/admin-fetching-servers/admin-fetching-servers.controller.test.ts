@@ -168,3 +168,59 @@ describe('the links of the fetching servers within one process', () => {
     expect(await load.all()).toEqual(new Map([['a', 2]]))
   })
 })
+
+describe('what the routes hand to the service', () => {
+  it('hands the name, the body and the flags of each route to the service, and answers what it answers', async () => {
+    const calls: unknown[][] = []
+    const record =
+      (name: string) =>
+      (...args: unknown[]): Promise<string> => {
+        calls.push([name, ...args])
+        return Promise.resolve(name)
+      }
+    const controller = new AdminFetchingServersController({
+      view: record('view'),
+      add: record('add'),
+      saveRules: record('saveRules'),
+      check: record('check'),
+      pause: record('pause'),
+      replaceSecret: record('replaceSecret'),
+      remove: record('remove')
+    } as unknown as FetchingServersAdmin)
+
+    expect(await controller.list()).toBe('view')
+    expect(await controller.add({ name: 'a', address: 'http://a:1', publicAddress: 'x' })).toBe('add')
+    expect(await controller.save({ readAtVersion: 2, rules: {} })).toBe('saveRules')
+    expect(await controller.check('a', { trustNewCertificate: true })).toBe('check')
+    expect(await controller.pause('a', { paused: true, confirmed: true })).toBe('pause')
+    expect(await controller.secret('a')).toBe('replaceSecret')
+    expect(await controller.remove('a', { withoutWaiting: true })).toBe('remove')
+
+    expect(calls).toEqual([
+      ['view'],
+      ['add', { name: 'a', address: 'http://a:1', publicAddress: 'x' }],
+      ['saveRules', { readAtVersion: 2, rules: {} }],
+      ['check', 'a', true],
+      ['pause', 'a', true, true],
+      ['replaceSecret', 'a'],
+      ['remove', 'a', true]
+    ])
+  })
+})
+
+describe('the start command, where the compose service is not the one that the address names', () => {
+  it('says so when the host is not the service`s, and starts it without a word when it is', () => {
+    expect(fetcherStartCommand('http://other:3003', 'abc')).toContain('# The compose service is named fetcher')
+    expect(fetcherStartCommand('http://fetcher', 'abc')).not.toContain('# The compose service')
+    expect(fetcherStartCommand('http://fetcher:9999', 'abc')).toContain('# The compose service')
+  })
+
+  it('does not take away the handler of another runner when one that was replaced stops', async () => {
+    const checks = new InMemoryFetcherChecks()
+    const first = checks.serve(() => Promise.resolve({ outcome: 'ok' }))
+    const second = checks.serve(() => Promise.resolve({ outcome: 'no-answer' }))
+    await first.stop()
+    expect((await checks.ask({ name: 'a', trustNewCertificate: false })).outcome).toBe('no-answer')
+    await second.stop()
+  })
+})

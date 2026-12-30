@@ -1,3 +1,5 @@
+import { createServer, type Server } from 'node:https'
+import type { AddressInfo } from 'node:net'
 import { FETCHER_CHECK_OUTCOME } from '@quaerentor/kernel'
 import {
   fetcherSecretPlace,
@@ -188,5 +190,116 @@ describe('the check of a fetching server', () => {
 
   it('says there is no such server for a name that the list does not hold', async () => {
     expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.NoAnswer, detail: 'there is no such server' })
+  })
+
+  describe('a server on TLS that cannot prove its certificate', () => {
+    let impostor: Server | undefined
+    const FINGERPRINT = Array.from({ length: 32 }, () => 'AB').join(':')
+
+    afterEach(async () => {
+      const server = impostor
+      impostor = undefined
+      if (server !== undefined) {
+        server.closeAllConnections()
+        await new Promise<void>((resolve) =>
+          server.close(() => {
+            resolve()
+          })
+        )
+      }
+    })
+
+    /** A server of its own certificate that says on the proof path what the test tells it to, and answers every other path as a fetching server does. */
+    async function serving(proof: { status: number; body: string }): Promise<string> {
+      impostor = createServer({ cert: certificate.cert, key: certificate.key }, (request, response) => {
+        if (request.url?.startsWith('/v1/proof') === true) response.writeHead(proof.status).end(proof.body)
+        else response.writeHead(200).end('{"status":"ok"}')
+      })
+      await new Promise<void>((resolve) => impostor?.listen(0, '127.0.0.1', resolve))
+      return `https://localhost:${String((impostor.address() as AddressInfo).port)}`
+    }
+
+    const point = (address: string, pinned: string | null = null): void => {
+      store.server = {
+        name: 'second',
+        address,
+        publicAddress: 'second',
+        sealedSecret: cipher.encrypt(
+          'a-secret-that-is-long-enough-for-this'.padEnd(48, 'x'),
+          fetcherSecretPlace('second')
+        ),
+        paused: false,
+        checked: false,
+        certificateFingerprint: pinned
+      }
+    }
+
+    it('is not trusted when it does not hold the certificate it is reached by, and an authority that Node trusts is the only way left', async () => {
+      point(await serving({ status: 200, body: JSON.stringify({ proof: 'x', bound: false }) }))
+
+      const result = await check()
+
+      expect(result).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.CertificateUnproven })
+      expect(result.detail).toContain('does not hold the certificate')
+      expect(store.marks).toEqual([])
+    })
+
+    it('is not trusted with a proof that is not the secret`s for this certificate', async () => {
+      point(await serving({ status: 200, body: JSON.stringify({ proof: 'f'.repeat(64), bound: true }) }))
+
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.CertificateUnproven })
+    })
+
+    it('is no fetching server when it answers the proof with what is not one', async () => {
+      point(await serving({ status: 200, body: 'not json' }))
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.NotFetcher })
+      point(await serving({ status: 404, body: '' }))
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.NotFetcher })
+    })
+
+    it('keeps the pin it has when an admin asks to trust a new certificate that it cannot prove', async () => {
+      point(await serving({ status: 200, body: JSON.stringify({ proof: 'x', bound: false }) }), FINGERPRINT)
+
+      expect(await check(true)).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.CertificateUnproven })
+      expect(store.pinned()).toBe(FINGERPRINT)
+    })
+
+    it('trusts a certificate of an authority that Node trusts when the server cannot prove it, and pins nothing', async () => {
+      const { getCACertificates, setDefaultCACertificates } = await import('node:tls')
+      const address = await serving({ status: 200, body: JSON.stringify({ proof: 'x', bound: false }) })
+      const before = getCACertificates('default')
+      setDefaultCACertificates([...before, certificate.cert])
+      try {
+        point(address)
+
+        expect(await check()).toEqual({ outcome: FETCHER_CHECK_OUTCOME.Ok, pinned: false })
+        expect(store.marks).toEqual([{ name: 'second' }])
+      } finally {
+        setDefaultCACertificates(before)
+      }
+    })
+
+    it('says the secret is not accepted for a proof that is refused, and no fetching server for a proof that is long or that is not a proof', async () => {
+      point(await serving({ status: 401, body: '' }))
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.WrongSecret })
+      point(await serving({ status: 500, body: JSON.stringify({ proof: 'x', bound: true }) }))
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.NotFetcher })
+      point(await serving({ status: 200, body: JSON.stringify({ proof: 'x'.repeat(6000), bound: true }) }))
+      expect(await check()).toMatchObject({ outcome: FETCHER_CHECK_OUTCOME.NoAnswer })
+    })
+
+    it('says no answer when the server holds the connection and never answers the proof', async () => {
+      impostor = createServer({ cert: certificate.cert, key: certificate.key }, () => undefined)
+      await new Promise<void>((resolve) => impostor?.listen(0, '127.0.0.1', resolve))
+      const address = `https://localhost:${String((impostor.address() as AddressInfo).port)}`
+
+      await expect(proveCertificate(address, 'a-secret'.padEnd(40, 'x'), 500, 150)).rejects.toThrow(/no answer/)
+    })
+
+    it('says no connection for an address that nobody answers in time', async () => {
+      await expect(proveCertificate('https://10.255.255.1:9', 'a-secret'.padEnd(40, 'x'), 150)).rejects.toThrow(
+        /not available/
+      )
+    })
   })
 })

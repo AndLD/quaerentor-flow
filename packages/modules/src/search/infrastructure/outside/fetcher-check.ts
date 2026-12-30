@@ -1,5 +1,4 @@
 import {
-  describeError,
   FETCHER_CHECK_OUTCOME,
   type FetcherCheckAsk,
   type FetcherCheckResult,
@@ -73,10 +72,8 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
     }
     await new RemoteGuardedFetcher({ address, secret, ...(pinned !== undefined && { fingerprint: pinned }) }).ready()
   } catch (error) {
-    if (!(error instanceof TransportUnavailable)) {
-      parts.log.warn({ err: error, server: server.name }, 'A check of a fetching server failed')
-      return seen(parts, server.name, FETCHER_CHECK_OUTCOME.NoAnswer, describeError(error))
-    }
+    // Whatever else goes wrong is the caller's to say: the door's handler tells that the check failed
+    if (!(error instanceof TransportUnavailable)) throw error
     const outcome = {
       [UNAVAILABLE.Secret]: FETCHER_CHECK_OUTCOME.WrongSecret,
       [UNAVAILABLE.NotFetcher]: FETCHER_CHECK_OUTCOME.NotFetcher,

@@ -6,6 +6,7 @@ import {
   type FetcherCheckResult,
   type FetcherChecks
 } from '@quaerentor/kernel'
+import { wait } from '../http/index.js'
 import { KEY_PREFIX } from './key-prefix.js'
 
 /** How often the API looks for the answer of a runner. */
@@ -44,7 +45,7 @@ export class RedisFetcherChecks implements FetcherChecks {
       while (this.now() < until) {
         const answer = await this.connection.getdel(this.answerKey(id))
         if (answer !== null) return resultOf(answer) ?? gone
-        await new Promise<void>((resolve) => setTimeout(resolve, POLL_MS))
+        await wait(POLL_MS)
       }
       await this.connection.lrem(this.list(), 0, body)
     } catch {
@@ -70,7 +71,7 @@ export class RedisFetcherChecks implements FetcherChecks {
           await this.connection.set(this.answerKey(parsed.id), JSON.stringify(result), 'EX', ANSWER_KEPT_SECONDS)
         } catch {
           // Redis is away for a moment: look again after a little
-          if (!stopping()) await new Promise<void>((resolve) => setTimeout(resolve, 1000))
+          if (!stopping()) await wait(1000)
         }
       }
     })()
