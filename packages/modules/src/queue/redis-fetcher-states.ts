@@ -41,12 +41,10 @@ export class RedisFetcherStates implements FetcherStates {
   }
 
   async all(): Promise<ReadonlyMap<string, FetcherState>> {
-    const states = new Map<string, FetcherState>()
-    for (const [name, text] of Object.entries(await this.connection.hgetall(this.key()))) {
-      const state = stateOf(text)
-      if (state !== undefined) states.set(name, state)
-    }
-    return states
+    const stored = Object.entries(await this.connection.hgetall(this.key())).map(
+      ([name, text]) => [name, stateOf(text)] as const
+    )
+    return new Map(stored.filter((entry): entry is readonly [string, FetcherState] => entry[1] !== undefined))
   }
 
   close(): void {
@@ -58,7 +56,8 @@ export class RedisFetcherStates implements FetcherStates {
   }
 }
 
-function stateOf(text: string): FetcherState | undefined {
+/** A state as it was written; nothing for a text that is no state, so that what another version wrote or a broken field is never shown. */
+export function stateOf(text: string): FetcherState | undefined {
   try {
     const value = JSON.parse(text) as Partial<FetcherState>
     if (typeof value.answers !== 'boolean' || typeof value.since !== 'number' || typeof value.at !== 'number')

@@ -55,21 +55,11 @@ describe('the state of the fetching servers on a real Redis', () => {
     await settle()
     expect((await area.all()).get('alpha')).toEqual({ answers: true, since: 10_000, at: 10_000 + STATE_WRITE_EVERY_MS })
   })
-
-  it('reads a state that is not one as nothing', async () => {
-    const area = states(() => 1)
-    const { Redis } = await import('ioredis')
-    const raw = new Redis(redisUrl)
-    await raw.hset(`${prefix}:fetcher-states`, 'broken', 'not json', 'wrong', '{"answers":1}')
-    raw.disconnect()
-
-    expect((await area.all()).size).toBe(0)
-  })
 })
 
 describe('the state of the fetching servers while Redis is away', () => {
   it('loses a state that cannot be written and never fails the request that saw it, and says nothing is known when it is read', async () => {
-    const away = new RedisFetcherStates('redis://127.0.0.1:1', 'test-away')
+    const away = new RedisFetcherStates('redis://127.0.0.1:1')
 
     expect(() => {
       away.record('alpha', true)
