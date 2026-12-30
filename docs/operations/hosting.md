@@ -146,6 +146,8 @@ Tell the agent of the flow the results, who records them in the log without an a
 One `VM.Standard.E5.Flex` of 1 OCPU, 6 GB and 50 GB of disk: the only paid thing this code makes, and only when you name it. Its price is 0.03 USD an OCPU and 0.002 USD a GB an hour
 ([Oracle's list](https://www.oracle.com/cloud/price-list/), 2026-12-17): about 1 USD a day, 31 USD or 29 EUR a full month before tax. On a trial account that is taken from the trial's credit.
 
+**The owner chose on 2026-12-30** to move to a machine in a new Oracle account before that day ([16.12](../development-plan/phases/phase-16-service-hosting/16.12.md)).
+
 **The trial ends on 2027-01-01,** or sooner if its credit is used up. Oracle [takes back what is paid](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm) unless the account is upgraded. Another page of Oracle's gives
 [30 days of grace](https://docs.oracle.com/iaas/Content/GSG/Tasks/signingup_topic-What_Happens_When_the_Promotion_Expires.htm), in which what runs goes on and nothing paid can be made, so a removed E5 would not come back; do not count on them.
 Ampere within 2 OCPU and 12 GB stays. Before that day, one of:
