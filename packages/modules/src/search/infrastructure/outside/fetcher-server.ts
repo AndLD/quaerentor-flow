@@ -77,10 +77,19 @@ export class FetcherServer {
 
   private async step(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const text = await this.bodyOf(request)
-    if (text === undefined) return this.send(response, 413)
+    if (text === undefined) {
+      this.send(response, 413)
+      return
+    }
     const wire = stepOf(text)
-    if (wire?.method !== 'GET' || wire.body !== undefined) return this.send(response, 400)
-    if (this.inFlight >= this.options.maxAtOnce) return this.send(response, 503)
+    if (wire?.method !== 'GET' || wire.body !== undefined) {
+      this.send(response, 400)
+      return
+    }
+    if (this.inFlight >= this.options.maxAtOnce) {
+      this.send(response, 503)
+      return
+    }
     this.inFlight += 1
     const began = Date.now()
     const gone = new AbortController()

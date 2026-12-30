@@ -34,12 +34,13 @@ export function createOutsideDoor(parts: {
   return new OutsideDoor({
     limits: new SourceLimits(new PrismaSourceLimits(parts.database), parts.log),
     turns: parts.redisUrl === undefined ? own : new FailSafeTurns(new RedisTurns(parts.redisUrl), own, parts.log),
-    choice: choiceOf(parts),
+    choice: createTransportChoice(parts),
     observer: UNOBSERVED
   })
 }
 
-function choiceOf(parts: Parameters<typeof createOutsideDoor>[0]): TransportChoice {
+/** The choice of the transport of a process: the main server alone, or the list of the fetching servers where the process can use it (28.4). */
+export function createTransportChoice(parts: Parameters<typeof createOutsideDoor>[0]): TransportChoice {
   const main = new BuiltInTransport(parts.requests)
   const { requestsOver, cipher } = parts
   if (requestsOver === undefined || cipher === undefined) return new OnlyTransport(main)

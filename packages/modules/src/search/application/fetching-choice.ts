@@ -77,7 +77,7 @@ export interface FetchingChoiceParts {
  * Which servers may fetch a source (record 0015, 28.4), by the list and the rules as they stand now, asked at each turn: a request that waits belongs
  * to its source and to no server, and meets the new rules the next time it asks. The list is read whole, once in a while and never for each request;
  * a list that cannot be read leaves the last one, or the main server alone. A server of the list that is paused, that has no rule, or that did not answer
- * a moment ago is left out; the main server is first, and those with the fewer requests on their way come before the others.
+ * a moment ago is left out; those with the fewest requests on their way come first, and the others take turns.
  */
 export class FetchingChoice implements TransportChoice {
   private readonly now: () => number
@@ -87,6 +87,7 @@ export class FetchingChoice implements TransportChoice {
   private readAt = Number.NEGATIVE_INFINITY
   private reading: Promise<void> | undefined
   private generation = 0
+  private asks = 0
 
   constructor(private readonly parts: FetchingChoiceParts) {
     this.now = parts.now ?? Date.now
@@ -117,8 +118,12 @@ export class FetchingChoice implements TransportChoice {
     for (const { server, transport } of servers) {
       if (mayRead(snapshot, server, source) && transport.downUntil <= now) candidates.push(transport)
     }
-    // Stable: of two with as many requests on their way, the one that stands first in the list keeps its place
-    return candidates.sort((one, other) => one.inFlight - other.inFlight)
+    // Those with the fewest requests on their way first; of those with as many, each ask begins with the next one, so that requests that come at the
+    // same moment, when none is on its way yet, are shared and not all given to the first
+    const start = this.asks++
+    const place = (candidate: Tracked): number =>
+      (candidates.indexOf(candidate) - (start % candidates.length) + candidates.length) % candidates.length
+    return [...candidates].sort((one, other) => one.inFlight - other.inFlight || place(one) - place(other))
   }
 
   private alone(): Plan {

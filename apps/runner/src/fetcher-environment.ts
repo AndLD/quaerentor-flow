@@ -19,7 +19,11 @@ export const fetcherEnvironmentSchema = z
     FETCHER_TLS_KEY_FILE: z.string().min(1).optional(),
     LOG_LEVEL: logLevelSchema
   })
-  .refine((environment) => (environment.FETCHER_TLS_CERT_FILE === undefined) === (environment.FETCHER_TLS_KEY_FILE === undefined), {
-    message: 'FETCHER_TLS_CERT_FILE and FETCHER_TLS_KEY_FILE are given together or not at all',
-    path: ['FETCHER_TLS_CERT_FILE']
-  })
+  .refine(
+    (environment) =>
+      (environment.FETCHER_TLS_CERT_FILE === undefined) === (environment.FETCHER_TLS_KEY_FILE === undefined),
+    {
+      error: 'FETCHER_TLS_CERT_FILE and FETCHER_TLS_KEY_FILE are given together or not at all',
+      path: ['FETCHER_TLS_CERT_FILE']
+    }
+  )

@@ -27,6 +27,10 @@ export class FetchingRefused extends Error {
   }
 }
 
+/** The rules as the JSON that the store keeps. */
+const jsonOf = (rules: Readonly<Record<string, ReadsRule>>): Prisma.InputJsonValue =>
+  JSON.parse(JSON.stringify(rules)) as Prisma.InputJsonValue
+
 const RULE_KINDS = new Set(['all', 'only', 'except'])
 
 /** The rule in a stored value, or nothing when it is not one: a rule that cannot be read leaves its server reading nothing. */
@@ -99,8 +103,8 @@ export class PrismaFetchingServers implements FetchingStore {
       if (unknown.length > 0) throw new FetchingRefused(`there is no fetching server named ${unknown.join(', ')}`)
       await tx.outsideFetchingRules.upsert({
         where: { id: 1 },
-        create: { id: 1, rules: rules as unknown as Prisma.InputJsonValue, updatedAt: this.now() },
-        update: { rules: rules as unknown as Prisma.InputJsonValue, updatedAt: this.now() }
+        create: { id: 1, rules: jsonOf(rules), updatedAt: this.now() },
+        update: { rules: jsonOf(rules), updatedAt: this.now() }
       })
     }, readAtVersion)
   }
@@ -129,14 +133,8 @@ export class PrismaFetchingServers implements FetchingStore {
         throw new FetchingRefused(`there is no fetching server named ${name}`)
       }
       const record = await tx.outsideFetchingRules.findUnique({ where: { id: 1 } })
-      const rules = rulesOf(record?.rules)
-      if (name in rules) {
-        delete rules[name]
-        await tx.outsideFetchingRules.update({
-          where: { id: 1 },
-          data: { rules: rules as unknown as Prisma.InputJsonValue, updatedAt: this.now() }
-        })
-      }
+      const kept = Object.fromEntries(Object.entries(rulesOf(record?.rules)).filter(([ruled]) => ruled !== name))
+      await tx.outsideFetchingRules.update({ where: { id: 1 }, data: { rules: jsonOf(kept), updatedAt: this.now() } })
     })
   }
 

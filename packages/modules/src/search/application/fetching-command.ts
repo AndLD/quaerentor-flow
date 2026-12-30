@@ -35,7 +35,9 @@ A public address is where the server goes out from, as the sites see it: "main" 
 
 const ruleText = (rule: ReadsRule | undefined): string => {
   if (rule === undefined) return 'nothing yet'
-  return rule.kind === 'all' ? 'everything' : `${rule.kind === 'only' ? 'only' : 'everything except'} ${rule.sources.join(', ')}`
+  return rule.kind === 'all'
+    ? 'everything'
+    : `${rule.kind === 'only' ? 'only' : 'everything except'} ${rule.sources.join(', ')}`
 }
 
 /** A secret of 48 random bytes, as text. */
@@ -59,7 +61,9 @@ export async function fetchingServersCommand(
       print(`Version ${String(version)}`)
       print(`main (built in): ${ruleText(rules[MAIN_SERVER] ?? READS_ALL)}`)
       for (const server of servers) {
-        print(`${server.name} at ${server.address}, out by ${server.publicAddress}${server.paused ? ' (paused)' : ''}: ${ruleText(rules[server.name])}`)
+        print(
+          `${server.name} at ${server.address}, out by ${server.publicAddress}${server.paused ? ' (paused)' : ''}: ${ruleText(rules[server.name])}`
+        )
       }
       return 0
     }
@@ -74,7 +78,9 @@ export async function fetchingServersCommand(
       })
       print(`Added ${name}. It reads nothing until you say what: reads ${name} all | only ... | except ...`)
       print(`Its secret, shown once: ${secret}`)
-      print('Start the fetching server with it as FETCHER_SECRET (docs/operations/service-deployment.md, "The fetching servers").')
+      print(
+        'Start the fetching server with it as FETCHER_SECRET (docs/operations/service-deployment.md, "The fetching servers").'
+      )
       return 0
     }
     if (command === 'reads' && name !== undefined && rest.length >= 1) {

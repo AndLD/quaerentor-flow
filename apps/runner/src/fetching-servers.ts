@@ -15,7 +15,10 @@ async function main(): Promise<number> {
   try {
     return await fetchingServersCommand(
       process.argv.slice(2),
-      { admin: new PrismaFetchingServers(database), encrypter: new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY) },
+      {
+        admin: new PrismaFetchingServers(database),
+        encrypter: new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY)
+      },
       (line) => process.stdout.write(`${line}\n`)
     )
   } finally {

@@ -24,6 +24,8 @@ export interface ChoiceScope {
  */
 export interface TransportChoice {
   refresh?(): Promise<void>
+  /** Makes the next ask read the rules again: the page of the admins calls it after a save in its own process. */
+  forget?(): void
   candidatesOf(source: string, scope?: ChoiceScope): readonly OutsideTransport[]
 }
 
