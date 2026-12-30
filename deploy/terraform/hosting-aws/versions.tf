@@ -1,5 +1,6 @@
-# The server of the service in AWS (task 16.12): one EC2 machine, its network and its elastic address, in the account that holds the sign-in.
-# Read by Terraform and by OpenTofu alike; only the owner applies a plan. The guide: docs/operations/hosting.md, the section on AWS.
+# The server of the service in AWS (task 16.12): one Lightsail machine with a static address, in the account that holds the sign-in, and the
+# scheduler that deletes it on a day given. Read by Terraform and by OpenTofu alike; only the owner applies a plan. The guide:
+# docs/operations/hosting.md, the section on AWS.
 
 terraform {
   required_version = ">= 1.8.0"
@@ -28,3 +29,5 @@ provider "aws" {
     }
   }
 }
+
+data "aws_caller_identity" "me" {}

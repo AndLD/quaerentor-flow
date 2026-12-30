@@ -1,181 +1,238 @@
 locals {
   name = "quaerentor-${var.environment}"
 
-  # Every port that is open, and to whom. SSH is open everywhere because the deployment comes from GitHub, whose addresses change; it takes a
-  # key only. The database is outside AWS, and Redis answers only inside its VM. A rule that this list does not name does not exist
-  tcp_ports = [22, 80, 443]
-  udp_ports = [443] # HTTP/3
+  # The one bundle that is made: 2 processors, 4 GB, 80 GB of disk, 4 TB of transfer and a public address, for 24 USD a month in all
+  bundle            = "medium_3_0"
+  bundle_usd_month  = 24
+  blueprint         = "ubuntu_24_04" # x86_64
+  tcp_ports         = [22, 80, 443]
+  udp_ports         = [443] # HTTP/3
+  deletion_at       = "${var.deletion_date}T12:00:00"
+  release_at        = formatdate("YYYY-MM-DD'T'hh:mm:ss", timeadd("${var.deletion_date}T12:00:00Z", "10m")) # after the machine is gone: its address is released alone
+  reminder_at       = formatdate("YYYY-MM-DD'T'hh:mm:ss", timeadd("${var.deletion_date}T12:00:00Z", "-720h"))
+  reminder_pending  = timecmp("${local.reminder_at}Z", plantimestamp()) > 0
+  credit_first_day  = "2027-01-01"
+  credit_last_day   = "2027-09-18"
+  budget_thresholds = [50, 75, 90]
 
-  monthly_budget_usd = 45
+  # About, by days of 30.4 to the month: the price of the bundle from the day of the plan to the day of the deletion
+  days_to_deletion = max(0, (tonumber(formatdate("YYYY", "${var.deletion_date}T00:00:00Z")) - tonumber(formatdate("YYYY", plantimestamp()))) * 365 + (tonumber(formatdate("M", "${var.deletion_date}T00:00:00Z")) - tonumber(formatdate("M", plantimestamp()))) * 30.4 + (tonumber(formatdate("D", "${var.deletion_date}T00:00:00Z")) - tonumber(formatdate("D", plantimestamp()))))
+  cost_until_usd   = ceil(local.days_to_deletion / 30.4 * local.bundle_usd_month)
 }
 
-# Canonical's own image, by its name; a newer one never replaces the machine (ignore_changes below)
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"]
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-arm64-server-*"]
-  }
-
-  filter {
-    name   = "architecture"
-    values = ["arm64"]
-  }
-}
-
-resource "aws_vpc" "service" {
-  cidr_block           = "10.0.0.0/16"
-  enable_dns_hostnames = true
-
-  tags = { Name = local.name }
-}
-
-resource "aws_internet_gateway" "service" {
-  vpc_id = aws_vpc.service.id
-
-  tags = { Name = local.name }
-}
-
-resource "aws_subnet" "service" {
-  vpc_id                  = aws_vpc.service.id
-  cidr_block              = "10.0.0.0/24"
-  availability_zone       = "${var.region}${var.zone_letter}"
-  map_public_ip_on_launch = false # the elastic address below is its only one
-
-  tags = { Name = local.name }
-}
-
-resource "aws_route_table" "service" {
-  vpc_id = aws_vpc.service.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.service.id
-  }
-
-  tags = { Name = local.name }
-}
-
-resource "aws_route_table_association" "service" {
-  subnet_id      = aws_subnet.service.id
-  route_table_id = aws_route_table.service.id
-}
-
-resource "aws_security_group" "service" {
-  name        = local.name
-  description = "SSH, HTTP and HTTPS of the service, and nothing else"
-  vpc_id      = aws_vpc.service.id
-
-  tags = { Name = local.name }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "tcp" {
-  for_each = toset([for port in local.tcp_ports : tostring(port)])
-
-  security_group_id = aws_security_group.service.id
-  ip_protocol       = "tcp"
-  from_port         = tonumber(each.key)
-  to_port           = tonumber(each.key)
-  cidr_ipv4         = "0.0.0.0/0"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "udp" {
-  for_each = toset([for port in local.udp_ports : tostring(port)])
-
-  security_group_id = aws_security_group.service.id
-  ip_protocol       = "udp"
-  from_port         = tonumber(each.key)
-  to_port           = tonumber(each.key)
-  cidr_ipv4         = "0.0.0.0/0"
-}
-
-# Terraform removes the group's own rule of egress: the server reaches the database, the registry, Let's Encrypt and the bucket of the backups
-resource "aws_vpc_security_group_egress_rule" "all" {
-  security_group_id = aws_security_group.service.id
-  ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
-}
-
-resource "aws_key_pair" "service" {
-  key_name   = local.name
+resource "aws_lightsail_key_pair" "service" {
+  name       = local.name
   public_key = var.ssh_public_key
 }
 
-resource "aws_instance" "host" {
-  ami                         = data.aws_ami.ubuntu.id
-  instance_type               = var.instance_type
-  subnet_id                   = aws_subnet.service.id
-  vpc_security_group_ids      = [aws_security_group.service.id]
-  key_name                    = aws_key_pair.service.key_name
-  associate_public_ip_address = false
+resource "aws_lightsail_instance" "host" {
+  name              = local.name
+  availability_zone = "${var.region}${var.zone_letter}"
+  blueprint_id      = local.blueprint
+  bundle_id         = local.bundle
+  key_pair_name     = aws_lightsail_key_pair.service.name
+  ip_address_type   = "ipv4"
 
-  # A removal has to be asked twice, here and in the plan: the server holds the queue, the certificates and the releases
-  disable_api_termination = true
+  # Once, at the first start: a swap file of 2 GB as a safety net. Ubuntu's image opens no port of its own: the rules below are the only firewall,
+  # and the deployment brings the rest
+  user_data = <<-EOT
+    #!/bin/sh
+    [ -e /swapfile ] || { fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab; }
+  EOT
 
-  # No role: the server calls no AWS API (the buckets are Oracle's, with their own keys), so a request that the service is tricked into making has
-  # no identity to take. And the metadata answers only a request with a session token, which one hop reaches: the containers' network is a hop more
-  metadata_options {
-    http_endpoint               = "enabled"
-    http_tokens                 = "required"
-    http_put_response_hop_limit = 1
-  }
-
-  # "standard": when the credits of the burst are spent the processor is held to its baseline, and nothing is charged for more
-  # ("unlimited", the default of this family, is billed)
-  credit_specification {
-    cpu_credits = "standard"
-  }
-
-  root_block_device {
-    volume_type           = "gp3"
-    volume_size           = 40
-    encrypted             = true
-    delete_on_termination = true
-  }
-
-  # Once, at the first start, and without the network: a swap file as a safety net. Ubuntu's image on AWS opens no port of its own: the group above
-  # is the only firewall, and the deployment brings the rest
-  user_data = join("\n", ["#cloud-config", yamlencode({
-    swap = { filename = "/swapfile", size = 2147483648, maxsize = 2147483648 }
-  })])
+  # No add_on: the automatic snapshot costs, and nothing here wants one (the database is at Neon, the files and the backups are in Oracle's storage)
 
   tags = { Name = local.name }
 
   lifecycle {
-    # A newer image, another key or another first start would replace the machine with everything on it
-    ignore_changes = [ami, user_data, key_name]
+    # A newer blueprint, another key or another first start would replace the machine with everything on it
+    ignore_changes = [blueprint_id, user_data, key_pair_name]
   }
 }
 
-# The website's address: it outlives the machine behind it, so the domain's records stay
-resource "aws_eip" "website" {
-  domain = "vpc"
-
-  tags = { Name = local.name }
-
-  depends_on = [aws_internet_gateway.service]
+# The website's address: free while it is attached, and released by the scheduler after the machine goes (it costs when it stands alone)
+resource "aws_lightsail_static_ip" "website" {
+  name = local.name
 }
 
-resource "aws_eip_association" "website" {
-  instance_id   = aws_instance.host.id
-  allocation_id = aws_eip.website.id
+resource "aws_lightsail_static_ip_attachment" "website" {
+  static_ip_name = aws_lightsail_static_ip.website.name
+  instance_name  = aws_lightsail_instance.host.name
 }
 
-# An alarm only: it stops nothing. The email is asked to confirm it once, by a link
-resource "aws_budgets_budget" "account" {
-  name         = local.name
-  budget_type  = "COST"
-  limit_amount = tostring(local.monthly_budget_usd)
-  limit_unit   = "USD"
-  time_unit    = "MONTHLY"
+# These ports, and no other: the resource sets the whole list (the machine's default is 22 and 80)
+resource "aws_lightsail_instance_public_ports" "website" {
+  instance_name = aws_lightsail_instance.host.name
 
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    threshold                  = 100
-    threshold_type             = "PERCENTAGE"
-    notification_type          = "ACTUAL"
-    subscriber_email_addresses = [var.alert_email]
+  dynamic "port_info" {
+    for_each = local.tcp_ports
+
+    content {
+      protocol  = "tcp"
+      from_port = port_info.value
+      to_port   = port_info.value
+      cidrs     = ["0.0.0.0/0"]
+    }
+  }
+
+  dynamic "port_info" {
+    for_each = local.udp_ports
+
+    content {
+      protocol  = "udp"
+      from_port = port_info.value
+      to_port   = port_info.value
+      cidrs     = ["0.0.0.0/0"]
+    }
+  }
+}
+
+# The end of the money. The credit is used up in a few months and the account is on the paid plan with no hard limit, and a stopped machine
+# costs as much as a running one, so the machine is deleted on a day given, by AWS's own scheduler and not by a program of ours. Nothing is lost
+# with it: the database is at Neon, the files and the backups in Oracle's storage
+resource "aws_iam_role" "scheduler" {
+  name        = "${local.name}-scheduler"
+  description = "Lets the scheduler delete the one machine and release its one address, and send the reminder, and nothing else"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRole"
+      Principal = { Service = "scheduler.amazonaws.com" }
+      Condition = { StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.me.account_id } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "scheduler" {
+  name = "delete-only-this"
+  role = aws_iam_role.scheduler.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = "lightsail:DeleteInstance", Resource = aws_lightsail_instance.host.arn },
+      { Effect = "Allow", Action = "lightsail:ReleaseStaticIp", Resource = aws_lightsail_static_ip.website.arn },
+      { Effect = "Allow", Action = "sns:Publish", Resource = aws_sns_topic.reminder.arn },
+    ]
+  })
+}
+
+resource "aws_scheduler_schedule" "delete_machine" {
+  name                         = "${local.name}-delete-machine"
+  description                  = "Deletes the machine on ${var.deletion_date}: nothing is charged after it"
+  schedule_expression          = "at(${local.deletion_at})"
+  schedule_expression_timezone = "UTC"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = "arn:aws:scheduler:::aws-sdk:lightsail:deleteInstance"
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ InstanceName = aws_lightsail_instance.host.name, ForceDeleteAddOns = true })
+
+    retry_policy {
+      maximum_retry_attempts = 5
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = local.cost_until_usd <= var.credit_usd
+      error_message = "The machine up to ${var.deletion_date} would cost about ${local.cost_until_usd} USD at ${local.bundle_usd_month} a month, and the credit pays ${var.credit_usd}: choose an earlier day."
+    }
+  }
+}
+
+resource "aws_scheduler_schedule" "release_address" {
+  name                         = "${local.name}-release-address"
+  description                  = "Releases the address ten minutes after the machine: one that stands alone is charged"
+  schedule_expression          = "at(${local.release_at})"
+  schedule_expression_timezone = "UTC"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = "arn:aws:scheduler:::aws-sdk:lightsail:releaseStaticIp"
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ StaticIpName = aws_lightsail_static_ip.website.name })
+
+    retry_policy {
+      maximum_retry_attempts = 5
+    }
+  }
+}
+
+# A month before: an email to the owner, who moves the day or goes on by paying. It exists while its time is in the future; once it has been
+# sent, a later plan takes the finished schedule away, which is harmless
+resource "aws_sns_topic" "reminder" {
+  name = "${local.name}-deletion"
+}
+
+resource "aws_sns_topic_subscription" "reminder" {
+  topic_arn = aws_sns_topic.reminder.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_scheduler_schedule" "reminder" {
+  count = local.reminder_pending ? 1 : 0
+
+  name                         = "${local.name}-deletion-reminder"
+  description                  = "Tells the owner that the machine is deleted in 30 days"
+  schedule_expression          = "at(${local.reminder_at})"
+  schedule_expression_timezone = "UTC"
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = "arn:aws:scheduler:::aws-sdk:sns:publish"
+    role_arn = aws_iam_role.scheduler.arn
+    input = jsonencode({
+      TopicArn = aws_sns_topic.reminder.arn
+      Subject  = "Quaerentor: the server is deleted on ${var.deletion_date}"
+      Message  = "The server of the service is deleted by the scheduler on ${var.deletion_date} at 12:00 UTC, which is in 30 days. To move the day or to go on by paying, see docs/operations/hosting.md, the section on AWS."
+    })
+
+    retry_policy {
+      maximum_retry_attempts = 5
+    }
+  }
+}
+
+# Alarms only: they stop nothing. They count what is used before the credit takes any of it, over the whole life of the credit (a budget of one
+# year, which ends on the credit's last day), in the account as a whole, so the small things of the sign-in count too. Each email is asked to
+# confirm once, by a link
+resource "aws_budgets_budget" "credit" {
+  name              = "${local.name}-credit"
+  budget_type       = "COST"
+  limit_amount      = tostring(var.credit_usd)
+  limit_unit        = "USD"
+  time_unit         = "ANNUALLY"
+  time_period_start = "${local.credit_first_day}_00:00"
+  time_period_end   = "${local.credit_last_day}_00:00"
+
+  cost_types {
+    include_credit = false
+    include_refund = false
+  }
+
+  dynamic "notification" {
+    for_each = local.budget_thresholds
+
+    content {
+      comparison_operator        = "GREATER_THAN"
+      threshold                  = notification.value
+      threshold_type             = "PERCENTAGE"
+      notification_type          = "ACTUAL"
+      subscriber_email_addresses = [var.alert_email]
+    }
   }
 }

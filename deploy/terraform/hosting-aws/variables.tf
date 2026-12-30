@@ -26,21 +26,6 @@ variable "zone_letter" {
   }
 }
 
-variable "instance_type" {
-  description = <<-EOT
-    The machine's type, of two only, both Arm (the images of the service exist for arm64):
-    t4g.medium: 2 processors, 4 GB, the default; the service needs 1.8 GB at most.
-    t4g.large: 2 processors, 8 GB, for when 4 GB is not enough.
-  EOT
-  type        = string
-  default     = "t4g.medium"
-
-  validation {
-    condition     = contains(["t4g.medium", "t4g.large"], var.instance_type)
-    error_message = "The type is t4g.medium or t4g.large; no other is made."
-  }
-}
-
 variable "ssh_public_key" {
   description = "The public key that opens the server over SSH, for the user ubuntu; its private half stays with the owner."
   type        = string
@@ -52,11 +37,47 @@ variable "ssh_public_key" {
 }
 
 variable "alert_email" {
-  description = "Where the alarm of the budget goes. AWS asks this address to confirm, once, by a link in an email."
+  description = "Where the alarms of the budget and the reminder of the deletion go. AWS asks this address to confirm, once each, by a link in an email."
   type        = string
 
   validation {
     condition     = can(regex("^[^@\\s,;<>]+@[^@\\s,;<>]+$", var.alert_email))
     error_message = "Give one email address."
+  }
+}
+
+variable "deletion_date" {
+  description = <<-EOT
+    The day, as YYYY-MM-DD, on which AWS's own scheduler deletes the machine and releases its address, at 12:00 UTC. It has no default: a machine
+    that costs money is never left with no end. A stopped Lightsail machine costs its full price, so deleting is the only way that it stops costing.
+    The credit of the account ends on 2027-09-18, so a day after 2027-09-11 is refused; so is one in the past, and one that the credit does not pay
+    for at the price of the bundle (see credit_usd).
+  EOT
+  type        = string
+
+  validation {
+    condition     = can(regex("^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", var.deletion_date))
+    error_message = "Give the day as YYYY-MM-DD."
+  }
+
+  validation {
+    condition     = !can(regex("^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", var.deletion_date)) || timecmp("${var.deletion_date}T12:00:00Z", "2027-09-11T23:59:59Z") <= 0
+    error_message = "The credit ends on 2027-09-18: a day after 2027-09-11 is refused."
+  }
+
+  validation {
+    condition     = !can(regex("^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", var.deletion_date)) || timecmp("${var.deletion_date}T12:00:00Z", plantimestamp()) > 0
+    error_message = "The day is in the past."
+  }
+}
+
+variable "credit_usd" {
+  description = "What the account's credit pays, in USD: the plan is refused when the machine up to its deletion costs more (at the bundle's price)."
+  type        = number
+  default     = 120
+
+  validation {
+    condition     = var.credit_usd > 0
+    error_message = "The credit is a positive amount."
   }
 }
