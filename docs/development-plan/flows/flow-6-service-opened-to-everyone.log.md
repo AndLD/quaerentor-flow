@@ -3989,3 +3989,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-240
 - **Executor:** session · **Worker:** `local_26ac0b8a-3396-4e53-a518-1558be22ebd1` (f6-r59-i-240) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 59
+
+### 2026-12-30 09:06 — step 10p ended: partial
+- **Unit:** I-240
+- **Status:** done, #873 (792d104d) merged at 07:47, 21 checks green, the trees equal: the list of the invitation links is folded with its count, the clean-up opens in a window, the bots of a reader are links for an admin with `bots.view`. No migration. The page was not looked at by eye
+- **For the note of the release:** going back to `0.2.14` is safe
+
+### 2026-12-30 09:06 — step 10p ended: partial
+- **Unit:** 28.1
+- **Status:** done, #872 (c961c447) merged at 09:05, 21 checks green, the trees equal: the door, the turns on Redis, the table of the limits, Google News through the door at 2 to 3 seconds. Migration `20270106100000`, an empty table. An Opus review, whose two worst findings (a spent key held up every other key of its source; a late answer of Redis gave a turn of the past) are fixed. One rerun in CI, for the known flaky test of the library
+- **For the note of the release:** going back to `0.2.14` is safe; with Redis away each process keeps the limits by itself; a changed limit reaches the other process within 5 seconds
+- **Left as it is:** the turns go by the clock of the process that asks, which is right while one VM holds the runner and the API
+
+### 2026-12-30 09:06 — decision D0: wave 59 done; wave 60 started: 28.2, 28.4
+- **Units:** 28.2 (3 SP) and 28.4 (5 SP), both on 28.1; their sessions are released with "Go:"
+- **Gate:** 5-hour 26% (resets 2026-12-30T09:40:00Z), weekly 62% (resets 2027-01-03T21:00:00Z), account 2; the row of 7 SP took 23% and 3%, so this one fits both windows
+
+### 2026-12-30 09:06 — step 10p started
+- **Unit:** 28.2
+- **Executor:** session · **Worker:** `local_a2ba3eda-8278-43df-9c9a-83901c99362d` (f6-r60-28-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 60
+
+### 2026-12-30 09:06 — step 10p started
+- **Unit:** 28.4
+- **Executor:** session · **Worker:** `local_87fbb326-2d97-44f7-ab2c-8f307e2c2d31` (f6-r60-28-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 60
