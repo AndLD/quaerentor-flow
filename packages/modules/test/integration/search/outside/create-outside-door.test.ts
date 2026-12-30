@@ -55,6 +55,15 @@ describe('the door that a process builds', () => {
     expect(Date.now() - began).toBeGreaterThanOrEqual(1900)
   })
 
+  it('closes the connections that it opened to Redis, and has none to close where it has no Redis', async () => {
+    const without = createOutsideDoor({ requests, database, log: silent, redisUrl: undefined })
+    await expect(without.close()).resolves.toBeUndefined()
+
+    // A closed port: the connections are made at the first command, so closing them with none made is as harmless
+    const shared = createOutsideDoor({ requests, database, log: silent, redisUrl: 'redis://127.0.0.1:1' })
+    await expect(shared.close()).resolves.toBeUndefined()
+  })
+
   it('keeps the turns on the queue’s Redis where it has one, shared with the other processes, and reads the limits of the store', async () => {
     const source = `limited-${randomUUID()}.example`
     await database.outsideSourceLimit.create({
