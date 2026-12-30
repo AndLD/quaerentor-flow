@@ -18,6 +18,7 @@ const CRITERIA = {
     groupName: 'Назва групи',
     groupWords: 'Слова, що виключають',
     googleNews: 'Google News',
+    bingNews: 'Bing News',
     tavily: 'Пошук в інтернеті (Tavily)',
     noSource: 'Увімкніть хоча б одне джерело.',
     blocked: 'Заблоковані сайти',
@@ -40,6 +41,7 @@ const CRITERIA = {
     groupName: 'Group name',
     groupWords: 'Words that exclude',
     googleNews: 'Google News',
+    bingNews: 'Bing News',
     tavily: 'Web search (Tavily)',
     noSource: 'Switch on at least one source.',
     blocked: 'Blocked sites',
@@ -113,6 +115,36 @@ for (const language of ['uk', 'en'] as const) {
 
       await page.getByRole('link', { name: text.back }).click()
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Energy news')
+    })
+
+    test('offer Bing News beside Google News, switched off, and add it to the bot in its market once it is switched on (28.6)', async ({
+      page
+    }) => {
+      await page.goto(`/${language}/app/bots/${id}/search`)
+      const bing = page.getByRole('checkbox', { name: text.bingNews })
+      await expect(bing).not.toBeChecked()
+      await expect(page.getByRole('checkbox', { name: text.googleNews })).toBeChecked()
+      expect((await savedBot(page, id)).configuration.sources.sources.map(({ kind }) => kind)).toEqual(['google-news-rss'])
+      await noOverflow(page)
+
+      await bing.click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
+
+      await expect(page.getByRole('status')).toHaveText(text.saved)
+      const { configuration } = await savedBot(page, id)
+      expect(configuration.sources.sources).toMatchObject([
+        { kind: 'google-news-rss', enabled: true },
+        {
+          kind: 'bing-news-rss',
+          enabled: true,
+          market: language === 'uk' ? 'uk-UA' : 'en-US',
+          url: 'https://www.bing.com/news/search',
+          searchesPerRun: 1
+        }
+      ])
+      await page.reload()
+      await expect(page.getByRole('checkbox', { name: text.bingNews })).toBeChecked()
+      await noOverflow(page)
     })
 
     test('refuse a query too long on its field and a bot with no source, and nothing is saved', async ({ page }) => {
