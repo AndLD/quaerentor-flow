@@ -165,6 +165,24 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     })
   ],
   'admin/library': [at('admin', '/admin/library')],
+  'admin/outside-sources': [
+    at('admin', '/admin/outside-sources'),
+    // With the form of a limit open and a pause refused, which shows its reason (28.5): the long names of the hosts must wrap too
+    at('admin', '/admin/outside-sources', async (page, language) => {
+      const outside = messages[language].AdminOutsideSources
+      const long = `${'a'.repeat(60)}.${'b'.repeat(60)}.example`
+      await page.request.put(`/api/admin/outside-sources/${long}/limit`, {
+        data: { pause: { fromMs: 1000, toMs: 2000 }, perMinute: 10, perHour: null, atOnce: null, tries: 3 }
+      })
+      await page.reload()
+      const card = page.getByRole('region', { name: long })
+      await card.getByText(outside.changeLimit, { exact: true }).click()
+      await card.getByRole('textbox', { name: outside.limit.pauseFrom }).fill('5')
+      await card.getByRole('textbox', { name: outside.limit.pauseTo }).fill('1')
+      await card.getByRole('button', { name: outside.limit.save }).click()
+      await expect(card.getByText(outside.limit.errors.pauseOrder)).toBeVisible()
+    })
+  ],
   'admin/notices': [
     at('admin', '/admin/notices'),
     // On the last language tab, which holds the optional text (26.5)

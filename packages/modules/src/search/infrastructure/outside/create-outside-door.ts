@@ -1,4 +1,4 @@
-import type { Logger, OutsideCounts, SecretCipher } from '@quaerentor/kernel'
+import type { FetcherStates, Logger, OutsideCounts, SecretCipher } from '@quaerentor/kernel'
 import type { Database } from '../../../database/index.js'
 import type { DataRequestSpec } from '../../application/data-requests.js'
 import type { DataRequestAnswer } from '../../application/guarded-fetcher.js'
@@ -13,7 +13,14 @@ import { PrismaFetchingServers } from './prisma-fetching-servers.js'
 import { RemoteGuardedFetcher } from './remote-guarded-fetcher.js'
 import { fetcherSecretPlace } from '../../domain/fetching-servers.js'
 import { RemoteTransport, type RequestsOver } from './remote-transport.js'
-import { InMemoryOutsideCounts, InMemoryTurns, RedisOutsideCounts, RedisTurns } from '../../../queue/index.js'
+import {
+  InMemoryFetcherStates,
+  InMemoryOutsideCounts,
+  InMemoryTurns,
+  RedisFetcherStates,
+  RedisOutsideCounts,
+  RedisTurns
+} from '../../../queue/index.js'
 import { PrismaSourceLimits } from './prisma-source-limits.js'
 
 /**
@@ -37,7 +44,10 @@ export function createOutsideDoor(parts: {
   const door = new OutsideDoor({
     limits: new SourceLimits(new PrismaSourceLimits(parts.database), parts.log),
     turns: parts.redisUrl === undefined ? own : new FailSafeTurns(new RedisTurns(parts.redisUrl), own, parts.log),
-    choice: createTransportChoice(parts),
+    choice: createTransportChoice(
+      parts,
+      parts.redisUrl === undefined ? new InMemoryFetcherStates() : new RedisFetcherStates(parts.redisUrl)
+    ),
     observer: new CountingObserver(counts),
     log: parts.log
   })
@@ -45,7 +55,10 @@ export function createOutsideDoor(parts: {
 }
 
 /** The choice of the transport of a process: the main server alone, or the list of the fetching servers where the process can use it (28.4). */
-export function createTransportChoice(parts: Parameters<typeof createOutsideDoor>[0]): TransportChoice {
+export function createTransportChoice(
+  parts: Parameters<typeof createOutsideDoor>[0],
+  states?: FetcherStates
+): TransportChoice {
   const main = new BuiltInTransport(parts.requests)
   const { requestsOver, cipher } = parts
   if (requestsOver === undefined || cipher === undefined) return new OnlyTransport(main)
@@ -62,6 +75,7 @@ export function createTransportChoice(parts: Parameters<typeof createOutsideDoor
         requestsOver
       ),
     log: parts.log,
+    ...(states !== undefined && { states }),
     ...(parts.now !== undefined && { now: parts.now })
   })
 }

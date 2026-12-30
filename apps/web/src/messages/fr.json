@@ -319,6 +319,11 @@
       "title": "Demandes de données",
       "lead": "Les domaines extérieurs que les demandes de données des utilisateurs appellent, comment se sont passés leurs appels, et la liste de blocage des domaines qu’aucune demande ne peut atteindre."
     },
+    "outsideSources": "Sources externes",
+    "outsideSourcesPage": {
+      "title": "Sources externes",
+      "lead": "Les sources que le service lit à l’extérieur : la limite de chacune, à changer ou à désactiver, ses essais, sa file, sa pause après un refus, ce que ses requêtes ont donné et les serveurs qui les exécutent."
+    },
     "search": "Recherche",
     "searchPage": {
       "title": "La recherche",
@@ -3329,7 +3334,10 @@
       "readers_cleanup": "Nettoyage des lecteurs modifié",
       "bots_library_landing_list": "Liste de la page d’accueil modifiée",
       "bots_library_landing_copy": "Ordre d’une liste de la page d’accueil donné aux autres",
-      "bots_library_landing_settings": "Nombres de la page d’accueil fixés"
+      "bots_library_landing_settings": "Nombres de la page d’accueil fixés",
+      "outside_limit_set": "Limite d’une source externe définie",
+      "outside_limit_reset": "Limite d’une source externe remise par défaut",
+      "outside_pause_end": "Pause d’une source externe terminée"
     }
   },
   "AdminPosts": {
@@ -4292,6 +4300,104 @@
     "nothingBlocked": "Aucun domaine n’est bloqué.",
     "unblock": "Retirer de la liste",
     "unblockFor": "Retirer {domain} de la liste de blocage"
+  },
+  "AdminOutsideSources": {
+    "read": "Relire",
+    "reading": "Lecture…",
+    "reach": "Un changement vaut dès la requête suivante. Un processus qui ne l’a pas fait le lit dans les {seconds, number} secondes ; rien ne redémarre.",
+    "sourcesTitle": "Sources nommées",
+    "sourcesLead": "Les sources que le service lit à l’extérieur et qui ont un nom propre. Chacune a une seule limite pour tous les bots, tous les processus et tous les serveurs ensemble : une pause entre deux requêtes, un nombre de requêtes par minute et par heure, et un nombre en même temps. Les attentes entre les essais sont les mêmes pour toutes les sources et ne se changent pas ici.",
+    "hostsTitle": "Hôtes interrogés ces derniers jours",
+    "hostsLead": "Tout autre site interrogé ces 7 derniers jours ou qui a sa propre limite, ceux qui posent le plus de problèmes d’abord : les flux de la bibliothèque et des bots des utilisateurs, et les requêtes de données. Seul l’hôte est conservé, jamais une adresse, ses paramètres ni une réponse.",
+    "noHosts": "Aucun autre hôte n’a été interrogé ces 7 derniers jours.",
+    "firstOf": "Les {shown} premiers de {total} hôtes.",
+    "names": {
+      "google-news": "Google News",
+      "feeds": "Flux et sites"
+    },
+    "setByAdmin": "Définie par un admin.",
+    "isDefault": "La limite du service s’applique.",
+    "limitTitle": "Ce qui retient les requêtes",
+    "nothingHoldsBack": "Rien ne retient les requêtes : elles partent aussitôt, dès que les bots les demandent.",
+    "queueTitle": "En attente maintenant",
+    "nothingWaits": "Aucune requête n’attend son tour.",
+    "waiting": "{count, plural, one {# requête attend} other {# requêtes attendent}}, la plus longue depuis {seconds, number} s.",
+    "fetchedTitle": "Exécutée par",
+    "fetchedBy": "{servers}",
+    "fetchedByNone": "Aucun serveur : personne ne la lit pour l’instant.",
+    "mainServer": "le serveur principal",
+    "pauseTitle": "Pause après un refus",
+    "notPaused": "Pas en pause.",
+    "pausedUntil": "En pause pour tous les bots jusqu’à {time}, après qu’un site a refusé une requête.",
+    "endPause": "Terminer la pause",
+    "working": "En cours…",
+    "countsTitle": "Requêtes",
+    "last24h": "24 heures",
+    "last7d": "7 jours",
+    "countsLabel": "Ce que les requêtes de {source} ont donné",
+    "counts": {
+      "requests": "Requêtes",
+      "refused": "Refusées par le site (429 et semblables)",
+      "triedAgain": "Réessayées",
+      "failed": "Échouées, sans réponse",
+      "empty": "Réponses sans éléments",
+      "leftOut": "Recherches écartées",
+      "noTurn": "Tour non obtenu à temps"
+    },
+    "changeLimit": "Changer la limite",
+    "summary": {
+      "pause": "Une pause de {from, number} à {to, number} s entre deux requêtes",
+      "pauseFixed": "Une pause de {seconds, number} s entre deux requêtes",
+      "perMinute": "Au plus {count, number} requêtes par minute",
+      "perHour": "Au plus {count, number} requêtes par heure",
+      "atOnce": "Au plus {count, number} requêtes en même temps",
+      "tries": "{count, plural, one {# essai} other {# essais}} par requête, le premier compris"
+    },
+    "limit": {
+      "formLabel": "Limite de {source}",
+      "pauseFrom": "Pause de (secondes)",
+      "pauseTo": "Pause jusqu’à (secondes)",
+      "perMinute": "Maximum de requêtes par minute",
+      "perHour": "Maximum de requêtes par heure",
+      "atOnce": "Maximum de requêtes en même temps",
+      "tries": "Essais par requête",
+      "triesHint": "De {min} à {max} ; le premier compte, donc 1 veut dire pas de second essai.",
+      "emptyIsOff": "Une partie laissée vide est désactivée. Quand toutes les parties sont vides, rien ne retient les requêtes. La pause est tirée entre ses deux bouts pour chaque requête ; le même nombre aux deux bouts est une pause fixe, et elle n’est jamais plus longue que 60 secondes.",
+      "save": "Enregistrer la limite",
+      "saving": "Enregistrement…",
+      "switchOff": "Désactiver la limite",
+      "switchOn": "Activer la limite",
+      "putBack": "Remettre la valeur par défaut",
+      "working": "En cours…",
+      "errors": {
+        "pauseOrder": "Le début de la pause dépasse sa fin.",
+        "pauseLong": "Une pause n’est jamais plus longue que {seconds, number} secondes, pour qu’un faux geste n’arrête pas tous les bots.",
+        "pauseShape": "Donnez les deux bouts de la pause en secondes, par exemple 2 et 3, ou laissez les deux vides.",
+        "count": "Un nombre entier de 1 à {most, number}, ou vide.",
+        "tries": "Un nombre entier de {min} à {max}."
+      }
+    },
+    "fetchers": {
+      "title": "Serveurs de récupération",
+      "lead": "Le serveur principal et les serveurs de la liste, s’ils ont répondu à la dernière requête qui leur est parvenue, et ce que chacun lit.",
+      "onlyMain": "Aucun autre serveur dans la liste : le serveur principal récupère tout.",
+      "main": "Serveur principal",
+      "columns": {
+        "name": "Serveur",
+        "address": "Adresse publique",
+        "state": "État",
+        "reads": "Lit"
+      },
+      "paused": "En pause : ne prend aucune nouvelle requête",
+      "answers": "Répond",
+      "answersSince": "Répond depuis {time}",
+      "silentSince": "Ne répond pas depuis {time}",
+      "notAsked": "Pas encore interrogé",
+      "readsAll": "Tout",
+      "readsNothing": "Rien : il n’a pas encore de règle",
+      "readsOnly": "Seulement {sources}",
+      "readsExcept": "Tout sauf {sources}"
+    }
   },
   "AdminLibrary": {
     "search": "Recherche",

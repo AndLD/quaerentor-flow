@@ -319,6 +319,11 @@
       "title": "Data requests",
       "lead": "The outside domains that users’ data requests call, how their calls went, and the block list of domains that no request may reach."
     },
+    "outsideSources": "Outside sources",
+    "outsideSourcesPage": {
+      "title": "Outside sources",
+      "lead": "The sources that the service reads from outside: each one’s limit to change or switch off, its tries, its queue, its pause after a refusal, what its requests came to, and the servers that fetch it."
+    },
     "search": "Search",
     "searchPage": {
       "title": "The search",
@@ -3329,7 +3334,10 @@
       "readers_cleanup": "Clean-up of the readers changed",
       "bots_library_landing_list": "List of the landing page changed",
       "bots_library_landing_copy": "Order of a landing page list given to the others",
-      "bots_library_landing_settings": "Numbers of the landing page set"
+      "bots_library_landing_settings": "Numbers of the landing page set",
+      "outside_limit_set": "Limit of an outside source set",
+      "outside_limit_reset": "Limit of an outside source put back to the default",
+      "outside_pause_end": "Pause of an outside source ended"
     }
   },
   "AdminPosts": {
@@ -4292,6 +4300,104 @@
     "nothingBlocked": "No domain is blocked.",
     "unblock": "Take off the list",
     "unblockFor": "Take {domain} off the block list"
+  },
+  "AdminOutsideSources": {
+    "read": "Read again",
+    "reading": "Reading…",
+    "reach": "A change holds from the next request. A process that did not make it reads it within {seconds, number} seconds; nothing restarts.",
+    "sourcesTitle": "Sources with a name",
+    "sourcesLead": "The sources that the service reads from outside by a name of their own. Each has one limit for every bot, every process and every server together: a pause between two requests, a number of requests in a minute and in an hour, and a number at once. The waits between the tries are the same for every source and are not changed here.",
+    "hostsTitle": "Hosts asked in the last days",
+    "hostsLead": "Every other site that was asked in the last 7 days or has a limit of its own, the ones with the most trouble first: the feeds of the library and of the users’ bots, and the data requests. Only the host is kept, never an address, its query or an answer.",
+    "noHosts": "No other host was asked in the last 7 days.",
+    "firstOf": "The first {shown} of {total} hosts.",
+    "names": {
+      "google-news": "Google News",
+      "feeds": "Feeds and sites"
+    },
+    "setByAdmin": "Set by an admin.",
+    "isDefault": "The limit of the service stands.",
+    "limitTitle": "What holds its requests back",
+    "nothingHoldsBack": "Nothing holds the requests back: they go out at once, as fast as the bots ask.",
+    "queueTitle": "Waiting now",
+    "nothingWaits": "No request waits for its turn.",
+    "waiting": "{count, plural, one {# request waits} other {# requests wait}}, the longest for {seconds, number} s.",
+    "fetchedTitle": "Fetched by",
+    "fetchedBy": "{servers}",
+    "fetchedByNone": "No server: nothing reads it now.",
+    "mainServer": "the main server",
+    "pauseTitle": "Paused after a refusal",
+    "notPaused": "Not paused.",
+    "pausedUntil": "Paused for every bot until {time}, after a site refused a request.",
+    "endPause": "End the pause",
+    "working": "Working…",
+    "countsTitle": "Requests",
+    "last24h": "24 hours",
+    "last7d": "7 days",
+    "countsLabel": "What the requests of {source} came to",
+    "counts": {
+      "requests": "Requests",
+      "refused": "Refused by the site (429 and alike)",
+      "triedAgain": "Tried again",
+      "failed": "Failed, no answer",
+      "empty": "Answers with no items",
+      "leftOut": "Searches left out",
+      "noTurn": "Gave up waiting for a turn"
+    },
+    "changeLimit": "Change the limit",
+    "summary": {
+      "pause": "A pause of {from, number} to {to, number} s between two requests",
+      "pauseFixed": "A pause of {seconds, number} s between two requests",
+      "perMinute": "At most {count, number} requests in a minute",
+      "perHour": "At most {count, number} requests in an hour",
+      "atOnce": "At most {count, number} requests at once",
+      "tries": "{count, plural, one {# try} other {# tries}} for a request, the first counted"
+    },
+    "limit": {
+      "formLabel": "Limit of {source}",
+      "pauseFrom": "Pause from (seconds)",
+      "pauseTo": "Pause to (seconds)",
+      "perMinute": "Most requests in a minute",
+      "perHour": "Most requests in an hour",
+      "atOnce": "Most requests at once",
+      "tries": "Tries for a request",
+      "triesHint": "From {min} to {max}; the first is counted, so 1 means no second try.",
+      "emptyIsOff": "A part left empty is off. With every part empty nothing holds the requests back. A pause is drawn between its two ends for each request; the same number at both ends is a fixed pause, and it is never longer than 60 seconds.",
+      "save": "Save the limit",
+      "saving": "Saving…",
+      "switchOff": "Switch the limit off",
+      "switchOn": "Switch the limit on",
+      "putBack": "Put back the default",
+      "working": "Working…",
+      "errors": {
+        "pauseOrder": "The start of the pause is over its end.",
+        "pauseLong": "A pause is never longer than {seconds, number} seconds, so that a slip of the hand does not stop every bot.",
+        "pauseShape": "Give both ends of the pause as seconds, such as 2 and 3, or leave both empty.",
+        "count": "A whole number from 1 to {most, number}, or empty.",
+        "tries": "A whole number from {min} to {max}."
+      }
+    },
+    "fetchers": {
+      "title": "Fetching servers",
+      "lead": "The main server and the servers of the list, whether they answered the last request that went to them, and what each one reads.",
+      "onlyMain": "No other server is in the list: the main server fetches everything.",
+      "main": "Main server",
+      "columns": {
+        "name": "Server",
+        "address": "Public address",
+        "state": "State",
+        "reads": "Reads"
+      },
+      "paused": "Paused: takes no new request",
+      "answers": "Answers",
+      "answersSince": "Answers since {time}",
+      "silentSince": "Does not answer since {time}",
+      "notAsked": "Not asked yet",
+      "readsAll": "Everything",
+      "readsNothing": "Nothing: it has no rule yet",
+      "readsOnly": "Only {sources}",
+      "readsExcept": "Everything except {sources}"
+    }
   },
   "AdminLibrary": {
     "search": "Search",

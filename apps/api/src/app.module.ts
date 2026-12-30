@@ -10,6 +10,7 @@ import {
 import { AccessModule } from '@quaerentor/modules/access'
 import { ADDRESS_LIMIT, PROXY_TRUST } from '@quaerentor/modules/http'
 import { AdminDataRequestsModule } from '@quaerentor/modules/admin-data-requests'
+import { AdminOutsideSourcesModule } from '@quaerentor/modules/admin-outside-sources'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
@@ -66,6 +67,7 @@ import type { ApiServices } from './services.js'
     AccountDataModule,
     AccessModule,
     AdminDataRequestsModule,
+    AdminOutsideSourcesModule,
     AdminSignUpModule,
     AdminUsersModule,
     UserTagsModule,

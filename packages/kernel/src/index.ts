@@ -55,11 +55,17 @@ export {
   BUSY_POLL_MS,
   HOUR_MS,
   TICKET_STALE_MS,
+  type FetcherState,
+  type FetcherStates,
+  type SourcePause,
+  type SourceTurns,
   type TurnAnswer,
   type TurnAsk,
   type TurnLimit,
   type Turns,
-  type TurnTicket
+  type TurnsOverview,
+  type TurnTicket,
+  type WaitingAtSource
 } from './turns.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from './limit-terms.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'

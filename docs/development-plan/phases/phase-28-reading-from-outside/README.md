@@ -17,7 +17,7 @@ the same VM or on another, one or several. The channels of Telegram (phase 23, `
 | [28.2](./28.2.md) | Try a refused or lost request again by one rule, pause the source for every bot after a 429, and leave out one search instead of the whole source | C3 | 3 | ✅ |
 | [28.3](./28.3.md) | Send the feeds, Tavily, the users' data requests and the checks of the library through the door, so that nothing reads from outside around it | C2 | 3 | ⬜ |
 | [28.4](./28.4.md) | Let the fetching run apart as a small server, a fetcher, one or several, on the same VM or another, from a list that is read without a restart; empty on production | C3 | 5 | ✅ |
-| [28.5](./28.5.md) | Give the admin area a page of the outside sources: each one's limit to change or switch off, its queue, its refusals and its fetcher | C2 | 3 | ⬜ |
+| [28.5](./28.5.md) | Give the admin area a page of the outside sources: each one's limit to change or switch off, its queue, its refusals and its fetcher | C2 | 3 | ✅ |
 | [28.6](./28.6.md) | Let a bot search Bing News too, a source with no key beside Google News, which its user switches on | C2 | 3 | ⬜ |
 | [28.7](./28.7.md) | Let an admin choose which sources a new bot starts with: Google News, on at first, and Bing News, off at first | C2 | 2 | ⬜ |
 | [28.8](./28.8.md) | Let a bot's owner, and an admin for the whole service, stop the bots from taking new sources by themselves | C2 | 3 | ⬜ |

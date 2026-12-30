@@ -319,6 +319,11 @@
       "title": "Datenabfragen",
       "lead": "Die externen Domains, die die Datenabfragen der Nutzer aufrufen, wie ihre Aufrufe verliefen, und die Sperrliste der Domains, die keine Abfrage erreichen darf."
     },
+    "outsideSources": "Externe Quellen",
+    "outsideSourcesPage": {
+      "title": "Externe Quellen",
+      "lead": "Die Quellen, aus denen der Dienst von außen liest: das Limit jeder Quelle, das sich ändern oder abschalten lässt, ihre Versuche, ihre Warteschlange, ihre Pause nach einer Ablehnung, was aus ihren Anfragen wurde und welche Server sie abrufen."
+    },
     "search": "Suche",
     "searchPage": {
       "title": "Die Suche",
@@ -3329,7 +3334,10 @@
       "readers_cleanup": "Bereinigung der Leser geändert",
       "bots_library_landing_list": "Liste der Startseite geändert",
       "bots_library_landing_copy": "Reihenfolge einer Liste der Startseite an die anderen gegeben",
-      "bots_library_landing_settings": "Zahlen der Startseite festgelegt"
+      "bots_library_landing_settings": "Zahlen der Startseite festgelegt",
+      "outside_limit_set": "Limit einer externen Quelle gesetzt",
+      "outside_limit_reset": "Limit einer externen Quelle auf den Standard zurückgesetzt",
+      "outside_pause_end": "Pause einer externen Quelle beendet"
     }
   },
   "AdminPosts": {
@@ -4292,6 +4300,104 @@
     "nothingBlocked": "Keine Domain ist gesperrt.",
     "unblock": "Von der Liste nehmen",
     "unblockFor": "{domain} von der Sperrliste nehmen"
+  },
+  "AdminOutsideSources": {
+    "read": "Neu lesen",
+    "reading": "Lese…",
+    "reach": "Eine Änderung gilt ab der nächsten Anfrage. Ein Prozess, der sie nicht gemacht hat, liest sie innerhalb von {seconds, number} Sekunden; nichts wird neu gestartet.",
+    "sourcesTitle": "Quellen mit Namen",
+    "sourcesLead": "Die Quellen, aus denen der Dienst von außen liest und die einen eigenen Namen haben. Jede hat ein Limit für alle Bots, alle Prozesse und alle Server zusammen: eine Pause zwischen zwei Anfragen, eine Anzahl Anfragen pro Minute und pro Stunde und eine Anzahl gleichzeitiger Anfragen. Die Wartezeiten zwischen den Versuchen sind für alle Quellen gleich und werden hier nicht geändert.",
+    "hostsTitle": "In den letzten Tagen abgefragte Hosts",
+    "hostsLead": "Jede andere Seite, die in den letzten 7 Tagen abgefragt wurde oder ein eigenes Limit hat, zuerst die mit dem meisten Ärger: die Feeds der Bibliothek und der Bots der Nutzer sowie die Datenabfragen. Gespeichert wird nur der Host, nie eine Adresse, ihre Parameter oder eine Antwort.",
+    "noHosts": "In den letzten 7 Tagen wurde kein anderer Host abgefragt.",
+    "firstOf": "Die ersten {shown} von {total} Hosts.",
+    "names": {
+      "google-news": "Google News",
+      "feeds": "Feeds und Seiten"
+    },
+    "setByAdmin": "Von einem Admin gesetzt.",
+    "isDefault": "Das Limit des Dienstes gilt.",
+    "limitTitle": "Was die Anfragen bremst",
+    "nothingHoldsBack": "Nichts bremst die Anfragen: Sie gehen sofort hinaus, so schnell die Bots sie stellen.",
+    "queueTitle": "Jetzt wartend",
+    "nothingWaits": "Keine Anfrage wartet auf ihren Zug.",
+    "waiting": "{count, plural, one {# Anfrage wartet} other {# Anfragen warten}}, die längste seit {seconds, number} s.",
+    "fetchedTitle": "Abgerufen von",
+    "fetchedBy": "{servers}",
+    "fetchedByNone": "Von keinem Server: Zurzeit liest sie niemand.",
+    "mainServer": "dem Hauptserver",
+    "pauseTitle": "Pause nach einer Ablehnung",
+    "notPaused": "Nicht pausiert.",
+    "pausedUntil": "Für alle Bots pausiert bis {time}, nachdem eine Seite eine Anfrage abgelehnt hat.",
+    "endPause": "Pause beenden",
+    "working": "Wird ausgeführt…",
+    "countsTitle": "Anfragen",
+    "last24h": "24 Stunden",
+    "last7d": "7 Tage",
+    "countsLabel": "Was aus den Anfragen von {source} wurde",
+    "counts": {
+      "requests": "Anfragen",
+      "refused": "Von der Seite abgelehnt (429 und ähnlich)",
+      "triedAgain": "Erneut versucht",
+      "failed": "Fehlgeschlagen, keine Antwort",
+      "empty": "Antworten ohne Einträge",
+      "leftOut": "Ausgelassene Suchen",
+      "noTurn": "Auf einen Zug nicht gewartet"
+    },
+    "changeLimit": "Limit ändern",
+    "summary": {
+      "pause": "Eine Pause von {from, number} bis {to, number} s zwischen zwei Anfragen",
+      "pauseFixed": "Eine Pause von {seconds, number} s zwischen zwei Anfragen",
+      "perMinute": "Höchstens {count, number} Anfragen pro Minute",
+      "perHour": "Höchstens {count, number} Anfragen pro Stunde",
+      "atOnce": "Höchstens {count, number} Anfragen gleichzeitig",
+      "tries": "{count, plural, one {# Versuch} other {# Versuche}} pro Anfrage, der erste mitgezählt"
+    },
+    "limit": {
+      "formLabel": "Limit von {source}",
+      "pauseFrom": "Pause von (Sekunden)",
+      "pauseTo": "Pause bis (Sekunden)",
+      "perMinute": "Höchstzahl Anfragen pro Minute",
+      "perHour": "Höchstzahl Anfragen pro Stunde",
+      "atOnce": "Höchstzahl gleichzeitiger Anfragen",
+      "tries": "Versuche pro Anfrage",
+      "triesHint": "Von {min} bis {max}; der erste wird mitgezählt, 1 heißt also kein zweiter Versuch.",
+      "emptyIsOff": "Ein leer gelassener Teil ist aus. Sind alle Teile leer, bremst nichts die Anfragen. Die Pause wird für jede Anfrage zwischen ihren beiden Enden gewürfelt; dieselbe Zahl an beiden Enden ist eine feste Pause, und sie ist nie länger als 60 Sekunden.",
+      "save": "Limit speichern",
+      "saving": "Speichere…",
+      "switchOff": "Limit abschalten",
+      "switchOn": "Limit einschalten",
+      "putBack": "Standard zurücksetzen",
+      "working": "Wird ausgeführt…",
+      "errors": {
+        "pauseOrder": "Der Anfang der Pause liegt über ihrem Ende.",
+        "pauseLong": "Eine Pause ist nie länger als {seconds, number} Sekunden, damit ein Vertipper nicht alle Bots anhält.",
+        "pauseShape": "Geben Sie beide Enden der Pause in Sekunden an, etwa 2 und 3, oder lassen Sie beide leer.",
+        "count": "Eine ganze Zahl von 1 bis {most, number} oder leer.",
+        "tries": "Eine ganze Zahl von {min} bis {max}."
+      }
+    },
+    "fetchers": {
+      "title": "Abrufserver",
+      "lead": "Der Hauptserver und die Server der Liste, ob sie die letzte Anfrage beantwortet haben, die an sie ging, und was jeder von ihnen liest.",
+      "onlyMain": "Kein weiterer Server in der Liste: Der Hauptserver ruft alles ab.",
+      "main": "Hauptserver",
+      "columns": {
+        "name": "Server",
+        "address": "Öffentliche Adresse",
+        "state": "Zustand",
+        "reads": "Liest"
+      },
+      "paused": "Pausiert: nimmt keine neuen Anfragen an",
+      "answers": "Antwortet",
+      "answersSince": "Antwortet seit {time}",
+      "silentSince": "Antwortet nicht seit {time}",
+      "notAsked": "Noch nicht gefragt",
+      "readsAll": "Alles",
+      "readsNothing": "Nichts: Es hat noch keine Regel",
+      "readsOnly": "Nur {sources}",
+      "readsExcept": "Alles außer {sources}"
+    }
   },
   "AdminLibrary": {
     "search": "Suchen",
