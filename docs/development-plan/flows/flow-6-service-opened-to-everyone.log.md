@@ -4163,3 +4163,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-30 21:35 — decision D0: the Mac was restarted at about 21:29, and the three workers go on
 - **Choice:** 28.6, I-241 and 16.12 were cut in their turns; every one had its work committed, so each goes on from its last commit with a message. No other session was at work · **Decided by:** orchestrator
+
+### 2026-12-30 21:40 — decision D2: the move is made the safest way for the bots that work (16.12)
+- **By the owner, on 2026-12-30:** "we want to migrate our server the most safe way for currently working bots on our production"
+- **Read on production:** four active bots run at 18:06, 19:06, 20:09 and 21:09; no run at work; the queue holds the repeating schedules alone
+- **Choice:** the switch is in the morning, with the whole day before the first run; one runner at any moment; before it, a few real reads from the new address, since an address of AWS may be refused where Oracle's is not, and no switch when they are; after it, the four schedules compared, a test run, and the evening's runs watched; the old server stays stopped and whole through them and a night's backup · **Decided by:** owner (the aim), orchestrator (the gates)
