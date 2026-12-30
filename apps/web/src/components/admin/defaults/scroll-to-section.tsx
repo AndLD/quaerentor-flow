@@ -9,7 +9,8 @@ import { useEffect } from 'react'
 export function ScrollToSection(): null {
   useEffect(() => {
     const go = (): void => {
-      const id = decodeURIComponent(window.location.hash.slice(1))
+      // Every id of the page is plain ASCII, so a hash that does not decode names none
+      const id = window.location.hash.slice(1)
       if (id !== '') document.getElementById(id)?.scrollIntoView()
     }
     go()

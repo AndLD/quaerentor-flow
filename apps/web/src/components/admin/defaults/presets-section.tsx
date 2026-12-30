@@ -6,6 +6,7 @@ import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { Button } from '@/components/ui/button'
+import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { Named, PresetForm, usePresetList } from '../limit-presets/preset-parts'
@@ -70,7 +71,13 @@ function PresetRow({
 /** The presets of limits on the page Defaults (I-241), made, changed and deleted by an admin with `users.limits`; the list is the one the server read. */
 export function PresetsSection({ first }: { first: readonly LimitPreset[] }): JSX.Element {
   const t = useTranslations('AdminUsers')
+  const router = useRouter()
   const { presets, reload } = usePresetList(first)
+  // The page that the server read is what a return to it shows, so a change asks for it again, as the other forms of the page do
+  const changed = (): void => {
+    reload()
+    router.refresh()
+  }
   const [form, setForm] = useState<{ editing: LimitPreset | null } | null>(null)
   return (
     <section id="presets" aria-labelledby="defaults-presets" className="grid scroll-mt-4 gap-4">
@@ -90,7 +97,7 @@ export function PresetsSection({ first }: { first: readonly LimitPreset[] }): JS
               onEdit={() => {
                 setForm({ editing: preset })
               }}
-              onDeleted={reload}
+              onDeleted={changed}
             />
           ))}
         </ul>
@@ -112,7 +119,7 @@ export function PresetsSection({ first }: { first: readonly LimitPreset[] }): JS
           editing={form.editing}
           onSaved={() => {
             setForm(null)
-            reload()
+            changed()
           }}
           onCancel={() => {
             setForm(null)

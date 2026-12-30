@@ -26,6 +26,9 @@ const press = (name: string | RegExp): void => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
 
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/admin/defaults', useRouter: () => mockRouter }))
+
 describe('the presets of limits on the page Defaults (I-241)', () => {
   it('say there is none, and keep a preset a name and the limits it names, a name taken refused', async () => {
     let taken = true
@@ -95,6 +98,8 @@ describe('the presets of limits on the page Defaults (I-241)', () => {
     expect(asked.some(({ method }) => method === 'DELETE')).toBe(false)
     press('Confirm deleting Pilot')
     expect(await screen.findByText('No preset yet.')).toBeInTheDocument()
+    // The page the server read is asked for again, so a return to it shows the list as it is now
+    expect(mockRouter.refresh).toHaveBeenCalled()
   })
 
   it('cancels a form and a confirmation', () => {
