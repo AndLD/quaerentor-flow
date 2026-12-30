@@ -45,7 +45,11 @@ const bingItem = (title: string, article: string, published: string): string =>
 
 const BING_FEED = `<?xml version="1.0" encoding="utf-8" ?><rss version="2.0" xmlns:News="https://www.bing.com/news/search"><channel><title>x - BingNews</title>${[
   // The same page as the outlet's own feed gives, by another form of its address
-  bingItem('НБУ зберіг облікову ставку', 'https://news.example.ua/news/2026/12/01/7500001', 'Tue, 01 Dec 2026 12:30:00 GMT'),
+  bingItem(
+    'НБУ зберіг облікову ставку',
+    'https://news.example.ua/news/2026/12/01/7500001',
+    'Tue, 01 Dec 2026 12:30:00 GMT'
+  ),
   bingItem('Інша новина про курс', 'https://other.example/news/2026/12/01/curs', 'Tue, 01 Dec 2026 15:00:00 GMT'),
   // The feed brings old items too
   bingItem('Стара новина', 'https://other.example/news/2020/old', 'Mon, 03 Feb 2020 08:00:00 GMT')
@@ -81,7 +85,13 @@ describe('the search stage with Bing News as a source (28.6)', () => {
     }
     const queue = new InMemoryJobQueue()
     const clock = { now: () => at }
-    const bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
+    const bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      () => BOT_ID,
+      largeLimits()
+    )
     await bots.create(ANN, { name: 'News', configuration })
     const runs = new Runs(
       new PrismaRunRepository(database),
@@ -107,7 +117,12 @@ describe('the search stage with Bing News as a source (28.6)', () => {
       bots,
       new BotSources(
         runKeysOf(
-          new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())
+          new UserKeys(
+            new PrismaApiKeyRepository(database),
+            new FakeCipher(),
+            new RecordingNotifier(),
+            new MemoryBotKeys()
+          )
         ),
         new HttpSearchers('https://tavily.invalid', doorOf(reader), log),
         NO_OUTLETS,
@@ -126,7 +141,10 @@ describe('the search stage with Bing News as a source (28.6)', () => {
   }
 
   /** Bing News of a bot that searches by every query of the owner's criteria, as the editor saves it. */
-  const bing = (): Source => ({ ...bingNewsSourceOf('uk'), searchesPerRun: 30, maxCandidates: 240 })
+  const bing = (): Source => {
+    const source = bingNewsSourceOf('uk')
+    return source.kind === 'bing-news-rss' ? { ...source, searchesPerRun: 30, maxCandidates: 240 } : source
+  }
 
   const rss = (): Source => ({
     ...(ownerConfiguration.sources.sources[2] as Extract<Source, { kind: 'rss' }>),
@@ -154,7 +172,10 @@ describe('the search stage with Bing News as a source (28.6)', () => {
     const found = await candidatesOf([bing(), rss()])
 
     const same = (candidates: { link: string }[]): { link: string; foundBy: readonly string[] }[] =>
-      candidates.filter(({ link }) => link.includes('/news/2026/12/01/7500001')) as { link: string; foundBy: readonly string[] }[]
+      candidates.filter(({ link }) => link.includes('/news/2026/12/01/7500001')) as {
+        link: string
+        foundBy: readonly string[]
+      }[]
     // A candidate for each query that Bing News finds it for, as when it searches alone, and not one more for the outlet's own feed
     expect(same(found)).toHaveLength(same(alone).length)
     expect(same(own).length).toBeGreaterThan(0)

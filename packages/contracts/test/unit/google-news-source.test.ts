@@ -35,7 +35,12 @@ describe('the keyless search of Bing News, which a user switches on (28.6)', () 
   it.each(Object.values(BOT_LANGUAGE))('is a valid source in the market of %s, with the first budget', (language) => {
     const source = bingNewsSourceOf(language)
 
-    expect(source).toMatchObject({ id: 'bing-news', kind: SOURCE_KIND.BingNewsRss, enabled: true, ...FIRST_SEARCH_BUDGET })
+    expect(source).toMatchObject({
+      id: 'bing-news',
+      kind: SOURCE_KIND.BingNewsRss,
+      enabled: true,
+      ...FIRST_SEARCH_BUDGET
+    })
     expect(botSourcesSchema.safeParse({ sources: [source] }).success).toBe(true)
   })
 

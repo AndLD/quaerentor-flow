@@ -100,7 +100,11 @@ describe('Bing News, read through the door of the outside sources', () => {
   })
 
   it('takes the turns of the host it asks when a bot’s source names another address, none of Bing’s', async () => {
-    const searcher = searchers.searcherOf({ ...bing, url: 'https://my-host.example/news/search' } as SourceSettings, null, noActiveOutlets)
+    const searcher = searchers.searcherOf(
+      { ...bing, url: 'https://my-host.example/news/search' },
+      null,
+      noActiveOutlets
+    )
 
     await searcher.search('first', DAY, [])
 
@@ -108,10 +112,15 @@ describe('Bing News, read through the door of the outside sources', () => {
   })
 
   it('finds the news of a run with Bing News alone, each with the article’s address and none of Bing’s', async () => {
-    const run = new RunSources([{ settings: bing, searcher: searchers.searcherOf(bing, null, noActiveOutlets) }], 1, [], {
-      info: () => undefined,
-      warn: () => undefined
-    })
+    const run = new RunSources(
+      [{ settings: bing, searcher: searchers.searcherOf(bing, null, noActiveOutlets) }],
+      1,
+      [],
+      {
+        info: () => undefined,
+        warn: () => undefined
+      }
+    )
 
     const found = await run.search('budget', DAY)
 

@@ -9,7 +9,10 @@ import { createTestDatabase } from '../support/test-database.js'
 // The way back from 0.2.16 to 0.2.15 (28.6): 0.2.15 cannot read a bot whose settings hold the kind of source `bing-news-rss`, so the owner runs the statements of
 // `docs/operations/going-back-bing-news.sql` before 0.2.15 starts. Here that very file runs on a real PostgreSQL, over the real tables.
 
-const GOING_BACK = readFileSync(join(import.meta.dirname, '../../../../../docs/operations/going-back-bing-news.sql'), 'utf8')
+const GOING_BACK = readFileSync(
+  join(import.meta.dirname, '../../../../../docs/operations/going-back-bing-news.sql'),
+  'utf8'
+)
 const OWNER = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../../../contracts/test/fixtures/owner-configuration.json'), 'utf8')
 ) as Record<string, unknown>
@@ -65,7 +68,10 @@ function withoutBing(configuration: BotConfiguration): BotConfiguration {
   return botConfigurationSchema.parse({
     ...configuration,
     topics: [{ ...first, fixedItems: items }, ...others],
-    sources: { ...configuration.sources, sources: configuration.sources.sources.filter(({ kind }) => kind !== 'bing-news-rss') }
+    sources: {
+      ...configuration.sources,
+      sources: configuration.sources.sources.filter(({ kind }) => kind !== 'bing-news-rss')
+    }
   })
 }
 

@@ -77,7 +77,10 @@ describe('bingNewsOf', () => {
       ],
       day
     )
-    expect(news.map(({ link }) => link).sort()).toEqual(['http://www.example.ua/news/plain', 'https://93.184.216.34/news/number'])
+    expect(news.map(({ link }) => link).sort()).toEqual([
+      'http://www.example.ua/news/plain',
+      'https://93.184.216.34/news/number'
+    ])
   })
 
   it('refuses an address that is too long', () => {
@@ -107,7 +110,10 @@ describe('bingNewsOf', () => {
   })
 
   it('takes the markup out of a title and a snippet, and cuts a long snippet', () => {
-    const [news] = bingNewsOf([item({ title: 'A <b>bold</b>  title', description: `<p>${'word '.repeat(300)}</p>` })], day)
+    const [news] = bingNewsOf(
+      [item({ title: 'A <b>bold</b>  title', description: `<p>${'word '.repeat(300)}</p>` })],
+      day
+    )
     expect(news?.title).toBe('A bold title')
     expect(news?.summary.length).toBe(500)
     expect(news?.summary).not.toContain('<')

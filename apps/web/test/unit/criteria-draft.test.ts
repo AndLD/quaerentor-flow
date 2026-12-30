@@ -74,7 +74,10 @@ describe('the criteria of a bot in the editor', () => {
   it('adds Bing News to a bot when its user switches it on, in the market of the bot’s language, and never when it stays off', () => {
     const switched: CriteriaDraft = {
       ...draft,
-      sources: draft.sources.map((source) => ({ ...source, enabled: source.kind === 'bing-news-rss' || source.enabled }))
+      sources: draft.sources.map((source) => ({
+        ...source,
+        enabled: source.kind === 'bing-news-rss' || source.enabled
+      }))
     }
 
     const saved = withCriteria(rich, switched)

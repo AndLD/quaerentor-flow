@@ -153,11 +153,7 @@ describe('what 28.10 adds to the rules of the servers', () => {
       rules
     })
     expect(unreadOf(snapshot({}))).toEqual([])
-    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] } }))).toEqual([
-      'google-news',
-      'bing-news',
-      'feeds'
-    ])
+    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] } }))).toEqual(['google-news', 'bing-news', 'feeds'])
     expect(
       unreadOf(snapshot({ main: { kind: 'only', sources: [] }, second: { kind: 'only', sources: ['feeds'] } }))
     ).toEqual(['google-news', 'bing-news'])

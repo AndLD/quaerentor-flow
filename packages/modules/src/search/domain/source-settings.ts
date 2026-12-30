@@ -88,10 +88,7 @@ export interface RssSourceSettings extends SourceSettingsBase {
 
 /** One source of the sources file, with the settings of its kind. */
 export type SourceSettings =
-  | TavilySourceSettings
-  | GoogleNewsRssSourceSettings
-  | BingNewsRssSourceSettings
-  | RssSourceSettings
+  TavilySourceSettings | GoogleNewsRssSourceSettings | BingNewsRssSourceSettings | RssSourceSettings
 
 /** The budget of searches a run of the source, or none for a source that does not search (the outlets' feeds). */
 export function searchBudgetOf(settings: SourceSettings): number | undefined {

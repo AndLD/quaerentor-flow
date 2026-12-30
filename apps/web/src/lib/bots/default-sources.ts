@@ -11,9 +11,7 @@ export { bingNewsSourceOf, googleNewsSourceOf }
 
 /** The kinds of sources that search by a bot's queries, which every bot may use; the feeds come from the library (12.15). */
 export type SearchServiceKind =
-  | typeof SOURCE_KIND.GoogleNewsRss
-  | typeof SOURCE_KIND.BingNewsRss
-  | typeof SOURCE_KIND.Tavily
+  typeof SOURCE_KIND.GoogleNewsRss | typeof SOURCE_KIND.BingNewsRss | typeof SOURCE_KIND.Tavily
 
 /** The web search of Tavily, which prefers the results in a language and needs its user's key. */
 const tavilySourceOf = (language: BotLanguage): Source => ({

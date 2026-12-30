@@ -124,7 +124,9 @@ for (const language of ['uk', 'en'] as const) {
       const bing = page.getByRole('checkbox', { name: text.bingNews })
       await expect(bing).not.toBeChecked()
       await expect(page.getByRole('checkbox', { name: text.googleNews })).toBeChecked()
-      expect((await savedBot(page, id)).configuration.sources.sources.map(({ kind }) => kind)).toEqual(['google-news-rss'])
+      expect((await savedBot(page, id)).configuration.sources.sources.map(({ kind }) => kind)).toEqual([
+        'google-news-rss'
+      ])
       await noOverflow(page)
 
       await bing.click()

@@ -38,7 +38,11 @@ const day = createTimeWindow(new Date('2026-12-04T00:00:00Z'), new Date('2026-12
 const QUERY = 'мобілізація ТЦК'
 
 describe('BingNewsSearcher', () => {
-  const asked: { path: string; query: Record<string, string>; headers: Record<string, string | string[] | undefined> }[] = []
+  const asked: {
+    path: string
+    query: Record<string, string>
+    headers: Record<string, string | string[] | undefined>
+  }[] = []
   let reply: { status: number; type: string; body: string }
   let server: Server
   let url: string
@@ -72,12 +76,17 @@ describe('BingNewsSearcher', () => {
     expect(asked).toHaveLength(1)
     expect(asked[0]?.path).toBe('/news/search')
     expect(asked[0]?.query).toEqual({ q: QUERY, format: 'rss', setmkt: 'uk-UA', qft: 'interval="7"' })
-    expect(Object.keys(asked[0]?.headers ?? {}).filter((name) => /authorization|cookie|api-?key/i.test(name))).toEqual([])
+    expect(Object.keys(asked[0]?.headers ?? {}).filter((name) => /authorization|cookie|api-?key/i.test(name))).toEqual(
+      []
+    )
     expect(news.map(({ source }) => source)).toEqual(['www.msn.com', 'www.example.ua'])
   })
 
   it('asks for the week for a window of days', async () => {
-    await searcherOf().search(QUERY, createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-04T00:00:00Z')))
+    await searcherOf().search(
+      QUERY,
+      createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-04T00:00:00Z'))
+    )
     expect(asked[0]?.query['qft']).toBe('interval="8"')
   })
 
@@ -87,7 +96,11 @@ describe('BingNewsSearcher', () => {
   })
 
   it.each([
-    ['a status of failure', { status: 503, type: 'text/plain', body: 'Unavailable' }, 'Bing News could not be read: the stub answered 503'],
+    [
+      'a status of failure',
+      { status: 503, type: 'text/plain', body: 'Unavailable' },
+      'Bing News could not be read: the stub answered 503'
+    ],
     [
       'a page instead of the feed',
       { status: 200, type: 'text/html', body: fixture('page.html') },
