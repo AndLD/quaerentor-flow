@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (23 SP)
+# Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -15,7 +15,7 @@ reach and its own risk: a separate Telegram bot of the user's own, which the cha
 the service gives every item to a language model. The terms bind the service as well as the user, whoever's bot or account reads. So the design record comes first and stops for the owner, way 1 is built whatever it says, and ways 2 and 3 are built only
 when it says yes. Release: `0.4.0` ([releases](../../releases.md)).
 
-**Execution order:** 23.1, 23.2, 23.8, 23.3, 23.4, 23.5, 23.6, 23.7: the fetcher for Telegram comes before the first way that reads.
+**Execution order:** 23.1, 23.2, 23.8, 23.3, 23.4, 23.5, 23.6, 23.9, 23.7: the fetcher for Telegram comes before the first way that reads.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -28,6 +28,7 @@ when it says yes. Release: `0.4.0` ([releases](../../releases.md)).
 | [23.6](./23.6.md) | Read and search channels through a user's connected account, for that user's bots alone and within Telegram's limits (way 3) | C3 | 3 | ⬜ |
 | [23.7](./23.7.md) | Give the admins a switch for each way of reading channels, with its use and its refusals, and say in the documentation and the legal pages what is read and how | C2 | 2 | ⬜ |
 | [23.8](./23.8.md) | Set up a fetcher for Telegram on a server and an address of its own, that alone opens the users' reading bots and accounts, so that what Telegram does to its address touches neither the publishing nor the website | C3 | 3 | ⬜ |
+| [23.9](./23.9.md) | Move the connected accounts from one fetching server to another, by their key or by a new sign-in of their users, as an admin chooses each time, with a wait before the new server begins (way 3) | C3 | 3 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
