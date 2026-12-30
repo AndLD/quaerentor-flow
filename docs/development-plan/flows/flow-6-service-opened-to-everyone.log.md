@@ -3930,3 +3930,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 03:14 — decision D2: Bing News and the sources of a new bot join `0.2.15` (28.6, 28.7)
 - **By the owner, on 2026-12-30:** "Add Bing News to 0.2.15, it should be off by default for now. But these sources default flags should also be configurable from Admin area"
 - **Choice:** 28.6 (3 SP) beside 28.3 and 28.5 in their row, 28.7 (2 SP) in a row of its own after them, since it needs both; step 10p is 24 SP and the flow 627. The default is for new bots alone; one of the two stays on. Step 10p stays held · **Decided by:** owner (the source, its default and the switches), orchestrator (the split, the pause, the rule of the last one)
+
+### 2026-12-30 03:32 — decision D2: the sources that a bot gets and takes, and the page of the readers, join `0.2.15` (28.8, 28.9, I-239, I-240)
+- **By the owner, on 2026-12-30:** starter sets for each language, with sources shared across languages, empty at first; a checkbox of each bot and a switch of the service that stop the taking of new sources; three changes of the page Readers. They answered the orchestrator's offer to mend the reading of the found feeds (I-239) with these wishes, and it is taken in with them
+- **Choice:** I-239, I-240 and 28.8 beside 28.1, since none needs another; 28.9 in a row of its own after 28.7, which it needs. Step 10p is 34 SP and the flow 637. Step 10p stays held · **Decided by:** owner (what is built), orchestrator (the split, the 20 sources of a set, the permissions)

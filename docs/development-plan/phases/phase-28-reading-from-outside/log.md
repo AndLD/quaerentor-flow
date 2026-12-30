@@ -25,3 +25,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — Bing News, and the sources of a new bot
 - **Decisions / deviations from the plan:** by the owner's word, Bing News is added as a source (28.6, 3 SP), off by default, and an admin chooses which of Google News and Bing News a new bot starts with (28.7, 2 SP). The phase is 24 SP. Its pause of 2 to 3 seconds and the rule that one of the two stays on are the orchestrator's, told to the owner. GDELT was tried and left out: slow, its words in English only, its dates in the future.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — what sources a bot starts with and takes by itself
+- **Decisions / deviations from the plan:** by the owner's word, a starter set of sources for each language, empty at first (28.9, 3 SP), and two settings that stop the bots from taking new sources, one of each bot and one of the service (28.8, 3 SP). The phase is 30 SP. Beside the phase, in the same release: I-239, found on the way (the feeds of the found sites are not read), and I-240 (the admins' page of the readers).
+- **Next step:** 28.1, at the owner's word and not before.
