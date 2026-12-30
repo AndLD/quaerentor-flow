@@ -146,7 +146,7 @@ Tell the agent of the flow the results, who records them in the log without an a
 One `VM.Standard.E5.Flex` of 1 OCPU, 6 GB and 50 GB of disk: the only paid thing this code makes, and only when you name it. Its price is 0.03 USD an OCPU and 0.002 USD a GB an hour
 ([Oracle's list](https://www.oracle.com/cloud/price-list/), 2026-12-17): about 1 USD a day, 31 USD or 29 EUR a full month before tax. On a trial account that is taken from the trial's credit.
 
-**The owner chose on 2026-12-30** to move to a machine in a new Oracle account before that day ([16.12](../development-plan/phases/phase-16-service-hosting/16.12.md)).
+**The owner chose on 2026-12-30** to move production to one Lightsail machine in AWS before that day ([16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), [section 6](#6-a-server-in-aws)); the rest of this section is for the Oracle account that stays.
 
 **The trial ends on 2027-01-01,** or sooner if its credit is used up. Oracle [takes back what is paid](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm) unless the account is upgraded. Another page of Oracle's gives
 [30 days of grace](https://docs.oracle.com/iaas/Content/GSG/Tasks/signingup_topic-What_Happens_When_the_Promotion_Expires.htm), in which what runs goes on and nothing paid can be made, so a removed E5 would not come back; do not count on them.
@@ -219,4 +219,55 @@ terraform plan -destroy -var-file=production.tfvars -out destroy.tfplan
 
 ```bash
 terraform apply destroy.tfplan
+```
+
+## 6. A server in AWS
+
+Task [16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), the owner's decision of 2026-12-30: production leaves the paid E5 machine for one **Amazon Lightsail** machine in the AWS account that holds the sign-in, **before 2027-01-01**. The credit of that account (120 USD, until 2027-09-18) pays it, and the bundle `medium_3_0` costs 24 USD a month in all (2 processors, 4 GB, 80 GB of disk, a public address, 4 TB of transfer), against about 35 for an EC2 machine of the same size. The code is [`deploy/terraform/hosting-aws`](../../deploy/terraform/hosting-aws), in the way of [`identity`](../../deploy/terraform/identity) (the same provider and version), checked by the same CI job as the Oracle code (format, validity and tests, with Terraform and with OpenTofu, over a mocked provider); nothing of it has been applied. The steps of the move are [section 6 of the service's guide](./service-deployment.md#6-the-move-to-a-second-server). **Only the owner applies a plan**, after reading it.
+
+**What it makes** (`13 to add, 0 to change, 0 to destroy`): the key pair (the owner's public key); the machine, `medium_3_0` with Ubuntu 24.04 for x86_64 in `eu-central-1` (Frankfurt, near the database; the zone is a letter, `zone_letter`, `a`), with **no add-on** (the automatic snapshot is one, and costs) and a swap file of 2 GB at the first start; the static address of the website, a resource of its own, and its attachment; the public ports, exactly 22, 80 and 443 over TCP and 443 over UDP (the resource replaces the machine's own list of 22 and 80), to everybody, since the deployment comes from GitHub, whose addresses change; and, for the end, below, a role, its policy, three schedules, a topic and a subscription, and a budget. There is no firewall in the image to open (the rules are the only one), no role on the machine, and no key of AWS on it: it calls no AWS API, the buckets being Oracle's with their own keys. A machine that runs is never replaced by a newer blueprint, another key or another first start (`ignore_changes`); a plan that says `must be replaced` is stopped and read.
+
+**The end of the money (the owner's word: when the free credits run off, it just stops).** The account is on the paid plan with no hard limit, and a stopped Lightsail machine costs as much as a running one, so the only way that it stops costing is that it is **deleted**; nothing is lost with it, since the database is at Neon and the files and the backups are in Oracle's storage.
+
+- `deletion_date` (a variable with **no default**) is the day on which AWS's own scheduler (EventBridge Scheduler, not a program of ours) calls Lightsail at 12:00 UTC: `DeleteInstance` for the machine, and ten minutes later `ReleaseStaticIp` (an address that stands alone is charged). The role that the scheduler takes may do those two things to that one machine and that one address, and publish to one topic, and nothing else. It is refused when it is after 2027-09-11 (the credit ends on 2027-09-18), when it is in the past, and when the machine up to it would cost more than the credit at 24 USD a month (about 5 months from the day of the plan: `credit_usd`, 120). The plan prints the day, the cost up to it and the credit as the output `deletion`.
+- A month before, the scheduler publishes to a topic, and AWS sends an email to `alert_email`, who then moves the day or goes on. After it has been sent, a later plan takes the finished one-time schedule out (`1 to destroy`), which is harmless.
+- The budget, `credit_usd` over the whole life of the credit (a budget of the calendar year 2027 that ends on 2027-09-18), counts the use **before** credits are taken off, in the whole account (so the small things of the sign-in count too), and emails at 50, 75 and 90% of it. The days of 2026 that the machine runs are not in it (a few USD at most). AWS asks each address to confirm, once, by a link.
+- Nothing else here costs: no snapshot, no add-on, no paid key, no logs.
+
+**To move the day,** change `deletion_date` in `production.tfvars` and plan: the plan says `2 to change` (the two schedules, in place) and `1 to destroy` or `add` for the reminder, read and applied. **To go on by paying,** set `credit_usd` to what the owner accepts to pay in all, and a day that this and the price allow, before the machine's deletion and before the reminder; the day may not pass 2027-09-11 until the code's cap is changed, which a task does, since the credit ends then. **What stays in the account** after the deletion: the sign-in (Cognito) and the emails (SES), free at the scale of the service, and the key pair, the role, the topic and the budget, which cost nothing; `terraform destroy` of the folder takes them away too, after `deletion_date` has passed and the machine is gone (the plan says what it removes). A plan made after the deletion would make the machine again: do not apply it unless the site is meant to come back.
+
+**Is 4 GB enough?** Yes. The containers' limits in [`compose.server.yaml`](../../deploy/service/compose.server.yaml) add up to 1,792 MB (64 + 384 + 384 + 512 + 256 + 192), the swap file is 2 GB, production uses about 1.4 GB in all and about 4% of its processors on average, and Ubuntu, Podman and the watch take a few hundred MB more: about 1.5 GB is left. The processors of a Lightsail bundle burst above a baseline and are slow, not dearer, above it. The images exist for amd64.
+
+**What of `deploy/service/server` was Oracle's own,** read and checked by its tests: the firewall of the image is in the Oracle code's first start and not in any script; the user is `ubuntu` on both; the unprivileged ports (`net.ipv4.ip_unprivileged_port_start`) and the packages are Ubuntu's; the pinned `age` and the images have an amd64 build; no script names a metadata address. Only the header of `prepare.sh` changed.
+
+**The terminal** is the one that the sign-in's guide prepares ([identity, section 1](./identity.md#1-what-you-need-once)): the owner signs in with `aws login`, the profile `quaerentor-aws` carries that session, and the agent never signs in. From `deploy/terraform/hosting-aws`:
+
+```bash
+export AWS_PROFILE=quaerentor-aws AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+```
+
+(the second and third are for the state's bucket, which is Oracle's). The profile must be allowed to make Lightsail, IAM, Scheduler, SNS and Budgets resources; a refusal names the missing right. The state is in the **same bucket** of Oracle's Object Storage as the other states, under the key `hosting-aws/production.tfstate` (`backend.example.hcl`), so they never meet; the two files of the owner are `production.backend.hcl` and `production.tfvars` of that folder (git ignores them), made from `backend.example.hcl` and `example.tfvars` there. The buckets of the files and of the backups stay in Oracle's storage with their keys, so no value of the service changes but the host and its key.
+
+```bash
+terraform init -reconfigure -backend-config=production.backend.hcl
+```
+
+```bash
+terraform plan -var-file=production.tfvars -out production.tfplan
+```
+
+Read: `13 to add`, `bundle_id` `medium_3_0`, `blueprint_id` `ubuntu_24_04`, no `add_on`, the four ports, the three schedules with the day, the output `deletion` with a cost under the credit; anything else, stop. Then `terraform apply production.tfplan`. **The check:**
+
+```bash
+ssh -i ~/.ssh/quaerentor-production ubuntu@"$(terraform output -raw website_address)" 'cloud-init status; uname -m; nproc; free -m; df -h /; swapon --show'
+```
+
+Good: `status: done`, `x86_64`, 2 processors, about 3,800 MB, about 78 GB of disk and a swap file of 2 GB. From your machine `curl -m 10 http://<address>` says **Connection refused** at once; a time-out means a closed port. **Not verified before the first apply** (it is by reading and by mocks): that the scheduler's universal target accepts Lightsail's two calls and that the role's resource ARNs are enough for them; no plan can show it. So the safety net is the budget's emails and the reminder, and the owner looks at the day: if the machine is still there after 12:10 UTC on `deletion_date`, the schedule's failure is in the console (EventBridge Scheduler, `quaerentor-production-delete-machine`) and the same is done by hand, which also stops the cost at once:
+
+```bash
+aws lightsail delete-instance --instance-name quaerentor-production --force-delete-add-ons --profile quaerentor-aws --region eu-central-1
+```
+
+```bash
+aws lightsail release-static-ip --static-ip-name quaerentor-production --profile quaerentor-aws --region eu-central-1
 ```
