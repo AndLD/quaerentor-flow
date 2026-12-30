@@ -226,5 +226,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-235](./I-235.md) | An admin chooses another intro video for a computer and for a phone, in each language of the website, each with a player of its own shape | Unclassified | 3 | — |
 | [I-237](./I-237.md) | A user sees how many bots from a sentence are left before they run out, when they may still make more bots than that | Unclassified | 2 | — |
 | [I-238](./I-238.md) | "Post a test here" of a digest in test mode reaches the bot's readers too, and says before the press how many people get it | Unclassified | 2 | — |
+| [I-239](./I-239.md) | The feeds of the sites that a bot's runs found are never read, unless its user added a feed by hand | Unclassified | 2 | — |
 | [I-240](./I-240.md) | The admins' page of the readers: the list of the invitation links folded, the clean-up behind a button, and the names of the bots as links | Unclassified | 2 | — |
 <!-- issue-queue:end -->
