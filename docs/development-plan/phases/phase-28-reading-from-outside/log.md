@@ -13,3 +13,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — the pause is a range
 - **Decisions / deviations from the plan:** by the owner's word, the pause of a source is drawn at random between two numbers that an admin sets for each source; Google News has 2 to 3 seconds by default (28.1, 28.5). The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — the number of tries is set for each source
+- **Decisions / deviations from the plan:** by the owner's word, an admin sets how many tries a request of a source has, from 1 to 5, 3 by default (28.2, 28.5); the waits stay the same for every source. The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
