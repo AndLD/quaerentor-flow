@@ -3914,3 +3914,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** [phase 28](../phases/phase-28-reading-from-outside/README.md), 19 SP in five tasks and three rows; the limits off but that of Google News; a fetcher built and tested, and off on production; the language model and the sending of posts stay out. Phase 23 loses what this phase builds and is 23 SP (it was 26). The flow has 622 SP
 - **Held:** step 10p is ⏸ until the owner says to start, who may add more to the release; the cut waits for their word too
 - **Decided by:** owner (the release, the design, the hold), orchestrator (the tasks, their sizes and their order)
+
+### 2026-12-30 02:33 — decision D2: the pause of a source is a range drawn at random (28.1, 28.5)
+- **By the owner, on 2026-12-30:** a random pause instead of a fixed one, set in the admin area for each source; "Make 2-3 seconds as default for Google News, not 2-4"
+- **Choice:** a pause of 60 seconds at most, and the waits after a refusal the same for every source; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the range, its default and its place), orchestrator (the bound)

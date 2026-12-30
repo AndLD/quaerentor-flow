@@ -9,3 +9,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — planned
 - **Decisions / deviations from the plan:** asked by the owner, who agreed to the design of [record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md) before the phase was written. They made clear that the reading of Telegram channels, their page (way 2) and a connected account (way 3) above all, goes through the same queue; what stays out is the sending of posts to Telegram and the language model.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — the pause is a range
+- **Decisions / deviations from the plan:** by the owner's word, the pause of a source is drawn at random between two numbers that an admin sets for each source; Google News has 2 to 3 seconds by default (28.1, 28.5). The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
