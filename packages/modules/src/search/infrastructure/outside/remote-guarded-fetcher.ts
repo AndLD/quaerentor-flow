@@ -1,0 +1,159 @@
+import { request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
+import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, hostOf } from '../../domain/data-request.js'
+import {
+  type DataRequestAnswer,
+  DataRequestFailed,
+  DataRequestRefused,
+  type DataRequestStep,
+  type GuardedFetcher
+} from '../../application/guarded-fetcher.js'
+import { TransportUnavailable } from '../../application/outside-transport.js'
+import { FETCHER_PATHS, resultOf, type WireStep } from './fetcher-protocol.js'
+
+/** How long the main server waits to be connected to a fetching server: a machine that does not answer is left out and not waited for. */
+const CONNECT_MS = 3000
+/** The time of a step at the server, with what the way there and back may take. */
+const STEP_MS = DATA_REQUEST_LIMITS.timeoutMs + 5000
+
+export interface RemoteGuardedFetcherOptions {
+  /** Where the fetching server is, on the network: its scheme, its host and its port. */
+  readonly address: string
+  /** The secret the server knows, opened. */
+  readonly secret: string
+  /** The authority of its certificate, where it is not a public one (28.10 pins the one the server proved at its first check). */
+  readonly ca?: string
+}
+
+/** The statuses of a fetching server that say it never fetched the step: it is not told the secret, it is full, or it is no fetching server. */
+const NOT_FETCHED = new Set([401, 403, 404, 503])
+
+/**
+ * The adapter of `GuardedFetcher` that asks a fetching server (28.4): one step to the server, which applies the guards of addresses and of size and time where
+ * it is, and answers with the site's answer or why it had none. The main server's own `DataRequests` goes on above it: the scheme and the block list are
+ * checked here before a step is sent, each redirect is a step of its own, and a key never reaches the server.
+ *
+ * A step that could not be sent (no connection, a secret that is not accepted, a server that is full) throws `TransportUnavailable`: it was never fetched, and may be asked
+ * of another server. A step that was sent and got no usable answer is a failed request, which no other server takes over.
+ */
+export class RemoteGuardedFetcher implements GuardedFetcher {
+  constructor(private readonly options: RemoteGuardedFetcherOptions) {}
+
+  async send(step: DataRequestStep): Promise<DataRequestAnswer> {
+    const host = hostOf(step.url)
+    const wire: WireStep = {
+      method: step.method,
+      url: step.url.href,
+      headers: step.headers,
+      ...(step.body !== undefined && { body: step.body }),
+      ...(step.maxAnswerBytes !== undefined && { maxAnswerBytes: step.maxAnswerBytes })
+    }
+    const limit = (step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes) * 2 + 64 * 1024
+    const answer = await this.call(FETCHER_PATHS.step, JSON.stringify(wire), step.signal, limit, host)
+    const result = resultOf(answer)
+    if (result === undefined)
+      throw new TransportUnavailable(this.options.address, 'it did not answer as a fetching server')
+    if (result.result === 'answer') return result.answer
+    if (result.result === 'refused') throw new DataRequestRefused(result.refusal, result.host)
+    throw new DataRequestFailed(result.reason, result.status, result.retryAfterMs)
+  }
+
+  /** Asks the server whether it answers, with the secret: the check of an admin's page (28.10) and the check of the container. Throws `TransportUnavailable` when it does not. */
+  async ready(signal: AbortSignal = AbortSignal.timeout(CONNECT_MS + 2000)): Promise<void> {
+    try {
+      await this.call(FETCHER_PATHS.ready, undefined, signal, 1024, '')
+    } catch (error) {
+      if (error instanceof TransportUnavailable) throw error
+      throw new TransportUnavailable(this.options.address, error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  private call(
+    path: string,
+    body: string | undefined,
+    signal: AbortSignal,
+    limit: number,
+    host: string
+  ): Promise<string> {
+    const { address, secret, ca } = this.options
+    const url = new URL(path, address)
+    const send = url.protocol === 'https:' ? httpsRequest : httpRequest
+    return new Promise<string>((resolve, reject) => {
+      let connected = false
+      const unavailable = (reason: string): void => {
+        reject(new TransportUnavailable(address, reason))
+      }
+      const outgoing = send(url, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: {
+          authorization: `Bearer ${secret}`,
+          ...(body !== undefined && {
+            'content-type': 'application/json',
+            'content-length': String(Buffer.byteLength(body))
+          })
+        },
+        agent: false,
+        signal,
+        timeout: STEP_MS,
+        ...(ca !== undefined && { ca })
+      })
+      const connectTimer = setTimeout(() => {
+        if (!connected) outgoing.destroy(Object.assign(new Error('no connection in time'), { code: 'ETIMEDOUT' }))
+      }, CONNECT_MS)
+      const done = (): void => {
+        clearTimeout(connectTimer)
+      }
+      outgoing.on('socket', (socket) => {
+        // A TLS socket is connected once its certificate has been accepted, a plain one once it connects
+        socket.once(url.protocol === 'https:' ? 'secureConnect' : 'connect', () => {
+          connected = true
+        })
+      })
+      outgoing.on('timeout', () => {
+        outgoing.destroy(new Error('the fetching server did not answer in time'))
+      })
+      outgoing.on('error', (error: NodeJS.ErrnoException) => {
+        done()
+        if (signal.aborted) {
+          reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host))
+        } else if (!connected) {
+          unavailable(`no connection: ${error.code ?? error.message}`)
+        } else {
+          reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
+        }
+      })
+      outgoing.on('response', (incoming) => {
+        done()
+        const status = incoming.statusCode ?? 0
+        if (NOT_FETCHED.has(status)) {
+          incoming.resume()
+          unavailable(
+            status === 503
+              ? 'it is full'
+              : status === 404
+                ? 'it is no fetching server'
+                : 'it does not accept the secret'
+          )
+          return
+        }
+        const chunks: Buffer[] = []
+        let size = 0
+        incoming.on('data', (chunk: Buffer) => {
+          size += chunk.length
+          if (size > limit) {
+            incoming.destroy()
+            reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.TooLarge, host))
+          } else chunks.push(chunk)
+        })
+        incoming.on('error', (error: Error) => {
+          reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
+        })
+        incoming.on('end', () => {
+          if (status === 200) resolve(Buffer.concat(chunks).toString('utf8'))
+          else reject(new DataRequestFailed(`the fetching server answered ${String(status)}`, status))
+        })
+      })
+      outgoing.end(body)
+    })
+  }
+}

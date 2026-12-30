@@ -6,6 +6,8 @@ export default serviceJestConfig({
     'src/main.ts',
     'src/replace-bot-tokens.ts',
     'src/rotate-secrets.ts',
+    'src/fetcher-main.ts',
+    'src/fetching-servers.ts',
     'src/bind-request-secrets.ts'
   ],
   // A PostgreSQL and a Redis container for the run, for the end-to-end spec of a bot's run

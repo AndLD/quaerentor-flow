@@ -12,7 +12,31 @@ export interface OutsideTransport {
   fetch(spec: DataRequestSpec): Promise<DataRequestAnswer>
 }
 
-/** Which transports may fetch a source, in the order of choice, by the rules of this moment: the door asks it each time that a turn is asked. */
+/** What the choice needs to know of a request beyond its source. */
+export interface ChoiceScope {
+  /** The request must be read by the main server: it carries a user's key, or something that may hold one. */
+  readonly mainOnly: boolean
+}
+
+/**
+ * Which transports may fetch a source, in the order of choice, by the rules of this moment: the door asks it each time that a turn is asked.
+ * A choice that reads its rules from outside the process makes them ready in `refresh`, which the door awaits before each ask; `candidatesOf` itself never waits.
+ */
 export interface TransportChoice {
-  candidatesOf(source: string): readonly OutsideTransport[]
+  refresh?(): Promise<void>
+  candidatesOf(source: string, scope?: ChoiceScope): readonly OutsideTransport[]
+}
+
+/**
+ * The transport could not take the request, and it was never sent: a fetching server that does not answer, one that does not know the secret, or one that
+ * is full. The door asks for another turn, at another server where there is one. A request that was sent once never ends so: it failed, and is finished by the server that sent it.
+ */
+export class TransportUnavailable extends Error {
+  constructor(
+    readonly address: string,
+    readonly reason: string
+  ) {
+    super(`the transport at ${address} is not available: ${reason}`)
+    this.name = 'TransportUnavailable'
+  }
 }
