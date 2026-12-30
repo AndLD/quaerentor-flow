@@ -36,6 +36,8 @@ const server = (name: string, publicAddress = '203.0.113.7', paused = false): Fe
   certificateFingerprint: null
 })
 
+const NO_DAY = { requests: 0, refused: 0, failed: 0 }
+
 describe('the outside sources in the admin area', () => {
   let table: Table
   let counts: InMemoryOutsideCounts
@@ -236,6 +238,8 @@ describe('the outside sources in the admin area', () => {
       rules: { alpha: { kind: 'only', sources: [GOOGLE_NEWS_SOURCE] } }
     }
     states.record('alpha', true)
+    counts.add('@alpha', OUTSIDE_COUNTER.Requests, 4)
+    counts.add('@alpha', OUTSIDE_COUNTER.Refused)
 
     const { fetchers } = await admin.list()
 
@@ -247,7 +251,8 @@ describe('the outside sources in the admin area', () => {
         paused: false,
         answers: true,
         since: null,
-        reads: { kind: 'all' }
+        reads: { kind: 'all' },
+        day: NO_DAY
       },
       {
         name: 'alpha',
@@ -256,10 +261,22 @@ describe('the outside sources in the admin area', () => {
         paused: false,
         answers: true,
         since: new Date(NOW - 5000).toISOString(),
-        reads: { kind: 'only', sources: [GOOGLE_NEWS_SOURCE] }
+        reads: { kind: 'only', sources: [GOOGLE_NEWS_SOURCE] },
+        day: { requests: 4, refused: 1, failed: 0 }
       },
-      { name: 'beta', main: false, publicAddress: '203.0.113.9', paused: true, answers: null, since: null, reads: null }
+      {
+        name: 'beta',
+        main: false,
+        publicAddress: '203.0.113.9',
+        paused: true,
+        answers: null,
+        since: null,
+        reads: null,
+        day: NO_DAY
+      }
     ])
+    // What a server did is counted under its name behind a mark, which is no host and is never listed as one
+    expect((await admin.list()).hosts.map(({ id }) => id)).not.toContain('@alpha')
     expect(JSON.stringify(fetchers)).not.toMatch(/sealed|3003/)
   })
 
