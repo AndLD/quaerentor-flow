@@ -18,9 +18,9 @@ const at = new Date('2026-12-30T10:00:00Z')
 
 /** A service that fails each call with the error the test gives it. */
 const failing = (error: unknown): AdminFetchingServersController =>
-  new AdminFetchingServersController(
-    new Proxy({}, { get: () => () => Promise.reject(error) }) as unknown as FetchingServersAdmin
-  )
+  new AdminFetchingServersController({
+    add: () => Promise.reject(error instanceof Error ? error : new Error(String(error)))
+  } as unknown as FetchingServersAdmin)
 
 describe('the fetching servers of the admin area, as the API`s routes', () => {
   it.each([[undefined], ['redis://localhost:9']])(

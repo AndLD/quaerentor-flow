@@ -113,7 +113,10 @@ export class PrismaFetchingServers implements FetchingStore {
    * Adds a server. It reads nothing until its rule is saved, so that it never starts with sources that nobody meant for it; `checked` says whether it has passed a check:
    * the page adds one unchecked, which takes no request until a check passes, and the command of 28.4 adds one that its operator checked by hand.
    */
-  async add(server: Omit<FetchingServer, 'paused' | 'checked' | 'certificateFingerprint'>, checked: boolean): Promise<number> {
+  async add(
+    server: Omit<FetchingServer, 'paused' | 'checked' | 'certificateFingerprint'>,
+    checked: boolean
+  ): Promise<number> {
     if (!isServerName(server.name)) throw new FetchingRefused(`"${server.name}" cannot name a fetching server`)
     const problem = serverAddressProblem(server.address)
     if (problem !== undefined) throw new FetchingRefused(problem)

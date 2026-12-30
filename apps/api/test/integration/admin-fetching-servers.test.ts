@@ -217,7 +217,8 @@ describe("the API's fetching servers of the admin area", () => {
       second: { kind: 'only', sources: ['feeds'] }
     })
     expect(unread.status).toBe(409)
-    expect(refused(unread)).toMatchObject({ code: 'fetching_unread', message: expect.stringContaining('google-news') })
+    expect(refused(unread).code).toBe('fetching_unread')
+    expect(refused(unread).message).toContain('google-news')
 
     const saved = await save(version, {
       main: { kind: 'except', sources: ['feeds'] },
@@ -257,7 +258,8 @@ describe("the API's fetching servers of the admin area", () => {
 
     const asked = await call(FETCHERS, 'POST', '/admin/fetching-servers/second/pause', { paused: true })
     expect(asked.status).toBe(409)
-    expect(refused(asked)).toMatchObject({ code: 'fetching_unread', message: expect.stringContaining('feeds') })
+    expect(refused(asked).code).toBe('fetching_unread')
+    expect(refused(asked).message).toContain('feeds')
     const paused = await call(FETCHERS, 'POST', '/admin/fetching-servers/second/pause', {
       paused: true,
       confirmed: true

@@ -40,7 +40,7 @@ export function connectPinned(
       socket.destroy()
       reject(new TransportUnavailable(address, 'no connection in time'))
     }, connectMs)
-    socket.once('error', (error) => {
+    socket.once('error', (error: Error) => {
       clearTimeout(timer)
       reject(new TransportUnavailable(address, `no connection: ${error.message}`))
     })

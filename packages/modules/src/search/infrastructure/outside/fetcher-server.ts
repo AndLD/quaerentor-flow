@@ -76,7 +76,10 @@ export class FetcherServer {
         request.resume()
         if (this.bearerMatches(request, this.proofDigest)) this.proveTo(response, proof)
         else {
-          this.options.log.warn({ from: request.socket.remoteAddress }, 'A call that did not know the secret was refused')
+          this.options.log.warn(
+            { from: request.socket.remoteAddress },
+            'A call that did not know the secret was refused'
+          )
           this.send(response, 401)
         }
       } else if (!this.knowsSecret(request)) {

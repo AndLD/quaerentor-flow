@@ -24,6 +24,10 @@ export const AROUND_THE_DOOR = [
     reason: 'builds the guarded request that the door of the process wraps, and nothing else asks it directly'
   },
   {
+    file: 'packages/modules/src/search/infrastructure/outside/fetcher-tls.ts',
+    reason: 'the first check of a fetching server proves its certificate by a call to the server itself (28.10)'
+  },
+  {
     file: 'packages/modules/src/search/infrastructure/outside/remote-guarded-fetcher.ts',
     reason: "the door's remote transport: it sends the steps of a request to a fetching server (28.4)"
   },

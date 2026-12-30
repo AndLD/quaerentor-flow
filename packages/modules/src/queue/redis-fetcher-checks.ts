@@ -57,30 +57,26 @@ export class RedisFetcherChecks implements FetcherChecks {
     // A blocking read holds its connection, so a runner that serves has one of its own
     const own = new Redis(this.url, { maxRetriesPerRequest: null, lazyConnect: true })
     own.on('error', () => undefined)
-    let stopped = false
+    const state = { stopped: false }
+    const stopping = (): boolean => state.stopped
     const loop = (async (): Promise<void> => {
-      while (!stopped) {
+      while (!stopping()) {
         try {
           const taken = await own.brpop(this.list(), BLOCK_SECONDS)
           if (taken === null) continue
           const parsed = askOf(taken[1])
           if (parsed === undefined || this.now() - parsed.at > ASK_STALE_MS) continue
           const result = await handler(parsed.ask)
-          await this.connection.set(
-            this.answerKey(parsed.id),
-            JSON.stringify(result),
-            'EX',
-            ANSWER_KEPT_SECONDS
-          )
+          await this.connection.set(this.answerKey(parsed.id), JSON.stringify(result), 'EX', ANSWER_KEPT_SECONDS)
         } catch {
           // Redis is away for a moment: look again after a little
-          if (!stopped) await new Promise<void>((resolve) => setTimeout(resolve, 1000))
+          if (!stopping()) await new Promise<void>((resolve) => setTimeout(resolve, 1000))
         }
       }
     })()
     return {
       stop: async () => {
-        stopped = true
+        state.stopped = true
         own.disconnect()
         await loop
         this.connection.disconnect()

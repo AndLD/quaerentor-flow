@@ -14,6 +14,11 @@ import { makeCertificate, silent, TestFetcher } from '../../../support/search/fe
 /** The list of the check's own, in the memory of the test: what the store holds of one server. */
 class Store {
   server: FetchingServer | undefined
+
+  /** The certificate pinned for the server now. */
+  pinned(): string | null | undefined {
+    return this.server?.certificateFingerprint
+  }
   readonly marks: { name: string; fingerprint?: string }[] = []
 
   read(): Promise<FetchingSnapshot> {
@@ -102,7 +107,7 @@ describe('the check of a fetching server', () => {
     const result = await check()
 
     expect(result).toEqual({ outcome: FETCHER_CHECK_OUTCOME.Ok, pinned: true })
-    const pinned = store.server?.certificateFingerprint ?? undefined
+    const pinned = store.pinned() ?? undefined
     expect(pinned).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
     expect(store.marks).toEqual([{ name: 'second', fingerprint: pinned }])
     // The proof asks with a token that is made of the secret and opens nothing but the proof: no step and no secret went by it
@@ -120,7 +125,7 @@ describe('the check of a fetching server', () => {
   it('refuses a certificate that is not the one pinned, before any secret is sent, and takes the new one only when the proof of the secret confirms it', async () => {
     const first = await register({ tls: certificate })
     await check()
-    const pinned = store.server?.certificateFingerprint
+    const pinned = store.pinned()
     await first.stop()
     // The same machine and port answer with another certificate: a man in the middle, or a renewed one
     const second = new TestFetcher('second', first.secret)
@@ -132,12 +137,12 @@ describe('the check of a fetching server', () => {
 
     expect(refused.outcome).toBe(FETCHER_CHECK_OUTCOME.CertificateChanged)
     expect(second.logged.filter((line) => line.includes('did not know the secret'))).toEqual([])
-    expect(store.server?.certificateFingerprint).toBe(pinned)
+    expect(store.pinned()).toBe(pinned)
 
     const trusted = await check(true)
 
     expect(trusted).toEqual({ outcome: FETCHER_CHECK_OUTCOME.Ok, pinned: true })
-    expect(store.server?.certificateFingerprint).not.toBe(pinned)
+    expect(store.pinned()).not.toBe(pinned)
   })
 
   it('does not trust a server on TLS that cannot prove its certificate with the secret: a proof of another secret is no proof', async () => {
@@ -167,7 +172,6 @@ describe('the check of a fetching server', () => {
       {
         store,
         cipher: {
-          ...other,
           encrypt: other.encrypt.bind(other),
           keyIdOf: other.keyIdOf.bind(other),
           decrypt: () => {

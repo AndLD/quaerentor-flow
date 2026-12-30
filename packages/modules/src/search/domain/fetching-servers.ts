@@ -204,7 +204,10 @@ export function isMachineAddress(address: string, machine: MachineIdentity): boo
     if (hex?.[1] === undefined || hex[2] === undefined) return false
     const high = Number.parseInt(hex[1], 16)
     const low = Number.parseInt(hex[2], 16)
-    return isMachineAddress(`${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`, machine)
+    return isMachineAddress(
+      `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`,
+      machine
+    )
   }
   return false
 }
@@ -223,7 +226,12 @@ export function fetcherAddressProblem(address: string, machine: MachineIdentity)
   }
   const host = bare(url.hostname)
   if (MAIN_SERVER_HOSTS.includes(host) && host !== 'localhost') return FETCHER_PROBLEM.AddressMain
-  if (host === 'localhost' || host.endsWith('.localhost') || machine.names.has(host) || isMachineAddress(host, machine)) {
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    machine.names.has(host) ||
+    isMachineAddress(host, machine)
+  ) {
     return FETCHER_PROBLEM.AddressMachine
   }
   const onTheNetworkOfTheDeployment = !host.includes('.') && !host.includes(':')

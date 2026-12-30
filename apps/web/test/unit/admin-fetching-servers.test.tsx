@@ -51,7 +51,7 @@ const server = (name: string, rest: Partial<FetchingServer> = {}): FetchingServe
   name,
   main: false,
   address: `http://${name}:3003`,
-  publicAddress: `203.0.113.${name.length}`,
+  publicAddress: `203.0.113.${String(name.length)}`,
   paused: false,
   checked: true,
   pinned: false,

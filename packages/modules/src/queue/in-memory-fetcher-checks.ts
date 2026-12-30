@@ -1,4 +1,9 @@
-import { FETCHER_CHECK_OUTCOME, type FetcherCheckAsk, type FetcherCheckResult, type FetcherChecks } from '@quaerentor/kernel'
+import {
+  FETCHER_CHECK_OUTCOME,
+  type FetcherCheckAsk,
+  type FetcherCheckResult,
+  type FetcherChecks
+} from '@quaerentor/kernel'
 
 type Handler = (ask: FetcherCheckAsk) => Promise<FetcherCheckResult>
 

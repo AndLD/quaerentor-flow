@@ -52,7 +52,8 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
       if (proof.kind === 'not-fetcher') return seen(parts, server.name, FETCHER_CHECK_OUTCOME.NotFetcher)
       if (proof.kind === 'unproven') {
         // With no pin to keep, a certificate of an authority that Node trusts is still a way: the same check as before 28.10
-        if (pinned !== undefined) return seen(parts, server.name, FETCHER_CHECK_OUTCOME.CertificateUnproven, proof.detail)
+        if (pinned !== undefined)
+          return seen(parts, server.name, FETCHER_CHECK_OUTCOME.CertificateUnproven, proof.detail)
         await new RemoteGuardedFetcher({ address, secret }).ready().catch((error: unknown) => {
           throw error instanceof TransportUnavailable && error.kind === UNAVAILABLE.Certificate
             ? new TransportUnavailable(address, proof.detail, false, UNAVAILABLE.Certificate)

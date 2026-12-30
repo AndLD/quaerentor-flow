@@ -40,7 +40,10 @@ export const FETCHER_PROBLEM = {
 } as const
 export type FetcherProblem = (typeof FETCHER_PROBLEM)[keyof typeof FETCHER_PROBLEM]
 
-export const fetcherNameSchema = z.string().regex(FETCHER_NAME).refine((name) => name !== MAIN_FETCHER)
+export const fetcherNameSchema = z
+  .string()
+  .regex(FETCHER_NAME)
+  .refine((name) => name !== MAIN_FETCHER)
 
 /** A server to add: its name, the address the main server asks it on, and the public address it goes out by (`main` for one on the main server's own machine). */
 export const addFetchingServerSchema = z.strictObject({

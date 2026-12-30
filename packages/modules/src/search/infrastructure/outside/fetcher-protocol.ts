@@ -103,12 +103,12 @@ export function resultOf(text: string): WireResult | undefined {
   return undefined
 }
 
-
 /**
  * The token that a caller proves the first check of a certificate with (28.10): it is derived from the secret and is good for the proof path alone, so a caller that has
  * not yet trusted the certificate it is talking to never sends the secret itself, and a man in the middle that reads the token cannot ask a step.
  */
-export const proofTokenOf = (secret: string): string => createHmac('sha256', secret).update('fetcher-proof-token').digest('hex')
+export const proofTokenOf = (secret: string): string =>
+  createHmac('sha256', secret).update('fetcher-proof-token').digest('hex')
 
 /** What the server answers to a nonce: the secret's proof of the nonce and of the fingerprint of the certificate that the server holds, so that the proof holds for that certificate alone. */
 export const proofOf = (secret: string, nonce: string, fingerprint: string): string =>

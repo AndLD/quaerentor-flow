@@ -163,7 +163,8 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         if (NOT_FETCHED.has(status)) {
           incoming.resume()
           if (status === 503) reject(new TransportUnavailable(address, 'it is full', true, UNAVAILABLE.Full))
-          else if (status === 404) reject(new TransportUnavailable(address, 'it is no fetching server', false, UNAVAILABLE.NotFetcher))
+          else if (status === 404)
+            reject(new TransportUnavailable(address, 'it is no fetching server', false, UNAVAILABLE.NotFetcher))
           else reject(new TransportUnavailable(address, 'it does not accept the secret', false, UNAVAILABLE.Secret))
           return
         }

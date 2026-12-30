@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createServer } from 'node:net'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { adminOf } from './support/admin'
 import type { Language } from './support/account'
@@ -13,7 +13,7 @@ import { messages } from '../src/i18n/messages'
 // read, a pause, a new secret and a taking away. The fetching server is the real one, the built `fetcher-main.js` started here with the secret that the page showed. What the servers
 // read is the service's one state, so the spec runs alone, last, in its chain.
 
-const FETCHER_ENTRY = fileURLToPath(new URL('../../runner/dist/fetcher-main.js', import.meta.url))
+const FETCHER_ENTRY = join(__dirname, '..', '..', 'runner', 'dist', 'fetcher-main.js')
 
 /** A port that nobody holds, for the fetching server of a test. */
 const freePort = (): Promise<number> =>
@@ -29,6 +29,9 @@ const freePort = (): Promise<number> =>
   })
 
 const nameOf = (): string => `e2e-${randomUUID().slice(0, 8)}`
+
+// The two languages change the same state: one after the other
+test.describe.configure({ mode: 'serial' })
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = messages[language].AdminOutsideSources.manage
@@ -135,11 +138,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(fieldset(page, name).getByText(text.reads.checkFirst)).toBeVisible()
 
       // It does not answer yet: nothing listens at its address
-      await card(page, name).getByRole('button', { name: text.server.checkButton }).click()
+      await card(page, name).getByRole('button', { name: text.server.checkButton, exact: true }).click()
       await expect(card(page, name).getByRole('status')).toContainText(text.server.check['no-answer'])
 
       await start(page, name, secret)
-      await card(page, name).getByRole('button', { name: text.server.checkButton }).click()
+      await card(page, name).getByRole('button', { name: text.server.checkButton, exact: true }).click()
       await expect(card(page, name).getByRole('status')).toContainText(text.server.check.ok)
       await expect(card(page, name).getByText(text.server.checked)).toBeVisible()
 
@@ -180,24 +183,30 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(back.servers.find(({ name: each }) => each === 'main')?.reads).toEqual({ kind: 'all' })
 
       // A pause is never refused, and says how many requests it has left
-      await card(page, name).getByRole('button', { name: text.server.pause }).click()
+      await card(page, name).getByRole('button', { name: text.server.pause, exact: true }).click()
       await expect(card(page, name).getByText(text.server.paused)).toBeVisible()
-      await expect(card(page, name).getByRole('button', { name: text.server.resume })).toBeVisible()
-      await card(page, name).getByRole('button', { name: text.server.resume }).click()
-      await expect(card(page, name).getByRole('button', { name: text.server.pause })).toBeVisible()
+      await expect(card(page, name).getByRole('button', { name: text.server.resume, exact: true })).toBeVisible()
+      await card(page, name).getByRole('button', { name: text.server.resume, exact: true }).click()
+      await expect(card(page, name).getByRole('button', { name: text.server.pause, exact: true })).toBeVisible()
 
       // A new secret, asked first and shown once
-      await card(page, name).getByRole('button', { name: text.server.newSecret }).click()
-      await card(page, name).getByRole('button', { name: text.server.giveSecret }).click()
+      await card(page, name).getByRole('button', { name: text.server.newSecret, exact: true }).click()
+      await card(page, name)
+        .getByRole('alertdialog')
+        .getByRole('button', { name: text.server.giveSecret, exact: true })
+        .click()
       await expect(page.getByRole('alertdialog', { name: text.secret.title.replace('{name}', name) })).toBeVisible()
       await page.getByRole('button', { name: text.secret.done }).click()
       // It holds from the next request: the server, which has the old one, no longer passes
-      await card(page, name).getByRole('button', { name: text.server.checkButton }).click()
+      await card(page, name).getByRole('button', { name: text.server.checkButton, exact: true }).click()
       await expect(card(page, name).getByRole('status')).toContainText(text.server.check['wrong-secret'])
 
       // Taken away
-      await card(page, name).getByRole('button', { name: text.server.remove }).click()
-      await card(page, name).getByRole('button', { name: text.server.removeYes }).click()
+      await card(page, name).getByRole('button', { name: text.server.remove, exact: true }).click()
+      await card(page, name)
+        .getByRole('alertdialog')
+        .getByRole('button', { name: text.server.removeYes, exact: true })
+        .click()
       await expect(card(page, name)).toHaveCount(0)
       expect(await fitsDevice(page)).toBe(true)
 
