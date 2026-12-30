@@ -1,0 +1,71 @@
+import { createDatabase, type Database, migrateDatabase } from '../../../../src/database/index.js'
+import { SourceLimits } from '../../../../src/search/application/outside-limits.js'
+import { GOOGLE_NEWS_SOURCE, NO_LIMIT } from '../../../../src/search/domain/outside-limit.js'
+import { PrismaSourceLimits } from '../../../../src/search/infrastructure/outside/prisma-source-limits.js'
+import { createTestDatabase } from '../../support/test-database.js'
+
+const at = new Date('2026-12-30T10:00:00Z')
+const silent = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+
+describe('the limits of the outside sources in the store', () => {
+  let database: Database
+  let drop: () => Promise<void>
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('outside_source_limits')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  afterEach(async () => {
+    await database.outsideSourceLimit.deleteMany()
+  })
+
+  it('has no row at first, so that the limits of the code stand', async () => {
+    expect(await new PrismaSourceLimits(database).all()).toEqual(new Map())
+  })
+
+  it('gives each row as a limit, a row with every part empty as a limit that is off, and a change from the next read', async () => {
+    await database.outsideSourceLimit.createMany({
+      data: [
+        { source: 'tavily', perMinute: 30, perHour: 500, atOnce: 3, updatedAt: at },
+        { source: 'bing.example', pauseFromMs: 1000, pauseToMs: 4000, updatedAt: at },
+        { source: GOOGLE_NEWS_SOURCE, updatedAt: at }
+      ]
+    })
+    const store = new PrismaSourceLimits(database)
+
+    expect(await store.all()).toEqual(
+      new Map([
+        ['tavily', { pause: null, perMinute: 30, perHour: 500, atOnce: 3 }],
+        ['bing.example', { pause: { fromMs: 1000, toMs: 4000 }, perMinute: null, perHour: null, atOnce: null }],
+        [GOOGLE_NEWS_SOURCE, NO_LIMIT]
+      ])
+    )
+
+    const limits = new SourceLimits(store, silent)
+    expect(await limits.limitOf(GOOGLE_NEWS_SOURCE)).toEqual(NO_LIMIT)
+    await database.outsideSourceLimit.delete({ where: { source: GOOGLE_NEWS_SOURCE } })
+    limits.forget()
+    expect(await limits.limitOf(GOOGLE_NEWS_SOURCE)).toEqual({ ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } })
+  })
+
+  it.each([
+    ['a pause whose end is under its start', { pauseFromMs: 3000, pauseToMs: 1000 }],
+    ['a pause with one end only', { pauseFromMs: 1000 }],
+    ['a pause under 0', { pauseFromMs: -1, pauseToMs: 5 }],
+    ['0 requests in a minute', { perMinute: 0 }],
+    ['0 requests in an hour', { perHour: 0 }],
+    ['0 requests at once', { atOnce: 0 }]
+  ])('refuses %s', async (_case, part) => {
+    await expect(
+      database.outsideSourceLimit.create({ data: { source: 'example.com', updatedAt: at, ...part } })
+    ).rejects.toThrow()
+  })
+})

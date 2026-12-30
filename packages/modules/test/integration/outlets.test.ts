@@ -22,6 +22,7 @@ import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-re
 import { BotSources } from '../../src/search/application/bot-sources.js'
 import { SearchStage } from '../../src/search/application/search-stage.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../support/search/test-door.js'
 import { GuardedFeedReader } from '../../src/search/infrastructure/rss/guarded-feed-reader.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { FakeCipher } from '../support/fake-cipher.js'
@@ -186,7 +187,12 @@ describe("the outlets that a bot's runs find", () => {
             new MemoryBotKeys()
           )
         ),
-        new HttpSearchers('http://127.0.0.1:1', new GuardedFeedReader(web.requests), log),
+        new HttpSearchers(
+          'http://127.0.0.1:1',
+          new GuardedFeedReader(web.requests),
+          doorOf(new GuardedFeedReader(web.requests)),
+          log
+        ),
         new LibraryOutlets(store),
         log
       ),

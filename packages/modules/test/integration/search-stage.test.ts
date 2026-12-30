@@ -15,6 +15,7 @@ import { Runs } from '../../src/runs/index.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
 import { SearchStage } from '../../src/search/application/search-stage.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../support/search/test-door.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { NO_OUTLETS, stubFeedReader } from '../support/search/no-outlets.js'
@@ -116,6 +117,7 @@ describe('the search stage against the stub servers of the sources', () => {
         new HttpSearchers(
           tavily.url,
           { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },
+          doorOf({ read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) }),
           log
         ),
         NO_OUTLETS,

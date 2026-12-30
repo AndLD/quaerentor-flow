@@ -31,6 +31,9 @@ export const RUNNER_GROUP = Symbol('RunnerGroup')
 /** How many jobs of each stage's queue the runner handles at once (a `StageConcurrency`, record 0002). */
 export const STAGE_CONCURRENCY = Symbol('StageConcurrency')
 
+/** The address of the queue's Redis, which the door of the outside sources keeps its turns on (record 0015); a process without it keeps them in its own memory. */
+export const REDIS_URL = Symbol('RedisUrl')
+
 /** The process's `JobQueue` (record 0004). */
 export const JOB_QUEUE = Symbol('JobQueue')
 

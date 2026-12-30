@@ -51,7 +51,10 @@ export interface GoogleNewsRssSourceSettings extends SourceSettingsBase {
   readonly edition: GoogleNewsEdition
   /** The address of the feed's search, `https://news.google.com/rss/search` unless a test points it at a stub. */
   readonly url: string
-  /** The shortest time between two requests of a run, in milliseconds: 2000 unless the file sets another. */
+  /**
+   * Read no more since 28.1: the pause between two requests of Google News is the service's limit of the source (record 0015), for every bot. The number stays in
+   * the versions that are kept, so that going back to a release that reads it is safe.
+   */
   readonly requestSpacingMs: number
 }
 

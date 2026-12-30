@@ -44,6 +44,7 @@ try {
         model: environment.GEMINI_MODEL,
         fallbackModel: environment.GEMINI_FALLBACK_MODEL
       },
+      redisUrl: environment.REDIS_URL,
       telegramApiUrl: environment.TELEGRAM_API_URL,
       telegramTimeoutMs: environment.TELEGRAM_TIMEOUT_MS,
       serviceBot: serviceBotOf(environment)

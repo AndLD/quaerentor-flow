@@ -4,6 +4,7 @@ import type { ActiveOutlet, OutletsOfBots } from '../../src/search/application/a
 import { BotSources } from '../../src/search/application/bot-sources.js'
 import { type FeedReader, FeedUnread } from '../../src/search/application/feed-reader.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../support/search/test-door.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 
 // A run of the search of a bot in Russian against the real Google News and real feeds, with the option "Leave out media from Russia" (I-94) off
@@ -68,7 +69,7 @@ const sourcesOf = (leaveOutRussia: boolean): BotConfiguration['sources'] => ({
 async function runWith(
   leaveOutRussia: boolean
 ): Promise<{ domains: Map<string, number>; leftOut: number; total: number }> {
-  const searchers = new HttpSearchers('https://api.tavily.com', reader, log)
+  const searchers = new HttpSearchers('https://api.tavily.com', reader, doorOf(reader), log)
   const botSources = new BotSources({ open: () => Promise.resolve(null) }, searchers, outlets, log)
   const { sources } = await botSources.forRun(bot, sourcesOf(leaveOutRussia), QUERIES.length)
   const domains = new Map<string, number>()

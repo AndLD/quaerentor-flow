@@ -1,0 +1,80 @@
+import { jest } from '@jest/globals'
+import { type StoredLimits, SourceLimits, LIMITS_KEPT_MS } from '../../../../src/search/application/outside-limits.js'
+import { GOOGLE_NEWS_SOURCE, NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
+
+const silent = { debug: () => undefined, info: () => undefined, warn: jest.fn(), error: () => undefined }
+
+class Table implements StoredLimits {
+  reads = 0
+  rows = new Map<string, SourceLimit>()
+  failing = false
+
+  all(): Promise<ReadonlyMap<string, SourceLimit>> {
+    this.reads += 1
+    return this.failing ? Promise.reject(new Error('the store is away')) : Promise.resolve(new Map(this.rows))
+  }
+}
+
+describe('the limits of the sources', () => {
+  let table: Table
+  let now: number
+  let limits: SourceLimits
+
+  beforeEach(() => {
+    table = new Table()
+    now = 1_000_000
+    limits = new SourceLimits(table, silent, () => now)
+  })
+
+  it('are the code’s while the table is empty: a pause of 2 to 3 seconds for Google News and none for any other', async () => {
+    expect(await limits.limitOf(GOOGLE_NEWS_SOURCE)).toEqual({ ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } })
+    expect(await limits.limitOf('example.com')).toEqual(NO_LIMIT)
+  })
+
+  it('are an admin’s row over the code’s, and a row with every part off switches a default limit off', async () => {
+    table.rows.set('example.com', { ...NO_LIMIT, perMinute: 20 })
+    table.rows.set(GOOGLE_NEWS_SOURCE, NO_LIMIT)
+
+    expect(await limits.limitOf('example.com')).toEqual({ ...NO_LIMIT, perMinute: 20 })
+    expect(await limits.limitOf(GOOGLE_NEWS_SOURCE)).toEqual(NO_LIMIT)
+  })
+
+  it('read the table once in a while and not for each request, whatever the sources', async () => {
+    await Promise.all([limits.limitOf('a.example'), limits.limitOf('b.example'), limits.limitOf(GOOGLE_NEWS_SOURCE)])
+    await limits.limitOf('c.example')
+    now += LIMITS_KEPT_MS - 1
+    await limits.limitOf('d.example')
+
+    expect(table.reads).toBe(1)
+  })
+
+  it('see a change of the table after that while, with no restart, or at once after `forget`', async () => {
+    await limits.limitOf('example.com')
+    table.rows.set('example.com', { ...NO_LIMIT, atOnce: 1 })
+
+    expect(await limits.limitOf('example.com')).toEqual(NO_LIMIT)
+    now += LIMITS_KEPT_MS
+    expect(await limits.limitOf('example.com')).toEqual({ ...NO_LIMIT, atOnce: 1 })
+
+    table.rows.delete('example.com')
+    limits.forget()
+    expect(await limits.limitOf('example.com')).toEqual(NO_LIMIT)
+    expect(table.reads).toBe(3)
+  })
+
+  it('stand as they were when the table cannot be read, and are the code’s when it never could, and are read again after that while', async () => {
+    table.failing = true
+    expect(await limits.limitOf(GOOGLE_NEWS_SOURCE)).toEqual({ ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } })
+    expect(silent.warn).toHaveBeenCalledTimes(1)
+
+    table.failing = false
+    table.rows.set('example.com', { ...NO_LIMIT, perHour: 5 })
+    expect(await limits.limitOf('example.com')).toEqual(NO_LIMIT)
+    now += LIMITS_KEPT_MS
+    expect(await limits.limitOf('example.com')).toEqual({ ...NO_LIMIT, perHour: 5 })
+
+    table.failing = true
+    now += LIMITS_KEPT_MS
+    expect(await limits.limitOf('example.com')).toEqual({ ...NO_LIMIT, perHour: 5 })
+  })
+})
