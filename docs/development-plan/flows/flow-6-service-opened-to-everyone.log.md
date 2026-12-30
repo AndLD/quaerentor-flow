@@ -3965,3 +3965,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-30 06:37 — decision D0: I-242 stands a row after 28.6
 - **Choice:** the privacy policy says of Bing News what the code does, so it needs 28.6 and is built beside 28.7 and 28.8; its file now says so, and the check of the map holds it. Found when the owner asked to verify the map · **Decided by:** orchestrator
+
+### 2026-12-30 06:52 — decision D0: the handoff is brought up to date for a new session
+- **By the owner, on 2026-12-30:** they go on in a new session, to "complete and cut of releases 0.2.15 and then 0.2.16 without asking me"
+- **Choice:** the steps stay ⏸ until their message there; the handoff says what it covers. Corrected in it: the newest migration, the names of the steps, the schedules of the bots, the worktree that is left · **Decided by:** orchestrator
