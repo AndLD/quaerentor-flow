@@ -4156,3 +4156,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 21:19 — decision D0: the dates of the AWS machine wait for the day its credit expires (16.12)
 - **Found:** the account was opened on 2026-09-18, not in December as the entry before took it. AWS's pages say both 6 and 12 months for the credit: 2027-03-18 or 2027-09-18. If it is the first, the credit ends before it is used up, and the stop is about 2027-03-08 with the deletion a week later; else the dates above stand
 - **Next:** the owner reads the day on the page of the credits; the dates are given with "Go:" · **Decided by:** orchestrator
+
+### 2026-12-30 21:35 — decision D1: the machine is Amazon Lightsail and not EC2, and it deletes itself (16.12)
+- **Read in the account, nothing changed:** 120 USD of credit are left, valid until 2027-09-18, and the list of what they pay names Lightsail beside EC2. This settles the two entries before
+- **Choice:** the bundle of 4 GB at 24 USD a month in all, against about 35.5 for EC2: 120 USD last about five months in place of three and a half, so to the end of May 2027. A stopped machine of Lightsail costs its whole price, so there is one date, on which AWS deletes the machine and releases its address, and a reminder a month before it. The owner said to go to AWS for what it gives free, with no search for an Ampere machine · **Decided by:** orchestrator (the same provider, the same account and a longer free time; the owner sees the plan before anything is made)
+
+### 2026-12-30 21:35 — decision D0: the Mac was restarted at about 21:29, and the three workers go on
+- **Choice:** 28.6, I-241 and 16.12 were cut in their turns; every one had its work committed, so each goes on from its last commit with a message. No other session was at work · **Decided by:** orchestrator
