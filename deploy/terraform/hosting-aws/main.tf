@@ -26,7 +26,8 @@ resource "aws_lightsail_key_pair" "service" {
 }
 
 resource "aws_lightsail_instance" "host" {
-  name              = local.name
+  # Lightsail wants one name for one thing of a region, whatever its kind: the key, the machine and the address may not share theirs
+  name              = "${local.name}-server"
   availability_zone = "${var.region}${var.zone_letter}"
   blueprint_id      = local.blueprint
   bundle_id         = local.bundle
@@ -42,7 +43,7 @@ resource "aws_lightsail_instance" "host" {
 
   # No add_on: the automatic snapshot costs, and nothing here wants one (the database is at Neon, the files and the backups are in Oracle's storage)
 
-  tags = { Name = local.name }
+  tags = { Name = "${local.name}-server" }
 
   lifecycle {
     # A newer blueprint, another key or another first start would replace the machine with everything on it
@@ -52,7 +53,7 @@ resource "aws_lightsail_instance" "host" {
 
 # The website's address: free while it is attached, and released by the scheduler after the machine goes (it costs when it stands alone)
 resource "aws_lightsail_static_ip" "website" {
-  name = local.name
+  name = "${local.name}-address"
 }
 
 resource "aws_lightsail_static_ip_attachment" "website" {
