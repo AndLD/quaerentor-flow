@@ -45,7 +45,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         text.fetchers.columns.name,
         text.fetchers.columns.address,
         text.fetchers.columns.state,
-        text.fetchers.columns.reads
+        text.fetchers.columns.reads,
+        text.fetchers.columns.day
       ])
       await expect(page.getByRole('table', { name: text.fetchers.title })).toContainText(text.fetchers.main)
     })
