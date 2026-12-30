@@ -25,6 +25,7 @@ const TEXT = {
     saved: 'Ліміти збережено.',
     limitError: 'Введіть ціле число від 0 до 1 000 000 або залиште порожнім.',
     unlimitedBots: 'Кількість ботів: без обмеження',
+    presetsLink: 'Набори',
     presetNew: 'Новий набір',
     presetName: 'Назва набору',
     presetMake: 'Створити набір',
@@ -75,6 +76,7 @@ const TEXT = {
     saved: 'The limits are saved.',
     limitError: 'Enter a whole number from 0 to 1,000,000, or leave it empty.',
     unlimitedBots: 'Number of bots: unlimited',
+    presetsLink: 'Presets',
     presetNew: 'New preset',
     presetName: 'Name of the preset',
     presetMake: 'Make the preset',
@@ -297,7 +299,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await user.context().close()
     })
 
-    test('makes a preset of limits, says what applying it changes, applies it, and deletes it', async ({
+    test('makes a preset of limits on the page Defaults, says what applying it changes, applies it, and deletes it', async ({
       browser,
       page
     }) => {
@@ -307,7 +309,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const bots = async (): Promise<unknown> =>
         ((await (await user.request.get('/api/account/limits')).json()) as { limits: { bots: unknown } }).limits.bots
 
+      // A user's page leads to the section of the presets, which an admin with users.limits alone opens (I-241)
       await openUser(page, language, person.email)
+      await expect(page.getByRole('button', { name: text.presetNew })).toHaveCount(0)
+      await page.getByRole('link', { name: text.presetsLink, exact: true }).click()
+      await expect(page).toHaveURL(/\/admin\/defaults#presets$/)
+      await expect(page.locator('#presets')).toBeInViewport()
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
       await page.getByRole('button', { name: text.presetNew }).click()
       const form = page.getByRole('form', { name: /^(New preset of limits|Новий набір лімітів)$/ })
       await form.getByLabel(text.presetName).fill(name)
@@ -316,7 +324,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await form.getByRole('button', { name: text.presetMake }).click()
       await expect(page.getByRole('heading', { name })).toBeVisible()
 
-      // The page says what will change before anything is applied
+      // The page of the user says what will change before anything is applied
+      await openUser(page, language, person.email)
       await page.getByRole('button', { name: text.presetApply(name) }).click()
       await expect(page.getByText(text.presetChange)).toBeVisible()
       expect(await bots()).toBe(1)
@@ -325,6 +334,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByText(text.presetApplied(name))).toBeVisible()
       expect(await bots()).toBe(5)
 
+      await page.goto(`/${language}/admin/defaults#presets`)
       await page.getByRole('button', { name: text.presetDelete(name) }).click()
       await page.getByRole('button', { name: text.presetConfirmDelete(name) }).click()
       await expect(page.getByRole('heading', { name })).toHaveCount(0)

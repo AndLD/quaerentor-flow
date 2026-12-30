@@ -342,9 +342,7 @@
     "defaults": "Defaults",
     "defaultsPage": {
       "title": "Defaults of the service",
-      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists.",
-      "reviewBefore": "Whether a bot is reviewed before it appears in the bots library is not set here, but beside the list that it fills:",
-      "reviewLink": "the review of the bots library"
+      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
     },
     "website": "Website texts",
     "websitePage": {
@@ -750,7 +748,10 @@
       "willChange": "Applying {name} changes:",
       "change": "{limit}: {now} now, {next} with the preset",
       "noLower": "A number below the plan's changes nothing.",
-      "applied": "{name} is applied. The user is told."
+      "applied": "{name} is applied. The user is told.",
+      "leadManage": "Named sets of limits. Putting one on a user is done on that user’s page. Changing or deleting a preset changes no user.",
+      "managedOn": "Making, changing and deleting presets is on the page Defaults:",
+      "managedLink": "Presets"
     },
     "filterTags": "Tags",
     "filterTagsHint": "Shows the users who hold every tag chosen.",
@@ -3606,7 +3607,9 @@
           "widerPerUser": "Web-search runs of a user in all",
           "widerADay": "Web-search runs a day",
           "keptForTestsPercent": "Share of every key kept for test runs, in percent (bots on the service’s keys never use it)"
-        }
+        },
+        "movedBefore": "The limits of the free tests are set on the page Defaults, in the section:",
+        "movedLink": "Free tests"
       }
     }
   },
@@ -4724,6 +4727,45 @@
         "guestsPerBot": "People a bot is shared with"
       },
       "boundedError": "A whole number from {min} to {max}."
+    },
+    "newBots": {
+      "title": "New bots",
+      "lead": "What a bot starts with when it is made. A bot that exists keeps what it has."
+    },
+    "plansAndPresets": {
+      "title": "Plans and presets"
+    },
+    "freeTests": {
+      "title": "Free tests",
+      "lead": "How much of the service a person may try on the service’s own keys before they bring their own. A change applies from the next run and request.",
+      "usedBefore": "What the tests have used so far is on",
+      "usedLink": "the dashboard"
+    },
+    "elsewhere": {
+      "title": "Kept on other pages",
+      "lead": "These settings belong to one part of the service, so each is set on that part’s own page.",
+      "items": {
+        "signup": {
+          "link": "Sign-up",
+          "what": "who may sign up, and the waiting list"
+        },
+        "review": {
+          "link": "Review of the bots library",
+          "what": "whether a bot waits for a review before it is in the library"
+        },
+        "landingLists": {
+          "link": "Landing page’s lists of bots",
+          "what": "the bots that each language of the website shows, and how many"
+        },
+        "readerCleanup": {
+          "link": "Clean-up of the readers",
+          "what": "when the records of the people who stopped or were removed are deleted"
+        },
+        "outsideSources": {
+          "link": "Outside sources",
+          "what": "the limits of every source that the service reads from outside, and the fetching servers"
+        }
+      }
     }
   },
   "AdminWebsite": {

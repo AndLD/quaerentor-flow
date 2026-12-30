@@ -29,6 +29,7 @@ const TEXT = {
     withdrawn: 'Вимкнено адміністратором',
     restore: (name: string) => `Повернути ${name} в роботу`,
     limits: 'Ліміти тестового режиму',
+    freeTests: 'Безкоштовні тести',
     save: 'Зберегти ліміти',
     saved: 'Збережено.',
     notFound: 'Сторінку не знайдено',
@@ -57,6 +58,7 @@ const TEXT = {
     withdrawn: 'Out of use: withdrawn by an admin',
     restore: (name: string) => `Put ${name} back into use`,
     limits: 'Limits of the test mode',
+    freeTests: 'Free tests',
     save: 'Save the limits',
     saved: 'Saved.',
     notFound: 'Page not found',
@@ -176,7 +178,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await key.getByRole('button', { name: text.restore(name) }).click()
       await expect(key).not.toContainText(text.withdrawn)
 
-      // The limits are saved as they are: the specs' test runs count against them
+      // The limits of the test mode are on the page Defaults (I-241): the link leads to their section, and they are saved there as they are, since
+      // the specs' test runs count against them
+      await page.getByRole('link', { name: text.freeTests }).click()
+      await expect(page).toHaveURL(/\/admin\/defaults#free-tests$/)
+      await expect(page.getByRole('heading', { level: 2, name: text.freeTests })).toBeInViewport({ ratio: 1 })
       const limits = page.getByRole('form', { name: text.limits })
       await limits.getByRole('button', { name: text.save }).click()
       await expect(limits.getByRole('status')).toHaveText(text.saved)

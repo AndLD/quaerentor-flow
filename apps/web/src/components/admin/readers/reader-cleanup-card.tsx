@@ -125,7 +125,7 @@ export function ReaderCleanupCard({ cleanup, canManage }: { cleanup: ReaderClean
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState(false)
   return (
-    <SettingsCard title={t('cleanupTitle')} lead={t('cleanupLead')}>
+    <SettingsCard title={t('cleanupTitle')} lead={t('cleanupLead')} id="reader-cleanup">
       <p className="text-sm text-muted-foreground" data-testid="cleanup-state">
         {saved.enabled ? t('cleanupIsOn', { days: saved.days }) : t('cleanupIsOff')}
       </p>

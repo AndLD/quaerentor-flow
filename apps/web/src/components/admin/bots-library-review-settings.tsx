@@ -126,7 +126,7 @@ export function ReviewSettingsCard({
       )
     )
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard title={t('title')} lead={t('lead')} id="review-settings">
       <p className="text-sm text-muted-foreground">{t('off')}</p>
       <div className="grid gap-3">
         <fieldset className="grid gap-2" data-testid="review-unpaid">

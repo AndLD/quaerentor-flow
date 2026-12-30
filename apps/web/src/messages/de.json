@@ -342,9 +342,7 @@
     "defaults": "Standardwerte",
     "defaultsPage": {
       "title": "Standardwerte des Dienstes",
-      "lead": "Womit ein neuer Bot beginnt und was jeder Tarif gibt, ohne Deployment änderbar. Eine Änderung gilt für Bots, die ab jetzt erstellt, und für Limits, die ab jetzt gezählt werden, und ändert keinen bestehenden Bot.",
-      "reviewBefore": "Ob ein Bot geprüft wird, bevor er in der Bot-Bibliothek erscheint, wird nicht hier festgelegt, sondern neben der Liste, die er füllt:",
-      "reviewLink": "die Prüfung der Bot-Bibliothek"
+      "lead": "Womit ein neuer Bot beginnt und was jeder Tarif gibt, ohne Deployment änderbar. Eine Änderung gilt für Bots, die ab jetzt erstellt, und für Limits, die ab jetzt gezählt werden, und ändert keinen bestehenden Bot."
     },
     "website": "Texte der Website",
     "websitePage": {
@@ -750,7 +748,10 @@
       "willChange": "Das Anwenden von {name} ändert:",
       "change": "{limit}: jetzt {now}, mit dem Preset {next}",
       "noLower": "Eine Zahl unter dem Wert des Tarifs ändert nichts.",
-      "applied": "{name} ist angewendet. Der Nutzer wird informiert."
+      "applied": "{name} ist angewendet. Der Nutzer wird informiert.",
+      "leadManage": "Benannte Sätze von Limits. Ein Preset wird auf der Seite des Nutzers auf diesen angewendet. Ein Preset zu ändern oder zu löschen ändert keinen Nutzer.",
+      "managedOn": "Presets anlegen, ändern und löschen geht auf der Seite Standardwerte:",
+      "managedLink": "Presets"
     },
     "filterTags": "Tags",
     "filterTagsHint": "Zeigt die Nutzer, die alle gewählten Tags haben.",
@@ -3606,7 +3607,9 @@
           "widerPerUser": "Läufe mit Websuche eines Nutzers insgesamt",
           "widerADay": "Läufe mit Websuche pro Tag",
           "keptForTestsPercent": "Anteil jedes Schlüssels, der für Testläufe zurückgehalten wird, in Prozent (Bots mit den Schlüsseln des Dienstes nutzen ihn nie)"
-        }
+        },
+        "movedBefore": "Die Limits der kostenlosen Tests werden auf der Seite Standardwerte gesetzt, im Abschnitt:",
+        "movedLink": "Kostenlose Tests"
       }
     }
   },
@@ -4724,6 +4727,45 @@
         "guestsPerBot": "Personen, mit denen ein Bot geteilt wird"
       },
       "boundedError": "Eine ganze Zahl von {min} bis {max}."
+    },
+    "newBots": {
+      "title": "Neue Bots",
+      "lead": "Womit ein Bot beginnt, wenn er angelegt wird. Ein Bot, der schon besteht, behält, was er hat."
+    },
+    "plansAndPresets": {
+      "title": "Tarife und Presets"
+    },
+    "freeTests": {
+      "title": "Kostenlose Tests",
+      "lead": "Wie viel vom Dienst eine Person mit den eigenen Schlüsseln des Dienstes ausprobieren darf, bevor sie ihre eigenen mitbringt. Eine Änderung gilt ab dem nächsten Lauf und der nächsten Anfrage.",
+      "usedBefore": "Was die Tests bisher verbraucht haben, steht im",
+      "usedLink": "Dashboard"
+    },
+    "elsewhere": {
+      "title": "Einstellungen auf anderen Seiten",
+      "lead": "Diese Einstellungen gehören zu einem Teil des Dienstes und werden daher auf dessen eigener Seite gesetzt.",
+      "items": {
+        "signup": {
+          "link": "Registrierung",
+          "what": "wer sich registrieren darf, und die Warteliste"
+        },
+        "review": {
+          "link": "Prüfung der Bot-Bibliothek",
+          "what": "ob ein Bot auf eine Prüfung wartet, bevor er in der Bibliothek erscheint"
+        },
+        "landingLists": {
+          "link": "Bot-Listen der Startseite",
+          "what": "die Bots, die jede Sprache der Website zeigt, und wie viele"
+        },
+        "readerCleanup": {
+          "link": "Bereinigung der Leser",
+          "what": "wann die Einträge der Personen gelöscht werden, die aufgehört haben oder entfernt wurden"
+        },
+        "outsideSources": {
+          "link": "Externe Quellen",
+          "what": "die Limits jeder Quelle, die der Dienst von außen liest, und die Abrufserver"
+        }
+      }
     }
   },
   "AdminWebsite": {

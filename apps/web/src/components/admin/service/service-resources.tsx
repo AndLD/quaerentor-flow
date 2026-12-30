@@ -1,12 +1,12 @@
 import type { FunnelWeek, ServiceCheck, ServiceKeyResource, ServiceResources, TestDay } from '@quaerentor/contracts'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { Link } from '@/i18n/navigation'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { FoldedAtFirst } from '@/components/ui/fold'
 import { DayChart } from './day-chart'
 import { KeyActions } from './key-actions'
-import { LimitsForm } from './limits-form'
 
 const MICROS = 1_000_000
 
@@ -147,7 +147,7 @@ function Funnel({ weeks }: { weeks: FunnelWeek[] }): JSX.Element {
 
 /**
  * The service's own resources on the dashboard (task 21.7): each key and the Telegram bot, what the test mode brings and the way of the users,
- * and, with `defaults.manage`, the actions and the limits. No key is ever shown.
+ * and, with `defaults.manage`, the actions and a link to the limits of the test mode, which are set on the page Defaults (I-241). No key is ever shown.
  */
 export function ServiceResourcesSection({
   resources,
@@ -159,7 +159,7 @@ export function ServiceResourcesSection({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.service')
-  const { keys, bot, testDays, funnel, limits } = resources
+  const { keys, bot, testDays, funnel } = resources
   return (
     <>
       <section aria-labelledby="service-keys" className="grid gap-3">
@@ -190,11 +190,16 @@ export function ServiceResourcesSection({
         <Funnel weeks={funnel} />
       </section>
       {manages && (
-        <section aria-labelledby="service-limits" className="grid gap-3">
+        <section aria-labelledby="service-limits" className="grid gap-2">
           <h2 id="service-limits" className="text-lg font-semibold">
             {t('limits.title')}
           </h2>
-          <LimitsForm limits={limits} />
+          <p className="text-sm">
+            {t('limits.movedBefore')}{' '}
+            <Link href="/admin/defaults#free-tests" className="font-medium underline underline-offset-4">
+              {t('limits.movedLink')}
+            </Link>
+          </p>
         </section>
       )}
     </>

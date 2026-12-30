@@ -61,7 +61,7 @@ export function PlanLimitsForm({ id, name, limits }: { id: string; name: string;
         void form.run(numbersOf(draft))
       }}
     >
-      <h3 className="font-semibold">{t('plan', { name })}</h3>
+      <h4 className="font-semibold">{t('plan', { name })}</h4>
       <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS.map((field) => (
           <TextField

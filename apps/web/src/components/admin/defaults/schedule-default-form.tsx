@@ -41,7 +41,7 @@ export function ScheduleDefaultForm({ times }: { times: readonly string[] }): JS
         void form.run({ times: [...draft].sort() })
       }}
     >
-      <h2 className="text-lg font-semibold">{t('title')}</h2>
+      <h3 className="text-base font-semibold">{t('title')}</h3>
       <p className="text-muted-foreground">{t('lead', { hours: MIN_MINUTES_BETWEEN_RUNS / 60 })}</p>
       {draft.map((time, index) => (
         <div key={index} className="flex items-end gap-2">
