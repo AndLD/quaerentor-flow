@@ -2,6 +2,7 @@ import type { Logger, SecretCipher } from '@quaerentor/kernel'
 import { createApiKeyRotation, createBotApiKeyRotation } from '../../accounts/index.js'
 import { createBotSecrets } from '../../bots/index.js'
 import type { Database } from '../../database/index.js'
+import { createFetcherSecretRotation } from '../../search/index.js'
 import { createServiceKeyRotation } from '../../service-keys/index.js'
 import { createUserBotRotation } from '../../telegram-bots/index.js'
 import { SecretRotation } from '../application/secret-rotation.js'
@@ -27,7 +28,8 @@ export const createSecretRotation = (
         rotate: (keyId, size) => createBotSecrets(database, cipher).rotateRequestSecrets(keyId, size)
       },
       { name: 'user_telegram_bots', rotate: createUserBotRotation(database, cipher) },
-      { name: 'service_keys', rotate: createServiceKeyRotation(database, cipher) }
+      { name: 'service_keys', rotate: createServiceKeyRotation(database, cipher) },
+      { name: 'outside_fetchers', rotate: createFetcherSecretRotation(database, cipher) }
     ],
     new PrismaKeyCensus(database),
     cipher,

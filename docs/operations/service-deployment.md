@@ -321,3 +321,45 @@ Task 21.11. The landing page shows a post of a run for each of its three example
 3. Put `madeAt` and `body` under the example and the language in `sample-posts.json` (`news`, `prices` or `tickets`, then `uk` or `en`), read the texts and their links once, and open a pull request.
 
 Until this is done after a change of the service's posts, the samples show the post as it was.
+
+## 9. The fetching servers
+
+Task 28.4 ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md)). A **fetching server** fetches for the main server: it takes one step of a guarded request (an HTTPS address and what to send it), applies the guards of addresses, size and time itself, and answers with what the site answered. The queue, the limits and the tries stay on the main server, which also keeps the block list of domains, the redirects and every key.
+
+**On production in `0.2.15` there is none.** The list is empty, the main server reads everything built in, the compose profile is off, and nothing new is started, listens or is asked of the environment. Going back to `0.2.14` is safe: it knows nothing of the two new tables.
+
+What a fetching server holds is **its secret and nothing else**: no database, no Redis, no key of the secrets, no user's key. A request that carries a user's key (Tavily's, a user's data request with its keys, anything with a header that may hold a secret) never leaves the main server. It answers only a caller that knows the secret, on every path, is never open to the internet, and logs the host, the outcome and the time of a step, never an address with its query and never a header.
+
+### The list, and what each server reads
+
+The list is kept in the store and read by every runner every 5 seconds, so a change needs no restart. Until the page of the admins (28.10) there is a command, run in the runner's container (it needs `SECRETS_PUBLIC_KEY`, which seals the secrets it makes):
+
+```bash
+node apps/runner/dist/fetching-servers.js list
+node apps/runner/dist/fetching-servers.js add second http://fetcher:3003 main      # name, address, public address; the secret is shown once
+node apps/runner/dist/fetching-servers.js reads second only google-news            # all | only <sources> | except <sources>
+node apps/runner/dist/fetching-servers.js reads main except google-news
+node apps/runner/dist/fetching-servers.js pause second                             # resume, secret (a new one, shown once), remove
+```
+
+A new server **reads nothing until `reads` says what**, and the main server with no rule reads everything. The sources to name are `google-news` (and `bing-news` from `0.2.16`, `telegram` from `0.4.0`) and `feeds`, the feeds and sites of any address. Each `reads` is saved at the version it was read at, and is refused if another save came between. A source that no server reads fails its requests with "no server may fetch it" (the page of 28.10 refuses such a save).
+
+The **public address** is where the server goes out from, as the sites see it, and it is what the limits count: servers of one public address share one limit. A fetching server on the same VM has the main server's public address (`main`), and so gives room and no higher limit at a site; one on another VM has its own.
+
+### On the same VM
+
+The compose files hold the service in the profile `fetcher`, off unless named: it is the runner's image with the command `node apps/runner/dist/fetcher-main.js`, on the private network of the project, with no published port. Its file (`deploy/service/.env.fetcher` for the compose file of this machine, git-ignored; `fetcher.env` in the folder of a release on a server) holds `FETCHER_SECRET` (the one that `add` showed) and nothing else:
+
+```bash
+docker compose -f deploy/service/compose.yaml --profile fetcher up -d fetcher
+```
+
+and the entry's address is `http://fetcher:3003`. The deployment of a server (`service.sh`) names the services it starts, so the profile stays off there; the release script does not carry a `fetcher.env` into each release folder, which a server that runs a fetcher on its own VM does by hand until it needs it.
+
+### On another VM
+
+Its making is not part of this task: a small VM with Podman or Docker, whose port is open **to the main server's address alone** (the firewall of the cloud and of the VM both). On it, the runner's image with the same command, `FETCHER_SECRET`, and a certificate and key (`FETCHER_TLS_CERT_FILE`, `FETCHER_TLS_KEY_FILE`): it speaks TLS, and the main server asks it over `https://`, trusting the authorities that Node trusts (a certificate of Let's Encrypt or another public authority; one of your own authority needs `NODE_EXTRA_CA_CERTS` in the runner's environment, and until 28.10 pins a certificate there is no other way). The server reads its files at its start, so a renewed certificate needs its restart (the command refuses a plain address outside the network of the compose file). The entry's address is its `https://` name and port; its public address is the VM's own. Check it from the main VM with `node apps/runner/dist/fetching-servers.js list` and then a read of a source it has been given; from `0.2.14`'s point of view nothing changed.
+
+A fetching server holds each answer in memory while it is sent (up to 10 MB for a feed, several times over as text), so it takes 6 steps at once by default (`FETCHER_MAX_AT_ONCE`) in 256 MB; above that the main server is told it is full, and asks another, or waits for it a second. A server that is only out for a moment (it did not answer, or is full) is waited for by the requests that no other server may read, until their time is out; a source that no rule gives to any server fails at once.
+
+The secrets of the servers are sealed as the tokens are, and `rotate-secrets` moves them to a new key pair with the others (the fetching server itself notices nothing, since its secret is the same). The turns of the limits are counted by the clock of the runner that asks, and the fetching servers ask for none, so their clocks do not matter; a runner on a host of its own is the case to mind (28.1).

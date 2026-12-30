@@ -131,6 +131,25 @@ services:
           "fetch('http://127.0.0.1:3002/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
         ]
 
+  # A fetching server (record 0015, 28.4), off unless its profile is named (`compose --profile fetcher up -d fetcher` in the folder of the release): the runner's image with
+  # another command, on the private network of the project, with no published port, and with its own secret alone in fetcher.env, which is not there on a server that has
+  # none. The release script names the services it starts, so with the profile off nothing of it is pulled, started or listening (docs/operations/service-deployment.md, "The fetching servers").
+  fetcher:
+    profiles: ['fetcher']
+    image: ${RUNNER_IMAGE:?}
+    restart: unless-stopped
+    logging: *logging
+    command: ['node', 'apps/runner/dist/fetcher-main.js']
+    env_file:
+      - path: ./fetcher.env
+        required: false
+    environment:
+      FETCHER_PORT: '3003'
+    mem_limit: 256m
+    healthcheck:
+      <<: *health
+      test: ['CMD', 'node', 'apps/runner/dist/fetcher-main.js', 'check']
+
   redis:
     image: docker.io/library/redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     restart: unless-stopped

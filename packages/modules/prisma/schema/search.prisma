@@ -55,3 +55,33 @@ model OutsideSourceLimit {
 
   @@map("outside_source_limits")
 }
+
+/// A fetching server of the list (record 0015, 28.4): a small process that fetches for the main server, which is no row of this table and is always there.
+/// Nothing writes it before the command of 28.4 and the page of 28.10; on production it is empty and the main server fetches alone.
+model OutsideFetcher {
+  /// Its name in the list: lower case letters, digits and dashes, never `main`
+  name          String   @id
+  /// Where the main server asks it, on the network
+  address       String
+  /// The public address it goes out by, which the limits of the sources count
+  publicAddress String   @map("public_address")
+  /// Its secret, sealed as the tokens are
+  sealedSecret  String   @map("sealed_secret")
+  /// A paused server takes no new request and finishes what it has sent
+  paused        Boolean  @default(false)
+  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@map("outside_fetchers")
+}
+
+/// What each server reads, in one record with one version, so that a process takes the whole of it or none (record 0015, 28.4): the one row, with the rules by
+/// the name of the server (the main one too) as `{ "main": { "kind": "except", "sources": ["telegram"] } }`. Every change of the list or of the rules
+/// raises the version, which the page of the admins (28.10) compares to know that nobody saved in between.
+model OutsideFetchingRules {
+  id        Int      @id @default(1)
+  version   Int      @default(0)
+  rules     Json     @default("{}")
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("outside_fetching_rules")
+}
