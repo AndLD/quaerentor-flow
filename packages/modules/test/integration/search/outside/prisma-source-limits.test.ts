@@ -90,4 +90,27 @@ describe('the limits of the outside sources in the store', () => {
     // A source with no row has the code's
     expect((await limits.limitOf('none.example')).tries).toBe(3)
   })
+
+  it('writes the limit that an admin sets, with the tries, replaces it in place, and takes it away to put the default back (28.5)', async () => {
+    const store = new PrismaSourceLimits(database)
+    const limit = { pause: { fromMs: 500, toMs: 1500 }, perMinute: 30, perHour: 600, atOnce: 2, tries: 5 }
+
+    await store.set('example.com', limit, at)
+    expect((await store.all()).get('example.com')).toEqual(limit)
+    await store.set('example.com', { ...NO_LIMIT, tries: 1 }, new Date(at.getTime() + 1000))
+
+    expect((await store.all()).get('example.com')).toEqual({ ...NO_LIMIT, tries: 1 })
+    expect(await database.outsideSourceLimit.count()).toBe(1)
+    expect(await store.remove('example.com')).toBe(true)
+    expect(await store.remove('example.com')).toBe(false)
+    expect(await store.all()).toEqual(new Map())
+  })
+
+  it('refuses in the table itself a limit that the route would refuse, so that no other way writes one', async () => {
+    const store = new PrismaSourceLimits(database)
+
+    await expect(store.set('example.com', { ...NO_LIMIT, pause: { fromMs: 3000, toMs: 1000 } }, at)).rejects.toThrow()
+    await expect(store.set('example.com', { ...NO_LIMIT, tries: 6 }, at)).rejects.toThrow()
+    expect(await database.outsideSourceLimit.count()).toBe(0)
+  })
 })

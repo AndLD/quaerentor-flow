@@ -6,6 +6,13 @@ export interface StoredLimits {
   all(): Promise<ReadonlyMap<string, SourceLimit>>
 }
 
+/** What the page of the admins (28.5) does to the stored limits: a row is set for a source, or taken away to put the default back. */
+export interface LimitSettings extends StoredLimits {
+  set(source: string, limit: SourceLimit, at: Date): Promise<void>
+  /** Takes the row away; false when the source had none. */
+  remove(source: string): Promise<boolean>
+}
+
 /** The limit of a source, as it stands now. */
 export interface OutsideLimits {
   limitOf(source: string): Promise<SourceLimit>

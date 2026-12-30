@@ -575,6 +575,29 @@ export {
   type DataRequestReason
 } from './admin/data-requests.js'
 export {
+  ADMIN_OUTSIDE_HOSTS,
+  NO_COUNTS_SHOWN,
+  OUTSIDE_LIMIT_BOUNDS,
+  OUTSIDE_LIMIT_PROBLEM,
+  OUTSIDE_LIMITS_REACH_MS,
+  fetchingRuleSchema,
+  outsideCountsSchema,
+  outsideFetcherSchema,
+  outsideLimitFieldsSchema,
+  outsideLimitProblem,
+  outsideLimitSchema,
+  outsideSourceIdSchema,
+  outsideSourceSchema,
+  outsideSourcesSchema,
+  type FetchingRule,
+  type OutsideFetcher,
+  type OutsideLimit,
+  type OutsideLimitProblem,
+  type OutsideSource,
+  type OutsideSources,
+  type ShownOutsideCounts
+} from './admin/outside-sources.js'
+export {
   ADMIN_WAITING_PAGE_SIZE,
   LARGEST_USER_CAP,
   admissionFailureSchema,

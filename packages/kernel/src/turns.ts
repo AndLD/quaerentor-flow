@@ -60,3 +60,54 @@ export interface Turns {
   /** Until when a refusal pauses the source at `address`, as seen at `now`: 0 when it is not paused. */
   pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number>
 }
+
+/** What waits at a source now: how many requests, and how long the one that has waited longest has. */
+export interface WaitingAtSource {
+  readonly count: number
+  readonly longestMs: number
+}
+
+/** What waits and what is paused at one source. */
+export interface SourceTurns {
+  readonly waiting: WaitingAtSource
+  readonly pauses: readonly SourcePause[]
+}
+
+/** A pause that a refusal set at a source (28.2), for one public address and one key. */
+export interface SourcePause {
+  readonly address: string
+  readonly key: string
+  readonly untilMs: number
+}
+
+/**
+ * What the page of the admins (28.5) reads of the turns and the one change it makes, beside the port the door uses: it looks over every key of a
+ * source and never takes a turn. The adapters are the ones of `Turns`.
+ */
+export interface TurnsOverview {
+  /**
+   * What waits and what is paused at every source that has anything of either, in one look: the requests that wait for a turn, whatever their key (a ticket
+   * that has not asked in `TICKET_STALE_MS` is gone and counts for nothing), and the pauses of refusals that are still on, for every address and key.
+   */
+  overview(now: number): Promise<ReadonlyMap<string, SourceTurns>>
+  /** Ends every pause of the source's refusals at once; how many it ended. The next request of any process goes by the limit alone (the door reads a pause of the turns once a second at most). */
+  endPauses(source: string): Promise<number>
+}
+
+/** What the runner knows of a fetching server from the requests it sent: whether the last one was answered by the server, and since when. */
+export interface FetcherState {
+  readonly answers: boolean
+  /** When the state last changed, in milliseconds. */
+  readonly since: number
+  /** When it was last seen. */
+  readonly at: number
+}
+
+/**
+ * The state of the fetching servers that the processes that ask them share, for the page of the admins (28.5): a process records what it sees, and
+ * the API reads. Recording never fails nor waits: a state that cannot be kept is lost.
+ */
+export interface FetcherStates {
+  record(name: string, answers: boolean): void
+  all(): Promise<ReadonlyMap<string, FetcherState>>
+}

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { BEHIND_POLL_MS, TICKET_STALE_MS } from '@quaerentor/kernel'
-import type { Turns, TurnAnswer, TurnAsk, TurnTicket } from '@quaerentor/kernel'
+import type { Turns, TurnAnswer, TurnAsk, TurnsOverview, TurnTicket } from '@quaerentor/kernel'
 import { NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { InMemoryTurns, RedisTurns } from '../../../../src/queue/index.js'
 
@@ -303,6 +303,76 @@ describe.each(adapters)('the turns of the outside sources: $name', (adapter) => 
 
     it('says none for a source that was never refused', async () => {
       expect(await turns.first.pausedUntil(source, 'main', t0)).toBe(0)
+    })
+  })
+
+  describe('the overview for the page of the admins (28.5)', () => {
+    const overview = (side: Turns): TurnsOverview => side as unknown as TurnsOverview
+    const pause = limit({ pause: { fromMs: 60_000, toMs: 60_000 } })
+
+    it('counts what waits at each source, whatever its key, and for how long the longest has waited', async () => {
+      await turns.first.take(ask({ ticket: 'a', limit: pause, pauseMs: 60_000 }))
+      // b and c wait behind the pause of a; d waits at another source, e at the same one with another key
+      await turns.second.take(ask({ ticket: 'b', limit: pause, pauseMs: 60_000, now: t0 + 1000 }))
+      await turns.first.take(ask({ ticket: 'c', limit: pause, pauseMs: 60_000, now: t0 + 4000 }))
+      await turns.first.take(ask({ ticket: 'b', limit: pause, pauseMs: 60_000, now: t0 + 6000 }))
+      await turns.first.take(ask({ ticket: 'd', source: 'feeds.example', limit: pause, now: t0 + 6000 }))
+      await turns.first.take(ask({ ticket: 'e', key: 'k', limit: pause, pauseMs: 60_000, now: t0 + 6000 }))
+      await turns.first.take(ask({ ticket: 'e', key: 'k', limit: pause, pauseMs: 60_000, now: t0 + 7000 }))
+
+      const seen = await overview(turns.second).overview(t0 + 8000)
+
+      // a was granted and is no longer waiting; b and c wait at the line of no key, e at the line of key k
+      expect(seen.get('google-news')?.waiting).toEqual({ count: 3, longestMs: 7000 })
+      expect(seen.get('feeds.example')?.waiting.count ?? 0).toBe(0)
+    })
+
+    it('forgets a ticket that has not asked for a while, and one that left the line', async () => {
+      await turns.first.take(ask({ ticket: 'a', limit: pause, pauseMs: 60_000 }))
+      await turns.first.take(ask({ ticket: 'b', limit: pause, pauseMs: 60_000, now: t0 + 1000 }))
+      await turns.first.take(ask({ ticket: 'c', limit: pause, pauseMs: 60_000, now: t0 + 1000 }))
+      await turns.first.leave({ source: 'google-news', key: '', ticket: 'c' })
+
+      expect((await overview(turns.second).overview(t0 + 2000)).get('google-news')?.waiting.count).toBe(1)
+      expect(
+        (await overview(turns.second).overview(t0 + 1000 + TICKET_STALE_MS + 1)).get('google-news')?.waiting
+      ).toEqual({
+        count: 0,
+        longestMs: 0
+      })
+    })
+
+    it('lists the pauses that refusals set, with their address and key, and none that has ended', async () => {
+      await turns.first.pause({ source: 'google-news', key: '' }, 'main', t0 + 30_000)
+      await turns.first.pause({ source: 'google-news', key: '' }, 'spare', t0 + 5000)
+      await turns.first.pause({ source: 'tavily', key: 'a b' }, 'main', t0 + 40_000)
+
+      const seen = await overview(turns.second).overview(t0 + 10_000)
+
+      expect(seen.get('google-news')?.pauses).toEqual([{ address: 'main', key: '', untilMs: t0 + 30_000 }])
+      expect(seen.get('tavily')?.pauses).toEqual([{ address: 'main', key: 'a b', untilMs: t0 + 40_000 }])
+    })
+
+    it('ends every pause of one source for every process at once, and no other source’s', async () => {
+      await turns.first.pause({ source: 'google-news', key: '' }, 'main', Date.now() + 600_000)
+      await turns.first.pause({ source: 'google-news', key: 'k' }, 'spare', Date.now() + 600_000)
+      await turns.first.pause({ source: 'tavily', key: '' }, 'main', Date.now() + 600_000)
+
+      expect(await overview(turns.second).endPauses('google-news')).toBe(2)
+
+      expect(await turns.first.pausedUntil({ source: 'google-news', key: '' }, 'main', Date.now())).toBe(0)
+      expect(await turns.first.pausedUntil({ source: 'google-news', key: 'k' }, 'spare', Date.now())).toBe(0)
+      expect(await turns.first.pausedUntil({ source: 'tavily', key: '' }, 'main', Date.now())).toBeGreaterThan(0)
+      expect(await overview(turns.second).endPauses('google-news')).toBe(0)
+    })
+
+    it('lets the next request go once a pause is ended', async () => {
+      await turns.first.pause({ source: 'google-news', key: '' }, 'main', t0 + 120_000)
+      expect(granted(await turns.first.take(ask({ ticket: 'a', now: t0 })))).toBe(false)
+
+      await overview(turns.second).endPauses('google-news')
+
+      expect(granted(await turns.first.take(ask({ ticket: 'a', now: t0 })))).toBe(true)
     })
   })
 })

@@ -148,6 +148,7 @@ import {
   userSearchSchema
 } from './admin/users.js'
 import { blockDomainSchema, blockedDomainsSchema, dataRequestHostsSchema } from './admin/data-requests.js'
+import { outsideLimitSchema, outsideSourceSchema, outsideSourcesSchema } from './admin/outside-sources.js'
 import {
   authenticatorResetSchema,
   deletionCancelledSchema,
@@ -1967,6 +1968,39 @@ export const API_ROUTES = {
     operationId: 'unblockDomain',
     summary: 'Takes a domain off the block list; requests.block; 404 when it is not on the list',
     response: blockedDomainsSchema
+  },
+  listOutsideSources: {
+    method: 'get',
+    path: '/admin/outside-sources',
+    operationId: 'listOutsideSources',
+    summary:
+      "The sources that the service reads from outside, those with a name first and then the hosts asked in the last days: each one's limit, its tries, its queue, its pause, what its requests came to in 24 hours and 7 days, and the servers that fetch it; and the fetching servers with whether they answer; outside.manage",
+    response: outsideSourcesSchema
+  },
+  setOutsideLimit: {
+    method: 'put',
+    path: '/admin/outside-sources/{source}/limit',
+    operationId: 'setOutsideLimit',
+    summary:
+      'Sets the limit of a source and how many tries a request has, 1 to 5: a pause (drawn between its two ends, never over 60 seconds), the most requests in a minute and in an hour, the most at once, each off when empty; it holds from the next request and reaches the other processes within 5 seconds; a limit with every part off holds nothing back; outside.manage, audited; 400 for a pause whose start is over its end or that is longer than 60 seconds',
+    body: outsideLimitSchema,
+    response: outsideSourceSchema
+  },
+  resetOutsideLimit: {
+    method: 'delete',
+    path: '/admin/outside-sources/{source}/limit',
+    operationId: 'resetOutsideLimit',
+    summary:
+      "Puts back the code's default limit and tries of a source, which an admin's setting replaced; outside.manage, audited; 404 when the source has no setting of an admin",
+    response: outsideSourceSchema
+  },
+  endOutsidePause: {
+    method: 'delete',
+    path: '/admin/outside-sources/{source}/pause',
+    operationId: 'endOutsidePause',
+    summary:
+      'Ends the pause that a refusal set for a source, for every bot and every server at once: the next request goes by the limit alone, and the site may refuse it again; outside.manage, audited; 404 when the source is not paused',
+    response: outsideSourceSchema
   },
   searchAdminBots: {
     method: 'post',

@@ -18,6 +18,7 @@ import {
   type LucideIcon,
   NewspaperIcon,
   PencilLineIcon,
+  RadioTowerIcon,
   SlidersHorizontalIcon,
   SearchIcon,
   ServerIcon,
@@ -123,6 +124,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Search,
     permissions: [PERMISSION.RequestsView, PERMISSION.RequestsBlock],
     icon: GlobeIcon
+  },
+  {
+    path: '/outside-sources',
+    label: 'outsideSources',
+    group: ADMIN_GROUP.Search,
+    permissions: [PERMISSION.OutsideManage],
+    icon: RadioTowerIcon
   },
   {
     path: '/search',

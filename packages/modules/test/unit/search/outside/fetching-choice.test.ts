@@ -1,3 +1,4 @@
+import { InMemoryFetcherStates } from '../../../../src/queue/index.js'
 import { DataRequestFailed } from '../../../../src/search/application/guarded-fetcher.js'
 import {
   BUSY_MS,
@@ -33,7 +34,9 @@ describe('the choice of a fetching server', () => {
   const at = (choice: FetchingChoice, address: string): OutsideTransport =>
     choice.candidatesOf('news.example').find((transport) => transport.address === address) as OutsideTransport
 
-  const choice = (extra: { builtInOnly?: boolean; openable?: (name: string) => boolean } = {}): FetchingChoice =>
+  const choice = (
+    extra: { builtInOnly?: boolean; openable?: (name: string) => boolean; states?: InMemoryFetcherStates } = {}
+  ): FetchingChoice =>
     new FetchingChoice({
       store: {
         read: () => {
@@ -58,7 +61,8 @@ describe('the choice of a fetching server', () => {
       },
       log: silent,
       now: () => now,
-      ...(extra.builtInOnly !== undefined && { builtInOnly: extra.builtInOnly })
+      ...(extra.builtInOnly !== undefined && { builtInOnly: extra.builtInOnly }),
+      ...(extra.states !== undefined && { states: extra.states })
     })
 
   const rules = (value: Record<string, ReadsRule>): Record<string, ReadsRule> => value
@@ -255,5 +259,56 @@ describe('the choice of a fetching server', () => {
     await one.refresh()
 
     expect(names(one, 'news.example')).toEqual(['main'])
+  })
+
+  describe('what the page of the admins is told of each server (28.5)', () => {
+    const seen = async (states: InMemoryFetcherStates, name: string): Promise<boolean | undefined> =>
+      (await states.all()).get(name)?.answers
+
+    it('says a server answers once a request of it was answered, and does not once it was never sent, and that it answers again after', async () => {
+      snapshot = { ...snapshot, rules: rules({ second: { kind: 'all' } }) }
+      const states = new InMemoryFetcherStates(() => now)
+      const one = choice({ states })
+      await one.refresh()
+      const second = at(one, 'second')
+      expect(await seen(states, 'second')).toBeUndefined()
+
+      await second.fetch(SPEC)
+      expect(await seen(states, 'second')).toBe(true)
+
+      const held = transports.get('second') as { fail?: Error }
+      held.fail = new TransportUnavailable('second', 'no answer')
+      await expect(second.fetch(SPEC)).rejects.toBeInstanceOf(TransportUnavailable)
+      expect(await seen(states, 'second')).toBe(false)
+
+      delete held.fail
+      now += DOWN_MS
+      await at(one, 'second').fetch(SPEC)
+      expect(await seen(states, 'second')).toBe(true)
+    })
+
+    it('counts a request that the site refused or that failed as answered by the server', async () => {
+      snapshot = { ...snapshot, rules: rules({ second: { kind: 'all' } }) }
+      const states = new InMemoryFetcherStates(() => now)
+      const one = choice({ states })
+      await one.refresh()
+      const second = at(one, 'second')
+      const held = transports.get('second') as { fail?: Error }
+      held.fail = new DataRequestFailed('no-answer')
+
+      await expect(second.fetch(SPEC)).rejects.toBeInstanceOf(DataRequestFailed)
+
+      expect(await seen(states, 'second')).toBe(true)
+    })
+
+    it('never says anything of the main server, which is no row of the list', async () => {
+      const states = new InMemoryFetcherStates(() => now)
+      const one = choice({ states })
+      await one.refresh()
+
+      await at(one, 'main').fetch(SPEC)
+
+      expect([...(await states.all()).keys()]).toEqual([])
+    })
   })
 })

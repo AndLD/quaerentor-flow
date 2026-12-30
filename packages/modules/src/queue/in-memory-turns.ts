@@ -4,9 +4,12 @@ import {
   HOUR_MS,
   MINUTE_MS,
   TICKET_STALE_MS,
+  type SourcePause,
+  type SourceTurns,
   type TurnAnswer,
   type TurnAsk,
   type Turns,
+  type TurnsOverview,
   type TurnTicket
 } from '@quaerentor/kernel'
 
@@ -24,13 +27,15 @@ interface Lane {
 interface Line {
   /** The tickets in the order asked, with the time each asked last. */
   readonly tickets: Map<string, number>
+  /** When each ticket first asked. */
+  readonly since: Map<string, number>
 }
 
 /**
  * `Turns` in the memory of one process: the same rules as the Redis adapter, for the tests and for a process whose Redis is away, where the
  * limits hold within the process and no longer between processes.
  */
-export class InMemoryTurns implements Turns {
+export class InMemoryTurns implements Turns, TurnsOverview {
   private readonly lines = new Map<string, Line>()
   private readonly lanes = new Map<string, Lane>()
 
@@ -44,7 +49,9 @@ export class InMemoryTurns implements Turns {
   }
 
   leave({ source, key, ticket }: TurnTicket): Promise<void> {
-    this.lines.get(lineOf(source, key))?.tickets.delete(ticket)
+    const line = this.lines.get(lineOf(source, key))
+    line?.tickets.delete(ticket)
+    line?.since.delete(ticket)
     return Promise.resolve()
   }
 
@@ -59,11 +66,59 @@ export class InMemoryTurns implements Turns {
     return Promise.resolve(until > now ? until : 0)
   }
 
+  overview(now: number): Promise<ReadonlyMap<string, SourceTurns>> {
+    const sources = new Map<string, { count: number; oldest: number; pauses: SourcePause[] }>()
+    const of = (source: string): { count: number; oldest: number; pauses: SourcePause[] } => {
+      const found = sources.get(source) ?? { count: 0, oldest: -1, pauses: [] }
+      sources.set(source, found)
+      return found
+    }
+    for (const [id, line] of this.lines) {
+      const found = of((JSON.parse(id) as [string, string])[0])
+      for (const [ticket, asked] of line.tickets) {
+        if (asked < now - TICKET_STALE_MS) continue
+        found.count += 1
+        const since = line.since.get(ticket) ?? asked
+        if (found.oldest < 0 || since < found.oldest) found.oldest = since
+      }
+    }
+    for (const [id, lane] of this.lanes) {
+      const [source, address, key] = JSON.parse(id) as [string, string, string]
+      if (lane.haltedUntil > now) of(source).pauses.push({ address, key, untilMs: lane.haltedUntil })
+    }
+    return Promise.resolve(
+      new Map(
+        [...sources].map(([source, { count, oldest, pauses }]) => [
+          source,
+          { waiting: { count, longestMs: oldest < 0 ? 0 : Math.max(0, now - oldest) }, pauses }
+        ])
+      )
+    )
+  }
+
+  endPauses(source: string): Promise<number> {
+    let ended = 0
+    for (const [id, lane] of this.lanes) {
+      if ((JSON.parse(id) as [string, string, string])[0] !== source || lane.haltedUntil === 0) continue
+      lane.haltedUntil = 0
+      ended += 1
+    }
+    return Promise.resolve(ended)
+  }
+
   private decide(ask: TurnAsk): TurnAnswer {
     const { source, key, ticket, now } = ask
-    const line = this.lines.get(lineOf(source, key)) ?? { tickets: new Map<string, number>() }
+    const line = this.lines.get(lineOf(source, key)) ?? {
+      tickets: new Map<string, number>(),
+      since: new Map<string, number>()
+    }
     this.lines.set(lineOf(source, key), line)
-    for (const [other, asked] of line.tickets) if (asked < now - TICKET_STALE_MS) line.tickets.delete(other)
+    for (const [other, asked] of line.tickets) {
+      if (asked >= now - TICKET_STALE_MS) continue
+      line.tickets.delete(other)
+      line.since.delete(other)
+    }
+    if (!line.since.has(ticket)) line.since.set(ticket, now)
     // Map keeps the order of insertion: a ticket that asks again keeps its place, and a new one goes last
     line.tickets.set(ticket, now)
     if (line.tickets.keys().next().value !== ticket) return { granted: false, retryInMs: BEHIND_POLL_MS }
@@ -75,6 +130,7 @@ export class InMemoryTurns implements Turns {
       if (wait === 0) {
         this.grant(lane, ask)
         line.tickets.delete(ticket)
+        line.since.delete(ticket)
         return { granted: true, address }
       }
       soonest = Math.min(soonest, wait)
