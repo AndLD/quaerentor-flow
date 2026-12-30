@@ -256,6 +256,41 @@ describe("the outlets that a bot's runs find", () => {
     expect(new Set(found.flatMap(({ foundBy }) => foundBy))).toEqual(new Set(['rss:news.example']))
   })
 
+  let askedBefore = 0
+
+  /** The candidates of the second run of a bot whose first run kept `news.example`, whose feed has an item of the time after it (I-239). */
+  async function candidatesOfSecondRun(changes: Partial<BotConfiguration['sources']>): Promise<string[]> {
+    web.pages.set('https://news.example/feed', rssOf('news.example', ['Курс: НБУ підвищив ставку'], start))
+    await createBot(changes)
+    await outlets.update(await runThatKept(['news.example']))
+    askedBefore = web.asked.length
+    web.pages.set(
+      'https://news.example/feed',
+      rssOf('news.example', ['Курс: НБУ підвищив ставку'], new Date(now.getTime() + 3_600_000))
+    )
+    now = new Date(now.getTime() + DAY)
+    const run = await runs.runNow(ANN, botId)
+    const runId = run.ok ? run.value.id : ''
+    await search.handle(runId, true)
+    return (await runs.candidatesOf(runId)).flatMap(({ foundBy }) => foundBy)
+  }
+
+  it('are read through a source of feeds that the run makes, when the bot has none, and nothing is written into its settings (I-239)', async () => {
+    const found = await candidatesOfSecondRun({ sources: [] })
+
+    expect(found.length).toBeGreaterThan(0)
+    expect(new Set(found)).toEqual(new Set(['rss:news.example']))
+    const stored = await bots.read(ANN, botId)
+    expect(stored.ok && stored.value.configuration.sources.sources).toEqual([])
+  })
+
+  it('are not read while the bot has a source of feeds that its user switched off (I-239)', async () => {
+    const off = { id: 'rss', kind: 'rss' as const, enabled: false, maxCandidates: 30, feeds: [] }
+
+    expect(await candidatesOfSecondRun({ sources: [off] })).toEqual([])
+    expect(web.asked.slice(askedBefore)).toEqual([])
+  })
+
   it('are only those kept in enough runs, up to the cap, never a blocked or a rejected one', async () => {
     await createBot({
       blocked: ['blocked.example'],
