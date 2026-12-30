@@ -61,6 +61,7 @@ export const AUDIT_ACTION = {
   DomainUnblock: 'domain.unblock',
   DefaultsSchedule: 'defaults.schedule',
   DefaultsPlanLimits: 'defaults.plan_limits',
+  DefaultsNewBotSearch: 'defaults.new_bot_search',
   LegalPublish: 'legal.publish',
   LegalCancel: 'legal.cancel',
   BotSourceSwitch: 'bot.source_switch',

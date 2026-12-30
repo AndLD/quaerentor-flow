@@ -3,9 +3,12 @@ import { newBotOf } from '../../src/lib/bots/new-bot'
 import type { AccountLanguage } from './account'
 import { ADMIN_URL } from './ports'
 
-/** A bot made through the API, as the form makes it; its id. */
-export async function makeBot(page: Page, language: AccountLanguage, name = 'Energy news'): Promise<string> {
-  const response = await page.request.post('/api/bots', { data: newBotOf({ name, topic: 'Energy' }, language) })
+/**
+ * A bot made through the API, as the form makes it; its id. The language of the account stays an argument of the helpers that make a bot, though the bot gets
+ * its sources from the server in the language of its user (28.7), so that the specs that call them do not change.
+ */
+export async function makeBot(page: Page, _language: AccountLanguage, name = 'Energy news'): Promise<string> {
+  const response = await page.request.post('/api/bots', { data: newBotOf({ name, topic: 'Energy' }) })
   if (!response.ok()) throw new Error(`The making of a test bot failed: ${String(response.status())}`)
   return ((await response.json()) as { id: string }).id
 }
@@ -24,12 +27,12 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 /** A bot with a channel (and a second topic when `secondTopic` names one), searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
 export async function makePublishingBot(
   page: Page,
-  language: AccountLanguage,
+  _language: AccountLanguage,
   topic = 'Energy',
   photo?: string,
   secondTopic?: string
 ): Promise<{ id: string; token: string }> {
-  const made = newBotOf({ name: 'Energy news', topic }, language)
+  const made = newBotOf({ name: 'Energy news', topic })
   const { name } = made
   const configuration =
     secondTopic === undefined

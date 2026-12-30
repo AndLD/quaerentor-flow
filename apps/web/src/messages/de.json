@@ -1450,7 +1450,7 @@
     "limit": "Ihr Tarif erlaubt höchstens {limit, plural, one {# Bot} other {# Bots}}. Löschen Sie einen Bot, um einen neuen zu erstellen.",
     "new": {
       "title": "Neuer Bot",
-      "lead": "Er beginnt mit einer einfachen Einrichtung: ein Thema, ein Lauf am Tag um 09:00 Uhr und Google News als Quelle.",
+      "lead": "Er beginnt mit einer einfachen Einrichtung: ein Thema, ein Lauf am Tag um 09:00 Uhr und eine Nachrichtensuche als Quelle.",
       "name": "Name",
       "topic": "Was soll er verfolgen?",
       "topicHint": "Ein Gegenstand, eine Person oder ein Ort, in wenigen Worten.",
@@ -3323,6 +3323,7 @@
       "library_review": "Eintrag der Bibliothek freigegeben oder abgelehnt",
       "library_entry_edit": "Eintrag der Bibliothek bearbeitet",
       "defaults_schedule": "Standardzeitplan eines neuen Bots festgelegt",
+      "defaults_new_bot_search": "Suchdienste eines neuen Bots festgelegt",
       "defaults_plan_limits": "Limits eines Tarifs festgelegt",
       "user_tag_create": "Tag für Nutzer erstellt",
       "user_tag_update": "Tag für Nutzer geändert",
@@ -4732,6 +4733,22 @@
       "working": "Wird gespeichert …",
       "saved": "Gespeichert. Der nächste erstellte Bot beginnt mit diesem Zeitplan.",
       "invalid": "Geben Sie mindestens eine Uhrzeit an, keine doppelt, jede mindestens {hours} Stunden von der nächsten entfernt, Mitternacht eingeschlossen."
+    },
+    "search": {
+      "title": "Suchdienste eines neuen Bots",
+      "lead": "Welche der Suchdienste, die keinen Schlüssel brauchen, ein Bot eingeschaltet hat, wenn er ab jetzt angelegt wird. Ein ausgeschalteter Dienst steht trotzdem unter den Quellen des Bots, ausgeschaltet, und sein Nutzer schaltet ihn ein oder aus, ganz gleich, was hier gewählt ist. Ein Bot, der schon besteht, und die Kopie eines öffentlichen Bots behalten ihre eigenen Quellen.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "Die Hauptsuche: findet die meisten Nachrichten."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "Eine Ergänzung zu Google News: findet weniger Nachrichten."
+      },
+      "save": "Suchdienste speichern",
+      "working": "Wird gespeichert …",
+      "saved": "Gespeichert. Der nächste angelegte Bot startet mit diesen Diensten.",
+      "lastOn": "Ein Suchdienst bleibt eingeschaltet, sonst hätte ein neuer Bot nichts zu suchen."
     },
     "plans": {
       "title": "Limits der Tarife",

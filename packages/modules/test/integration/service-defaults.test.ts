@@ -2,7 +2,9 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import {
   readStoredDefaults,
   saveDefaultSchedule,
+  saveNewBotSearch,
   savePlanLimits,
+  storedNewBotSearch,
   storedPlanLimits,
   storedSchedule
 } from '../../src/service-defaults/index.js'
@@ -37,7 +39,8 @@ describe('the defaults of the service in the store', () => {
   })
 
   it('has none before a first change, so that the code’s stand', async () => {
-    expect(await readStoredDefaults(database)).toEqual({ schedule: undefined, planLimits: {} })
+    expect(await readStoredDefaults(database)).toEqual({ schedule: undefined, newBotSearch: undefined, planLimits: {} })
+    expect(await storedNewBotSearch(database)()).toEqual({ googleNews: true, bingNews: false })
     expect(await storedSchedule(database)()).toBeUndefined()
     expect(await storedPlanLimits(database)('free')).toBeUndefined()
   })
@@ -86,9 +89,26 @@ describe('the defaults of the service in the store', () => {
 
     expect(await readStoredDefaults(database)).toEqual({
       schedule: undefined,
+      newBotSearch: undefined,
       planLimits: { plus: { ...FREE, bots: 9 } }
     })
     await database.serviceDefaults.update({ where: { id: 1 }, data: { planLimits: [] } })
     expect((await readStoredDefaults(database)).planLimits).toEqual({})
+  })
+
+  it('keeps the search services of a new bot apart from the rest, and reads a pair that no longer fits as the code’s', async () => {
+    await saveNewBotSearch(database, { googleNews: true, bingNews: true }, NOW)
+    expect(await storedNewBotSearch(database)()).toEqual({ googleNews: true, bingNews: true })
+    await database.serviceDefaults.update({
+      where: { id: 1 },
+      data: { newBotSearch: { googleNews: false, bingNews: false } }
+    })
+    expect(await storedNewBotSearch(database)()).toEqual({ googleNews: true, bingNews: false })
+    await database.serviceDefaults.update({
+      where: { id: 1 },
+      data: { newBotSearch: { googleNews: false, bingNews: true } }
+    })
+    expect(await storedNewBotSearch(database)()).toEqual({ googleNews: false, bingNews: true })
+    await saveNewBotSearch(database, { googleNews: true, bingNews: false }, NOW)
   })
 })

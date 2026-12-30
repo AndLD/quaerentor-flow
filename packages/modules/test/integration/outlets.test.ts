@@ -286,7 +286,11 @@ describe("the outlets that a bot's runs find", () => {
     expect(found.length).toBeGreaterThan(0)
     expect(new Set(found)).toEqual(new Set(['rss:news.example']))
     const stored = await bots.read(ANN, botId)
-    expect(stored.ok && stored.value.configuration.sources.sources).toEqual([])
+    // The bot names no source, so it has the search services that a new bot is given (28.7) and no source of feeds: nothing was written into it
+    expect(stored.ok && stored.value.configuration.sources.sources.map(({ kind }) => kind)).toEqual([
+      'google-news-rss',
+      'bing-news-rss'
+    ])
   })
 
   it('are not read while the bot has a source of feeds that its user switched off (I-239)', async () => {

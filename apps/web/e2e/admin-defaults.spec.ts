@@ -36,7 +36,13 @@ const TEXT = {
     savedLimits: 'Збережено.',
     presets: 'Набори лімітів',
     elsewhere: 'Налаштування на інших сторінках',
-    outside: 'Зовнішні джерела'
+    outside: 'Зовнішні джерела',
+    search: 'Пошукові сервіси нового бота',
+    googleNews: 'Google News',
+    bingNews: 'Bing News',
+    saveSearch: 'Зберегти пошукові сервіси',
+    savedSearch: 'Збережено. Наступний створений бот почне з цими сервісами.',
+    lastOn: 'Один пошуковий сервіс лишається ввімкненим, інакше новому боту нічого буде шукати.'
   },
   en: {
     title: 'Defaults of the service',
@@ -63,7 +69,13 @@ const TEXT = {
     savedLimits: 'Saved.',
     presets: 'Presets of limits',
     elsewhere: 'Kept on other pages',
-    outside: 'Outside sources'
+    outside: 'Outside sources',
+    search: 'Search services of a new bot',
+    googleNews: 'Google News',
+    bingNews: 'Bing News',
+    saveSearch: 'Save the search services',
+    savedSearch: 'Saved. The next bot made starts with these services.',
+    lastOn: 'One search service stays on, or a new bot would have nothing to search.'
   }
 } as const satisfies Record<Language, object>
 
@@ -124,6 +136,72 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         expect(await timesOf(before)).toEqual(['09:00'])
       } finally {
         await page.request.put('/api/admin/defaults/schedule', { data: { times: ['09:00'] } })
+        await user.context().close()
+        await later.context().close()
+      }
+    })
+
+    test('chooses the search services of a new bot, which the next bot has and no bot that exists does, at the width of a phone (28.7)', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['defaults.manage'])
+      await page.setViewportSize({ width: 360, height: 740 })
+      const user = await (await browser.newContext()).newPage()
+      await signedInAccount(user, language)
+      const later = await (await browser.newContext()).newPage()
+      await signedInAccount(later, language)
+      const searchOf = async (id: string, by = user): Promise<(string | boolean)[][]> =>
+        (
+          (await (await by.request.get(`/api/bots/${id}`)).json()) as {
+            configuration: { sources: { sources: { kind: string; enabled: boolean }[] } }
+          }
+        ).configuration.sources.sources.map(({ kind, enabled }) => [kind, enabled])
+      try {
+        const before = await makeBot(user, language, 'Before')
+        expect(await searchOf(before)).toEqual([
+          ['google-news-rss', true],
+          ['bing-news-rss', false]
+        ])
+        await page.goto(`/${language}/admin/defaults`)
+        const form = page.getByRole('form', { name: text.search })
+        await expect(form.getByRole('checkbox', { name: text.googleNews })).toBeChecked()
+        await expect(form.getByRole('checkbox', { name: text.bingNews })).not.toBeChecked()
+        await noOverflow(page)
+
+        // The last service that is on stays on: nothing is sent, and the reason is said
+        await form.getByRole('checkbox', { name: text.googleNews }).click()
+        await form.getByRole('button', { name: text.saveSearch }).click()
+        await expect(form.getByRole('alert')).toHaveText(text.lastOn)
+        await expect(form.getByRole('status')).toHaveCount(0)
+        await form.getByRole('checkbox', { name: text.googleNews }).click()
+
+        await form.getByRole('checkbox', { name: text.bingNews }).click()
+        await form.getByRole('button', { name: text.saveSearch }).click()
+        await expect(form.getByRole('status')).toHaveText(text.savedSearch)
+        await noOverflow(page)
+
+        await page.reload()
+        await expect(
+          page.getByRole('form', { name: text.search }).getByRole('checkbox', { name: text.bingNews })
+        ).toBeChecked()
+        const after = await makeBot(later, language, 'After')
+        expect(await searchOf(after, later)).toEqual([
+          ['google-news-rss', true],
+          ['bing-news-rss', true]
+        ])
+        // A bot that exists keeps what it has, and its user finds Bing News off in its sources
+        expect(await searchOf(before)).toEqual([
+          ['google-news-rss', true],
+          ['bing-news-rss', false]
+        ])
+        await later.goto(`/${language}/app/bots/${after}/search`)
+        await expect(later.getByRole('checkbox', { name: text.bingNews })).toBeChecked()
+        await expect(later.getByRole('checkbox', { name: text.googleNews })).toBeChecked()
+        await user.goto(`/${language}/app/bots/${before}/search`)
+        await expect(user.getByRole('checkbox', { name: text.bingNews })).not.toBeChecked()
+      } finally {
+        await page.request.put('/api/admin/defaults/new-bot-search', { data: { googleNews: true, bingNews: false } })
         await user.context().close()
         await later.context().close()
       }

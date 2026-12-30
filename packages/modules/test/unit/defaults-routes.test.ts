@@ -23,6 +23,7 @@ describe('the routes of the defaults of the service', () => {
     new DefaultsController({
       read: () => Promise.resolve('figures'),
       changeSchedule: () => Promise.resolve(),
+      changeNewBotSearch: () => Promise.resolve(),
       changePlanLimits: () => Promise.resolve(found)
     } as unknown as DefaultsOfAdmin)
 
@@ -31,14 +32,16 @@ describe('the routes of the defaults of the service', () => {
 
     expect(await controller.read()).toBe('figures')
     expect(await controller.changeSchedule({ times: ['08:00'] })).toEqual({ changed: true })
+    expect(await controller.changeNewBotSearch({ googleNews: true, bingNews: true })).toEqual({ changed: true })
     expect(await controller.changePlanLimits('free', LIMITS)).toEqual({ changed: true })
     await expect(controllerOf(false).changePlanLimits('gone', LIMITS)).rejects.toThrow('No such plan')
   })
 
   it('names each change for the audit log with what it was done to, and the numbers set', () => {
     const handlers = DefaultsController.prototype
-    const audit = (handler: 'changeSchedule' | 'changePlanLimits'): ReturnType<typeof auditedOf> =>
-      auditedOf(Reflect.get(handlers, handler))
+    const audit = (
+      handler: 'changeSchedule' | 'changePlanLimits' | 'changeNewBotSearch'
+    ): ReturnType<typeof auditedOf> => auditedOf(Reflect.get(handlers, handler))
     const call = { params: { planId: 'free' }, body: LIMITS, answer: undefined, note: {} }
 
     expect(audit('changeSchedule')?.action).toBe(AUDIT_ACTION.DefaultsSchedule)
@@ -46,6 +49,12 @@ describe('the routes of the defaults of the service', () => {
       type: AUDIT_TARGET.Defaults,
       id: 'schedule',
       change: { times: ['08:00'] }
+    })
+    expect(audit('changeNewBotSearch')?.action).toBe(AUDIT_ACTION.DefaultsNewBotSearch)
+    expect(audit('changeNewBotSearch')?.of({ ...call, body: { googleNews: false, bingNews: true } })).toEqual({
+      type: AUDIT_TARGET.Defaults,
+      id: 'new-bot-search',
+      change: { googleNews: false, bingNews: true }
     })
     expect(audit('changePlanLimits')?.action).toBe(AUDIT_ACTION.DefaultsPlanLimits)
     expect(audit('changePlanLimits')?.of(call)).toEqual({
@@ -60,15 +69,19 @@ describe('the routes of the defaults of the service', () => {
     })
   })
 
-  it('is made from the process’s store, which it reads and saves the schedule and the limits in', async () => {
+  it('is made from the process’s store, which it reads and saves the schedule, the search services and the limits in', async () => {
     const upserts: unknown[] = []
-    let row: { schedule: unknown; planLimits: unknown } | null = null
+    let row: { schedule: unknown; newBotSearch?: unknown; planLimits: unknown } | null = null
     const database = {
       serviceDefaults: {
         findUnique: () => Promise.resolve(row),
-        upsert: (change: { create: { schedule?: unknown; planLimits?: unknown } }) => {
+        upsert: (change: { create: { schedule?: unknown; newBotSearch?: unknown; planLimits?: unknown } }) => {
           upserts.push(change)
-          row = { schedule: change.create.schedule ?? null, planLimits: change.create.planLimits ?? {} }
+          row = {
+            schedule: change.create.schedule ?? null,
+            newBotSearch: change.create.newBotSearch ?? null,
+            planLimits: change.create.planLimits ?? {}
+          }
           return Promise.resolve()
         }
       }
@@ -87,10 +100,13 @@ describe('the routes of the defaults of the service', () => {
 
     expect(admin).toBeInstanceOf(DefaultsOfAdmin)
     await admin.changeSchedule({ times: ['06:00'] })
+    await admin.changeNewBotSearch({ googleNews: false, bingNews: true })
+    expect(await admin.read()).toMatchObject({ newBotSearch: { googleNews: false, bingNews: true } })
     expect(await admin.changePlanLimits('free', LIMITS)).toBe(true)
 
     expect(upserts).toMatchObject([
       { create: { schedule: { times: ['06:00'] }, updatedAt: NOW } },
+      { create: { newBotSearch: { googleNews: false, bingNews: true }, updatedAt: NOW } },
       { create: { planLimits: { free: LIMITS }, updatedAt: NOW } }
     ])
   })

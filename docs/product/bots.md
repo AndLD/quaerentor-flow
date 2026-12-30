@@ -216,6 +216,7 @@ The owner may **hand a bot over** to another user, who then owns it.
   Russian in its settings gets a hint that leads there, under the same rule. The field of **blocked sites** is shown in the making of a bot too, closed at first,
   and takes a whole ending such as `.ru` besides a domain.
 - A new bot starts on the **default schedule** of the service: one run a day at 09:00 in its time zone, unless an admin set other times ([the defaults](./administration.md#the-pages-of-the-admin-area)). A change of the default reaches the bots made after it only; a bot that exists keeps its schedule, which its user edits.
+- A new bot starts with the **search services** that an admin chose on the same page (28.7): Google News, on, and Bing News, off, unless changed, one of them always on. Both stand in its card of sources, in the edition and the market of its language, and the server gives them, by hand or from a sentence alike; a bot that exists and a copy of a public bot keep the sources they have, and its user switches either on or off whatever the default is.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).
 - The texts that the user writes into posts (the template's lines and the names and notes of the topics) are not translated: the forms say so, and
