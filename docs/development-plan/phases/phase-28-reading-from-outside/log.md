@@ -45,3 +45,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — waiting requests follow the rules of the moment
 - **Decisions / deviations from the plan:** the owner asked what becomes of the requests that wait when the rules of the servers change; the plan did not say it. The server is chosen when the turn comes, so they follow the new rules (28.4), and the rules of every server are changed by hand in the one form, so that two can change places (28.10). The bots and accounts of Telegram move apart from it (23.8). The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — a server finishes what it has sent
+- **Decisions / deviations from the plan:** by the owner's word, a request that was sent once is finished by the same fetching server, its further tries included, when the rules change and when the server is paused (28.4, 28.10); before, a refused one was left out when its server lost the source. The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
