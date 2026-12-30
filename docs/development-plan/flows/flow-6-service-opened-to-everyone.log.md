@@ -4116,3 +4116,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-241
 - **Executor:** session · **Worker:** `local_95563d25-5cea-4654-9a84-93cbb63d43e2` (f6-r64-i-241) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus of the permissions · **Permissions:** auto · its own worktree
 - **Wave:** row 64
+
+### 2026-12-30 19:45 — decision D3: production's server moves to a new Oracle account (16.12), and the website to `quaerentor.com` (16.13)
+- **By the owner, on 2026-12-30:** "we gonna switch to a new Oracle account free VM (paid by trial credits for 1 more month). Add a task for it to flow 6. Also add task to buy and connect quaerentor.com domain. Put these tasks in right order if it matters"
+- **Why now:** the trial that pays production's machine ends on 2027-01-01, found when the owner asked for the command of the retry for Ampere
+- **Choice, and the order:** 16.12 (3 SP) is step 10t, started at once beside row 64, since it needs nothing of `0.2.16` and has a date; the cut of `0.2.16` (10s) waits for it, so that no release goes to a machine about to be taken away (the map and a line of the flow say it, since a step of the table needs only steps above it). 16.13 (2 SP) is step 10u, after the cut, on the address that then stays; the acceptance (12) needs it, and so do the emails (16.7), whose domain is then verified once. Neither has code of the product, so neither is a release. The flow has 652 SP and the map 70 rows · **Decided by:** owner (both tasks), orchestrator (the order and the steps, which they left to it)

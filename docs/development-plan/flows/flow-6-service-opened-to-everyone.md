@@ -81,9 +81,13 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10r | tasks | `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-241`, `I-242` | 10q | — | 17 | 4.3% | Sonnet 5.5 at high effort | 🟡 |
 | 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 12 | tasks | `21.17`, `16.9` | 10s | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10t | tasks | `16.12` | 10q | the owner's new Oracle account, their word on each plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
+| 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 12 | tasks | `21.17`, `16.9` | 10u | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
+
+**Step 10t comes before the cut 10s**, though its number is later: the machine that production runs on is taken away with its trial on 2027-01-01, so `0.2.16` is merged only when the new server runs (16.12). The map of the waves holds this order. Step 10u, the domain, follows the cut, and the acceptance is made at the new address.
 
 **The texts are in Ukrainian and English** until step 9, which adds Russian to all of them at once (I-91). From 26.1 on (step 10d) a new text is written in six languages.
 
