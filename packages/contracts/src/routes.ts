@@ -269,7 +269,7 @@ import {
   readerSettingsSchema,
   shownReaderLinkSchema
 } from './admin/readers.js'
-import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
+import { defaultsChangedSchema, newBotSearchSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import {
@@ -2700,7 +2700,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/admin/defaults',
     operationId: 'readServiceDefaults',
-    summary: 'The schedule a new bot starts with and the limits of the plans, as they hold now; defaults.manage',
+    summary:
+      'The schedule a new bot starts with, the search services it starts with and the limits of the plans, as they hold now; defaults.manage',
     response: serviceDefaultsSchema
   },
   changeDefaultSchedule: {
@@ -2709,6 +2710,15 @@ export const API_ROUTES = {
     operationId: 'changeDefaultSchedule',
     summary: 'Sets the schedule a new bot starts with; no bot that exists is changed; defaults.manage',
     body: scheduleSchema,
+    response: defaultsChangedSchema
+  },
+  changeNewBotSearch: {
+    method: 'put',
+    path: '/admin/defaults/new-bot-search',
+    operationId: 'changeNewBotSearch',
+    summary:
+      'Sets which of the search services that need no key, Google News and Bing News, a new bot starts with, on or off; no bot that exists is changed, and a copy of a public bot keeps its own; one stays on, or the change is refused with the reason; defaults.manage',
+    body: newBotSearchSchema,
     response: defaultsChangedSchema
   },
   changePlanLimits: {

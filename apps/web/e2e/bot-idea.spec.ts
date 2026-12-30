@@ -42,8 +42,13 @@ const WORDS = {
 async function readyForTheRunner(page: Page, id: string): Promise<void> {
   const { version, configuration } = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
     version: number
-    configuration: { sources: object }
+    configuration: { sources: { sources: { kind: string; enabled: boolean }[] } }
   }
+  // A bot made from a sentence is given its search services by the server, as one made by hand is (28.7)
+  expect(configuration.sources.sources.map(({ kind, enabled }) => [kind, enabled])).toEqual([
+    ['google-news-rss', true],
+    ['bing-news-rss', false]
+  ])
   // The bot's own source is off, so that what the run finds is what the wider search alone found
   const tavily = { id: 'tavily', kind: 'tavily', enabled: false, maxCandidates: 30, searchesPerRun: 1, domains: [] }
   const saved = await page.request.put(`/api/bots/${id}`, {

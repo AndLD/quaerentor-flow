@@ -52,6 +52,13 @@ describe("the choice of a bot's sources from the library", () => {
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
     const bot = await bots.create(user, { name: 'News', configuration })
     if (!bot.ok) throw new Error('no bot was made')
+    // A new bot that names no source is given the search services (28.7); these tests start from the sources they name, none included
+    if (configuration.sources.sources.length === 0) {
+      store.bots.set(bot.value.id, {
+        ...bot.value,
+        configuration: { ...bot.value.configuration, sources: configuration.sources }
+      })
+    }
     repository.owners.set(bot.value.id, user.id)
     return bot.value.id
   }

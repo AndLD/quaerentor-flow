@@ -24,15 +24,31 @@ export const planLimitsSchema = z.strictObject({
   guestsPerBot: guestsPerBotSchema
 })
 
-/** The defaults as they hold now: the schedule of a new bot, and the plans that the store has with their limits. */
+/** The reason a new bot's search services are refused when none is on: a new bot whose user has no key would have nothing to search. */
+export const LAST_SEARCH_SERVICE = 'at least one search service must stay on, or a new bot would have nothing to search'
+
+/**
+ * The search services that need no key, each on or off in a new bot (28.7). One stays on, since a new bot whose user has no key would have nothing to
+ * search. A source that is off still stands in the new bot's card of sources, switched off.
+ */
+export const newBotSearchSchema = z
+  .strictObject({ googleNews: z.boolean(), bingNews: z.boolean() })
+  .refine(({ googleNews, bingNews }) => googleNews || bingNews, { error: LAST_SEARCH_SERVICE })
+
+/** What a new bot starts with until an admin changes it: Google News on, Bing News off. */
+export const DEFAULT_NEW_BOT_SEARCH: NewBotSearch = { googleNews: true, bingNews: false }
+
+/** The defaults as they hold now: the schedule of a new bot, the search services it starts with, and the plans that the store has with their limits. */
 export const serviceDefaultsSchema = z.strictObject({
   schedule: scheduleSchema,
+  newBotSearch: newBotSearchSchema,
   plans: z.array(z.strictObject({ id: z.string(), limits: limitsSchema }))
 })
 
 /** What a change of the defaults answers. */
 export const defaultsChangedSchema = z.strictObject({ changed: z.literal(true) })
 
+export type NewBotSearch = z.infer<typeof newBotSearchSchema>
 export type PlanLimits = z.infer<typeof planLimitsSchema>
 export type ServiceDefaults = z.infer<typeof serviceDefaultsSchema>
 export type DefaultsChanged = z.infer<typeof defaultsChangedSchema>

@@ -38,6 +38,8 @@ const SAME_AS_ENGLISH = new Set([
   'AdminDataRequests.columns.problem',
   'AdminOutsideSources.names.google-news',
   'AdminOutsideSources.names.bing-news',
+  'AdminDefaults.search.googleNews.name',
+  'AdminDefaults.search.bingNews.name',
   'AdminDashboard.usage.limitLine',
   'AdminDashboard.services.names.runner',
   'Runs.review.tool.spoiler',

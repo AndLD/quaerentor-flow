@@ -1,4 +1,9 @@
-import { DEFAULT_SCHEDULE_TIMES, type PlanLimits } from '@quaerentor/contracts'
+import {
+  DEFAULT_NEW_BOT_SEARCH,
+  DEFAULT_SCHEDULE_TIMES,
+  type NewBotSearch,
+  type PlanLimits
+} from '@quaerentor/contracts'
 import { DefaultsOfAdmin, type DefaultsStore, isPlan } from '../../src/admin-defaults/index.js'
 import { PLANS, UserLimits } from '../../src/plans/index.js'
 import type { LimitStore } from '../../src/plans/application/limit-store.js'
@@ -17,6 +22,7 @@ const SAVED: PlanLimits = {
 
 class MemoryDefaults implements DefaultsStore {
   schedule$: { times: string[] } | undefined
+  search$: NewBotSearch | undefined
   plan$: PlanLimits | undefined
   saved: Date[] = []
 
@@ -26,6 +32,16 @@ class MemoryDefaults implements DefaultsStore {
 
   saveSchedule(schedule: { times: string[] }, at: Date): Promise<void> {
     this.schedule$ = schedule
+    this.saved.push(at)
+    return Promise.resolve()
+  }
+
+  newBotSearch(): Promise<NewBotSearch> {
+    return Promise.resolve(this.search$ ?? DEFAULT_NEW_BOT_SEARCH)
+  }
+
+  saveNewBotSearch(search: NewBotSearch, at: Date): Promise<void> {
+    this.search$ = search
     this.saved.push(at)
     return Promise.resolve()
   }
@@ -56,14 +72,17 @@ describe('the defaults of the service for the admin area', () => {
 
     expect(await admin.read()).toEqual({
       schedule: { times: [...DEFAULT_SCHEDULE_TIMES] },
+      newBotSearch: { googleNews: true, bingNews: false },
       plans: [{ id: 'free', limits: PLANS.free }]
     })
 
     await admin.changeSchedule({ times: ['06:00', '18:00'] })
+    await admin.changeNewBotSearch({ googleNews: false, bingNews: true })
     expect(await admin.changePlanLimits('free', SAVED)).toBe(true)
 
     expect(await admin.read()).toEqual({
       schedule: { times: ['06:00', '18:00'] },
+      newBotSearch: { googleNews: false, bingNews: true },
       plans: [{ id: 'free', limits: SAVED }]
     })
   })
