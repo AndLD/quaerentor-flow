@@ -4,6 +4,9 @@
 
 **Status:** accepted · **Date:** 2026-12-30 · **Deciders:** the owner (answers of 2026-12-30); written by the orchestrator of flow 6
 
+**Changed by the owner on 2026-12-30, before anything was built:** the pause between two requests of a source is a **range**, and each pause is drawn at random within it; the same number at both ends is a fixed pause, and 0 at both is none. Google News has 2 to 3 seconds by default instead of a fixed 2. It is not
+expected to end the refusals, which came at the first request of a run too; it keeps bots and fetchers from asking in step, and some sites do not like an even rhythm. The rest of the record is unchanged.
+
 ## Context
 
 Google News answers 429 (too many requests) to some bots. Measured on production by selects and logs for the runs of 2026-12-27 to 2026-12-29:
