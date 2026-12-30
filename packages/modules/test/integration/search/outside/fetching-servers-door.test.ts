@@ -79,9 +79,13 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     choice.forget?.()
   }
 
-  const read = (source: string, path: string, extra: { key?: string; keys?: string[] } = {}): Promise<string> =>
+  const read = (
+    source: string,
+    path: string,
+    extra: { key?: string; keys?: string[]; waitMs?: number } = {}
+  ): Promise<string> =>
     door
-      .requestsOf(source, 15_000, extra.key)
+      .requestsOf(source, extra.waitMs ?? 15_000, extra.key)
       .fetch({
         method: 'GET',
         url: `https://${source}/${path}`,
@@ -252,7 +256,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       await saveRules({ main: NEVER, wrong: ALL })
       build()
 
-      await expect(read('news.example', 'a')).rejects.toBeInstanceOf(OutsideNoTurn)
+      await expect(read('news.example', 'a', { waitMs: 1500 })).rejects.toBeInstanceOf(OutsideNoTurn)
       expect(wrong.guard.steps).toEqual([])
     })
 

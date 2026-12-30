@@ -145,7 +145,7 @@ services:
         required: false
     environment:
       FETCHER_PORT: '3003'
-    mem_limit: 128m
+    mem_limit: 256m
     healthcheck:
       <<: *health
       test: ['CMD', 'node', 'apps/runner/dist/fetcher-main.js', 'check']

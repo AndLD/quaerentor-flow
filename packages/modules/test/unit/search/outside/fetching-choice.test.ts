@@ -1,5 +1,10 @@
 import { DataRequestFailed } from '../../../../src/search/application/guarded-fetcher.js'
-import { DOWN_MS, FETCHING_KEPT_MS, FetchingChoice } from '../../../../src/search/application/fetching-choice.js'
+import {
+  BUSY_MS,
+  DOWN_MS,
+  FETCHING_KEPT_MS,
+  FetchingChoice
+} from '../../../../src/search/application/fetching-choice.js'
 import { type OutsideTransport, TransportUnavailable } from '../../../../src/search/application/outside-transport.js'
 import type { FetchingServer, FetchingSnapshot, ReadsRule } from '../../../../src/search/domain/fetching-servers.js'
 
@@ -222,5 +227,33 @@ describe('the choice of a fetching server', () => {
     await api.refresh()
     expect(names(api, 'news.example')).toEqual(['main'])
     expect(reads).toBe(1)
+  })
+
+  it('leaves out a server that is full for a second only, and says that a server that the rules give the source is out for now', async () => {
+    snapshot = { ...snapshot, rules: rules({ second: { kind: 'all' }, main: { kind: 'only', sources: [] } }) }
+    const one = choice()
+    await one.refresh()
+    transports.set('second', {
+      ...(transports.get('second') as OutsideTransport),
+      fail: new TransportUnavailable('second', 'it is full', true)
+    })
+    const second = at(one, 'second')
+
+    expect(one.outForNow('news.example')).toBe(false)
+    await expect(second.fetch(SPEC)).rejects.toBeInstanceOf(TransportUnavailable)
+    expect(names(one, 'news.example')).toEqual([])
+    expect(one.outForNow('news.example')).toBe(true)
+    expect(one.outForNow('news.example', { mainOnly: true })).toBe(false)
+    now += BUSY_MS
+    expect(names(one, 'news.example')).toEqual(['second'])
+    expect(one.outForNow('news.example')).toBe(false)
+  })
+
+  it('reads a rule of the server by its own name, though the name is one that every object has', async () => {
+    snapshot = { version: 1, servers: [entry('constructor')], rules: rules({}) }
+    const one = choice()
+    await one.refresh()
+
+    expect(names(one, 'news.example')).toEqual(['main'])
   })
 })

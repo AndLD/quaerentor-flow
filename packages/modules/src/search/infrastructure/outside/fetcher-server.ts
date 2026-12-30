@@ -93,8 +93,17 @@ export class FetcherServer {
     this.inFlight += 1
     const began = Date.now()
     const gone = new AbortController()
-    response.on('close', () => {
+    // A step is on its way until its answer has left, not until it is fetched: the answer is held in memory meanwhile
+    let released = false
+    const release = (): void => {
+      if (!released) {
+        released = true
+        this.inFlight -= 1
+      }
+    }
+    response.once('close', () => {
       gone.abort()
+      release()
     })
     let outcome: Awaited<ReturnType<FetcherServer['fetch']>>
     try {
@@ -102,8 +111,9 @@ export class FetcherServer {
         wire,
         AbortSignal.any([gone.signal, AbortSignal.timeout(DATA_REQUEST_LIMITS.timeoutMs)])
       )
-    } finally {
-      this.inFlight -= 1
+    } catch (error) {
+      release()
+      throw error
     }
     this.options.log.debug(
       { host: outcome.host, outcome: outcome.result.result, ms: Date.now() - began },

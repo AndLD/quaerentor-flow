@@ -1,4 +1,5 @@
-import { request } from 'node:http'
+import { createServer, request } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { TransportUnavailable } from '../../../../src/search/application/outside-transport.js'
 import {
   DataRequestFailed,
@@ -258,6 +259,42 @@ describe('the fetching server', () => {
     expect(log).toContain('news.example')
     for (const hidden of ['QUERYSECRET', 'private-path', 'HEADERVALUE', 'WRONGTOKEN', fetcher.secret]) {
       expect(log).not.toContain(hidden)
+    }
+  })
+})
+
+describe('a server that answers what a fetching server would not', () => {
+  it('has failed the step it was sent, which no other server takes over, when it answers 200 with what is not understood', async () => {
+    const odd = createServer((_request, response) => {
+      response.writeHead(200).end('{"result":"refused","refusal":"a-new-reason","host":"x"}')
+    })
+    await new Promise<void>((resolve) => odd.listen(0, '127.0.0.1', resolve))
+    try {
+      const client = new RemoteGuardedFetcher({
+        address: `http://localhost:${String((odd.address() as AddressInfo).port)}`,
+        secret: 'x'.repeat(40)
+      })
+
+      await expect(client.send(step('https://news.example/rss'))).rejects.toBeInstanceOf(DataRequestFailed)
+    } finally {
+      odd.close()
+    }
+  })
+
+  it('does not pass its own refusals on as the status of the site', async () => {
+    const own = createServer((_request, response) => {
+      response.writeHead(500).end()
+    })
+    await new Promise<void>((resolve) => own.listen(0, '127.0.0.1', resolve))
+    try {
+      const client = new RemoteGuardedFetcher({
+        address: `http://localhost:${String((own.address() as AddressInfo).port)}`,
+        secret: 'x'.repeat(40)
+      })
+
+      await expect(client.send(step('https://news.example/rss'))).rejects.toMatchObject({ status: undefined })
+    } finally {
+      own.close()
     }
   })
 })

@@ -58,13 +58,16 @@ export const MAIN_ALONE: FetchingSnapshot = { version: 0, servers: [], rules: {}
 
 /** Whether a server of the snapshot may be given a new request of a source. */
 export function mayRead(snapshot: FetchingSnapshot, server: FetchingServer, source: string): boolean {
-  const rule = snapshot.rules[server.name]
+  const rule = Object.hasOwn(snapshot.rules, server.name) ? snapshot.rules[server.name] : undefined
   return !server.paused && rule !== undefined && reads(rule, source)
 }
 
 /** Whether the main server reads a source by the rules of the snapshot. */
 export function mainReads(snapshot: FetchingSnapshot, source: string): boolean {
-  return reads(snapshot.rules[MAIN_SERVER] ?? READS_ALL, source)
+  return reads(
+    (Object.hasOwn(snapshot.rules, MAIN_SERVER) ? snapshot.rules[MAIN_SERVER] : undefined) ?? READS_ALL,
+    source
+  )
 }
 
 /** The headers that a request may carry to a fetching server: nothing that can hold a secret. */
@@ -92,7 +95,7 @@ export interface LeavingRequest {
  * server is a machine that the service does not hold the keys of. What carries a header that the list above does not name stays on the main server too.
  */
 export function mayLeaveTheMainServer(request: LeavingRequest): boolean {
-  if (request.key !== undefined) return false
+  if (request.key !== undefined || request.method !== 'GET') return false
   if (request.keys !== undefined && request.keys.length > 0) return false
   if (request.body !== undefined) return false
   return Object.keys(request.headers).every((name) => HEADERS_THAT_LEAVE.has(name.toLowerCase()))

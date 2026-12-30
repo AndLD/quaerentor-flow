@@ -10,7 +10,7 @@ describe("the fetching server's environment", () => {
     expect(readEnvironment(fetcherEnvironmentSchema, { FETCHER_SECRET: SECRET })).toMatchObject({
       FETCHER_PORT: 3003,
       FETCHER_HOST: '0.0.0.0',
-      FETCHER_MAX_AT_ONCE: 20
+      FETCHER_MAX_AT_ONCE: 6
     })
   })
 

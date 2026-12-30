@@ -27,6 +27,9 @@ export const FETCHING_KEPT_MS = 5000
 /** How long a server that did not answer is left out, until a request tries it again. */
 export const DOWN_MS = 10_000
 
+/** How long a server that said it is full is left out. */
+export const BUSY_MS = 1000
+
 /** A transport with what the choice keeps of it: the requests on their way, and the time until which it is left out. */
 class Tracked implements OutsideTransport {
   inFlight = 0
@@ -47,7 +50,7 @@ class Tracked implements OutsideTransport {
     try {
       return await this.inner.fetch(spec)
     } catch (error) {
-      if (error instanceof TransportUnavailable) this.downUntil = this.now() + DOWN_MS
+      if (error instanceof TransportUnavailable) this.downUntil = this.now() + (error.busy ? BUSY_MS : DOWN_MS)
       throw error
     } finally {
       this.inFlight -= 1
@@ -124,6 +127,14 @@ export class FetchingChoice implements TransportChoice {
     const place = (candidate: Tracked): number =>
       (candidates.indexOf(candidate) - (start % candidates.length) + candidates.length) % candidates.length
     return [...candidates].sort((one, other) => one.inFlight - other.inFlight || place(one) - place(other))
+  }
+
+  /** Whether a server that the rules let read the source is out for a moment, so that a request waits for it and does not fail. */
+  outForNow(source: string, scope?: ChoiceScope): boolean {
+    if (scope?.mainOnly === true || this.parts.builtInOnly === true) return false
+    const { snapshot, servers } = this.plan ?? this.alone()
+    const now = this.now()
+    return servers.some(({ server, transport }) => mayRead(snapshot, server, source) && transport.downUntil > now)
   }
 
   private alone(): Plan {

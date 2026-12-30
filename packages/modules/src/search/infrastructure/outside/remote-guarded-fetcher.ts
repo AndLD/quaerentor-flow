@@ -51,8 +51,8 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     const limit = (step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes) * 2 + 64 * 1024
     const answer = await this.call(FETCHER_PATHS.step, JSON.stringify(wire), step.signal, limit, host)
     const result = resultOf(answer)
-    if (result === undefined)
-      throw new TransportUnavailable(this.options.address, 'it did not answer as a fetching server')
+    // Sent and answered with what is not understood: it may have been fetched, so it failed, and no other server takes it over
+    if (result === undefined) throw new DataRequestFailed('the fetching server answered what is not understood')
     if (result.result === 'answer') return result.answer
     if (result.result === 'refused') throw new DataRequestRefused(result.refusal, result.host)
     throw new DataRequestFailed(result.reason, result.status, result.retryAfterMs)
@@ -127,13 +127,8 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         const status = incoming.statusCode ?? 0
         if (NOT_FETCHED.has(status)) {
           incoming.resume()
-          unavailable(
-            status === 503
-              ? 'it is full'
-              : status === 404
-                ? 'it is no fetching server'
-                : 'it does not accept the secret'
-          )
+          if (status === 503) reject(new TransportUnavailable(address, 'it is full', true))
+          else unavailable(status === 404 ? 'it is no fetching server' : 'it does not accept the secret')
           return
         }
         const chunks: Buffer[] = []
@@ -150,7 +145,7 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         })
         incoming.on('end', () => {
           if (status === 200) resolve(Buffer.concat(chunks).toString('utf8'))
-          else reject(new DataRequestFailed(`the fetching server answered ${String(status)}`, status))
+          else reject(new DataRequestFailed(`the fetching server answered ${String(status)}`))
         })
       })
       outgoing.end(body)

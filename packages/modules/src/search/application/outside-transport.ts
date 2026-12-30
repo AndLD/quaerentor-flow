@@ -27,6 +27,8 @@ export interface TransportChoice {
   /** Makes the next ask read the rules again: the page of the admins calls it after a save in its own process. */
   forget?(): void
   candidatesOf(source: string, scope?: ChoiceScope): readonly OutsideTransport[]
+  /** Whether a server that may read the source is out for a moment (it did not answer, or is full): a request waits for it, and has no turn only when none may read it. */
+  outForNow?(source: string, scope?: ChoiceScope): boolean
 }
 
 /**
@@ -36,7 +38,9 @@ export interface TransportChoice {
 export class TransportUnavailable extends Error {
   constructor(
     readonly address: string,
-    readonly reason: string
+    readonly reason: string,
+    /** The server is full and not down: it is asked again soon. */
+    readonly busy = false
   ) {
     super(`the transport at ${address} is not available: ${reason}`)
     this.name = 'TransportUnavailable'

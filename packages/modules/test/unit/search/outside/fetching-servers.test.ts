@@ -57,6 +57,8 @@ describe('what may leave the main server', () => {
     expect(mayLeaveTheMainServer({ ...plain, headers: { authorization: 'Bearer k' } })).toBe(false)
     expect(mayLeaveTheMainServer({ ...plain, headers: { 'X-Api-Key': 'k' } })).toBe(false)
     expect(mayLeaveTheMainServer({ ...plain, keys: [] })).toBe(true)
+    // A POST is a user's, and a fetching server fetches by GET alone
+    expect(mayLeaveTheMainServer({ ...plain, method: 'POST' })).toBe(false)
   })
 })
 

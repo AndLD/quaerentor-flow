@@ -85,6 +85,29 @@ describe('the door with several servers to fetch at', () => {
     )
   })
 
+  it('waits for a server that the rules give the source but that is out for a moment, and has no turn only when it comes too late', async () => {
+    const back = transport('back')
+    let out = true
+    candidates = () => (out ? [] : [back])
+    const waiting = new OutsideDoor({
+      limits: { limitOf: () => Promise.resolve(limit) },
+      turns: new InMemoryTurns(),
+      choice: { candidatesOf: () => candidates(), outForNow: () => out },
+      observer: { observe: () => undefined }
+    })
+
+    const answer = waiting.send({ source: 'news.example', maxWaitMs: 5000, spec: SPEC })
+    setTimeout(() => {
+      out = false
+    }, 300)
+
+    expect((await answer).body).toBe('back')
+    out = true
+    await expect(waiting.send({ source: 'news.example', maxWaitMs: 400, spec: SPEC })).rejects.toBeInstanceOf(
+      OutsideNoTurn
+    )
+  })
+
   it('never takes a request from the server that sent it: one that failed after it was sent is not given to another', async () => {
     const lost = transport('lost', () => Promise.reject(new DataRequestFailed('the connection was lost')))
     const other = transport('other')

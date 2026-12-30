@@ -26,3 +26,4 @@ export { PrismaFetchingServers } from './infrastructure/outside/prisma-fetching-
 export { FETCHING_KEPT_MS, FetchingChoice } from './application/fetching-choice.js'
 export { TransportUnavailable } from './application/outside-transport.js'
 export { fetcherSecretPlace } from './domain/fetching-servers.js'
+export { createFetcherSecretRotation } from './infrastructure/outside/fetcher-secret-rotation.js'

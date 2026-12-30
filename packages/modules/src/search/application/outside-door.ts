@@ -147,7 +147,15 @@ export class OutsideDoor {
         await this.parts.choice.refresh?.()
         const candidates = this.parts.choice.candidatesOf(source, scope)
         const [first] = candidates
-        if (first === undefined) throw new OutsideNoTurn(source, 'no server may fetch it')
+        if (first === undefined) {
+          // A server that the rules give the source but that is out for a moment is waited for, as a request waits for its turn: it has none only when no server may read it
+          const left = deadline - this.now()
+          if (!(this.parts.choice.outForNow?.(source, scope) ?? false) || left <= 0) {
+            throw new OutsideNoTurn(source, 'no server may fetch it')
+          }
+          await this.sleep(Math.min(left, LONGEST_SLEEP_MS))
+          continue
+        }
         if (isUnlimited(limit)) {
           if (entered) {
             entered = false
