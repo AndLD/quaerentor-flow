@@ -3922,3 +3922,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 02:44 — decision D2: the number of tries is set for each source (28.2, 28.5)
 - **By the owner, on 2026-12-30:** "Is count of retries per source configurable from Admin area?", and "Add it" to the setting that was proposed
 - **Choice:** 1 to 5 tries, 3 by default, Google News too; the waits, the answers never tried again and the ten minutes a run may wait stay fixed; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the setting and its default)
+
+### 2026-12-30 02:50 — decision D2: two gaps of the tries are closed (28.2, 28.5)
+- **By the owner, on 2026-12-30:** "Add both fixes", to the two gaps that the orchestrator found in the plan
+- **Choice:** the wait for a turn is not counted in the ten minutes that a run may wait for a source; a web page in place of a feed is a failed answer, and from Google News a 429; a feed with no items is only counted, on the page of the admins. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (both), orchestrator (the wording of the rules)

@@ -17,3 +17,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — the number of tries is set for each source
 - **Decisions / deviations from the plan:** by the owner's word, an admin sets how many tries a request of a source has, from 1 to 5, 3 by default (28.2, 28.5); the waits stay the same for every source. The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — two gaps closed
+- **Decisions / deviations from the plan:** by the owner's word, the ten minutes of 28.2 count only the waits after refusals and failures, not the wait for a turn, so that many bots started at once lose no search; and a web page in place of a feed is tried again, while the feeds with no items are only counted (28.2, 28.5). The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
