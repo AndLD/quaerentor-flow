@@ -1,6 +1,6 @@
 import { createBotSchema } from '@quaerentor/contracts'
 import { copyNameOf } from '../../src/lib/bots/copy-name'
-import { newBotOf } from '../../src/lib/bots/new-bot'
+import { botLanguageOf, newBotOf } from '../../src/lib/bots/new-bot'
 
 describe('the setup of a new bot', () => {
   it('is one the contract takes and the Free plan allows, and names no source, which the server gives it (28.7)', () => {
@@ -27,6 +27,13 @@ describe('the setup of a new bot', () => {
     )
 
     expect(configuration.sources).toMatchObject({ leaveOutRussia: true, blocked: ['a.example'], sources: [] })
+  })
+})
+
+describe('the language of a new bot’s posts', () => {
+  it('is the language that its user reads the website in, and English for one that no bot writes in', () => {
+    expect(['uk', 'en', 'ru', 'fr', 'de', 'pl'].map(botLanguageOf)).toEqual(['uk', 'en', 'ru', 'fr', 'de', 'pl'])
+    expect(['cs', ''].map(botLanguageOf)).toEqual(['en', 'en'])
   })
 })
 
