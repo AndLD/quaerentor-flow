@@ -186,6 +186,17 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       while ((await manage.count()) > 0) await manage.first().click()
       await page.getByRole('button', { name: readers.make }).first().click()
       await expect(page.getByTestId('reader-link-copy').first()).toBeVisible()
+    }),
+    // With the folded list of the links opened, and the window of the clean-up over the page (I-240); the pass has pressed what opens, so each is opened only if it is not
+    at('admin', '/admin/readers', async (page, language) => {
+      const readers = messages[language].AdminReaders
+      await page.getByRole('button', { name: readers.make }).first().click()
+      const fold = page.getByRole('button', { name: readers.linksFold.split('{count}')[0] ?? readers.linksFold })
+      if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click()
+      await expect(page.getByRole('table', { name: readers.linksTable })).toBeVisible()
+      const window = page.getByRole('dialog', { name: readers.cleanupTitle })
+      if ((await window.count()) === 0) await page.getByRole('button', { name: readers.cleanupOpen }).click()
+      await expect(window).toBeVisible()
     })
   ],
   'admin/runners': [at('admin', '/admin/runners')],

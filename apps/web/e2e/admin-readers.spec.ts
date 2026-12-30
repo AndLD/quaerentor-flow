@@ -18,6 +18,10 @@ async function copied(page: Page): Promise<string> {
 
 const rowOf = (page: Page, nickname: string): Locator => page.getByRole('row').filter({ hasText: nickname })
 
+/** The heading of the folded list of the links: found by the words before the count, which the spec does not know. */
+const linksFoldOf = (page: Page, words: string): Locator =>
+  page.getByRole('button', { name: words.split('{count}')[0] ?? words })
+
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const t = messages[language].AdminReaders
 
@@ -60,6 +64,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const list = JSON.stringify(listed)
       expect(list).not.toContain(code)
       expect(listed.links.some((link) => link.botId === bot)).toBe(true)
+      // The list is folded, with its count in the heading; the link just made stays in view above it
+      const fold = linksFoldOf(page, t.linksFold)
+      await expect(fold).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByRole('table', { name: t.linksTable })).toBeHidden()
+      await expect(made).toBeVisible()
+      await fold.click()
+      await expect(page.getByRole('table', { name: t.linksTable })).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
       const row = page.getByRole('row').filter({ hasText: name })
       await row.getByTestId('copy-telegram').click()
       await expect(row.getByText(t.copied)).toBeVisible()
@@ -157,26 +169,66 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     }) => {
       await adminOf(page, language, ['readers.view', 'readers.manage'])
       await page.goto(`/${language}/admin/readers`)
+      // The state is read beside the button, with no window open
       await expect(page.getByTestId('cleanup-state')).toHaveText(t.cleanupIsOff)
-      await expect(page.getByText(t.cleanupWarning)).toBeVisible()
-      await page.getByRole('checkbox', { name: t.cleanupOn }).click()
-      await page.getByRole('textbox', { name: t.cleanupDays }).fill('14')
-      await page.getByRole('button', { name: t.cleanupSave, exact: true }).click()
-      await expect(page.getByRole('alert').filter({ hasText: /14/ })).toBeVisible()
+      await expect(page.getByText(t.cleanupWarning)).toHaveCount(0)
+      await page.getByRole('button', { name: t.cleanupOpen }).click()
+      const window = page.getByRole('dialog', { name: t.cleanupTitle })
+      await expect(window.getByText(t.cleanupWarning)).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await window.getByRole('checkbox', { name: t.cleanupOn }).click()
+      await window.getByRole('textbox', { name: t.cleanupDays }).fill('14')
+      await window.getByRole('button', { name: t.cleanupSave, exact: true }).click()
+      await expect(window.getByRole('alert').filter({ hasText: /14/ })).toBeVisible()
       expect(
         ((await (await page.request.get('/api/admin/readers/settings')).json()) as { cleanup: { enabled: boolean } })
           .cleanup.enabled
       ).toBe(false)
-      await page.getByRole('button', { name: t.cleanupConfirm, exact: true }).click()
+      await window.getByRole('button', { name: t.cleanupConfirm, exact: true }).click()
       await expect(page.getByText(t.cleanupSaved)).toBeVisible()
+      await expect(window).toHaveCount(0)
+      await expect(page.getByTestId('cleanup-state')).toContainText('14')
       // Left as it was found
-      await page.getByRole('checkbox', { name: t.cleanupOn }).click()
-      await page.getByRole('button', { name: t.cleanupSave, exact: true }).click()
+      await page.getByRole('button', { name: t.cleanupOpen }).click()
+      await window.getByRole('checkbox', { name: t.cleanupOn }).click()
+      await window.getByRole('button', { name: t.cleanupSave, exact: true }).click()
       await expect(page.getByText(t.cleanupSaved)).toBeVisible()
+      await expect(page.getByTestId('cleanup-state')).toHaveText(t.cleanupIsOff)
       expect(
         ((await (await page.request.get('/api/admin/readers/settings')).json()) as { cleanup: { enabled: boolean } })
           .cleanup.enabled
       ).toBe(false)
+    })
+
+    test('opens the bot of a reader from the table for an admin who may open bots, and names it for another', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['readers.view', 'readers.manage', 'bots.view'])
+      const tag = Math.random().toString(36).slice(2, 8)
+      const bot = await makeBot(page, language, `Linked ${tag}`)
+      await seedReader(page, { nickname: `bot${tag}`, name: 'Bot Reader' })
+      await page.goto(`/${language}/admin/readers`)
+      await page.getByRole('searchbox').fill(tag)
+      await page.getByRole('button', { name: t.filter, exact: true }).click()
+      const row = rowOf(page, `bot${tag}`)
+      await row.getByRole('button', { name: new RegExp(`^${t.manage}`) }).click()
+      await row.getByLabel(t.chooseBot).selectOption({ label: `Linked ${tag}` })
+      await row.getByRole('button', { name: t.add, exact: true }).click()
+      const link = row.getByRole('link', { name: `Linked ${tag}` })
+      await expect(link).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(`/${language}/admin/bots/${bot}$`))
+
+      // Without bots.view the name is plain text
+      const other = await (await browser.newContext()).newPage()
+      await adminOf(other, language, ['readers.view'])
+      await other.goto(`/${language}/admin/readers`)
+      await other.getByRole('searchbox').fill(tag)
+      await other.getByRole('button', { name: t.filter, exact: true }).click()
+      await expect(rowOf(other, `bot${tag}`).getByText(`Linked ${tag}`)).toBeVisible()
+      await expect(rowOf(other, `bot${tag}`).getByRole('link')).toHaveCount(0)
     })
 
     test('reads for readers.view alone, and does not exist for an admin with neither permission', async ({
@@ -190,6 +242,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       ).toBeVisible()
       await expect(page.getByRole('button', { name: t.make })).toHaveCount(0)
       await expect(page.getByRole('button', { name: t.cleanupSave, exact: true })).toHaveCount(0)
+      // The state of the clean-up is seen (the other specs turn it on for a while), with no button to change it
+      await expect(page.getByTestId('cleanup-state')).toBeVisible()
+      await expect(page.getByRole('button', { name: t.cleanupOpen })).toHaveCount(0)
       expect((await page.request.post('/api/admin/readers/links', { data: { language } })).status()).toBe(403)
 
       const other = await (await browser.newContext()).newPage()

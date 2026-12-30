@@ -57,6 +57,10 @@ function panel(
     links?: ReaderLink[]
     manage?: boolean
     cleanup?: { enabled: boolean; days: number }
+    /** Whether the admin may open a bot */
+    bots?: boolean
+    /** Leave the list of the links folded, as the page shows it; else it is opened for the test that works with a row of it */
+    folded?: boolean
   } = {}
 ): void {
   renderIn(
@@ -67,10 +71,17 @@ function panel(
       bots={props.manage === false ? [] : bots}
       adminLanguage="en"
       cleanup={props.cleanup ?? { enabled: false, days: 30 }}
-      rights={{ manage: props.manage ?? true, users: false }}
+      rights={{ manage: props.manage ?? true, users: false, bots: props.bots ?? false }}
       timeZone="Europe/Kyiv"
     />
   )
+  const fold = screen.queryByRole('button', { name: /^Links made/ })
+  if (fold !== null && props.folded !== true) fireEvent.click(fold)
+}
+
+/** Opens the window of the clean-up, which the button of the card opens */
+function openCleanup(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'Change the clean-up' }))
 }
 
 describe('the page of the readers', () => {
@@ -168,8 +179,12 @@ describe('the page of the readers', () => {
       'PUT /api/admin/readers/settings': () => json({ cleanup: { enabled: true, days: 14 } })
     })
     panel()
-    expect(screen.getByText(/an old link lets the person in again/)).toBeInTheDocument()
     expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is off')
+    // The warning and the form are in the window, not on the page
+    expect(screen.queryByText(/an old link lets the person in again/)).toBeNull()
+    openCleanup()
+    expect(screen.getByRole('dialog', { name: 'Clean-up of the stopped and the removed' })).toBeInTheDocument()
+    expect(screen.getByText(/an old link lets the person in again/)).toBeInTheDocument()
     fireEvent.click(screen.getByLabelText('Delete the records of the stopped and the removed'))
     fireEvent.change(screen.getByLabelText('After how many days'), { target: { value: '14' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -178,12 +193,15 @@ describe('the page of the readers', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Turn it on' }))
     await screen.findByText('Saved.')
     expect(asked[0]?.body).toEqual({ enabled: true, days: 14 })
+    // The window closes, and the card says how it stands
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is on: 14 days.')
   })
 
   it('refuses days out of range before it sends anything', () => {
     const asked = stubApi({})
     panel({ cleanup: { enabled: true, days: 30 } })
+    openCleanup()
     fireEvent.change(screen.getByLabelText('After how many days'), { target: { value: '0' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(asked).toEqual([])
@@ -288,6 +306,63 @@ describe('the page of the readers', () => {
     expect(screen.queryByRole('button', { name: 'Make the link' })).toBeNull()
     expect(screen.queryByTestId('copy-telegram')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    // The state is seen, and there is no button that opens the window
+    expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is off')
+    expect(screen.queryByRole('button', { name: 'Change the clean-up' })).toBeNull()
+  })
+
+  it('folds the list of the links under a heading that says how many there are, and shows a link just made folded or not', async () => {
+    stubApi({
+      'POST /api/admin/readers/links': () => json(shown, 201),
+      'GET /api/admin/readers/links': () => json({ links: [link(), link({ id: 'two' }), link({ id: 'three' })] })
+    })
+    panel({ links: [link()], folded: true })
+    const fold = screen.getByRole('button', { name: 'Links made: 1' })
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('table', { name: 'The invitation links' })).toBeNull()
+    // The form that makes a link stays in view
+    fireEvent.click(screen.getByRole('button', { name: 'Make the link' }))
+    await screen.findByText('The link is ready')
+    expect(screen.getByRole('region', { name: 'The link is ready' })).toBeVisible()
+    // The count follows the list, which stays folded
+    expect(await screen.findByRole('button', { name: 'Links made: 3' })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Links made: 3' }))
+    expect(screen.getByRole('table', { name: 'The invitation links' })).toBeVisible()
+  })
+
+  it('has no fold where no link was made', () => {
+    stubApi({})
+    panel({ links: [] })
+    expect(screen.getByText('No link was made yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Links made/ })).toBeNull()
+  })
+
+  it('shows each bot of a reader as a link to its page for an admin who may open bots, and its name alone for another', () => {
+    stubApi({})
+    const readers = [
+      reader('1', 'active', {
+        bots: [
+          { id: BOT, name: 'News of the day', language: 'uk' },
+          { id: '00000000-0000-4000-8000-0000000000b2', name: 'Sport', language: 'en' }
+        ]
+      }),
+      reader('2', 'active')
+    ]
+    panel({ readers, bots: true })
+    expect(screen.getByRole('link', { name: 'News of the day' })).toHaveAttribute('href', `/en/admin/bots/${BOT}`)
+    expect(screen.getByRole('link', { name: 'Sport' })).toHaveAttribute(
+      'href',
+      '/en/admin/bots/00000000-0000-4000-8000-0000000000b2'
+    )
+    expect(within(screen.getAllByRole('row')[1] as HTMLElement).getByText('none', { exact: false })).toBeInTheDocument()
+  })
+
+  it('shows the bots of a reader as plain names where the admin may not open bots', () => {
+    stubApi({})
+    panel({ readers: [reader('1', 'active', { bots: [{ id: BOT, name: 'News of the day', language: 'uk' }] })] })
+    const row = screen.getAllByRole('row')[1] as HTMLElement
+    expect(within(row).getByText('News of the day')).toBeInTheDocument()
+    expect(within(row).queryByRole('link')).toBeNull()
   })
 
   it('filters by account, bot and state, and asks for the next page of the same filter', async () => {
@@ -392,7 +467,7 @@ describe('the parts of the readers page, one by one', () => {
         bots={sportAndNews}
         adminLanguage="en"
         cleanup={{ enabled: false, days: 30 }}
-        rights={{ manage: true, users: false }}
+        rights={{ manage: true, users: false, bots: false }}
         timeZone="UTC"
       />
     )
@@ -468,7 +543,7 @@ describe('the parts of the readers page, one by one', () => {
         bots={bots}
         adminLanguage="en"
         cleanup={{ enabled: false, days: 30 }}
-        rights={{ manage: false, users: true }}
+        rights={{ manage: false, users: true, bots: false }}
         timeZone="UTC"
         accountId={ACCOUNT}
       />
@@ -504,11 +579,14 @@ describe('the parts of the readers page, one by one', () => {
   it('turns the clean-up off without a question, and lets go of the question when asked to', async () => {
     const asked = stubApi({ 'PUT /api/admin/readers/settings': () => json({ cleanup: { enabled: false, days: 30 } }) })
     panel({ cleanup: { enabled: true, days: 30 } })
+    openCleanup()
     fireEvent.click(screen.getByLabelText('Delete the records of the stopped and the removed'))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await screen.findByText('Saved.')
     expect(asked[0]?.body).toEqual({ enabled: false, days: 30 })
+    expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is off')
 
+    openCleanup()
     fireEvent.click(screen.getByLabelText('Delete the records of the stopped and the removed'))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(screen.getByRole('alert')).toBeInTheDocument()
@@ -523,9 +601,14 @@ describe('the parts of the readers page, one by one', () => {
   it('refuses a word as the days and tells why a link cannot be cancelled twice', async () => {
     const asked = stubApi({ [`DELETE /api/admin/readers/links/${LINK}`]: () => refusal('not_found', 404) })
     panel({ links: [link()], cleanup: { enabled: true, days: 30 } })
+    openCleanup()
     fireEvent.change(screen.getByLabelText('After how many days'), { target: { value: 'many' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(asked).toEqual([])
+    // The window stays open on a refusal, and what is behind it waits until it is closed
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement)
+    expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Cancel the link' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancel the link' }).at(-1) as HTMLElement)
     await screen.findByRole('alert')
