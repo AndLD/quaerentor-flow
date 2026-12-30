@@ -1,6 +1,7 @@
 // What the main server and a fetching server say to each other (record 0015, 28.4). The fetching server takes one step of a guarded request
 // (an HTTPS address and what to send it, as `GuardedFetcher.send` takes it) and answers with what the site answered, or why it did not. The
 // redirects, the block list of domains and the keys stay with the main server, which sends each step on its own.
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { DATA_REQUEST_REFUSAL, type DataRequestRefusal } from '../../domain/data-request.js'
 import type { DataRequestAnswer } from '../../application/guarded-fetcher.js'
 
@@ -8,7 +9,9 @@ export const FETCHER_PATHS = {
   /** One step of a guarded request. */
   step: '/v1/step',
   /** Whether the server answers: it needs the secret too, like every path. */
-  ready: '/v1/ready'
+  ready: '/v1/ready',
+  /** The proof of the certificate at the first check (28.10): it asks for a token made of the secret, never the secret. */
+  proof: '/v1/proof'
 } as const
 
 /** The most bytes of a step that a fetching server reads: an address, its headers and a body are far under it. */
@@ -98,4 +101,32 @@ export function resultOf(text: string): WireResult | undefined {
     }
   }
   return undefined
+}
+
+
+/**
+ * The token that a caller proves the first check of a certificate with (28.10): it is derived from the secret and is good for the proof path alone, so a caller that has
+ * not yet trusted the certificate it is talking to never sends the secret itself, and a man in the middle that reads the token cannot ask a step.
+ */
+export const proofTokenOf = (secret: string): string => createHmac('sha256', secret).update('fetcher-proof-token').digest('hex')
+
+/** What the server answers to a nonce: the secret's proof of the nonce and of the fingerprint of the certificate that the server holds, so that the proof holds for that certificate alone. */
+export const proofOf = (secret: string, nonce: string, fingerprint: string): string =>
+  createHmac('sha256', secret).update(`fetcher-proof\n${nonce}\n${fingerprint}`).digest('hex')
+
+/** Whether a proof is the one that the secret makes of this nonce and this fingerprint. */
+export function proofHolds(secret: string, nonce: string, fingerprint: string, proof: string): boolean {
+  const expected = Buffer.from(proofOf(secret, nonce, fingerprint))
+  const given = Buffer.from(proof)
+  return expected.length === given.length && timingSafeEqual(expected, given)
+}
+
+/** A nonce of the proof: hexadecimal, long enough that none is asked twice. */
+export const NONCE = /^[0-9a-f]{32,64}$/
+
+/** What the server answers on the proof path with status 200. */
+export interface WireProof {
+  readonly proof: string
+  /** The server holds the certificate it is reached by, so the proof is for that certificate; one behind a proxy that holds it cannot. */
+  readonly bound: boolean
 }

@@ -1,4 +1,4 @@
-import type { FetcherStates, Logger } from '@quaerentor/kernel'
+import type { FetcherLoad, FetcherStates, Logger } from '@quaerentor/kernel'
 import {
   type FetchingServer,
   type FetchingSnapshot,
@@ -37,11 +37,22 @@ class Tracked implements OutsideTransport {
 
   constructor(
     readonly key: string,
+    readonly server: string,
     private readonly inner: OutsideTransport,
     private readonly now: () => number,
     /** Told after each request whether the server answered it: the page of the admins shows it (28.5). */
-    private readonly saw: (answers: boolean) => void = () => undefined
+    private readonly saw: (answers: boolean) => void = () => undefined,
+    /** Told when a request is bound to the server and when it is finished, for the page (28.10). */
+    private readonly counted: (change: 1 | -1) => void = () => undefined
   ) {}
+
+  begin(): void {
+    this.counted(1)
+  }
+
+  end(): void {
+    this.counted(-1)
+  }
 
   get address(): string {
     return this.inner.address
@@ -80,6 +91,8 @@ export interface FetchingChoiceParts {
   readonly now?: () => number
   /** Where what a request saw of a server is kept for the admins' page (28.5); none keeps nothing. */
   readonly states?: FetcherStates
+  /** Where the requests that each server has not finished are kept for the admins' page (28.10); none keeps nothing. */
+  readonly load?: FetcherLoad
   /** A process that holds no key of the secrets (the API) reads built in whatever the list says. */
   readonly builtInOnly?: boolean
 }
@@ -99,10 +112,11 @@ export class FetchingChoice implements TransportChoice {
   private reading: Promise<void> | undefined
   private generation = 0
   private asks = 0
+  private readonly unfinished = new Map<string, number>()
 
   constructor(private readonly parts: FetchingChoiceParts) {
     this.now = parts.now ?? Date.now
-    this.main = new Tracked(MAIN_SERVER, parts.main, this.now)
+    this.main = new Tracked(MAIN_SERVER, MAIN_SERVER, parts.main, this.now)
   }
 
   async refresh(): Promise<void> {
@@ -176,14 +190,29 @@ export class FetchingChoice implements TransportChoice {
     const now = new Map<string, Tracked>()
     const servers: { server: FetchingServer; transport: Tracked }[] = []
     for (const server of snapshot.servers) {
-      const key = [server.name, server.address, server.publicAddress, server.sealedSecret].join('\n')
+      const key = [
+        server.name,
+        server.address,
+        server.publicAddress,
+        server.sealedSecret,
+        server.certificateFingerprint ?? ''
+      ].join('\n')
       let transport = this.kept.get(key)
       if (transport === undefined) {
         const inner = this.opened(server)
         if (inner === undefined) continue
-        transport = new Tracked(key, inner, this.now, (answers) => {
-          this.parts.states?.record(server.name, answers)
-        })
+        transport = new Tracked(
+          key,
+          server.name,
+          inner,
+          this.now,
+          (answers) => {
+            this.parts.states?.record(server.name, answers)
+          },
+          (change) => {
+            this.bound(server.name, change)
+          }
+        )
       }
       now.set(key, transport)
       servers.push({ server, transport })
@@ -191,6 +220,17 @@ export class FetchingChoice implements TransportChoice {
     this.kept.clear()
     for (const [key, transport] of now) this.kept.set(key, transport)
     return { snapshot, servers }
+  }
+
+  /**
+   * The requests bound to a server and not finished, their further tries included, counted for the name and not for a transport, so that a server whose secret was changed
+   * while requests were under way still counts them: what a paused server has left to finish (28.10).
+   */
+  private bound(name: string, change: 1 | -1): void {
+    const open = Math.max(0, (this.unfinished.get(name) ?? 0) + change)
+    if (open === 0) this.unfinished.delete(name)
+    else this.unfinished.set(name, open)
+    this.parts.load?.record(name, open)
   }
 
   private opened(server: FetchingServer): OutsideTransport | undefined {

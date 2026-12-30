@@ -102,7 +102,14 @@ export const AUDIT_ACTION = {
   /** The limit of an outside source was set, or put back to the default (task 28.5), and a refusal's pause of a source was ended by hand. */
   OutsideLimitSet: 'outside_limit.set',
   OutsideLimitReset: 'outside_limit.reset',
-  OutsidePauseEnd: 'outside_pause.end'
+  OutsidePauseEnd: 'outside_pause.end',
+  /** A fetching server was added, checked, paused, given a new secret or taken away, and what the servers read was saved (task 28.10). Never a secret. */
+  FetcherAdd: 'fetcher.add',
+  FetcherCheck: 'fetcher.check',
+  FetcherPause: 'fetcher.pause',
+  FetcherSecret: 'fetcher.secret',
+  FetcherRemove: 'fetcher.remove',
+  FetcherReads: 'fetcher.reads'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -139,7 +146,9 @@ export const AUDIT_TARGET = {
   /** The clean-up settings of the readers, which no one id names. */
   Readers: 'readers',
   /** An outside source, by its name or its host and never an address (task 28.5). */
-  OutsideSource: 'outside_source'
+  OutsideSource: 'outside_source',
+  /** A fetching server, by its name, and the list of them as a whole for what they read (task 28.10). */
+  FetchingServer: 'fetching_server'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

@@ -14,7 +14,7 @@ import {
 /** What the command changes in the list of the fetching servers: the writes of the store, which the page of 28.10 uses too. */
 export interface FetchingAdmin {
   read(): Promise<FetchingSnapshot>
-  add(server: Omit<FetchingServer, 'paused'>): Promise<number>
+  add(server: Omit<FetchingServer, 'paused' | 'checked' | 'certificateFingerprint'>, checked: boolean): Promise<number>
   replaceRules(rules: Readonly<Record<string, ReadsRule>>, readAtVersion?: number): Promise<number>
   pause(name: string, paused: boolean): Promise<number>
   replaceSecret(name: string, sealedSecret: string): Promise<number>
@@ -70,12 +70,11 @@ export async function fetchingServersCommand(
     if (command === 'add' && name !== undefined && rest.length === 2) {
       const [address, publicAddress] = rest as [string, string]
       const secret = makeSecret()
-      await admin.add({
-        name,
-        address,
-        publicAddress,
-        sealedSecret: encrypter.encrypt(secret, fetcherSecretPlace(name))
-      })
+      // By hand, the operator checks the server as the guide says; the page of 28.10 checks it itself, and gives it no source before
+      await admin.add(
+        { name, address, publicAddress, sealedSecret: encrypter.encrypt(secret, fetcherSecretPlace(name)) },
+        true
+      )
       print(`Added ${name}. It reads nothing until you say what: reads ${name} all | only ... | except ...`)
       print(`Its secret, shown once: ${secret}`)
       print(

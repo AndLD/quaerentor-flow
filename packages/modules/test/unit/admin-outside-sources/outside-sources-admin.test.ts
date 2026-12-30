@@ -31,7 +31,9 @@ const server = (name: string, publicAddress = '203.0.113.7', paused = false): Fe
   address: `http://${name}:3003`,
   publicAddress,
   sealedSecret: 'sealed',
-  paused
+  paused,
+  checked: true,
+  certificateFingerprint: null
 })
 
 describe('the outside sources in the admin area', () => {

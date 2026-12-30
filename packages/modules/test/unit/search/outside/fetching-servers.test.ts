@@ -11,7 +11,11 @@ import {
   serverAddressProblem
 } from '../../../../src/search/domain/fetching-servers.js'
 
-const server = { name: 'second', address: 'http://fetcher:3003', publicAddress: 'x', sealedSecret: 's', paused: false }
+const server = { name: 'second', address: 'http://fetcher:3003', publicAddress: 'x', sealedSecret: 's',
+  paused: false,
+  checked: true,
+  certificateFingerprint: null
+}
 
 describe('what the fetching servers read', () => {
   it('names a source by its own name when it has one, and every other as the feeds and sites of any address', () => {

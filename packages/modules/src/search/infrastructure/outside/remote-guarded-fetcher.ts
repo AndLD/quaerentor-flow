@@ -9,7 +9,8 @@ import {
   type DataRequestStep,
   type GuardedFetcher
 } from '../../application/guarded-fetcher.js'
-import { TransportUnavailable } from '../../application/outside-transport.js'
+import { TransportUnavailable, UNAVAILABLE } from '../../application/outside-transport.js'
+import { connectPinned } from './fetcher-tls.js'
 import { FETCHER_PATHS, resultOf, type WireStep } from './fetcher-protocol.js'
 
 /** How long the main server waits to be connected to a fetching server: a machine that does not answer is left out and not waited for. */
@@ -22,12 +23,17 @@ export interface RemoteGuardedFetcherOptions {
   readonly address: string
   /** The secret the server knows, opened. */
   readonly secret: string
-  /** The authority of its certificate, where it is not a public one (28.10 pins the one the server proved at its first check). */
+  /** The authority of its certificate, where it is not a public one; with `fingerprint` none is asked. */
   readonly ca?: string
+  /** The SHA-256 fingerprint of the certificate that the server proved with the secret at its first check (28.10): the only one trusted, and judged before anything is sent. */
+  readonly fingerprint?: string
   /** How long to wait to be connected, and how long the server may take for a step: the tests shorten them. */
   readonly connectMs?: number
   readonly stepMs?: number
 }
+
+/** The codes of a TLS connection that refused a certificate that no authority vouches for. */
+const CERTIFICATE_ERROR = /^(DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_|CERT_|ERR_TLS_CERT)/
 
 /** The statuses of a fetching server that say it never fetched the step: it is not told the secret, it is full, or it is no fetching server. */
 const NOT_FETCHED = new Set([401, 403, 404, 503])
@@ -71,21 +77,39 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     }
   }
 
-  private call(
+  private async call(
     path: string,
     body: string | undefined,
     signal: AbortSignal,
     limit: number,
     host: string
   ): Promise<string> {
+    const { address, fingerprint, connectMs } = this.options
+    // A pinned certificate is judged by its fingerprint on a connection of its own, before anything is sent over it
+    const pinned =
+      fingerprint !== undefined && new URL(address).protocol === 'https:'
+        ? await connectPinned(address, fingerprint, connectMs)
+        : undefined
+    try {
+      return await this.callOver(path, body, signal, limit, host, pinned?.socket)
+    } finally {
+      pinned?.socket.destroy()
+    }
+  }
+
+  private callOver(
+    path: string,
+    body: string | undefined,
+    signal: AbortSignal,
+    limit: number,
+    host: string,
+    socket: import('node:tls').TLSSocket | undefined
+  ): Promise<string> {
     const { address, secret, ca, connectMs, stepMs } = this.options
     const url = new URL(path, address)
     const send = url.protocol === 'https:' ? httpsRequest : httpRequest
     return new Promise<string>((resolve, reject) => {
-      let connected = false
-      const unavailable = (reason: string): void => {
-        reject(new TransportUnavailable(address, reason))
-      }
+      let connected = socket !== undefined
       const outgoing = send(url, {
         method: body === undefined ? 'GET' : 'POST',
         headers: {
@@ -98,6 +122,7 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         agent: false,
         signal,
         timeout: stepMs ?? STEP_MS,
+        ...(socket !== undefined && { createConnection: () => socket }),
         ...(ca !== undefined && { ca })
       })
       const connectTimer = setTimeout(() => {
@@ -120,7 +145,14 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         if (signal.aborted) {
           reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host))
         } else if (!connected) {
-          unavailable(`no connection: ${error.message}`)
+          reject(
+            new TransportUnavailable(
+              address,
+              `no connection: ${error.message}`,
+              false,
+              CERTIFICATE_ERROR.test(error.code ?? '') ? UNAVAILABLE.Certificate : UNAVAILABLE.Connection
+            )
+          )
         } else {
           reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
         }
@@ -130,8 +162,9 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         const status = incoming.statusCode as number
         if (NOT_FETCHED.has(status)) {
           incoming.resume()
-          if (status === 503) reject(new TransportUnavailable(address, 'it is full', true))
-          else unavailable(status === 404 ? 'it is no fetching server' : 'it does not accept the secret')
+          if (status === 503) reject(new TransportUnavailable(address, 'it is full', true, UNAVAILABLE.Full))
+          else if (status === 404) reject(new TransportUnavailable(address, 'it is no fetching server', false, UNAVAILABLE.NotFetcher))
+          else reject(new TransportUnavailable(address, 'it does not accept the secret', false, UNAVAILABLE.Secret))
           return
         }
         const chunks: Buffer[] = []

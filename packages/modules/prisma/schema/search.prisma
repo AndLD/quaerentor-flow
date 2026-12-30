@@ -62,16 +62,20 @@ model OutsideSourceLimit {
 /// Nothing writes it before the command of 28.4 and the page of 28.10; on production it is empty and the main server fetches alone.
 model OutsideFetcher {
   /// Its name in the list: lower case letters, digits and dashes, never `main`
-  name          String   @id
+  name                   String    @id
   /// Where the main server asks it, on the network
-  address       String
+  address                String
   /// The public address it goes out by, which the limits of the sources count
-  publicAddress String   @map("public_address")
+  publicAddress          String    @map("public_address")
   /// Its secret, sealed as the tokens are
-  sealedSecret  String   @map("sealed_secret")
+  sealedSecret           String    @map("sealed_secret")
   /// A paused server takes no new request and finishes what it has sent
-  paused        Boolean  @default(false)
-  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+  paused                 Boolean   @default(false)
+  createdAt              DateTime  @map("created_at") @db.Timestamptz(3)
+  /// When it last passed a check; none until then, and a server that has not passed one is given no source (28.10)
+  checkedAt              DateTime? @map("checked_at") @db.Timestamptz(3)
+  /// The SHA-256 fingerprint of the certificate it proved with the secret at its first check: the main server trusts that one alone (28.10)
+  certificateFingerprint String?   @map("certificate_fingerprint")
 
   @@map("outside_fetchers")
 }

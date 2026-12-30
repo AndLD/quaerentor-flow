@@ -17,7 +17,9 @@ const entry = (name: string, publicAddress = name, paused = false): FetchingServ
   address: `http://${name}:3003`,
   publicAddress,
   sealedSecret: `sealed-${name}`,
-  paused
+  paused,
+  checked: true,
+  certificateFingerprint: null
 })
 
 describe('the choice of a fetching server', () => {

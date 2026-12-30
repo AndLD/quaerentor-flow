@@ -598,6 +598,37 @@ export {
   type ShownOutsideCounts
 } from './admin/outside-sources.js'
 export {
+  FEEDS_READING,
+  FETCHER_CHECK_RESULT,
+  FETCHER_NAME,
+  FETCHER_PROBLEM,
+  MAIN_FETCHER,
+  addFetchingServerSchema,
+  addedFetchingServerSchema,
+  checkFetchingServerSchema,
+  checkedFetchingServerSchema,
+  fetcherNameSchema,
+  fetchingServerSchema,
+  fetchingServersSchema,
+  pauseFetchingServerSchema,
+  readersOf,
+  removeFetchingServerSchema,
+  ruleReads,
+  saveFetchingRulesSchema,
+  unreadSources,
+  type AddFetchingServer,
+  type AddedFetchingServer,
+  type CheckFetchingServer,
+  type CheckedFetchingServer,
+  type FetcherProblem,
+  type FetchingServer,
+  type FetchingServers,
+  type PauseFetchingServer,
+  type ReaderOf,
+  type RemoveFetchingServer,
+  type SaveFetchingRules
+} from './admin/fetching-servers.js'
+export {
   ADMIN_WAITING_PAGE_SIZE,
   LARGEST_USER_CAP,
   admissionFailureSchema,

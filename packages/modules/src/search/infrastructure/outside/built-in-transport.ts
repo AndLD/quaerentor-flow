@@ -1,11 +1,13 @@
 import type { DataRequestSpec } from '../../application/data-requests.js'
 import type { DataRequestAnswer } from '../../application/guarded-fetcher.js'
 import type { OutsideTransport, TransportChoice } from '../../application/outside-transport.js'
+import { MAIN_SERVER } from '../../domain/fetching-servers.js'
 import { MAIN_ADDRESS } from '../../domain/outside-limit.js'
 
 /** The transport that fetches in this process, by the guarded request of today: its guards are those of the users' data requests. */
 export class BuiltInTransport implements OutsideTransport {
   readonly address = MAIN_ADDRESS
+  readonly server = MAIN_SERVER
 
   constructor(private readonly requests: { fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> }) {}
 

@@ -41,8 +41,8 @@ describe('the fetching servers in the store', () => {
   })
 
   it('adds a server that reads nothing yet, and raises the version at each change', async () => {
-    expect(await store.add(server('second'))).toBe(1)
-    expect(await store.add(server('third'))).toBe(2)
+    expect(await store.add(server('second'), true)).toBe(1)
+    expect(await store.add(server('third'), true)).toBe(2)
 
     const snapshot = await store.read()
     expect(snapshot.version).toBe(2)
@@ -54,7 +54,7 @@ describe('the fetching servers in the store', () => {
   })
 
   it('replaces the rules of every server at once, the main one too, and keeps them as they were written', async () => {
-    await store.add(server('second'))
+    await store.add(server('second'), true)
     await store.replaceRules({
       main: { kind: 'except', sources: ['telegram'] },
       second: { kind: 'only', sources: ['telegram'] }
@@ -67,7 +67,7 @@ describe('the fetching servers in the store', () => {
   })
 
   it('refuses a save that was made on a version that another save has passed, and changes nothing', async () => {
-    await store.add(server('second'))
+    await store.add(server('second'), true)
     const { version } = await store.read()
     await store.replaceRules({ second: { kind: 'all' } }, version)
 
@@ -78,7 +78,7 @@ describe('the fetching servers in the store', () => {
   })
 
   it('lets only one of two saves at once, made on one version, through', async () => {
-    await store.add(server('second'))
+    await store.add(server('second'), true)
     const { version } = await store.read()
 
     const saves = await Promise.allSettled([
@@ -92,9 +92,11 @@ describe('the fetching servers in the store', () => {
 
   it('refuses a rule for a server that is not in the list, a name that cannot name one, and an address that is not safe', async () => {
     await expect(store.replaceRules({ ghost: { kind: 'all' } })).rejects.toThrow(FetchingRefused)
-    await expect(store.add(server('main'))).rejects.toThrow(FetchingRefused)
-    await expect(store.add({ ...server('second'), address: 'http://fetch.example.org:3003' })).rejects.toThrow(/TLS/)
-    await expect(store.add({ ...server('second'), publicAddress: ' ' })).rejects.toThrow(FetchingRefused)
+    await expect(store.add(server('main'), true)).rejects.toThrow(FetchingRefused)
+    await expect(store.add({ ...server('second'), address: 'http://fetch.example.org:3003' }, true)).rejects.toThrow(
+      /TLS/
+    )
+    await expect(store.add({ ...server('second'), publicAddress: ' ' }, true)).rejects.toThrow(FetchingRefused)
     expect(await store.read()).toEqual({ version: 0, servers: [], rules: {} })
   })
 
@@ -105,7 +107,7 @@ describe('the fetching servers in the store', () => {
   })
 
   it('pauses and resumes a server, gives it a new secret, and takes it away with its rule', async () => {
-    await store.add(server('second'))
+    await store.add(server('second'), true)
     await store.replaceRules({ second: { kind: 'all' }, main: { kind: 'all' } })
 
     await store.pause('second', true)
@@ -122,7 +124,7 @@ describe('the fetching servers in the store', () => {
   })
 
   it('leaves a server with no rule when what is stored for it cannot be read, so that it reads nothing', async () => {
-    await store.add(server('second'))
+    await store.add(server('second'), true)
     await database.outsideFetchingRules.update({
       where: { id: 1 },
       data: { rules: { second: { kind: 'sometimes' }, third: 'all', main: { kind: 'only', sources: [1] } } }

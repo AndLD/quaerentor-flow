@@ -68,12 +68,15 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     configure?.(fetcher)
     await fetcher.start()
     started.push(fetcher)
-    await store.add({
-      name,
-      address: fetcher.address,
-      publicAddress,
-      sealedSecret: cipher.encrypt(fetcher.secret, fetcherSecretPlace(name))
-    })
+    await store.add(
+      {
+        name,
+        address: fetcher.address,
+        publicAddress,
+        sealedSecret: cipher.encrypt(fetcher.secret, fetcherSecretPlace(name))
+      },
+      true
+    )
     return fetcher
   }
 
@@ -325,12 +328,15 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       const real = new TestFetcher('real', undefined, new HttpsGuardedFetcher())
       await real.start()
       started.push(real)
-      await store.add({
-        name: 'real',
-        address: real.address,
-        publicAddress: 'real',
-        sealedSecret: cipher.encrypt(real.secret, fetcherSecretPlace('real'))
-      })
+      await store.add(
+        {
+          name: 'real',
+          address: real.address,
+          publicAddress: 'real',
+          sealedSecret: cipher.encrypt(real.secret, fetcherSecretPlace('real'))
+        },
+        true
+      )
       await saveRules({ main: NEVER, real: ALL })
       build()
 

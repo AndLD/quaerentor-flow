@@ -160,7 +160,8 @@ describe('the outside sources of the admin area, against a real store and a real
         address: 'http://alpha:3003',
         publicAddress: '203.0.113.7',
         sealedSecret: 's',
-        createdAt: new Date()
+        createdAt: new Date(),
+        checkedAt: new Date()
       }
     })
     const states = new RedisFetcherStates(redisUrl, prefix)
