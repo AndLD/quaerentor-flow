@@ -118,6 +118,15 @@ describe('BingNewsSearcher', () => {
     expect(asked).toHaveLength(1)
   })
 
+  it('passes on a fault of the code while the feed’s items are read', async () => {
+    const from = new Date(day.from)
+    from.valueOf = () => {
+      throw new TypeError('a fault of the code')
+    }
+
+    await expect(searcherOf().search(QUERY, { from, to: day.to })).rejects.toThrow(TypeError)
+  })
+
   it('passes on an error that is not the reader’s', async () => {
     const broken = searcherOf({ read: () => Promise.reject(new Error('a fault of the code')) })
     await expect(broken.search(QUERY, day)).rejects.toThrow('a fault of the code')
