@@ -47,8 +47,8 @@ is updated in the change that starts or finishes it.
 | 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 41 | C2–C3 | ✅ Done |
 | 26 | More languages: the whole service in French, German and Polish, and bots that write in them | 34 | C2–C3 | ✅ Done |
 | 27 | Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start | 22 | C2–C3 | ✅ Done |
-| 28 | Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself | 30 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–28** | **828** | | |
+| 28 | Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself | 35 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–28** | **833** | | |
 <!-- plan-summary:end -->
 
 **Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
@@ -155,5 +155,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (41 SP)](./phases/phase-25-bots-library/README.md)
 - [Phase 26 — More languages: the whole service in French, German and Polish, and bots that write in them (34 SP)](./phases/phase-26-more-languages/README.md)
 - [Phase 27 — Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start (22 SP)](./phases/phase-27-readers-of-a-bot/README.md)
-- [Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself (30 SP)](./phases/phase-28-reading-from-outside/README.md)
+- [Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself (35 SP)](./phases/phase-28-reading-from-outside/README.md)
 <!-- plan-contents:end -->

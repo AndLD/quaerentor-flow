@@ -64,7 +64,7 @@
     ["28.1", "28.8", "I-239", "I-240", "I-241"],
     ["28.2", "28.4"],
     ["28.3", "28.5", "28.6"],
-    ["28.7"],
+    ["28.7", "28.10"],
     ["28.9"],
     ["10q"],
     ["12"]
@@ -248,6 +248,8 @@
     "28.6": ["modules: search by bing", "web: sources of a bot"],
     "28.1": ["modules: outside reads", "modules: search by google news"],
     "28.8": ["modules: found outlets", "web: sources of a bot", "web: admin outlets"],
+    "28.7": ["modules: sources of a new bot", "web: admin defaults"],
+    "28.10": ["modules: fetching servers", "web: admin outside sources"],
     "28.9": ["modules: starter sets", "web: admin defaults"],
     "I-241": ["web: admin defaults", "web: admin dashboard", "web: admin limits of a user"],
     "I-239": ["modules: sources of a run"],

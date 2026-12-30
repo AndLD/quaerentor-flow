@@ -3938,3 +3938,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 04:59 — decision D2: the defaults of the service in one page (I-241, 28.7, 28.9)
 - **By the owner, on 2026-12-30:** they agreed to the rule of the places (what a new bot starts with and the limits of the users in Defaults, the rest beside what it steers), and asked for "links to Defaults page with anchor in those places where we gonna take out the settings"
 - **Choice:** I-241 (3 SP) in the first row, since 28.7 and 28.9 put their settings on its page. The tables and the permissions stay. Step 10p is 37 SP and the flow 640. Step 10p stays held · **Decided by:** owner (the rule, the moves, the links), orchestrator (the sections and the permissions kept)
+
+### 2026-12-30 05:25 — decision D2: the fetching servers are managed in the admin area (28.4, 28.10)
+- **By the owner, on 2026-12-30:** "Add both, with our own fetcher": the adding of servers in the admin area, and what each server reads. They asked whether to call it a proxy server; the orchestrator keeps "fetcher" in the code and "fetching server" on the page, and told them
+- **Choice:** 28.10 (5 SP, an Opus review) beside 28.7, after 28.5; 28.4 keeps the list in the database from the start, so that nothing is built twice. Step 10p is 42 SP and the flow 645. Step 10p stays held · **Decided by:** owner (what is built), orchestrator (the name, the third kind of what a server reads, the permission)

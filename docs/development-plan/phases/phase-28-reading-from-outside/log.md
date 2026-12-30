@@ -33,3 +33,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — the defaults of new bots go to the page Defaults
 - **Decisions / deviations from the plan:** by the owner's word, what a new bot starts with is set on the page Defaults of the admin area: the switches of 28.7 (not on the page of the outside sources) and the starter sets of 28.9 (not on the page Library). I-241 makes the page ready for them, so 28.7 needs it. The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — the fetching servers are managed by an admin
+- **Decisions / deviations from the plan:** by the owner's word, an admin adds, restricts, pauses and takes away a fetching server without a restart (28.10, 5 SP), and each server says what it reads, everything by default (28.4). "Everything except" is the orchestrator's addition: without it the main server could not leave Telegram alone to another. The fetcher is our own; the owner's `proxy-server` was read and does not fit. The phase is 35 SP.
+- **Next step:** 28.1, at the owner's word and not before.
