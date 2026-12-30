@@ -22,7 +22,7 @@ the same VM or on another, one or several. The channels of Telegram (phase 23, `
 | [28.7](./28.7.md) | Let an admin choose which sources a new bot starts with: Google News, on at first, and Bing News, off at first | C2 | 2 | ⬜ |
 | [28.8](./28.8.md) | Let a bot's owner, and an admin for the whole service, stop the bots from taking new sources by themselves | C2 | 3 | ⬜ |
 | [28.9](./28.9.md) | Let an admin make a starter set of sources for each language, which a new bot in that language gets, empty at first | C2 | 3 | ⬜ |
-| [28.10](./28.10.md) | Let an admin add a fetching server, say what it reads, pause it and take it away, with no restart and no change of the repository | C3 | 5 | ⬜ |
+| [28.10](./28.10.md) | Let an admin add a fetching server, say what it reads, pause it and take it away, with no restart and no change of the repository | C3 | 5 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

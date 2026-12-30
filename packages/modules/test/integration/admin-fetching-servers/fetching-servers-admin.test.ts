@@ -454,7 +454,7 @@ describe('the fetching servers in the admin area', () => {
         checks,
         states: { record: () => undefined, all: down },
         load: { record: () => undefined, all: down },
-        counts: { add: () => undefined, since: down } as unknown as InMemoryOutsideCounts,
+        counts: { add: () => undefined, since: down },
         clock: { now: () => NOW },
         machine: () => ({ names: new Set(), addresses: new Set() }),
         resolve: () => Promise.resolve([])

@@ -15,9 +15,11 @@ import {
 import type {
   Clock,
   FetcherChecks,
+  FetcherState,
   FetcherLoad,
   FetcherStates,
   OutsideCounts,
+  OutsideCountsOf,
   SecretEncrypter
 } from '@quaerentor/kernel'
 import {
@@ -133,10 +135,10 @@ export class FetchingServersAdmin {
     // What the runners record on Redis is told as unknown when Redis does not answer: a change that was made is always answered, and so audited
     const [snapshot, states, load, day, week] = await Promise.all([
       this.parts.store.read(),
-      this.parts.states.all().catch(() => new Map()),
-      this.parts.load.all().catch(() => new Map()),
-      this.parts.counts.since(now - DAY_MS).catch(() => new Map()),
-      this.parts.counts.since(now - 7 * DAY_MS).catch(() => new Map())
+      this.parts.states.all().catch((): ReadonlyMap<string, FetcherState> => new Map()),
+      this.parts.load.all().catch((): ReadonlyMap<string, number> => new Map()),
+      this.parts.counts.since(now - DAY_MS).catch((): ReadonlyMap<string, OutsideCountsOf> => new Map()),
+      this.parts.counts.since(now - 7 * DAY_MS).catch((): ReadonlyMap<string, OutsideCountsOf> => new Map())
     ])
     const requestsOf = (id: string, of: typeof day): { requests: number; refused: number; failed: number } => ({
       requests: of.get(serverCounted(id))?.requests ?? 0,
