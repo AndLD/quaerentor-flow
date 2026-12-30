@@ -4014,3 +4014,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 28.4
 - **Executor:** session · **Worker:** `local_87fbb326-2d97-44f7-ab2c-8f307e2c2d31` (f6-r60-28-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
 - **Wave:** row 60
+
+### 2026-12-30 11:33 — step 10p ended: partial
+- **Unit:** 28.4
+- **Status:** done, #875 (07d63ff4) merged at 10:33, 21 checks green, the trees equal: the fetching server, its list, the choice of a server and its guide; it is a command of the runner's image, not an image of its own. Migration `20270106120000`, two empty tables. An Opus review found no way round the secret or the guards; its other findings are fixed or answered in the log of the task
+- **For the note of the release:** no new variable on production; the profile `fetcher` is off, and nothing new is pulled, started or listens; going back to `0.2.14` is safe
+- **For the rows after:** 28.3 lists a key that stands only in the address of a feed among the request's `keys`, or keeps that address on the main server; 28.5 and 28.10 write by `PrismaFetchingServers` and call `FetchingChoice.forget()` after a save; 28.10 pins a certificate of one's own
+- **Not verified:** a fetcher on another VM
+
+### 2026-12-30 11:33 — decision D0: the Mac slept from 10:55 to 11:29, and row 60 goes on
+- **Choice:** its battery had run out; it is on power again. 28.4 had merged before; 28.2 went on at 11:29 by itself, merged 28.4 into its branch and pushed (ee723bb8, #877), with its auto-merge on. Nothing was lost and nothing is started again · **Decided by:** orchestrator
+
+### 2026-12-30 11:49 — step 10p ended: partial
+- **Unit:** 28.2
+- **Status:** done, #877 (acff7578) merged at 11:47, 21 checks green, the trees equal: a refused or lost request is tried again after 30 s, 2, 4 and 8 min, its source is paused for every bot meanwhile, and a search that failed is left out alone. Migration `20270106110000`, one column. No reader of the languages has read the six new texts
+- **For the note of the release:** the page of a run may say how many searches were left out; the default of `RUNNER_SEARCH_CONCURRENCY` goes from 4 to 24, with no new variable; going back to `0.2.14` is safe, and its old rule returns
+- **For the look at production:** the select that counts the searches refused, tried again and left out is in the log of 28.2; the memory of the runner is looked at too, for the 24 jobs
+
+### 2026-12-30 11:49 — decision D0: wave 60 done; wave 61 started: 28.3, 28.5
+- **Units:** 28.3 (3 SP) and 28.5 (3 SP), released with "Go:"; 28.3 is asked to show that many jobs that read feeds at once stay within the runner's 512 MB
+- **Gate:** 5-hour 1% (resets 2026-12-30T14:40:00Z), weekly 66% (resets 2027-01-03T21:00:00Z), account 2; the row of 8 SP took about 31% and 4%, so this one fits both windows
+
+### 2026-12-30 11:49 — step 10p started
+- **Unit:** 28.3
+- **Executor:** session · **Worker:** `local_09da18bd-ab49-4f9c-ac5b-c88bda09037a` (f6-r61-28-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 61
+
+### 2026-12-30 11:49 — step 10p started
+- **Unit:** 28.5
+- **Executor:** session · **Worker:** `local_76a63b6a-2e70-4db7-b687-1eec73b11ed9` (f6-r61-28-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 61
