@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import type { Logger, Notifier } from '@quaerentor/kernel'
+import type { Logger, Notifier, OutsideCounts } from '@quaerentor/kernel'
 import { BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { DATABASE, LOGGER, NOTIFIER, REDIS_URL, TAVILY_API_URL } from '../nest/index.js'
@@ -8,6 +8,7 @@ import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 import { BOT_SOURCES, BotSources } from './application/bot-sources.js'
 import { DATA_REQUESTS, DataRequests } from './application/data-requests.js'
+import { OUTSIDE_COUNTS } from './application/outside-counts.js'
 import { OUTSIDE_DOOR, type OutsideDoor } from './application/outside-door.js'
 import { DataRequestTestsModule } from './data-request-tests.module.js'
 import { SEARCH_STAGE, SearchStage } from './application/search-stage.js'
@@ -15,6 +16,9 @@ import { HttpSearchers } from './infrastructure/http-searchers.js'
 import { createOutsideDoor } from './infrastructure/outside/create-outside-door.js'
 import { GuardedFeedReader } from './infrastructure/rss/guarded-feed-reader.js'
 import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
+
+/** The door and its counts are made together: one place builds both. */
+const OUTSIDE_PARTS = Symbol('OutsideParts')
 
 /**
  * The runner's part of the search that other modules take (record 0002): a bot's sources for a run, and the users' data requests under
@@ -24,11 +28,17 @@ import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
   imports: [RunKeysModule, DataRequestTestsModule],
   providers: [
     {
-      // The one door of the reads from outside (record 0015): its turns are on the queue's Redis where the process has one
-      provide: OUTSIDE_DOOR,
+      // The one door of the reads from outside (record 0015): its turns and its counts are on the queue's Redis where the process has one
+      provide: OUTSIDE_PARTS,
       useFactory: (requests: DataRequests, database: Database, log: Logger, redisUrl: string | undefined) =>
         createOutsideDoor({ requests, database, log, redisUrl }),
       inject: [DATA_REQUESTS, DATABASE, LOGGER, { token: REDIS_URL, optional: true }]
+    },
+    { provide: OUTSIDE_DOOR, useFactory: ({ door }: { door: OutsideDoor }) => door, inject: [OUTSIDE_PARTS] },
+    {
+      provide: OUTSIDE_COUNTS,
+      useFactory: ({ counts }: { counts: OutsideCounts }) => counts,
+      inject: [OUTSIDE_PARTS]
     },
     {
       provide: BOT_SOURCES,
@@ -44,7 +54,7 @@ import { SearchStageConsumer } from './interfaces/search-stage.consumer.js'
       inject: [RUN_KEYS, TAVILY_API_URL, DATA_REQUESTS, OUTSIDE_DOOR, OUTLETS_OF_BOTS, LOGGER]
     }
   ],
-  exports: [BOT_SOURCES, OUTSIDE_DOOR, DataRequestTestsModule]
+  exports: [BOT_SOURCES, OUTSIDE_DOOR, OUTSIDE_COUNTS, DataRequestTestsModule]
 })
 export class SearchSourcesModule {}
 

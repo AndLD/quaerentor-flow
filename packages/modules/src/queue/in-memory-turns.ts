@@ -12,6 +12,8 @@ import {
 
 interface Lane {
   nextAt: number
+  /** Until when a refusal pauses the lane (28.2); no limit's own pause caps it. */
+  haltedUntil: number
   /** The times of the grants of the last minute and of the last hour, in order. */
   minute: number[]
   hour: number[]
@@ -46,6 +48,17 @@ export class InMemoryTurns implements Turns {
     return Promise.resolve()
   }
 
+  pause({ source, key }: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
+    const lane = this.laneOf(source, address, key)
+    lane.haltedUntil = Math.max(lane.haltedUntil, untilMs)
+    return Promise.resolve()
+  }
+
+  pausedUntil({ source, key }: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    const until = this.lanes.get(laneOf(source, address, key))?.haltedUntil ?? 0
+    return Promise.resolve(until > now ? until : 0)
+  }
+
   private decide(ask: TurnAsk): TurnAnswer {
     const { source, key, ticket, now } = ask
     const line = this.lines.get(lineOf(source, key)) ?? { tickets: new Map<string, number>() }
@@ -71,14 +84,20 @@ export class InMemoryTurns implements Turns {
 
   private laneOf(source: string, address: string, key: string): Lane {
     const id = laneOf(source, address, key)
-    const lane = this.lanes.get(id) ?? { nextAt: 0, minute: [], hour: [], holders: new Map<string, number>() }
+    const lane = this.lanes.get(id) ?? {
+      nextAt: 0,
+      haltedUntil: 0,
+      minute: [],
+      hour: [],
+      holders: new Map<string, number>()
+    }
     this.lanes.set(id, lane)
     return lane
   }
 
   /** How long until the limit lets a request go at this lane: 0 when it may go now. */
   private waitOf(lane: Lane, { limit, now, pauseCapMs }: TurnAsk): number {
-    let wait = Math.min(Math.max(0, lane.nextAt - now), pauseCapMs)
+    let wait = Math.max(Math.min(Math.max(0, lane.nextAt - now), pauseCapMs), lane.haltedUntil - now, 0)
     if (limit.perMinute !== null) wait = Math.max(wait, windowWait(lane.minute, limit.perMinute, MINUTE_MS, now))
     if (limit.perHour !== null) wait = Math.max(wait, windowWait(lane.hour, limit.perHour, HOUR_MS, now))
     if (limit.atOnce !== null) {

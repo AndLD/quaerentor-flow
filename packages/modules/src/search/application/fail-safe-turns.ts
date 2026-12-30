@@ -52,6 +52,23 @@ export class FailSafeTurns implements Turns {
     await this.sharedAlone(() => this.shared.leave(ticket))
   }
 
+  /** A refusal's pause is kept in both: the shared turns are asked first, so that every process knows, and this process's own always. */
+  async pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
+    await this.own.pause(ticket, address, untilMs)
+    await this.sharedAlone(() => this.shared.pause(ticket, address, untilMs))
+  }
+
+  async pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    const own = await this.own.pausedUntil(ticket, address, now)
+    if (this.now() < this.awayUntil) return own
+    try {
+      return Math.max(own, await this.shared.pausedUntil(ticket, address, now))
+    } catch {
+      this.awayUntil = this.now() + SHARED_TURNS_RETRY_MS
+      return own
+    }
+  }
+
   /** Releasing and leaving are best effort on the shared turns: what is left there is forgotten by its own time. */
   private async sharedAlone(action: () => Promise<void>): Promise<void> {
     if (this.now() < this.awayUntil) return

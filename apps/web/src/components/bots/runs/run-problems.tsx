@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 
-/** What the run went without, each with why: sources that failed, fixed items left out, footer lines that fell back, channels not live, and readers who did not get the post. */
+/** What the run went without, each with why: sources that failed, searches left out after all their tries, fixed items left out, footer lines that fell back, channels not live, and readers who did not get the post. */
 export function RunProblemsCard({ problems }: { problems: RunProblems }): JSX.Element | null {
   const t = useTranslations('Runs.problems')
   const digest = useTranslations('Bots.channels.digest')
@@ -20,6 +20,7 @@ export function RunProblemsCard({ problems }: { problems: RunProblems }): JSX.El
     ...(problems.webLeftOut ? [t('web')] : []),
     ...(problems.leftOutOfRussia === undefined ? [] : [t('russia', { count: problems.leftOutOfRussia })]),
     ...problems.failedSources.map(({ source, reason }) => t('source', { source, reason })),
+    ...problems.searchesLeftOut.map(({ source, count, reason }) => t('searches', { source, count, reason })),
     ...problems.leftOutItems.map(({ item, reason }) => t('item', { item, reason })),
     ...problems.footerFallbacks.map(({ channel, reason }) => t('footer', { channel, reason })),
     ...problems.channelsLeftOut.map(({ channel, mode }) => t(`left.${mode}`, { channel: named(channel) }))

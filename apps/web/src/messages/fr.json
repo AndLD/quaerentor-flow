@@ -2888,6 +2888,7 @@
       "web": "Cette exécution d’essai a laissé de côté la recherche web (Tavily) : aucune n’était disponible pour une exécution d’essai à ce moment-là.",
       "title": "Ce dont l’exécution s’est passée",
       "source": "La source « {source} » a échoué : {reason}",
+      "searches": "La source « {source} » : {count, plural, one {# recherche a été exclue} other {# recherches ont été exclues}} après tous les essais, l’exécution a continué avec les autres. Dernière raison : {reason}",
       "item": "L’élément fixe « {item} » a été écarté : {reason}",
       "footer": "La ligne de pied de {channel} affiche son texte de remplacement : {reason}",
       "left": {

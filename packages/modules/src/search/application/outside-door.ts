@@ -1,6 +1,19 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { wait } from '../../http/index.js'
-import { drawPause, isUnlimited } from '../domain/outside-limit.js'
+import type { Logger } from '@quaerentor/kernel'
+import { drawPause, isUnlimited, type SourceLimit } from '../domain/outside-limit.js'
+import {
+  faultOfPage,
+  faultOfRefusal,
+  faultOfStatus,
+  feedFaultOf,
+  feedItemCount,
+  type TryFault,
+  PATIENCE_MS,
+  TRY_VERDICT,
+  waitAfter
+} from '../domain/outside-tries.js'
+import { OutsideTally } from './outside-tally.js'
 import type { DataRequestSpec } from './data-requests.js'
 import { DataRequestFailed, type DataRequestAnswer, DataRequestRefused } from './guarded-fetcher.js'
 import type { OutsideLimits } from './outside-limits.js'
@@ -30,6 +43,8 @@ export interface OutsideRequest {
   /** How long the request may wait for its turn, in milliseconds. */
   readonly maxWaitMs: number
   readonly spec: DataRequestSpec
+  /** What a run's reading of this source has cost so far, shared by its requests: the waits after refusals count against its ten minutes (28.2). A request with none has a tally of its own. */
+  readonly tally?: OutsideTally
 }
 
 /** What came of a request, for the counts of an admin's page (28.5). */
@@ -42,15 +57,23 @@ export interface OutsideEvent {
   readonly status?: number
   /** How long it waited for its turn. */
   readonly waitedMs: number
+  /** How many tries it took, when more than one (28.2). */
+  readonly tries?: number
+  /** How many of its tries a site refused, when any. */
+  readonly refusals?: number
+  /** Set when the answer was a feed with no items: a true answer, counted and never tried again. */
+  readonly empty?: true
 }
 
 /** Hears what comes of each request. It must not throw. */
 export interface OutsideObserver {
   observe(event: OutsideEvent): void
+  /** A run left out a search of the source after all its tries (28.2). */
+  leftOut(source: string): void
 }
 
 /** An observer that hears nothing, for a process that counts nothing. */
-export const UNOBSERVED: OutsideObserver = { observe: () => undefined }
+export const UNOBSERVED: OutsideObserver = { observe: () => undefined, leftOut: () => undefined }
 
 export interface OutsideDoorParts {
   readonly limits: OutsideLimits
@@ -62,12 +85,18 @@ export interface OutsideDoorParts {
   readonly sleep?: (ms: number) => Promise<void>
   readonly chance?: () => number
   readonly ticket?: () => string
+  /** Where a try again and a request given up are told; none says nothing. */
+  readonly log?: Pick<Logger, 'info' | 'warn'>
 }
 
 /** How long a request that was granted a turn holds its place among those on their way at once, if it never ends: a guarded request ends in 10 seconds. */
 const HOLD_MS = 60_000
 /** The longest that a request sleeps between two asks for its turn. */
 const LONGEST_SLEEP_MS = 1000
+
+/** How long a pause that was read as none is trusted before it is read again: a source with no limit asks the shared turns for a refusal's pause once a second at most. */
+export const PAUSE_KEPT_MS = 1000
+const MOST_PAUSES_KEPT = 5000
 
 /** The id of a key in the names of the turns: a hash, so that the key itself is never in Redis. */
 const keyIdOf = (key: string | undefined): string =>
@@ -80,6 +109,9 @@ const keyIdOf = (key: string | undefined): string =>
  * transport is chosen when the turn comes, by the rules of that moment, and the limit is read again at each ask, so a change works from the next.
  */
 export class OutsideDoor {
+  /** What the shared turns said of the pause of a lane lately, so that a source with no limit does not ask them for each request. */
+  private readonly pauses = new Map<string, { until: number; at: number }>()
+  private readonly readings = new Map<string, Promise<number>>()
   private readonly now: () => number
   private readonly sleep: (ms: number) => Promise<void>
   private readonly chance: () => number
@@ -92,38 +124,206 @@ export class OutsideDoor {
     this.newTicket = parts.ticket ?? randomUUID
   }
 
+  /** What one run's reading of a source costs, for its requests to keep and its sources to read (28.2): the searches it leaves out are counted for the page of the admins. */
+  tallyOf(source: string): OutsideTally {
+    return new OutsideTally(source, PATIENCE_MS, () => {
+      this.parts.observer.leftOut(source)
+    })
+  }
+
   /** The requests of one source, as the guarded request's own `fetch`, so that a reader of feeds or a searcher takes them as it took that. */
   requestsOf(
     source: string,
     maxWaitMs: number,
-    key?: string
+    key?: string,
+    tally?: OutsideTally
   ): { fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> } {
-    return { fetch: (spec) => this.send({ source, maxWaitMs, spec, ...(key !== undefined && { key }) }) }
+    return {
+      fetch: (spec) =>
+        this.send({
+          source,
+          maxWaitMs,
+          spec,
+          ...(key !== undefined && { key }),
+          ...(tally !== undefined && { tally })
+        })
+    }
   }
 
+  /**
+   * One request, with its tries by the one rule of record 0015: a refusal pauses the source at the address that was refused for every bot, a
+   * lost connection waits a little, and a site that said no is not asked again. A try again goes to the server that sent the first, never to
+   * another address; its turn is asked again each time, so a pause of the source holds it back with the rest.
+   */
   async send(request: OutsideRequest): Promise<DataRequestAnswer> {
+    const tally = request.tally ?? new OutsideTally(request.source)
     const startedAt = this.now()
     let address = ''
     let waitedMs = 0
+    let tries = 0
+    let refusals = 0
+    let sentBy: OutsideTransport | undefined
+    let failure: Error | undefined
     try {
-      const { transport, held } = await this.turnOf(request)
-      address = transport.address
-      waitedMs = this.now() - startedAt
-      try {
-        const answer = await transport.fetch(request.spec)
-        this.tell({ source: request.source, address, outcome: 'answered', waitedMs })
-        return answer
-      } finally {
-        if (held !== undefined) await this.parts.turns.release(held, address)
+      for (;;) {
+        const turnAt = this.now()
+        const turn = await this.turnOf(request, sentBy).catch((error: unknown) => {
+          // A turn that does not come after a try that failed leaves that failure as the request's, which says more
+          if (failure !== undefined && error instanceof OutsideNoTurn) throw failure
+          throw error
+        })
+        const { transport, held, limit } = turn
+        address = transport.address
+        sentBy = transport
+        waitedMs += this.now() - turnAt
+        tries += 1
+        let result: Tried
+        try {
+          result = await this.attempt(transport, request)
+        } finally {
+          if (held !== undefined) await this.parts.turns.release(held, address)
+        }
+        if ('answer' in result) {
+          const empty = request.spec.feed === true && feedItemCount(result.answer.body) === 0
+          this.tell({
+            source: request.source,
+            address,
+            outcome: 'answered',
+            waitedMs,
+            ...(tries > 1 && { tries }),
+            ...(refusals > 0 && { refusals }),
+            ...(empty && { empty: true as const })
+          })
+          return result.answer
+        }
+        const { fault, error } = result
+        failure = error
+        if (fault.verdict === TRY_VERDICT.Refused) {
+          refusals += 1
+          tally.refusal()
+        }
+        if (fault.verdict === TRY_VERDICT.Never) throw error
+        const wait = waitAfter(fault, tries, this.chance)
+        // A site's refusal stops the source at that address for every bot, whether this request tries again or not
+        if (fault.verdict === TRY_VERDICT.Refused) {
+          await this.pauseSource(request, address, this.now() + wait)
+        }
+        // A user's POST may do something twice: it is never tried again, whatever the tries of its source
+        if (request.spec.method === 'POST') throw error
+        if (tries >= limit.tries) {
+          this.log(
+            'warn',
+            { source: request.source, address, tries, status: fault.status },
+            'an outside request was given up after its tries'
+          )
+          throw error
+        }
+        if (!tally.mayWait(wait)) {
+          this.log(
+            'warn',
+            { source: request.source, address, tries, status: fault.status },
+            'an outside request was given up: the run has waited for the source as long as it may'
+          )
+          throw error
+        }
+        tally.waits(wait)
+        this.log(
+          'info',
+          {
+            source: request.source,
+            address,
+            tries,
+            status: fault.status,
+            waitMs: wait,
+            refused: fault.verdict === TRY_VERDICT.Refused
+          },
+          'an outside request is tried again'
+        )
+        // A refusal's wait is the source's pause, which the next turn keeps; a lost connection waits by itself
+        if (fault.verdict !== TRY_VERDICT.Refused) await this.sleep(wait)
       }
     } catch (error) {
-      this.tell(this.eventOf(request, address, address === '' ? this.now() - startedAt : waitedMs, error))
+      this.tell({
+        ...this.eventOf(request, address, address === '' ? this.now() - startedAt : waitedMs, error),
+        ...(tries > 1 && { tries }),
+        ...(refusals > 0 && { refusals })
+      })
       throw error
     }
   }
 
-  /** The transport that may fetch the request now, and the turn it holds when a limit gave one. */
-  private async turnOf(request: OutsideRequest): Promise<{ transport: OutsideTransport; held?: TurnTicket }> {
+  /** One try: the transport's answer, or what kind of failure it was. A success that is not what was asked for counts as a failure. */
+  private async attempt(transport: OutsideTransport, request: OutsideRequest): Promise<Tried> {
+    try {
+      const answer = await transport.fetch(request.spec)
+      if (request.spec.feed !== true) return { answer }
+      const page = feedFaultOf(answer.contentType, answer.body)
+      if (page === undefined) return { answer }
+      const host = URL.parse(request.spec.url)?.hostname ?? request.source
+      return {
+        fault: faultOfPage(page, request.source),
+        error: new DataRequestFailed(
+          `${host} answered with ${page === 'page' ? 'a web page' : 'a text that is cut'} in place of a feed`,
+          answer.status
+        )
+      }
+    } catch (error) {
+      if (error instanceof DataRequestFailed) {
+        const fault =
+          error.status === undefined ? { verdict: TRY_VERDICT.Lost } : faultOfStatus(error.status, error.retryAfterMs)
+        return { fault, error }
+      }
+      if (error instanceof DataRequestRefused) return { fault: faultOfRefusal(error.refusal), error }
+      throw error
+    }
+  }
+
+  /** The source is not asked at `address` before `untilMs`, by any process: the shared turns keep it, and this process remembers it. */
+  private async pauseSource(request: OutsideRequest, address: string, untilMs: number): Promise<void> {
+    const ticket = { source: request.source, key: keyIdOf(request.key) }
+    this.rememberPause(ticket, address, untilMs, this.now())
+    try {
+      await this.parts.turns.pause(ticket, address, untilMs)
+    } catch (error) {
+      this.log('warn', { source: request.source, err: error }, 'the pause of an outside source could not be shared')
+    }
+  }
+
+  private rememberPause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, until: number, at: number): void {
+    if (this.pauses.size >= MOST_PAUSES_KEPT) this.pauses.clear()
+    const id = JSON.stringify([ticket.source, ticket.key, address])
+    this.pauses.set(id, { until: Math.max(until, this.pauses.get(id)?.until ?? 0), at })
+  }
+
+  /** Until when a refusal pauses the source at `address`: what the shared turns said less than a second ago, or still holds, or what they say now. */
+  private async pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string): Promise<number> {
+    const now = this.now()
+    const known = this.pauses.get(JSON.stringify([ticket.source, ticket.key, address]))
+    if (known !== undefined && (known.until > now || now - known.at < PAUSE_KEPT_MS)) {
+      return known.until > now ? known.until : 0
+    }
+    // Requests that come together read it once
+    const id = JSON.stringify([ticket.source, ticket.key, address])
+    const reading =
+      this.readings.get(id) ??
+      this.parts.turns
+        .pausedUntil(ticket, address, now)
+        .catch((error: unknown) => {
+          this.log('warn', { source: ticket.source, err: error }, 'the pause of an outside source could not be read')
+          return 0
+        })
+        .finally(() => this.readings.delete(id))
+    this.readings.set(id, reading)
+    const until = await reading
+    this.rememberPause(ticket, address, until, now)
+    return until
+  }
+
+  /** The transport that may fetch the request now, and the turn it holds when a limit or a pause gave one. A try again keeps to `sentBy`, the server that sent the first. */
+  private async turnOf(
+    request: OutsideRequest,
+    sentBy: OutsideTransport | undefined
+  ): Promise<{ transport: OutsideTransport; held?: TurnTicket; limit: SourceLimit }> {
     const { source } = request
     const deadline = this.now() + request.maxWaitMs
     const ticket: TurnTicket = { source, key: keyIdOf(request.key), ticket: this.newTicket() }
@@ -131,15 +331,18 @@ export class OutsideDoor {
     try {
       for (;;) {
         const limit = await this.parts.limits.limitOf(source)
-        const candidates = this.parts.choice.candidatesOf(source)
-        const [first] = candidates
-        if (first === undefined) throw new OutsideNoTurn(source, 'no server may fetch it')
+        const candidates = sentBy === undefined ? this.parts.choice.candidatesOf(source) : [sentBy]
+        if (candidates[0] === undefined) throw new OutsideNoTurn(source, 'no server may fetch it')
         if (isUnlimited(limit)) {
-          if (entered) {
-            entered = false
-            await this.parts.turns.leave(ticket)
+          // A refusal's pause holds back a source with no limit too, at the addresses it was refused at
+          const free = await this.firstNotPaused(ticket, candidates)
+          if (free !== undefined) {
+            if (entered) {
+              entered = false
+              await this.parts.turns.leave(ticket)
+            }
+            return { transport: free, limit }
           }
-          return { transport: first }
         }
         entered = true
         const now = this.now()
@@ -159,7 +362,7 @@ export class OutsideDoor {
             await this.parts.turns.release(ticket, answer.address)
             throw new OutsideNoTurn(source, `the turns granted an address that is not a candidate: ${answer.address}`)
           }
-          return { transport, held: ticket }
+          return { transport, held: ticket, limit }
         }
         const left = deadline - this.now()
         if (left <= 0) throw new OutsideNoTurn(source, 'its turn did not come in time')
@@ -168,6 +371,17 @@ export class OutsideDoor {
     } finally {
       if (entered) await this.parts.turns.leave(ticket)
     }
+  }
+
+  private async firstNotPaused(
+    ticket: Pick<TurnTicket, 'source' | 'key'>,
+    candidates: readonly OutsideTransport[]
+  ): Promise<OutsideTransport | undefined> {
+    const now = this.now()
+    for (const candidate of candidates) {
+      if ((await this.pausedUntil(ticket, candidate.address)) <= now) return candidate
+    }
+    return undefined
   }
 
   private eventOf(request: OutsideRequest, address: string, waitedMs: number, error: unknown): OutsideEvent {
@@ -183,4 +397,11 @@ export class OutsideDoor {
   private tell(event: OutsideEvent): void {
     this.parts.observer.observe(event)
   }
+
+  private log(level: 'info' | 'warn', fields: Record<string, unknown>, message: string): void {
+    this.parts.log?.[level](fields, message)
+  }
 }
+
+/** What one try came to: an answer, or the failure with how the rule reads it. */
+type Tried = { readonly answer: DataRequestAnswer } | { readonly fault: TryFault; readonly error: Error }

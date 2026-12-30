@@ -51,6 +51,8 @@ model OutsideSourceLimit {
   perMinute   Int?     @map("per_minute")
   perHour     Int?     @map("per_hour")
   atOnce      Int?     @map("at_once")
+  /// How many tries a request has, the first counted: from 1 (no second try) to 5 (28.2)
+  tries       Int      @default(3)
   updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@map("outside_source_limits")

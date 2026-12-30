@@ -14,6 +14,12 @@ export function sourceOfAddress(address: string): string {
 /** The public address of the main server, which fetches built in: the only one until the fetching servers of 28.4. */
 export const MAIN_ADDRESS = 'main'
 
+/** The number of tries of a source when an admin has not set it: the first request is counted. */
+export const DEFAULT_TRIES = 3
+/** From one try (no second) to five. */
+export const MIN_TRIES = 1
+export const MAX_TRIES = 5
+
 /** A pause between two requests of a source: each one is drawn within the range, the same number at both ends is a fixed pause. */
 export interface PauseRange {
   readonly fromMs: number
@@ -28,10 +34,12 @@ export interface SourceLimit {
   readonly perHour: number | null
   /** The most requests that are on their way at once. */
   readonly atOnce: number | null
+  /** How many tries a request has, the first counted, from `MIN_TRIES` to `MAX_TRIES` (28.2). It holds nothing back: a source with only this is unlimited. */
+  readonly tries: number
 }
 
 /** A source that nothing holds back: its requests go at once and Redis is not asked. */
-export const NO_LIMIT: SourceLimit = { pause: null, perMinute: null, perHour: null, atOnce: null }
+export const NO_LIMIT: SourceLimit = { pause: null, perMinute: null, perHour: null, atOnce: null, tries: DEFAULT_TRIES }
 
 /** The limits of the code, which a row of the table of limits replaces (28.5): all are off but Google News', 2 to 3 seconds apart. */
 export const DEFAULT_LIMITS: Readonly<Record<string, SourceLimit>> = {

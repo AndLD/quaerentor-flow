@@ -423,7 +423,7 @@ function testRun(state: RunDetail['run']['state'], attempts = 1): RunDetail {
             }
           ]
         : [],
-    problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
+    problems: { failedSources: [], searchesLeftOut: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
     topics: [],
     kept: []
   }

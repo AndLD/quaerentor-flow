@@ -6,6 +6,7 @@ import type { GoogleNewsEdition } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { NotAFeed, rssItemsOf } from '../rss/rss-feed.js'
 import { googleNewsOf } from './google-news-items.js'
+import type { OutsideTally } from '../../application/outside-tally.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -15,6 +16,8 @@ export interface GoogleNewsSearcherOptions {
   /** Reads the answer, through the door of the outside sources (its turn and limit) and the guards of any address a user gives. */
   readonly reader: FeedReader
   readonly edition: GoogleNewsEdition
+  /** What the run's requests to the source have cost at the door, which its sources read (28.2). */
+  readonly tally?: OutsideTally
 }
 
 /** The age of the news a query asks for (`when:`): the whole days that hold the window, at least one. */
@@ -25,12 +28,16 @@ export function ageOf(window: TimeWindow): string {
 
 /**
  * The search through Google News' RSS feed (task 8.2): `GET <url>?q=<query> when:<days>d&hl&gl&ceid` of the owner's edition, then the
- * window applied to the publication times. One request a query and none retried, read as any feed is (the `FeedReader`), which for Google News
+ * window applied to the publication times. One request a query, tried again by the door's one rule (28.2), read as any feed is (the `FeedReader`), which for Google News
  * is the door's: its pause between two requests is the service's limit of the source, kept by every process (28.1). A failure, a refused
  * address or an answer that is not a feed is a `SearchFailed`, which makes the source fail for the run (8.1) and never the run.
  */
 export class GoogleNewsSearcher implements ItemSearcher {
-  constructor(private readonly options: GoogleNewsSearcherOptions) {}
+  readonly tally: OutsideTally | undefined
+
+  constructor(private readonly options: GoogleNewsSearcherOptions) {
+    this.tally = options.tally
+  }
 
   async search(query: string, window: TimeWindow): Promise<FoundItems[]> {
     const { hl, gl, ceid } = this.options.edition

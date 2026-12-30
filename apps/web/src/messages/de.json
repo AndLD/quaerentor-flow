@@ -2888,6 +2888,7 @@
       "web": "Dieser Testlauf hat die Websuche (Tavily) ausgelassen: Zu diesem Zeitpunkt stand keine für einen Testlauf zur Verfügung.",
       "title": "Worauf der Lauf verzichten musste",
       "source": "Die Quelle „{source}“ ist fehlgeschlagen: {reason}",
+      "searches": "Die Quelle „{source}“: {count, plural, one {# Suche wurde} other {# Suchen wurden}} nach allen Versuchen ausgelassen, der Lauf ging mit den übrigen weiter. Letzter Grund: {reason}",
       "item": "Der feste Fund „{item}“ wurde ausgelassen: {reason}",
       "footer": "Die Fußzeile für {channel} zeigt ihren Ersatztext: {reason}",
       "left": {

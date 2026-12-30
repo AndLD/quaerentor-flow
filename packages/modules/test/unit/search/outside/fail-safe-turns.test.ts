@@ -35,6 +35,18 @@ class Counted implements Turns {
     return this.failing ? Promise.reject(new Error('away')) : Promise.resolve()
   }
 
+  pause(): Promise<void> {
+    this.calls.push('pause')
+    return this.failing ? Promise.reject(new Error('away')) : Promise.resolve()
+  }
+
+  pausedUntil(): Promise<number> {
+    this.calls.push('pausedUntil')
+    return this.failing ? Promise.reject(new Error('away')) : Promise.resolve(this.pausedAt)
+  }
+
+  pausedAt = 0
+
   leave(): Promise<void> {
     this.calls.push('leave')
     return this.failing ? Promise.reject(new Error('away')) : Promise.resolve()

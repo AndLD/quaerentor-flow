@@ -1,19 +1,27 @@
 import { randomUUID } from 'node:crypto'
+import { DataRequestFailed } from '../../../../src/search/application/guarded-fetcher.js'
 import { createDatabase, type Database, migrateDatabase } from '../../../../src/database/index.js'
 import { createOutsideDoor } from '../../../../src/search/infrastructure/outside/create-outside-door.js'
 import { createTestDatabase } from '../../support/test-database.js'
 
 const silent = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+const FEED = '<rss><channel><item><title>a</title></item></channel></rss>'
 const SPEC = { method: 'GET', url: 'https://news.google.com/rss/search?q=a', headers: {}, feed: true } as const
 
 describe('the door that a process builds', () => {
   let database: Database
   let drop: () => Promise<void>
   const asked: string[] = []
+  /** The failures that the next requests meet, in order, before any answer. */
+  const refusals: Error[] = []
+  const times: number[] = []
   const requests = {
     fetch: (spec: { url: string }) => {
       asked.push(spec.url)
-      return Promise.resolve({ status: 200, contentType: 'text/xml', body: 'feed' })
+      const refusal = refusals.shift()
+      if (refusal !== undefined) return Promise.reject(refusal)
+      times.push(Date.now())
+      return Promise.resolve({ status: 200, contentType: 'text/xml', body: FEED })
     }
   }
 
@@ -31,10 +39,12 @@ describe('the door that a process builds', () => {
 
   beforeEach(() => {
     asked.length = 0
+    refusals.length = 0
+    times.length = 0
   })
 
   it('holds Google News by the limit of the code with the turns of its own memory where it has no Redis', async () => {
-    const door = createOutsideDoor({ requests, database, log: silent, redisUrl: undefined })
+    const { door } = createOutsideDoor({ requests, database, log: silent, redisUrl: undefined })
 
     const began = Date.now()
     await door.requestsOf('google-news', 10_000).fetch(SPEC)
@@ -51,8 +61,8 @@ describe('the door that a process builds', () => {
       data: { source, pauseFromMs: 300, pauseToMs: 300, updatedAt: new Date() }
     })
     const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
-    const one = createOutsideDoor({ requests, database, log: silent, redisUrl })
-    const other = createOutsideDoor({ requests, database, log: silent, redisUrl })
+    const { door: one } = createOutsideDoor({ requests, database, log: silent, redisUrl })
+    const { door: other } = createOutsideDoor({ requests, database, log: silent, redisUrl })
 
     // Two doors, as of two processes: the pause that one request sets holds the other's
     const began = Date.now()
@@ -60,5 +70,25 @@ describe('the door that a process builds', () => {
     await other.requestsOf(source, 10_000).fetch(SPEC)
 
     expect(Date.now() - began).toBeGreaterThanOrEqual(280)
+  })
+
+  it('shares a site’s refusal between processes: the one that met it waits, and so does another that never read the source, though it has no limit (28.2)', async () => {
+    const source = `refused-${randomUUID()}.example`
+    const spec = { ...SPEC, url: `https://${source}/rss` }
+    const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
+    const { door: one } = createOutsideDoor({ requests, database, log: silent, redisUrl })
+    const { door: other } = createOutsideDoor({ requests, database, log: silent, redisUrl })
+    refusals.push(new DataRequestFailed(`${source} answered 429`, 429, 1500))
+
+    const began = Date.now()
+    const first = one.requestsOf(source, 10_000).fetch(spec)
+    // The refusal is met at once; the other process asks while the source is paused
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    const second = other.requestsOf(source, 10_000).fetch(spec)
+    await Promise.all([first, second])
+
+    expect(times).toHaveLength(2)
+    // Neither went out before the pause of 1.5 seconds that the site named, whichever process asked
+    expect(Math.min(...times) - began).toBeGreaterThanOrEqual(1400)
   })
 })
