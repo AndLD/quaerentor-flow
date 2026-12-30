@@ -91,7 +91,14 @@ export const fetchingRuleSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('except'), sources: z.array(z.string()) })
 ])
 
-/** A server that fetches: the main server and the others of the list (28.4), which this page only lists; 28.10 changes them. */
+/** What a server's requests came to in a time: the requests it was given, the refusals of the sites among them, and the failures (28.10). */
+export const fetcherCountsSchema = z.object({
+  requests: z.number().int().nonnegative(),
+  refused: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative()
+})
+
+/** A server that fetches: the main server and the others of the list (28.4), which this page lists and the page of the fetching servers changes (28.10). */
 export const outsideFetcherSchema = z.object({
   name: z.string(),
   /** The main server fetches built in and is always there. */
@@ -104,7 +111,9 @@ export const outsideFetcherSchema = z.object({
   /** Since when it answers, or since when it does not. */
   since: z.iso.datetime().nullable(),
   /** What it reads: a server of the list with no rule reads nothing, the main server with none reads everything. */
-  reads: fetchingRuleSchema.nullable()
+  reads: fetchingRuleSchema.nullable(),
+  /** Its requests and refusals of the last 24 hours (28.10). */
+  day: fetcherCountsSchema
 })
 
 /** One outside source: its limit, its queue, its pause, what it came to, and who fetches it. */

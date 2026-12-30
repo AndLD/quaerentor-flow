@@ -1,6 +1,6 @@
 'use client'
 
-import type { OutsideSource, OutsideSources } from '@quaerentor/contracts'
+import type { FetchingServers, OutsideSource, OutsideSources } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -8,11 +8,21 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { NETWORK_FAILURE } from '@/lib/forms/failure'
+import { FetchingServersManager } from './fetching-servers-manager'
 import { OutsideFetchersCard } from './outside-fetchers-card'
 import { OutsideSourceCard } from './outside-source-card'
 
 /** The outside sources (task 28.5): the sources that have a name, the hosts that were asked, and the fetching servers, as of the moment they were read; a button reads them again. */
-export function OutsideSourcesPanel({ initial, timeZone }: { initial: OutsideSources; timeZone: string }): JSX.Element {
+export function OutsideSourcesPanel({
+  initial,
+  timeZone,
+  servers = null
+}: {
+  initial: OutsideSources
+  timeZone: string
+  /** The fetching servers for an admin who changes them (`fetchers.manage`, task 28.10); none for one who only reads the page. */
+  servers?: FetchingServers | null
+}): JSX.Element {
   const t = useTranslations('AdminOutsideSources')
   const [api] = useState(() => createApiClient())
   const [shown, setShown] = useState(initial)
@@ -90,7 +100,11 @@ export function OutsideSourcesPanel({ initial, timeZone }: { initial: OutsideSou
           </p>
         )}
       </SettingsCard>
-      <OutsideFetchersCard fetchers={shown.fetchers} timeZone={timeZone} />
+      {servers === null ? (
+        <OutsideFetchersCard fetchers={shown.fetchers} timeZone={timeZone} />
+      ) : (
+        <FetchingServersManager initial={servers} timeZone={timeZone} />
+      )}
     </div>
   )
 }

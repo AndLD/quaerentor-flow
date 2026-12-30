@@ -33,7 +33,8 @@ import {
   NAMED_SOURCES,
   NO_LIMIT,
   type OutsideCounts,
-  type SourceLimit
+  type SourceLimit,
+  serverCounted
 } from '../../search/index.js'
 
 /** The token of `OutsideSourcesAdmin` among the providers. */
@@ -164,7 +165,8 @@ export class OutsideSourcesAdmin {
     }
   }
 
-  private fetchersOf({ snapshot, states }: Look): OutsideFetcher[] {
+  private fetchersOf(look: Look): OutsideFetcher[] {
+    const { snapshot, states } = look
     const rule = (name: string): FetchingRule | null => {
       const stored = Object.hasOwn(snapshot.rules, name) ? snapshot.rules[name] : undefined
       return stored === undefined
@@ -172,6 +174,10 @@ export class OutsideSourcesAdmin {
         : stored.kind === 'all'
           ? stored
           : { kind: stored.kind, sources: [...stored.sources] }
+    }
+    const day = (name: string): { requests: number; refused: number; failed: number } => {
+      const counted = look.day.get(serverCounted(name))
+      return { requests: counted?.requests ?? 0, refused: counted?.refused ?? 0, failed: counted?.failed ?? 0 }
     }
     return [
       {
@@ -181,7 +187,8 @@ export class OutsideSourcesAdmin {
         paused: false,
         answers: true,
         since: null,
-        reads: rule(MAIN_SERVER) ?? { kind: 'all' }
+        reads: rule(MAIN_SERVER) ?? { kind: 'all' },
+        day: day(MAIN_SERVER)
       },
       ...snapshot.servers.map((server: FetchingServer): OutsideFetcher => {
         const state = states.get(server.name)
@@ -192,7 +199,8 @@ export class OutsideSourcesAdmin {
           paused: server.paused,
           answers: state?.answers ?? null,
           since: state === undefined ? null : iso(state.since),
-          reads: rule(server.name)
+          reads: rule(server.name),
+          day: day(server.name)
         }
       })
     ]

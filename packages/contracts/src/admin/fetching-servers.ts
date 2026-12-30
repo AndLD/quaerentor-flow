@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { fetchingRuleSchema, type FetchingRule } from './outside-sources.js'
+import { fetcherCountsSchema, fetchingRuleSchema, type FetchingRule } from './outside-sources.js'
 
 // The fetching servers in the admin area (record 0015, task 28.10): adding one, what it reads, its check, its pause, a new secret, and taking it away.
 
@@ -81,12 +81,6 @@ export const FETCHER_CHECK_RESULT = {
   NoRunner: 'no-runner'
 } as const
 
-const requestsSchema = z.object({
-  requests: z.number().int().nonnegative(),
-  refused: z.number().int().nonnegative(),
-  failed: z.number().int().nonnegative()
-})
-
 /** One server of the form: the main one, then the others of the list. Never its secret. */
 export const fetchingServerSchema = z.object({
   name: z.string(),
@@ -105,8 +99,8 @@ export const fetchingServerSchema = z.object({
   reads: fetchingRuleSchema.nullable(),
   /** The requests that it sent and has not finished, their further tries included. */
   open: z.number().int().nonnegative(),
-  day: requestsSchema,
-  week: requestsSchema
+  day: fetcherCountsSchema,
+  week: fetcherCountsSchema
 })
 
 export const fetchingServersSchema = z.object({
