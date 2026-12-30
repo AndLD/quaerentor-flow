@@ -146,7 +146,7 @@ Tell the agent of the flow the results, who records them in the log without an a
 One `VM.Standard.E5.Flex` of 1 OCPU, 6 GB and 50 GB of disk: the only paid thing this code makes, and only when you name it. Its price is 0.03 USD an OCPU and 0.002 USD a GB an hour
 ([Oracle's list](https://www.oracle.com/cloud/price-list/), 2026-12-17): about 1 USD a day, 31 USD or 29 EUR a full month before tax. On a trial account that is taken from the trial's credit.
 
-**The owner chose on 2026-12-30** to move production to a machine in Google Cloud before that day, on that account's free credit ([16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), [section 6](#6-a-server-in-google-cloud)); the rest of this section is for the Oracle account that stays.
+**The owner chose on 2026-12-30** to move production to one machine in AWS before that day ([16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), [section 6](#6-a-server-in-aws)); the rest of this section is for the Oracle account that stays.
 
 **The trial ends on 2027-01-01,** or sooner if its credit is used up. Oracle [takes back what is paid](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm) unless the account is upgraded. Another page of Oracle's gives
 [30 days of grace](https://docs.oracle.com/iaas/Content/GSG/Tasks/signingup_topic-What_Happens_When_the_Promotion_Expires.htm), in which what runs goes on and nothing paid can be made, so a removed E5 would not come back; do not count on them.
@@ -221,44 +221,36 @@ terraform plan -destroy -var-file=production.tfvars -out destroy.tfplan
 terraform apply destroy.tfplan
 ```
 
-## 6. A server in Google Cloud
+## 6. A server in AWS
 
-Task [16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), the owner's decision of 2026-12-30: production leaves the paid E5 machine for a simple VM in Google Cloud, on the free credit of a new account, **before 2027-01-01**. The code is [`deploy/terraform/hosting-google`](../../deploy/terraform/hosting-google), checked by the same CI job as the Oracle code (format, validity and tests, with Terraform and with OpenTofu, over a mocked provider); nothing of it has been applied. The steps of the move, in their order, are [section 6 of the service's guide](./service-deployment.md#6-the-move-to-a-second-server). **Only the owner applies a plan**, after reading it.
+Task [16.12](../development-plan/phases/phase-16-service-hosting/16.12.md), the owner's decision of 2026-12-30: production leaves the paid E5 machine for one EC2 machine in the AWS account that holds the sign-in, **before 2027-01-01**. The code is [`deploy/terraform/hosting-aws`](../../deploy/terraform/hosting-aws), in the way of [`identity`](../../deploy/terraform/identity) (the same provider and version), checked by the same CI job as the Oracle code (format, validity and tests, with Terraform and with OpenTofu, over a mocked provider); nothing of it has been applied. The steps of the move, in their order, are [section 6 of the service's guide](./service-deployment.md#6-the-move-to-a-second-server). **Only the owner applies a plan**, after reading it.
 
-**What it makes** (`6 to add, 0 to change, 0 to destroy`): the Compute Engine API turned on in the project; a network of its own with one subnet; one firewall rule that opens 22, 80 and 443 over TCP and 443 over UDP, to everybody, and nothing else; the reserved regional address of the website, which outlives the machine; and the VM. The VM is by default an **e2-medium** (2 shared processors, 4 GB), the variable `machine_type` allowing it and `e2-standard-2` (2 processors of their own, 8 GB) only; Ubuntu 24.04 on x86_64; a balanced disk of 50 GB; in `europe-west3` (Frankfurt, near the database) and a zone that is a variable (`europe-west3-a`); no service account (the server calls no Google API); the metadata server of Google answers only a request with its header, as the Oracle code asks for by its own setting; shielded boot; deletion protection (a removal is asked twice, here and in the plan); the owner's public key in the metadata for the user `ubuntu`, with OS Login off and the project's keys not taken; a swap file of 2 GB at the first start. A VM that exists is not replaced by a newer image, another key or another zone: the plan would say `must be replaced`, and the protection stops it.
+**What it makes** (`16 to add, 0 to change, 0 to destroy`): a network of its own (VPC, gateway, subnet, route table and its association); one security group with four rules of ingress, 22, 80 and 443 over TCP and 443 over UDP, to everybody, and nothing else, and one of egress; the owner's SSH key as a key pair; the machine; the elastic address of the website, a resource of its own that outlives the machine, and its association; and a monthly budget of 45 USD that sends an email at 100% of it (an alarm only; AWS asks the address to confirm once, by a link). The machine is by default a **t4g.medium** (Arm, 2 processors, 4 GB; the variable `instance_type` allows it and `t4g.large`, 8 GB, only), with credits "standard" (the default of this family, "unlimited", is billed: when the burst's credits are spent the processor is held to its baseline and nothing more is charged); Canonical's Ubuntu 24.04 for arm64, found by its name, and a newer image never replaces a machine that runs (`ignore_changes`, as the other code does); an encrypted gp3 disk of 40 GB; in `eu-central-1` (Frankfurt, near the database) and a zone that is a letter (`zone_letter`, `a`); IMDSv2 required with a hop limit of 1; **no role**, the server calls no AWS API (the buckets are Oracle's, with their own keys); termination protection (a removal is asked twice, here and in the plan); a swap file of 2 GB at the first start. Ubuntu's image on AWS opens no port of its own, so unlike the Oracle code the first start has no firewall to open: the security group is the only one.
 
-**What it leaves out: a budget alarm.** Google's needs the billing account's id, its own API and a role on that account, which is a second step; the owner sets an alert on the free credit in the console (Billing, Budgets & alerts), and the credit's end is written below when the account exists.
+**Is 4 GB enough?** Yes. The containers' limits in [`compose.server.yaml`](../../deploy/service/compose.server.yaml) add up to 1,792 MB (64 + 384 + 384 + 512 + 256 + 192), the swap file is 2 GB, production uses about 1.4 GB in all and about 4% of its processors on average, and Ubuntu, Podman and the watch take a few hundred MB more: about 1.5 GB is left. The processors have a baseline of 20% each (40% of the two), above the use; a longer burst above it is slow, not dear (credits "standard"), and `t4g.large` is the answer in a plan if it is ever needed.
 
-**Is 4 GB enough?** The containers' limits in [`compose.server.yaml`](../../deploy/service/compose.server.yaml) add up to 1,792 MB (64 + 384 + 384 + 512 + 256 + 192), the swap file is 2 GB, and production uses about 1.4 GB in all now; Ubuntu, Podman and the watch take a few hundred MB more, so there is about 1.5 GB of room. Yes. The processor is the weaker side: an e2-medium has one sustained processor that may burst to two, where the E5 had one and its sibling thread; if a run of many bots at once is slow, `machine_type = "e2-standard-2"` (a stop of the VM and a plan) is the answer, with no change of the service.
+**What of `deploy/service/server` was Oracle's own,** read and checked by its tests: the firewall of the image is in the Oracle code's first start and not in any script; the user is `ubuntu` on both; the unprivileged ports (`net.ipv4.ip_unprivileged_port_start`) and the packages are Ubuntu's; the pinned `age` and the images have an arm64 build, which is what the E5-less Ampere plan already needed; no script names a metadata address. Only the header of `prepare.sh` changed.
 
-**The login.** The CLI and Terraform of this project use a folder of their own, never the default one that holds other accounts, in every terminal that touches it:
+**The terminal** is the one that the sign-in's guide prepares ([identity, section 1](./identity.md#1-what-you-need-once)): the owner signs in with `aws login`, the profile `quaerentor-aws` carries that session, and the agent never signs in. From `deploy/terraform/hosting-aws`:
 
 ```bash
-export CLOUDSDK_CONFIG="$HOME/.config/gcloud-quaerentor" GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud-quaerentor/application_default_credentials.json"
+export AWS_PROFILE=quaerentor-aws AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 ```
 
-The owner signs in there by themselves, in the browser (`gcloud auth login`, then `gcloud auth application-default login`); an agent never does. The state is in the **same bucket** of Oracle's Object Storage as the other state, under the key `hosting-google/production.tfstate` (`backend.example.hcl`), so the two never meet; the files of the owner are `production-google.backend.hcl` and `production-google.tfvars` (git ignores both), made from `backend.example.hcl` and `example.tfvars` of the folder. The buckets of the files and of the backups stay in Oracle's storage with their keys, so no value of the service changes but the host and its key.
-
-**The plan,** from `deploy/terraform/hosting-google`, in a terminal with the export above and:
+(the second and third are for the state's bucket, which is Oracle's). The profile must be allowed to make EC2, VPC, Elastic IP and Budgets resources; a refusal names the missing right. The state is in the **same bucket** of Oracle's Object Storage as the other states, under the key `hosting-aws/production.tfstate` (`backend.example.hcl`), so they never meet; the two files of the owner are `production.backend.hcl` and `production.tfvars` of that folder (git ignores them), made from `backend.example.hcl` and `example.tfvars` there. The buckets of the files and of the backups stay in Oracle's storage with their keys, so no value of the service changes but the host and its key.
 
 ```bash
-export AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
-```
-
-```bash
-terraform init -reconfigure -backend-config=production-google.backend.hcl
+terraform init -reconfigure -backend-config=production.backend.hcl
 ```
 
 ```bash
-terraform plan -var-file=production-google.tfvars -out production-google.tfplan
+terraform plan -var-file=production.tfvars -out production.tfplan
 ```
 
-Read: `6 to add`, `machine_type` `e2-medium`, `deletion_protection` true, no `service_account`, the firewall's four ports; anything else, stop. Then `terraform apply production-google.tfplan`. If Google has no room in the zone (`ZONE_RESOURCE_POOL_EXHAUSTED`), the rest stays made: plan again with `-var zone=europe-west3-b` after the file (a zone that is not made yet is the only one that may change), read it and apply it. **The check:**
+Read: `16 to add`, `instance_type` `t4g.medium`, `credit_specification` `standard`, `http_tokens` `required`, `disable_api_termination` true, `encrypted` true, no `iam_instance_profile`, the four ports; anything else, stop. Then `terraform apply production.tfplan`. **The check:**
 
 ```bash
-ssh -i ~/.ssh/quaerentor-production ubuntu@"$(terraform output -raw website_address)" 'cloud-init status; uname -m; nproc; free -m; df -h /; swapon --show; ip -o link show | cut -d" " -f2,4-5'
+ssh -i ~/.ssh/quaerentor-production ubuntu@"$(terraform output -raw website_address)" 'cloud-init status; uname -m; nproc; free -m; df -h /; swapon --show'
 ```
 
-Good: `status: done`, `x86_64`, 2 processors, about 3,900 MB, about 48 GB of disk, a swap file of 2 GB, and a link with `mtu 1460` (Google's, not 1500: the first deployment's pulls and the first request through the API show whether the containers' network copes, which is the one thing here that only a real server shows). From your machine `curl -m 10 http://<address>` says **Connection refused** at once; a time-out means a closed port. The removal: set `deletion_protection` to false in `main.tf`, apply, then `terraform plan -destroy`, read and apply; the servers and all on them go.
-
-**The end of the credit** is written here when the account exists: **not yet known**. Two weeks before it the question returns: pay in Google, or move again.
+Good: `status: done`, `aarch64`, 2 processors, about 3,800 MB, about 39 GB of disk and a swap file of 2 GB. From your machine `curl -m 10 http://<address>` says **Connection refused** at once; a time-out means a closed port. The removal: set `disable_api_termination` to false in `main.tf`, apply, then `terraform plan -destroy`, read and apply; the machine and all on it go.

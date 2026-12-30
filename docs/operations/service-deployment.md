@@ -214,30 +214,22 @@ With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until
 3. `service.sh stop` on the old server, then the plan `ampere-and-e5` moves the address.
 4. Set `SERVICE_VM_HOST_KEY` to the new server's (the address stays) and run a normal deployment: it takes over, with a new queue whose schedules the API makes again, and asks Let's Encrypt for new certificates.
 
-### To a server in Google Cloud
+### To a server in AWS
 
-Task 16.12, from 2026-12-30. The address does not go from one provider to the other, so the move is the one above with the address changed **by the records**, and the old server stays where it is. The server is [hosting guide, section 6](./hosting.md#6-a-server-in-google-cloud); the buckets of the files and of the backups stay in Oracle's storage with their keys, so **no value of production changes but the host and its host key**. `<old>` and `<new>` are the two addresses (typed here, kept in no file of the repository). **O** is the owner, **A** the agent; the agent does everything but the four things that only the owner does (step 1), and runs a command that changes anything only after the owner's word for its step. The same SSH key (`~/.ssh/quaerentor-production`) and the same deployment key (`~/.ssh/quaerentor-deploy`) open both servers, so `SERVICE_VM_USER` and `SERVICE_VM_SSH_KEY` stay. Every command of the new project is in a terminal with the export of the hosting guide's section 6 (the folder `~/.config/gcloud-quaerentor`, never the default one).
+Task 16.12, from 2026-12-30. The address does not go from one provider to the other, so the move is the one above with the address changed **by the records**, and the old server stays where it is. The server is an EC2 machine in the AWS account that holds the sign-in ([hosting guide, section 6](./hosting.md#6-a-server-in-aws)); the buckets of the files and of the backups stay in Oracle's storage with their keys, so **no value of production changes but the host and its host key**. `<old>` and `<new>` are the two addresses (typed here, kept in no file of the repository). **O** is the owner, **A** the agent; the agent does everything but the three things that only the owner does (step 1), and runs a command that changes anything only after the owner's word for its step. The same SSH key (`~/.ssh/quaerentor-production`) and the same deployment key (`~/.ssh/quaerentor-deploy`) open both servers, so `SERVICE_VM_USER` and `SERVICE_VM_SSH_KEY` stay. Every command of AWS is in a terminal with the export of the hosting guide's section 6 (`AWS_PROFILE=quaerentor-aws`, as the sign-in's guide prepares it).
 
 **Before the window, the old service untouched and the site up** (the site is not away at any of steps 1 to 8):
 
-1. **O: the four things.** The Google account with its free credit and its card (Google's page alone); the sign-in in the browser, `gcloud auth login` and `gcloud auth application-default login` in a terminal with the export; a "yes" to each plan; and the DNS records of Cloudflare (step 2 here, and step 11). The agent says "ready" when it has what it needs, and never signs in or touches the default folder of gcloud.
+1. **O: the three things.** The sign-in, `aws login` (again when its session has ended, which a command of the agent that is refused says); a "yes" to the plan (and to each later one); and the DNS records of Cloudflare (step 2 here, and step 11). The agent says "ready" when it has what it needs, and never signs in.
 2. **O:** in Cloudflare the time to live of the two `A` records (the domain and `www`) is 1 minute, as long ago as its old value (`dig +noall +answer <domain> A @1.1.1.1` shows 60 or less). *Back:* the old value again.
-3. **A:** the project, with the owner's billing account:
+3. **A:** the profile answers, in the account that holds the sign-in (read-only):
 
    ```bash
-   gcloud billing accounts list --format='value(name,open)'
+   aws sts get-caller-identity --profile quaerentor-aws --query Arn --output text
    ```
 
-   ```bash
-   gcloud projects create <project id> --name=quaerentor-production
-   ```
-
-   ```bash
-   gcloud billing projects link <project id> --billing-account=<the billing account's id>
-   ```
-
-   *Expect:* `gcloud billing projects describe <project id> --format='value(billingEnabled)'` says `True`. *Back:* `gcloud projects delete <project id>` (kept 30 days).
-4. **A, then O's "yes" to the plan:** the server, as in the hosting guide's section 6: `init`, `plan`, read, `apply`. *Expect* `6 to add, 0 to change, 0 to destroy`, then the check there (`x86_64`, 2 processors, a swap file, port 80 refused at once); `terraform output -raw website_address` is `<new>`. *Back:* remove the protection and `terraform plan -destroy`, as there: the site was never touched.
+   *Expect:* an ARN of the owner's, not an error. *Back:* nothing to undo.
+4. **A, then O's "yes" to the plan:** the server, as in the hosting guide's section 6: `init`, `plan`, read, `apply`. *Expect* `16 to add, 0 to change, 0 to destroy`: the network (7), the group and its five rules, the key, the machine, the elastic address and its association, the budget; then the check there (`aarch64`, 2 processors, about 3,800 MB, about 39 GB, a swap file; port 80 refused at once); `terraform output -raw website_address` is `<new>`. AWS sends one email to confirm the budget's alarm: the owner opens its link once. If AWS has no room for the type in the zone (`InsufficientInstanceCapacity`), plan again with `-var zone_letter=b`. *Back:* set `disable_api_termination` to false in `main.tf`, apply, and `terraform plan -destroy`, as there: the site was never touched.
 5. **A:** the server prepared, as in section 3 above with `<new>` and the branch `main`, and its host key and address as the **next** server:
 
    ```bash
@@ -252,7 +244,7 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
    printf %s <new> | gh secret set SERVICE_NEXT_VM_HOST --env production
    ```
 
-   *Expect:* the last line of the script names Podman, Compose and `age` 1.4.0. **Two things only a Google server shows,** to look at once: Google's guest agent writes the owner's key into `authorized_keys`, and the line of the deployment key must stay there after it (`ssh -i ~/.ssh/quaerentor-production ubuntu@<new> 'sleep 70; grep -c ssh-gate ~/.ssh/authorized_keys'` says `1`; the standby's deployment in step 6 is the proof that its key works); and the link's MTU is 1460, so the pulls of the deployment and a large answer of the API through Caddy are the check of the containers' network (a pull that stalls is the sign; the fix is a `mtu` option of the compose network, a change of its own). If the database has a list of allowed addresses (Neon, IP Allow), add `<new>` now. *Back:* `gh secret delete SERVICE_NEXT_VM_HOST --env production`, and the same for `SERVICE_NEXT_VM_HOST_KEY`.
+   *Expect:* the last line of the script names Podman, Compose and `age` 1.4.0 (the arm64 one: the images of the service are made for both architectures, and the standby's deployment in step 6 is the proof that they run here). If the database has a list of allowed addresses (Neon, IP Allow), add `<new>` now. *Back:* `gh secret delete SERVICE_NEXT_VM_HOST --env production`, and the same for `SERVICE_NEXT_VM_HOST_KEY`.
 6. **A:** the release **stands by**: the same commit that runs, no runner, plain HTTP on the server itself. From here to the takeover **nothing merges into `main`** (a merge deploys to `<old>` and leaves this one behind; if it happens, run this step again):
 
    ```bash
@@ -334,7 +326,7 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
     ```
 
     *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy** (the buckets stay in use), and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: that guard was made for plans that are not this one, and a task changes it, not this step. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none. Not tried against an account before 2026-12-30.
-17. **A:** the end of the Google credit is written in [the hosting guide](./hosting.md#6-a-server-in-google-cloud), and the owner's reminder is set two weeks before it.
+17. **A:** after a week, the cost: the budget's alarm is at 45 USD a month, and what the machine really costs is read once (`aws ce get-cost-and-usage --time-period Start=<day>,End=<day a week later> --granularity DAILY --metrics UnblendedCost --profile quaerentor-aws`, if Cost Explorer is on in the account) and written in the hosting guide.
 
 **How long the site is away,** by step: 1 to 8, not at all; 9, about 20 seconds; 10, none more; 11, about a minute of the owner's work, in which a visitor's resolver may still hold `<old>`, which has nothing running (the time to live of 1 minute bounds it); 12, about 4 to 5 minutes of the workflow and 30 seconds to 2 minutes for Caddy's certificate; 13, none. **In all about 7 to 9 minutes; 15 is the longest to wait before the way back**, which itself takes about 4 minutes. No scheduled run is in the window, and the new queue's schedules are the old ones made again by the API.
 
