@@ -4254,3 +4254,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done. #900, squash 5f841014, 21 checks green, the tree of the merge equal to the head of the pull request
 - **For the note of the release:** the page Defaults has the search services of a new bot. One migration, `20270107120000_new_bot_search`. **The way back is heavier than by 28.6 alone:** every bot made on `0.2.16` holds a source of Bing News, off, which `0.2.15` cannot read, so `docs/operations/going-back-bing-news.sql` is needed for each of them
 - **Usage:** 5-hour 49% (resets 02:40), weekly 88%
+
+### 2026-12-31 01:24 — decision D0: 28.9 starts before row 66 ends
+- **Choice:** it needs 28.7 alone, which is merged, and shares no area with 28.8, the last of row 66 · **Decided by:** orchestrator
+
+### 2026-12-31 01:24 — step 10r started
+- **Unit:** 28.9
