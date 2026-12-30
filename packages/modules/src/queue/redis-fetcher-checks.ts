@@ -96,7 +96,8 @@ export class RedisFetcherChecks implements FetcherChecks {
 
 const OUTCOMES: readonly string[] = Object.values(FETCHER_CHECK_OUTCOME)
 
-function askOf(text: string): { id: string; at: number; ask: FetcherCheckAsk } | undefined {
+/** The ask in a text of the list, or nothing when it is none: what another version or a stray write left is never taken up. */
+export function askOf(text: string): { id: string; at: number; ask: FetcherCheckAsk } | undefined {
   try {
     const value = JSON.parse(text) as { id?: unknown; at?: unknown; name?: unknown; trustNewCertificate?: unknown }
     if (typeof value.id !== 'string' || typeof value.at !== 'number' || typeof value.name !== 'string') return undefined
@@ -110,7 +111,8 @@ function askOf(text: string): { id: string; at: number; ask: FetcherCheckAsk } |
   }
 }
 
-function resultOf(text: string): FetcherCheckResult | undefined {
+/** The result in a text that a runner wrote, or nothing when it is none. */
+export function resultOf(text: string): FetcherCheckResult | undefined {
   try {
     const value = JSON.parse(text) as { outcome?: unknown; detail?: unknown; pinned?: unknown }
     if (typeof value.outcome !== 'string' || !OUTCOMES.includes(value.outcome)) return undefined

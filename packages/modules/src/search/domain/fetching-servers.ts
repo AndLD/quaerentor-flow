@@ -1,6 +1,5 @@
 // The fetching servers of the outside reads (record 0015, task 28.4): who may read which source, and what may leave the main server at all.
 import { isIP } from 'node:net'
-import { FETCHER_PROBLEM, type FetcherProblem } from '@quaerentor/contracts'
 import type { SecretPlace } from '@quaerentor/kernel'
 import { GOOGLE_NEWS_SOURCE, sourceOfAddress } from './outside-limit.js'
 
@@ -173,6 +172,10 @@ export const fetcherSecretPlace = (name: string): SecretPlace => ({
   field: 'secret'
 })
 
+/** What is wrong with the address of a server: the key of the page's text for it, which the contracts name too (`FETCHER_PROBLEM`). */
+export type AddressProblem =
+  'address-unreadable' | 'address-not-web' | 'address-holds' | 'address-main' | 'address-machine' | 'address-needs-tls'
+
 /** The names that the services of the main server have on the network of the compose file: a fetching server is never one of them. */
 export const MAIN_SERVER_HOSTS: readonly string[] = ['localhost', 'api', 'runner', 'web', 'caddy', 'postgres', 'redis']
 
@@ -217,24 +220,24 @@ export function isMachineAddress(address: string, machine: MachineIdentity): boo
  * never the main server's own (the services of the compose file) nor the machine's (its names, its loopback and link-local addresses, its interfaces). A name that
  * resolves to such an address is judged by the caller, which asks the resolver.
  */
-export function fetcherAddressProblem(address: string, machine: MachineIdentity): FetcherProblem | undefined {
+export function fetcherAddressProblem(address: string, machine: MachineIdentity): AddressProblem | undefined {
   const url = URL.parse(address)
-  if (url === null) return FETCHER_PROBLEM.AddressUnreadable
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return FETCHER_PROBLEM.AddressNotWeb
+  if (url === null) return 'address-unreadable'
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'address-not-web'
   if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '' || url.pathname !== '/') {
-    return FETCHER_PROBLEM.AddressHolds
+    return 'address-holds'
   }
   const host = bare(url.hostname).replace(/\.$/, '')
-  if (MAIN_SERVER_HOSTS.includes(host) && host !== 'localhost') return FETCHER_PROBLEM.AddressMain
+  if (MAIN_SERVER_HOSTS.includes(host) && host !== 'localhost') return 'address-main'
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     machine.names.has(host) ||
     isMachineAddress(host, machine)
   ) {
-    return FETCHER_PROBLEM.AddressMachine
+    return 'address-machine'
   }
   const onTheNetworkOfTheDeployment = !host.includes('.') && !host.includes(':')
-  if (url.protocol === 'http:' && !onTheNetworkOfTheDeployment) return FETCHER_PROBLEM.AddressNeedsTls
+  if (url.protocol === 'http:' && !onTheNetworkOfTheDeployment) return 'address-needs-tls'
   return undefined
 }

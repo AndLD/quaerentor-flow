@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { jest } from '@jest/globals'
-import { Redis } from 'ioredis'
 import { FETCHER_CHECK_OUTCOME } from '@quaerentor/kernel'
-import { RedisFetcherChecks } from '../../../../src/queue/redis-fetcher-checks.js'
+import { askOf, RedisFetcherChecks, resultOf } from '../../../../src/queue/redis-fetcher-checks.js'
 import { RedisFetcherLoad } from '../../../../src/queue/redis-fetcher-load.js'
 
 const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
@@ -56,14 +55,10 @@ describe('what the admin area and the runners say to each other on a real Redis'
     })
 
     it('does not take up an ask that has waited past the time of the page that made it', async () => {
-      const direct = new Redis(redisUrl)
-      closers.push(() => {
-        direct.disconnect()
-      })
-      await direct.lpush(
-        `${prefix}:fetcher-checks`,
-        JSON.stringify({ id: randomUUID(), at: Date.now() - 60_000, name: 'second', trustNewCertificate: false })
-      )
+      // A page whose clock was a minute behind made it, and is still waiting
+      const old = checks(() => Date.now() - 60_000)
+      const waiting = old.ask({ name: 'second', trustNewCertificate: false }, 1500)
+      await settle(100)
       const asked: string[] = []
       const serving = checks().serve((ask) => {
         asked.push(ask.name)
@@ -74,56 +69,40 @@ describe('what the admin area and the runners say to each other on a real Redis'
       await settle(500)
 
       expect(asked).toEqual([])
+      expect(await waiting).toEqual({ outcome: FETCHER_CHECK_OUTCOME.NoRunner })
     })
 
-    it('passes what is not an ask, and answers no runner to an answer that is not one', async () => {
-      const direct = new Redis(redisUrl)
-      closers.push(() => {
-        direct.disconnect()
-      })
-      const asked: string[] = []
-      const serving = checks().serve((ask) => {
-        asked.push(ask.name)
-        return Promise.resolve({ outcome: FETCHER_CHECK_OUTCOME.Ok })
-      })
-      closers.push(() => serving.stop())
-      await direct.lpush(`${prefix}:fetcher-checks`, 'not json')
-      await direct.lpush(`${prefix}:fetcher-checks`, JSON.stringify({ id: 1 }))
-      await settle(300)
-      expect(asked).toEqual([])
-    })
-
-    it('says no runner when Redis does not answer, and for an answer that is not JSON', async () => {
+    it('says no runner when Redis does not answer', async () => {
       const away = new RedisFetcherChecks('redis://127.0.0.1:9', prefix)
       expect(await away.ask({ name: 'second', trustNewCertificate: false }, 300)).toEqual({
         outcome: FETCHER_CHECK_OUTCOME.NoRunner
       })
-
-      const direct = new Redis(redisUrl)
-      closers.push(() => {
-        direct.disconnect()
-      })
-      const asking = checks().ask({ name: 'second', trustNewCertificate: false }, 3000)
-      await settle(200)
-      const [body] = await direct.lrange(`${prefix}:fetcher-checks`, 0, -1)
-      const { id } = JSON.parse(body ?? '{}') as { id: string }
-      await direct.set(`${prefix}:fetcher-check:${id}`, 'not json')
-
-      expect(await asking).toEqual({ outcome: FETCHER_CHECK_OUTCOME.NoRunner })
     })
 
-    it('says no runner to an answer that is not a result of a check', async () => {
-      const direct = new Redis(redisUrl)
-      closers.push(() => {
-        direct.disconnect()
-      })
-      const asking = checks().ask({ name: 'second', trustNewCertificate: false }, 3000)
-      await settle(200)
-      const [body] = await direct.lrange(`${prefix}:fetcher-checks`, 0, -1)
-      const { id } = JSON.parse(body ?? '{}') as { id: string }
-      await direct.set(`${prefix}:fetcher-check:${id}`, JSON.stringify({ outcome: 'something else' }))
+    it('says no runner to an answer that is no result of a check', async () => {
+      const serving = checks().serve(() => Promise.resolve({ outcome: 'something else' as never }))
+      closers.push(() => serving.stop())
 
-      expect(await asking).toEqual({ outcome: FETCHER_CHECK_OUTCOME.NoRunner })
+      expect(await checks().ask({ name: 'second', trustNewCertificate: false }, 3000)).toEqual({
+        outcome: FETCHER_CHECK_OUTCOME.NoRunner
+      })
+    })
+
+    it('takes an ask and a result for what they are and nothing else', () => {
+      expect(askOf('not json')).toBeUndefined()
+      expect(askOf(JSON.stringify({ id: 1 }))).toBeUndefined()
+      expect(askOf(JSON.stringify({ id: 'a', at: 5, name: 'second' }))).toEqual({
+        id: 'a',
+        at: 5,
+        ask: { name: 'second', trustNewCertificate: false }
+      })
+      expect(resultOf('not json')).toBeUndefined()
+      expect(resultOf(JSON.stringify({ outcome: 'something else' }))).toBeUndefined()
+      expect(resultOf(JSON.stringify({ outcome: 'ok', detail: 'fine', pinned: true }))).toEqual({
+        outcome: 'ok',
+        detail: 'fine',
+        pinned: true
+      })
     })
 
     it('goes on serving when the handler is slow, one ask after the other', async () => {
