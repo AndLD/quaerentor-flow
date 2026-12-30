@@ -4168,3 +4168,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-30:** "we want to migrate our server the most safe way for currently working bots on our production"
 - **Read on production:** four active bots run at 18:06, 19:06, 20:09 and 21:09; no run at work; the queue holds the repeating schedules alone
 - **Choice:** the switch is in the morning, with the whole day before the first run; one runner at any moment; before it, a few real reads from the new address, since an address of AWS may be refused where Oracle's is not, and no switch when they are; after it, the four schedules compared, a test run, and the evening's runs watched; the old server stays stopped and whole through them and a night's backup · **Decided by:** owner (the aim), orchestrator (the gates)
+
+### 2026-12-30 21:51 — decision D1: the move leaves the bot 0.1.1 as it is (16.12)
+- **By the owner, on 2026-12-30:** the bot 0.1.1 is kept where it works now, as it is
+- **Found:** the takeover by `deploy.yml` on `main` would restart it on its own VM; a run on a release branch skips that job, and `release/0.2.15` has the same tree as `main`
+- **Choice:** the standby and the takeover run on `release/0.2.15`, and the start time of its container is compared before and after. Its VM is an Always Free shape (`VM.Standard.E2.1.Micro`) and no part of the move · **Decided by:** owner (kept as it is), orchestrator (the branch)
