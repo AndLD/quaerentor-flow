@@ -39,6 +39,11 @@ run "one_small_machine_in_frankfurt" {
   }
 
   assert {
+    condition     = length(toset([aws_lightsail_key_pair.service.name, aws_lightsail_instance.host.name, aws_lightsail_static_ip.website.name])) == 3
+    error_message = "Lightsail wants one name for one thing of a region, whatever its kind: the key, the machine and the address differ."
+  }
+
+  assert {
     condition     = length(aws_lightsail_instance.host.add_on) == 0
     error_message = "No add-on: the automatic snapshot costs."
   }
@@ -85,7 +90,7 @@ run "the_machine_is_deleted_on_the_day_and_the_address_after_it" {
   }
 
   assert {
-    condition     = one(aws_scheduler_schedule.delete_machine.target).arn == "arn:aws:scheduler:::aws-sdk:lightsail:deleteInstance" && jsondecode(one(aws_scheduler_schedule.delete_machine.target).input).InstanceName == "quaerentor-production" && jsondecode(one(aws_scheduler_schedule.delete_machine.target).input).ForceDeleteAddOns
+    condition     = one(aws_scheduler_schedule.delete_machine.target).arn == "arn:aws:scheduler:::aws-sdk:lightsail:deleteInstance" && jsondecode(one(aws_scheduler_schedule.delete_machine.target).input).InstanceName == "quaerentor-production-server" && jsondecode(one(aws_scheduler_schedule.delete_machine.target).input).ForceDeleteAddOns
     error_message = "It calls Lightsail's own API for the one machine."
   }
 
