@@ -319,6 +319,11 @@
       "title": "Żądania danych",
       "lead": "Zewnętrzne domeny, które wywołują żądania danych użytkowników, jak poszły te wywołania, oraz lista blokad domen, do których żadne żądanie nie może sięgnąć."
     },
+    "outsideSources": "Źródła zewnętrzne",
+    "outsideSourcesPage": {
+      "title": "Źródła zewnętrzne",
+      "lead": "Źródła, z których serwis czyta z zewnątrz: limit każdego, który można zmienić lub wyłączyć, próby, kolejka, pauza po odmowie, co wyszło z zapytań i które serwery je wykonują."
+    },
     "search": "Wyszukiwanie",
     "searchPage": {
       "title": "Wyszukiwanie",
@@ -3329,7 +3334,10 @@
       "readers_cleanup": "Zmieniono czyszczenie czytelników",
       "bots_library_landing_list": "Zmieniono listę strony głównej",
       "bots_library_landing_copy": "Kolejność listy strony głównej przekazano pozostałym listom",
-      "bots_library_landing_settings": "Ustawiono liczby strony głównej"
+      "bots_library_landing_settings": "Ustawiono liczby strony głównej",
+      "outside_limit_set": "Ustawiono limit źródła zewnętrznego",
+      "outside_limit_reset": "Przywrócono domyślny limit źródła zewnętrznego",
+      "outside_pause_end": "Zakończono pauzę źródła zewnętrznego"
     }
   },
   "AdminPosts": {
@@ -4292,6 +4300,104 @@
     "nothingBlocked": "Żadna domena nie jest zablokowana.",
     "unblock": "Zdejmij z listy",
     "unblockFor": "Zdejmij domenę {domain} z listy blokad"
+  },
+  "AdminOutsideSources": {
+    "read": "Odczytaj ponownie",
+    "reading": "Odczytuję…",
+    "reach": "Zmiana działa od następnego zapytania. Proces, który jej nie zrobił, odczyta ją w ciągu {seconds, number} s; nic się nie restartuje.",
+    "sourcesTitle": "Źródła z nazwą",
+    "sourcesLead": "Źródła, z których serwis czyta z zewnątrz i które mają własną nazwę. Każde ma jeden limit dla wszystkich botów, wszystkich procesów i wszystkich serwerów razem: pauzę między dwoma zapytaniami, liczbę zapytań na minutę i na godzinę oraz liczbę jednoczesnych. Odstępy między próbami są takie same dla wszystkich źródeł i nie zmienia się ich tutaj.",
+    "hostsTitle": "Hosty, o które pytano w ostatnich dniach",
+    "hostsLead": "Każda inna strona, o którą pytano w ciągu ostatnich 7 dni lub która ma własny limit, najpierw te z największymi kłopotami: kanały biblioteki i botów użytkowników oraz zapytania o dane. Zapisywany jest tylko host, nigdy adres, jego parametry ani odpowiedź.",
+    "noHosts": "W ciągu ostatnich 7 dni nie pytano o żadne inne hosty.",
+    "firstOf": "Pierwsze {shown} z {total} hostów.",
+    "names": {
+      "google-news": "Google News",
+      "feeds": "Kanały i strony"
+    },
+    "setByAdmin": "Ustawił admin.",
+    "isDefault": "Obowiązuje limit serwisu.",
+    "limitTitle": "Co wstrzymuje zapytania",
+    "nothingHoldsBack": "Nic nie wstrzymuje zapytań: wychodzą od razu, gdy tylko boty o nie poproszą.",
+    "queueTitle": "Czeka teraz",
+    "nothingWaits": "Żadne zapytanie nie czeka na swoją kolej.",
+    "waiting": "{count, plural, one {# zapytanie czeka} few {# zapytania czekają} many {# zapytań czeka} other {# zapytania czeka}}, najdłużej {seconds, number} s.",
+    "fetchedTitle": "Pobiera",
+    "fetchedBy": "{servers}",
+    "fetchedByNone": "Żaden serwer: nikt teraz go nie czyta.",
+    "mainServer": "serwer główny",
+    "pauseTitle": "Pauza po odmowie",
+    "notPaused": "Bez pauzy.",
+    "pausedUntil": "Pauza dla wszystkich botów do {time}, po tym jak strona odmówiła zapytaniu.",
+    "endPause": "Zakończ pauzę",
+    "working": "Pracuję…",
+    "countsTitle": "Zapytania",
+    "last24h": "24 godziny",
+    "last7d": "7 dni",
+    "countsLabel": "Co wyszło z zapytań {source}",
+    "counts": {
+      "requests": "Zapytania",
+      "refused": "Odmowy strony (429 i podobne)",
+      "triedAgain": "Ponowione",
+      "failed": "Nieudane, bez odpowiedzi",
+      "empty": "Odpowiedzi bez pozycji",
+      "leftOut": "Pominięte wyszukiwania",
+      "noTurn": "Nie doczekały się kolejki"
+    },
+    "changeLimit": "Zmień limit",
+    "summary": {
+      "pause": "Pauza od {from, number} do {to, number} s między dwoma zapytaniami",
+      "pauseFixed": "Pauza {seconds, number} s między dwoma zapytaniami",
+      "perMinute": "Najwyżej {count, number} zapytań na minutę",
+      "perHour": "Najwyżej {count, number} zapytań na godzinę",
+      "atOnce": "Najwyżej {count, number} zapytań jednocześnie",
+      "tries": "{count, plural, one {# próba} few {# próby} many {# prób} other {# próby}} na zapytanie, pierwsza też się liczy"
+    },
+    "limit": {
+      "formLabel": "Limit {source}",
+      "pauseFrom": "Pauza od (sekund)",
+      "pauseTo": "Pauza do (sekund)",
+      "perMinute": "Najwięcej zapytań na minutę",
+      "perHour": "Najwięcej zapytań na godzinę",
+      "atOnce": "Najwięcej zapytań jednocześnie",
+      "tries": "Prób na zapytanie",
+      "triesHint": "Od {min} do {max}; pierwsza się liczy, więc 1 znaczy bez drugiej próby.",
+      "emptyIsOff": "Pusta część jest wyłączona. Gdy puste są wszystkie części, nic nie wstrzymuje zapytań. Pauzę dla każdego zapytania losuje się między jej końcami; ta sama liczba na obu końcach to stała pauza i nigdy nie jest dłuższa niż 60 sekund.",
+      "save": "Zapisz limit",
+      "saving": "Zapisuję…",
+      "switchOff": "Wyłącz limit",
+      "switchOn": "Włącz limit",
+      "putBack": "Przywróć domyślny",
+      "working": "Pracuję…",
+      "errors": {
+        "pauseOrder": "Początek pauzy jest większy niż jej koniec.",
+        "pauseLong": "Pauza nigdy nie jest dłuższa niż {seconds, number} s, aby jedna pomyłka ręki nie zatrzymała wszystkich botów.",
+        "pauseShape": "Podaj oba końce pauzy w sekundach, na przykład 2 i 3, albo zostaw oba puste.",
+        "count": "Liczba całkowita od 1 do {most, number} albo puste.",
+        "tries": "Liczba całkowita od {min} do {max}."
+      }
+    },
+    "fetchers": {
+      "title": "Serwery pobierające",
+      "lead": "Serwer główny i serwery z listy, czy odpowiedziały na ostatnie zapytanie, które do nich poszło, i co każdy z nich czyta.",
+      "onlyMain": "Na liście nie ma innych serwerów: wszystko pobiera serwer główny.",
+      "main": "Serwer główny",
+      "columns": {
+        "name": "Serwer",
+        "address": "Adres publiczny",
+        "state": "Stan",
+        "reads": "Czyta"
+      },
+      "paused": "Wstrzymany: nie bierze nowych zapytań",
+      "answers": "Odpowiada",
+      "answersSince": "Odpowiada od {time}",
+      "silentSince": "Nie odpowiada od {time}",
+      "notAsked": "Jeszcze nie pytano",
+      "readsAll": "Wszystko",
+      "readsNothing": "Nic: nie ma jeszcze reguły",
+      "readsOnly": "Tylko {sources}",
+      "readsExcept": "Wszystko oprócz {sources}"
+    }
   },
   "AdminLibrary": {
     "search": "Szukaj",

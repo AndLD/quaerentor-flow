@@ -25,6 +25,7 @@ import type {
   ContentStateList,
   EmailLogList,
   NoticeAudience,
+  OutsideSources,
   PendingDeletionList,
   ReaderBotOptionList,
   ReaderLinkList,
@@ -60,6 +61,12 @@ export async function readContent(): Promise<ContentStateList['entries']> {
 export async function readDataRequestHosts(): Promise<DataRequestHostList> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/data-requests'), 'the data requests')
+}
+
+/** The outside sources with their limits, queues and servers, asked of the API on the server. */
+export async function readOutsideSources(): Promise<OutsideSources> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/outside-sources'), 'the outside sources')
 }
 
 /** The global block list of domains, asked of the API on the server. */

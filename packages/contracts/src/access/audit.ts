@@ -98,7 +98,11 @@ export const AUDIT_ACTION = {
   ReaderAddBack: 'reader.add_back',
   ReaderLanguage: 'reader.language',
   ReaderDelete: 'reader.delete',
-  ReadersCleanup: 'readers.cleanup'
+  ReadersCleanup: 'readers.cleanup',
+  /** The limit of an outside source was set, or put back to the default (task 28.5), and a refusal's pause of a source was ended by hand. */
+  OutsideLimitSet: 'outside_limit.set',
+  OutsideLimitReset: 'outside_limit.reset',
+  OutsidePauseEnd: 'outside_pause.end'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -133,7 +137,9 @@ export const AUDIT_TARGET = {
   /** An invitation link, by its id and never its code. */
   ReaderLink: 'reader_link',
   /** The clean-up settings of the readers, which no one id names. */
-  Readers: 'readers'
+  Readers: 'readers',
+  /** An outside source, by its name or its host and never an address (task 28.5). */
+  OutsideSource: 'outside_source'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

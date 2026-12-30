@@ -1,4 +1,4 @@
-import type { Logger } from '@quaerentor/kernel'
+import type { FetcherStates, Logger } from '@quaerentor/kernel'
 import {
   type FetchingServer,
   type FetchingSnapshot,
@@ -38,7 +38,9 @@ class Tracked implements OutsideTransport {
   constructor(
     readonly key: string,
     private readonly inner: OutsideTransport,
-    private readonly now: () => number
+    private readonly now: () => number,
+    /** Told after each request whether the server answered it: the page of the admins shows it (28.5). */
+    private readonly saw: (answers: boolean) => void = () => undefined
   ) {}
 
   get address(): string {
@@ -48,9 +50,13 @@ class Tracked implements OutsideTransport {
   async fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> {
     this.inFlight += 1
     try {
-      return await this.inner.fetch(spec)
+      const answer = await this.inner.fetch(spec)
+      this.saw(true)
+      return answer
     } catch (error) {
       if (error instanceof TransportUnavailable) this.downUntil = this.now() + (error.busy ? BUSY_MS : DOWN_MS)
+      // A request that the site refused or that failed was answered by the server: only one that was never sent says it does not answer
+      this.saw(!(error instanceof TransportUnavailable) || error.busy)
       throw error
     } finally {
       this.inFlight -= 1
@@ -72,6 +78,8 @@ export interface FetchingChoiceParts {
   readonly transportOf: (server: FetchingServer) => OutsideTransport | undefined
   readonly log: Logger
   readonly now?: () => number
+  /** Where what a request saw of a server is kept for the admins' page (28.5); none keeps nothing. */
+  readonly states?: FetcherStates
   /** A process that holds no key of the secrets (the API) reads built in whatever the list says. */
   readonly builtInOnly?: boolean
 }
@@ -173,7 +181,9 @@ export class FetchingChoice implements TransportChoice {
       if (transport === undefined) {
         const inner = this.opened(server)
         if (inner === undefined) continue
-        transport = new Tracked(key, inner, this.now)
+        transport = new Tracked(key, inner, this.now, (answers) => {
+          this.parts.states?.record(server.name, answers)
+        })
       }
       now.set(key, transport)
       servers.push({ server, transport })

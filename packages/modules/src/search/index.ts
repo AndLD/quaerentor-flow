@@ -37,3 +37,17 @@ export { FETCHING_KEPT_MS, FetchingChoice } from './application/fetching-choice.
 export { TransportUnavailable } from './application/outside-transport.js'
 export { fetcherSecretPlace } from './domain/fetching-servers.js'
 export { createFetcherSecretRotation } from './infrastructure/outside/fetcher-secret-rotation.js'
+export { type LimitSettings, SourceLimits } from './application/outside-limits.js'
+export { PrismaSourceLimits } from './infrastructure/outside/prisma-source-limits.js'
+export { DEFAULT_LIMITS, isUnlimited, MAIN_ADDRESS, NO_LIMIT, type SourceLimit } from './domain/outside-limit.js'
+export {
+  MAIN_SERVER,
+  mainReads,
+  mayRead,
+  NAMED_SOURCES,
+  type FetchingServer,
+  type FetchingSnapshot,
+  type ReadsRule
+} from './domain/fetching-servers.js'
+export type { FetchingStore } from './application/fetching-choice.js'
+export { LIMITS_KEPT_MS } from './application/outside-limits.js'
