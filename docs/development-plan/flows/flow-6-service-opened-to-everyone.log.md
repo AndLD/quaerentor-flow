@@ -4081,3 +4081,38 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 18:02 — step 10q started
 - **Executor:** session · **Worker:** `local_31957f25-a76e-4574-ba20-bc6fb281a0de` (f6-r63-cut-0-2-15) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 63
+
+### 2026-12-30 19:29 — decision D3: `0.2.15` is merged and released, by the owner's word
+- **By the owner, on 2026-12-30:** "Complete and cut 0.2.15 ... without asking me", and "I approve their merges into main and the deployments"
+- **Before the merge:** the note read whole against the orchestrator's own list and the five migrations; nothing to correct. Production: 3 users, 10 bots, 4 of them active; the super-admin role holds `requests.block`; Redis at 10.5 MB of 128; no variable to set. The merge waited for two runs: the service's of 19:06, and that of `0.1.1`, which Gemini's 503 held until 19:12. The VM's log is kept (`news-bot-0.2.14.log`)
+- **What a stop does to a run,** tried by the cut's worker on a throwaway Redis: a search that waits is read again from its start a minute after one stop, and is given up when a second stop comes within that minute. So no merge and no way back within two minutes of another stop of the runner
+- **The release:** #884, merged at 19:13 by a merge commit (dc8fcc8e), 21 checks green; the deployment (run 52799891468) green in all its jobs at 19:17; the tag `v0.2.15`
+
+### 2026-12-30 19:29 — decision D0: production is looked over on `0.2.15`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit, no `fetcher` and nothing on port 3003, the five migrations applied, both new permissions in the super-admin role, the three new tables empty, the same counts as before, no warning and no error in the logs of the API, the runner and the web; the runner at 171 MB of 512, Redis at 10.2 MB
+- **`0.1.1`:** labelled `0.2.15`, started, its admin bot polls; its code is the same as in `0.2.14`
+- **The website:** the pages asked in Ukrainian, English and German answer
+- **Not checked yet:** the first scheduled runs (from 20:09), Redis a day after, the new admin pages with a signed-in person, the new texts by readers of French, German, Polish and Russian
+
+### 2026-12-30 19:29 — step 10q ended: done
+- **Status:** done, `0.2.15` is on both servers; `main` goes back into `develop` by a merge commit (#888)
+- **Points of the cut's worker, open, no issue yet:** the page of a run reads `searchesLeftOut` with no guard, which shows only on the way back; nothing closes the queue's worker when the runner stops; `fetching-servers-door.test.ts` ("share one limit") fails now and then by chance under load
+
+### 2026-12-30 19:29 — decision D0: wave 63 done; wave 64 started: 28.6, I-239, I-241
+- **Units:** 28.6 (3 SP), I-239 (2 SP) and I-241 (3 SP), the first of `0.2.16`, released with "Go:" at 19:20, after the look at production
+- **Gate:** 5-hour 15% (resets 2026-12-30T19:40:00Z), weekly 76% (resets 2027-01-03T21:00:00Z), account 2; it fits both windows
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** 28.6
+- **Executor:** session · **Worker:** `local_7ff8f1ed-452c-48e4-974e-ee5f16f8953e` (f6-r64-28-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 64
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** I-239
+- **Executor:** session · **Worker:** `local_1414398f-2106-48ca-afe7-d2b1df768cd4` (f6-r64-i-239) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 64
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** I-241
+- **Executor:** session · **Worker:** `local_95563d25-5cea-4654-9a84-93cbb63d43e2` (f6-r64-i-241) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus of the permissions · **Permissions:** auto · its own worktree
+- **Wave:** row 64
