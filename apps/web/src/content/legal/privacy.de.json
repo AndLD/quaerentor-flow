@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29",
+  "version": "2026-12-31",
   "title": "Datenschutzerklärung",
   "lead": "Dies ist eine Übersetzung. Weichen die Fassungen voneinander ab, gilt die ukrainische. Hier steht, was Quaerentor Flow über Sie speichert, warum, an wen es weitergegeben wird und wie lange. Der Eigentümer, der oben auf dieser Seite genannt ist, eine Privatperson, ist dafür verantwortlich.",
   "sections": [
@@ -33,10 +33,12 @@
     {
       "heading": "3. Wer es sonst erhält",
       "items": [
-        "Amazon Web Services: die Anmeldung (Cognito) und die E-Mails des Dienstes (SES).",
-        "Die Datenbank und die Server: Neon (PostgreSQL in Frankfurt) und Oracle Cloud für die Server, die Dateien und die verschlüsselten Sicherungen.",
+        "Amazon Web Services: die Server (in Frankfurt, Deutschland), die Anmeldung (Cognito) und die E-Mails des Dienstes (SES).",
+        "Die Datenbank: Neon (PostgreSQL in Frankfurt). Die Dateien und die verschlüsselten Sicherungen: Oracle Cloud.",
         "Google: der Text, den das Sprachmodell eines Bots liest, also Ihre Themen und das, was die Suche gefunden hat, und das, was es zurückschreibt. Mit Ihrem eigenen Schlüssel fällt das unter Ihre Vereinbarung mit Google. Lässt ein Admin Ihre Bots mit den Schlüsseln des Dienstes arbeiten, geht dieser Text mit dem Schlüssel des Dienstes und nicht mit Ihrem an Google; im unbezahlten Dienst von Google können Menschen lesen, was gesendet wird, daher geben Sie in den Themen keine personenbezogenen Daten an.",
+        "Google News (Google) und Bing News (Microsoft), wo ein Bot sie eingeschaltet hat: für jede Suchanfrage eines Laufs eine Anfrage an news.google.com oder an www.bing.com (erneut gestellt, wenn der erste Versuch scheitert). Sie enthält die Wörter dieser Suchanfrage, wie weit zurückgeschaut wird und die Ausgabe oder den Markt der Sprache des Bots, etwa uk-UA. Sie enthält keinen Schlüssel, es wird kein Cookie gesendet oder gespeichert, und nichts von Ihnen oder vom Bot geht mit: kein Name, keine E-Mail, keine ID. Die Wörter sind die Suchanfragen, die Sie geschrieben haben oder die der Bot aus Ihrem Satz vorgeschlagen hat; geben Sie darin also keine personenbezogenen Daten an. Die Anfrage geht von der Adresse des Rechners aus, der liest, dem Server des Dienstes oder einem Abrufserver, dem ein Admin diese Quelle gegeben hat, und diese Adresse sehen die beiden Dienste; was jeder von ihnen speichert, richtet sich nach seinen eigenen Bedingungen.",
         "Ein Suchdienst, wo Sie einen nutzen: die Suchwörter, mit Ihrem Schlüssel oder mit dem Schlüssel des Dienstes, wenn ein Admin Ihre Bots damit arbeiten lässt.",
+        "Die Seiten eines Bots: die Feeds, die Sie ihm hinzugefügt haben, fragt der Dienst auf dieselbe Weise ab, von derselben Adresse aus, und jeder erhält die Anfrage nach seiner Adresse und sonst nichts; die Adresse einer Datenabfrage erhält, was in dieser Abfrage steht (ihre Anfrage, ihre Header und ihr Body, mit den Werten der Geheimnisse des Bots, die sie nennt).",
         "Telegram: die Beiträge, an Ihre Kanäle, und die Nachrichten an Ihren privaten Chat.",
         "Leser: Die Beiträge eines Bots gehen über Telegram in die privaten Chats seiner Leser. Die Admins des Dienstes, die Leser sehen oder verwalten dürfen, sehen Ihre Telegram-ID, Ihren Nicknamen, Ihren Namen, Ihre Sprache, die Bots, die Sie erhalten, ob Sie aufgehört haben oder entfernt wurden und seit wann, und Ihr Konto, falls Sie eines haben; nur der Admin, dem ein Bot gehört, fügt ihm Leser hinzu oder entfernt sie. Wer einen Lauf des Bots sieht, erfährt, wie viele Leser einen Beitrag erhalten haben, nie aber, wer.",
         "YouTube (Google), nur wenn Sie bei einem Video der Website auf „Abspielen“ klicken: Vorher wird nichts von YouTube geladen. Das Video kommt dann vom Host von YouTube für eingebettete Videos, der kein Cookie setzt, bis ein Video abgespielt wird (youtube-nocookie.com), der Ihre Adresse und die Daten Ihres Browsers erhält und nach den Bedingungen von Google Daten darin speichern kann.",
