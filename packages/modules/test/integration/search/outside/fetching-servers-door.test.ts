@@ -102,7 +102,8 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       log: silent,
       redisUrl: undefined,
       requestsOver,
-      cipher
+      cipher,
+      now: () => Date.now()
     })
     door = new OutsideDoor({
       limits: new SourceLimits(new PrismaSourceLimits(database), silent),

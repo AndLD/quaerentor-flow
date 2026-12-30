@@ -1,5 +1,6 @@
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
+import { describeError } from '@quaerentor/kernel'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, hostOf } from '../../domain/data-request.js'
 import {
   type DataRequestAnswer,
@@ -23,6 +24,9 @@ export interface RemoteGuardedFetcherOptions {
   readonly secret: string
   /** The authority of its certificate, where it is not a public one (28.10 pins the one the server proved at its first check). */
   readonly ca?: string
+  /** How long to wait to be connected, and how long the server may take for a step: the tests shorten them. */
+  readonly connectMs?: number
+  readonly stepMs?: number
 }
 
 /** The statuses of a fetching server that say it never fetched the step: it is not told the secret, it is full, or it is no fetching server. */
@@ -45,7 +49,6 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
       method: step.method,
       url: step.url.href,
       headers: step.headers,
-      ...(step.body !== undefined && { body: step.body }),
       ...(step.maxAnswerBytes !== undefined && { maxAnswerBytes: step.maxAnswerBytes })
     }
     const limit = (step.maxAnswerBytes ?? DATA_REQUEST_LIMITS.maxAnswerBytes) * 2 + 64 * 1024
@@ -64,7 +67,7 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
       await this.call(FETCHER_PATHS.ready, undefined, signal, 1024, '')
     } catch (error) {
       if (error instanceof TransportUnavailable) throw error
-      throw new TransportUnavailable(this.options.address, error instanceof Error ? error.message : String(error))
+      throw new TransportUnavailable(this.options.address, describeError(error))
     }
   }
 
@@ -75,7 +78,7 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     limit: number,
     host: string
   ): Promise<string> {
-    const { address, secret, ca } = this.options
+    const { address, secret, ca, connectMs, stepMs } = this.options
     const url = new URL(path, address)
     const send = url.protocol === 'https:' ? httpsRequest : httpRequest
     return new Promise<string>((resolve, reject) => {
@@ -94,12 +97,12 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         },
         agent: false,
         signal,
-        timeout: STEP_MS,
+        timeout: stepMs ?? STEP_MS,
         ...(ca !== undefined && { ca })
       })
       const connectTimer = setTimeout(() => {
         if (!connected) outgoing.destroy(Object.assign(new Error('no connection in time'), { code: 'ETIMEDOUT' }))
-      }, CONNECT_MS)
+      }, connectMs ?? CONNECT_MS)
       const done = (): void => {
         clearTimeout(connectTimer)
       }
@@ -117,14 +120,14 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
         if (signal.aborted) {
           reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host))
         } else if (!connected) {
-          unavailable(`no connection: ${error.code ?? error.message}`)
+          unavailable(`no connection: ${error.message}`)
         } else {
           reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
         }
       })
       outgoing.on('response', (incoming) => {
         done()
-        const status = incoming.statusCode ?? 0
+        const status = incoming.statusCode as number
         if (NOT_FETCHED.has(status)) {
           incoming.resume()
           if (status === 503) reject(new TransportUnavailable(address, 'it is full', true))

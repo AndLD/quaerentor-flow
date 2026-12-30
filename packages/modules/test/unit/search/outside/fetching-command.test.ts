@@ -29,7 +29,9 @@ describe('the command that fills the list of the fetching servers', () => {
     },
     remove: (name) => {
       calls.push(`remove ${name}`)
-      return Promise.reject(new Error(`there is no fetching server named ${name}`))
+      return name === 'second'
+        ? Promise.resolve(5)
+        : Promise.reject(new Error(`there is no fetching server named ${name}`))
     }
   }
   const cipher = new FakeCipher()
@@ -96,5 +98,19 @@ describe('the command that fills the list of the fetching servers', () => {
       expect(code).toBe(2)
       expect(lines[0]).toMatch(/^Usage/)
     }
+  })
+
+  it('makes a long secret of its own when it is not given one, shows a server with no rule as reading nothing, and takes a server away', async () => {
+    const lines: string[] = []
+    await fetchingServersCommand(
+      ['add', 'second', 'http://fetcher:3003', 'main'],
+      { admin, encrypter: cipher },
+      (line) => lines.push(line)
+    )
+    const secret = /shown once: (\S+)/.exec(lines.join('\n'))?.[1] ?? ''
+
+    expect(secret.length).toBeGreaterThanOrEqual(32)
+    expect((await run('list')).lines.at(-1)).toBe('second at http://fetcher:3003, out by main: nothing yet')
+    expect((await run('remove', 'second')).lines).toEqual(['second is taken away.'])
   })
 })

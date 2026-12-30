@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import type { Server } from 'node:http'
+import { createServer } from 'node:net'
 import { mkdtempSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -103,6 +104,21 @@ describe('the fetching server as its process starts it', () => {
     expect(
       await isFetcherReady({ ...environment, FETCHER_TLS_CERT_FILE: undefined, FETCHER_TLS_KEY_FILE: undefined })
     ).toBe(false)
+  })
+
+  it('is not ready when it answers nothing in the time of the check', async () => {
+    const silent = createServer(() => undefined)
+    await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve))
+    try {
+      const environment = readEnvironment(fetcherEnvironmentSchema, {
+        FETCHER_SECRET: SECRET,
+        FETCHER_PORT: String((silent.address() as AddressInfo).port)
+      })
+
+      expect(await isFetcherReady(environment)).toBe(false)
+    } finally {
+      silent.close()
+    }
   })
 
   it('does not start where its port is taken', async () => {

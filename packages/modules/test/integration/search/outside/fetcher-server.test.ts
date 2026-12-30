@@ -1,4 +1,5 @@
 import { createServer, request } from 'node:http'
+import { createServer as createTcpServer } from 'node:net'
 import type { AddressInfo } from 'node:net'
 import { TransportUnavailable } from '../../../../src/search/application/outside-transport.js'
 import {
@@ -295,6 +296,139 @@ describe('a server that answers what a fetching server would not', () => {
       await expect(client.send(step('https://news.example/rss'))).rejects.toMatchObject({ status: undefined })
     } finally {
       own.close()
+    }
+  })
+})
+
+describe('a fetching server that the main server cannot count on', () => {
+  const listen = async (
+    handler: Parameters<typeof createServer>[1]
+  ): Promise<{ address: string; stop: () => void }> => {
+    const server = createServer(handler)
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    return {
+      address: `http://localhost:${String((server.address() as AddressInfo).port)}`,
+      stop: () => {
+        server.closeAllConnections()
+        server.close()
+      }
+    }
+  }
+  const SECRET = 'x'.repeat(40)
+
+  it('fails a step that it took and that got no answer in the time of a step, as sent and lost', async () => {
+    const silent = await listen(() => undefined)
+    try {
+      const client = new RemoteGuardedFetcher({ address: silent.address, secret: SECRET, stepMs: 150 })
+
+      await expect(client.send(step('https://news.example/rss'))).rejects.toBeInstanceOf(DataRequestFailed)
+    } finally {
+      silent.stop()
+    }
+  })
+
+  it('is not available when it is not connected in time, as a machine that does not answer is', async () => {
+    // A plain server where TLS is asked: the connection is made and the handshake never ends
+    const tcp = createTcpServer(() => undefined)
+    await new Promise<void>((resolve) => tcp.listen(0, '127.0.0.1', resolve))
+    try {
+      const client = new RemoteGuardedFetcher({
+        address: `https://localhost:${String((tcp.address() as AddressInfo).port)}`,
+        secret: SECRET,
+        connectMs: 150
+      })
+
+      await expect(client.send(step('https://news.example/rss'))).rejects.toBeInstanceOf(TransportUnavailable)
+    } finally {
+      tcp.close()
+    }
+  })
+
+  it('is not available as a fetching server when what answers at its address is none', async () => {
+    const other = await listen((_request, response) => {
+      response.writeHead(404).end()
+    })
+    try {
+      const client = new RemoteGuardedFetcher({ address: other.address, secret: SECRET })
+
+      await expect(client.send(step('https://news.example/rss'))).rejects.toMatchObject({
+        reason: 'it is no fetching server'
+      })
+    } finally {
+      other.stop()
+    }
+  })
+
+  it('refuses an answer that is longer than a step can give, and fails one that is cut short', async () => {
+    const big = await listen((_request, response) => {
+      response.writeHead(200).end('x'.repeat(200_000))
+    })
+    const cut = await listen((_request, response) => {
+      response.writeHead(200, { 'content-length': '1000' })
+      response.write('{"result":')
+      setTimeout(() => response.destroy(), 30)
+    })
+    try {
+      await expect(
+        new RemoteGuardedFetcher({ address: big.address, secret: SECRET }).send(
+          step('https://news.example/rss', { maxAnswerBytes: 1 })
+        )
+      ).rejects.toMatchObject({ refusal: 'too-large' })
+      await expect(
+        new RemoteGuardedFetcher({ address: cut.address, secret: SECRET }).send(step('https://news.example/rss'))
+      ).rejects.toBeInstanceOf(DataRequestFailed)
+    } finally {
+      big.stop()
+      cut.stop()
+    }
+  })
+})
+
+describe('the fetching server asked badly', () => {
+  it('reads an address that is no address as a failed step, and survives a caller that breaks off in the middle of a step', async () => {
+    const fetcher = new TestFetcher('second')
+    await fetcher.start()
+    try {
+      const client = new RemoteGuardedFetcher({ address: fetcher.address, secret: fetcher.secret })
+      const garbled = await new Promise<string>((resolve) => {
+        const outgoing = request(
+          fetcher.address + '/v1/step',
+          { method: 'POST', headers: { authorization: `Bearer ${fetcher.secret}` } },
+          (response) => {
+            const chunks: Buffer[] = []
+            response.on('data', (chunk: Buffer) => chunks.push(chunk))
+            response.on('end', () => {
+              resolve(Buffer.concat(chunks).toString())
+            })
+          }
+        )
+        outgoing.end(JSON.stringify({ method: 'GET', url: 'not an address', headers: {} }))
+      })
+      expect(JSON.parse(garbled)).toMatchObject({ result: 'failed' })
+
+      const port = Number(new URL(fetcher.address).port)
+      await new Promise<void>((resolve) => {
+        const broken = request(
+          {
+            host: '127.0.0.1',
+            port,
+            method: 'POST',
+            path: '/v1/step',
+            headers: { authorization: `Bearer ${fetcher.secret}`, 'content-length': '500' }
+          },
+          () => {
+            resolve()
+          }
+        )
+        broken.on('error', () => {
+          resolve()
+        })
+        broken.write('{"method":')
+        setTimeout(() => broken.destroy(), 50)
+      })
+      await expect(client.ready()).resolves.toBeUndefined()
+    } finally {
+      await fetcher.stop()
     }
   })
 })
