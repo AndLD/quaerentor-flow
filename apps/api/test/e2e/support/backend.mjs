@@ -146,6 +146,15 @@ try {
       response.writeHead(200).end()
       return
     }
+    // The page of the fetching servers refuses the address of the machine itself, which is where a spec's fetching server listens: the spec points the row at it
+    const pointed = query.get('pointFetcher')
+    if (pointed !== null) {
+      db.outsideFetcher.update({ where: { name: pointed }, data: { address: query.get('address') ?? '' } }).then(
+        () => response.writeHead(204).end(),
+        () => response.writeHead(404).end()
+      )
+      return
+    }
     const channel = query.get('addToChannel')
     if (channel !== null) {
       services.addToChannel(query.get('token'), Number(query.get('from')), Number(channel))

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { BOT_HISTORY_FOR_USERS, PERMISSIONS } from '@quaerentor/contracts'
@@ -181,6 +182,22 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       await card.getByRole('textbox', { name: outside.limit.pauseTo }).fill('1')
       await card.getByRole('button', { name: outside.limit.save }).click()
       await expect(card.getByText(outside.limit.errors.pauseOrder)).toBeVisible()
+    }),
+    // The fetching servers (28.10): a server with a long name and a long public address, the question before it is taken away open, and an address that is refused
+    at('admin', '/admin/outside-sources', async (page, language) => {
+      const manage = messages[language].AdminOutsideSources.manage
+      const name = `fetch-${randomUUID().slice(0, 8)}-${'x'.repeat(20)}`
+      await page.request.post('/api/admin/fetching-servers', {
+        data: { name, address: `http://${name}:3003`, publicAddress: `${'a'.repeat(60)}.example` }
+      })
+      await page.reload()
+      await page.getByRole('region', { name, exact: true }).getByRole('button', { name: manage.server.remove }).click()
+      const adding = page.getByRole('form', { name: manage.add.formLabel })
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.name}`) }).fill('second')
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.address}`) }).fill('http://api:3001')
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.publicAddress}`) }).fill('main')
+      await adding.getByRole('button', { name: manage.add.submit }).click()
+      await expect(adding.getByRole('alert')).toBeVisible()
     })
   ],
   'admin/notices': [
