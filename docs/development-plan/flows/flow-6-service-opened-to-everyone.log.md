@@ -3918,3 +3918,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 02:33 — decision D2: the pause of a source is a range drawn at random (28.1, 28.5)
 - **By the owner, on 2026-12-30:** a random pause instead of a fixed one, set in the admin area for each source; "Make 2-3 seconds as default for Google News, not 2-4"
 - **Choice:** a pause of 60 seconds at most, and the waits after a refusal the same for every source; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the range, its default and its place), orchestrator (the bound)
+
+### 2026-12-30 02:44 — decision D2: the number of tries is set for each source (28.2, 28.5)
+- **By the owner, on 2026-12-30:** "Is count of retries per source configurable from Admin area?", and "Add it" to the setting that was proposed
+- **Choice:** 1 to 5 tries, 3 by default, Google News too; the waits, the answers never tried again and the ten minutes a run may wait stay fixed; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the setting and its default)
