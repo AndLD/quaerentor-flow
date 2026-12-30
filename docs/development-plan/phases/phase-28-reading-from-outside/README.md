@@ -6,9 +6,9 @@
 
 Asked by the owner on 2026-12-30, after Google News refused some bots with a 429. Today each kind of source limits and repeats its requests in its own way or not at all, and one refusal ends Google News for the run.
 This phase builds one system for every request that reads from outside ([record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md)): it begins inside the backend, and its fetching can move to a server of its own, on
-the same VM or on another, one or several. The channels of Telegram (phase 23, `0.4.0`) use it and build none of it. Release: `0.2.15` ([releases](../../releases.md)). **Not started before the owner's word.**
+the same VM or on another, one or several. The channels of Telegram (phase 23, `0.4.0`) use it and build none of it. Releases ([releases](../../releases.md)), by the owner's split of 2026-12-30: `0.2.15` is the reading itself (28.1 to 28.5 and 28.10), `0.2.16` what bots read (28.6 to 28.9). **Not started before the owner's word.**
 
-**Execution order:** 28.1 first; then 28.2 and 28.4 side by side; then 28.3, 28.5 and 28.6; then 28.7 and 28.10; 28.9 last. 28.8 needs none of them.
+**Execution order:** 28.1 first; then 28.2 and 28.4 side by side; then 28.3 and 28.5; then 28.10. In `0.2.16`: 28.6, then 28.7 and 28.8, then 28.9.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
