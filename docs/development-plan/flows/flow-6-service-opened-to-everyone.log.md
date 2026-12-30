@@ -4121,3 +4121,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-30:** "we gonna switch to a new Oracle account free VM (paid by trial credits for 1 more month). Add a task for it to flow 6. Also add task to buy and connect quaerentor.com domain. Put these tasks in right order if it matters"
 - **Why now:** the trial that pays production's machine ends on 2027-01-01, found when the owner asked for the command of the retry for Ampere
 - **Choice, and the order:** 16.12 (3 SP) is step 10t, started at once beside row 64, since it needs nothing of `0.2.16` and has a date; the cut of `0.2.16` (10s) waits for it, so that no release goes to a machine about to be taken away (the map and a line of the flow say it, since a step of the table needs only steps above it). 16.13 (2 SP) is step 10u, after the cut, on the address that then stays; the acceptance (12) needs it, and so do the emails (16.7), whose domain is then verified once. Neither has code of the product, so neither is a release. The flow has 652 SP and the map 70 rows · **Decided by:** owner (both tasks), orchestrator (the order and the steps, which they left to it)
+
+### 2026-12-30 20:14 — step 10t started
+- **Unit:** 16.12
+- **Executor:** session · **Worker:** `local_3941fe4e-0b9b-47c7-9e50-89846b3f5345` (f6-r65-16-12) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 65, started at 19:53 beside row 64 for its date. The first part is what can be ready before the account exists; the second, the move, waits for "Go:". The owner makes the account in Frankfurt (at 19:56 they asked for the instructions and for the agent to work its CLI), and sees each plan before it is applied. The files and the backups are copied to the new account too
+
+### 2026-12-30 20:14 — decision D0: the first scheduled run on `0.2.15` is looked at
+- **How:** by selects and the runner's log alone; nothing was changed
+- **The run of 20:09:** published in 4 minutes, delivered to its chat and to its five readers. **Google News: 17 searches, 1 refused (429), tried again after 29 seconds and answered, none left out**; the rule of `0.2.14` would have ended the source there. Tavily: 17 searches, none refused
+- **Feeds:** three hosts were given up after three tries. `7dniv.rv.ua` answers 429 to every try, which held the run for about two and a half minutes; two others answer 200 with a body that is no feed
+- **Telegram** did not answer twice (a time-out); both sends were made again and delivered
+- **Memory:** the runner 204 MB of 512, Redis 15 MB of its container. No line of turns that are not shared
+- **Left:** Redis a day after
