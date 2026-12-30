@@ -79,6 +79,20 @@ describe('the searches that go through the door of the outside sources', () => {
     expect(sleeps.every((ms) => ms <= 1000)).toBe(true)
   })
 
+  it('count a bot whose Google News source asks another address by the host it asks, so that it takes none of Google News’ turns', async () => {
+    const searcher = searchers.searcherOf(
+      { ...(google as SourceSettings), url: 'https://my-host.example/rss/search' } as SourceSettings,
+      null,
+      noActiveOutlets
+    )
+
+    await searcher.search('first', DAY, [])
+    await searcher.search('second', DAY, [])
+
+    expect(new Set(asked)).toEqual(new Set(['my-host.example']))
+    expect(sleeps).toEqual([])
+  })
+
   it('let a bot’s own feeds and Tavily go around it, until 28.3 moves them', async () => {
     await searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets).search('anything', DAY, [])
 

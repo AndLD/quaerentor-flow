@@ -6,7 +6,7 @@ import type { ItemSearcher } from '../application/item-searcher.js'
 import type { SearcherFactory } from '../application/searcher-factory.js'
 import { SourceKind, type SourceSettings } from '../domain/source-settings.js'
 import type { OutsideDoor } from '../application/outside-door.js'
-import { GOOGLE_NEWS_SOURCE } from '../domain/outside-limit.js'
+import { sourceOfAddress } from '../domain/outside-limit.js'
 import { GoogleNewsSearcher } from './google-news/google-news-searcher.js'
 import { GuardedFeedReader } from './rss/guarded-feed-reader.js'
 import { RssFeedsSearcher } from './rss/rss-feeds-searcher.js'
@@ -20,16 +20,12 @@ export const GOOGLE_NEWS_TURN_WAIT_MS = 30 * 60 * 1000
  * pause between its requests), and the bot's feeds (read by `feeds`).
  */
 export class HttpSearchers implements SearcherFactory {
-  private readonly googleNews: FeedReader
-
   constructor(
     private readonly tavilyApiUrl: string,
     private readonly feeds: FeedReader,
-    door: OutsideDoor,
+    private readonly door: OutsideDoor,
     private readonly log: Logger
-  ) {
-    this.googleNews = new GuardedFeedReader(door.requestsOf(GOOGLE_NEWS_SOURCE, GOOGLE_NEWS_TURN_WAIT_MS))
-  }
+  ) {}
 
   searcherOf(
     settings: SourceSettings,
@@ -52,7 +48,7 @@ export class HttpSearchers implements SearcherFactory {
       case SourceKind.GoogleNewsRss:
         return new GoogleNewsSearcher({
           url: settings.url,
-          reader: this.googleNews,
+          reader: new GuardedFeedReader(this.door.requestsOf(sourceOfAddress(settings.url), GOOGLE_NEWS_TURN_WAIT_MS)),
           edition: settings.edition
         })
       default:

@@ -10,6 +10,7 @@ const ASK: TurnAsk = {
   addresses: ['main'],
   limit: { ...NO_LIMIT, perMinute: 1 },
   pauseMs: 0,
+  pauseCapMs: 0,
   now: 0,
   holdMs: 1000
 }
@@ -19,8 +20,13 @@ class Counted implements Turns {
   calls: string[] = []
   failing = false
 
-  take(): Promise<TurnAnswer> {
+  asked: TurnAsk[] = []
+  onTake: () => void = () => undefined
+
+  take(ask: TurnAsk): Promise<TurnAnswer> {
     this.calls.push('take')
+    this.asked.push(ask)
+    this.onTake()
     return this.failing ? Promise.reject(new Error('away')) : Promise.resolve({ granted: true, address: 'main' })
   }
 
@@ -67,6 +73,17 @@ describe('the turns that every process shares, with those of this process behind
     expect(shared.calls).toEqual(['take'])
     expect(own.calls).toEqual(['take', 'take', 'take'])
     expect(log.warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('grant the turn of this process at the time it is, when the shared ask took its time before it failed', async () => {
+    shared.failing = true
+    shared.onTake = () => {
+      now += 2000
+    }
+
+    await turns.take({ ...ASK, now: 1000 })
+
+    expect(own.asked[0]?.now).toBe(3000)
   })
 
   it('ask the shared turns again after a while, and say once that they are back', async () => {

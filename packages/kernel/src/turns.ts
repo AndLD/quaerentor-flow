@@ -15,7 +15,7 @@ export interface TurnLimit {
   readonly atOnce: number | null
 }
 
-/** A request that waits for its turn at a source, or holds one. */
+/** A request that waits for its turn at a source, or holds one. The line of a source is kept for each key, so a key whose limit is used up never holds back another's. */
 export interface TurnTicket {
   readonly source: string
   /** The id of the key the source is asked with, never the key: its requests are counted apart. Empty for a source with no key. */
@@ -30,6 +30,8 @@ export interface TurnAsk extends TurnTicket {
   readonly limit: TurnLimit
   /** The pause that the ask draws for the one it grants: the next request of the same source and address waits for it. */
   readonly pauseMs: number
+  /** The longest pause that the limit allows now: a pause that an earlier request set and that is longer is cut to it, so lowering a limit works from the next ask. */
+  readonly pauseCapMs: number
   readonly now: number
   /** How long a request that is granted may hold its place among those on their way at once, if it never says it is done. */
   readonly holdMs: number

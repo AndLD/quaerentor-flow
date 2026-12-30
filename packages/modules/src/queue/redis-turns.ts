@@ -24,7 +24,7 @@ const KEYS_OF_A_LANE = 4
  * One ask for a turn, in one step that two processes cannot do at once. KEYS: the line of the source (tickets by the order asked), the time each
  * ticket asked last, the counter of the order; then, for each address in the order of the choice, four keys: the next free time, the grants of
  * the last minute and of the last hour, and the requests on their way. ARGV: the time, the ticket, the pause drawn, the most in a minute, in an
- * hour and at once (0 for none), how long a request on its way is held, how old an ask must be to be left, and the seconds the keys of a lane live.
+ * hour and at once (0 for none), how long a request on its way is held, how old an ask must be to be left, the seconds the keys of a lane live, and the longest pause that the limit allows now.
  * Returns {granted, the lane's number or the wait in milliseconds, whether the ticket is first}.
  */
 const TAKE = `
@@ -37,6 +37,7 @@ local atOnce = tonumber(ARGV[6])
 local hold = tonumber(ARGV[7])
 local stale = tonumber(ARGV[8])
 local laneTtl = tonumber(ARGV[9])
+local pauseCap = tonumber(ARGV[10])
 local lanes = (#KEYS - ${String(KEYS_BEFORE_LANES)}) / ${String(KEYS_OF_A_LANE)}
 
 local gone = redis.call('ZRANGEBYSCORE', KEYS[2], '-inf', now - stale)
@@ -65,7 +66,7 @@ for lane = 1, lanes do
   local nextKey, minuteKey, hourKey, holdKey = KEYS[at + 1], KEYS[at + 2], KEYS[at + 3], KEYS[at + 4]
   local wait = 0
   local nextAt = tonumber(redis.call('GET', nextKey))
-  if nextAt and nextAt > now then wait = nextAt - now end
+  if nextAt and nextAt > now then wait = math.min(nextAt - now, pauseCap) end
   if perMinute > 0 then wait = math.max(wait, windowWait(minuteKey, perMinute, ${String(MINUTE_MS)})) end
   if perHour > 0 then wait = math.max(wait, windowWait(hourKey, perHour, ${String(HOUR_MS)})) end
   if atOnce > 0 then
@@ -103,15 +104,17 @@ export class RedisTurns implements Turns {
   ) {
     this.connection = new Redis(url, {
       maxRetriesPerRequest: 1,
-      commandTimeout: COMMAND_TIMEOUT_MS
+      commandTimeout: COMMAND_TIMEOUT_MS,
+      // A process that never asks for a turn (the API, mostly) never opens the connection
+      lazyConnect: true
     })
     // A server that is away shows in the commands that fail, which the door answers with its own turns; the event would only be printed unhandled
     this.connection.on('error', () => undefined)
   }
 
   async take(ask: TurnAsk): Promise<TurnAnswer> {
-    const { source, ticket, limit, addresses } = ask
-    const keys = [this.lineKey(source, 'line'), this.lineKey(source, 'asked'), this.lineKey(source, 'order')]
+    const { ticket, limit, addresses } = ask
+    const keys = ['line', 'asked', 'order'].map((name) => this.lineKey(ask, name))
     for (const address of addresses) {
       keys.push(...['next', 'minute', 'hour', 'holders'].map((name) => this.laneKey(ask, address, name)))
     }
@@ -127,7 +130,8 @@ export class RedisTurns implements Turns {
       limit.atOnce ?? 0,
       ask.holdMs,
       TICKET_STALE_MS,
-      LANE_TTL_SECONDS
+      LANE_TTL_SECONDS,
+      ask.pauseCapMs
     )) as [number, number, number]
     if (granted === 1) return { granted: true, address: addresses[second - 1] as string }
     return { granted: false, retryInMs: first === 0 ? BEHIND_POLL_MS : Math.max(1, second) }
@@ -137,11 +141,11 @@ export class RedisTurns implements Turns {
     await this.connection.zrem(this.laneKey(ticket, address, 'holders'), ticket.ticket)
   }
 
-  async leave({ source, ticket }: TurnTicket): Promise<void> {
+  async leave(ticket: TurnTicket): Promise<void> {
     await this.connection
       .multi()
-      .zrem(this.lineKey(source, 'line'), ticket)
-      .zrem(this.lineKey(source, 'asked'), ticket)
+      .zrem(this.lineKey(ticket, 'line'), ticket.ticket)
+      .zrem(this.lineKey(ticket, 'asked'), ticket.ticket)
       .exec()
   }
 
@@ -150,8 +154,8 @@ export class RedisTurns implements Turns {
     return Promise.resolve()
   }
 
-  private lineKey(source: string, name: string): string {
-    return `${this.prefix}:outside:${part(source)}:${name}`
+  private lineKey({ source, key }: TurnTicket, name: string): string {
+    return `${this.prefix}:outside:${part(source)}:${part(key)}:${name}`
   }
 
   private laneKey({ source, key }: TurnTicket, address: string, name: string): string {

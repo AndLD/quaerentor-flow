@@ -2,7 +2,7 @@
 
 # Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself (35 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-30, after Google News refused some bots with a 429. Today each kind of source limits and repeats its requests in its own way or not at all, and one refusal ends Google News for the run.
 This phase builds one system for every request that reads from outside ([record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md)): it begins inside the backend, and its fetching can move to a server of its own, on
@@ -13,7 +13,7 @@ the same VM or on another, one or several. The channels of Telegram (phase 23, `
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [28.1](./28.1.md) | Give every request that reads from outside one door, with a queue and a limit for each source that every process shares, and send Google News through it | C3 | 5 | ⬜ |
+| [28.1](./28.1.md) | Give every request that reads from outside one door, with a queue and a limit for each source that every process shares, and send Google News through it | C3 | 5 | ✅ |
 | [28.2](./28.2.md) | Try a refused or lost request again by one rule, pause the source for every bot after a 429, and leave out one search instead of the whole source | C3 | 3 | ⬜ |
 | [28.3](./28.3.md) | Send the feeds, Tavily, the users' data requests and the checks of the library through the door, so that nothing reads from outside around it | C2 | 3 | ⬜ |
 | [28.4](./28.4.md) | Let the fetching run apart as a small server, a fetcher, one or several, on the same VM or another, from a list that is read without a restart; empty on production | C3 | 5 | ⬜ |

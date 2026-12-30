@@ -61,6 +61,7 @@ try {
         geminiApiUrl: environment.GEMINI_API_URL
       }),
       queue,
+      redisUrl: environment.REDIS_URL,
       samples: new RedisResourceSamples(environment.REDIS_URL, KEY_PREFIX),
       runSettings: runSettingsOf(environment),
       alarms: createAlarmChannel(

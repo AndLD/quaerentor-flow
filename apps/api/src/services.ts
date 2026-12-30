@@ -24,6 +24,8 @@ export interface ApiServices {
   /** The check of a user's key with its provider when it is saved. */
   readonly keyCheck: ApiKeyCheck
   readonly queue: JobQueue
+  /** The queue's Redis, where the door of the outside sources keeps its turns shared with the runners; without it, in this process's memory. */
+  readonly redisUrl?: string
   /** The use of resources over time, kept in the queue's server (task 13.17). */
   readonly samples: ResourceSamples
   readonly runSettings: RunSettings

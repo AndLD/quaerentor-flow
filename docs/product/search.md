@@ -41,13 +41,12 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   link's text, and Google's link its address. The same article keeps the same Google link, so the same-link check holds for it. A failure of
   the feed, or an answer that is not a feed, is the source's failure. The feed is unofficial: its terms allow personal, non-commercial use,
   a risk the owner accepts ([record 0001](../development-plan/cross-cutting/decisions/0001-search-selection-and-budget.md)).
-- **The door of the outside sources** ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md), task 28.1): a request
+- **The door of the outside sources** ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md)): a request
   that reads from outside names its source (`google-news`, or the host asked) and how long it may wait for its turn, and gets the answer or the
   reason that there is none. A source has a limit: a pause between two requests (a range, each pause drawn within it), a number in a minute and in
   an hour, and how many at once, each of them possibly off; the turns are kept in Redis, so the API and every runner share one limit, in the order
   asked, counted for each source and public address. A source with no limit goes at once and costs no call of Redis. By default every limit is
-  off but that of Google News, 2 to 3 seconds; an admin changes them from 28.5, and until then the pause of `requestSpacingMs` in a bot's settings
-  is read no more. With Redis away, the limits hold within each process alone. Only Google News goes through the door so far; 28.3 moves the rest.
+  off but that of Google News, 2 to 3 seconds; the pause of `requestSpacingMs` in a bot's settings is read no more. With Redis away, the limits hold within each process alone. Only Google News goes through the door so far.
 - **The outlets' own feeds** (RSS 2.0 or Atom) are a source too (`rss`, the feeds of the bot's set, each an outlet's `domain` and its feed's `url`). A feed has no search: a run reads each feed
   once and gives each query the items published in its window whose title or summary has one of the query's terms: the words of its topic,
   and the words of the query whose root no other topic's queries have (the country every query names picks nothing). The case and the

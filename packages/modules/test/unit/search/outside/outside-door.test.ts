@@ -127,6 +127,7 @@ describe('the door of the outside sources', () => {
       addresses: ['main'],
       limit,
       pauseMs: 2250,
+      pauseCapMs: 3000,
       now
     })
     expect(turns.released).toEqual(['ticket-1@main'])
@@ -223,16 +224,51 @@ describe('the door of the outside sources', () => {
     expect(turns.released).toEqual(['ticket-1@second'])
   })
 
-  it('uses the first candidate for a source with no limit, and the first when the turns name an address that is gone', async () => {
+  it('uses the first candidate for a source with no limit', async () => {
     const first = transportAt('first')
     candidates = [first, transportAt('second')]
     await door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })
     expect(first.sent).toHaveLength(1)
+  })
 
+  it('gives no answer, and gives the turn back, when the turns grant an address that is no candidate', async () => {
     limit = { ...NO_LIMIT, perMinute: 5 }
     turns.answers = [{ granted: true, address: 'removed meanwhile' }]
-    await door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })
-    expect(first.sent).toHaveLength(2)
+
+    await expect(door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })).rejects.toThrow(OutsideNoTurn)
+    expect(turns.released).toEqual(['ticket-1@removed meanwhile'])
+  })
+
+  it('tells how long a request waited for its turn, not how long its fetch took', async () => {
+    limit = { ...NO_LIMIT, perMinute: 5 }
+    turns.answers = [{ granted: false, retryInMs: 300 }]
+    candidates = [
+      {
+        address: 'main',
+        fetch: () => {
+          now += 8000
+          return Promise.resolve({ status: 200, contentType: 'text/xml', body: '' })
+        }
+      }
+    ]
+
+    await door().send({ source: 'example.com', maxWaitMs: 60_000, spec: SPEC })
+    expect(events[0]).toMatchObject({ outcome: 'answered', waitedMs: 300 })
+
+    turns.answers = []
+    candidates = [
+      {
+        address: 'main',
+        fetch: () => {
+          now += 8000
+          return Promise.reject(new DataRequestFailed('slow and failed', 500))
+        }
+      }
+    ]
+    await expect(door().send({ source: 'example.com', maxWaitMs: 60_000, spec: SPEC })).rejects.toThrow(
+      DataRequestFailed
+    )
+    expect(events[1]).toMatchObject({ outcome: 'failed', status: 500, waitedMs: 0 })
   })
 
   it('counts a source’s requests for each key by an id of the key, never by the key itself', async () => {

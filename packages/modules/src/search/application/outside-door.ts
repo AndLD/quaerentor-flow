@@ -104,18 +104,20 @@ export class OutsideDoor {
   async send(request: OutsideRequest): Promise<DataRequestAnswer> {
     const startedAt = this.now()
     let address = ''
+    let waitedMs = 0
     try {
       const { transport, held } = await this.turnOf(request)
       address = transport.address
+      waitedMs = this.now() - startedAt
       try {
         const answer = await transport.fetch(request.spec)
-        this.tell({ source: request.source, address, outcome: 'answered', waitedMs: this.now() - startedAt })
+        this.tell({ source: request.source, address, outcome: 'answered', waitedMs })
         return answer
       } finally {
         if (held !== undefined) await this.parts.turns.release(held, address)
       }
     } catch (error) {
-      this.tell(this.eventOf(request, address, this.now() - startedAt, error))
+      this.tell(this.eventOf(request, address, address === '' ? this.now() - startedAt : waitedMs, error))
       throw error
     }
   }
@@ -146,12 +148,17 @@ export class OutsideDoor {
           addresses: candidates.map(({ address }) => address),
           limit,
           pauseMs: drawPause(limit.pause, this.chance),
+          pauseCapMs: limit.pause?.toMs ?? 0,
           now,
           holdMs: HOLD_MS
         })
         if (answer.granted) {
           entered = false
-          const transport = candidates.find(({ address }) => address === answer.address) ?? first
+          const transport = candidates.find(({ address }) => address === answer.address)
+          if (transport === undefined) {
+            await this.parts.turns.release(ticket, answer.address)
+            throw new OutsideNoTurn(source, `the turns granted an address that is not a candidate: ${answer.address}`)
+          }
           return { transport, held: ticket }
         }
         const left = deadline - this.now()

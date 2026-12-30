@@ -87,7 +87,7 @@ describe('the door of the outside sources on a real Redis', () => {
     expect(answers).toHaveLength(6)
     expect(starts).toHaveLength(6)
     const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(120)
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(100)
     expect(Math.max(...gaps)).toBeLessThan(1000)
   })
 

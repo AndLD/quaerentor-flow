@@ -7,7 +7,8 @@ export const SHARED_TURNS_RETRY_MS = 5000
 /**
  * The turns that every process shares, and the turns of this process alone for the time that the shared ones are away (Redis down or slow).
  * A request is never lost for it: the limits then hold within one process and not between processes, and the lines of the two do not meet, so
- * a request may go a little early when the shared turns come back. One line in the log says that they are away, and one that they are back.
+ * a request may go a little early when the shared turns come back. What a ticket left in the shared turns holds back is forgotten by their own
+ * time: its place in the line after 10 seconds, its place among the requests on their way after a minute. One line in the log says that they are away, and one that they are back.
  */
 export class FailSafeTurns implements Turns {
   private awayUntil = 0
@@ -37,7 +38,8 @@ export class FailSafeTurns implements Turns {
         }
       }
     }
-    return this.own.take(ask)
+    // The shared ask may have taken its time before it failed: the turn of this process is granted at the time it is
+    return this.own.take({ ...ask, now: this.now() })
   }
 
   async release(ticket: TurnTicket, address: string): Promise<void> {

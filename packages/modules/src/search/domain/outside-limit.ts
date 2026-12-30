@@ -1,6 +1,16 @@
 /** The source of Google News' searches: the first one that goes through the door (28.1). */
 export const GOOGLE_NEWS_SOURCE = 'google-news'
 
+/** The host of Google News' feed: a bot whose source asks another address (a user may set it) is not Google News, and takes none of its turns. */
+const GOOGLE_NEWS_HOST = 'news.google.com'
+
+/** The source that an address of a feed belongs to: Google News by its name, any other by the host that is asked. */
+export function sourceOfAddress(address: string): string {
+  const host = URL.parse(address)?.hostname.toLowerCase()
+  if (host === undefined) return address
+  return host === GOOGLE_NEWS_HOST ? GOOGLE_NEWS_SOURCE : host
+}
+
 /** The public address of the main server, which fetches built in: the only one until the fetching servers of 28.4. */
 export const MAIN_ADDRESS = 'main'
 

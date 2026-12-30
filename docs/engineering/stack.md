@@ -120,7 +120,7 @@ A signed-in person's own calls to the pool (a new email and its code, the passwo
 handler is idempotent; only a `PassingFailure` is tried again, with an exponential backoff; any other error ends in the dead letters at once.
 A group's queue of a stage is `stageQueueName(stage, group)`.
 
-**The turns of the outside sources** ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md), task 28.1): the `Turns` port of
+**The turns of the outside sources** ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md)): the `Turns` port of
 `packages/kernel`, with `RedisTurns` (one Lua step for each ask, on the queue's Redis, so the API and every runner share the lines and the limits) and
 `InMemoryTurns` (the tests, and a process whose Redis is away) in `packages/modules/src/queue/`. The door itself, `OutsideDoor`, is of the search module
 (`application/outside-door.ts`): it reads the limits of a source (the defaults of the code and the table `outside_source_limits`, read whole every 5

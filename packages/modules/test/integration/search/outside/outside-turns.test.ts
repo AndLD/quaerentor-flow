@@ -52,6 +52,7 @@ describe.each(adapters)('the turns of the outside sources: $name', (adapter) => 
     addresses: ['main'],
     limit: NO_LIMIT,
     pauseMs: 0,
+    pauseCapMs: HOUR,
     now: t0,
     holdMs: 60 * SECOND,
     ...overrides
@@ -203,6 +204,40 @@ describe.each(adapters)('the turns of the outside sources: $name', (adapter) => 
       granted: true,
       address: 'third'
     })
+  })
+
+  it('keeps a line for each key: a key whose limit is used up holds back no other key', async () => {
+    const perHour = limit({ perHour: 1 })
+    await turns.first.take(ask({ ticket: 'a', key: 'k1', limit: perHour }))
+    // k1 is used up and its ticket waits first in its line; k2 asks after it and is granted all the same
+    expect(granted(await turns.first.take(ask({ ticket: 'b', key: 'k1', limit: perHour, now: t0 + 1 })))).toBe(false)
+    expect(granted(await turns.second.take(ask({ ticket: 'c', key: 'k2', limit: perHour, now: t0 + 2 })))).toBe(true)
+    await turns.first.leave({ source: 'google-news', key: 'k1', ticket: 'b' })
+    // The ticket that left is no longer in the line of k1: the next one is first
+    expect(retryOf(await turns.second.take(ask({ ticket: 'd', key: 'k1', limit: perHour, now: t0 + 3 })))).toBe(
+      HOUR - 3
+    )
+  })
+
+  it('cuts a pause that an earlier request set to the longest that the limit allows now, so that lowering a limit works from the next ask', async () => {
+    const long = limit({ pause: { fromMs: HOUR, toMs: HOUR } })
+    await turns.first.take(ask({ ticket: 'a', limit: long, pauseMs: HOUR }))
+
+    expect(retryOf(await turns.second.take(ask({ ticket: 'b', limit: long, pauseMs: HOUR, now: t0 + SECOND })))).toBe(
+      HOUR - SECOND
+    )
+    const lowered = limit({ pause: { fromMs: 2000, toMs: 2000 } })
+    expect(
+      retryOf(
+        await turns.second.take(ask({ ticket: 'b', limit: lowered, pauseMs: 2000, pauseCapMs: 2000, now: t0 + SECOND }))
+      )
+    ).toBe(2000)
+    // With no pause in the limit any more, an earlier one holds nothing
+    expect(
+      granted(
+        await turns.second.take(ask({ ticket: 'b', limit: limit({ perMinute: 5 }), pauseCapMs: 0, now: t0 + SECOND }))
+      )
+    ).toBe(true)
   })
 
   it('counts a source whose name holds the separators of a key as its own', async () => {

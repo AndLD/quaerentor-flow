@@ -41,15 +41,15 @@ export class InMemoryTurns implements Turns {
     return Promise.resolve()
   }
 
-  leave({ source, ticket }: TurnTicket): Promise<void> {
-    this.lines.get(source)?.tickets.delete(ticket)
+  leave({ source, key, ticket }: TurnTicket): Promise<void> {
+    this.lines.get(lineOf(source, key))?.tickets.delete(ticket)
     return Promise.resolve()
   }
 
   private decide(ask: TurnAsk): TurnAnswer {
     const { source, key, ticket, now } = ask
-    const line = this.lines.get(source) ?? { tickets: new Map<string, number>() }
-    this.lines.set(source, line)
+    const line = this.lines.get(lineOf(source, key)) ?? { tickets: new Map<string, number>() }
+    this.lines.set(lineOf(source, key), line)
     for (const [other, asked] of line.tickets) if (asked < now - TICKET_STALE_MS) line.tickets.delete(other)
     // Map keeps the order of insertion: a ticket that asks again keeps its place, and a new one goes last
     line.tickets.set(ticket, now)
@@ -77,8 +77,8 @@ export class InMemoryTurns implements Turns {
   }
 
   /** How long until the limit lets a request go at this lane: 0 when it may go now. */
-  private waitOf(lane: Lane, { limit, now }: TurnAsk): number {
-    let wait = Math.max(0, lane.nextAt - now)
+  private waitOf(lane: Lane, { limit, now, pauseCapMs }: TurnAsk): number {
+    let wait = Math.min(Math.max(0, lane.nextAt - now), pauseCapMs)
     if (limit.perMinute !== null) wait = Math.max(wait, windowWait(lane.minute, limit.perMinute, MINUTE_MS, now))
     if (limit.perHour !== null) wait = Math.max(wait, windowWait(lane.hour, limit.perHour, HOUR_MS, now))
     if (limit.atOnce !== null) {
@@ -96,6 +96,7 @@ export class InMemoryTurns implements Turns {
   }
 }
 
+const lineOf = (source: string, key: string): string => JSON.stringify([source, key])
 const laneOf = (source: string, address: string, key: string): string => JSON.stringify([source, address, key])
 
 /** How long until fewer than `most` of the grants in `times` fall within the last `window`; the times older than that are dropped. */
