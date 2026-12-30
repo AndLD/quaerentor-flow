@@ -15,7 +15,11 @@ import { RemoteGuardedFetcher } from './remote-guarded-fetcher.js'
 export interface FetcherCheckParts {
   readonly store: {
     read(): Promise<FetchingSnapshot>
-    markChecked(name: string, certificateFingerprint?: string): Promise<number>
+    markChecked(
+      name: string,
+      certificateFingerprint?: string,
+      read?: { readonly address: string; readonly sealedSecret: string }
+    ): Promise<number>
   }
   /** The key pair that opens the secrets: the check runs where it is, a runner. */
   readonly cipher: SecretCipher
@@ -42,6 +46,7 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
     return { outcome: FETCHER_CHECK_OUTCOME.NoRunner, detail: 'its secret does not open in the runner that checks it' }
   }
   const { address } = server
+  const read = { address, sealedSecret: server.sealedSecret }
   const onTls = new URL(address).protocol === 'https:'
   let pinned = server.certificateFingerprint ?? undefined
   let newPin: string | undefined
@@ -59,7 +64,7 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
             ? new TransportUnavailable(address, proof.detail, false, UNAVAILABLE.Certificate)
             : error
         })
-        await parts.store.markChecked(server.name)
+        await parts.store.markChecked(server.name, undefined, read)
         parts.states?.record(server.name, true)
         return { outcome: FETCHER_CHECK_OUTCOME.Ok, pinned: false }
       }
@@ -85,7 +90,7 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
     // A server that is full answers, knows the secret, and is the one pinned: it passes the check
     if (outcome !== FETCHER_CHECK_OUTCOME.Ok) return seen(parts, server.name, outcome, error.reason)
   }
-  await parts.store.markChecked(server.name, newPin)
+  await parts.store.markChecked(server.name, newPin, read)
   parts.states?.record(server.name, true)
   return { outcome: FETCHER_CHECK_OUTCOME.Ok, pinned: pinned !== undefined }
 }

@@ -35,7 +35,7 @@ export function draftsOf(view: FetchingServers): Drafts {
   )
 }
 
-const same = (one: Draft, other: Draft): boolean =>
+export const sameDraft = (one: Draft, other: Draft): boolean =>
   one.mode === other.mode &&
   (one.mode === 'all' ||
     (one.sources.length === other.sources.length && one.sources.every((s) => other.sources.includes(s))))
@@ -43,7 +43,7 @@ const same = (one: Draft, other: Draft): boolean =>
 /** Whether the form differs from what the servers read now. */
 export const changed = (view: FetchingServers, drafts: Drafts): boolean => {
   const now = draftsOf(view)
-  return Object.keys(drafts).some((name) => !same(drafts[name] ?? draftOf(null), now[name] ?? draftOf(null)))
+  return Object.keys(drafts).some((name) => !sameDraft(drafts[name] ?? draftOf(null), now[name] ?? draftOf(null)))
 }
 
 /** The rules to save: those of the main server and of each server that has a draft. */
@@ -83,12 +83,17 @@ export function unreadIfPaused(view: FetchingServers, name: string): string[] {
 
 /** The sources that no server would read if a server were taken away, as the servers stand now and every one worked: the sources it alone is given. */
 export function unreadIfRemoved(view: FetchingServers, name: string): string[] {
-  const working = readersFrom(view, {}).map((server) => ({ ...server, paused: false }))
-  const already = unreadSources(view.sources, working)
-  return unreadSources(
-    view.sources,
-    working.filter((server) => server.name !== name)
-  ).filter((source) => !already.includes(source))
+  const now = readersFrom(view, {})
+  const working = now.map((server) => ({ ...server, paused: false }))
+  // Unread as the servers work now, or once every paused one worked again: the second leaves a source unread for good
+  const newly = (servers: ReaderOf[]): string[] => {
+    const already = unreadSources(view.sources, servers)
+    return unreadSources(
+      view.sources,
+      servers.filter((server) => server.name !== name)
+    ).filter((source) => !already.includes(source))
+  }
+  return view.sources.filter((source) => newly(now).includes(source) || newly(working).includes(source))
 }
 
 /** The sources that a server reads by its draft, among those that there are. */
@@ -144,9 +149,37 @@ export function differences(opened: FetchingServers, current: FetchingServers): 
     else {
       if (before.paused !== server.paused) found.push({ kind: server.paused ? 'paused' : 'resumed', name })
       if (!before.checked && server.checked) found.push({ kind: 'checked', name })
-      if (!same(draftOf(before.reads), draftOf(server.reads))) found.push({ kind: 'reads', name })
+      if (!sameDraft(draftOf(before.reads), draftOf(server.reads))) found.push({ kind: 'reads', name })
     }
   }
   for (const name of was.keys()) if (!is.has(name)) found.push({ kind: 'removed', name })
   return found
+}
+
+/**
+ * The drafts after the servers were read again, with what the admin edited kept and what they did not edit taken from the servers as they stand: a form that was never touched never
+ * puts back what another admin saved. `clashed` says that a server the admin edited was changed by another admin meanwhile.
+ */
+export function mergeDrafts(
+  previous: FetchingServers,
+  mine: Drafts,
+  next: FetchingServers
+): { drafts: Drafts; clashed: boolean } {
+  const before = draftsOf(previous)
+  let clashed = false
+  const drafts = Object.fromEntries(
+    next.servers
+      .filter((server) => server.main || server.checked)
+      .map((server): [string, Draft] => {
+        const own = mine[server.name]
+        const was = before[server.name]
+        if (own !== undefined && was !== undefined && !sameDraft(own, was)) {
+          const old = previous.servers.find((each) => each.name === server.name)
+          if (old !== undefined && !sameDraft(draftOf(old.reads), draftOf(server.reads))) clashed = true
+          return [server.name, own]
+        }
+        return [server.name, draftOf(server.reads)]
+      })
+  )
+  return { drafts, clashed }
 }

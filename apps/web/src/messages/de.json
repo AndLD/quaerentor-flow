@@ -4546,7 +4546,8 @@
         "save": "Alle Server auf einmal speichern",
         "saving": "Wird gespeichert…",
         "undo": "Formular zurücksetzen"
-      }
+      },
+      "readAgain": "Server neu lesen"
     }
   },
   "AdminLibrary": {

@@ -4546,7 +4546,8 @@
         "save": "Save all the servers at once",
         "saving": "Saving…",
         "undo": "Put the form back"
-      }
+      },
+      "readAgain": "Read the servers again"
     }
   },
   "AdminLibrary": {

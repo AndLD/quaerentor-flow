@@ -424,6 +424,78 @@ describe('the fetching servers in the admin area', () => {
     })
   })
 
+  describe('what the review of 28.10 found', () => {
+    it('refuses to take away a server when, with another one paused, a source would be left with none of the servers that work', async () => {
+      await added('second')
+      await added('third')
+      await admin.check('second', false)
+      const version = (await admin.check('third', false)).servers.version
+      await admin.saveRules({
+        readAtVersion: version,
+        rules: { main: except('feeds'), second: only('feeds'), third: only('feeds') }
+      })
+      await admin.pause('third', true, true)
+
+      // `second` alone works and reads the feeds: taking it away leaves them with the paused third server alone
+      const refused = await admin.remove('second', true).then(
+        () => undefined,
+        (error: unknown) => error
+      )
+
+      expect(refused).toBeInstanceOf(SourcesWouldBeUnread)
+      expect((await store.read()).servers.map(({ name }) => name)).toEqual(['second', 'third'])
+    })
+
+    it('answers a change that was made though Redis does not answer, so that it is audited and a secret is not lost', async () => {
+      const down = (): Promise<never> => Promise.reject(new Error('Redis is away'))
+      const flaky = new FetchingServersAdmin({
+        store,
+        encrypter: cipher,
+        checks,
+        states: { record: () => undefined, all: down },
+        load: { record: () => undefined, all: down },
+        counts: { add: () => undefined, since: down } as unknown as InMemoryOutsideCounts,
+        clock: { now: () => NOW },
+        machine: () => ({ names: new Set(), addresses: new Set() }),
+        resolve: () => Promise.resolve([])
+      })
+
+      const result = await flaky.add({ name: 'second', address: 'http://second:3003', publicAddress: 'main' })
+
+      expect(result.secret.length).toBeGreaterThan(30)
+      expect(result.servers.servers.map(({ name }) => name)).toEqual(['main', 'second'])
+    })
+
+    it('refuses the main server`s own name with a dot at its end, and a name that resolves to what one of its services does', async () => {
+      resolves['api'] = ['172.18.0.5']
+      resolves['alias.example.org'] = ['172.18.0.5']
+      const add = (address: string): Promise<unknown> => admin.add({ name: 'second', address, publicAddress: 'x' })
+
+      expect(await refusal(add('http://runner.:3002'))).toBe(FETCHER_PROBLEM.AddressMain)
+      expect(await refusal(add('https://alias.example.org'))).toBe(FETCHER_PROBLEM.AddressMain)
+    })
+
+    it('answers a name that two admins add at once as taken, for the one that lost', async () => {
+      const one = { name: 'second', address: 'http://second:3003', publicAddress: 'x' }
+
+      const settled = await Promise.allSettled([admin.add(one), admin.add(one)])
+
+      expect(settled.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
+      const lost = settled.find((each) => each.status === 'rejected') as PromiseRejectedResult
+      expect(lost.reason).toBeInstanceOf(FetcherRefusal)
+    })
+
+    it('marks as checked only the server that the check read: one given a new secret meanwhile stays unchecked', async () => {
+      await added()
+      const { sealedSecret, address } = (await store.read()).servers[0] as { sealedSecret: string; address: string }
+      await admin.replaceSecret('second')
+
+      await expect(store.markChecked('second', undefined, { address, sealedSecret })).rejects.toThrow()
+
+      expect((await store.read()).servers[0]?.checked).toBe(false)
+    })
+  })
+
   it('counts what each server did in the last 24 hours and the week, by its name', async () => {
     await added()
     counts.add('@second', OUTSIDE_COUNTER.Requests, 5)

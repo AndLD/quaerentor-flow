@@ -219,6 +219,9 @@ export class OutsideDoor {
             // It was never sent: not bound to the server that could not take it
             bound.end?.()
             bound = undefined
+            // It never went: it is no server's, and went out by no address
+            address = ''
+            server = undefined
             if (this.now() >= deadline) throw result.unavailable
             continue
           }

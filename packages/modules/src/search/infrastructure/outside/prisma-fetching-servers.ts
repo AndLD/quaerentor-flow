@@ -132,10 +132,15 @@ export class PrismaFetchingServers implements FetchingStore {
   }
 
   /** A server passed a check: it may be given sources from now on, and a certificate that it proved is pinned (`undefined` leaves the pin as it was). */
-  async markChecked(name: string, certificateFingerprint?: string): Promise<number> {
+  async markChecked(
+    name: string,
+    certificateFingerprint?: string,
+    /** The address and sealed secret that the check read: a server taken away and added again, or given a new secret, meanwhile is not the one that passed. */
+    read?: { readonly address: string; readonly sealedSecret: string }
+  ): Promise<number> {
     return this.change(async (tx) => {
       const updated = await tx.outsideFetcher.updateMany({
-        where: { name },
+        where: { name, ...(read !== undefined && { address: read.address, sealedSecret: read.sealedSecret }) },
         data: {
           checkedAt: this.now(),
           ...(certificateFingerprint !== undefined && { certificateFingerprint })

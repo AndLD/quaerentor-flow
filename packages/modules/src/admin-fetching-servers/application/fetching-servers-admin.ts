@@ -31,6 +31,7 @@ import {
   FetchingUnread,
   isMachineAddress,
   isServerName,
+  MAIN_SERVER_HOSTS,
   leaveNoSourceUnread,
   MAIN_SERVER,
   type MachineIdentity,
@@ -129,12 +130,13 @@ export class FetchingServersAdmin {
 
   async view(): Promise<FetchingServers> {
     const now = this.parts.clock.now().getTime()
+    // What the runners record on Redis is told as unknown when Redis does not answer: a change that was made is always answered, and so audited
     const [snapshot, states, load, day, week] = await Promise.all([
       this.parts.store.read(),
-      this.parts.states.all(),
-      this.parts.load.all(),
-      this.parts.counts.since(now - DAY_MS),
-      this.parts.counts.since(now - 7 * DAY_MS)
+      this.parts.states.all().catch(() => new Map()),
+      this.parts.load.all().catch(() => new Map()),
+      this.parts.counts.since(now - DAY_MS).catch(() => new Map()),
+      this.parts.counts.since(now - 7 * DAY_MS).catch(() => new Map())
     ])
     const requestsOf = (id: string, of: typeof day): { requests: number; refused: number; failed: number } => ({
       requests: of.get(serverCounted(id))?.requests ?? 0,
@@ -203,7 +205,8 @@ export class FetchingServersAdmin {
     await this.refuseAddress(address)
     if (!/^[A-Za-z0-9.:_[\]-]{1,253}$/.test(publicAddress)) throw new FetcherRefusal(FETCHER_PROBLEM.PublicAddressEmpty)
     const secret = this.newSecret()
-    await this.parts.store.add({ name, address, publicAddress, sealedSecret: this.sealed(secret, name) }, false)
+    const sealedSecret = this.sealed(secret, name)
+    await this.guarded(() => this.parts.store.add({ name, address, publicAddress, sealedSecret }, false))
     return { servers: await this.view(), secret, command: fetcherStartCommand(address, secret) }
   }
 
@@ -212,10 +215,16 @@ export class FetchingServersAdmin {
     const machine = (this.parts.machine ?? ownMachine)()
     const problem = fetcherAddressProblem(address, machine)
     if (problem !== undefined) throw new FetcherRefusal(problem)
-    const host = new URL(address).hostname.replace(/^\[|\]$/g, '')
-    const resolved = await (this.parts.resolve ?? resolveAll)(host)
+    const host = new URL(address).hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '')
+    const resolve = this.parts.resolve ?? resolveAll
+    const resolved = await resolve(host)
     if (resolved.some((found) => isMachineAddress(found, machine)))
       throw new FetcherRefusal(FETCHER_PROBLEM.AddressMachine)
+    // A name that resolves to what a service of the main server resolves to is that service
+    const own = new Set(
+      (await Promise.all(MAIN_SERVER_HOSTS.filter((each) => each !== 'localhost').map(resolve))).flat()
+    )
+    if (resolved.some((found) => own.has(found))) throw new FetcherRefusal(FETCHER_PROBLEM.AddressMain)
   }
 
   /** Checks a server, by a runner; a check that passes lets it be given sources, and pins its certificate when it had none. */
@@ -287,12 +296,18 @@ export class FetchingServersAdmin {
       const open = (await this.parts.load.all()).get(name) ?? 0
       if (open > 0) throw new ServerIsBusy(open)
     }
-    // A paused server that alone reads a source leaves it unread only until it works again: taking it away leaves it so for good, which is refused all the same
-    const before = unreadOf(await this.parts.store.read(), true)
+    // A source is left with no server when no server reads it as the servers work now, and also when none would read it once every paused one worked again: a paused
+    // server that alone reads a source leaves it unread only for a time, and taking it away makes that for good
+    const snapshot = await this.parts.store.read()
+    const beforeNow = unreadOf(snapshot)
+    const beforeWorking = unreadOf(snapshot, true)
     await this.guarded(() =>
       this.parts.store.remove(name, (after) => {
-        const newly = unreadOf(after, true).filter((source) => !before.includes(source))
-        if (newly.length > 0) throw new SourcesWouldBeUnread(newly)
+        const newly = [
+          ...unreadOf(after).filter((source) => !beforeNow.includes(source)),
+          ...unreadOf(after, true).filter((source) => !beforeWorking.includes(source))
+        ]
+        if (newly.length > 0) throw new SourcesWouldBeUnread([...new Set(newly)])
       })
     )
     return this.view()

@@ -55,6 +55,7 @@ export {
   fetcherAddressProblem,
   isMachineAddress,
   isServerName,
+  MAIN_SERVER_HOSTS,
   MAIN_SERVER,
   mainReads,
   mayRead,

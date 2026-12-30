@@ -2,7 +2,7 @@
 
 import { API_ERROR_CODE, type FetchingServers } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { createApiClient } from '@/lib/api/client'
@@ -14,8 +14,8 @@ import {
   differences,
   type Difference,
   type Drafts,
-  draftOf,
-  draftsOf
+  draftsOf,
+  mergeDrafts
 } from './fetching-draft'
 import { FetchingReadsForm } from './fetching-reads-form'
 import { FetchingServerCard, type ServerActions } from './fetching-server-card'
@@ -29,17 +29,15 @@ interface ShownSecret {
 
 /** Why a save of what the servers read did not happen, for the words under the form. */
 type SaveTrouble =
-  | { readonly kind: 'changed'; readonly by: readonly Difference[]; readonly current: FetchingServers }
+  | {
+      readonly kind: 'changed'
+      readonly by: readonly Difference[]
+      readonly current: FetchingServers
+      /** The page already shows the servers as they stand now: the admin's own edits are kept over them. */
+      readonly adopted: boolean
+    }
   | { readonly kind: 'unread' }
   | { readonly kind: 'failed' }
-
-/** The drafts of a view, keeping what an admin edited of the servers that are still there. */
-const merged = (was: Drafts, view: FetchingServers): Drafts =>
-  Object.fromEntries(
-    view.servers
-      .filter((server) => server.main || server.checked)
-      .map((server) => [server.name, was[server.name] ?? draftOf(server.reads)])
-  )
 
 /**
  * The fetching servers for an admin who changes them (task 28.10): each one with its check, its pause, its secret and its taking away, one form for what every server reads, saved
@@ -55,7 +53,14 @@ export function FetchingServersManager({
   const t = useTranslations('AdminOutsideSources.manage')
   const [api] = useState(() => createApiClient())
   const [view, setView] = useState(initial)
-  const [drafts, setDrafts] = useState<Drafts>(() => draftsOf(initial))
+  const [drafts, setDraftsState] = useState<Drafts>(() => draftsOf(initial))
+  // What the page last showed, which the next answer is compared with to find what another admin changed under the form
+  const viewRef = useRef(initial)
+  const draftsRef = useRef(drafts)
+  const setDrafts = (next: Drafts): void => {
+    draftsRef.current = next
+    setDraftsState(next)
+  }
   const [shown, setShown] = useState<ShownSecret | null>(null)
   const [working, setWorking] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -63,10 +68,23 @@ export function FetchingServersManager({
   const [addProblem, setAddProblem] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
-  /** Takes the servers of an answer as they stand, and keeps what was edited. */
-  const adopt = (next: FetchingServers, keepForm = true): void => {
+  /**
+   * Takes the servers of an answer as they stand. An admin's own edits stay over them and nothing else does: what they did not touch is taken from the servers, so that a
+   * form never puts back what another admin saved. 'theirs' takes the servers whole; 'action' says so when another admin changed a server that the form edits.
+   */
+  const adopt = (next: FetchingServers, how: 'action' | 'theirs' | 'mine' = 'action'): void => {
+    const previous = viewRef.current
+    viewRef.current = next
     setView(next)
-    setDrafts((was) => (keepForm ? merged(was, next) : draftsOf(next)))
+    if (how === 'theirs') {
+      setDrafts(draftsOf(next))
+      return
+    }
+    const { drafts: kept, clashed } = mergeDrafts(previous, draftsRef.current, next)
+    setDrafts(kept)
+    if (how === 'action' && clashed) {
+      setTrouble({ kind: 'changed', by: differences(previous, next), current: next, adopted: true })
+    }
   }
 
   /**
@@ -81,7 +99,14 @@ export function FetchingServersManager({
     const result = await called(call)
     setWorking(false)
     if (result.ok) adopt(serversOf(result.data))
-    else if (result.code === API_ERROR_CODE.FetchingChanged) await reread()
+    else if (
+      result.code === API_ERROR_CODE.FetchingChanged ||
+      result.code === API_ERROR_CODE.FetchingUnread ||
+      result.code === API_ERROR_CODE.FetchingBusy
+    ) {
+      // What the page showed was out of date: it is read again, so that the question or the number it asks next is the true one
+      await reread()
+    }
     return result
   }
 
@@ -132,11 +157,13 @@ export function FetchingServersManager({
       api.PUT('/admin/fetching-servers/rules', { body: { readAtVersion: view.version, rules: bodyOf(drafts) } })
     )
     if (result.ok) {
-      adopt(result.data, false)
+      adopt(result.data, 'theirs')
     } else if (result.code === API_ERROR_CODE.FetchingChanged) {
       const fresh = await called(api.GET('/admin/fetching-servers'))
       setTrouble(
-        fresh.ok ? { kind: 'changed', by: differences(view, fresh.data), current: fresh.data } : { kind: 'failed' }
+        fresh.ok
+          ? { kind: 'changed', by: differences(view, fresh.data), current: fresh.data, adopted: false }
+          : { kind: 'failed' }
       )
     } else {
       setTrouble({ kind: result.code === API_ERROR_CODE.FetchingUnread ? 'unread' : 'failed' })
@@ -215,6 +242,17 @@ export function FetchingServersManager({
             />
           ))}
         </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={working}
+          onClick={() => {
+            void reread()
+          }}
+        >
+          {t('readAgain')}
+        </Button>
         {view.servers.length === 1 && <p className="text-sm text-muted-foreground">{t('onlyMain')}</p>}
       </SettingsCard>
       <SettingsCard title={t('readsTitle')} lead={t('readsLead')}>
@@ -246,7 +284,7 @@ export function FetchingServersManager({
                 type="button"
                 size="sm"
                 onClick={() => {
-                  adopt(trouble.current)
+                  if (!trouble.adopted) adopt(trouble.current, 'mine')
                   setTrouble(null)
                 }}
               >
@@ -257,7 +295,7 @@ export function FetchingServersManager({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  adopt(trouble.current, false)
+                  adopt(trouble.current, 'theirs')
                   setTrouble(null)
                 }}
               >

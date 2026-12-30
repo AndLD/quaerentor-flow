@@ -4546,7 +4546,8 @@
         "save": "Enregistrer tous les serveurs d’un coup",
         "saving": "Enregistrement…",
         "undo": "Remettre le formulaire"
-      }
+      },
+      "readAgain": "Relire les serveurs"
     }
   },
   "AdminLibrary": {

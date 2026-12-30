@@ -224,7 +224,7 @@ export function fetcherAddressProblem(address: string, machine: MachineIdentity)
   if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '' || url.pathname !== '/') {
     return FETCHER_PROBLEM.AddressHolds
   }
-  const host = bare(url.hostname)
+  const host = bare(url.hostname).replace(/\.$/, '')
   if (MAIN_SERVER_HOSTS.includes(host) && host !== 'localhost') return FETCHER_PROBLEM.AddressMain
   if (
     host === 'localhost' ||

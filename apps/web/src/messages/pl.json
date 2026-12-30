@@ -4546,7 +4546,8 @@
         "save": "Zapisz wszystkie serwery naraz",
         "saving": "Zapisywanie…",
         "undo": "Przywróć formularz"
-      }
+      },
+      "readAgain": "Odczytaj serwery ponownie"
     }
   },
   "AdminLibrary": {

@@ -106,8 +106,8 @@ export class OutsideSourcesAdmin {
   }
 
   /** A source as it stands now. */
-  async source(id: string): Promise<OutsideSource> {
-    return this.rowOf(id, NAMED_SOURCES.includes(id), await this.look())
+  async source(id: string, lenient = false): Promise<OutsideSource> {
+    return this.rowOf(id, NAMED_SOURCES.includes(id), await this.look(lenient))
   }
 
   /** Sets the limit and the tries of a source; the limit that holds nothing back is the way to switch it off. */
@@ -115,12 +115,12 @@ export class OutsideSourcesAdmin {
     const problem = outsideLimitProblem(limit)
     if (problem !== null) throw new OutsideLimitRefused(problem)
     await this.limits.set(id, limit, this.clock.now())
-    return this.source(id)
+    return this.source(id, true)
   }
 
   /** Puts the code's default back; nothing when an admin had set none. */
   async reset(id: string): Promise<OutsideSource | null> {
-    return (await this.limits.remove(id)) ? this.source(id) : null
+    return (await this.limits.remove(id)) ? this.source(id, true) : null
   }
 
   /** Ends the pause that refusals set for a source; nothing when it was not paused. */
@@ -128,18 +128,21 @@ export class OutsideSourcesAdmin {
     const turns = (await this.turns.overview(this.clock.now().getTime())).get(id)
     if (turns === undefined || turns.pauses.length === 0) return null
     await this.turns.endPauses(id)
-    return this.source(id)
+    return this.source(id, true)
   }
 
-  private async look(): Promise<Look> {
+  /** `lenient`: what the runners record on Redis is left out when Redis does not answer, so that the answer to a change that was made is never lost. */
+  private async look(lenient = false): Promise<Look> {
     const now = this.clock.now().getTime()
+    const soft = <T>(read: Promise<ReadonlyMap<string, T>>): Promise<ReadonlyMap<string, T>> =>
+      lenient ? read.catch(() => new Map<string, T>()) : read
     const [stored, snapshot, day, week, turns, states] = await Promise.all([
       this.limits.all(),
       this.servers.read(),
-      this.counts.since(now - DAY_MS),
-      this.counts.since(now - 7 * DAY_MS),
-      this.turns.overview(now),
-      this.states.all()
+      soft(this.counts.since(now - DAY_MS)),
+      soft(this.counts.since(now - 7 * DAY_MS)),
+      soft(this.turns.overview(now)),
+      soft(this.states.all())
     ])
     return { now, stored, snapshot, day, week, turns, states }
   }

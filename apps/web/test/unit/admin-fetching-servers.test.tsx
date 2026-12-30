@@ -251,6 +251,53 @@ describe('the fetching servers of the admin area (task 28.10)', () => {
     expect(screen.getByRole('region', { name: 'gamma' })).toBeInTheDocument()
   })
 
+  it('never puts back what another admin saved: an answer of another call brings their servers, and the form keeps only what it was given to edit', async () => {
+    // Another admin gave alpha the feeds too, while this admin had the page open
+    const theirs = view([MAIN, server('alpha', { reads: { kind: 'only', sources: ['google-news', 'feeds'] } })], 4)
+    stubApi({
+      'POST /api/admin/fetching-servers/alpha/check': () =>
+        json({ outcome: 'ok', detail: null, pinned: false, servers: theirs })
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Check' }))
+    expect(await within(card('alpha')).findByText(/it passed the check/)).toBeInTheDocument()
+
+    // The form was never touched, so it shows their rule and offers no save that would undo it
+    expect(within(fieldsetOf(form(), 'alpha')).getByRole('checkbox', { name: 'Feeds and sites' })).toBeChecked()
+    expect(within(form()).getByRole('button', { name: 'Save all the servers at once' })).toBeDisabled()
+  })
+
+  it('says that another admin changed what the form edits when an answer of another call shows it, and keeps the edit', async () => {
+    const theirs = view([MAIN, server('alpha', { reads: { kind: 'only', sources: ['google-news', 'feeds'] } })], 4)
+    stubApi({
+      'POST /api/admin/fetching-servers/alpha/check': () =>
+        json({ outcome: 'ok', detail: null, pinned: false, servers: theirs })
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+    fireEvent.click(within(fieldsetOf(form(), 'alpha')).getByRole('radio', { name: 'Everything' }))
+
+    fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Check' }))
+
+    expect(await screen.findByText('Another admin changed the servers since you opened this form.')).toBeInTheDocument()
+    expect(within(fieldsetOf(form(), 'alpha')).getByRole('radio', { name: 'Everything' })).toBeChecked()
+  })
+
+  it('reads the servers again when a pause is refused for a source that the page did not know was alone, and then asks the question', async () => {
+    const after = view([{ ...MAIN, reads: { kind: 'except', sources: ['google-news'] } }, server('alpha')], 4)
+    const asked = stubApi({
+      'POST /api/admin/fetching-servers/alpha/pause': () =>
+        json({ code: 'fetching_unread', message: 'no server would read google-news' }, 409),
+      'GET /api/admin/fetching-servers': () => json(after)
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Pause' }))
+
+    expect(await within(card('alpha')).findByRole('alertdialog')).toHaveTextContent('Nobody else reads Google News')
+    expect(asked.map(({ method }) => method)).toEqual(['POST', 'GET'])
+  })
+
   it('asks before it pauses a server that alone reads a source, naming it, and pauses it when asked again', async () => {
     reads(view([{ ...MAIN, reads: { kind: 'except', sources: ['google-news'] } }, server('alpha')]))
     const asked = stubApi({

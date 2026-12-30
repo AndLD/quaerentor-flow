@@ -45,7 +45,9 @@ export function FetchingServerCard({
   const name = useSourceName()
   const [asked, setAsked] = useState<Asked | null>(null)
   const [pending, setPending] = useState<string | null>(null)
-  const [said, setSaid] = useState<{ text: string; certificate?: boolean } | null>(null)
+  const [said, setSaid] = useState<{ text?: string; kind?: 'unread-remove' | 'busy'; certificate?: boolean } | null>(
+    null
+  )
   const fetcher: OutsideFetcher = {
     name: server.name,
     main: server.main,
@@ -67,13 +69,11 @@ export function FetchingServerCard({
       setAsked(null)
       setSaid({ text: done })
     } else if (result.code === API_ERROR_CODE.FetchingUnread) {
-      setSaid({
-        text: t('unread', {
-          sources: naming(what === 'remove' ? unreadIfRemoved(view, server.name) : unreadIfPaused(view, server.name))
-        })
-      })
+      // The servers were read again: a pause asks its question from what they show now, and a taking away says what it would leave, from the same
+      if (what === 'pause') setAsked('pause')
+      else setSaid({ kind: 'unread-remove' })
     } else if (result.code === API_ERROR_CODE.FetchingBusy) {
-      setSaid({ text: t('busy', { count: server.open }) })
+      setSaid({ kind: 'busy' })
     } else {
       setSaid({ text: t('failed') })
     }
@@ -97,6 +97,18 @@ export function FetchingServerCard({
   }
 
   const unreadWhenPaused = unreadIfPaused(view, server.name)
+  const unreadWhenRemoved = unreadIfRemoved(view, server.name)
+  // What is told of a refusal is read from the servers as they stand now: they were read again after it
+  const saidText =
+    said?.kind === 'unread-remove'
+      ? unreadWhenRemoved.length > 0
+        ? t('unread', { sources: naming(unreadWhenRemoved) })
+        : t('failed')
+      : said?.kind === 'busy'
+        ? server.open > 0
+          ? t('busy', { count: server.open })
+          : t('failed')
+        : said?.text
   const idle = pending === null && !working
   return (
     <section aria-label={server.name} className="grid gap-3 rounded-xl border bg-card p-4">
@@ -238,7 +250,7 @@ export function FetchingServerCard({
       {said !== null && (
         <div className="grid gap-2" role="status">
           <p data-selectable className="text-sm">
-            {said.text}
+            {saidText}
           </p>
           {said.certificate === true && (
             <Button type="button" variant="outline" size="sm" disabled={!idle} onClick={() => void check(true)}>
