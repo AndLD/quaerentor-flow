@@ -32,6 +32,7 @@ jest.mock('next/navigation', () => ({
 
 const ann = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null, timeZone: 'Europe/Kyiv' } as Account
 const ACCOUNT = '00000000-0000-4000-8000-0000000000a1'
+const BOT = '00000000-0000-4000-8000-0000000000b1'
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: '00000000-0000-4000-8000-000000000001', name: 'keepers' }],
   permissions: [...permissions],
@@ -105,6 +106,25 @@ describe('the page of the readers', () => {
     )
     expect(mockPost).toHaveBeenCalledWith('/admin/readers/search', { body: {} })
     expect(screen.getByRole('button', { name: 'Make the link' })).toBeInTheDocument()
+  })
+
+  it('links the bots of the readers for an admin who holds bots.view, and names them for another', async () => {
+    const withBots = {
+      data: { readers: [{ ...reader, bots: [{ id: BOT, name: 'Mine', language: 'uk' }] }], next: null },
+      response: { status: 200 }
+    }
+    mockPost.mockResolvedValue(withBots)
+    mockAccess.mockResolvedValue(access([PERMISSION.ReadersView, PERMISSION.BotsView]))
+    const { unmount } = renderIn(
+      'en',
+      await ReadersPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({}) })
+    )
+    expect(screen.getByRole('link', { name: 'Mine' })).toHaveAttribute('href', `/en/admin/bots/${BOT}`)
+    unmount()
+    mockAccess.mockResolvedValue(access([PERMISSION.ReadersView]))
+    renderIn('en', await ReadersPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({}) }))
+    expect(screen.getByText('Mine')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mine' })).toBeNull()
   })
 
   it('does not exist without a permission of the readers, and leaves the clean-up off where it cannot be read', async () => {

@@ -35,12 +35,28 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   With a language (`uk`), Tavily prefers results in it, and when the language is strict it returns only results in it; with none, it is
   asked for no language. The owner's bot asks for Ukrainian, strict, and lists no outlet. A result whose link is the page of a section, a
   tag or an archive rather than an article is dropped.
-- **Google News' RSS feed** of the Ukrainian edition is a source too (`google-news-rss`, switched off until the bot's user switches it on). Each query is one request of the feed for the run's days in the bot's edition (`hl`, `gl`, `ceid`), at
-  least two seconds apart and never repeated. An item is its title without the outlet's name Google adds, Google's link, the outlet's domain
+- **Google News' RSS feed** of the Ukrainian edition is a source too (`google-news-rss`, switched off until the bot's user switches it on). Each query is one request of the feed for the run's days in the bot's edition (`hl`, `gl`, `ceid`), sent through the door of the outside
+  sources, which keeps 2 to 3 seconds (drawn at random for each request) between two requests of the service, whoever sends them, and tries a refused or lost request again by one rule (below). An item is its title without the outlet's name Google adds, Google's link, the outlet's domain
   and its time; it has no text, so the selection judges the title and the outlet. The post links it as any item: the outlet's domain is the
-  link's text, and Google's link its address. The same article keeps the same Google link, so the same-link check holds for it. A failure of
-  the feed, or an answer that is not a feed, is the source's failure. The feed is unofficial: its terms allow personal, non-commercial use,
+  link's text, and Google's link its address. The same article keeps the same Google link, so the same-link check holds for it. A search that failed
+  all its tries is left out alone, and the source's failure is the end of the source for the run (below). The feed is unofficial: its terms allow personal, non-commercial use,
   a risk the owner accepts ([record 0001](../development-plan/cross-cutting/decisions/0001-search-selection-and-budget.md)).
+- **The door of the outside sources** ([record 0015](../development-plan/cross-cutting/decisions/0015-reading-from-outside.md)): a request
+  that reads from outside names its source (`google-news`, or the host asked) and how long it may wait for its turn, and gets the answer or the
+  reason that there is none. A source has a limit: a pause between two requests (a range, each pause drawn within it), a number in a minute and in
+  an hour, and how many at once, each of them possibly off; the turns are kept in Redis, so the API and every runner share one limit, in the order
+  asked, counted for each source and public address. A source with no limit goes at once and costs no call of Redis. By default every limit is
+  off but that of Google News, 2 to 3 seconds; the pause of `requestSpacingMs` in a bot's settings is read no more. With Redis away, the limits hold within each process alone. **Every read goes through the door** (28.3): Google News, a bot's feeds (each host is a source), Tavily (a source of its own, counted for each key), the users' data requests and the tests of their editor, the hourly check of the library's feeds and the search for an outlet's feed. What goes around it on purpose is only the language model, the sending of posts, the sign-in, the emails, the files and the check of a user's key when it is saved: each is listed with its reason in the code, and a check of the repository refuses any other request that reads from outside. Their limits are off, so no run is slower. A feed that fails is tried again as any source is; a user's POST is still tried once and a test of a data request, which a person waits for, too; Tavily's own four tries are gone, and a key of Tavily that is spent (432) is told as before and not tried again. A request with a user's key is read by the main server alone, and so is a feed whose address may hold one (a query, a user, or a long token in its path). The bodies of the feeds that a process reads at once are bound at twelve.
+- **The tries at the door** (28.2): the number of tries belongs to the source, 1 to 5, 3 by default (an admin changes it from 28.5), the first request counted.
+  A **429**, or a **503 that names a wait**, pauses the source at that address for **every bot**, for the time named or else 30 seconds, then 2 minutes, then 4 and 8, each drawn
+  within a tenth (a time that a site names is kept, up to an hour), and the request is tried again once the pause has passed. A **timeout, a lost connection or another 5xx**
+  is tried again after 2 and then 8 seconds, then 16 and 32. A **success that is not what was asked for**, a web page or a cut text in place of a feed, is tried again as a lost
+  connection; **from Google News as a 429**, since there it means a refusal. A **401, 403, 404, 451**, a guard's refusal and a user's **POST** are never tried again. A try again
+  goes to the server that sent the first and never to another address. A **feed with no items** is a true answer: it is counted, and not tried again. A search that failed all its
+  tries is **left out alone**, and the run goes on with the next search of the source; the source **ends for the run** after three failed searches in a row, or when the run has waited
+  ten minutes for it in all **after refusals and failures** (the wait for a turn is never counted), and a source that left searches out and answered none has ended too. The run's page
+  says how many searches of a source were left out and why; the alarm of a source is raised when it ended, not for one search. The search stage takes up to 24 runs at once, so that
+  runs waiting for a paused source do not hold up the runs of bots that do not use it.
 - **The outlets' own feeds** (RSS 2.0 or Atom) are a source too (`rss`, the feeds of the bot's set, each an outlet's `domain` and its feed's `url`). A feed has no search: a run reads each feed
   once and gives each query the items published in its window whose title or summary has one of the query's terms: the words of its topic,
   and the words of the query whose root no other topic's queries have (the country every query names picks nothing). The case and the

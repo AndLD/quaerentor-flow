@@ -39,8 +39,26 @@ module.exports = {
       name: 'module-only-through-its-entry',
       comment: 'A module imports another only through its public entry, never a folder inside it.',
       severity: 'error',
-      from: { path: `${src}([^/]+)/`, pathNot: `${src}generated/` },
+      // The entry of the fetching server's process (28.4) is a second entry of the search module, narrower than its own: it names what that process may load
+      from: { path: `${src}([^/]+)/`, pathNot: [`${src}generated/`, `${src}fetcher/index\\.ts$`] },
       to: { path: src, pathNot: [`${src}$1/`, entry, `${src}generated/`] }
+    },
+    {
+      name: 'the-fetching-server-holds-nothing-of-the-service',
+      comment:
+        'The process of a fetching server (record 0015, 28.4) has no store, no queue and no key of the secrets, only its own secret: what it loads reaches none of them, and no part of it gains one by an import.',
+      severity: 'error',
+      from: {
+        path: [
+          `${src}fetcher/`,
+          `${src}search/infrastructure/outside/(fetcher-server|fetcher-protocol|remote-guarded-fetcher)\\.ts$`,
+          `${src}search/infrastructure/data-requests/https-guarded-fetcher\\.ts$`,
+          '^apps/runner/src/(fetcher-main|create-fetcher|fetcher-environment)\\.ts$'
+        ]
+      },
+      to: {
+        path: [`${src}(generated|database|queue|secrets|secret-rotation)/`, 'node_modules/(bullmq|ioredis|pg|@prisma)/']
+      }
     },
     {
       name: 'apps-only-through-module-entries',

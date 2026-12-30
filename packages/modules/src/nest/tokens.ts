@@ -31,6 +31,9 @@ export const RUNNER_GROUP = Symbol('RunnerGroup')
 /** How many jobs of each stage's queue the runner handles at once (a `StageConcurrency`, record 0002). */
 export const STAGE_CONCURRENCY = Symbol('StageConcurrency')
 
+/** The address of the queue's Redis, which the door of the outside sources keeps its turns on (record 0015); a process without it keeps them in its own memory. */
+export const REDIS_URL = Symbol('RedisUrl')
+
 /** The process's `JobQueue` (record 0004). */
 export const JOB_QUEUE = Symbol('JobQueue')
 
@@ -45,6 +48,12 @@ export const LOGGER = Symbol('Logger')
 
 /** The address of Tavily's API (a stub's in the tests). */
 export const TAVILY_API_URL = Symbol('TavilyApiUrl')
+
+/**
+ * The sends of the keyed requests of a provider that reads from outside, by the provider: the door's, which the keys of the service's pool send their
+ * requests with (28.3). A process that has none sends them as they are.
+ */
+export const OUTSIDE_SENDS = Symbol('OutsideSends')
 
 /** The settings of the language model (`GeminiSettings` of the writing module): its address and the names of its models. */
 export const GEMINI_SETTINGS = Symbol('GeminiSettings')

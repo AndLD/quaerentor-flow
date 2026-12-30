@@ -3862,3 +3862,207 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-238
 - **Executor:** session · **Worker:** `local_af358b69-0e6a-4de8-a689-37b74a689b7e` (f6-r57-i-238) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 57
+
+### 2026-12-29 12:50 — step 10n ended: done
+- **Unit:** I-238
+- **Status:** done, merged as #845 (b79aa31a) at 12:49, 21 checks green, the merge equal to the reviewed head
+- **What it does:** one rule, `readersGetPost`, says who gets a post: the test post of the digest, pressed in its test mode, reaches the readers too; a test of a channel, the free test and a preview still do not. The card says before the press how many readers get it, in six languages
+- **Found by its review and fixed:** the rest of a test post or a resend could have reached a reader who joined later; a test post now takes its readers at its first sending alone
+- **Left as it was:** a test that reached nobody cannot be sent again from its page; a new press does it
+- **Way back:** no migration, nothing to undo; `0.2.13` sends the test to the owner alone again
+- **Not checked:** a real Telegram send
+
+### 2026-12-29 12:50 — decision D0: wave 57 done; wave 58 next
+- **Next:** the cut of `0.2.14` (10o), on the owner's word of 2026-12-29 to build and release it without asking
+
+### 2026-12-29 12:50 — step 10o started
+- **Unit:** 10o
+- **Executor:** session · **Worker:** `local_a1c37356-3acd-4c6f-93c5-2f8c05fc06fd` (f6-r58-cut-0-2-14) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Usage:** 5-hour 45% (resets 13:20), week 50%
+
+### 2026-12-29 13:53 — decision D3: `0.2.14` is merged and released, by the owner's word
+- **By the owner, on 2026-12-29:** "Yes, build and release 0.2.14 without asking me"
+- **Before the merge:** the note read against the code. One sentence was wrong and was corrected on the release branch: it said that readers are reached only while the bot's owner is on a key of their own, and the code asks the permission alone, as the owner decided. No migration, nothing of `packages/bot` or `deploy`, no legal text. Production: 3 users, 10 bots, 142 runs, 191 versions; no run at work, so no test post was in the queue. The VM's log is kept (`news-bot-0.2.13.log`)
+- **The release:** #847, merged at 13:47 by a merge commit (69aa0283), 21 checks green on the corrected head; the deployment (run 52514027014) green in all its jobs at 13:52; the tag `v0.2.14`
+
+### 2026-12-29 13:53 — decision D0: production is looked over on `0.2.14`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit, the same counts as before, no warning and no error in the logs of the API, the runner and the web; the new route answers 401 to a visitor with no account
+- **`0.1.1`:** labelled `0.2.14`, started, its admin bot polls; its code is the same as in `0.2.13`
+- **The website:** the six languages answer
+- **Not checked:** a real test post to a reader (it needs the owner's press), the new line on the card with a signed-in person, the new texts in French, German, Polish and Russian, and the first scheduled runs on `0.2.14`
+- **The tests of `main` after the merge:** one of 3,898 failed, `bots-library-auto-update.test.ts`, "publishes nothing of a mark taken off by hand", in its first order: the site that a run found was not public yet. The same tree was green on #847, the release touches nothing of it, and it has failed by chance before; the job was run again and passed
+
+### 2026-12-29 13:53 — step 10o ended: done
+- **Unit:** 10o
+- **Status:** done, `0.2.14` is on both servers; `main` is back in `develop` by a merge commit (#848), 21 checks green
+
+### 2026-12-29 13:53 — decision D0: wave 58 done; the flow waits for the owner
+- **Next:** row 59, the owner's acceptance of `0.2.0` to `0.2.14` (step 12)
+
+### 2026-12-29 21:28 — decision D0: the first scheduled runs on `0.2.14` are looked at
+- **How:** by selects and the logs of both servers alone; nothing was changed
+- **The service:** four scheduled runs, at 20:07, 20:16, 21:09 and 21:16, each published, its own delivery `delivered` with no error. **16:00 did not run:** its bot (`21c50a65`) is paused with the reason `no_chat`, as since 2026-12-28 07:51; its settings were changed at 16:19 today and it stayed paused. `d2449a7e` is paused for the same reason
+- **The readers:** five active; the posts of 20:16 and 21:16 went to five and to four of them, all nine deliveries `delivered`. No test post of a digest was pressed since the release, so the change of I-238 is not seen on production yet
+- **`0.1.1`:** 19:00 finished and published, no channel failed; four times the model was not available and the second one was asked, Tavily failed as since 2026-12-21, and one answer was corrected
+- **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has two warnings, both Google News answering 429, at 20:16 (`cf729e9d`) and 21:16 (`2f9902d5`). All containers are healthy, up since the release
+- **The alarms:** eight. Of the seven of before six go on and the one of Google News for `f8ed6ad5` is over; two of the same kind are new: `2f9902d5` since 09:45, before this release, and `cf729e9d` since 20:16. `jobs-piling-up` goes on
+- **Corrected in the handoff:** an older line "Still to look at" (after `0.2.5`) and what follows this flow, both lost in the record of `0.2.14`
+
+### 2026-12-30 02:18 — decision D3: `0.2.15` is planned, one way of reading from outside (steps 10p and 10q)
+- **By the owner, on 2026-12-30:** a queue for any source or API that is read, one architecture from a module of the backend to servers of its own, built in `0.2.15` and used by the Telegram release; "Do not start development of 0.2.15 without my approve and without my word". They agreed to the design and to the four answers, and made clear that the reading of Telegram channels goes through the same queue
+- **What was measured first,** by selects and logs alone, for 2026-12-27 to 2026-12-29: 5 of about 219 requests to Google News refused, no threshold found, and 110 of 329 requests never sent, since the first refusal ends the source for the run ([record 0015](../cross-cutting/decisions/0015-reading-from-outside.md))
+- **Choice:** [phase 28](../phases/phase-28-reading-from-outside/README.md), 19 SP in five tasks and three rows; the limits off but that of Google News; a fetcher built and tested, and off on production; the language model and the sending of posts stay out. Phase 23 loses what this phase builds and is 23 SP (it was 26). The flow has 622 SP
+- **Held:** step 10p is ⏸ until the owner says to start, who may add more to the release; the cut waits for their word too
+- **Decided by:** owner (the release, the design, the hold), orchestrator (the tasks, their sizes and their order)
+
+### 2026-12-30 02:33 — decision D2: the pause of a source is a range drawn at random (28.1, 28.5)
+- **By the owner, on 2026-12-30:** a random pause instead of a fixed one, set in the admin area for each source; "Make 2-3 seconds as default for Google News, not 2-4"
+- **Choice:** a pause of 60 seconds at most, and the waits after a refusal the same for every source; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the range, its default and its place), orchestrator (the bound)
+
+### 2026-12-30 02:44 — decision D2: the number of tries is set for each source (28.2, 28.5)
+- **By the owner, on 2026-12-30:** "Is count of retries per source configurable from Admin area?", and "Add it" to the setting that was proposed
+- **Choice:** 1 to 5 tries, 3 by default, Google News too; the waits, the answers never tried again and the ten minutes a run may wait stay fixed; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the setting and its default)
+
+### 2026-12-30 02:50 — decision D2: two gaps of the tries are closed (28.2, 28.5)
+- **By the owner, on 2026-12-30:** "Add both fixes", to the two gaps that the orchestrator found in the plan
+- **Choice:** the wait for a turn is not counted in the ten minutes that a run may wait for a source; a web page in place of a feed is a failed answer, and from Google News a 429; a feed with no items is only counted, on the page of the admins. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (both), orchestrator (the wording of the rules)
+
+### 2026-12-30 03:14 — decision D2: Bing News and the sources of a new bot join `0.2.15` (28.6, 28.7)
+- **By the owner, on 2026-12-30:** "Add Bing News to 0.2.15, it should be off by default for now. But these sources default flags should also be configurable from Admin area"
+- **Choice:** 28.6 (3 SP) beside 28.3 and 28.5 in their row, 28.7 (2 SP) in a row of its own after them, since it needs both; step 10p is 24 SP and the flow 627. The default is for new bots alone; one of the two stays on. Step 10p stays held · **Decided by:** owner (the source, its default and the switches), orchestrator (the split, the pause, the rule of the last one)
+
+### 2026-12-30 03:32 — decision D2: the sources that a bot gets and takes, and the page of the readers, join `0.2.15` (28.8, 28.9, I-239, I-240)
+- **By the owner, on 2026-12-30:** starter sets for each language, with sources shared across languages, empty at first; a checkbox of each bot and a switch of the service that stop the taking of new sources; three changes of the page Readers. They answered the orchestrator's offer to mend the reading of the found feeds (I-239) with these wishes, and it is taken in with them
+- **Choice:** I-239, I-240 and 28.8 beside 28.1, since none needs another; 28.9 in a row of its own after 28.7, which it needs. Step 10p is 34 SP and the flow 637. Step 10p stays held · **Decided by:** owner (what is built), orchestrator (the split, the 20 sources of a set, the permissions)
+
+### 2026-12-30 04:59 — decision D2: the defaults of the service in one page (I-241, 28.7, 28.9)
+- **By the owner, on 2026-12-30:** they agreed to the rule of the places (what a new bot starts with and the limits of the users in Defaults, the rest beside what it steers), and asked for "links to Defaults page with anchor in those places where we gonna take out the settings"
+- **Choice:** I-241 (3 SP) in the first row, since 28.7 and 28.9 put their settings on its page. The tables and the permissions stay. Step 10p is 37 SP and the flow 640. Step 10p stays held · **Decided by:** owner (the rule, the moves, the links), orchestrator (the sections and the permissions kept)
+
+### 2026-12-30 05:25 — decision D2: the fetching servers are managed in the admin area (28.4, 28.10)
+- **By the owner, on 2026-12-30:** "Add both, with our own fetcher": the adding of servers in the admin area, and what each server reads. They asked whether to call it a proxy server; the orchestrator keeps "fetcher" in the code and "fetching server" on the page, and told them
+- **Choice:** 28.10 (5 SP, an Opus review) beside 28.7, after 28.5; 28.4 keeps the list in the database from the start, so that nothing is built twice. Step 10p is 42 SP and the flow 645. Step 10p stays held · **Decided by:** owner (what is built), orchestrator (the name, the third kind of what a server reads, the permission)
+
+### 2026-12-30 05:35 — decision D2: what several fetching servers read is one change (28.4, 28.10)
+- **By the owner, on 2026-12-30:** they accepted the orchestrator's three improvements (what a server reads is chosen as it is added, the main server gives it up in the same place, a pause with a warning in place of a refusal) and asked "to update several servers routings under a single submit button", as an atomic operation
+- **Choice:** one form for all the servers, one record with one version, a look at who reads each source before the save; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the three and the single save), orchestrator (the look before the save, the rule for two admins)
+
+### 2026-12-30 05:40 — decision D2: the requests that wait follow the changed rules of the servers (28.4, 28.10, 23.8)
+- **By the owner, on 2026-12-30:** "we should be able to manually change rules for main server or any other server", such as two servers that change their sources with each other, and the question of what becomes of the requests that wait
+- **Choice:** the server of a request is chosen when its turn comes; a pause stays with the address that was refused, and a refused request never moves; a save that takes Telegram from a server with accounts fixed to it is refused. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the rules changed by hand), orchestrator (the rules of the waiting requests)
+
+### 2026-12-30 05:53 — decision D2: a fetching server finishes what it has sent (28.4, 28.10)
+- **By the owner, on 2026-12-30:** "Add the retry and pause rules", to the orchestrator's answer to their question whether the tries are given up when the rules change
+- **Choice:** the further tries stay with the server that sent the request, under changed rules and under a pause; only what was never sent follows the new rules. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner
+
+### 2026-12-30 06:32 — decision D3: `0.2.15` is split, and `0.2.16` takes all that is not the reading from outside
+- **By the owner, on 2026-12-30:** "i want to move everything that does not relate to "Reading from outside sources" from 0.2.15 to 0.2.16. So maybe privacy policy update goes to 0.2.16"
+- **Choice:** `0.2.15` is step 10p (28.1 to 28.5, 28.10; 24 SP) and its cut 10q; `0.2.16` is step 10r (28.6 to 28.9, I-239 to I-242; 19 SP) and its cut 10s; the acceptance needs 10s and takes `0.2.16` in. I-242, the privacy policy, is new (1 SP) and goes with Bing News, which it names. The flow has 647 SP. Both steps are held. Q36 of the open questions is taken out, since the owner decided it for `0.4.0` · **Decided by:** owner (the split), orchestrator (the place of the policy, which they left to it)
+
+### 2026-12-30 06:36 — decision D2: I-240 goes back to `0.2.15`
+- **By the owner, on 2026-12-30:** "Can we return only Readers page changes from 0.2.16 to 0.2.15?"
+- **Choice:** I-240 (2 SP) stands beside 28.1, since it needs nothing; step 10p is 26 SP and step 10r 17; the flow keeps its 647 SP. Both steps stay held · **Decided by:** owner
+
+### 2026-12-30 06:37 — decision D0: I-242 stands a row after 28.6
+- **Choice:** the privacy policy says of Bing News what the code does, so it needs 28.6 and is built beside 28.7 and 28.8; its file now says so, and the check of the map holds it. Found when the owner asked to verify the map · **Decided by:** orchestrator
+
+### 2026-12-30 06:52 — decision D0: the handoff is brought up to date for a new session
+- **By the owner, on 2026-12-30:** they go on in a new session, to "complete and cut of releases 0.2.15 and then 0.2.16 without asking me"
+- **Choice:** the steps stay ⏸ until their message there; the handoff says what it covers. Corrected in it: the newest migration, the names of the steps, the schedules of the bots, the worktree that is left · **Decided by:** orchestrator
+
+### 2026-12-30 06:58 — running
+- **Session:** `local_7bde1fb1-4911-4627-bbc2-56dd7608f36b`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 59 to row 67, then stop for the acceptance (row 68)
+- **By the owner, on 2026-12-30:** "Continue flow 6 by waves. Complete and cut 0.2.15, then complete and cut 0.2.16, without asking me. Both releases are complete as planned, and I approve their merges into main and the deployments." It is the word that the steps 10p and 10r waited for, and that the cuts 10q and 10s name; both steps are off ⏸. `0.2.16` starts once `0.2.15` is on production and looked over
+- **Usage before:** 5-hour 3% (resets 2026-12-30T09:40:00Z) · weekly 59% (resets 2027-01-03T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-30 06:58 — decision D0: wave 59 started: 28.1, I-240
+- **Units:** 28.1 (5 SP) and I-240 (2 SP), which needs nothing
+- **Gate:** the row fits both windows by the real cost of the rows before (4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point); the five-hour window may stop a later row, which then waits for its reset
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** for `0.2.15`: 28.2 `local_a2ba3eda-8278-43df-9c9a-83901c99362d`, 28.4 `local_87fbb326-2d97-44f7-ab2c-8f307e2c2d31`, 28.3 `local_09da18bd-ab49-4f9c-ac5b-c88bda09037a`, 28.5 `local_76a63b6a-2e70-4db7-b687-1eec73b11ed9`, 28.10 `local_c6e15a2b-4425-4772-883c-3f3d9d394c24`, the cut `local_31957f25-a76e-4574-ba20-bc6fb281a0de`; for `0.2.16`: 28.6 `local_7ff8f1ed-452c-48e4-974e-ee5f16f8953e`, I-239 `local_1414398f-2106-48ca-afe7-d2b1df768cd4`, I-241 `local_95563d25-5cea-4654-9a84-93cbb63d43e2`, 28.7 `local_c242f1af-a204-4036-b38b-f3ad088d2cd4`, 28.8 `local_c1ac3574-d944-4a31-9ec1-3dae70c8620b`, I-242 `local_f35e9644-34d4-43ed-9ab7-a5faa0808923`, 28.9 `local_6c531ae3-383c-45fe-87c5-5c4982daf5e4`, the cut `local_a6757ed2-e7a1-4d6f-b486-2d1c85578ca1`
+
+### 2026-12-30 06:58 — step 10p started
+- **Unit:** 28.1
+- **Executor:** session · **Worker:** `local_4ee6c4ef-e9e4-4cae-98db-399dac37ad14` (f6-r59-28-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 59
+
+### 2026-12-30 06:58 — step 10p started
+- **Unit:** I-240
+- **Executor:** session · **Worker:** `local_26ac0b8a-3396-4e53-a518-1558be22ebd1` (f6-r59-i-240) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 59
+
+### 2026-12-30 09:06 — step 10p ended: partial
+- **Unit:** I-240
+- **Status:** done, #873 (792d104d) merged at 07:47, 21 checks green, the trees equal: the list of the invitation links is folded with its count, the clean-up opens in a window, the bots of a reader are links for an admin with `bots.view`. No migration. The page was not looked at by eye
+- **For the note of the release:** going back to `0.2.14` is safe
+
+### 2026-12-30 09:06 — step 10p ended: partial
+- **Unit:** 28.1
+- **Status:** done, #872 (c961c447) merged at 09:05, 21 checks green, the trees equal: the door, the turns on Redis, the table of the limits, Google News through the door at 2 to 3 seconds. Migration `20270106100000`, an empty table. An Opus review, whose two worst findings (a spent key held up every other key of its source; a late answer of Redis gave a turn of the past) are fixed. One rerun in CI, for the known flaky test of the library
+- **For the note of the release:** going back to `0.2.14` is safe; with Redis away each process keeps the limits by itself; a changed limit reaches the other process within 5 seconds
+- **Left as it is:** the turns go by the clock of the process that asks, which is right while one VM holds the runner and the API
+
+### 2026-12-30 09:06 — decision D0: wave 59 done; wave 60 started: 28.2, 28.4
+- **Units:** 28.2 (3 SP) and 28.4 (5 SP), both on 28.1; their sessions are released with "Go:"
+- **Gate:** 5-hour 26% (resets 2026-12-30T09:40:00Z), weekly 62% (resets 2027-01-03T21:00:00Z), account 2; the row of 7 SP took 23% and 3%, so this one fits both windows
+
+### 2026-12-30 09:06 — step 10p started
+- **Unit:** 28.2
+- **Executor:** session · **Worker:** `local_a2ba3eda-8278-43df-9c9a-83901c99362d` (f6-r60-28-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 60
+
+### 2026-12-30 09:06 — step 10p started
+- **Unit:** 28.4
+- **Executor:** session · **Worker:** `local_87fbb326-2d97-44f7-ab2c-8f307e2c2d31` (f6-r60-28-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 60
+
+### 2026-12-30 11:33 — step 10p ended: partial
+- **Unit:** 28.4
+- **Status:** done, #875 (07d63ff4) merged at 10:33, 21 checks green, the trees equal: the fetching server, its list, the choice of a server and its guide; it is a command of the runner's image, not an image of its own. Migration `20270106120000`, two empty tables. An Opus review found no way round the secret or the guards; its other findings are fixed or answered in the log of the task
+- **For the note of the release:** no new variable on production; the profile `fetcher` is off, and nothing new is pulled, started or listens; going back to `0.2.14` is safe
+- **For the rows after:** 28.3 lists a key that stands only in the address of a feed among the request's `keys`, or keeps that address on the main server; 28.5 and 28.10 write by `PrismaFetchingServers` and call `FetchingChoice.forget()` after a save; 28.10 pins a certificate of one's own
+- **Not verified:** a fetcher on another VM
+
+### 2026-12-30 11:33 — decision D0: the Mac slept from 10:55 to 11:29, and row 60 goes on
+- **Choice:** its battery had run out; it is on power again. 28.4 had merged before; 28.2 went on at 11:29 by itself, merged 28.4 into its branch and pushed (ee723bb8, #877), with its auto-merge on. Nothing was lost and nothing is started again · **Decided by:** orchestrator
+
+### 2026-12-30 11:49 — step 10p ended: partial
+- **Unit:** 28.2
+- **Status:** done, #877 (acff7578) merged at 11:47, 21 checks green, the trees equal: a refused or lost request is tried again after 30 s, 2, 4 and 8 min, its source is paused for every bot meanwhile, and a search that failed is left out alone. Migration `20270106110000`, one column. No reader of the languages has read the six new texts
+- **For the note of the release:** the page of a run may say how many searches were left out; the default of `RUNNER_SEARCH_CONCURRENCY` goes from 4 to 24, with no new variable; going back to `0.2.14` is safe, and its old rule returns
+- **For the look at production:** the select that counts the searches refused, tried again and left out is in the log of 28.2; the memory of the runner is looked at too, for the 24 jobs
+
+### 2026-12-30 11:49 — decision D0: wave 60 done; wave 61 started: 28.3, 28.5
+- **Units:** 28.3 (3 SP) and 28.5 (3 SP), released with "Go:"; 28.3 is asked to show that many jobs that read feeds at once stay within the runner's 512 MB
+- **Gate:** 5-hour 1% (resets 2026-12-30T14:40:00Z), weekly 66% (resets 2027-01-03T21:00:00Z), account 2; the row of 8 SP took about 31% and 4%, so this one fits both windows
+
+### 2026-12-30 11:49 — step 10p started
+- **Unit:** 28.3
+- **Executor:** session · **Worker:** `local_09da18bd-ab49-4f9c-ac5b-c88bda09037a` (f6-r61-28-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 61
+
+### 2026-12-30 11:49 — step 10p started
+- **Unit:** 28.5
+- **Executor:** session · **Worker:** `local_76a63b6a-2e70-4db7-b687-1eec73b11ed9` (f6-r61-28-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 61
+
+### 2026-12-30 14:50 — step 10p ended: partial
+- **Unit:** 28.5
+- **Status:** done, #879 (ff8fc7e3) merged at 13:46, 21 checks green, the trees equal: the admins' page of the outside sources, with each one's limit, tries, queue, pause and counts, for the new permission `outside.manage`. Migration `20270106140000` gives it to the super-admin role and changes no table. The page was looked at on the desktop and at 360 px; no reader of French, German or Polish has read its texts
+- **Deviation:** it changes the permissions and was merged without the review by Opus that the handoff asks for. 28.10's reviewer reads its merged change too, before the cut
+- **For the note of the release:** a change reaches the runners within 5 seconds; going back to `0.2.14` is safe
+
+### 2026-12-30 14:50 — step 10p ended: partial
+- **Unit:** 28.3
+- **Status:** done, #880 (7ad9ca0d) merged at 14:48, 21 checks green after two failed jobs were run again (the known test of the library, and one of the library on a phone), the trees equal: the feeds, Tavily, the data requests and the checks of the library go through the door, and a lint rule refuses a read around it. No migration, no variable
+- **For the note of the release:** a feed that fails once is read again; an address of a feed with a query, a user or a long token stays on the main server; going back to `0.2.14` is safe
+- **For the look at production:** a process reads 12 feeds at once at most. 24 searches of usual feeds add 34 MB; feeds of 10 MB each, which nobody has, would add 398 MB of the runner's 512
+- **Left as it is:** the check of a user's key at its save is the one read around the door, named with its reason in the lint rule
+
+### 2026-12-30 14:50 — decision D0: wave 61 done; wave 62 started: 28.10
+- **Units:** 28.10 (5 SP), released with "Go:"
+- **Gate:** 5-hour 32% (resets 2026-12-30T14:40:00Z), weekly 70% (resets 2027-01-03T21:00:00Z), account 2; it fits both windows
+
+### 2026-12-30 14:50 — step 10p started
+- **Unit:** 28.10
+- **Executor:** session · **Worker:** `local_c6e15a2b-4425-4772-883c-3f3d9d394c24` (f6-r62-28-10) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 62

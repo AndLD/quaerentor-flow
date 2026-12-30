@@ -84,3 +84,27 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-27 03:24 — decision D3: the Telegram channels are `0.2.11`; the issues of steps 1a and 1b go to flow 6
 - **By the owner, on 2026-12-27:** "make 0.2.10 as separate release for the issues I described and move Telegram release as 0.2.11. And 0.2.10 should be in flow 6, not flow 7"
 - **Choice:** the steps 1a (I-219) and 1b (I-220 to I-226) leave this flow, before any of them started, and are step 10f of [flow 6](./flow-6-service-opened-to-everyone.md); this flow delivers `0.2.11`, with phase 23 alone, 27 SP · **Decided by:** owner
+
+### 2026-12-30 02:18 — decision D3: the reading system leaves `0.4.0` for `0.2.15`
+- **By the owner, on 2026-12-30:** one architecture for every request that reads from outside, built in `0.2.15`; "rewrite part of Search Telegram release tasks to make Search Telegram release tasks to consume already implemented system, and not building the system in the Search Telegram release"
+- **Choice:** 23.8 is 3 SP and 23.4 is 2 SP (they were 5 and 3); steps 2 and 3 follow, and the flow has 51 SP. The steps need nothing new: flow 6 comes before this flow · **Decided by:** owner (the move), orchestrator (the sizes)
+
+### 2026-12-30 06:01 — decision D2: the connected accounts can move between the fetching servers (23.9)
+- **By the owner, on 2026-12-30:** "make it possible to choose each time by admin: to use option B or require users to Sign in again on the new VM", with the moving of the keys as the default, and "some optional configurable delay before starting using moved Telegram accounts on new VM"
+- **Choice:** a task of its own, 23.9 (3 SP, an Opus review), in step 4, which is left out with the rest of way 3 when record 0014 says no; the flow has 54 SP. The delay is none by default and 72 hours at most · **Decided by:** owner (the choice, its default, the delay), orchestrator (the bounds, the split, the test by hand first)
+
+### 2026-12-30 06:11 — decision D3: all three ways are built; a move of Telegram asks twice (23.1, 23.9)
+- **By the owner, on 2026-12-30:** all three ways of reading channels are delivered; and "moving Telegram processing from one server to another should reask admin and show corresponding warnings"
+- **Choice:** the steps 3 and 4 are no longer conditional; step 1 stops only for the guards of a connected account. The guards themselves stay (the separate address and keys, the switches, the stop at the first refusal, what a user is told). The start of the flow still waits for the owner · **Decided by:** owner (the delivery, the second question), orchestrator (the list of the warnings)
+
+### 2026-12-30 06:22 — decision D3: the guards of a connected account are approved; a container on the main VM is allowed (23.1, 23.8, 23.9)
+- **By the owner, on 2026-12-30:** "I approve the rest", to the list of the guards, and "Allow the container", to the question who may open the keys when there is no other server
+- **Choice:** step 1 stops for nothing, unless a guard has to change; step 2 still stops for the server, or for the container in its place. A server with an address of its own stays the first choice for production · **Decided by:** owner (the guards, the container), orchestrator (never the main app, the warning about the shared address)
+
+### 2026-12-30 06:23 — decision D2: the warning of reading Telegram from the address that publishes (23.8, 23.9)
+- **By the owner, on 2026-12-30:** "make it to go with clear warning/note for admin that running Telegram fetching on main server can break all publishing to Telegram"
+- **Choice:** one text in three places (the form, a window to confirm, a standing note), and Telegram off for the main server until it is confirmed; no change of a size or a step · **Decided by:** owner (the warning), orchestrator (the places, the text, off at first)
+
+### 2026-12-30 06:27 — decision D2: Telegram is read from a new server (23.8)
+- **By the owner, on 2026-12-30:** "record my decision for 0.4.0: a new VM by default, not the container"
+- **Choice:** step 2 stops only for the plan that makes the server, no longer for the choice of the place · **Decided by:** owner

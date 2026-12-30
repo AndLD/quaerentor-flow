@@ -14,6 +14,7 @@ export class PrismaKeyCensus implements KeyCensus {
         union all select 'request_secrets', key_id, count(*) from request_secrets group by key_id
         union all select 'user_telegram_bots', key_id, count(*) from user_telegram_bots group by key_id
         union all select 'service_keys', key_id, count(*) from service_keys group by key_id
+        union all select 'outside_fetchers', split_part(sealed_secret, '.', 3), count(*) from outside_fetchers group by split_part(sealed_secret, '.', 3)
       ) as census
       order by store, key_id`
     return rows

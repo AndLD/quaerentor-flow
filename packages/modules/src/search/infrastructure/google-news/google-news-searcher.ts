@@ -6,20 +6,18 @@ import type { GoogleNewsEdition } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
 import { NotAFeed, rssItemsOf } from '../rss/rss-feed.js'
 import { googleNewsOf } from './google-news-items.js'
-import type { RequestPacer } from './request-pacer.js'
+import type { OutsideTally } from '../../application/outside-tally.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export interface GoogleNewsSearcherOptions {
   /** The address of the feed's search, with no query. It is part of a bot's configuration, so a user can set it (I-52). */
   readonly url: string
-  /** Reads the answer, through the guards of any address a user gives. */
+  /** Reads the answer, through the door of the outside sources (its turn and limit) and the guards of any address a user gives. */
   readonly reader: FeedReader
   readonly edition: GoogleNewsEdition
-  /** The shortest time between two requests, in milliseconds: an unofficial feed is asked gently. */
-  readonly requestSpacingMs: number
-  /** Spaces the requests of every search of the process, so that bots' runs at once keep the spacing too. */
-  readonly pacer: RequestPacer
+  /** What the run's requests to the source have cost at the door, which its sources read (28.2). */
+  readonly tally?: OutsideTally
 }
 
 /** The age of the news a query asks for (`when:`): the whole days that hold the window, at least one. */
@@ -30,12 +28,16 @@ export function ageOf(window: TimeWindow): string {
 
 /**
  * The search through Google News' RSS feed (task 8.2): `GET <url>?q=<query> when:<days>d&hl&gl&ceid` of the owner's edition, then the
- * window applied to the publication times. One request a query and none retried, at least `requestSpacingMs` apart, read as any feed is
- * (the `FeedReader`): a failure, a refused address or an answer that is not a feed is a `SearchFailed`, which makes the source fail for
- * the run (8.1) and never the run.
+ * window applied to the publication times. One request a query, tried again by the door's one rule (28.2), read as any feed is (the `FeedReader`), which for Google News
+ * is the door's: its pause between two requests is the service's limit of the source, kept by every process (28.1). A failure, a refused
+ * address or an answer that is not a feed is a `SearchFailed`, which makes the source fail for the run (8.1) and never the run.
  */
 export class GoogleNewsSearcher implements ItemSearcher {
-  constructor(private readonly options: GoogleNewsSearcherOptions) {}
+  readonly tally: OutsideTally | undefined
+
+  constructor(private readonly options: GoogleNewsSearcherOptions) {
+    this.tally = options.tally
+  }
 
   async search(query: string, window: TimeWindow): Promise<FoundItems[]> {
     const { hl, gl, ceid } = this.options.edition
@@ -53,7 +55,6 @@ export class GoogleNewsSearcher implements ItemSearcher {
   }
 
   private async get(address: string): Promise<string> {
-    await this.options.pacer.turn(this.options.requestSpacingMs)
     try {
       return await this.options.reader.read(address)
     } catch (error) {

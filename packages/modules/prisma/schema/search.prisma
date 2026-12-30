@@ -39,3 +39,55 @@ model DataRequestDay {
   @@index([day])
   @@map("data_request_days")
 }
+
+/// What an admin set for the limit of one outside source (record 0015, 28.1): a row replaces the default of the code, and a row with every part
+/// empty switches the limit off. The page of the admins that writes it is 28.5; until then the table is empty and the defaults of the code stand.
+model OutsideSourceLimit {
+  /// The name of the source (`google-news`), or the host that is asked, lower case
+  source      String   @id
+  /// The pause between two requests, drawn within the range for each; both empty for none
+  pauseFromMs Int?     @map("pause_from_ms")
+  pauseToMs   Int?     @map("pause_to_ms")
+  perMinute   Int?     @map("per_minute")
+  perHour     Int?     @map("per_hour")
+  atOnce      Int?     @map("at_once")
+  /// How many tries a request has, the first counted: from 1 (no second try) to 5 (28.2)
+  tries       Int      @default(3)
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("outside_source_limits")
+}
+
+/// A fetching server of the list (record 0015, 28.4): a small process that fetches for the main server, which is no row of this table and is always there.
+/// Nothing writes it before the command of 28.4 and the page of 28.10; on production it is empty and the main server fetches alone.
+model OutsideFetcher {
+  /// Its name in the list: lower case letters, digits and dashes, never `main`
+  name                   String    @id
+  /// Where the main server asks it, on the network
+  address                String
+  /// The public address it goes out by, which the limits of the sources count
+  publicAddress          String    @map("public_address")
+  /// Its secret, sealed as the tokens are
+  sealedSecret           String    @map("sealed_secret")
+  /// A paused server takes no new request and finishes what it has sent
+  paused                 Boolean   @default(false)
+  createdAt              DateTime  @map("created_at") @db.Timestamptz(3)
+  /// When it last passed a check; none until then, and a server that has not passed one is given no source (28.10)
+  checkedAt              DateTime? @map("checked_at") @db.Timestamptz(3)
+  /// The SHA-256 fingerprint of the certificate it proved with the secret at its first check: the main server trusts that one alone (28.10)
+  certificateFingerprint String?   @map("certificate_fingerprint")
+
+  @@map("outside_fetchers")
+}
+
+/// What each server reads, in one record with one version, so that a process takes the whole of it or none (record 0015, 28.4): the one row, with the rules by
+/// the name of the server (the main one too) as `{ "main": { "kind": "except", "sources": ["telegram"] } }`. Every change of the list or of the rules
+/// raises the version, which the page of the admins (28.10) compares to know that nobody saved in between.
+model OutsideFetchingRules {
+  id        Int      @id @default(1)
+  version   Int      @default(0)
+  rules     Json     @default("{}")
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("outside_fetching_rules")
+}

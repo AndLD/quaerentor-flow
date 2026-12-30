@@ -253,6 +253,14 @@ export const API_ERROR_CODE = {
   HandoverBusy: 'handover_busy',
   /** The bot does not fit the new owner's plan: the limits it passes are in `limits` (task 22.6). */
   HandoverDoesNotFit: 'handover_does_not_fit',
+  /** A fetching server that was refused: the message is the reason's key (task 28.10). */
+  FetcherRefused: 'fetcher_refused',
+  /** What the fetching servers read was saved by another admin since the form was opened (task 28.10). */
+  FetchingChanged: 'fetching_changed',
+  /** The change would leave a source that no server reads (task 28.10). */
+  FetchingUnread: 'fetching_unread',
+  /** The server has requests that it has not finished (task 28.10). */
+  FetchingBusy: 'fetching_busy',
   Internal: 'internal'
 } as const
 

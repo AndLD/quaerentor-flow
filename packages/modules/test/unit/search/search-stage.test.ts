@@ -18,6 +18,7 @@ import type { SourceSettings } from '../../../src/search/domain/source-settings.
 import type { FoundItems } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { HttpSearchers } from '../../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../../support/search/test-door.js'
 import { RssFeedsSearcher } from '../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
 import { TavilySearcher } from '../../../src/search/infrastructure/tavily/tavily-searcher.js'
 import { SearchStageConsumer } from '../../../src/search/interfaces/search-stage.consumer.js'
@@ -248,6 +249,54 @@ describe('the search stage', () => {
     expect(runs.runs.get(runId)?.stages.search.failedSources).toEqual([{ sourceId: 'rss', reason: 'the feed is gone' }])
   })
 
+  it('leaves out one search of a source that failed it alone, records it for the run’s page, and tells nothing of a source that did not end (28.2)', async () => {
+    let calls = 0
+    const { stage, runs, runId, notifier, searchers } = await setUp((settings, query) => {
+      if (settings.id !== 'google-news') return Promise.resolve([found(query, 'https://example.com/a')])
+      calls += 1
+      return calls === 2
+        ? Promise.reject(new SearchFailed('Google News could not be read: news.google.com answered 429'))
+        : Promise.resolve([found(`G${String(calls)}`, `https://example.com/g${String(calls)}`)])
+    })
+
+    await stage.handle(runId, false)
+
+    const search = runs.runs.get(runId)?.stages.search
+    expect(stateOf(runs, runId)).not.toBe('failed')
+    expect(calls).toBeGreaterThan(2)
+    expect(search?.failedSources).toBeUndefined()
+    expect(search?.outside).toEqual([
+      {
+        sourceId: 'google-news',
+        searches: calls,
+        leftOut: 1,
+        reason: 'Google News could not be read: news.google.com answered 429',
+        refused: 0,
+        triedAgain: 0,
+        waitedMs: 0
+      }
+    ])
+    // The source did not end: no alarm, and it is told as answering
+    expect(notifier.told).toEqual([])
+    expect(notifier.settled.map((settled) => settled.split(':').at(-1))).toContain('google-news')
+    expect(searchers.keys.length).toBeGreaterThan(0)
+  })
+
+  it('ends a source for the run after three searches failed in a row, with its one alarm', async () => {
+    const { stage, runs, runId, notifier } = await setUp((settings, query) =>
+      settings.id === 'google-news'
+        ? Promise.reject(new SearchFailed('Google News could not be read'))
+        : Promise.resolve([found(query, 'https://example.com/a')])
+    )
+
+    await stage.handle(runId, false)
+
+    const search = runs.runs.get(runId)?.stages.search
+    expect(search?.failedSources).toEqual([{ sourceId: 'google-news', reason: 'Google News could not be read' }])
+    expect(search?.outside?.[0]).toMatchObject({ sourceId: 'google-news', leftOut: 3 })
+    expect(notifier.told).toHaveLength(1)
+  })
+
   it('records how many links the option to leave out media from Russia kept out, beside a source that failed (I-94)', async () => {
     const leaving = { ...everySource, sources: { ...everySource.sources, leaveOutRussia: true } }
     const answer = (settings: SourceSettings): Promise<FoundItems[]> =>
@@ -358,7 +407,7 @@ describe('the search stage', () => {
 
 describe('the searches of the sources of a bot', () => {
   it("are 0.1.0's adapters, Tavily's with the user's key", () => {
-    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
+    const searchers = new HttpSearchers('https://api.tavily.com', doorOf(stubFeedReader), log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
     expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilySearcher)

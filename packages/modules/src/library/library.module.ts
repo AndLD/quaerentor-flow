@@ -7,7 +7,7 @@ import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
-import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
+import { OUTLETS_OF_BOTS, OUTSIDE_REQUESTS, type OutsideRequests, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
 import { BOT_LIBRARY, BotLibrary } from './application/bot-library.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
@@ -137,9 +137,9 @@ export class LibraryOutletsModule {}
     },
     {
       provide: CHECK_FEEDS,
-      useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger, notifier: Notifier) =>
+      useFactory: (database: Database, requests: OutsideRequests, clock: Clock, log: Logger, notifier: Notifier) =>
         new CheckFeeds(new PrismaLibraryRepository(database), new GuardedFeedProbe(requests), clock, log, notifier),
-      inject: [DATABASE, DATA_REQUESTS, CLOCK, LOGGER, NOTIFIER]
+      inject: [DATABASE, OUTSIDE_REQUESTS, CLOCK, LOGGER, NOTIFIER]
     },
     {
       provide: PROPOSE_TAGS,
@@ -155,7 +155,7 @@ export class LibraryOutletsModule {}
     },
     {
       provide: FIND_FEEDS,
-      useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger) =>
+      useFactory: (database: Database, requests: OutsideRequests, clock: Clock, log: Logger) =>
         new FindFeeds(
           new PrismaOutletRepository(database),
           new PrismaLibraryRepository(database),
@@ -164,7 +164,7 @@ export class LibraryOutletsModule {}
           randomUUID,
           log
         ),
-      inject: [DATABASE, DATA_REQUESTS, CLOCK, LOGGER]
+      inject: [DATABASE, OUTSIDE_REQUESTS, CLOCK, LOGGER]
     },
     {
       provide: FIND_OUTLETS,

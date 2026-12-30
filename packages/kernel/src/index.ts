@@ -40,6 +40,41 @@ export {
   type ResourceSamples,
   type SampleResolution
 } from './resource-samples.js'
+export {
+  COUNT_HOUR_MS,
+  COUNTS_KEPT_DAYS,
+  hourOf,
+  NO_COUNTS,
+  OUTSIDE_COUNTER,
+  type OutsideCounter,
+  type OutsideCounts,
+  type OutsideCountsOf
+} from './outside-counts.js'
+export {
+  FETCHER_CHECK_OUTCOME,
+  type FetcherCheckAsk,
+  type FetcherCheckOutcome,
+  type FetcherCheckResult,
+  type FetcherChecks,
+  type FetcherLoad
+} from './fetcher-links.js'
+export {
+  BEHIND_POLL_MS,
+  BUSY_POLL_MS,
+  HOUR_MS,
+  TICKET_STALE_MS,
+  type FetcherState,
+  type FetcherStates,
+  type SourcePause,
+  type SourceTurns,
+  type TurnAnswer,
+  type TurnAsk,
+  type TurnLimit,
+  type Turns,
+  type TurnsOverview,
+  type TurnTicket,
+  type WaitingAtSource
+} from './turns.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from './limit-terms.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export type { Logger } from './logger.js'

@@ -36,6 +36,7 @@ const SAME_AS_ENGLISH = new Set([
   'AdminEmails.columns.status',
   'AdminEmails.statusLabel',
   'AdminDataRequests.columns.problem',
+  'AdminOutsideSources.names.google-news',
   'AdminDashboard.usage.limitLine',
   'AdminDashboard.services.names.runner',
   'Runs.review.tool.spoiler',

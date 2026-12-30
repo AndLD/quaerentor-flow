@@ -134,6 +134,10 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.InvitationOtherAccount]: 'invitationOtherAccount',
   [API_ERROR_CODE.HandoverBusy]: 'handoverBusy',
   [API_ERROR_CODE.HandoverDoesNotFit]: 'handoverDoesNotFit',
+  [API_ERROR_CODE.FetcherRefused]: 'fetcherRefused',
+  [API_ERROR_CODE.FetchingChanged]: 'fetchingChanged',
+  [API_ERROR_CODE.FetchingUnread]: 'fetchingUnread',
+  [API_ERROR_CODE.FetchingBusy]: 'fetchingBusy',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }

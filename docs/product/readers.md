@@ -84,6 +84,8 @@ joined their own chat and pressed Start by no invitation is in the list too, and
 link to copy. An admin adds a reader to a bot of their own only and takes them out of one of their own only (the owner adds and removes), and may remove, add back, give another
 language (not to one with an account, whose language is the account's) and delete the record. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
 
+The page keeps itself short. The list of the **invitation links** is folded, and its heading says how many links were made; the form that makes a link stays in view, and a link just made is shown with its buttons whether the list is open or not. The **clean-up** of the stopped and the removed is a card that says whether it is on and after how many days, with a button that opens a window: the warning (an old link lets the person in again), the switch, the days and the question before it is turned on are in the window; an admin with `readers.view` alone sees the state and no button. In the table, each **bot** of a reader is a link to that bot's page in the admin area for an admin who holds `bots.view`, and its name as plain text for another.
+
 ## Later
 
 Users who invite readers to their own bots, within a limit of their plan, and with them **one button to stop**, under the first message

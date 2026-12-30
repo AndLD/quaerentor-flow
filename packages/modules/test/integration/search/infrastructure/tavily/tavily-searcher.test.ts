@@ -1,21 +1,61 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
+import { DataRequests } from '../../../../../src/search/application/data-requests.js'
+import { OutsideDoor, UNOBSERVED } from '../../../../../src/search/application/outside-door.js'
+import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
+import { NO_LIMIT } from '../../../../../src/search/domain/outside-limit.js'
+import { HtmlPageReader } from '../../../../../src/search/infrastructure/data-requests/html-page-reader.js'
+import { HttpsGuardedFetcher } from '../../../../../src/search/infrastructure/data-requests/https-guarded-fetcher.js'
+import { operatorStubOf } from '../../../../../src/search/infrastructure/data-requests/operator-stub.js'
+import { BuiltInTransport, OnlyTransport } from '../../../../../src/search/infrastructure/outside/built-in-transport.js'
+import { tavilyDoorSend } from '../../../../../src/search/infrastructure/tavily/tavily-door-send.js'
 import {
   TavilySearcher,
   type TavilySearcherOptions
 } from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
+import { InMemoryTurns } from '../../../../../src/queue/index.js'
 import { createTavilyStub, readFixture, TavilyRoute } from '../../../../support/search/stubs/replay-stub.js'
 import { StubServer, type RecordedRequest, type StubReply } from '../../../../support/search/stubs/stub-server.js'
 
 const window = createTimeWindow(new Date('2026-12-01T00:00:00Z'), new Date('2026-12-01T12:00:00Z'))
 const QUERY = 'енергетика відключення світла Україна'
+const silent = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
 
-describe('TavilySearcher', () => {
+describe('TavilySearcher, through the door and the guarded request of the service', () => {
   const stub = createTavilyStub()
   const sleeps: number[] = []
+  let now = 0
+
+  /** The search of an address of Tavily that the operator gave over plain HTTP on this machine, sent by the door as it is on the service, with a virtual clock. */
+  const searcherOf = (
+    apiUrl: string,
+    options: Omit<TavilySearcherOptions, 'apiKey' | 'apiUrl' | 'fetch'> = {}
+  ): TavilySearcher => {
+    const requests = new DataRequests(
+      new HttpsGuardedFetcher(),
+      { anyBlocked: () => Promise.resolve(false) },
+      new HtmlPageReader(),
+      silent,
+      { record: () => Promise.resolve() },
+      operatorStubOf(apiUrl)
+    )
+    const door = new OutsideDoor({
+      limits: { limitOf: () => Promise.resolve(NO_LIMIT) },
+      turns: new InMemoryTurns(),
+      choice: new OnlyTransport(new BuiltInTransport(requests)),
+      observer: UNOBSERVED,
+      now: () => now,
+      sleep: (ms) => {
+        sleeps.push(ms)
+        now += ms
+        return Promise.resolve()
+      },
+      chance: () => 0.5
+    })
+    return new TavilySearcher({ apiKey: 'tvly-test-key', apiUrl, fetch: tavilyDoorSend(door), ...options })
+  }
   let searcher: TavilySearcher
 
   beforeAll(async () => {
@@ -29,14 +69,8 @@ describe('TavilySearcher', () => {
   beforeEach(() => {
     stub.clearRequests()
     sleeps.length = 0
-    searcher = new TavilySearcher({
-      apiKey: 'tvly-test-key',
-      apiUrl: stub.url,
-      sleep: (ms) => {
-        sleeps.push(ms)
-        return Promise.resolve()
-      }
-    })
+    now = 0
+    searcher = searcherOf(stub.url)
   })
 
   it('asks for the news of the window and returns the candidates inside it', async () => {
@@ -69,7 +103,7 @@ describe('TavilySearcher', () => {
 
   describe("with the owner's outlets and language (issue I-9)", () => {
     const narrowed = (options: Pick<TavilySearcherOptions, 'domains' | 'language'>): TavilySearcher =>
-      new TavilySearcher({ apiKey: 'tvly-test-key', apiUrl: stub.url, ...options })
+      searcherOf(stub.url, options)
 
     const bodyOf = async (searcher: TavilySearcher): Promise<Record<string, unknown>> => {
       stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
@@ -107,9 +141,7 @@ describe('TavilySearcher', () => {
 
   it('prefers the owner’s outlets with the active outlets the runs found, read once a run (task 8.5)', async () => {
     const asked: (readonly string[])[] = []
-    const searcher = new TavilySearcher({
-      apiKey: 'tvly-test-key',
-      apiUrl: stub.url,
+    const searcher = searcherOf(stub.url, {
       domains: ['pravda.com.ua'],
       outlets: {
         domains: (owner) => {
@@ -133,31 +165,23 @@ describe('TavilySearcher', () => {
     expect(asked).toEqual([['pravda.com.ua'], ['pravda.com.ua']])
   })
 
-  it('tries a rate-limited request again with a growing wait', async () => {
+  it('tries a rate-limited request again: the source is paused for 30 seconds, then 2 minutes', async () => {
     stub.queueReply(TavilyRoute.Search, { status: 429, body: { detail: 'rate limit' } })
     stub.queueReply(TavilyRoute.Search, { status: 429, body: { detail: 'rate limit' } })
     stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
 
     await expect(searcher.search(QUERY, window)).resolves.toHaveLength(1)
     expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(3)
-    expect(sleeps).toEqual([2000, 4000])
+    expect(now).toBeGreaterThanOrEqual(150_000)
   })
 
-  it('waits for real between tries when no sleep is injected', async () => {
-    const real = new TavilySearcher({ apiKey: 'k', apiUrl: stub.url, firstBackoffMs: 5 })
-    stub.queueReply(TavilyRoute.Search, { status: 429, body: {} })
-    stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
-
-    await expect(real.search(QUERY, window)).resolves.toHaveLength(1)
-  })
-
-  it('fails after four rate-limited tries', async () => {
-    for (let i = 0; i < 4; i++) {
+  it('gives a rate-limited request up after its three tries', async () => {
+    for (let i = 0; i < 3; i++) {
       stub.queueReply(TavilyRoute.Search, { status: 429, body: { detail: 'rate limit' } })
     }
 
     await expect(searcher.search(QUERY, window)).rejects.toThrow(SearchFailed)
-    expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(4)
+    expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(3)
   })
 
   it.each([408, 500, 502, 503, 504])('tries again after a transient status %i', async (status) => {
@@ -169,17 +193,17 @@ describe('TavilySearcher', () => {
     expect(sleeps).toEqual([2000])
   })
 
-  it('fails with SearchFailed after four unavailable tries', async () => {
-    for (let i = 0; i < 4; i++) {
+  it('fails with SearchFailed after three unavailable tries', async () => {
+    for (let i = 0; i < 3; i++) {
       stub.queueReply(TavilyRoute.Search, { status: 503, body: { detail: 'unavailable' } })
     }
 
     const failure: unknown = await searcher.search(QUERY, window).catch((error: unknown) => error)
 
     expect(failure).toBeInstanceOf(SearchFailed)
-    expect((failure as SearchFailed).message).toMatch(/status 503, 4 tries made/)
-    expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(4)
-    expect(sleeps).toEqual([2000, 4000, 8000])
+    expect((failure as SearchFailed).message).toMatch(/status 503/)
+    expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(3)
+    expect(sleeps).toEqual([2000, 8000])
   })
 
   it('does not try a bad request again', async () => {
@@ -201,6 +225,22 @@ describe('TavilySearcher', () => {
     expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(1)
   })
 
+  it.each([432, 433])('tells a key that is spent (%i) as it is told now, and does not try it again', async (status) => {
+    stub.queueReply(TavilyRoute.Search, { status, body: { detail: 'limit' } })
+    const found: string[] = []
+    const spent = searcherOf(stub.url, {
+      keyFound: (state) => {
+        found.push(state)
+        return Promise.resolve()
+      }
+    })
+
+    await expect(spent.search(QUERY, window)).rejects.toThrow(new RegExp(`status ${String(status)}`))
+    expect(found).toEqual(['quota_used_up'])
+    expect(stub.requestsOf(TavilyRoute.Search)).toHaveLength(1)
+    expect(sleeps).toEqual([])
+  })
+
   it('fails on an answer of an unexpected shape', async () => {
     stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-malformed.json' })
 
@@ -214,7 +254,7 @@ describe('TavilySearcher', () => {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
     try {
       const { port } = server.address() as AddressInfo
-      const plain = new TavilySearcher({ apiKey: 'k', apiUrl: `http://127.0.0.1:${String(port)}` })
+      const plain = searcherOf(`http://127.0.0.1:${String(port)}`)
       await expect(plain.search(QUERY, window)).rejects.toThrow(/not JSON/)
     } finally {
       server.closeAllConnections()
@@ -222,34 +262,46 @@ describe('TavilySearcher', () => {
     }
   })
 
-  it('fails when the service cannot be reached', async () => {
-    const unreachable = new TavilySearcher({ apiKey: 'k', apiUrl: 'http://127.0.0.1:1' })
+  it('fails when the service cannot be reached, after the tries of a lost connection', async () => {
+    const unreachable = searcherOf('http://127.0.0.1:1')
     await expect(unreachable.search(QUERY, window)).rejects.toThrow(/could not be reached/)
+    expect(sleeps).toEqual([2000, 8000])
+  })
+
+  it("refuses an address over plain HTTP that is not the operator's own stub", async () => {
+    const elsewhere = new TavilySearcher({
+      apiKey: 'k',
+      apiUrl: 'http://tavily.example',
+      fetch: tavilyDoorSend(
+        new OutsideDoor({
+          limits: { limitOf: () => Promise.resolve(NO_LIMIT) },
+          turns: new InMemoryTurns(),
+          choice: new OnlyTransport(
+            new BuiltInTransport(
+              new DataRequests(
+                new HttpsGuardedFetcher(),
+                { anyBlocked: () => Promise.resolve(false) },
+                new HtmlPageReader(),
+                silent,
+                { record: () => Promise.resolve() },
+                operatorStubOf(stub.url)
+              )
+            )
+          ),
+          observer: UNOBSERVED
+        })
+      )
+    })
+    await expect(elsewhere.search(QUERY, window)).rejects.toThrow(/could not be reached/)
+    expect(stub.requests).toHaveLength(0)
   })
 
   it('tries again when the service does not answer in time', async () => {
-    // The test drives the time itself: the first call is given up the moment the server has it (the signal the product
-    // made is replaced by one that fires a `TimeoutError`), so no limit of the clock depends on the machine.
+    // The first request is not answered until the client gives up: the time of the request is the searcher's own, and the door tries again
     const slow = new SlowThenFixtureStub()
     await slow.start()
     try {
-      let first = true
-      const impatient = new TavilySearcher({
-        apiKey: 'k',
-        apiUrl: slow.url,
-        sleep: () => Promise.resolve(),
-        fetch: (url, init) => {
-          if (!first) return fetch(url, { ...init, signal: undefined })
-          first = false
-          const timer = new AbortController()
-          void slow
-            .waitForRequest(() => true)
-            .then(() => {
-              timer.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
-            })
-          return fetch(url, { ...init, signal: timer.signal })
-        }
-      })
+      const impatient = searcherOf(slow.url, { requestTimeoutMs: 100 })
       await expect(impatient.search(QUERY, window)).resolves.toHaveLength(1)
       expect(slow.requests).toHaveLength(2)
     } finally {

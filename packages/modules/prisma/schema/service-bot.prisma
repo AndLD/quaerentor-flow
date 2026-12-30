@@ -32,25 +32,25 @@ model TelegramLinkCode {
 /// name are labels, read again whenever the person writes. It is the id of a private chat too, so a chat joined to an account (`telegram_chats`) and a
 /// reader meet by it, in either order, and no row of either copies the other.
 model TelegramReader {
-  telegramId    BigInt      @id @map("telegram_id")
-  nickname      String?
-  name          String
+  telegramId          BigInt      @id @map("telegram_id")
+  nickname            String?
+  name                String
   /// The language of what the service's bot says to the reader: one of the service's; an account's own language wins where the chat is joined to one
-  language      String
+  language            String
   /// `language_code` of the person's Telegram: kept, and nothing goes by it
-  phoneLanguage String?     @map("phone_language")
+  phoneLanguage       String?     @map("phone_language")
   /// active, stopped (by the person: a block, or the chat left) or removed (by an admin)
-  state         String
-  stateAt       DateTime    @map("state_at") @db.Timestamptz(3)
+  state               String
+  stateAt             DateTime    @map("state_at") @db.Timestamptz(3)
   /// A removed person who pressed Start again, which the admins see
-  wantsBack     Boolean     @default(false) @map("wants_back")
+  wantsBack           Boolean     @default(false) @map("wants_back")
   /// A removed person who also stopped by themselves (`/stop`, a block, the chat left) while they were removed: "Add back" makes them stopped, not active, so that nothing is sent against their stop
-  stoppedWhileRemoved Boolean @default(false) @map("stopped_while_removed")
-  joinedAt      DateTime    @map("joined_at") @db.Timestamptz(3)
+  stoppedWhileRemoved Boolean     @default(false) @map("stopped_while_removed")
+  joinedAt            DateTime    @map("joined_at") @db.Timestamptz(3)
   /// The link they came by; none once it was deleted with its bot
-  linkId        String?     @map("link_id") @db.Uuid
-  link          ReaderLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
-  bots          ReaderBot[]
+  linkId              String?     @map("link_id") @db.Uuid
+  link                ReaderLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  bots                ReaderBot[]
 
   @@index([linkId])
   @@map("telegram_readers")

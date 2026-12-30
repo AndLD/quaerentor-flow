@@ -6,7 +6,6 @@ import { GuardedFeedReader } from '../../../../../src/search/infrastructure/rss/
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../../../src/search/infrastructure/google-news/google-news-searcher.js'
-import { RequestPacer } from '../../../../../src/search/infrastructure/google-news/request-pacer.js'
 import { createGoogleNewsStub, fixtureReply, GoogleNewsRoute } from '../../../../support/search/stubs/replay-stub.js'
 
 /** Reads the stub over plain HTTP on this machine, which the guarded reader never does; the guards have their own tests below. */
@@ -40,8 +39,6 @@ const EDITION = { hl: 'uk', gl: 'UA', ceid: 'UA:uk' }
 
 describe('GoogleNewsSearcher', () => {
   const stub = createGoogleNewsStub()
-  const sleeps: number[] = []
-  let now: number
   let searcher: GoogleNewsSearcher
 
   beforeAll(async () => {
@@ -54,21 +51,10 @@ describe('GoogleNewsSearcher', () => {
 
   beforeEach(() => {
     stub.clearRequests()
-    sleeps.length = 0
-    now = 1_000_000
     searcher = new GoogleNewsSearcher({
       url: `${stub.url}/rss/search`,
       reader: stubReader,
-      edition: EDITION,
-      requestSpacingMs: 2000,
-      pacer: new RequestPacer(
-        (ms) => {
-          sleeps.push(ms)
-          now += ms
-          return Promise.resolve()
-        },
-        () => now
-      )
+      edition: EDITION
     })
   })
 
@@ -79,17 +65,6 @@ describe('GoogleNewsSearcher', () => {
     expect(request?.query).toEqual({ q: `${QUERY} when:1d`, hl: 'uk', gl: 'UA', ceid: 'UA:uk' })
     expect(news).toHaveLength(6)
     expect(news[0]).toMatchObject({ source: 'firtka.if.ua', summary: '' })
-  })
-
-  it('spaces its requests: one that comes too soon waits for the rest of the spacing, a later one does not wait', async () => {
-    await searcher.search(QUERY, day)
-    now += 500
-    await searcher.search(QUERY, day)
-    now += 5000
-    await searcher.search(QUERY, day)
-
-    expect(sleeps).toEqual([1500])
-    expect(stub.requestsOf(GoogleNewsRoute.Search)).toHaveLength(3)
   })
 
   it.each([
@@ -128,9 +103,7 @@ describe('GoogleNewsSearcher', () => {
     const broken = new GoogleNewsSearcher({
       url: `${stub.url}/rss/search`,
       reader: { read: () => Promise.reject(new Error('a fault of the code')) },
-      edition: EDITION,
-      requestSpacingMs: 0,
-      pacer: new RequestPacer()
+      edition: EDITION
     })
     await expect(broken.search(QUERY, day)).rejects.toThrow('a fault of the code')
   })
@@ -144,9 +117,7 @@ describe('GoogleNewsSearcher', () => {
     const guarded = new GoogleNewsSearcher({
       url: addressOf(new URL(stub.url).port),
       reader: guardedReader,
-      edition: EDITION,
-      requestSpacingMs: 0,
-      pacer: new RequestPacer()
+      edition: EDITION
     })
 
     await expect(guarded.search(QUERY, day)).rejects.toMatchObject({

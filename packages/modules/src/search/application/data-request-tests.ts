@@ -33,7 +33,7 @@ export const testsPerDayOf =
  */
 export class DataRequestTests {
   constructor(
-    private readonly requests: DataRequests,
+    private readonly requests: Pick<DataRequests, 'fetch'>,
     private readonly repository: DataRequestTestRepository,
     private readonly perDay: (userId: string) => Promise<Limit>,
     private readonly clock: Clock

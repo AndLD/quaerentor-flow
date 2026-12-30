@@ -6,7 +6,7 @@
 
 Delivers three releases of the [releases file](../releases.md), in the order that the owner gave on 2026-12-27, each closed by its cut:
 
-1. `0.4.0`, a bot reads Telegram channels (phase 23). Its design record (23.1) stops for the owner, who decides by it whether the ways 2 and 3 are built at all; steps 3 and 4 are left out when it says no, and the release is made with way 1. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again.
+1. `0.4.0`, a bot reads Telegram channels (phase 23). All three ways are built (the owner, 2026-12-30). The owner approved how a connected account is guarded on the same day, so the design record (23.1) stops for them only when a guard has to change. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again. The queue, the limits and the fetchers that it reads through come with `0.2.15` (phase 28, [flow 6](./flow-6-service-opened-to-everyone.md)) and are not built here.
 2. `0.4.1`, the referral program (phase 20), on the promo codes of `0.3.0`. Its design record (20.1) stops for the owner.
 3. `0.4.2`, the hosted development environment and the free domains (phase 19), which was the first part of `0.3.0` until 2026-12-27. Its design record (19.1) stops for the owner.
 
@@ -41,10 +41,10 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 1 | tasks | `23.1` | — | the owner's acceptance of record 0014, with the answer of Telegram or of a lawyer about ways 2 and 3 | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the reader server in Oracle's cloud (23.8) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
-| 3 | tasks | `23.4` | 2 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
-| 4 | tasks | `23.5`, `23.6` | 2 | — | 8 | 4.8% | Opus 5.5 at high effort | ⬜ |
+| 1 | tasks | `23.1` | — | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the plan that makes the new server of the fetcher (23.8); a new server and not the container is decided | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 3 | tasks | `23.4` | 2 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 4 | tasks | `23.5`, `23.6`, `23.9` | 2 | — | 11 | 6.6% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.4.0` | 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `0.4.1` | 6 | the owner's acceptance of record 0012 (20.1) | 14 | 3.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
@@ -54,4 +54,4 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-The steps 1 to 5 run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.8, 23.3, 23.5 and 23.6.
+The steps 1 to 5 run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.8, 23.3, 23.5, 23.6 and 23.9.

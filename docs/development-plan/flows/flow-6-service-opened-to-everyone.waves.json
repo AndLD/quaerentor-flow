@@ -61,6 +61,15 @@
     ["10m"],
     ["I-238"],
     ["10o"],
+    ["28.1", "I-240"],
+    ["28.2", "28.4"],
+    ["28.3", "28.5"],
+    ["28.10"],
+    ["10q"],
+    ["28.6", "I-239", "I-241"],
+    ["28.7", "28.8", "I-242"],
+    ["28.9"],
+    ["10s"],
     ["12"]
   ],
   "areas": {
@@ -234,6 +243,20 @@
     "27.3": ["modules: admin readers", "web: admin readers"],
     "27.4": ["web: channels of a bot", "modules: readers of a bot"],
     "27.5": ["web: page of an invitation"],
-    "27.6": ["web: privacy policy", "modules: export of the data"]
+    "27.6": ["web: privacy policy", "modules: export of the data"],
+    "28.2": ["modules: tries of the outside reads", "modules: sources of a run", "web: page of a run"],
+    "28.4": ["modules: transport of the outside reads", "fetcher", "deploy"],
+    "28.3": ["modules: feeds", "modules: search by tavily", "modules: data requests"],
+    "28.5": ["web: admin outside sources", "modules: admin outside sources"],
+    "28.6": ["modules: search by bing", "web: sources of a bot"],
+    "28.1": ["modules: outside reads", "modules: search by google news"],
+    "28.8": ["modules: found outlets", "web: sources of a bot", "web: admin outlets"],
+    "28.7": ["modules: sources of a new bot", "web: admin defaults"],
+    "28.10": ["modules: fetching servers", "web: admin outside sources"],
+    "28.9": ["modules: starter sets", "web: admin defaults"],
+    "I-241": ["web: admin defaults", "web: admin dashboard", "web: admin limits of a user"],
+    "I-239": ["modules: sources of a run"],
+    "I-240": ["web: admin readers"],
+    "I-242": ["web: privacy policy"]
   }
 }

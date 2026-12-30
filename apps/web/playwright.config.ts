@@ -42,8 +42,10 @@ const WEBSITE = /admin-website\.spec\.ts/
 const WIDTH_PASS = /phone-width(-[a-z-]+)?\.spec\.ts/
 // The landing page's lists of bots are the service's one state too, which the lists of every language share: its spec runs alone, one test after another, at the desktop's width and then the phone's (I-234)
 const LANDING_LISTS = /admin-landing-lists\.spec\.ts/
+// What the fetching servers read is the service's one state too, which every read from outside goes by: its spec runs alone, last (task 28.10)
+const FETCHERS = /admin-fetching-servers\.spec\.ts/
 const BY_THEMSELVES =
-  /admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -99,7 +101,9 @@ const chainProjects: Project[] = [
   { name: 'website-desktop', testMatch: WEBSITE, dependencies: ['legal-phone'], use: DESKTOP },
   { name: 'website-phone', testMatch: WEBSITE, dependencies: ['website-desktop'], use: PHONE },
   { name: 'landing-lists-desktop', testMatch: LANDING_LISTS, dependencies: ['website-phone'], use: DESKTOP },
-  { name: 'landing-lists-phone', testMatch: LANDING_LISTS, dependencies: ['landing-lists-desktop'], use: PHONE }
+  { name: 'landing-lists-phone', testMatch: LANDING_LISTS, dependencies: ['landing-lists-desktop'], use: PHONE },
+  { name: 'fetchers-desktop', testMatch: FETCHERS, dependencies: ['landing-lists-phone'], use: DESKTOP },
+  { name: 'fetchers-phone', testMatch: FETCHERS, dependencies: ['fetchers-desktop'], use: PHONE }
 ]
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({

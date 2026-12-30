@@ -25,6 +25,8 @@ import type {
   ContentStateList,
   EmailLogList,
   NoticeAudience,
+  FetchingServers,
+  OutsideSources,
   PendingDeletionList,
   ReaderBotOptionList,
   ReaderLinkList,
@@ -60,6 +62,18 @@ export async function readContent(): Promise<ContentStateList['entries']> {
 export async function readDataRequestHosts(): Promise<DataRequestHostList> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/data-requests'), 'the data requests')
+}
+
+/** The outside sources with their limits, queues and servers, asked of the API on the server. */
+export async function readOutsideSources(): Promise<OutsideSources> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/outside-sources'), 'the outside sources')
+}
+
+/** The fetching servers with what each reads, asked of the API on the server (task 28.10). */
+export async function readFetchingServers(): Promise<FetchingServers> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/fetching-servers'), 'the fetching servers')
 }
 
 /** The global block list of domains, asked of the API on the server. */

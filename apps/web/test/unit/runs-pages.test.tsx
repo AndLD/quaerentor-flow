@@ -73,7 +73,7 @@ const post: RunDetail['posts'][number] = {
 const detail: RunDetail = {
   run,
   posts: [post],
-  problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
+  problems: { failedSources: [], searchesLeftOut: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] },
   topics: [
     {
       topicId: 'energy',
@@ -294,6 +294,9 @@ describe('the page of a run', () => {
         webLeftOut: true,
         leftOutOfRussia: 3,
         failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
+        searchesLeftOut: [
+          { source: 'google-news', count: 2, reason: 'Google News could not be read: news.google.com answered 429' }
+        ],
         leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
         footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }],
         channelsLeftOut: []
@@ -305,6 +308,9 @@ describe('the page of a run', () => {
     expect(problems).toHaveTextContent('This test run left out the web search (Tavily)')
     expect(problems).toHaveTextContent('3 links were left out because the media is from Russia')
     expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
+    expect(problems).toHaveTextContent(
+      'The source “google-news”: 2 searches were left out after all their tries, and the run went on with the rest. The last reason: Google News could not be read: news.google.com answered 429'
+    )
     expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
     expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')
   })
@@ -314,6 +320,7 @@ describe('the page of a run', () => {
       ...detail,
       problems: {
         failedSources: [],
+        searchesLeftOut: [],
         leftOutItems: [],
         footerFallbacks: [],
         channelsLeftOut: [
@@ -334,6 +341,7 @@ describe('the page of a run', () => {
       ...detail,
       problems: {
         failedSources: [],
+        searchesLeftOut: [],
         leftOutItems: [],
         footerFallbacks: [],
         channelsLeftOut: [],
@@ -351,6 +359,7 @@ describe('the page of a run', () => {
       ...detail,
       problems: {
         failedSources: [],
+        searchesLeftOut: [],
         leftOutItems: [],
         footerFallbacks: [],
         channelsLeftOut: [],
@@ -383,7 +392,7 @@ describe('the page of a run', () => {
       topics: [],
       kept: [],
       posts: [],
-      problems: { failedSources: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
+      problems: { failedSources: [], searchesLeftOut: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
     })
     renderIn('en', await RunPage({ params }))
 

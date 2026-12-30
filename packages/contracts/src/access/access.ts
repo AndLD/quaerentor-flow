@@ -29,6 +29,9 @@ export const PERMISSION = {
   OutletsManage: 'outlets.manage',
   RequestsView: 'requests.view',
   RequestsBlock: 'requests.block',
+  OutsideManage: 'outside.manage',
+  /** Adds, checks, pauses and takes away the fetching servers and says what each reads: a false one could give false news to every bot, so no role but the super-admin's has it at first (task 28.10). */
+  FetchersManage: 'fetchers.manage',
   DefaultsManage: 'defaults.manage',
   PlansManage: 'plans.manage',
   QueuesManage: 'queues.manage',
@@ -100,6 +103,8 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.OutletsManage]: PERMISSION_SECTION.Sources,
   [PERMISSION.RequestsView]: PERMISSION_SECTION.Sources,
   [PERMISSION.RequestsBlock]: PERMISSION_SECTION.Sources,
+  [PERMISSION.OutsideManage]: PERMISSION_SECTION.Sources,
+  [PERMISSION.FetchersManage]: PERMISSION_SECTION.Sources,
   [PERMISSION.ContentManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.ContentVisibility]: PERMISSION_SECTION.Communication,
   [PERMISSION.ContentPreview]: PERMISSION_SECTION.Communication,

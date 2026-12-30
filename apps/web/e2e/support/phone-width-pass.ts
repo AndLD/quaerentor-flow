@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { BOT_HISTORY_FOR_USERS, PERMISSIONS } from '@quaerentor/contracts'
@@ -165,6 +166,40 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     })
   ],
   'admin/library': [at('admin', '/admin/library')],
+  'admin/outside-sources': [
+    at('admin', '/admin/outside-sources'),
+    // With the form of a limit open and a pause refused, which shows its reason (28.5): the long names of the hosts must wrap too
+    at('admin', '/admin/outside-sources', async (page, language) => {
+      const outside = messages[language].AdminOutsideSources
+      const long = `${'a'.repeat(60)}.${'b'.repeat(60)}.example`
+      await page.request.put(`/api/admin/outside-sources/${long}/limit`, {
+        data: { pause: { fromMs: 1000, toMs: 2000 }, perMinute: 10, perHour: null, atOnce: null, tries: 3 }
+      })
+      await page.reload()
+      const card = page.getByRole('region', { name: long })
+      await card.getByText(outside.changeLimit, { exact: true }).click()
+      await card.getByRole('textbox', { name: outside.limit.pauseFrom }).fill('5')
+      await card.getByRole('textbox', { name: outside.limit.pauseTo }).fill('1')
+      await card.getByRole('button', { name: outside.limit.save }).click()
+      await expect(card.getByText(outside.limit.errors.pauseOrder)).toBeVisible()
+    }),
+    // The fetching servers (28.10): a server with a long name and a long public address, the question before it is taken away open, and an address that is refused
+    at('admin', '/admin/outside-sources', async (page, language) => {
+      const manage = messages[language].AdminOutsideSources.manage
+      const name = `fetch-${randomUUID().slice(0, 8)}-${'x'.repeat(20)}`
+      await page.request.post('/api/admin/fetching-servers', {
+        data: { name, address: `http://${name}:3003`, publicAddress: `${'a'.repeat(60)}.example` }
+      })
+      await page.reload()
+      await page.getByRole('region', { name, exact: true }).getByRole('button', { name: manage.server.remove }).click()
+      const adding = page.getByRole('form', { name: manage.add.formLabel })
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.name}`) }).fill('second')
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.address}`) }).fill('http://api:3001')
+      await adding.getByRole('textbox', { name: new RegExp(`^${manage.add.publicAddress}`) }).fill('main')
+      await adding.getByRole('button', { name: manage.add.submit }).click()
+      await expect(adding.getByRole('alert')).toBeVisible()
+    })
+  ],
   'admin/notices': [
     at('admin', '/admin/notices'),
     // On the last language tab, which holds the optional text (26.5)
@@ -186,6 +221,17 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       while ((await manage.count()) > 0) await manage.first().click()
       await page.getByRole('button', { name: readers.make }).first().click()
       await expect(page.getByTestId('reader-link-copy').first()).toBeVisible()
+    }),
+    // With the folded list of the links opened, and the window of the clean-up over the page (I-240); the pass has pressed what opens, so each is opened only if it is not
+    at('admin', '/admin/readers', async (page, language) => {
+      const readers = messages[language].AdminReaders
+      await page.getByRole('button', { name: readers.make }).first().click()
+      const fold = page.getByRole('button', { name: readers.linksFold.split('{count}')[0] ?? readers.linksFold })
+      if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click()
+      await expect(page.getByRole('table', { name: readers.linksTable })).toBeVisible()
+      const window = page.getByRole('dialog', { name: readers.cleanupTitle })
+      if ((await window.count()) === 0) await page.getByRole('button', { name: readers.cleanupOpen }).click()
+      await expect(window).toBeVisible()
     })
   ],
   'admin/runners': [at('admin', '/admin/runners')],

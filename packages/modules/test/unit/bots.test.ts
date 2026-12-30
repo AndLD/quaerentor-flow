@@ -60,7 +60,9 @@ import {
 import { TOPIC_GATE } from '../../src/runs/index.js'
 import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 import { createLogger } from '../../src/logging/index.js'
-import { SearchModule } from '../../src/search/index.js'
+import { DATA_REQUESTS, DataRequests, SearchModule } from '../../src/search/index.js'
+import { REQUESTS_OVER } from '../../src/search/data-request-tests.module.js'
+import type { GuardedFetcher } from '../../src/search/application/guarded-fetcher.js'
 import { TopicGateModule } from '../../src/test-mode/index.js'
 import { SNAPSHOT_FOLLOWER } from '../../src/bot-versions/index.js'
 import { AutomaticUpdate } from '../../src/bots-library/application/automatic-update.js'
@@ -747,6 +749,11 @@ describe('the Nest modules of the bots and the accounts', () => {
     expect(context.get(PUBLICATIONS, { strict: false })).toBeInstanceOf(Publications)
     expect(context.get(LIBRARY, { strict: false })).toBeInstanceOf(Library)
     expect(context.get(SNAPSHOT_FOLLOWER, { strict: false })).toBeInstanceOf(AutomaticUpdate)
+    // The guarded request over the steps of a fetching server is the same one, with the steps given
+    const steps: GuardedFetcher = { send: () => Promise.reject(new Error('no step here')) }
+    const over = context.get<(steps: GuardedFetcher) => unknown>(REQUESTS_OVER, { strict: false })(steps)
+    expect(over).toBeInstanceOf(DataRequests)
+    expect(over).not.toBe(context.get(DATA_REQUESTS, { strict: false }))
     await context.close()
   })
 })

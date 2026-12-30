@@ -48,7 +48,11 @@ export default async function ReadersPage({
         bots={own?.bots ?? []}
         adminLanguage={own?.language ?? 'en'}
         cleanup={settings.cleanup}
-        rights={{ manage, users: access.permissions.includes(PERMISSION.UsersView) }}
+        rights={{
+          manage,
+          users: access.permissions.includes(PERMISSION.UsersView),
+          bots: access.permissions.includes(PERMISSION.BotsView)
+        }}
         timeZone={timeZone}
         {...(accountId !== undefined && { accountId })}
       />
