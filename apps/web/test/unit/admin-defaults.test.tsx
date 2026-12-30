@@ -50,7 +50,11 @@ const FREE = {
   sentenceLength: 500,
   guestsPerBot: 1
 }
-const defaults: ServiceDefaults = { schedule: { times: ['09:00'] }, plans: [{ id: 'free', limits: FREE }] }
+const defaults: ServiceDefaults = {
+  schedule: { times: ['09:00'] },
+  newBotSearch: { googleNews: true, bingNews: false },
+  plans: [{ id: 'free', limits: FREE }]
+}
 const NO_LIMIT = {
   bots: null,
   topicsPerBot: null,
@@ -166,6 +170,57 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
 
     expect(within(form).getByRole('alert')).toBeInTheDocument()
     expect(asked).toHaveLength(0)
+  })
+
+  it('shows the search services of a new bot, Google News on and Bing News off, and saves a pair that switches Bing News on (28.7)', async () => {
+    const asked = stubApi({ 'PUT /api/admin/defaults/new-bot-search': () => json({ changed: true }) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Search services of a new bot' })
+
+    expect(within(form).getByRole('checkbox', { name: 'Google News' })).toBeChecked()
+    expect(within(form).getByRole('checkbox', { name: 'Bing News' })).not.toBeChecked()
+    fireEvent.click(within(form).getByRole('checkbox', { name: 'Bing News' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the search services' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('The next bot made starts with these services.')
+    expect(asked[0]).toMatchObject({ method: 'PUT', body: { googleNews: true, bingNews: true } })
+    expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('refuses to switch off the last search service that is on, with the reason and no request', async () => {
+    const asked = stubApi({})
+    await show()
+    const form = screen.getByRole('form', { name: 'Search services of a new bot' })
+
+    fireEvent.click(within(form).getByRole('checkbox', { name: 'Google News' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the search services' }))
+
+    expect(within(form).getByRole('alert')).toHaveTextContent('One search service stays on')
+    expect(asked).toHaveLength(0)
+  })
+
+  it('tells what the API refused when the search services are not saved', async () => {
+    stubApi({
+      'PUT /api/admin/defaults/new-bot-search': () =>
+        json({ code: 'invalid_request', message: 'at least one search service must stay on' }, 400)
+    })
+    await show()
+    const form = screen.getByRole('form', { name: 'Search services of a new bot' })
+
+    fireEvent.click(within(form).getByRole('checkbox', { name: 'Bing News' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the search services' }))
+
+    await waitFor(() => {
+      expect(within(form).queryByRole('status')).not.toBeInTheDocument()
+      expect(within(form).getByRole('alert')).toBeInTheDocument()
+    })
+  })
+
+  it('shows the search services in Ukrainian', async () => {
+    await show('uk')
+
+    const form = screen.getByRole('form', { name: 'Пошукові сервіси нового бота' })
+    expect(within(form).getByRole('checkbox', { name: 'Bing News' })).not.toBeChecked()
   })
 
   it('saves the limits of a plan to that plan, and refuses an empty field, a fraction and a number too large', async () => {

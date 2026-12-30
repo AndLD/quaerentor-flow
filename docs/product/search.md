@@ -35,13 +35,13 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   With a language (`uk`), Tavily prefers results in it, and when the language is strict it returns only results in it; with none, it is
   asked for no language. The owner's bot asks for Ukrainian, strict, and lists no outlet. A result whose link is the page of a section, a
   tag or an archive rather than an article is dropped.
-- **Google News' RSS feed** of the Ukrainian edition is a source too (`google-news-rss`, switched off until the bot's user switches it on). Each query is one request of the feed for the run's days in the bot's edition (`hl`, `gl`, `ceid`), sent through the door of the outside
+- **Google News' RSS feed** of the Ukrainian edition is a source too (`google-news-rss`, on in a new bot unless an admin chose otherwise on the page Defaults, 28.7, and switched on or off by the bot's user in its sources). Each query is one request of the feed for the run's days in the bot's edition (`hl`, `gl`, `ceid`), sent through the door of the outside
   sources, which keeps 2 to 3 seconds (drawn at random for each request) between two requests of the service, whoever sends them, and tries a refused or lost request again by one rule (below). An item is its title without the outlet's name Google adds, Google's link, the outlet's domain
   and its time; it has no text, so the selection judges the title and the outlet. The post links it as any item: the outlet's domain is the
   link's text, and Google's link its address. The same article keeps the same Google link, so the same-link check holds for it. A search that failed
   all its tries is left out alone, and the source's failure is the end of the source for the run (below). The feed is unofficial: its terms allow personal, non-commercial use,
   a risk the owner accepts ([record 0001](../development-plan/cross-cutting/decisions/0001-search-selection-and-budget.md)).
-- **Bing News' RSS feed** is a second search of the news of the world (`bing-news-rss`, 28.6), with no key, **off in every bot until its user switches it on** in the sources of the criteria,
+- **Bing News' RSS feed** is a second search of the news of the world (`bing-news-rss`, 28.6), with no key, **off in a new bot until an admin chooses otherwise** (the page Defaults, 28.7: a new bot has Google News on and Bing News off at first, both in its card, and an admin may switch either, one staying on; a bot that exists and a copy of a public bot keep their own) and **until its user switches it on** in the sources of the criteria,
   where it stands beside Google News and the text calls it an addition: it finds less (7 to 12 items a search where Google News gave 55 in a try of 2026-12-30). Each query is one request,
   `GET https://www.bing.com/news/search?q=<the words of the query>&format=rss&setmkt=<market>&qft=interval="<age>"`, sent through the door as the source `bing-news`, with the same limit by
   default as Google News (2 to 3 seconds, drawn at random) and the same tries. **What leaves for Bing is the words of the query, the market and the age, and nothing else:** no key, no cookie, no

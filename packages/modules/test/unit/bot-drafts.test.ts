@@ -45,6 +45,8 @@ describe('the draft of a bot’s settings', () => {
     )
     const bot = await bots.create(ANN, { name: 'News', configuration: base })
     if (!bot.ok) throw new Error('no bot was made')
+    // A new bot that names no source is given the search services (28.7); these tests start from a bot with none
+    store.bots.set(bot.value.id, { ...bot.value, configuration: base })
     botId = bot.value.id
   })
 

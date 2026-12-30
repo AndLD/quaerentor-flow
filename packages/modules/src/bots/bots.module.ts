@@ -18,7 +18,7 @@ import {
   TELEGRAM_API_URL
 } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
-import { storedSchedule } from '../service-defaults/index.js'
+import { storedNewBotSearch, storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 import { BOT_DRAFTS, BotDrafts } from './application/bot-drafts.js'
@@ -67,7 +67,8 @@ const botsProvider = {
       randomUUID,
       limits,
       storedSchedule(database),
-      readers
+      readers,
+      storedNewBotSearch(database)
     ),
   inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS, SETTINGS_READINGS, READER_FEED]
 }

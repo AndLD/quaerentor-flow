@@ -53,3 +53,18 @@ export const bingNewsSourceOf = (language: BotLanguage): Source => ({
   market: MARKET[language],
   url: BING_NEWS_RSS_URL
 })
+
+/** Which of the search services that need no key a new bot has on: the pair that an admin chose (28.7). */
+export interface StartingSearch {
+  readonly googleNews: boolean
+  readonly bingNews: boolean
+}
+
+/**
+ * The search services of a new bot, in the language of its posts: both stand in its card of sources, in the order of the product, and each is on or off as the
+ * admin's choice says (a copy of a public bot does not come here; it keeps the sources of the bot it copies).
+ */
+export const startingSearchSourcesOf = (language: BotLanguage, start: StartingSearch): Source[] => [
+  { ...googleNewsSourceOf(language), enabled: start.googleNews },
+  { ...bingNewsSourceOf(language), enabled: start.bingNews }
+]

@@ -48,8 +48,8 @@ const sentTexts = async (page: Page): Promise<string[]> =>
   (await (await page.request.get(`${ADMIN_URL}/?sentBy=${SERVICE_TOKEN}`)).json()) as string[]
 
 /** A bot with no channel and no key, searching Tavily, that the specs' runner takes. */
-async function makeTestBot(page: Page, language: Language, topic = 'Energy'): Promise<string> {
-  const { name, configuration } = newBotOf({ name: `${topic} news`, topic }, language)
+async function makeTestBot(page: Page, _language: Language, topic = 'Energy'): Promise<string> {
+  const { name, configuration } = newBotOf({ name: `${topic} news`, topic })
   const tavily = { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 30, searchesPerRun: 1, domains: [] }
   const response = await page.request.post('/api/bots', {
     data: { name, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }

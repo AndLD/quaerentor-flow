@@ -1450,7 +1450,7 @@
     "limit": "Twój plan pozwala na co najwyżej {limit, plural, one {# bota} few {# boty} many {# botów} other {# bota}}. Usuń bota, aby stworzyć nowego.",
     "new": {
       "title": "Nowy bot",
-      "lead": "Zaczyna od prostej konfiguracji: jeden temat, jedno uruchomienie dziennie o 09:00 i Google News jako źródło.",
+      "lead": "Zaczyna od prostej konfiguracji: jeden temat, jedno uruchomienie dziennie o 09:00 i wyszukiwanie wiadomości jako źródło.",
       "name": "Nazwa",
       "topic": "Co ma śledzić?",
       "topicHint": "Temat, osoba lub miejsce, w kilku słowach.",
@@ -3314,6 +3314,7 @@
       "library_review": "Zatwierdzono lub odrzucono wpis biblioteki",
       "library_entry_edit": "Edytowano wpis biblioteki",
       "defaults_schedule": "Ustawiono domyślny harmonogram nowego bota",
+      "defaults_new_bot_search": "Ustawiono usługi wyszukiwania nowego bota",
       "defaults_plan_limits": "Ustawiono limity planu",
       "user_tag_create": "Utworzono tag użytkowników",
       "user_tag_update": "Zmieniono tag użytkowników",
@@ -4712,6 +4713,22 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Następny utworzony bot zaczyna według tego harmonogramu.",
       "invalid": "Podaj co najmniej jedną godzinę, żadnej dwa razy, każdą co najmniej {hours} godz. od następnej, także przez północ."
+    },
+    "search": {
+      "title": "Usługi wyszukiwania nowego bota",
+      "lead": "Które z usług wyszukiwania, które nie potrzebują klucza, są włączone w bocie, gdy tworzymy go od teraz. Wyłączona usługa i tak jest wśród źródeł bota, wyłączona, a jego użytkownik włącza ją lub wyłącza, jak chce, cokolwiek tu wybrano. Bot, który już istnieje, i kopia publicznego bota zachowują własne źródła.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "Główne wyszukiwanie: znajduje najwięcej wiadomości."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "Uzupełnienie Google News: znajduje mniej wiadomości."
+      },
+      "save": "Zapisz usługi wyszukiwania",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Następny utworzony bot zacznie z tymi usługami.",
+      "lastOn": "Jedna usługa wyszukiwania zostaje włączona, inaczej nowy bot nie miałby czego szukać."
     },
     "plans": {
       "title": "Limity planów",

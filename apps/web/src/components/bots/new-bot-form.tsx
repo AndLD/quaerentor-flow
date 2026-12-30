@@ -80,7 +80,7 @@ export function NewBotForm({
     schema: newBotFormSchema,
     send: (body) =>
       api.POST('/bots', {
-        body: newBotOf(body, language, {
+        body: newBotOf(body, {
           leaveOutRussia: offersRussia && leaveOutRussia,
           blocked: 'sites' in blockedRead ? blockedRead.sites : []
         })
