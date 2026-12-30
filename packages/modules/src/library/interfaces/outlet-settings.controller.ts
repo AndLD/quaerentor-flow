@@ -7,11 +7,27 @@ import {
   PERMISSION
 } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
-import { Audited, type AuditedCall, Requires } from '../../access/index.js'
+import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
 import { SignedIn } from '../../accounts/index.js'
-import { CLOCK, ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, CLOCK, ZodValidationPipe } from '../../nest/index.js'
 import type { OutletSettingsStore } from '../application/outlet-settings.js'
 import { OUTLET_SETTINGS } from '../application/tokens.js'
+
+/** The switch as the API names it; declared here so that the decorators' metadata of these routes names no imported type. */
+interface Switch {
+  readonly botsTakeSources: boolean
+}
+
+/** The switch as the store holds it now. */
+const settingsOf = (store: OutletSettingsStore): Promise<Switch> =>
+  store.botsTakeSources().then((botsTakeSources) => ({ botsTakeSources }))
+
+/** What the audit log keeps of a change of the switch: the value it has now. */
+export const takeAudited = ({ answer }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.Outlet,
+  id: null,
+  change: { ...(answer as OutletSettings) }
+})
 
 /** The service's one switch of the bots' taking of new sources (28.8), for the admin area: read by those who see the search, changed with `outlets.manage`. */
 @Controller('admin/outlet-settings')
@@ -23,20 +39,15 @@ export class OutletSettingsController {
 
   @Get()
   @Requires(PERMISSION.LibraryManage, PERMISSION.OutletsManage)
-  async read(): Promise<OutletSettings> {
-    return { botsTakeSources: await this.store.botsTakeSources() }
+  read(): Answer<Switch> {
+    return settingsOf(this.store)
   }
 
   @Put()
   @Requires(PERMISSION.OutletsManage)
-  @Audited(AUDIT_ACTION.OutletsTakeSources, ({ answer }: AuditedCall) => ({
-    type: AUDIT_TARGET.Outlet,
-    id: null,
-    change: { ...(answer as OutletSettings) }
-  }))
-  async save(@Body(new ZodValidationPipe(outletSettingsSchema)) body: OutletSettings): Promise<OutletSettings> {
-    await this.store.save(body.botsTakeSources, this.clock.now())
-    return { botsTakeSources: await this.store.botsTakeSources() }
+  @Audited(AUDIT_ACTION.OutletsTakeSources, takeAudited)
+  save(@Body(new ZodValidationPipe(outletSettingsSchema)) body: Switch): Answer<Switch> {
+    return this.store.save(body.botsTakeSources, this.clock.now()).then(() => settingsOf(this.store))
   }
 }
 
@@ -47,7 +58,7 @@ export class OutletSettingsReadController {
   constructor(@Inject(OUTLET_SETTINGS) private readonly store: OutletSettingsStore) {}
 
   @Get()
-  async read(): Promise<OutletSettings> {
-    return { botsTakeSources: await this.store.botsTakeSources() }
+  read(): Answer<Switch> {
+    return settingsOf(this.store)
   }
 }

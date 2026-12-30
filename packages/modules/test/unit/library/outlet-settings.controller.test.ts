@@ -1,5 +1,6 @@
 import {
   OutletSettingsController,
+  takeAudited,
   OutletSettingsReadController
 } from '../../../src/library/interfaces/outlet-settings.controller.js'
 import type { OutletSettingsStore } from '../../../src/library/application/outlet-settings.js'
@@ -33,5 +34,13 @@ describe("the service's switch of the bots' taking of new sources (28.8)", () =>
     expect(store.saved).toEqual([[false, at]])
     expect(await user.read()).toEqual({ botsTakeSources: false })
     expect(await admin.read()).toEqual({ botsTakeSources: false })
+  })
+
+  it('keeps the value that the switch has now in the audit log, on the service and no one outlet', () => {
+    expect(takeAudited({ answer: { botsTakeSources: false } } as never)).toEqual({
+      type: 'outlet',
+      id: null,
+      change: { botsTakeSources: false }
+    })
   })
 })
