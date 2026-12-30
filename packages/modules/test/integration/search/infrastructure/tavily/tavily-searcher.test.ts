@@ -73,7 +73,6 @@ describe('TavilySearcher, through the door and the guarded request of the servic
     searcher = searcherOf(stub.url)
   })
 
-
   it('asks for the news of the window and returns the candidates inside it', async () => {
     stub.queueReply(TavilyRoute.Search, { fixture: 'tavily/search-news.json' })
 
@@ -269,7 +268,7 @@ describe('TavilySearcher, through the door and the guarded request of the servic
     expect(sleeps).toEqual([2000, 8000])
   })
 
-  it('refuses an address over plain HTTP that is not the operator\'s own stub', async () => {
+  it("refuses an address over plain HTTP that is not the operator's own stub", async () => {
     const elsewhere = new TavilySearcher({
       apiKey: 'k',
       apiUrl: 'http://tavily.example',

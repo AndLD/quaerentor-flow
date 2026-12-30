@@ -124,7 +124,10 @@ export class TavilySearcher implements ItemSearcher {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.options.apiKey}` },
         body,
-        outside: { timeoutMs: this.requestTimeoutMs, ...(this.options.tally !== undefined && { tally: this.options.tally }) }
+        outside: {
+          timeoutMs: this.requestTimeoutMs,
+          ...(this.options.tally !== undefined && { tally: this.options.tally })
+        }
       })
     } catch (error) {
       if (error instanceof ServiceKeysExhausted) throw new SearchFailed(error.message, error)

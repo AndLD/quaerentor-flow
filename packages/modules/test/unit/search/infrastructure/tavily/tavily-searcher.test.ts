@@ -26,7 +26,7 @@ describe('TavilySearcher (statuses)', () => {
     sends.length = 0
   })
 
-  it('sends one request for a search: its tries are the door\'s', async () => {
+  it("sends one request for a search: its tries are the door's", async () => {
     await expect(searcherOf([status(503), answer()]).search('news', window)).rejects.toThrow(SearchFailed)
     expect(sends).toEqual(['http://tavily.invalid/search'])
   })
@@ -36,7 +36,8 @@ describe('TavilySearcher (statuses)', () => {
   })
 
   it('fails with a reason that says the time ran out', async () => {
-    const timedOut = (): Promise<Response> => Promise.reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, 'tavily.invalid'))
+    const timedOut = (): Promise<Response> =>
+      Promise.reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, 'tavily.invalid'))
     await expect(searcherOf(timedOut).search('news', window)).rejects.toThrow(/did not answer in time/)
   })
 

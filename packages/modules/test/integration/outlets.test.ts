@@ -187,11 +187,7 @@ describe("the outlets that a bot's runs find", () => {
             new MemoryBotKeys()
           )
         ),
-        new HttpSearchers(
-          'http://127.0.0.1:1',
-          doorOf(new GuardedFeedReader(web.requests)),
-          log
-        ),
+        new HttpSearchers('http://127.0.0.1:1', doorOf(new GuardedFeedReader(web.requests)), log),
         new LibraryOutlets(store),
         log
       ),

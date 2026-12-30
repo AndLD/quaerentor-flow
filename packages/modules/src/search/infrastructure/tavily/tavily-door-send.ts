@@ -52,7 +52,8 @@ export function tavilyDoorSend(door: OutsideDoor): (url: string, init: OutsideIn
       return new Response(answer.body, { status: answer.status, headers: { 'content-type': answer.contentType } })
     } catch (error) {
       // A status that is not a success is Tavily's answer, and says what the key is (401, 432, 433): it is told as it was
-      if (error instanceof DataRequestFailed && error.status !== undefined) return new Response(null, { status: error.status })
+      if (error instanceof DataRequestFailed && error.status !== undefined)
+        return new Response(null, { status: error.status })
       throw error
     }
   }

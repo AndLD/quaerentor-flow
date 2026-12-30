@@ -100,7 +100,12 @@ export interface LeavingRequest {
  */
 export function mayLeaveTheMainServer(request: LeavingRequest): boolean {
   if (request.key !== undefined || request.method !== 'GET') return false
-  if (request.url !== undefined && request.own !== true && !isNamedAddress(request.url) && addressMayHoldKey(request.url)) {
+  if (
+    request.url !== undefined &&
+    request.own !== true &&
+    !isNamedAddress(request.url) &&
+    addressMayHoldKey(request.url)
+  ) {
     return false
   }
   if (request.keys !== undefined && request.keys.length > 0) return false

@@ -97,7 +97,9 @@ describe('the searches that go through the door of the outside sources', () => {
 
     await searcher.search('anything', DAY, [])
 
-    const hosts = new Set((rss as { feeds: { url: string }[] }).feeds.map(({ url }) => new URL(url).hostname))
+    const hosts = new Set(
+      (rss as unknown as { feeds: { url: string }[] }).feeds.map(({ url }) => new URL(url).hostname)
+    )
     expect(new Set(asked)).toEqual(hosts)
     expect(sent).toHaveLength(hosts.size)
     expect(searcher.tally?.source).toBe('feeds')

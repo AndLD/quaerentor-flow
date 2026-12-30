@@ -1,4 +1,4 @@
-import { Global, Module } from '@nestjs/common'
+import { Global, Inject, Module, type OnModuleDestroy } from '@nestjs/common'
 import { API_KEY_PROVIDER } from '@quaerentor/contracts'
 import type { Logger, OutsideCounts, SecretCipher } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
@@ -72,4 +72,10 @@ const OUTSIDE_PARTS = Symbol('OutsideParts')
   ],
   exports: [OUTSIDE_DOOR, OUTSIDE_COUNTS, OUTSIDE_REQUESTS, OUTSIDE_SENDS, DataRequestsModule]
 })
-export class OutsideDoorModule {}
+export class OutsideDoorModule implements OnModuleDestroy {
+  constructor(@Inject(OUTSIDE_PARTS) private readonly parts: { close(): Promise<void> }) {}
+
+  async onModuleDestroy(): Promise<void> {
+    await this.parts.close()
+  }
+}

@@ -22,7 +22,13 @@ export const REQUESTS_OVER = Symbol('RequestsOver')
   providers: [
     {
       provide: DATA_REQUESTS,
-      useFactory: (database: Database, clock: Clock, log: Logger, notifier: Notifier, tavilyApiUrl: string | undefined) =>
+      useFactory: (
+        database: Database,
+        clock: Clock,
+        log: Logger,
+        notifier: Notifier,
+        tavilyApiUrl: string | undefined
+      ) =>
         new DataRequests(
           new HttpsGuardedFetcher(),
           new PrismaBlockedDomains(database),

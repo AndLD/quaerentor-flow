@@ -19,6 +19,7 @@ import { DataRequestFailed, type DataRequestAnswer, DataRequestRefused } from '.
 import type { OutsideLimits } from './outside-limits.js'
 import { type OutsideTransport, type TransportChoice, TransportUnavailable } from './outside-transport.js'
 import { mayLeaveTheMainServer } from '../domain/fetching-servers.js'
+import { ReadGate } from './read-gate.js'
 import type { TurnTicket, Turns } from '@quaerentor/kernel'
 
 /** The token of the door among the providers. */
@@ -90,7 +91,16 @@ export interface OutsideDoorParts {
   readonly ticket?: () => string
   /** Where a try again and a request given up are told; none says nothing. */
   readonly log?: Pick<Logger, 'info' | 'warn'>
+  /** How many feeds' bodies this process reads at once; `FEEDS_READ_AT_ONCE` when not given (28.3). */
+  readonly feedsAtOnce?: number
 }
+
+/**
+ * How many feeds are read at the same time by one process, the rest waiting their turn in the order they came. A feed is held whole while it is read (up to 10 MB),
+ * and the runner has 512 MB and handles 24 searches at once, each of which may read all of its bot's feeds: twelve is more than the nine feeds of one bot, so a
+ * run alone waits for none, and the memory of the bodies stays within what the measure of 28.3 shows (its log).
+ */
+export const FEEDS_READ_AT_ONCE = 12
 
 /** How long a request that was granted a turn holds its place among those on their way at once, if it never ends: a guarded request ends in 10 seconds. */
 const HOLD_MS = 60_000
@@ -119,8 +129,10 @@ export class OutsideDoor {
   private readonly sleep: (ms: number) => Promise<void>
   private readonly chance: () => number
   private readonly newTicket: () => string
+  private readonly feedGate: ReadGate
 
   constructor(private readonly parts: OutsideDoorParts) {
+    this.feedGate = new ReadGate(parts.feedsAtOnce ?? FEEDS_READ_AT_ONCE)
     this.now = parts.now ?? Date.now
     this.sleep = parts.sleep ?? wait
     this.chance = parts.chance ?? Math.random
@@ -273,8 +285,15 @@ export class OutsideDoor {
 
   /** One try: the transport's answer, or what kind of failure it was. A success that is not what was asked for counts as a failure. */
   private async attempt(transport: OutsideTransport, request: OutsideRequest): Promise<Tried> {
+    // A feed's body is held whole while it is read: only so many are read at once, and the rest wait their turn
+    const leave = request.spec.feed === true ? await this.feedGate.enter() : undefined
     try {
-      const answer = await transport.fetch(request.spec)
+      let answer: DataRequestAnswer
+      try {
+        answer = await transport.fetch(request.spec)
+      } finally {
+        leave?.()
+      }
       if (request.spec.feed !== true) return { answer }
       const page = feedFaultOf(answer.contentType, answer.body)
       if (page === undefined) return { answer }

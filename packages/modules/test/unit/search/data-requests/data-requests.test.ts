@@ -225,3 +225,66 @@ describe('the limit of an answer', () => {
     expect(fetcher.steps.map((step) => step.maxAnswerBytes)).toEqual([1024 * 1024, 10 * 1024 * 1024])
   })
 })
+
+describe("the operator's own stub and the time of the service's own requests (28.3)", () => {
+  const stubFetcher = new ScriptedFetcher({ 'http://127.0.0.1:4010/search': { status: 200, body: '{}' } })
+  const withStub = (fetcher: GuardedFetcher): DataRequests =>
+    new DataRequests(
+      fetcher,
+      { anyBlocked: () => Promise.resolve(false) },
+      new HtmlPageReader(),
+      log,
+      { record: () => Promise.resolve() },
+      { origin: 'http://127.0.0.1:4010', fetcher: stubFetcher }
+    )
+  const search = { method: 'POST', url: 'http://127.0.0.1:4010/search', headers: {}, body: { n: 1 } } as const
+
+  beforeEach(() => {
+    stubFetcher.steps.length = 0
+  })
+
+  it('lets the service’s own request to exactly that origin past the guards, by the stub’s fetcher, with a body of any JSON', async () => {
+    const main = new ScriptedFetcher({})
+
+    await expect(withStub(main).fetch({ ...search, own: true })).resolves.toMatchObject({ status: 200 })
+
+    expect(stubFetcher.steps).toHaveLength(1)
+    expect(stubFetcher.steps[0]?.body).toBe('{"n":1}')
+    expect(main.steps).toEqual([])
+  })
+
+  it('refuses a user’s request to that origin, as any plain address, and another origin of the machine', async () => {
+    const main = new ScriptedFetcher({})
+
+    await expect(withStub(main).fetch({ ...search })).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.NotHttps })
+    await expect(
+      withStub(main).fetch({ ...search, url: 'http://127.0.0.1:4011/search', own: true })
+    ).rejects.toMatchObject({
+      refusal: DATA_REQUEST_REFUSAL.NotHttps
+    })
+    expect(stubFetcher.steps).toEqual([])
+    expect(main.steps).toEqual([])
+  })
+
+  it('gives a request the time its spec says, and a data request’s own ten seconds when it says none', async () => {
+    const signals: AbortSignal[] = []
+    const watching: GuardedFetcher = {
+      send: (step) => {
+        signals.push(step.signal)
+        return Promise.resolve({ status: 200, contentType: '', body: '' })
+      }
+    }
+
+    await withStub(watching).fetch({
+      method: 'GET',
+      url: 'https://api.example.com/',
+      headers: {},
+      own: true,
+      timeoutMs: 20
+    })
+    await withStub(watching).fetch({ method: 'GET', url: 'https://api.example.com/', headers: {} })
+    await new Promise((resolve) => setTimeout(resolve, 80))
+
+    expect(signals.map((signal) => signal.aborted)).toEqual([true, false])
+  })
+})

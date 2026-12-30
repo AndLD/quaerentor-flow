@@ -127,9 +127,9 @@ export class DataRequests {
     let body = spec.body === undefined ? undefined : JSON.stringify(spec.body)
     for (let redirects = 0; ; redirects += 1) {
       // The operator's own stub is the one address that is let past the guards, for the service's own request
-      const local = spec.own === true && this.stub !== undefined && url.origin === this.stub.origin
-      if (!local) await this.guard(url)
-      const answer = await (local && this.stub !== undefined ? this.stub.fetcher : this.fetcher).send({
+      const stub = spec.own === true && this.stub?.origin === url.origin ? this.stub : undefined
+      if (stub === undefined) await this.guard(url)
+      const answer = await (stub?.fetcher ?? this.fetcher).send({
         method,
         url,
         headers,

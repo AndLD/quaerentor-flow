@@ -31,17 +31,26 @@ export function createOutsideDoor(parts: {
   readonly cipher?: SecretCipher
   /** The clock of the choice, which a test sets. */
   readonly now?: () => number
-}): { door: OutsideDoor; counts: OutsideCounts } {
+}): { door: OutsideDoor; counts: OutsideCounts; close(): Promise<void> } {
   const own = new InMemoryTurns()
   const counts = parts.redisUrl === undefined ? new InMemoryOutsideCounts() : new RedisOutsideCounts(parts.redisUrl)
+  const shared = parts.redisUrl === undefined ? undefined : new RedisTurns(parts.redisUrl)
   const door = new OutsideDoor({
     limits: new SourceLimits(new PrismaSourceLimits(parts.database), parts.log),
-    turns: parts.redisUrl === undefined ? own : new FailSafeTurns(new RedisTurns(parts.redisUrl), own, parts.log),
+    turns: shared === undefined ? own : new FailSafeTurns(shared, own, parts.log),
     choice: createTransportChoice(parts),
     observer: new CountingObserver(counts),
     log: parts.log
   })
-  return { door, counts }
+  return {
+    door,
+    counts,
+    // The connections of the shared turns and counts end with the process that holds them
+    close: async () => {
+      if (counts instanceof RedisOutsideCounts) counts.close()
+      await shared?.close()
+    }
+  }
 }
 
 /** The choice of the transport of a process: the main server alone, or the list of the fetching servers where the process can use it (28.4). */

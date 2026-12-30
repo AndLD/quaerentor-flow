@@ -8,7 +8,13 @@ import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, type Runs, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
-import { BOT_SOURCES, type BotSources, OUTSIDE_REQUESTS, type OutsideRequests, SearchSourcesModule } from '../search/index.js'
+import {
+  BOT_SOURCES,
+  type BotSources,
+  OUTSIDE_REQUESTS,
+  type OutsideRequests,
+  SearchSourcesModule
+} from '../search/index.js'
 import { POST_REWRITER, RewritePosts } from './application/rewrite-posts.js'
 import { WRITING_STAGE, WritingStage } from './application/writing-stage.js'
 import { WRITINGS, Writings } from './application/writings.js'
