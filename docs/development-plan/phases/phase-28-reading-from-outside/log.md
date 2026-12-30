@@ -29,3 +29,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — what sources a bot starts with and takes by itself
 - **Decisions / deviations from the plan:** by the owner's word, a starter set of sources for each language, empty at first (28.9, 3 SP), and two settings that stop the bots from taking new sources, one of each bot and one of the service (28.8, 3 SP). The phase is 30 SP. Beside the phase, in the same release: I-239, found on the way (the feeds of the found sites are not read), and I-240 (the admins' page of the readers).
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — the defaults of new bots go to the page Defaults
+- **Decisions / deviations from the plan:** by the owner's word, what a new bot starts with is set on the page Defaults of the admin area: the switches of 28.7 (not on the page of the outside sources) and the starter sets of 28.9 (not on the page Library). I-241 makes the page ready for them, so 28.7 needs it. The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
