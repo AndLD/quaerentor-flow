@@ -4260,3 +4260,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 01:24 — step 10r started
 - **Unit:** 28.9
+
+### 2026-12-31 01:41 — decision D3: the release `0.2.17` is added: I-243, I-244, I-245
+- **By the owner, on 2026-12-31:** a channel made visible on the public page of a bot, with a link to join and a count of the clicks; the repeated "DEPLOYED" in the alarm chat; every kind of message of that chat switched on and off by an admin with a special permission
+- **Found:** "DEPLOYED" is sent by a deployment and by a way back alone, never by a restart. The three of the night were three deployments of the same version by the orchestrator: standing by, the takeover, the new address
+- **Choice:** steps 10v and 10w, after the cut of `0.2.16` and the domain and before the acceptance, which looks at `0.2.17` too. I-245 comes after I-244, since both change the messages of the server's scripts. The defaults are in the issues: a channel is hidden until its owner shows it, a private one needs a link that the owner gives, the count is of presses with nothing kept of a person, every kind of alarm is on at first
+- **When:** nothing is started. The week's usage is at 88% of the 98% that the flow may use, and `0.2.16` takes the rest, so it is built after the window resets on 2027-01-03 at 23:00 · **Decided by:** owner (the content), orchestrator (the place and the defaults)
