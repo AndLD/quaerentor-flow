@@ -250,4 +250,59 @@ describe.each(adapters)('the turns of the outside sources: $name', (adapter) => 
       )
     ).toBe(true)
   })
+
+  describe('the pause that a refusal of a site sets (28.2)', () => {
+    const source = { source: 'google-news', key: '' }
+
+    it('holds back every ask for the source at that address, for every process, and not for another address', async () => {
+      await turns.first.pause(source, 'main', t0 + 30_000)
+
+      expect(await turns.second.pausedUntil(source, 'main', t0)).toBe(t0 + 30_000)
+      expect(await turns.second.pausedUntil(source, 'other', t0)).toBe(0)
+      expect(retryOf(await turns.second.take(ask({ ticket: 'a', now: t0 + 5000 })))).toBe(25_000)
+      expect(granted(await turns.second.take(ask({ ticket: 'a', now: t0 + 29_999 })))).toBe(false)
+      expect(granted(await turns.second.take(ask({ ticket: 'a', now: t0 + 30_000 })))).toBe(true)
+    })
+
+    it('holds back a source with no limit at all as well, and a limit’s own pause never cuts it', async () => {
+      const short = limit({ pause: { fromMs: 2000, toMs: 3000 } })
+      await turns.first.pause(source, 'main', t0 + 480_000)
+
+      // The pause that a limit allows is capped at 3 seconds; a refusal's is not
+      expect(retryOf(await turns.second.take(ask({ ticket: 'a', limit: short, pauseCapMs: 3000, now: t0 })))).toBe(
+        480_000
+      )
+      expect(retryOf(await turns.second.take(ask({ ticket: 'a', limit: NO_LIMIT, pauseCapMs: 0, now: t0 })))).toBe(
+        480_000
+      )
+    })
+
+    it('goes to the free address of two when one is paused', async () => {
+      await turns.first.pause(source, 'main', t0 + 30_000)
+
+      expect(await turns.second.take(ask({ ticket: 'a', addresses: ['main', 'spare'], now: t0 }))).toEqual({
+        granted: true,
+        address: 'spare'
+      })
+    })
+
+    it('keeps the longer of two pauses, whichever comes last', async () => {
+      await turns.first.pause(source, 'main', t0 + 120_000)
+      await turns.second.pause(source, 'main', t0 + 30_000)
+
+      expect(await turns.first.pausedUntil(source, 'main', t0)).toBe(t0 + 120_000)
+    })
+
+    it('says none once it has passed, and counts a key’s pause apart from another key’s', async () => {
+      await turns.first.pause({ source: 'tavily', key: 'a' }, 'main', t0 + 1000)
+
+      expect(await turns.second.pausedUntil({ source: 'tavily', key: 'a' }, 'main', t0 + 1000)).toBe(0)
+      expect(await turns.second.pausedUntil({ source: 'tavily', key: 'b' }, 'main', t0)).toBe(0)
+      expect(await turns.second.pausedUntil({ source: 'tavily', key: 'a' }, 'main', t0)).toBe(t0 + 1000)
+    })
+
+    it('says none for a source that was never refused', async () => {
+      expect(await turns.first.pausedUntil(source, 'main', t0)).toBe(0)
+    })
+  })
 })

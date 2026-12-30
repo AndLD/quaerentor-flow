@@ -2888,6 +2888,7 @@
       "web": "To uruchomienie próbne pominęło wyszukiwanie w internecie (Tavily): w tej chwili żadne nie było dla niego dostępne.",
       "title": "Bez czego obeszło się uruchomienie",
       "source": "Źródło „{source}” zawiodło: {reason}",
+      "searches": "Źródło „{source}”: {count, plural, one {pominięto # wyszukiwanie} few {pominięto # wyszukiwania} many {pominięto # wyszukiwań} other {pominięto # wyszukiwania}} po wszystkich próbach, przebieg poszedł dalej z pozostałymi. Ostatni powód: {reason}",
       "item": "Stała pozycja „{item}” została pominięta: {reason}",
       "footer": "Wiersz stopki dla kanału {channel} pokazuje jego tekst zapasowy: {reason}",
       "left": {

@@ -724,7 +724,23 @@ describe('the publishing stage', () => {
       ...run,
       stages: {
         publishing,
-        search: { ...search, failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }], leftOutOfRussia: 4 },
+        search: {
+          ...search,
+          failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }],
+          outside: [
+            {
+              sourceId: 'google-news',
+              searches: 12,
+              leftOut: 2,
+              reason: `refused ${TOKEN}`,
+              refused: 3,
+              triedAgain: 2,
+              waitedMs: 150_000
+            },
+            { sourceId: 'rss', searches: 4, leftOut: 0, reason: '', refused: 1, triedAgain: 1, waitedMs: 30_000 }
+          ],
+          leftOutOfRussia: 4
+        },
         writing: { ...writing, footerFallbacks: [{ destinationId: 'main', reason: 'a repeat' }] }
       }
     })
@@ -738,6 +754,8 @@ describe('the publishing stage', () => {
     expect(report?.problems).toEqual({
       leftOutOfRussia: 4,
       failedSources: [{ source: 'tavily', reason: 'refused [redacted]' }],
+      // Only a source that left a search out is named, with the reason cleaned of what has the form of a secret
+      searchesLeftOut: [{ source: 'google-news', count: 2, reason: 'refused [redacted]' }],
       leftOutItems: [{ item: expect.any(String) as string, reason: 'api.example answered 500' }],
       footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }],
       channelsLeftOut: []

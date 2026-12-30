@@ -45,12 +45,17 @@ export class HttpSearchers implements SearcherFactory {
           ...(keyFound && { keyFound }),
           ...(requests && { fetch: requests })
         })
-      case SourceKind.GoogleNewsRss:
+      case SourceKind.GoogleNewsRss: {
+        // One tally for the run's reading of the source: its requests keep it and the run's sources read it (28.2)
+        const source = sourceOfAddress(settings.url)
+        const tally = this.door.tallyOf(source)
         return new GoogleNewsSearcher({
           url: settings.url,
-          reader: new GuardedFeedReader(this.door.requestsOf(sourceOfAddress(settings.url), GOOGLE_NEWS_TURN_WAIT_MS)),
-          edition: settings.edition
+          reader: new GuardedFeedReader(this.door.requestsOf(source, GOOGLE_NEWS_TURN_WAIT_MS, undefined, tally)),
+          edition: settings.edition,
+          tally
         })
+      }
       default:
         return new RssFeedsSearcher({
           feeds: settings.feeds,

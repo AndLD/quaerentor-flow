@@ -189,6 +189,8 @@ export const runProblemsSchema = z.object({
   leftOutOfRussia: z.number().int().positive().optional(),
   /** The sources of the search that failed in the run. */
   failedSources: z.array(z.object({ source: z.string(), reason: z.string() })),
+  /** The sources whose searches were left out after all their tries, with how many and why the last was: the source itself did not end (28.2). */
+  searchesLeftOut: z.array(z.object({ source: z.string(), count: z.number().int().positive(), reason: z.string() })),
   /** The fixed items left out of the post, each by its text as the bot names it. */
   leftOutItems: z.array(z.object({ item: z.string(), reason: z.string() })),
   /** The channels whose footer line shows its fallback in place of the model's text. */

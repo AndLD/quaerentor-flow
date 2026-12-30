@@ -2888,6 +2888,7 @@
       "web": "This test run left out the web search (Tavily): none was available to a test run at that moment.",
       "title": "What the run went without",
       "source": "The source “{source}” failed: {reason}",
+      "searches": "The source “{source}”: {count, plural, one {# search was} other {# searches were}} left out after all their tries, and the run went on with the rest. The last reason: {reason}",
       "item": "The fixed item “{item}” was left out: {reason}",
       "footer": "The footer line for {channel} shows its spare text: {reason}",
       "left": {

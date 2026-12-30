@@ -1,5 +1,6 @@
 import { SearchFailed } from '../../../../src/search/application/search-failed.js'
 import type { ItemSearcher } from '../../../../src/search/application/item-searcher.js'
+import { OutsideTally } from '../../../../src/search/application/outside-tally.js'
 import { RunSources } from '../../../../src/search/application/run-sources.js'
 import type { FoundItems } from '@quaerentor/kernel'
 import type { TimeWindow } from '@quaerentor/kernel'
@@ -31,6 +32,15 @@ class FakeSearcher implements ItemSearcher {
       return Promise.reject(this.failure)
     }
     return Promise.resolve(this.names.map(found))
+  }
+}
+
+/** A searcher that fails every other search. */
+class AlternatingSearcher implements ItemSearcher {
+  private calls = 0
+  search(): Promise<FoundItems[]> {
+    this.calls += 1
+    return this.calls % 2 === 0 ? Promise.reject(new SearchFailed('refused')) : Promise.resolve([found('a')])
   }
 }
 
@@ -128,20 +138,67 @@ describe('the sources of the search', () => {
       expect(notes).toEqual([{ source: 'tavily', query: 'q', cut: 2, share: 2 }])
     })
 
-    it('goes on with the others when a source fails, logs it, and asks it no more in the run', async () => {
+    it('leaves a search that failed out alone, goes on with the others, and ends the source only after three failed in a row', async () => {
       const tavily = new FakeSearcher(['a'], new SearchFailed('Tavily answered with status 500'), 2)
       const rss = new FakeSearcher(['b'])
-      const run = await sourcesWith([tavily, 'tavily'], [rss, 'rss']).forRun(3)
+      const run = await sourcesWith([tavily, 'tavily'], [rss, 'rss']).forRun(5)
 
       expect(await run.search('q1', WINDOW)).toHaveLength(2)
       expect((await run.search('q2', WINDOW)).map(({ foundBy }) => foundBy)).toEqual([['rss']])
       expect((await run.search('q3', WINDOW)).map(({ foundBy }) => foundBy)).toEqual([['rss']])
+      // The source is still asked, its searches left out alone: no failure of the source yet
+      expect(run.failures()).toEqual([])
+      expect((await run.search('q4', WINDOW)).map(({ foundBy }) => foundBy)).toEqual([['rss']])
+      expect((await run.search('q5', WINDOW)).map(({ foundBy }) => foundBy)).toEqual([['rss']])
 
-      expect(tavily.queries).toEqual(['q1', 'q2'])
+      expect(tavily.queries).toEqual(['q1', 'q2', 'q3', 'q4'])
       expect(run.failures()).toEqual([{ sourceId: 'tavily', reason: 'Tavily answered with status 500' }])
+      expect(run.work()).toEqual([
+        {
+          sourceId: 'tavily',
+          searches: 4,
+          leftOut: 3,
+          reason: 'Tavily answered with status 500',
+          refused: 0,
+          triedAgain: 0,
+          waitedMs: 0
+        }
+      ])
       expect(warnings).toEqual([
+        expect.objectContaining({ source: 'tavily', reason: 'Tavily answered with status 500', streak: 1 }),
+        expect.objectContaining({ source: 'tavily', streak: 2 }),
+        expect.objectContaining({ source: 'tavily', streak: 3 }),
         expect.objectContaining({ source: 'tavily', reason: 'Tavily answered with status 500' })
       ])
+    })
+
+    it('ends a source at the first search left out when the run has waited for it as long as it may, and counts its refusals and waits', async () => {
+      const tally = new OutsideTally('google-news', 600_000)
+      tally.refusal()
+      tally.waits(390_000)
+      expect(tally.mayWait(480_000)).toBe(false)
+      const searcher = Object.assign(new FakeSearcher([], new SearchFailed('refused')), { tally })
+      const run = await sourcesWith([searcher, 'tavily'], [new FakeSearcher(['b']), 'rss']).forRun(5)
+
+      await run.search('q1', WINDOW)
+
+      expect(run.failures()).toEqual([{ sourceId: 'tavily', reason: 'refused' }])
+      expect(run.work()).toEqual([
+        { sourceId: 'tavily', searches: 1, leftOut: 1, reason: 'refused', refused: 1, triedAgain: 1, waitedMs: 390_000 }
+      ])
+      expect(tally.leftOut).toBe(1)
+      expect((await run.search('q2', WINDOW)).map(({ foundBy }) => foundBy)).toEqual([['rss']])
+    })
+
+    it('counts the failed searches in a row, so that one that answers between them starts the count again', async () => {
+      const searcher = new AlternatingSearcher()
+      const run = await sourcesWith([searcher, 'tavily']).forRun(8)
+
+      for (let query = 1; query <= 8; query += 1) await run.search(`q${String(query)}`, WINDOW)
+
+      // Seven of eight failed, never three in a row
+      expect(run.failures()).toEqual([])
+      expect(run.work()).toEqual([expect.objectContaining({ sourceId: 'tavily', leftOut: 4 })])
     })
 
     it('fails a query only when every enabled source has failed, naming each', async () => {
@@ -150,9 +207,11 @@ describe('the sources of the search', () => {
         [new FakeSearcher([], new Error('the feed is down')), 'rss']
       ).forRun(1)
 
-      await expect(run.search('q', WINDOW)).rejects.toThrow(
-        new SearchFailed('every enabled source failed: tavily: the quota is spent; rss: the feed is down')
-      )
+      // The searches are left out alone; the run ends its search when it has no source that answered
+      expect(await run.search('q', WINDOW)).toEqual([])
+      expect(() => {
+        run.settle()
+      }).toThrow(new SearchFailed('every enabled source failed: tavily: the quota is spent; rss: the feed is down'))
       expect(run.failures().map(({ sourceId }) => sourceId)).toEqual(['tavily', 'rss'])
     })
 

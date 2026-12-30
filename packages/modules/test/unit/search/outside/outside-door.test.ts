@@ -10,6 +10,10 @@ import type { OutsideTransport } from '../../../../src/search/application/outsid
 import type { TurnAnswer, TurnAsk, Turns, TurnTicket } from '@quaerentor/kernel'
 import { NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 
+/** A feed with one item, so that what the door reads of an answer that was asked as a feed finds one. */
+const feedFrom = (address: string): string =>
+  `<rss><channel><item><title>from ${address}</title></item></channel></rss>`
+
 const SPEC: DataRequestSpec = { method: 'GET', url: 'https://news.example/rss', headers: {}, feed: true }
 
 /** Turns that say what a test tells them to, and remember each ask. */
@@ -18,9 +22,27 @@ class ScriptedTurns implements Turns {
   readonly released: string[] = []
   readonly left: string[] = []
   answers: TurnAnswer[] = []
+  /** Until when a refusal pauses each address: a pause holds back the asks for a turn at it, as the shared turns do. */
+  readonly paused = new Map<string, number>()
+  readonly pauses: { address: string; until: number }[] = []
+  pausedReads = 0
+
+  pause(_ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, until: number): Promise<void> {
+    this.pauses.push({ address, until })
+    this.paused.set(address, Math.max(until, this.paused.get(address) ?? 0))
+    return Promise.resolve()
+  }
+
+  pausedUntil(_ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    this.pausedReads += 1
+    const until = this.paused.get(address) ?? 0
+    return Promise.resolve(until > now ? until : 0)
+  }
 
   take(ask: TurnAsk): Promise<TurnAnswer> {
     this.asks.push(ask)
+    const halted = Math.min(...ask.addresses.map((address) => this.paused.get(address) ?? 0))
+    if (halted > ask.now) return Promise.resolve({ granted: false, retryInMs: halted - ask.now })
     return Promise.resolve(this.answers.shift() ?? { granted: true, address: ask.addresses[0] as string })
   }
 
@@ -46,7 +68,7 @@ const transportAt = (
     fetch: async (spec) => {
       sent.push(spec)
       await answer()
-      return { status: 200, contentType: 'text/xml', body: `from ${address}` }
+      return { status: 200, contentType: 'text/xml', body: feedFrom(address) }
     }
   }
 }
@@ -58,7 +80,7 @@ describe('the door of the outside sources', () => {
   let now: number
   const slept: number[] = []
   const events: OutsideEvent[] = []
-  const observer: OutsideObserver = { observe: (event) => events.push(event) }
+  const observer: OutsideObserver = { observe: (event) => events.push(event), leftOut: () => undefined }
   let limitsAsked: string[]
 
   const door = (chance = () => 0.5): OutsideDoor =>
@@ -98,7 +120,7 @@ describe('the door of the outside sources', () => {
   it('sends a request of a source with no limit at once: no ask for a turn, no wait', async () => {
     const answer = await door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })
 
-    expect(answer.body).toBe('from main')
+    expect(answer.body).toBe(feedFrom('main'))
     expect(turns.asks).toEqual([])
     expect(turns.released).toEqual([])
     expect(slept).toEqual([])
@@ -146,7 +168,7 @@ describe('the door of the outside sources', () => {
   })
 
   it('asks again after the time it is told while its turn does not come, and gives it back when the request fails or is refused', async () => {
-    limit = { ...NO_LIMIT, atOnce: 1 }
+    limit = { ...NO_LIMIT, atOnce: 1, tries: 1 }
     turns.answers = [
       { granted: false, retryInMs: 300 },
       { granted: false, retryInMs: 5000 },
@@ -162,8 +184,12 @@ describe('the door of the outside sources', () => {
     // A wait longer than a second is cut to a second, so that a ticket is asked for often enough to be seen alive
     expect(slept).toEqual([300, 1000])
     expect(turns.released).toEqual(['ticket-1@main'])
-    expect(events).toEqual([{ source: 'example.com', address: 'main', outcome: 'failed', status: 503, waitedMs: 1300 }])
+    expect(events).toEqual([
+      { source: 'example.com', address: 'main', outcome: 'failed', status: 503, waitedMs: 1300, refusals: 1 }
+    ])
 
+    // The refusal of the first request paused the source for the time the site named: that is over for the second
+    turns.paused.clear()
     candidates = [transportAt('main', () => Promise.reject(new DataRequestRefused('forbidden-address', 'example.com')))]
     await expect(door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })).rejects.toThrow(
       DataRequestRefused
@@ -203,7 +229,7 @@ describe('the door of the outside sources', () => {
     // The sleep of the test runs when the ask is answered: the switch is made before the second read of the limit
     limit = NO_LIMIT
 
-    await expect(pending).resolves.toMatchObject({ body: 'from main' })
+    await expect(pending).resolves.toMatchObject({ body: feedFrom('main') })
     expect(turns.left).toEqual(['ticket-1'])
     expect(turns.asks).toHaveLength(1)
     expect(limitsAsked).toEqual(['example.com', 'example.com'])
@@ -218,7 +244,7 @@ describe('the door of the outside sources', () => {
 
     const answer = await door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC })
 
-    expect(answer.body).toBe('from second')
+    expect(answer.body).toBe(feedFrom('second'))
     expect(turns.asks[0]?.addresses).toEqual(['first', 'second'])
     expect(first.sent).toEqual([])
     expect(turns.released).toEqual(['ticket-1@second'])
@@ -247,7 +273,7 @@ describe('the door of the outside sources', () => {
         address: 'main',
         fetch: () => {
           now += 8000
-          return Promise.resolve({ status: 200, contentType: 'text/xml', body: '' })
+          return Promise.resolve({ status: 200, contentType: 'text/xml', body: feedFrom('slow') })
         }
       }
     ]
@@ -256,6 +282,7 @@ describe('the door of the outside sources', () => {
     expect(events[0]).toMatchObject({ outcome: 'answered', waitedMs: 300 })
 
     turns.answers = []
+    limit = { ...limit, tries: 1 }
     candidates = [
       {
         address: 'main',

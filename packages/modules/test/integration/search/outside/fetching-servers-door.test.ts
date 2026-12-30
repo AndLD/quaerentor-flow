@@ -90,7 +90,6 @@ describe('the reads with a fetching server, or two, besides the main server', ()
         method: 'GET',
         url: `https://${source}/${path}`,
         headers: {},
-        feed: true,
         ...(extra.keys !== undefined && { keys: extra.keys })
       })
       .then((answer) => answer.body)
@@ -290,7 +289,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
       const refused = door
         .requestsOf('127.0.0.1', 5000)
-        .fetch({ method: 'GET', url: 'https://127.0.0.1/feed', headers: {}, feed: true })
+        .fetch({ method: 'GET', url: 'https://127.0.0.1/feed', headers: {} })
 
       await expect(refused).rejects.toBeInstanceOf(DataRequestRefused)
       await expect(refused).rejects.toMatchObject({ refusal: 'forbidden-address' })
@@ -442,9 +441,9 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       const second = await register('second')
       await saveRules({ main: NEVER, second: ALL })
       const parts = { requests: requestsOfMain(), database, log: silent, redisUrl: undefined }
-      const runner = createOutsideDoor({ ...parts, requestsOver, cipher })
-      const api = createOutsideDoor(parts)
-      const spec = { method: 'GET', url: 'https://news.example/a', headers: {}, feed: true } as const
+      const { door: runner } = createOutsideDoor({ ...parts, requestsOver, cipher })
+      const { door: api } = createOutsideDoor(parts)
+      const spec = { method: 'GET', url: 'https://news.example/a', headers: {} } as const
 
       expect((await runner.requestsOf('news.example', 5000).fetch(spec)).body).toBe('from second')
       expect((await api.requestsOf('news.example', 5000).fetch(spec)).body).toBe('from main')
