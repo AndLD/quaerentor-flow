@@ -1,7 +1,7 @@
 import { type BotConfiguration, type BotLanguage, SOURCE_KIND } from '@quaerentor/contracts'
 import { type CriteriaDraft, criteriaDraftOf, type GroupDraft, type TopicDraft, withCriteria } from './criteria-draft'
 import { type CriteriaProblems, criteriaProblemsOf } from './criteria-problems'
-import { googleNewsSourceOf } from './default-sources'
+import { bingNewsSourceOf, googleNewsSourceOf } from './default-sources'
 
 /**
  * The few settings of a bot that change a test post the most (task 21.5): what each topic searches for and keeps, what is left out, the
@@ -31,18 +31,29 @@ export function quickDraftOf(configuration: BotConfiguration, leftOutName: strin
 export const quickTopicsOf = ({ criteria }: QuickDraft): readonly TopicDraft[] =>
   criteria.topics.filter(({ inParts }) => !inParts)
 
-/** The news of Google in the posts' language, where the bot takes them as a new bot does. */
+/** The news of Google and of Bing in the posts' language, where the bot takes them as a new bot does. */
 function newsIn(configuration: BotConfiguration, language: BotLanguage): BotConfiguration {
-  const before = googleNewsSourceOf(configuration.language)
-  const after = googleNewsSourceOf(language)
-  const sources = configuration.sources.sources.map((source) =>
-    source.kind === SOURCE_KIND.GoogleNewsRss &&
-    before.kind === SOURCE_KIND.GoogleNewsRss &&
-    after.kind === SOURCE_KIND.GoogleNewsRss &&
-    JSON.stringify(source.edition) === JSON.stringify(before.edition)
-      ? { ...source, edition: after.edition }
-      : source
-  )
+  const google = { before: googleNewsSourceOf(configuration.language), after: googleNewsSourceOf(language) }
+  const bing = { before: bingNewsSourceOf(configuration.language), after: bingNewsSourceOf(language) }
+  const sources = configuration.sources.sources.map((source) => {
+    if (
+      source.kind === SOURCE_KIND.GoogleNewsRss &&
+      google.before.kind === SOURCE_KIND.GoogleNewsRss &&
+      google.after.kind === SOURCE_KIND.GoogleNewsRss &&
+      JSON.stringify(source.edition) === JSON.stringify(google.before.edition)
+    ) {
+      return { ...source, edition: google.after.edition }
+    }
+    if (
+      source.kind === SOURCE_KIND.BingNewsRss &&
+      bing.before.kind === SOURCE_KIND.BingNewsRss &&
+      bing.after.kind === SOURCE_KIND.BingNewsRss &&
+      source.market === bing.before.market
+    ) {
+      return { ...source, market: bing.after.market }
+    }
+    return source
+  })
   return { ...configuration, sources: { ...configuration.sources, sources } }
 }
 

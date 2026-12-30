@@ -37,6 +37,7 @@ const SAME_AS_ENGLISH = new Set([
   'AdminEmails.statusLabel',
   'AdminDataRequests.columns.problem',
   'AdminOutsideSources.names.google-news',
+  'AdminOutsideSources.names.bing-news',
   'AdminDashboard.usage.limitLine',
   'AdminDashboard.services.names.runner',
   'Runs.review.tool.spoiler',
@@ -45,7 +46,10 @@ const SAME_AS_ENGLISH = new Set([
   'NotificationSettings.telegram',
   'Bots.criteria.source.google-news-rss',
   'Bots.draft.sourceKind.google-news-rss',
-  'PublicBot.settings.search.kind.google-news-rss'
+  'PublicBot.settings.search.kind.google-news-rss',
+  'Bots.criteria.source.bing-news-rss',
+  'Bots.draft.sourceKind.bing-news-rss',
+  'PublicBot.settings.search.kind.bing-news-rss'
 ])
 
 describe('the Polish messages (task 26.4)', () => {

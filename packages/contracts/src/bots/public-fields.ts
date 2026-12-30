@@ -99,6 +99,10 @@ export const PUBLIC_FIELDS = {
     shown: ['id', 'kind', 'enabled', 'maxCandidates', 'searchesPerRun', 'edition', 'url', 'requestSpacingMs'],
     hidden: []
   },
+  bingNews: {
+    shown: ['id', 'kind', 'enabled', 'maxCandidates', 'searchesPerRun', 'market', 'url'],
+    hidden: []
+  },
   edition: { shown: ['hl', 'gl', 'ceid'], hidden: [] },
   rss: { shown: ['id', 'kind', 'enabled', 'maxCandidates', 'feeds'], hidden: [] },
   feed: { shown: ['domain', 'url'], hidden: [] }

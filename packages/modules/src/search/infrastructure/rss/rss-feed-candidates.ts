@@ -18,7 +18,7 @@ function hostOf(address: string): string | undefined {
 }
 
 /** The text of an item's summary: its markup dropped, its spaces made one, cut as Tavily's content is. */
-function summaryOf(description: string | undefined): string {
+export function summaryOf(description: string | undefined): string {
   return (description ?? '').replace(TAG, ' ').replace(SPACES, ' ').trim().slice(0, MAX_SUMMARY_LENGTH)
 }
 

@@ -63,5 +63,5 @@ A cell with `–` has no word of its own in that language (it is left out or sai
 | cookie notice | сповіщення про cookie | cookie notice | уведомление о cookie | information sur les cookies | Cookie-Hinweis | informacja o plikach cookie |
 | maintenance | технічні роботи | maintenance | технические работы | maintenance | Wartungsarbeiten | prace serwisowe |
 
-The proper names stay as they are in every language: Quaerentor Flow, Telegram, Gemini, Google News, Umami, and the names of the buttons of Telegram itself where it
+The proper names stay as they are in every language: Quaerentor Flow, Telegram, Gemini, Google News, Bing News, Umami, and the names of the buttons of Telegram itself where it
 shows them in the person's own language.

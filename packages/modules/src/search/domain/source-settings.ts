@@ -1,7 +1,8 @@
-/** The kinds of the sources of the search (task 8.1): Tavily, Google News' RSS feed (8.2) and the outlets' own RSS feeds (8.3). */
+/** The kinds of the sources of the search (task 8.1): Tavily, Google News' RSS feed (8.2), Bing News' RSS feed (28.6) and the outlets' own RSS feeds (8.3). */
 export const SourceKind = {
   Tavily: 'tavily',
   GoogleNewsRss: 'google-news-rss',
+  BingNewsRss: 'bing-news-rss',
   Rss: 'rss'
 } as const
 
@@ -58,6 +59,17 @@ export interface GoogleNewsRssSourceSettings extends SourceSettingsBase {
   readonly requestSpacingMs: number
 }
 
+/** The search of Bing News' RSS feed (28.6): an unofficial feed with no key, which finds less than Google News and is an addition to it; one request a query. */
+export interface BingNewsRssSourceSettings extends SourceSettingsBase {
+  readonly kind: typeof SourceKind.BingNewsRss
+  /** The budget of requests a run: a run whose criteria have more queries does not ask the source. */
+  readonly searchesPerRun: number
+  /** The market of Bing (`setmkt`), such as `uk-UA`: the language and the country of the news. */
+  readonly market: string
+  /** The address of the feed's search, `https://www.bing.com/news/search` unless a test points it at a stub. */
+  readonly url: string
+}
+
 /** An outlet's own feed, RSS 2.0 or Atom: the outlet's domain, which names it in `foundBy` (`rss:<domain>`), and the feed's address. */
 export interface RssFeed {
   readonly domain: string
@@ -75,7 +87,11 @@ export interface RssSourceSettings extends SourceSettingsBase {
 }
 
 /** One source of the sources file, with the settings of its kind. */
-export type SourceSettings = TavilySourceSettings | GoogleNewsRssSourceSettings | RssSourceSettings
+export type SourceSettings =
+  | TavilySourceSettings
+  | GoogleNewsRssSourceSettings
+  | BingNewsRssSourceSettings
+  | RssSourceSettings
 
 /** The budget of searches a run of the source, or none for a source that does not search (the outlets' feeds). */
 export function searchBudgetOf(settings: SourceSettings): number | undefined {

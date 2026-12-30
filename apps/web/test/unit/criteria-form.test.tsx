@@ -122,6 +122,36 @@ describe('the form of the search criteria', () => {
     })
   })
 
+  it('offers Bing News beside Google News, switched off, and saves it once its user switches it on', async () => {
+    const asked = stubApi({ [ROUTE]: () => json(richBot) })
+    renderIn('en', form())
+
+    const bing = screen.getByRole('checkbox', { name: 'Bing News' })
+    expect(bing).not.toBeChecked()
+    expect(bing).toHaveAccessibleDescription(
+      'Searches Bing News by titles, as an addition to Google News: it finds fewer news. Needs no key.'
+    )
+    fireEvent.click(bing)
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]).toMatchObject({
+      body: {
+        configuration: {
+          sources: {
+            sources: [
+              { id: 'google-news' },
+              { id: 'rss' },
+              { id: 'bing-news', kind: 'bing-news-rss', enabled: true, market: 'uk-UA' }
+            ]
+          }
+        }
+      }
+    })
+  })
+
   it('takes a whole ending among the blocked sites, even one in Cyrillic, and keeps the option of Russia as it was (I-94)', async () => {
     const asked = stubApi({ [ROUTE]: () => json(richBot) })
     renderIn('en', form())

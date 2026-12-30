@@ -50,6 +50,8 @@ describe('the criteria of a bot in the editor', () => {
       sources: [
         { id: 'google-news', enabled: true },
         { id: 'rss', enabled: false },
+        // A search service that the bot has not got is offered switched off, Bing News beside the web search
+        { id: 'bing-news', kind: 'bing-news-rss', enabled: false },
         { id: 'tavily', kind: 'tavily', enabled: false }
       ],
       blocked: 'spam.example'
@@ -67,6 +69,25 @@ describe('the criteria of a bot in the editor', () => {
       { id: 'rss', maxCandidates: 240 }
     ])
     expect(saved.sources.blocked).toEqual(rich.sources.blocked)
+  })
+
+  it('adds Bing News to a bot when its user switches it on, in the market of the bot’s language, and never when it stays off', () => {
+    const switched: CriteriaDraft = {
+      ...draft,
+      sources: draft.sources.map((source) => ({ ...source, enabled: source.kind === 'bing-news-rss' || source.enabled }))
+    }
+
+    const saved = withCriteria(rich, switched)
+
+    expect(saved.sources.sources.map(({ id }) => id)).toEqual(['google-news', 'rss', 'bing-news'])
+    expect(saved.sources.sources.find(({ kind }) => kind === 'bing-news-rss')).toMatchObject({
+      id: 'bing-news',
+      enabled: true,
+      market: 'uk-UA',
+      url: 'https://www.bing.com/news/search',
+      searchesPerRun: 5
+    })
+    expect(withCriteria(rich, draft).sources.sources.some(({ kind }) => kind === 'bing-news-rss')).toBe(false)
   })
 
   it('never lower a budget', () => {
