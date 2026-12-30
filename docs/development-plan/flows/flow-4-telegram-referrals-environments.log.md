@@ -88,3 +88,7 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-30 02:18 — decision D3: the reading system leaves `0.4.0` for `0.2.15`
 - **By the owner, on 2026-12-30:** one architecture for every request that reads from outside, built in `0.2.15`; "rewrite part of Search Telegram release tasks to make Search Telegram release tasks to consume already implemented system, and not building the system in the Search Telegram release"
 - **Choice:** 23.8 is 3 SP and 23.4 is 2 SP (they were 5 and 3); steps 2 and 3 follow, and the flow has 51 SP. The steps need nothing new: flow 6 comes before this flow · **Decided by:** owner (the move), orchestrator (the sizes)
+
+### 2026-12-30 06:01 — decision D2: the connected accounts can move between the fetching servers (23.9)
+- **By the owner, on 2026-12-30:** "make it possible to choose each time by admin: to use option B or require users to Sign in again on the new VM", with the moving of the keys as the default, and "some optional configurable delay before starting using moved Telegram accounts on new VM"
+- **Choice:** a task of its own, 23.9 (3 SP, an Opus review), in step 4, which is left out with the rest of way 3 when record 0014 says no; the flow has 54 SP. The delay is none by default and 72 hours at most · **Decided by:** owner (the choice, its default, the delay), orchestrator (the bounds, the split, the test by hand first)
