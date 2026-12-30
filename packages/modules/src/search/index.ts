@@ -69,3 +69,4 @@ export {
 } from './domain/fetching-servers.js'
 export type { FetchingStore } from './application/fetching-choice.js'
 export { LIMITS_KEPT_MS } from './application/outside-limits.js'
+export { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from './domain/source-settings.js'

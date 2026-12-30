@@ -74,7 +74,10 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   inflection of a word do not matter. An item is its title, the article's own link and host, its summary without markup, cut to 500
   characters, and its time; its `foundBy` is `rss:<domain>`, so `/breakdown` shows each feed. A feed that fails is logged and left out of the
   run; the source fails only when every feed does. Comments that a site adds after the end of its feed do not matter; a feed that is cut off
-  is refused.
+  is refused. **A bot with no source of feeds in its settings** still reads the feeds of the sites its runs found (I-239): each run makes a source of feeds for it, switched on, with the numbers
+  that a new source gets (`maxCandidates` 30, named `rss`, or `rss-2` and so on when another source has that id), no feed of its own, and **nothing is written into the bot's settings**, so no version is made. A run
+  with no found feed makes none. A source of feeds that its user switched off stays off, and the found feeds with it; a bot that has one switched on reads as it did. The run goes on with the feeds when its other sources
+  all fail. The found feeds are read through the door like any feed, at most twelve bodies at once in a process.
 - **The outlets the runs find.** After each run, an outlet whose items the selection kept (kept, the same event, or taken) in at least the
   service's number of runs (`outlets.minKeptRuns`, 3) becomes an **active** outlet, stored with its topics and in how many runs it was
   kept, and with the id of the run that added it, by which it goes when that run is [cleared](./administration.md#clearing-a-run), up to `outlets.maxAdded` (30) outlets added this way, never one of the `blocked` domains nor of `outlets.neverAdd` (an aggregator,

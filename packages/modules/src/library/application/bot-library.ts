@@ -19,6 +19,7 @@ import {
 } from '@quaerentor/contracts'
 import { failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import type { UsesChange } from '../../bot-versions/index.js'
+import { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from '../../search/index.js'
 import {
   BOT_FAILURE,
   type BotDrafts,
@@ -47,9 +48,6 @@ export const BOT_LIBRARY_FAILURE = {
   SiteTaken: 'site-taken'
 } as const
 export type BotLibraryFailure = BotFailure | LibraryFailure | 'no-source' | 'bad-address' | 'site-taken' | LimitBreach
-
-/** What a budget of a new source of feeds is: the first run of the bot's Google News source. */
-const FEED_CANDIDATES = 30
 
 type RssSource = Extract<Source, { kind: typeof SOURCE_KIND.Rss }>
 
@@ -312,7 +310,7 @@ export class BotLibrary {
         id: freeId(bot),
         kind: SOURCE_KIND.Rss,
         enabled: true,
-        maxCandidates: FEED_CANDIDATES,
+        maxCandidates: FEED_SOURCE_CANDIDATES,
         feeds: []
       }
     const changed: RssSource = {
@@ -406,10 +404,7 @@ const isSiteTaken = (bot: StoredBot, address: string): boolean =>
 
 /** An id for a new source of feeds that no source of the bot has. */
 function freeId(bot: StoredBot): string {
-  const taken = new Set(bot.configuration.sources.sources.map((source) => source.id))
-  let id = 'rss'
-  for (let n = 2; taken.has(id); n += 1) id = `rss-${String(n)}`
-  return id
+  return freeFeedSourceId(bot.configuration.sources.sources.map((source) => source.id))
 }
 
 /**
