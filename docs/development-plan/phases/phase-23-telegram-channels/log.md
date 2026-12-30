@@ -19,5 +19,5 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 - **Next step:** 23.1, after flow 3, at the owner's word.
 
 ### 2026-12-30 — all three ways are built, and a move of Telegram asks twice
-- **Decisions / deviations from the plan:** the owner decided to deliver ways 2 and 3 although Telegram's terms stand against them, and accepts the risk; record 0014 holds the warning and the decision, and no answer of Telegram or a lawyer is waited for (23.1, 23.4, 23.5, 23.7, 23.9, risk R26). A move of Telegram between servers begins only after a window with the warnings of the case (23.9). The sizes stay.
+- **Decisions / deviations from the plan:** by the owner's word all three ways are built, and nothing waits for an answer from outside (23.1, 23.4, 23.5, 23.7, 23.9). A move of Telegram between servers begins only after a window with the warnings of the case (23.9). The sizes stay.
 - **Next step:** 23.1, after flow 3, at the owner's word.

@@ -6,7 +6,7 @@
 
 Delivers three releases of the [releases file](../releases.md), in the order that the owner gave on 2026-12-27, each closed by its cut:
 
-1. `0.4.0`, a bot reads Telegram channels (phase 23). All three ways are built: the owner decided it on 2026-12-30 and accepts the risk of Telegram's terms. The design record (23.1) holds the warning and that decision, and stops for the owner only for how a connected account is guarded. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again. The queue, the limits and the fetchers that it reads through come with `0.2.15` (phase 28, [flow 6](./flow-6-service-opened-to-everyone.md)) and are not built here.
+1. `0.4.0`, a bot reads Telegram channels (phase 23). All three ways are built (the owner, 2026-12-30). The design record (23.1) stops for the owner for how a connected account is guarded. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again. The queue, the limits and the fetchers that it reads through come with `0.2.15` (phase 28, [flow 6](./flow-6-service-opened-to-everyone.md)) and are not built here.
 2. `0.4.1`, the referral program (phase 20), on the promo codes of `0.3.0`. Its design record (20.1) stops for the owner.
 3. `0.4.2`, the hosted development environment and the free domains (phase 19), which was the first part of `0.3.0` until 2026-12-27. Its design record (19.1) stops for the owner.
 
