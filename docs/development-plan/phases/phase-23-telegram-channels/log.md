@@ -29,3 +29,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — a clear warning when Telegram is read from the address that publishes
 - **Decisions / deviations from the plan:** by the owner's word, an admin who gives Telegram to the main server, or to a container on its VM, is told that it can stop all publishing to Telegram, and has to confirm it, the first time too; the note stays on the page (23.8). The main server reads no Telegram until then. The sizes stay.
 - **Next step:** 23.1, after flow 3, at the owner's word.
+
+### 2026-12-30 — a new server for Telegram, not the container
+- **Decisions / deviations from the plan:** by the owner's word, `0.4.0` reads Telegram from a new server of its own; the container on the main VM is built and stays off (23.8).
+- **Next step:** 23.1, after flow 3, at the owner's word.

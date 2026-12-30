@@ -42,7 +42,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 1 | tasks | `23.1` | — | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the server of the fetcher in Oracle's cloud, or of the container on the main VM in its place (23.8) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the plan that makes the new server of the fetcher (23.8); a new server and not the container is decided | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `23.4` | 2 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6`, `23.9` | 2 | — | 11 | 6.6% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
