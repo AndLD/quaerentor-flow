@@ -49,3 +49,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — a server finishes what it has sent
 - **Decisions / deviations from the plan:** by the owner's word, a request that was sent once is finished by the same fetching server, its further tries included, when the rules change and when the server is paused (28.4, 28.10); before, a refused one was left out when its server lost the source. The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — the phase is delivered in two releases
+- **Decisions / deviations from the plan:** by the owner's word, `0.2.15` keeps what reads from outside (28.1 to 28.5 and 28.10, 24 SP), and 28.6 to 28.9 go to `0.2.16`, with I-239 to I-242. No task and no size changes.
+- **Next step:** 28.1, at the owner's word and not before.
