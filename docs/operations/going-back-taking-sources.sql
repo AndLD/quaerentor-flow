@@ -7,7 +7,7 @@
 --
 -- What it does: the key `addByItself` is taken out of `outlets` in every version, draft and public snapshot. Nothing else is changed, no row is deleted, and a row that has
 -- no such key is not touched. What it cannot keep: a bot whose user switched the checkbox OFF takes new sources by itself again in 0.2.15, which has no such switch; and
--- the snapshot's fingerprint (a hash of the settings) stays, so a bot that was public may look "changed" to its user until they update it. The service's own switch and the
+-- the snapshot's fingerprint (a hash of the settings) stays while the fingerprint of each version is computed again without the field, so a bot that was public may look "changed" to its user and the runs of the affected versions leave its public history, until the user updates it in the library. The service's own switch and the
 -- sites that a user took off a bot live in two tables (`outlet_settings`, `bot_dismissed_outlets`) that 0.2.15 does not read, and they stay.
 -- The statements are idempotent: run again, they change nothing. Run them in one transaction, and read the count of each.
 --

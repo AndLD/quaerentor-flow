@@ -72,7 +72,7 @@ model OutletSettings {
 }
 
 /// A site that a bot's user took off the bot's set (28.8): the runs never add it again, as a user who blocked it would see. The user's own choice, kept by the bot alone; a copy
-/// of the bot, or its snapshot, holds none. It goes with the bot, and with the user's adding of the site by hand.
+/// of the bot, or its snapshot, holds none. It goes with the bot; a site that the user adds by hand again is the bot's again (the runs skip what a bot has), and its mark stays.
 model BotDismissed {
   botId     String   @map("bot_id") @db.Uuid
   bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
