@@ -4,6 +4,7 @@ import { request as httpsRequest } from 'node:https'
 import type { LookupFunction } from 'node:net'
 import { isIP } from 'node:net'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, hostOf, isForbiddenAddress } from '../../domain/data-request.js'
+import { retryAfterOf } from '../../domain/outside-limit.js'
 import {
   type DataRequestAnswer,
   DataRequestFailed,
@@ -122,9 +123,11 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
     const status = incoming.statusCode ?? 0
     const contentType = incoming.headers['content-type'] ?? ''
     const { location } = incoming.headers
+    const retryAfterMs = retryAfterOf(incoming.headers['retry-after'], new Date())
+    const named = retryAfterMs === undefined ? {} : { retryAfterMs }
     if (REDIRECT_STATUS.test(String(status)) && location !== undefined) {
       incoming.resume()
-      return { status, location, contentType, body: '' }
+      return { status, location, contentType, body: '', ...named }
     }
     const declared = Number(incoming.headers['content-length'] ?? 0)
     const tooLarge = (): DataRequestRefused => {
@@ -139,7 +142,7 @@ export class HttpsGuardedFetcher implements GuardedFetcher {
       if (size > limit) throw tooLarge()
       chunks.push(chunk)
     }
-    return { status, contentType, body: Buffer.concat(chunks).toString('utf8') }
+    return { status, contentType, body: Buffer.concat(chunks).toString('utf8'), ...named }
   }
 
   private failureOf(error: unknown, step: DataRequestStep, host: string): Error {

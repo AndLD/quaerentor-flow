@@ -5,6 +5,7 @@ import {
   GEMINI_SETTINGS,
   JOB_QUEUE,
   LOGGER,
+  REDIS_URL,
   RUN_SETTINGS,
   RUNNER_GROUP,
   SECRET_CIPHER,
@@ -51,7 +52,7 @@ export class AppModule {
   static register(services: RunnerServices): DynamicModule {
     const { database, queue, clock, cipher, runSettings, runnerGroup, logger, tavilyApiUrl, gemini, telegramApiUrl } =
       services
-    const { telegramTimeoutMs, stageConcurrency, serviceBot } = services
+    const { telegramTimeoutMs, stageConcurrency, serviceBot, redisUrl } = services
     const providers = [
       { provide: DATABASE, useValue: database },
       { provide: JOB_QUEUE, useValue: queue },
@@ -65,7 +66,8 @@ export class AppModule {
       { provide: GEMINI_SETTINGS, useValue: gemini },
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: SERVICE_BOT_SETTINGS, useValue: serviceBot },
-      { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs }
+      { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs },
+      { provide: REDIS_URL, useValue: redisUrl }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

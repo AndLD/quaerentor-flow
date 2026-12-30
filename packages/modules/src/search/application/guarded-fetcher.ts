@@ -19,6 +19,8 @@ export interface DataRequestAnswer {
   readonly location?: string
   readonly contentType: string
   readonly body: string
+  /** The wait that the site named (`Retry-After`), in milliseconds, when it named one. */
+  readonly retryAfterMs?: number
 }
 
 /** A data request that a guard stopped: the item is left out and the admins are told. */
@@ -37,7 +39,9 @@ export class DataRequestFailed extends Error {
   constructor(
     readonly reason: string,
     /** The status of an answer that is not 2xx. */
-    readonly status?: number
+    readonly status?: number,
+    /** The wait that the site named (`Retry-After`), in milliseconds, when it named one. */
+    readonly retryAfterMs?: number
   ) {
     super(`the data request failed: ${reason}`)
     this.name = 'DataRequestFailed'

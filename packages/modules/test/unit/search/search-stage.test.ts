@@ -18,6 +18,7 @@ import type { SourceSettings } from '../../../src/search/domain/source-settings.
 import type { FoundItems } from '@quaerentor/kernel'
 import { GoogleNewsSearcher } from '../../../src/search/infrastructure/google-news/google-news-searcher.js'
 import { HttpSearchers } from '../../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../../support/search/test-door.js'
 import { RssFeedsSearcher } from '../../../src/search/infrastructure/rss/rss-feeds-searcher.js'
 import { TavilySearcher } from '../../../src/search/infrastructure/tavily/tavily-searcher.js'
 import { SearchStageConsumer } from '../../../src/search/interfaces/search-stage.consumer.js'
@@ -358,7 +359,7 @@ describe('the search stage', () => {
 
 describe('the searches of the sources of a bot', () => {
   it("are 0.1.0's adapters, Tavily's with the user's key", () => {
-    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, log)
+    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, doorOf(stubFeedReader), log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
     expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilySearcher)

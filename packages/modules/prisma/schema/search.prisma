@@ -39,3 +39,19 @@ model DataRequestDay {
   @@index([day])
   @@map("data_request_days")
 }
+
+/// What an admin set for the limit of one outside source (record 0015, 28.1): a row replaces the default of the code, and a row with every part
+/// empty switches the limit off. The page of the admins that writes it is 28.5; until then the table is empty and the defaults of the code stand.
+model OutsideSourceLimit {
+  /// The name of the source (`google-news`), or the host that is asked, lower case
+  source      String   @id
+  /// The pause between two requests, drawn within the range for each; both empty for none
+  pauseFromMs Int?     @map("pause_from_ms")
+  pauseToMs   Int?     @map("pause_to_ms")
+  perMinute   Int?     @map("per_minute")
+  perHour     Int?     @map("per_hour")
+  atOnce      Int?     @map("at_once")
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("outside_source_limits")
+}

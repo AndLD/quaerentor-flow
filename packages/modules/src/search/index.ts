@@ -19,3 +19,5 @@ export {
 export { feedItemsOf, type RssItem } from './infrastructure/rss/rss-feed.js'
 export { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, type DataRequestRefusal, domainsOf } from './domain/data-request.js'
 export { keyCheckOf } from './infrastructure/key-check-of.js'
+export { OUTSIDE_DOOR, OutsideDoor, OutsideNoTurn, type OutsideRequest } from './application/outside-door.js'
+export { GOOGLE_NEWS_SOURCE } from './domain/outside-limit.js'

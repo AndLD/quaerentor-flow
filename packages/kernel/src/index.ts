@@ -40,6 +40,17 @@ export {
   type ResourceSamples,
   type SampleResolution
 } from './resource-samples.js'
+export {
+  BEHIND_POLL_MS,
+  BUSY_POLL_MS,
+  HOUR_MS,
+  TICKET_STALE_MS,
+  type TurnAnswer,
+  type TurnAsk,
+  type TurnLimit,
+  type Turns,
+  type TurnTicket
+} from './turns.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from './limit-terms.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export type { Logger } from './logger.js'

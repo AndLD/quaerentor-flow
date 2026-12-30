@@ -23,6 +23,8 @@ export interface RunnerServices {
   readonly telegramApiUrl: string
   /** The service's own Telegram bot (record 0013). */
   readonly serviceBot: ServiceBotSettings
+  /** The queue's Redis, where the door of the outside sources keeps its turns shared with the other processes; without it, in this process's memory. */
+  readonly redisUrl?: string
   /** Without it, the publisher's own wait for an answer. */
   readonly telegramTimeoutMs?: number
 }

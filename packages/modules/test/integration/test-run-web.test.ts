@@ -14,6 +14,7 @@ import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-re
 import { BotSources } from '../../src/search/application/bot-sources.js'
 import { SearchStage } from '../../src/search/application/search-stage.js'
 import { HttpSearchers } from '../../src/search/infrastructure/http-searchers.js'
+import { doorOf } from '../support/search/test-door.js'
 import { RunKeys, SERVICE_KEY_HELD } from '../../src/service-keys/index.js'
 import { TestMode } from '../../src/test-mode/application/test-mode.js'
 import type { TestModeRepository } from '../../src/test-mode/application/test-mode-repository.js'
@@ -118,7 +119,7 @@ describe("a test run of a bot with Tavily among its own sources, on the service'
           { hasRoom },
           () => (input, init) => fetch(input, init)
         ),
-        new HttpSearchers(tavily.url, stubFeedReader, log),
+        new HttpSearchers(tavily.url, stubFeedReader, doorOf(stubFeedReader), log),
         NO_OUTLETS,
         log
       ),

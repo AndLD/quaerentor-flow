@@ -122,7 +122,11 @@ export class DataRequests {
       })
       if (!REDIRECTS.has(answer.status) || answer.location === undefined) {
         if (answer.status < 200 || answer.status > 299) {
-          throw new DataRequestFailed(`${hostOf(url)} answered ${String(answer.status)}`, answer.status)
+          throw new DataRequestFailed(
+            `${hostOf(url)} answered ${String(answer.status)}`,
+            answer.status,
+            answer.retryAfterMs
+          )
         }
         return answer
       }
