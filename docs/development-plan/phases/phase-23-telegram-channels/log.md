@@ -9,3 +9,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-19 — planned
 - **Decisions / deviations from the plan:** asked by the owner: a special release with all three ways. The orchestrator advised way 1 alone, for Telegram's terms; the owner wants the three planned, so ways 2 and 3 wait for record 0014.
 - **Next step:** 23.1, after flow 6.
+
+### 2026-12-30 — the system that reads moves out of this phase
+- **Decisions / deviations from the plan:** by the owner's word, one system for every request that reads from outside is built in `0.2.15` ([phase 28](../phase-28-reading-from-outside/README.md)), and this phase uses it. The queue, the limits, the tries, the sharing between servers and the counts leave 23.4, 23.6, 23.7 and 23.8. 23.8 is 3 SP (it was 5) and sets up a fetcher for Telegram; 23.4 is 2 SP (it was 3). The server is called a fetcher, since a reader is a person since `0.2.12`. It no longer needs the database and the queue. The separate address on production stays, as decided on 2026-12-19.
+- **Next step:** 23.1, after flow 3, at the owner's word.
