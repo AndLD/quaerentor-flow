@@ -4203,3 +4203,29 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done. #885, squash 882304f1, 21 checks green, the tree of the merge equal to the head of the pull request
 - **For the note of the release:** Bing News is a source that a bot's user may switch on, off in every bot. **Before going back to `0.2.15`** the owner runs `docs/operations/going-back-bing-news.sql`: a bot that ever had Bing News on is not read by `0.2.15`
 - **For I-242:** what is sent to Bing is the words of one query, the market and the time, with no key, cookie or name, from the address of the machine that reads
+
+### 2026-12-30 23:33 — step 10r ended: partial
+- **Unit:** I-241
+- **Status:** done. #886, squash fe3dad91, 21 checks green, the tree of the merge equal to the head of the pull request; one review by Opus of the permissions, two small faults mended
+- **For the note of the release:** the limits of the free tests and the making of presets are on the page Defaults. Going back to `0.2.15` is safe for it
+
+### 2026-12-30 23:33 — decision D0: the first run on the server in AWS is looked at (16.12)
+- The owner ended the maintenance, made a test run to a channel and confirmed the emails of AWS. The run of 23:29 was published in 105 seconds: 12 searches of Google News, none refused; the feed of `sud.ua` answered 403; Tavily answered 432, the limit of the key's plan, after the scheduled runs of the evening had used it on the old server, so not a matter of the move. No other warning
+- **Next:** the runs of 2026-12-31 from 18:06, and the night's backup · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — decision D0: wave 64 done; wave 66 started: 28.7, 28.8, I-242
+- **Units:** 28.7, 28.8, I-242. Row 65 (16.12) runs beside them and waits for the evening's runs; it changes no file of theirs
+- **Gate:** 5-hour 17% (resets 02:40), weekly 84% (resets 2027-01-03 23:00), the stop at 98%: the row and 28.9 with the cut are expected to fit
+- **Merges of documents** into `develop` wait for the end of the row, since each starts the checks of the open pull requests again
+
+### 2026-12-30 23:33 — decision D1: I-242 names the new place of the servers too
+- **Choice:** the policy says that the servers are at Oracle Cloud, which stopped being true with 16.12. The same new version says Amazon Web Services in Frankfurt for the servers, and Oracle Cloud for the files and the backups, so that users are asked once · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.7
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.8
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** I-242
