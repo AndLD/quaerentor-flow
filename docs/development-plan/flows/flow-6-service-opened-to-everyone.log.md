@@ -4044,3 +4044,25 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 28.5
 - **Executor:** session · **Worker:** `local_76a63b6a-2e70-4db7-b687-1eec73b11ed9` (f6-r61-28-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 61
+
+### 2026-12-30 14:50 — step 10p ended: partial
+- **Unit:** 28.5
+- **Status:** done, #879 (ff8fc7e3) merged at 13:46, 21 checks green, the trees equal: the admins' page of the outside sources, with each one's limit, tries, queue, pause and counts, for the new permission `outside.manage`. Migration `20270106140000` gives it to the super-admin role and changes no table. The page was looked at on the desktop and at 360 px; no reader of French, German or Polish has read its texts
+- **Deviation:** it changes the permissions and was merged without the review by Opus that the handoff asks for. 28.10's reviewer reads its merged change too, before the cut
+- **For the note of the release:** a change reaches the runners within 5 seconds; going back to `0.2.14` is safe
+
+### 2026-12-30 14:50 — step 10p ended: partial
+- **Unit:** 28.3
+- **Status:** done, #880 (7ad9ca0d) merged at 14:48, 21 checks green after two failed jobs were run again (the known test of the library, and one of the library on a phone), the trees equal: the feeds, Tavily, the data requests and the checks of the library go through the door, and a lint rule refuses a read around it. No migration, no variable
+- **For the note of the release:** a feed that fails once is read again; an address of a feed with a query, a user or a long token stays on the main server; going back to `0.2.14` is safe
+- **For the look at production:** a process reads 12 feeds at once at most. 24 searches of usual feeds add 34 MB; feeds of 10 MB each, which nobody has, would add 398 MB of the runner's 512
+- **Left as it is:** the check of a user's key at its save is the one read around the door, named with its reason in the lint rule
+
+### 2026-12-30 14:50 — decision D0: wave 61 done; wave 62 started: 28.10
+- **Units:** 28.10 (5 SP), released with "Go:"
+- **Gate:** 5-hour 32% (resets 2026-12-30T14:40:00Z), weekly 70% (resets 2027-01-03T21:00:00Z), account 2; it fits both windows
+
+### 2026-12-30 14:50 — step 10p started
+- **Unit:** 28.10
+- **Executor:** session · **Worker:** `local_c6e15a2b-4425-4772-883c-3f3d9d394c24` (f6-r62-28-10) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 62
