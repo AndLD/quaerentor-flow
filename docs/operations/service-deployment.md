@@ -214,6 +214,128 @@ With the addresses of [the hosting guide](./hosting.md#the-paid-e5-machine-until
 3. `service.sh stop` on the old server, then the plan `ampere-and-e5` moves the address.
 4. Set `SERVICE_VM_HOST_KEY` to the new server's (the address stays) and run a normal deployment: it takes over, with a new queue whose schedules the API makes again, and asks Let's Encrypt for new certificates.
 
+### To a server in another Oracle account
+
+Task 16.12, from 2026-12-30. The website's address does not go from one account to the other, so the move is the one above with the address changed **by the records** and not by a plan, and the old server stays where it is. What Oracle says, the buckets (they stay in the old account, so no value below changes but the two of the host) and the owner's part before this are in [section 6 of the hosting guide](./hosting.md#6-a-second-oracle-account). `<old>` and `<new>` are the two addresses of the website's servers (typed here, kept in no file of the repository); **O** is the owner, **A** the agent, which runs each command only after the owner's word for that step. The same SSH key (`~/.ssh/quaerentor-production`) and the same deployment key (`~/.ssh/quaerentor-deploy`) open both servers, so `SERVICE_VM_USER` and `SERVICE_VM_SSH_KEY` stay as they are.
+
+**Before the window, with the old service untouched and the site up** (the site is not away at any of steps 1 to 6):
+
+1. **O:** the time to live of the two `A` records is 1 minute, from [the owner's list](./hosting.md#what-the-owner-does) (step 8 there), and has been for as long as its old value (the answer of `dig +noall +answer <domain> A @1.1.1.1` shows 60 or less). *Back:* put the old value again.
+2. **A, then O's "yes" to the plan:** the server of the new account, in a terminal that has the two variables (and no other terminal does, so a plan of one account never meets the state of the other):
+
+   ```bash
+   cd deploy/terraform/hosting && export TF_DATA_DIR=.terraform/second OCI_CLI_PROFILE=SECOND AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+   ```
+
+   ```bash
+   terraform init -reconfigure -backend-config=production-b.backend.hcl
+   ```
+
+   ```bash
+   terraform plan -var-file=production-b.tfvars -out production-b.tfplan
+   ```
+
+   *Expect* `23 to add, 0 to change, 0 to destroy`, the instance `VM.Standard.E5.Flex` of 1 OCPU and 6 GB, the same four ports in the security list, the bucket private; anything else, stop. Then `terraform apply production-b.tfplan`, and `terraform output -raw website_address` is `<new>`. *Check:* [section 3 of the hosting guide](./hosting.md#3-the-check), steps 1 and 2 (`x86_64`, 2 processors, about 5,900 MB, a swap file; port 80 refused at once). **Never** steps 3 and 4 there: the new buckets stay empty. *Back:* `terraform plan -destroy -var-file=production-b.tfvars -out destroy-b.tfplan`, read and apply: the new account is as it was; the site was never touched.
+3. **A:** the server prepared, as in section 3 above but with `<new>` and the branch `main`, then its host key and address as the **next** server:
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<new> "sh -s -- https://github.com/<owner>/quaerentor-flow.git main '$(cat ~/.ssh/quaerentor-deploy.pub)'" < deploy/service/server/prepare.sh
+   ```
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<new> "cat /etc/ssh/ssh_host_ed25519_key.pub" | awk -v h=<new> '{print h, $1, $2}' | gh secret set SERVICE_NEXT_VM_HOST_KEY --env production
+   ```
+
+   ```bash
+   printf %s <new> | gh secret set SERVICE_NEXT_VM_HOST --env production
+   ```
+
+   *Expect:* the script's last lines name `age` 1.4.0 and the two timers. If the database has a list of allowed addresses (Neon, project settings, IP Allow, a paid-plan feature), add `<new>` to it now; nothing else of production's values changes. *Back:* `gh secret delete SERVICE_NEXT_VM_HOST --env production`, and the same for `SERVICE_NEXT_VM_HOST_KEY`.
+4. **A:** the release **stands by**: the same commit that runs, no runner, plain HTTP on the server itself. From here and until the takeover **nothing merges into `main`** (a merge deploys to `<old>`, and the standing one would be behind it; if it happens, run this step again):
+
+   ```bash
+   gh workflow run deploy.yml --ref main -f server=next
+   ```
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<new> quaerentor/deploy/service/server/service.sh status
+   ```
+
+   *Expect:* the jobs green, `services: caddy web api redis` (no `runner`), and the commit of `origin/main`. Through `ssh -i ~/.ssh/quaerentor-production -N -L 8080:127.0.0.1:80 ubuntu@<new>`, `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/ready` says `200`. *Back:* `service.sh stop` on `<new>`: the old server serves as before.
+5. **A:** the backups and the watch on the new server, with the file of values that the old server was given (`deploy/service/.env.monitoring`, or the one the owner keeps: the same bucket, in the old account, and the same alarm chat), the day of the domain as the old server has it, and a backup by hand ([section 7](#7-backups-and-the-watch), steps 4 and 5, with `<new>`):
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<new> quaerentor/deploy/service/server/monitoring.sh configure < deploy/service/.env.monitoring
+   ```
+
+   ```bash
+   echo 'DOMAIN_EXPIRES=<the day the old server has>' | ssh -i ~/.ssh/quaerentor-production ubuntu@<new> quaerentor/deploy/service/server/monitoring.sh configure
+   ```
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<new> 'quaerentor/deploy/service/server/backup.sh run && systemctl --user list-timers "quaerentor-*"'
+   ```
+
+   *Expect:* the last line names the object and its size, the bucket (in the old account's console) holds one more, and both timers have a next run (03:15 UTC and each minute). The watch on a server that stands by judges its services and nothing of the website, so it stays quiet. *Back:* `systemctl --user disable --now quaerentor-backup.timer quaerentor-monitor.timer` on `<new>`.
+6. **A, with O:** the window. In the admin area, Queues: waiting 0 and active 0 on every queue (delayed holds only the schedules and a retry, which the new queue does not need), and read the schedules of the bots and the minutes of the runs of `0.1.1` (07:00 and 19:00, Kyiv): choose 15 minutes with **no scheduled run in them**. The 0.2.16 cut and any merge into `main` wait until step 11 is done.
+
+**The window, in this order, with no pause but the checks** (the site is away from step 7 to step 10):
+
+7. **A:** stop the old service. Its watch is silent from now on (`service.sh stop` leaves its mark) and no runner of the old server runs another bot:
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<old> quaerentor/deploy/service/server/service.sh stop
+   ```
+
+   *Expect:* the containers are stopped; `service.sh status` on `<old>` shows none up. *Back:* `service.sh up` there.
+8. **A:** the old server's timers off, so that it never rings, and never makes a backup, for a server that is not the website any more:
+
+   ```bash
+   ssh -i ~/.ssh/quaerentor-production ubuntu@<old> 'systemctl --user disable --now quaerentor-backup.timer quaerentor-monitor.timer'
+   ```
+
+   *Expect:* two lines `Removed …`. *Back:* the same command with `enable --now`.
+9. **O (or A with a token of Cloudflare, which is not assumed):** in Cloudflare, DNS, both `A` records (the domain and `www`) to `<new>`; the cloud stays grey (the proxy off); the time to live stays 1 minute. Write down `<old>` first. *Expect:* `dig +short <domain> A @1.1.1.1` and the same for `www.<domain>` answer `<new>` within a minute or two. *Back:* `<old>` again.
+10. **A:** the takeover. The host and its key are the new server's, and a normal deployment runs:
+
+    ```bash
+    ssh -i ~/.ssh/quaerentor-production ubuntu@<new> "cat /etc/ssh/ssh_host_ed25519_key.pub" | awk -v h=<new> '{print h, $1, $2}' | gh secret set SERVICE_VM_HOST_KEY --env production
+    ```
+
+    ```bash
+    printf %s <new> | gh secret set SERVICE_VM_HOST --env production
+    ```
+
+    ```bash
+    gh workflow run deploy.yml --ref main
+    ```
+
+    ```bash
+    gh run watch
+    ```
+
+    *Expect:* `service images` (both), `service images of both platforms` and `service on its server` green in about 4 to 5 minutes (on 2026-12-30: 3 minutes, 20 seconds and 1.4 minutes); the server's step ends `deployed <the commit>` and lists five services (`caddy web api redis runner`); the alarm chat says 🟢 🚀 DEPLOYED. The deployment takes the stopped standby's Redis down, makes the queue new and has the API make the schedules again; Caddy asks Let's Encrypt for the two names as soon as the records have reached the server (one new certificate, of the five a week that the same two names may have; if it is refused twice, set `CERTIFICATE_TRIAL` to `on`, deploy, then delete it and deploy again, as in section 1). Expect one 🔴 and one 🟢 of the **outside watch** (`Site watch`) and perhaps of the new server's own, as the site did not answer for a few minutes: that is the window and not a fault.
+11. **A, with O:** the checks of 16.12, from outside. Section 1's two `curl` and `openssl` commands (`308`, then Let's Encrypt's issuer, then `/api/ready`); a sign-in with the password and one with Google; the counts of users, bots, runs and versions as before the move (select-only, no value printed); a photo that was there before shows; and in the next hour the next scheduled run of each active bot is published **once**. *If a check fails and is not mended in 10 minutes, go back:* **(a)** `service.sh stop` on `<new>`, **(b)** the records to `<old>`, **(c)** `service.sh up` on `<old>` and the timers of step 8 on, **(d)** `SERVICE_VM_HOST` and its key to `<old>` again (read the key as in step 3, from `<old>`). In that order, so that the two runners never run together. It takes about 3 minutes, and the records another minute or two to reach everybody.
+
+**After the window:**
+
+12. **A:** the names that held an address. `gh secret delete SERVICE_NEXT_VM_HOST --env production` and the same for `SERVICE_NEXT_VM_HOST_KEY` (they still hold the new server's, which is now the current one); `<new>` is already in the owner's `~/.ssh/known_hosts`; the database's allowed addresses lose `<old>` at step 14, if there is a list; `SITE_WATCH_URL` and the other variables name the domain and need nothing. No file of the repository names an address (it is public), so the README of the scripts needs nothing.
+13. **O (or A, with the owner's yes):** the old machine **stopped** (not removed), once the site has been on `<new>` for an hour: the old account's console, Compute, Instances, the E5 of production, More actions, Stop. *Expect* `Stopped`; a stopped machine is not charged for its processors. *Back:* Start it, then step 11's way back from (c). **The way back lasts only while the old machine exists:** Oracle reclaims the paid machine at the old trial's end ([hosting guide](./hosting.md#what-oracle-says-of-the-end-of-a-trial)), after which a rebuild in the old account cannot be made, and the only way back is a rollback within the new server (`gh workflow run deploy.yml --ref main -f action=rollback`).
+14. **A, then O's "yes" to the plan:** after **two scheduled runs of bots published from `<new>`** and **one night's backup (03:15 UTC) made by it**, read back by a restore ([section 7](#7-backups-and-the-watch), step 7), the old E5 is removed by a plan that names only it and its address, in a terminal of the **old** account (no `TF_DATA_DIR`, no `OCI_CLI_PROFILE`):
+
+    ```bash
+    terraform init -reconfigure -backend-config=production.backend.hcl
+    ```
+
+    ```bash
+    terraform plan -destroy -var-file=production.tfvars -target='oci_core_instance.host["e5"]' -target=oci_core_public_ip.edge -out remove-e5.tfplan
+    ```
+
+    *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy**, and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: the code's guard was made for plans that are not this one, and it is changed by a task, not here. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` on the owner's machine and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none: this is the end of the old machine. Not tried against an account before 2026-12-30.
+15. **A, from the first day:** in the new account, `capacity = "e5-and-ampere"` in `production-b.tfvars` and the retry for the free VM (`caffeinate -i node retry-capacity.mjs --var-file production-b.tfvars`, with the two variables of step 2; one `Ctrl+C` before any deployment, as in [section 4 of the hosting guide](./hosting.md#the-paid-e5-machine-until-there-is-room)); when it finds none in the first domain, another `ampere_availability_domain_number` between two tries. The way from the E5 to Ampere there is the one-account move above, and its table is the hosting guide's. The end of the new account's credit is written in [section 6 of the hosting guide](./hosting.md#6-a-second-oracle-account), with the reminder two weeks before.
+
+**How long the site is away,** by step: 1 to 6, not at all; 7, about 20 seconds; 8, none more; 9, about a minute of the owner's work, in which the records and a visitor's resolver still hold `<old>`, which has nothing running (the time to live of 1 minute bounds it); 10, about 4 to 5 minutes of the workflow and 30 seconds to 2 minutes for Caddy's certificate; 11, none. **In all about 7 to 9 minutes; 15 is the longest to wait before the way back**, which itself takes about 4 minutes. The bots of the service do not run in that time, and the window holds none of their runs. What was not published in it is none: the new queue's schedules are the old ones made again by the API.
+
 
 ## 7. Backups and the watch
 
