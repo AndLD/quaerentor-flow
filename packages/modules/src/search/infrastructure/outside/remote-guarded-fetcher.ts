@@ -119,10 +119,10 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
             'content-length': String(Buffer.byteLength(body))
           })
         },
-        agent: false,
+        // A connection that was made and judged is used as it is, with no agent, which would make its own and ask an authority about the certificate
+        ...(socket === undefined ? { agent: false } : { createConnection: () => socket }),
         signal,
         timeout: stepMs ?? STEP_MS,
-        ...(socket !== undefined && { createConnection: () => socket }),
         ...(ca !== undefined && { ca })
       })
       const connectTimer = setTimeout(() => {

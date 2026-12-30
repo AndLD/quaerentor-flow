@@ -90,7 +90,7 @@ export async function proveCertificate(address: string, secret: string, connectM
       const outgoing = httpsRequest(new URL(`${FETCHER_PATHS.proof}?nonce=${nonce}`, address), {
         method: 'GET',
         headers: { authorization: `Bearer ${proofTokenOf(secret)}` },
-        agent: false,
+        // With a connection of its own, and no agent: an agent would make its own, and ask an authority about the certificate
         createConnection: () => socket,
         timeout: 5000
       })

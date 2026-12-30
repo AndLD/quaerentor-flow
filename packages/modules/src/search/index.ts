@@ -54,6 +54,7 @@ export {
   FEEDS_SOURCE,
   fetcherAddressProblem,
   isMachineAddress,
+  isServerName,
   MAIN_SERVER,
   mainReads,
   mayRead,

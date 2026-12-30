@@ -196,8 +196,14 @@ export function isMachineAddress(address: string, machine: MachineIdentity): boo
     if (host === '::' || host === '::1') return true
     if (/^fe[89ab]/.test(host)) return true
     // An IPv4 address written in IPv6: the same machine when the IPv4 one is
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(host)
-    return mapped?.[1] !== undefined && isMachineAddress(mapped[1], machine)
+    const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(host)
+    if (dotted?.[1] !== undefined) return isMachineAddress(dotted[1], machine)
+    // The same, as a URL writes it: two groups of hexadecimal
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(host)
+    if (hex?.[1] === undefined || hex[2] === undefined) return false
+    const high = Number.parseInt(hex[1], 16)
+    const low = Number.parseInt(hex[2], 16)
+    return isMachineAddress(`${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`, machine)
   }
   return false
 }
