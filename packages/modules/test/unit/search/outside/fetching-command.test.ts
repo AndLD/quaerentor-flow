@@ -1,7 +1,7 @@
 import { SecretRefused } from '@quaerentor/kernel'
 import { type FetchingAdmin, fetchingServersCommand } from '../../../../src/search/application/fetching-command.js'
 import { MAIN_ALONE, type FetchingSnapshot } from '../../../../src/search/domain/fetching-servers.js'
-import { fetcherSecretPlace } from '../../../../src/search/infrastructure/outside/remote-transport.js'
+import { fetcherSecretPlace } from '../../../../src/search/domain/fetching-servers.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'
 
 describe('the command that fills the list of the fetching servers', () => {

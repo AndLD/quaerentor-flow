@@ -366,4 +366,51 @@ describe('the compose file of a server', () => {
       assert.equal(service.restart, 'unless-stopped', name)
     }
   })
+
+  describe('the fetching server of 0.2.15 (record 0015, 28.4)', () => {
+    let withProfile
+
+    before(() => {
+      const config = execFileSync(
+        'docker',
+        [
+          'compose',
+          '-f',
+          path('../compose.server.yaml'),
+          '--project-directory',
+          folder,
+          '--profile',
+          'fetcher',
+          'config',
+          '--format',
+          'json'
+        ],
+        { env: { ...process.env, ...env } }
+      )
+      withProfile = JSON.parse(config.toString()).services
+    })
+
+    it('is no service of the file with its profile off: the five services are the ones of 0.2.14, and nothing new is pulled, started or listening', () => {
+      assert.deepEqual(services.map(([name]) => name).sort(), ['api', 'caddy', 'redis', 'runner', 'web'])
+    })
+
+    it('is the runner’s image with its own command, on the private network, with no port and no network of the host', () => {
+      const { fetcher } = withProfile
+
+      assert.equal(fetcher.image, 'r')
+      assert.deepEqual(fetcher.command, ['node', 'apps/runner/dist/fetcher-main.js'])
+      assert.equal(fetcher.ports, undefined)
+      assert.equal(fetcher.network_mode, undefined)
+      assert.equal(fetcher.depends_on, undefined)
+      assert.deepEqual(Object.keys(fetcher.environment), ['FETCHER_PORT'])
+    })
+
+    it('has a health check, a memory limit and a restart', () => {
+      const { fetcher } = withProfile
+
+      assert.ok(fetcher.healthcheck.test)
+      assert.ok(Number(fetcher.mem_limit) > 0)
+      assert.equal(fetcher.restart, 'unless-stopped')
+    })
+  })
 })

@@ -37,3 +37,45 @@ describe('the compose file of the service', () => {
     }
   })
 })
+
+describe('the fetching server of the compose file (record 0015, 28.4)', () => {
+  const withProfile = JSON.parse(
+    execFileSync('docker', ['compose', '-f', FILE, '--profile', 'fetcher', 'config', '--format', 'json']).toString()
+  )
+
+  it('is off unless its profile is named: the same services start as before', () => {
+    assert.ok(!('fetcher' in config.services))
+    assert.deepEqual(Object.keys(withProfile.services).sort(), [...Object.keys(config.services), 'fetcher'].sort())
+  })
+
+  it("is the runner's image with the command of the fetching server, never built apart, with no port published and no file of the service", () => {
+    const { fetcher } = withProfile.services
+    const { runner } = withProfile.services
+
+    assert.equal(fetcher.image, runner.image)
+    assert.equal(fetcher.pull_policy, 'never')
+    assert.equal(fetcher.build, undefined)
+    assert.deepEqual(fetcher.command, ['node', 'apps/runner/dist/fetcher-main.js'])
+    assert.equal(fetcher.ports, undefined)
+    // The file is optional: where it is not there the parser leaves it out, and where it is it is the only one
+    assert.deepEqual(
+      (fetcher.env_file ?? []).map((file) => file.path.split('/').at(-1)),
+      (fetcher.env_file ?? []).length === 0 ? [] : ['.env.fetcher']
+    )
+  })
+
+  it('knows nothing of the store or the queue: neither their addresses nor their passwords are in its environment', () => {
+    const names = Object.keys(withProfile.services.fetcher.environment)
+
+    assert.deepEqual(names, ['FETCHER_PORT'])
+    assert.equal(withProfile.services.fetcher.depends_on, undefined)
+  })
+
+  it('has a health check, a memory limit and a restart, as every service has', () => {
+    const { fetcher } = withProfile.services
+
+    assert.deepEqual(fetcher.healthcheck.test, ['CMD', 'node', 'apps/runner/dist/fetcher-main.js', 'check'])
+    assert.ok(Number(fetcher.mem_limit) > 0)
+    assert.equal(fetcher.restart, 'unless-stopped')
+  })
+})

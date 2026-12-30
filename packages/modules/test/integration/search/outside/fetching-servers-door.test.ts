@@ -16,7 +16,7 @@ import {
 } from '../../../../src/search/infrastructure/outside/create-outside-door.js'
 import { PrismaFetchingServers } from '../../../../src/search/infrastructure/outside/prisma-fetching-servers.js'
 import { PrismaSourceLimits } from '../../../../src/search/infrastructure/outside/prisma-source-limits.js'
-import { fetcherSecretPlace } from '../../../../src/search/infrastructure/outside/remote-transport.js'
+import { fetcherSecretPlace } from '../../../../src/search/domain/fetching-servers.js'
 import type { ReadsRule } from '../../../../src/search/domain/fetching-servers.js'
 import { InMemoryTurns } from '../../../../src/queue/index.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'

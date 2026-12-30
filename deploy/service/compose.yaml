@@ -122,6 +122,25 @@ services:
           "fetch('http://127.0.0.1:3002/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
         ]
 
+  # A fetching server (record 0015, 28.4), off unless its profile is named: `docker compose --profile fetcher up -d fetcher`. It is the runner's image with another
+  # command, on the private network, with no published port, and holds only its own secret: no store, no queue, no key (docs/operations/service-deployment.md,
+  # "The fetching servers"). With the profile off nothing of it starts, listens or is asked for.
+  fetcher:
+    profiles: ['fetcher']
+    image: quaerentor-runner:local
+    pull_policy: never
+    restart: unless-stopped
+    command: ['node', 'apps/runner/dist/fetcher-main.js']
+    env_file:
+      - path: ./.env.fetcher
+        required: false
+    environment:
+      FETCHER_PORT: '3003'
+    mem_limit: 128m
+    healthcheck:
+      <<: *health
+      test: ['CMD', 'node', 'apps/runner/dist/fetcher-main.js', 'check']
+
   postgres:
     image: docker.io/library/postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     restart: unless-stopped

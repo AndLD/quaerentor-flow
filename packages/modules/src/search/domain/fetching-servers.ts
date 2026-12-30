@@ -1,4 +1,5 @@
 // The fetching servers of the outside reads (record 0015, task 28.4): who may read which source, and what may leave the main server at all.
+import type { SecretPlace } from '@quaerentor/kernel'
 import { GOOGLE_NEWS_SOURCE } from './outside-limit.js'
 
 /** The name of the main server, the first entry of the list: it fetches built in, is always there, and is no row of the table of servers. */
@@ -117,3 +118,10 @@ export function serverAddressProblem(address: string): string | undefined {
     return 'a server outside the network of the deployment is asked over TLS'
   return undefined
 }
+
+/** Where the secret of a fetching server is sealed: it opens only there. */
+export const fetcherSecretPlace = (name: string): SecretPlace => ({
+  table: 'outside_fetchers',
+  rowId: name,
+  field: 'secret'
+})

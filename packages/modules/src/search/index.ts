@@ -25,4 +25,4 @@ export { fetchingServersCommand, type FetchingAdmin } from './application/fetchi
 export { PrismaFetchingServers } from './infrastructure/outside/prisma-fetching-servers.js'
 export { FETCHING_KEPT_MS, FetchingChoice } from './application/fetching-choice.js'
 export { TransportUnavailable } from './application/outside-transport.js'
-export { fetcherSecretPlace } from './infrastructure/outside/remote-transport.js'
+export { fetcherSecretPlace } from './domain/fetching-servers.js'

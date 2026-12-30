@@ -127,6 +127,13 @@ A group's queue of a stage is `stageQueueName(stage, group)`.
 seconds), asks the turns only for a source that has a limit, and sends the request through an `OutsideTransport` (built in: `DataRequests` with its guards).
 The runner's `REDIS_URL` reaches it by the `REDIS_URL` token; a process with none keeps its turns in memory.
 
+**The fetching servers** (28.4): the transport behind the door is chosen when a request's turn comes by `FetchingChoice`, from the list in the tables `outside_fetchers` and
+`outside_fetching_rules` (one record with one version, read whole every 5 seconds) and what each server reads; a server that is paused, has no rule, or did not answer a moment
+ago is left out. A fetching server is `FetcherServer` of the search module, started by `apps/runner/src/fetcher-main.ts` from the runner's image: one step of a guarded request in,
+the site's answer out, behind a secret, with no store, queue or key (`dependency-cruiser.service.cjs` and `tools/fetcher/closure.test.mjs` keep them out). The runner reaches it by
+`RemoteGuardedFetcher`, which the main server's own `DataRequests` goes on above; the API holds no key of the secrets and reads built in. The guide is
+[service-deployment §9](../operations/service-deployment.md#9-the-fetching-servers).
+
 **Settings, logs and checks.** Each deployable checks its environment with a zod schema at its start (`readEnvironment` of the kernel; the
 web app's in its instrumentation), naming a wrong variable and never its value. The logger is `createLogger` of `packages/modules/src/logging/`
 (pino, the `Logger` port of the kernel): every line carries the ids of `runInContext` and is cleaned of secrets. The API gives each request a

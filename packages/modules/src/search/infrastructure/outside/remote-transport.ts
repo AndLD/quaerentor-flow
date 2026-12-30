@@ -1,4 +1,3 @@
-import type { SecretPlace } from '@quaerentor/kernel'
 import { mayLeaveTheMainServer } from '../../domain/fetching-servers.js'
 import type { DataRequestSpec } from '../../application/data-requests.js'
 import {
@@ -8,13 +7,6 @@ import {
   type GuardedFetcher
 } from '../../application/guarded-fetcher.js'
 import { type OutsideTransport, TransportUnavailable } from '../../application/outside-transport.js'
-
-/** Where the secret of a fetching server is sealed: it opens only there. */
-export const fetcherSecretPlace = (name: string): SecretPlace => ({
-  table: 'outside_fetchers',
-  rowId: name,
-  field: 'secret'
-})
 
 /** The guarded request of the main server, over the steps that a given `GuardedFetcher` takes: the scheme, the block list and the redirects stay with it. */
 export type RequestsOver = (steps: GuardedFetcher) => { fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> }

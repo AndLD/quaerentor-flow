@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { SecretEncrypter } from '@quaerentor/kernel'
 import {
   FEEDS_SOURCE,
+  fetcherSecretPlace,
   type FetchingServer,
   type FetchingSnapshot,
   MAIN_SERVER,
@@ -9,7 +10,6 @@ import {
   READS_ALL,
   type ReadsRule
 } from '../domain/fetching-servers.js'
-import { fetcherSecretPlace } from '../infrastructure/outside/remote-transport.js'
 
 /** What the command changes in the list of the fetching servers: the writes of the store, which the page of 28.10 uses too. */
 export interface FetchingAdmin {
