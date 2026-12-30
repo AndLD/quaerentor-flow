@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29",
+  "version": "2026-12-31",
   "title": "Privacy policy",
   "lead": "This is what Quaerentor Flow keeps about you, why, with whom it is shared and for how long. The owner named at the top of this page, a private person, is the one who answers for it.",
   "sections": [
@@ -33,10 +33,12 @@
     {
       "heading": "3. Who else gets it",
       "items": [
-        "Amazon Web Services: the sign-in (Cognito) and the emails of the service (SES).",
-        "The database and the servers: Neon (PostgreSQL in Frankfurt), and Oracle Cloud for the servers, the files and the encrypted backups.",
+        "Amazon Web Services: the servers (in Frankfurt, Germany), the sign-in (Cognito) and the emails of the service (SES).",
+        "The database: Neon (PostgreSQL in Frankfurt). The files and the encrypted backups: Oracle Cloud.",
         "Google: the text that a bot’s language model reads, which is your topics and what the search found, and what it writes back. With your own key this is under your agreement with Google. If an admin lets your bots work on the service’s keys, that text goes to Google on the service’s key and not on yours; in the unpaid service of Google people may read what is sent, so put no personal data in the topics.",
+        "Google News (Google) and Bing News (Microsoft), where a bot has them switched on: for each query of a run, one request to news.google.com or to www.bing.com (asked again if the first try fails). It holds the words of that query, how far back to look and the edition or market of the bot’s language, such as uk-UA. It holds no key, and no cookie is sent or kept, and nothing of you or of the bot goes with it: no name, email or id. The words are the queries that you wrote, or that the bot proposed from your sentence, so put no personal data in them. The request leaves from the address of the machine that reads, the service’s server or a fetching server to which an admin gave that source, and that address is what the two services see; what each of them keeps is under its own terms.",
         "A search service, where you use one: the search words, with your key, or with the service’s key if an admin lets your bots work on it.",
+        "The sites of a bot: the feeds that you added to it are asked by the service in the same way, from the same address, and each gets the request for its address and nothing else; an address of a data request gets what is written in that request (its query, its headers and its body, with the values of the secrets of the bot that it names).",
         "Telegram: the posts, to your channels, and the messages to your private chat.",
         "Readers: the posts of a bot go to its readers’ private chats through Telegram. The admins of the service who may see or manage readers see your Telegram id, your nickname, your name, your language, the bots you get, whether you stopped or were taken out and since when, and your account if you have one; only the admin who owns a bot adds readers to it or takes them out. Whoever sees a run of the bot is told how many readers got a post, and never who.",
         "YouTube (Google), only if you press play on a video of the website: nothing of YouTube is loaded before. The video then comes from YouTube’s host for embeds that sets no cookie until a video is played (youtube-nocookie.com), which receives your address and the data of your browser, and may store data in it, under Google’s terms.",

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-29",
+  "version": "2026-12-31",
   "title": "Polityka prywatności",
   "lead": "To jest tłumaczenie. Jeśli wersje się różnią, obowiązuje ukraińska. Tu opisano, co Quaerentor Flow przechowuje o Tobie, po co, komu jest to przekazywane i jak długo. Odpowiada za to właściciel wskazany na górze tej strony, osoba prywatna.",
   "sections": [
@@ -33,10 +33,12 @@
     {
       "heading": "3. Kto jeszcze to dostaje",
       "items": [
-        "Amazon Web Services: logowanie (Cognito) i e-maile usługi (SES).",
-        "Baza danych i serwery: Neon (PostgreSQL we Frankfurcie) oraz Oracle Cloud dla serwerów, plików i zaszyfrowanych kopii zapasowych.",
+        "Amazon Web Services: serwery (we Frankfurcie, w Niemczech), logowanie (Cognito) i e-maile usługi (SES).",
+        "Baza danych: Neon (PostgreSQL we Frankfurcie). Pliki i zaszyfrowane kopie zapasowe: Oracle Cloud.",
         "Google: tekst, który czyta model językowy bota, czyli Twoje tematy i to, co znalazło wyszukiwanie, oraz to, co model pisze w odpowiedzi. Na Twoim własnym kluczu podlega to Twojej umowie z Google. Jeśli administrator pozwoli Twoim botom działać na kluczach usługi, ten tekst trafia do Google na kluczu usługi, a nie na Twoim; w bezpłatnej usłudze Google ludzie mogą czytać to, co jest wysyłane, więc nie wpisuj w tematach danych osobowych.",
+        "Google News (Google) i Bing News (Microsoft), tam gdzie bot ma je włączone: na każde zapytanie przebiegu jedno żądanie do news.google.com albo do www.bing.com (ponowione, jeśli pierwsza próba się nie uda). Zawiera słowa tego zapytania, jak daleko wstecz szukać oraz wydanie lub rynek języka bota, na przykład uk-UA. Nie zawiera klucza, żadne ciasteczko nie jest wysyłane ani zapisywane i nic o Tobie ani o bocie nie idzie razem z nim: ani imienia, ani e-maila, ani identyfikatora. Słowa to zapytania, które napisałeś lub które bot zaproponował z Twojego zdania, więc nie podawaj w nich danych osobowych. Żądanie wychodzi z adresu maszyny, która czyta: serwera usługi albo serwera pobierania, któremu administrator przydzielił to źródło, i właśnie ten adres widzą obie usługi; to, co każda z nich przechowuje, podlega jej własnym warunkom.",
         "Usługa wyszukiwania, tam gdzie jest używana: słowa wyszukiwania, z Twoim kluczem albo z kluczem usługi, jeśli administrator pozwoli Twoim botom na nim działać.",
+        "Strony bota: kanały, które do niego dodałeś, usługa odpytuje tak samo, z tego samego adresu, i każdy dostaje żądanie swojego adresu i nic więcej; adres zapytania o dane dostaje to, co jest w tym zapytaniu zapisane (jego zapytanie, nagłówki i treść, z wartościami sekretów bota, które nazywa).",
         "Telegram: posty, do Twoich kanałów, oraz wiadomości na Twój prywatny czat.",
         "Czytelnicy: posty bota idą przez Telegram na prywatne czaty jego czytelników. Administratorzy usługi, którzy mogą widzieć lub prowadzić czytelników, widzą Twój identyfikator w Telegramie, pseudonim, imię, język, boty, które dostajesz, to, czy wysyłanie zatrzymano z Twojej strony, czy Cię usunięto, i od kiedy, oraz Twoje konto, jeśli je masz; czytelników do bota dodaje i usuwa z niego tylko administrator, który jest jego właścicielem. Kto widzi uruchomienie bota, widzi, ilu czytelników dostało post, ale nigdy kto.",
         "YouTube (Google), tylko jeśli naciśniesz odtwarzanie filmu na stronie: wcześniej nic z YouTube nie jest ładowane. Film przychodzi wtedy z hosta YouTube do osadzania, który nie ustawia plików cookie, dopóki film nie jest odtwarzany (youtube-nocookie.com), a ten host otrzymuje Twój adres i dane Twojej przeglądarki i może w niej zapisywać dane, na warunkach Google.",

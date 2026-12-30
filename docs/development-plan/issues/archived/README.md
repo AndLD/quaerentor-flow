@@ -229,4 +229,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-239](./I-239.md) | The feeds of the sites that a bot's runs found are never read, unless its user added a feed by hand | Unclassified | 2 | — |
 | [I-240](./I-240.md) | The admins' page of the readers: the list of the invitation links folded, the clean-up behind a button, and the names of the bots as links | Unclassified | 2 | — |
 | [I-241](./I-241.md) | The admins' page Defaults holds all that a new bot starts with and the limits of the users, in three sections, and each place that a setting leaves links to its new one | Unclassified | 3 | — |
+| [I-242](./I-242.md) | The privacy policy says that the search words of a bot go to Google News and to Bing News, as a new version that every user accepts | Unclassified | 1 | — |
 <!-- issue-queue:end -->

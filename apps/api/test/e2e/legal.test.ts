@@ -117,7 +117,7 @@ describe('the legal pages through the API', () => {
         acceptedAt: new Date('2026-12-26T10:00:00Z')
       }))
     })
-    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2026-12-25', privacy: '2026-12-29' })
+    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2026-12-25', privacy: '2026-12-31' })
 
     const asked = legalAcceptanceSchema.parse(
       await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
@@ -129,7 +129,7 @@ describe('the legal pages through the API', () => {
     const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
     expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
       'privacy:2026-12-25',
-      'privacy:2026-12-29',
+      'privacy:2026-12-31',
       'terms:2026-12-25'
     ])
   })
