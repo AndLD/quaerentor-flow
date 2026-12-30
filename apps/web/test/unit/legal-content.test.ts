@@ -43,6 +43,16 @@ const READERS = {
   pl: [/Czytelnicy:/, /dopóki nie zostanie usunięty/, /„\/stop”/, /czyszczenie/, /nie ustawia żadnego ciasteczka/]
 } as const
 
+/** What a bot's searches send out (I-242): the two news services, that no key, name, email or id goes, and where the servers are. */
+const SEARCHES = {
+  uk: { noIdentity: /ні імені, ні пошти, ні ідентифікатора/, servers: /сервери \(у Франкфурті, Німеччина\)/ },
+  en: { noIdentity: /no name, email or id/, servers: /the servers \(in Frankfurt, Germany\)/ },
+  ru: { noIdentity: /ни имени, ни почты, ни идентификатора/, servers: /серверы \(во Франкфурте, Германия\)/ },
+  fr: { noIdentity: /ni nom, ni e-mail, ni identifiant/, servers: /les serveurs \(à Francfort, en Allemagne\)/ },
+  de: { noIdentity: /kein Name, keine E-Mail, keine ID/, servers: /die Server \(in Frankfurt, Deutschland\)/ },
+  pl: { noIdentity: /ani imienia, ani e-maila, ani identyfikatora/, servers: /serwery \(we Frankfurcie, w Niemczech\)/ }
+} as const
+
 describe('the texts of the legal pages', () => {
   it.each(LEGAL_DOCUMENTS.flatMap((document) => WRITTEN_LOCALES.map((locale) => [document, locale] as const)))(
     'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
@@ -100,6 +110,24 @@ describe('the texts of the legal pages', () => {
       const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
       for (const word of READERS[locale]) expect(privacy).toMatch(word)
       expect(textOf(LEGAL_DOCUMENT.Terms, locale)).not.toMatch(READERS[locale][0])
+    }
+  )
+
+  it.each(WRITTEN_LOCALES)(
+    'the privacy policy in %s names Google News and Bing News with their hosts, what goes to them and what does not, and the hosting once for each provider',
+    (locale) => {
+      const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
+      for (const word of ['Google News', 'Bing News', 'news.google.com', 'www.bing.com', 'uk-UA']) {
+        expect(privacy).toContain(word)
+      }
+      expect(privacy).toMatch(SEARCHES[locale].noIdentity)
+      expect(privacy).toMatch(SEARCHES[locale].servers)
+      // Each provider is named with all it does, and nothing twice
+      for (const provider of ['Amazon Web Services', 'Neon', 'Oracle Cloud']) {
+        expect(privacy.split(provider)).toHaveLength(2)
+      }
+      expect(textOf(LEGAL_DOCUMENT.Terms, locale)).not.toMatch(/bing/i)
+      expect(textOf(LEGAL_DOCUMENT.Cookies, locale)).not.toMatch(/bing/i)
     }
   )
 
