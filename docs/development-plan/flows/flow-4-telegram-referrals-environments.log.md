@@ -96,3 +96,7 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-30 06:11 — decision D3: all three ways are built; a move of Telegram asks twice (23.1, 23.9)
 - **By the owner, on 2026-12-30:** all three ways of reading channels are delivered; and "moving Telegram processing from one server to another should reask admin and show corresponding warnings"
 - **Choice:** the steps 3 and 4 are no longer conditional; step 1 stops only for the guards of a connected account. The guards themselves stay (the separate address and keys, the switches, the stop at the first refusal, what a user is told). The start of the flow still waits for the owner · **Decided by:** owner (the delivery, the second question), orchestrator (the list of the warnings)
+
+### 2026-12-30 06:22 — decision D3: the guards of a connected account are approved; a container on the main VM is allowed (23.1, 23.8, 23.9)
+- **By the owner, on 2026-12-30:** "I approve the rest", to the list of the guards, and "Allow the container", to the question who may open the keys when there is no other server
+- **Choice:** step 1 stops for nothing, unless a guard has to change; step 2 still stops for the server, or for the container in its place. A server with an address of its own stays the first choice for production · **Decided by:** owner (the guards, the container), orchestrator (never the main app, the warning about the shared address)

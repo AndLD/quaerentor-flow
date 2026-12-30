@@ -6,7 +6,7 @@
 
 Delivers three releases of the [releases file](../releases.md), in the order that the owner gave on 2026-12-27, each closed by its cut:
 
-1. `0.4.0`, a bot reads Telegram channels (phase 23). All three ways are built (the owner, 2026-12-30). The design record (23.1) stops for the owner for how a connected account is guarded. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again. The queue, the limits and the fetchers that it reads through come with `0.2.15` (phase 28, [flow 6](./flow-6-service-opened-to-everyone.md)) and are not built here.
+1. `0.4.0`, a bot reads Telegram channels (phase 23). All three ways are built (the owner, 2026-12-30). The owner approved how a connected account is guarded on the same day, so the design record (23.1) stops for them only when a guard has to change. It was `0.2.11`, in a flow 7 of its own, until 2026-12-27: that flow never started, its steps are the steps 1 to 6 here, its decisions are in this flow's log, and its number is not used again. The queue, the limits and the fetchers that it reads through come with `0.2.15` (phase 28, [flow 6](./flow-6-service-opened-to-everyone.md)) and are not built here.
 2. `0.4.1`, the referral program (phase 20), on the promo codes of `0.3.0`. Its design record (20.1) stops for the owner.
 3. `0.4.2`, the hosted development environment and the free domains (phase 19), which was the first part of `0.3.0` until 2026-12-27. Its design record (19.1) stops for the owner.
 
@@ -41,8 +41,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 1 | tasks | `23.1` | — | the owner's acceptance of record 0014: how a connected account is guarded (ways 2 and 3 are decided) | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the server of the fetcher in Oracle's cloud (23.8) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
+| 1 | tasks | `23.1` | — | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the server of the fetcher in Oracle's cloud, or of the container on the main VM in its place (23.8) | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `23.4` | 2 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6`, `23.9` | 2 | — | 11 | 6.6% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
