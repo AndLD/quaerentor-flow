@@ -104,3 +104,7 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-30 06:23 — decision D2: the warning of reading Telegram from the address that publishes (23.8, 23.9)
 - **By the owner, on 2026-12-30:** "make it to go with clear warning/note for admin that running Telegram fetching on main server can break all publishing to Telegram"
 - **Choice:** one text in three places (the form, a window to confirm, a standing note), and Telegram off for the main server until it is confirmed; no change of a size or a step · **Decided by:** owner (the warning), orchestrator (the places, the text, off at first)
+
+### 2026-12-30 06:27 — decision D2: Telegram is read from a new server (23.8)
+- **By the owner, on 2026-12-30:** "record my decision for 0.4.0: a new VM by default, not the container"
+- **Choice:** step 2 stops only for the plan that makes the server, no longer for the choice of the place · **Decided by:** owner
