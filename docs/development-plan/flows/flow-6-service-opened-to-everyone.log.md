@@ -3950,3 +3950,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 05:40 — decision D2: the requests that wait follow the changed rules of the servers (28.4, 28.10, 23.8)
 - **By the owner, on 2026-12-30:** "we should be able to manually change rules for main server or any other server", such as two servers that change their sources with each other, and the question of what becomes of the requests that wait
 - **Choice:** the server of a request is chosen when its turn comes; a pause stays with the address that was refused, and a refused request never moves; a save that takes Telegram from a server with accounts fixed to it is refused. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the rules changed by hand), orchestrator (the rules of the waiting requests)
+
+### 2026-12-30 05:53 — decision D2: a fetching server finishes what it has sent (28.4, 28.10)
+- **By the owner, on 2026-12-30:** "Add the retry and pause rules", to the orchestrator's answer to their question whether the tries are given up when the rules change
+- **Choice:** the further tries stay with the server that sent the request, under changed rules and under a pause; only what was never sent follows the new rules. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner
