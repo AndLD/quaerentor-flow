@@ -4144,3 +4144,48 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-30:** "I found a problem on creating a second Oracle account. Can we migrate our main backend to VM from different provider, for example, Google Cloud. I want to create new account in Google Cloud to get 3 month free credits to maintain simple VM with about 4-6 GB ram"
 - **Choice:** one e2-medium (2 shared processors, 4 GB) in Frankfurt, as code, in a Terraform folder of its own; it can be made larger with a stop of a few minutes, and production uses 1.4 GB in all today. The files and the backups stay in Oracle's storage (34 MB), so only the server's address and its key change. The date stays, before 2027-01-01; the credit's end, three months after the account is made, brings the same question back · **Decided by:** owner (the provider, the size), orchestrator (the type, the region, the storage left where it is)
 - **The worker's turn was stopped,** since three messages of the orchestrator waited behind a long wait for checks; its pull request (#890) was held as a draft and is reshaped
+
+### 2026-12-30 21:06 — decision D3: production moves to AWS (16.12), prepared now and made only with the owner's yes to the plan
+- **By the owner, on 2026-12-30:** Google Cloud is dropped, since it asks for a prepayment; they asked for the price of a machine of 4 GB at AWS and for its free credit, and signed in for the look. The account that holds the sign-in is on the paid plan with 120 USD of credit left (read only, by its own command)
+- **Choice:** one `t4g.medium` in Frankfurt (arm64, 2 processors, 4 GB), about 35.5 USD a month with its disk and address by AWS's price list, on the credit first. Lightsail is 24 USD, but nothing says that the credit pays it. The files and the backups stay in Oracle's storage. The way out if it is late: the upgrade of the Oracle account · **Decided by:** owner (the provider), orchestrator (the type, the preparation; the making waits for their yes)
+
+### 2026-12-30 21:19 — decision D3: the AWS machine is never paid for, and ends with the credit (16.12)
+- **By the owner, on 2026-12-30:** "we won't be charged for anything. I just want to continue using Oracle storage + free AWS vm (on free credits), and when free credits run off, it just stops. And we should have approximate date on when it occurs"
+- **Choice:** the paid plan has no hard limit, so the end is made by us, before the credit's: a date on which AWS stops the machine and one a week later on which it deletes it with its disk and address, since a stopped one still costs about 7.5 USD a month; and a budget that counts what is used before credits and stops the machine at an amount. With 120 USD the stop is about 2027-04-01, with 160 about 2027-05-05. The site and the service's bots end with it unless the owner chooses a new place first: a reminder a month before · **Decided by:** owner (no charge, the end), orchestrator (the two dates and the guard)
+
+### 2026-12-30 21:19 — decision D0: the dates of the AWS machine wait for the day its credit expires (16.12)
+- **Found:** the account was opened on 2026-09-18, not in December as the entry before took it. AWS's pages say both 6 and 12 months for the credit: 2027-03-18 or 2027-09-18. If it is the first, the credit ends before it is used up, and the stop is about 2027-03-08 with the deletion a week later; else the dates above stand
+- **Next:** the owner reads the day on the page of the credits; the dates are given with "Go:" · **Decided by:** orchestrator
+
+### 2026-12-30 21:35 — decision D1: the machine is Amazon Lightsail and not EC2, and it deletes itself (16.12)
+- **Read in the account, nothing changed:** 120 USD of credit are left, valid until 2027-09-18, and the list of what they pay names Lightsail beside EC2. This settles the two entries before
+- **Choice:** the bundle of 4 GB at 24 USD a month in all, against about 35.5 for EC2: 120 USD last about five months in place of three and a half, so to the end of May 2027. A stopped machine of Lightsail costs its whole price, so there is one date, on which AWS deletes the machine and releases its address, and a reminder a month before it. The owner said to go to AWS for what it gives free, with no search for an Ampere machine · **Decided by:** orchestrator (the same provider, the same account and a longer free time; the owner sees the plan before anything is made)
+
+### 2026-12-30 21:35 — decision D0: the Mac was restarted at about 21:29, and the three workers go on
+- **Choice:** 28.6, I-241 and 16.12 were cut in their turns; every one had its work committed, so each goes on from its last commit with a message. No other session was at work · **Decided by:** orchestrator
+
+### 2026-12-30 21:40 — decision D2: the move is made the safest way for the bots that work (16.12)
+- **By the owner, on 2026-12-30:** "we want to migrate our server the most safe way for currently working bots on our production"
+- **Read on production:** four active bots run at 18:06, 19:06, 20:09 and 21:09; no run at work; the queue holds the repeating schedules alone
+- **Choice:** the switch is in the morning, with the whole day before the first run; one runner at any moment; before it, a few real reads from the new address, since an address of AWS may be refused where Oracle's is not, and no switch when they are; after it, the four schedules compared, a test run, and the evening's runs watched; the old server stays stopped and whole through them and a night's backup · **Decided by:** owner (the aim), orchestrator (the gates)
+
+### 2026-12-30 21:51 — decision D1: the move leaves the bot 0.1.1 as it is (16.12)
+- **By the owner, on 2026-12-30:** the bot 0.1.1 is kept where it works now, as it is
+- **Found:** the takeover by `deploy.yml` on `main` would restart it on its own VM; a run on a release branch skips that job, and `release/0.2.15` has the same tree as `main`
+- **Choice:** the standby and the takeover run on `release/0.2.15`, and the start time of its container is compared before and after. Its VM is an Always Free shape (`VM.Standard.E2.1.Micro`) and no part of the move · **Decided by:** owner (kept as it is), orchestrator (the branch)
+
+### 2026-12-30 21:53 — decision D0: what was said about the move and stood nowhere (16.12, 16.13)
+- **The plan is made and not applied:** `13 to add, 0 to change, 0 to destroy`, the machine in `eu-central-1a`, deleted on **2027-05-24 at 12:00 UTC** at about 116 of the 120 USD, the reminder on 2027-04-24. It waits for the owner's yes, and nothing exists in AWS yet. Its values are in `production.tfvars` of the main checkout, which git ignores
+- **When:** the evening's four runs of 2026-12-30 were published by 21:12, so the switch may be made the same night; else on 2026-12-31, by 16:00 at the latest, two hours before the run at 18:06. The machine at Oracle may be taken from 2027-01-01
+- **If it cannot be made in time,** the way out offered to the owner is to put the present Oracle account on paying by use, about 31 USD a month; they have not chosen it. No search for a free Ampere machine goes on, by their word
+- **The maintenance mode** is on around the switch: the owner starts it at once, just before the old service stops, and ends it after the checks that need no change by a user; then one test run to their private chat. It does not stop scheduled runs, and a visitor sees an error while no server answers
+- **The storage** of files and backups stays at Oracle, about 34 MB of 20 GB free
+- **The CI/CD stays as it is:** GitHub Actions deploys by the address and the key in the secrets, and Terraform is run by hand alone, after the owner's yes
+- **The bot 0.1.1 and releases:** a merge into `main` restarts it, as before. The owner was asked whether that is to end and has not answered; `0.2.16` is merged away from its runs of 07:00 and 19:00
+- **The domain:** `quaerentor.com` is bought by the owner after `0.2.16` and before the acceptance (16.13) · **Decided by:** owner (AWS, the storage, no Ampere search, the bot kept, the domain), orchestrator (the rest)
+
+### 2026-12-30 21:53 — decision D0: points found on the way that have no issue yet
+- The address of a fetching server is not checked again after it was added; the run's page reads `searchesLeftOut` with no guard; the worker of a queue is not closed when the process stops
+- Tests that fail by chance: `fetching-servers-door.test.ts`, `bots-library-auto-update.test.ts`, `failed-sign-ins.test.ts`, `reader-invitation.spec.ts`, `admin.test.tsx`
+- Redis is looked at again a day after `0.2.15`: 10.5 MB of 128 before it
+- **Next:** each is put to the owner with the summary of `0.2.16`, to be an issue or not
