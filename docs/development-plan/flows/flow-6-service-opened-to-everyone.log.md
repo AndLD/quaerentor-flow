@@ -4239,3 +4239,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Made, with the owner's word:** `quaerentor.com` is bought by the owner at Cloudflare (to 2027-12-30) and answers since 2026-12-31 00:07: `SITE_DOMAIN` changed and `0.2.15` deployed again from `release/0.2.15` (run 52849043944, the job of 0.1.1 skipped, its container not restarted; the branch allowed for it and taken off the list again)
 - **Checked from outside:** the domain, `www` with its path and query kept, `/api/ready`, the pages, certificates to 2027-03-30, the sign-in with Google up to Google's page. The callback address was added to the client of production's user pool by AWS's API, the old one kept, no other field changed. The watch from outside asks the new name (`SITE_WATCH_URL`), and the server's watch has the new day of the domain
 - **Open:** the redirect of the old name, a rule at Cloudflare that the owner makes, until which the old address shows an error; a sign-in by the owner; the old name in the README, the guides, `site-watch.yml` and the pool's Terraform values; what BotFather and the service's Telegram bot hold of it; HSTS after a week; the old callback address taken out after that
+
+### 2026-12-31 01:24 — decision D0: the old name leads to the new one (16.13)
+- The owner made the redirect at Cloudflare: a rule for every request of `quaerentor.dpdns.org`, 301 to the same path of `quaerentor.com` with the query kept, both `A` records of the old name proxied. Checked from outside: the domain and `www`, http and https, a path, a query. No code and no release were needed. The records of the new name stay unproxied
+- **It holds** as long as the old name is registered and at Cloudflare: for a year, by the task · **Decided by:** owner
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** I-242
+- **Status:** done. #899, squash bedfa98b, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** every user is asked to accept the privacy policy of 2026-12-31 at the next visit, and once more after a way back and forth. The cut moves the version if the day is another: the log of the issue lists the seven places
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** 28.7
+- **Status:** done. #900, squash 5f841014, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** the page Defaults has the search services of a new bot. One migration, `20270107120000_new_bot_search`. **The way back is heavier than by 28.6 alone:** every bot made on `0.2.16` holds a source of Bing News, off, which `0.2.15` cannot read, so `docs/operations/going-back-bing-news.sql` is needed for each of them
+- **Usage:** 5-hour 49% (resets 02:40), weekly 88%
