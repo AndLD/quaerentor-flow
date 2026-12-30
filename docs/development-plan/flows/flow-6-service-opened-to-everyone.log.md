@@ -3969,3 +3969,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 06:52 — decision D0: the handoff is brought up to date for a new session
 - **By the owner, on 2026-12-30:** they go on in a new session, to "complete and cut of releases 0.2.15 and then 0.2.16 without asking me"
 - **Choice:** the steps stay ⏸ until their message there; the handoff says what it covers. Corrected in it: the newest migration, the names of the steps, the schedules of the bots, the worktree that is left · **Decided by:** orchestrator
+
+### 2026-12-30 06:58 — running
+- **Session:** `local_7bde1fb1-4911-4627-bbc2-56dd7608f36b`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 59 to row 67, then stop for the acceptance (row 68)
+- **By the owner, on 2026-12-30:** "Continue flow 6 by waves. Complete and cut 0.2.15, then complete and cut 0.2.16, without asking me. Both releases are complete as planned, and I approve their merges into main and the deployments." It is the word that the steps 10p and 10r waited for, and that the cuts 10q and 10s name; both steps are off ⏸. `0.2.16` starts once `0.2.15` is on production and looked over
+- **Usage before:** 5-hour 3% (resets 2026-12-30T09:40:00Z) · weekly 59% (resets 2027-01-03T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-30 06:58 — decision D0: wave 59 started: 28.1, I-240
+- **Units:** 28.1 (5 SP) and I-240 (2 SP), which needs nothing
+- **Gate:** the row fits both windows by the real cost of the rows before (4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point); the five-hour window may stop a later row, which then waits for its reset
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** for `0.2.15`: 28.2 `local_a2ba3eda-8278-43df-9c9a-83901c99362d`, 28.4 `local_87fbb326-2d97-44f7-ab2c-8f307e2c2d31`, 28.3 `local_09da18bd-ab49-4f9c-ac5b-c88bda09037a`, 28.5 `local_76a63b6a-2e70-4db7-b687-1eec73b11ed9`, 28.10 `local_c6e15a2b-4425-4772-883c-3f3d9d394c24`, the cut `local_31957f25-a76e-4574-ba20-bc6fb281a0de`; for `0.2.16`: 28.6 `local_7ff8f1ed-452c-48e4-974e-ee5f16f8953e`, I-239 `local_1414398f-2106-48ca-afe7-d2b1df768cd4`, I-241 `local_95563d25-5cea-4654-9a84-93cbb63d43e2`, 28.7 `local_c242f1af-a204-4036-b38b-f3ad088d2cd4`, 28.8 `local_c1ac3574-d944-4a31-9ec1-3dae70c8620b`, I-242 `local_f35e9644-34d4-43ed-9ab7-a5faa0808923`, 28.9 `local_6c531ae3-383c-45fe-87c5-5c4982daf5e4`, the cut `local_a6757ed2-e7a1-4d6f-b486-2d1c85578ca1`
+
+### 2026-12-30 06:58 — step 10p started
+- **Unit:** 28.1
+- **Executor:** session · **Worker:** `local_4ee6c4ef-e9e4-4cae-98db-399dac37ad14` (f6-r59-28-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
+- **Wave:** row 59
+
+### 2026-12-30 06:58 — step 10p started
+- **Unit:** I-240
+- **Executor:** session · **Worker:** `local_26ac0b8a-3396-4e53-a518-1558be22ebd1` (f6-r59-i-240) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 59
