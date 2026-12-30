@@ -4066,3 +4066,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 28.10
 - **Executor:** session · **Worker:** `local_c6e15a2b-4425-4772-883c-3f3d9d394c24` (f6-r62-28-10) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
 - **Wave:** row 62
+
+### 2026-12-30 18:02 — step 10p ended: done
+- **Unit:** 28.10
+- **Status:** done, #882 (c89286a9) merged at 18:01, 21 checks green, the trees equal: an admin with the new permission `fetchers.manage` adds, checks, pauses and takes away fetching servers and says what each reads, in one save. Migration `20270106150000`. Looked at on the desktop and at 360 px, in English
+- **The review by Opus had two parts:** its own change (nine findings, fixed) and 28.5's merged change, which had missed it: one finding (an answer and its audit entry were lost when Redis failed after the write), fixed here
+- **Decision D1:** the address of a fetching server is not looked at again after it is added, so a name that later points at the machine itself would be asked. Only a holder of `fetchers.manage` can add one and production has none, so it does not hold the release; it is told to the owner, for the issue queue
+- **For the note of the release:** going back to `0.2.14` is safe
+
+### 2026-12-30 18:02 — decision D0: wave 62 done; wave 63 started: 10q
+- **Units:** the cut of `0.2.15`, released with "Go:". 28.3's session said that nothing closes the door's connections when a process is told to stop, so the cut checks what a deployment does to a run that waits for a further try
+- **Gate:** 5-hour 7% (resets 2026-12-30T19:40:00Z), weekly 75% (resets 2027-01-03T21:00:00Z), account 2. The 26 points of `0.2.15` took 16% of the week, so `0.2.16` (17 SP) and both cuts should end near 90%, under the stop of 98%
+
+### 2026-12-30 18:02 — step 10q started
+- **Executor:** session · **Worker:** `local_31957f25-a76e-4574-ba20-bc6fb281a0de` (f6-r63-cut-0-2-15) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 63
