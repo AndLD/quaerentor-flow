@@ -29,6 +29,8 @@ export interface ReadersListRights {
   readonly manage: boolean
   /** Whether the admin may read users: the email of an account is shown, found by, and linked to its page only then */
   readonly users: boolean
+  /** Whether the admin may open a bot: a bot of a reader is a link to its page only then, its name alone otherwise (I-240) */
+  readonly bots: boolean
 }
 
 /** A person's name as the page shows it: the nickname with an at sign, else the words that say there is none, and the name beside it. */
@@ -46,6 +48,28 @@ function Who({ reader }: { reader: AdminReader }): JSX.Element {
         </span>
       )}
     </span>
+  )
+}
+
+/** The bots of a reader, each a link to its page in the admin area for an admin who may open it, else its name as plain text (I-240). */
+function ReaderBots({ bots, linked }: { bots: readonly ReaderBot[]; linked: boolean }): JSX.Element {
+  const t = useTranslations('AdminReaders')
+  if (bots.length === 0) return <>{t('noBots')}</>
+  return (
+    <>
+      {bots.map((bot, index) => (
+        <span key={bot.id}>
+          {index > 0 && ', '}
+          {linked ? (
+            <Link href={`/admin/bots/${bot.id}`} className="underline" data-selectable>
+              {bot.name}
+            </Link>
+          ) : (
+            bot.name
+          )}
+        </span>
+      ))}
+    </>
   )
 }
 
@@ -166,7 +190,7 @@ export function ReadersList({
     {
       key: 'bots',
       heading: t('columns.bots'),
-      cell: (reader) => (reader.bots.length === 0 ? t('noBots') : reader.bots.map((bot) => bot.name).join(', '))
+      cell: (reader) => <ReaderBots bots={reader.bots} linked={rights.bots} />
     },
     { key: 'state', heading: t('columns.state'), cell: (reader) => t(`states.${reader.state}`) },
     {

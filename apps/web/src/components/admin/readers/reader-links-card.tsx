@@ -6,6 +6,7 @@ import { type JSX, useState } from 'react'
 import { ConfirmedAction } from '@/components/admin/confirmed-action'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { FoldedAtFirst } from '@/components/ui/fold'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
@@ -55,7 +56,8 @@ function LinkActions({
 }
 
 /**
- * The invitation links (task 27.3): the form that makes one, and the list of those made, with how many came by each. The code of a link is in no list:
+ * The invitation links (task 27.3): the form that makes one, and the list of those made, with how many came by each, folded with its count in the
+ * heading (I-240); a link just made is shown by the form, folded list or not. The code of a link is in no list:
  * the buttons ask for the addresses when they are pressed.
  */
 export function ReaderLinksCard({
@@ -126,7 +128,9 @@ export function ReaderLinksCard({
       {links.length === 0 ? (
         <p className="text-muted-foreground">{t('noLinks')}</p>
       ) : (
-        <DataTable label={t('linksTable')} columns={columns} rows={links} rowKey={(link) => link.id} />
+        <FoldedAtFirst title={t('linksFold', { count: links.length })} clamped={false}>
+          <DataTable label={t('linksTable')} columns={columns} rows={links} rowKey={(link) => link.id} />
+        </FoldedAtFirst>
       )}
     </SettingsCard>
   )
