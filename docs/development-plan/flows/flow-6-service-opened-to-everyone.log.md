@@ -3958,3 +3958,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 06:32 — decision D3: `0.2.15` is split, and `0.2.16` takes all that is not the reading from outside
 - **By the owner, on 2026-12-30:** "i want to move everything that does not relate to "Reading from outside sources" from 0.2.15 to 0.2.16. So maybe privacy policy update goes to 0.2.16"
 - **Choice:** `0.2.15` is step 10p (28.1 to 28.5, 28.10; 24 SP) and its cut 10q; `0.2.16` is step 10r (28.6 to 28.9, I-239 to I-242; 19 SP) and its cut 10s; the acceptance needs 10s and takes `0.2.16` in. I-242, the privacy policy, is new (1 SP) and goes with Bing News, which it names. The flow has 647 SP. Both steps are held. Q36 of the open questions is taken out, since the owner decided it for `0.4.0` · **Decided by:** owner (the split), orchestrator (the place of the policy, which they left to it)
+
+### 2026-12-30 06:36 — decision D2: I-240 goes back to `0.2.15`
+- **By the owner, on 2026-12-30:** "Can we return only Readers page changes from 0.2.16 to 0.2.15?"
+- **Choice:** I-240 (2 SP) stands beside 28.1, since it needs nothing; step 10p is 26 SP and step 10r 17; the flow keeps its 647 SP. Both steps stay held · **Decided by:** owner
