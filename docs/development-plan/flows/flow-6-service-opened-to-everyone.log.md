@@ -3942,3 +3942,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 05:25 — decision D2: the fetching servers are managed in the admin area (28.4, 28.10)
 - **By the owner, on 2026-12-30:** "Add both, with our own fetcher": the adding of servers in the admin area, and what each server reads. They asked whether to call it a proxy server; the orchestrator keeps "fetcher" in the code and "fetching server" on the page, and told them
 - **Choice:** 28.10 (5 SP, an Opus review) beside 28.7, after 28.5; 28.4 keeps the list in the database from the start, so that nothing is built twice. Step 10p is 42 SP and the flow 645. Step 10p stays held · **Decided by:** owner (what is built), orchestrator (the name, the third kind of what a server reads, the permission)
+
+### 2026-12-30 05:35 — decision D2: what several fetching servers read is one change (28.4, 28.10)
+- **By the owner, on 2026-12-30:** they accepted the orchestrator's three improvements (what a server reads is chosen as it is added, the main server gives it up in the same place, a pause with a warning in place of a refusal) and asked "to update several servers routings under a single submit button", as an atomic operation
+- **Choice:** one form for all the servers, one record with one version, a look at who reads each source before the save; no change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (the three and the single save), orchestrator (the look before the save, the rule for two admins)

@@ -37,3 +37,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — the fetching servers are managed by an admin
 - **Decisions / deviations from the plan:** by the owner's word, an admin adds, restricts, pauses and takes away a fetching server without a restart (28.10, 5 SP), and each server says what it reads, everything by default (28.4). "Everything except" is the orchestrator's addition: without it the main server could not leave Telegram alone to another. The fetcher is our own; the owner's `proxy-server` was read and does not fit. The phase is 35 SP.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — what the fetching servers read is saved at once
+- **Decisions / deviations from the plan:** by the owner's word, one form and one save change what several fetching servers read, as one change (28.4, 28.10); a new server takes nothing before that save; a pause is never refused, only asked about when it leaves a source with no server. The sizes stay.
+- **Next step:** 28.1, at the owner's word and not before.
