@@ -338,6 +338,49 @@ describe("the access to a bot: the owner's, a manager's, an editor's, a viewer's
     expect(versions.map(({ authorUserId }) => authorUserId)).toEqual([ANN.id, EDDIE.id, ANN.id])
   })
 
+  it("lets the owner and an editor change the bot's checkbox of new sources as a new version of the settings, and a viewer not (28.8)", async () => {
+    const bot = await createBot()
+    await share(bot)
+    expect(bot.configuration.sources.outlets.addByItself).toBe(true)
+    const sourcesOff = {
+      ...bot.configuration.sources,
+      outlets: { ...bot.configuration.sources.outlets, addByItself: false }
+    }
+
+    const byEditor = await call(EDDIE, 'PUT', `/bots/${bot.id}`, {
+      version: bot.version,
+      configuration: { ...bot.configuration, sources: sourcesOff }
+    })
+    expect(byEditor.status).toBe(200)
+    const saved = botSchema.parse(byEditor.body)
+    expect(saved.version).toBe(bot.version + 1)
+    expect(saved.configuration.sources.outlets.addByItself).toBe(false)
+
+    const byViewer = await call(VERA, 'PUT', `/bots/${bot.id}`, {
+      version: saved.version,
+      configuration: {
+        ...saved.configuration,
+        sources: { ...sourcesOff, outlets: { ...sourcesOff.outlets, addByItself: true } }
+      }
+    })
+    expect(byViewer.status).toBe(403)
+
+    const byOwner = botSchema.parse(
+      (
+        await call(ANN, 'PUT', `/bots/${bot.id}`, {
+          version: saved.version,
+          configuration: {
+            ...saved.configuration,
+            sources: { ...sourcesOff, outlets: { ...sourcesOff.outlets, addByItself: true } }
+          }
+        })
+      ).body
+    )
+    expect(byOwner.configuration.sources.outlets.addByItself).toBe(true)
+    const versions = await database.botVersion.findMany({ where: { botId: bot.id }, orderBy: { version: 'asc' } })
+    expect(versions.map(({ authorUserId }) => authorUserId)).toEqual([ANN.id, EDDIE.id, ANN.id])
+  })
+
   it('refuses the second of two editors who save over one version, and loses nothing of the first', async () => {
     const bot = await createBot()
     await share(bot)

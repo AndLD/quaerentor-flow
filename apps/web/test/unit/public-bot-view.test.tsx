@@ -307,7 +307,7 @@ describe('the whole configuration of a public bot (I-193)', () => {
         ],
         blocked: ['bad.example'],
         leaveOutRussia: true,
-        outlets: { minKeptRuns: 3, maxAdded: 10, findFeeds: true, neverAdd: ['never.example'] }
+        outlets: { minKeptRuns: 3, maxAdded: 10, findFeeds: true, addByItself: true, neverAdd: ['never.example'] }
       }
     }
   }
@@ -464,7 +464,7 @@ describe('the whole configuration of a public bot (I-193)', () => {
           ],
           blocked: [],
           leaveOutRussia: false,
-          outlets: { minKeptRuns: 3, maxAdded: 0, findFeeds: true, neverAdd: [] }
+          outlets: { minKeptRuns: 3, maxAdded: 0, findFeeds: true, addByItself: true, neverAdd: [] }
         }
       }
     }

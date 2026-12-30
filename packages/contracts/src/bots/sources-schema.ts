@@ -100,6 +100,8 @@ export const botSourcesSchema = z
         minKeptRuns: positiveWhole.default(3),
         maxAdded: nonNegativeWhole.default(30),
         findFeeds: z.boolean().default(true),
+        /** Whether the bot's runs take new sources by themselves (28.8): on for every bot that exists; the service's own switch wins over it. */
+        addByItself: z.boolean().default(true),
         neverAdd: z.array(domain).default([])
       })
       .prefault({})

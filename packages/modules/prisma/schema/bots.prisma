@@ -17,6 +17,7 @@ model Bot {
   /// Set when its user deleted it; its runs and posts keep naming it
   deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz(3)
   versions       BotVersion[]
+  dismissed      BotDismissed[]
   draft          BotDraft?
   secrets        BotSecret[]
   /// The bot's own keys of the providers, beside the user's (task I-188)

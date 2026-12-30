@@ -119,6 +119,8 @@ export const CHANGE_ITEM_KEY = {
   OutletsMaxAdded: 'outletsMaxAdded',
   OutletsFindFeedsOn: 'outletsFindFeedsOn',
   OutletsFindFeedsOff: 'outletsFindFeedsOff',
+  OutletsAddOn: 'outletsAddOn',
+  OutletsAddOff: 'outletsAddOff',
   NeverAdd: 'neverAdd',
   ChannelLive: 'channelLive',
   ChannelTest: 'channelTest',
@@ -451,6 +453,12 @@ function sourceLines(configuration: BotConfiguration, marks: ChangeMarks): Lines
       outlets.findFeeds ? CHANGE_ITEM_KEY.OutletsFindFeedsOn : CHANGE_ITEM_KEY.OutletsFindFeedsOff,
       '',
       outlets.findFeeds
+    ),
+    line(
+      'outletsAddByItself',
+      outlets.addByItself ? CHANGE_ITEM_KEY.OutletsAddOn : CHANGE_ITEM_KEY.OutletsAddOff,
+      '',
+      outlets.addByItself
     ),
     ...outlets.neverAdd.map((site) =>
       line(`neverAdd:${site}`, CHANGE_ITEM_KEY.NeverAdd, site, site, privateMark(isPrivateSite(site)))

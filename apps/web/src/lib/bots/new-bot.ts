@@ -49,7 +49,7 @@ const setupOf = (
     sources: [googleNewsSourceOf(language)],
     blocked: [...blocking.blocked],
     leaveOutRussia: blocking.leaveOutRussia,
-    outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
+    outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, addByItself: true, neverAdd: [] }
   },
   itemLimit: 30,
   retention: { enabled: false, days: RETENTION_DAYS },

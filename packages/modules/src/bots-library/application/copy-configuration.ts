@@ -50,7 +50,8 @@ export function copiedDraftOf(bot: PublicBot): z.input<typeof createBotSchema> {
       include: settings.include,
       exclude: settings.exclude,
       languageNotes: settings.languageNotes,
-      sources: settings.searchSources,
+      // A copy takes new sites by itself whatever its author chose (28.8): the checkbox is the copy's owner's to switch off
+      sources: { ...settings.searchSources, outlets: { ...settings.searchSources.outlets, addByItself: true } },
       schedule: { times: settings.schedule.times },
       lookBackHours: settings.lookBackHours,
       itemLimit: settings.itemLimit,

@@ -60,3 +60,25 @@ model LibraryUse {
   @@index([botId])
   @@map("library_uses")
 }
+
+/// Whether the bots take new sources by themselves (28.8): one set for the whole service, on until an admin turns it off. With no row it is on.
+model OutletSettings {
+  /// Always 1: the settings are one set
+  id              Int      @id @default(1)
+  botsTakeSources Boolean  @default(true) @map("bots_take_sources")
+  updatedAt       DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("outlet_settings")
+}
+
+/// A site that a bot's user took off the bot's set (28.8): the runs never add it again, as a user who blocked it would see. The user's own choice, kept by the bot alone; a copy
+/// of the bot, or its snapshot, holds none. It goes with the bot, and with the user's adding of the site by hand.
+model BotDismissed {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  domain    String
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([botId, domain])
+  @@map("bot_dismissed_outlets")
+}

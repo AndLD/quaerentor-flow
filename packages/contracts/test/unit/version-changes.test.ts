@@ -464,7 +464,7 @@ const rich = ((): BotConfiguration => {
       ],
       blocked: ['.ru'],
       leaveOutRussia: true,
-      outlets: { minKeptRuns: 2, maxAdded: 5, findFeeds: false, neverAdd: ['n.example'] }
+      outlets: { minKeptRuns: 2, maxAdded: 5, findFeeds: false, addByItself: false, neverAdd: ['n.example'] }
     },
     destinations: [
       ...owner.destinations,
@@ -512,6 +512,8 @@ describe('every kind of line of the settings (I-204)', () => {
     expect(told).toContain(CHANGE_ITEM_KEY.ChannelOff)
     expect(told).toContain(CHANGE_ITEM_KEY.ReviewWaitNoExpiry)
     expect(told).toContain(CHANGE_ITEM_KEY.OutletsFindFeedsOff)
+    expect(JSON.stringify(came)).toContain(CHANGE_ITEM_KEY.OutletsAddOff)
+    expect(JSON.stringify(went)).toContain(CHANGE_ITEM_KEY.OutletsAddOn)
     expect(told).toContain(CHANGE_ITEM_KEY.LeaveOutRussiaOn)
     expect(told).toContain('BODY_KEY')
   })
