@@ -18,6 +18,7 @@ import {
   AUDIT_TARGET,
   checkFetchingServerSchema,
   fetcherNameSchema,
+  MAIN_FETCHER,
   FETCHER_PROBLEM,
   pauseFetchingServerSchema,
   PERMISSION,
@@ -45,6 +46,8 @@ import {
 
 /** The name of a server in a path, or 404 for what cannot be one. */
 function nameOf(name: string): string {
+  // The main server is named in a path to be refused, with its reason, and not to be unknown
+  if (name === MAIN_FETCHER) return name
   const parsed = fetcherNameSchema.safeParse(name)
   if (!parsed.success) throw new NotFoundException('No such fetching server')
   return parsed.data
@@ -105,7 +108,10 @@ export class AdminFetchingServersController {
   @Audited(AUDIT_ACTION.FetcherAdd, (call) => ({
     type: AUDIT_TARGET.FetchingServer,
     id: (call.body as AddFetchingServer).name,
-    change: { name: (call.body as AddFetchingServer).name, publicAddress: (call.body as AddFetchingServer).publicAddress }
+    change: {
+      name: (call.body as AddFetchingServer).name,
+      publicAddress: (call.body as AddFetchingServer).publicAddress
+    }
   }))
   add(@Body(new ZodValidationPipe(addFetchingServerSchema)) body: AddFetchingServer): Answer<AddedFetchingServer> {
     return answering(this.servers.add(body))

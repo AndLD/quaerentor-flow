@@ -34,7 +34,9 @@ export const FETCHER_PROBLEM = {
   /** The main server is neither paused nor taken away. */
   MainFixed: 'main-fixed',
   /** A rule names a source that is not one of the list. */
-  UnknownSource: 'unknown-source'
+  UnknownSource: 'unknown-source',
+  /** The service has no public key of the secrets, so it can seal none. */
+  SecretsNotConfigured: 'secrets-not-configured'
 } as const
 export type FetcherProblem = (typeof FETCHER_PROBLEM)[keyof typeof FETCHER_PROBLEM]
 

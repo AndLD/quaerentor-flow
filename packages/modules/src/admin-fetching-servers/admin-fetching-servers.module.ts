@@ -28,11 +28,12 @@ import { AdminFetchingServersController } from './interfaces/admin-fetching-serv
       provide: FETCHING_SERVERS_ADMIN,
       useFactory: (
         database: Database,
-        encrypter: SecretEncrypter,
+        encrypter: SecretEncrypter | null,
         clock: Clock,
         redisUrl: string | undefined
       ): FetchingServersAdmin => {
-        const counts: OutsideCounts = redisUrl === undefined ? new InMemoryOutsideCounts() : new RedisOutsideCounts(redisUrl)
+        const counts: OutsideCounts =
+          redisUrl === undefined ? new InMemoryOutsideCounts() : new RedisOutsideCounts(redisUrl)
         return new FetchingServersAdmin({
           store: new PrismaFetchingServers(database),
           encrypter,

@@ -76,10 +76,11 @@ export function mainReads(snapshot: FetchingSnapshot, source: string): boolean {
   )
 }
 
-/** The sources that no server reads by the rules of a snapshot, in the order of the list: a request of one fails with "no server may fetch it". */
-export function unreadOf(snapshot: FetchingSnapshot): string[] {
+/** The sources that no server reads by the rules of a snapshot (with `ignoringPauses`, as if every server worked), in the order of the list: a request of one fails with "no server may fetch it". */
+export function unreadOf(snapshot: FetchingSnapshot, ignoringPauses = false): string[] {
+  const servers = ignoringPauses ? snapshot.servers.map((server) => ({ ...server, paused: false })) : snapshot.servers
   return [...NAMED_SOURCES, FEEDS_SOURCE].filter(
-    (source) => !mainReads(snapshot, source) && !snapshot.servers.some((server) => mayRead(snapshot, server, source))
+    (source) => !mainReads(snapshot, source) && !servers.some((server) => mayRead(snapshot, server, source))
   )
 }
 

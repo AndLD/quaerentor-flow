@@ -104,7 +104,8 @@ const resolveAll = async (host: string): Promise<string[]> => {
 
 export interface FetchingServersAdminParts {
   readonly store: PrismaFetchingServers
-  readonly encrypter: SecretEncrypter
+  /** The public key's encrypter, or none where the service has no key: it can seal no secret then. */
+  readonly encrypter: SecretEncrypter | null
   readonly checks: FetcherChecks
   readonly states: FetcherStates
   readonly load: FetcherLoad
@@ -142,7 +143,11 @@ export class FetchingServersAdmin {
     })
     const rule = (name: string): FetchingRule | null => {
       const stored = Object.hasOwn(snapshot.rules, name) ? snapshot.rules[name] : undefined
-      return stored === undefined ? null : stored.kind === 'all' ? stored : { kind: stored.kind, sources: [...stored.sources] }
+      return stored === undefined
+        ? null
+        : stored.kind === 'all'
+          ? stored
+          : { kind: stored.kind, sources: [...stored.sources] }
     }
     return {
       version: snapshot.version,
@@ -198,10 +203,7 @@ export class FetchingServersAdmin {
     await this.refuseAddress(address)
     if (!/^[A-Za-z0-9.:_[\]-]{1,253}$/.test(publicAddress)) throw new FetcherRefusal(FETCHER_PROBLEM.PublicAddressEmpty)
     const secret = this.newSecret()
-    await this.parts.store.add(
-      { name, address, publicAddress, sealedSecret: this.parts.encrypter.encrypt(secret, fetcherSecretPlace(name)) },
-      false
-    )
+    await this.parts.store.add({ name, address, publicAddress, sealedSecret: this.sealed(secret, name) }, false)
     return { servers: await this.view(), secret, command: fetcherStartCommand(address, secret) }
   }
 
@@ -212,7 +214,8 @@ export class FetchingServersAdmin {
     if (problem !== undefined) throw new FetcherRefusal(problem)
     const host = new URL(address).hostname.replace(/^\[|\]$/g, '')
     const resolved = await (this.parts.resolve ?? resolveAll)(host)
-    if (resolved.some((found) => isMachineAddress(found, machine))) throw new FetcherRefusal(FETCHER_PROBLEM.AddressMachine)
+    if (resolved.some((found) => isMachineAddress(found, machine)))
+      throw new FetcherRefusal(FETCHER_PROBLEM.AddressMachine)
   }
 
   /** Checks a server, by a runner; a check that passes lets it be given sources, and pins its certificate when it had none. */
@@ -239,7 +242,8 @@ export class FetchingServersAdmin {
         rules[name] = { kind: 'all' }
         continue
       }
-      if (rule.sources.some((source) => !known.includes(source))) throw new FetcherRefusal(FETCHER_PROBLEM.UnknownSource)
+      if (rule.sources.some((source) => !known.includes(source)))
+        throw new FetcherRefusal(FETCHER_PROBLEM.UnknownSource)
       // In the order of the list, none twice
       rules[name] = { kind: rule.kind, sources: known.filter((source) => rule.sources.includes(source)) }
     }
@@ -270,9 +274,8 @@ export class FetchingServersAdmin {
   async replaceSecret(name: string): Promise<AddedFetchingServer> {
     const server = await this.serverNamed(name)
     const secret = this.newSecret()
-    await this.guarded(() =>
-      this.parts.store.replaceSecret(name, this.parts.encrypter.encrypt(secret, fetcherSecretPlace(name)))
-    )
+    const sealed = this.sealed(secret, name)
+    await this.guarded(() => this.parts.store.replaceSecret(name, sealed))
     return { servers: await this.view(), secret, command: fetcherStartCommand(server.address, secret) }
   }
 
@@ -284,10 +287,11 @@ export class FetchingServersAdmin {
       const open = (await this.parts.load.all()).get(name) ?? 0
       if (open > 0) throw new ServerIsBusy(open)
     }
-    const before = unreadOf(await this.parts.store.read())
+    // A paused server that alone reads a source leaves it unread only until it works again: taking it away leaves it so for good, which is refused all the same
+    const before = unreadOf(await this.parts.store.read(), true)
     await this.guarded(() =>
       this.parts.store.remove(name, (after) => {
-        const newly = unreadOf(after).filter((source) => !before.includes(source))
+        const newly = unreadOf(after, true).filter((source) => !before.includes(source))
         if (newly.length > 0) throw new SourcesWouldBeUnread(newly)
       })
     )
@@ -307,6 +311,11 @@ export class FetchingServersAdmin {
     } catch (error) {
       throw translated(error)
     }
+  }
+
+  private sealed(secret: string, name: string): string {
+    if (this.parts.encrypter === null) throw new FetcherRefusal(FETCHER_PROBLEM.SecretsNotConfigured)
+    return this.parts.encrypter.encrypt(secret, fetcherSecretPlace(name))
   }
 
   private newSecret(): string {
