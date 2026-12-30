@@ -1,7 +1,5 @@
 # Where the state of one environment is (record 0006): copy it to `development.backend.hcl` or `production.backend.hcl` beside this file
 # (git ignores them) and fill in what stands in <>. The keys are a profile of ~/.aws/credentials, never in this file.
-# For a second Oracle account (docs/operations/hosting.md, section 6) the bucket, the region, the profile and the endpoint stay these, which are
-# the state bucket's, and only the key is another: hosting/production-b.tfstate, so that the two states never meet.
 
 bucket  = "news-service-terraform-state"
 key     = "hosting/<development or production>.tfstate"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes a new server (deploy/terraform/hosting: Ubuntu 24.04) ready for the service; run it once, and again at will (it changes nothing twice):
+# Makes a new server (deploy/terraform/hosting or hosting-google: Ubuntu 24.04, x86_64 or arm64) ready for the service; run it once, and again at will (it changes nothing twice):
 #   ssh ubuntu@<server> sh -s -- <repository URL> <branch or commit> "<the deployment key's public line>" < deploy/service/server/prepare.sh
 # It installs Podman and Docker Compose from Ubuntu and age from its project's release (the pinned version and sums below), lets a user without root listen on the ports 80 and 443, keeps the user's services running
 # without a login, clones the repository to ~/quaerentor, makes /opt/quaerentor, admits the deployment key through ssh-gate.sh only, and

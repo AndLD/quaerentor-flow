@@ -20,28 +20,6 @@ variable "region" {
   default     = "eu-milan-1"
 }
 
-variable "availability_domain_number" {
-  description = "Which availability domain of the region the machines are made in, counted from 1. Milan and most other regions have one; Frankfurt and London have three. Set before the first apply: a VM that exists is never moved by it."
-  type        = number
-  default     = 1
-
-  validation {
-    condition     = contains([1, 2, 3], var.availability_domain_number)
-    error_message = "A region has one to three availability domains."
-  }
-}
-
-variable "ampere_availability_domain_number" {
-  description = "The same for the Ampere VM alone, to ask another domain for it when the first has no room (Oracle's own advice for \"out of host capacity\"); empty for the number above. A subnet is of the whole region, so the VM needs nothing else."
-  type        = number
-  default     = null
-
-  validation {
-    condition     = var.ampere_availability_domain_number == null || contains([1, 2, 3], coalesce(var.ampere_availability_domain_number, 1))
-    error_message = "A region has one to three availability domains."
-  }
-}
-
 variable "tenancy_ocid" {
   description = "The account (the tenancy), which holds the budget, the user of the files and, unless compartment_ocid says otherwise, everything."
   type        = string

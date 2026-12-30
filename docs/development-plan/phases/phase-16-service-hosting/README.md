@@ -7,7 +7,7 @@
 The service goes to production by record 0006, and the owner's bot is copied to it; the real channel moves from `packages/bot` later, at the owner's word, without a gap or a doubled post.
 Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`; 16.11 is in `0.2.2`, 16.10 comes after it, 16.12 before `0.2.16` and 16.13 after it, neither with code of the product, 16.9 after them, 16.7 in `0.3.0` (moved on 2026-12-27), and 16.5 when the owner says that `0.1.1` is out of support ([releases](../../releases.md)).
 
-**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.11, 16.10, 16.12, 16.13, 16.9, 16.7, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the service is compared with `0.1.1` and the owner's bot is copied to a test chat, the server moves to another account and the website to its own domain, the whole service is accepted there, the email sender comes, and the real channel moves last, at the owner's word.
+**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.11, 16.10, 16.12, 16.13, 16.9, 16.7, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the service is compared with `0.1.1` and the owner's bot is copied to a test chat, the server moves to Google Cloud and the website to its own domain, the whole service is accepted there, the email sender comes, and the real channel moves last, at the owner's word.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -23,7 +23,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.9](./16.9.md) | The owner accepts every version from `0.2.0` to `0.2.16` on production, all at once: sign-up, a bot, its runs and posts, the admin area and the website, on a phone and a desktop | C1 | 3 | ⬜ |
 | [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | ✅ |
 | [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | ✅ |
-| [16.12](./16.12.md) | Move production's server to a new Oracle account before 2027-01-01, with the site, the bots' schedules and the backups going on, and take the old machine away | C3 | 3 | 🟡 |
+| [16.12](./16.12.md) | Move production's server to a VM in Google Cloud before 2027-01-01, with the site, the bots' schedules and the backups going on, and take the old machine away | C3 | 3 | ⬜ |
 | [16.13](./16.13.md) | Buy `quaerentor.com` and move the website to it, with the old address leading to the new one for a year | C2 | 2 | ⬜ |
 <!-- phase-tasks:end -->
 

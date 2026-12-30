@@ -21,9 +21,6 @@ locals {
   layout = local.layouts[var.capacity]
   hosts  = { for name in local.layout.hosts : name => local.machines[name] }
 
-  # The availability domain of each machine; only the Ampere VM may ask for another (Oracle's capacity is by domain)
-  domain_number = { for name, machine in local.machines : name => name == "service" ? coalesce(var.ampere_availability_domain_number, var.availability_domain_number) : var.availability_domain_number }
-
   # What Oracle has now, whatever the state says: a machine that is stopped is still lost when it is removed
   present = [for instance in data.oci_core_instances.now.instances : instance.display_name if !contains(["TERMINATED", "TERMINATING"], instance.state)]
   running = [for instance in data.oci_core_instances.now.instances : instance.display_name if instance.state == "RUNNING"]
@@ -65,7 +62,7 @@ resource "oci_core_instance" "host" {
   for_each = local.hosts
 
   compartment_id       = local.compartment
-  availability_domain  = data.oci_identity_availability_domains.all.availability_domains[local.domain_number[each.key] - 1].name
+  availability_domain  = data.oci_identity_availability_domains.all.availability_domains[0].name
   display_name         = "${local.name}-${each.key}"
   shape                = each.value.shape
   preserve_boot_volume = false
@@ -115,13 +112,7 @@ resource "oci_core_instance" "host" {
 
   lifecycle {
     # A newer image, another key or another first start would replace the VM with everything on it
-    # A VM stays in the domain it was made in: the number of the domain matters for the one that is not made yet
-    ignore_changes = [source_details[0].source_id, metadata, availability_domain]
-
-    precondition {
-      condition     = local.domain_number[each.key] <= length(data.oci_identity_availability_domains.all.availability_domains)
-      error_message = "This region has ${length(data.oci_identity_availability_domains.all.availability_domains)} availability domain(s), and ${each.key} asks for number ${local.domain_number[each.key]}."
-    }
+    ignore_changes = [source_details[0].source_id, metadata]
 
     # Oracle may have no room for the new VM, and Terraform would remove the old one all the same
     precondition {
