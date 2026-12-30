@@ -1,5 +1,5 @@
 import { BOT_LANGUAGE, type BotLanguage, SOURCE_KIND } from './configuration-terms.js'
-import { GOOGLE_NEWS_RSS_URL, type Source } from './sources-schema.js'
+import { BING_NEWS_RSS_URL, GOOGLE_NEWS_RSS_URL, type Source } from './sources-schema.js'
 
 /** The edition of Google News that each language reads (the product's bots, Language). */
 const EDITION: Readonly<Record<BotLanguage, { hl: string; gl: string; ceid: string }>> = {
@@ -26,4 +26,30 @@ export const googleNewsSourceOf = (language: BotLanguage): Source => ({
   edition: EDITION[language],
   url: GOOGLE_NEWS_RSS_URL,
   requestSpacingMs: 2000
+})
+
+/**
+ * The market of Bing News that each language reads (28.6), found by a search of each against the real feed: Bing has the markets `uk-UA` and `ru-UA` (Russian in
+ * Ukraine, as the edition of Google News is), and the country of each of the other four, as the editions of Google News are.
+ */
+const MARKET: Readonly<Record<BotLanguage, string>> = {
+  [BOT_LANGUAGE.Ukrainian]: 'uk-UA',
+  [BOT_LANGUAGE.English]: 'en-US',
+  [BOT_LANGUAGE.Russian]: 'ru-UA',
+  [BOT_LANGUAGE.French]: 'fr-FR',
+  [BOT_LANGUAGE.German]: 'de-DE',
+  [BOT_LANGUAGE.Polish]: 'pl-PL'
+}
+
+/** The market of Bing News of a language of the posts. */
+export const bingMarketOf = (language: BotLanguage): string => MARKET[language]
+
+/** The keyless source of Bing News, in the market of a language: what a bot gets when its user switches the source on (it is off in every bot until then). */
+export const bingNewsSourceOf = (language: BotLanguage): Source => ({
+  id: 'bing-news',
+  kind: SOURCE_KIND.BingNewsRss,
+  enabled: true,
+  ...FIRST_SEARCH_BUDGET,
+  market: MARKET[language],
+  url: BING_NEWS_RSS_URL
 })

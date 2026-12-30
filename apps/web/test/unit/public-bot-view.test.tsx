@@ -451,6 +451,15 @@ describe('the whole configuration of a public bot (I-193)', () => {
               url: 'https://news.google.com/rss/search',
               requestSpacingMs: 2000
             },
+            {
+              id: 'bing-news',
+              kind: 'bing-news-rss',
+              enabled: false,
+              maxCandidates: 10,
+              searchesPerRun: 2,
+              market: 'uk-UA',
+              url: 'https://www.bing.com/news/search'
+            },
             { id: 'rss', kind: 'rss', enabled: false, maxCandidates: 30, feeds: [] }
           ],
           blocked: [],
@@ -470,13 +479,16 @@ describe('the whole configuration of a public bot (I-193)', () => {
     expect(items).toHaveTextContent('Searches in: rss, tavily')
     expect(items).toHaveTextContent('🔎')
     expect(screen.queryByTestId('public-secrets')).toBeNull()
-    expect(screen.getAllByTestId('public-search-source')).toHaveLength(5)
+    expect(screen.getAllByTestId('public-search-source')).toHaveLength(6)
     const search = screen.getByTestId('public-search-sources')
     expect(search).toHaveTextContent('Only sites: a.example')
     expect(search).toHaveTextContent('Only the language uk')
     expect(search).toHaveTextContent('Language: en')
     expect(search).toHaveTextContent('uk · UA · UA:uk')
     expect(search).toHaveTextContent('https://news.google.com/rss/search')
+    expect(search).toHaveTextContent('Bing News · off')
+    expect(search).toHaveTextContent('Market: uk-UA')
+    expect(search).toHaveTextContent('https://www.bing.com/news/search')
     expect(search).not.toHaveTextContent('Blocked sites')
     expect(search).not.toHaveTextContent('Leaves out the media of Russia')
   })

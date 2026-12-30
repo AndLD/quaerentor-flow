@@ -1,17 +1,24 @@
 /** The source of Google News' searches: the first one that goes through the door (28.1). */
 export const GOOGLE_NEWS_SOURCE = 'google-news'
 
+/** The source of Bing News' searches (28.6): a second search of the news of the world, which a bot's user switches on. */
+export const BING_NEWS_SOURCE = 'bing-news'
+
 /** The source of Tavily's searches (28.3): counted for each key, whose requests carry it. */
 export const TAVILY_SOURCE = 'tavily'
 
 /** The host of Google News' feed: a bot whose source asks another address (a user may set it) is not Google News, and takes none of its turns. */
 const GOOGLE_NEWS_HOST = 'news.google.com'
 
-/** The source that an address of a feed belongs to: Google News by its name, any other by the host that is asked. */
+/** The host of Bing News' feed, which a bot whose source asks another address (a user may set it) does not take the turns of either. */
+const BING_NEWS_HOST = 'www.bing.com'
+
+/** The source that an address of a feed belongs to: Google News and Bing News by their names, any other by the host that is asked. */
 export function sourceOfAddress(address: string): string {
   const host = URL.parse(address)?.hostname.toLowerCase()
   if (host === undefined) return address
-  return host === GOOGLE_NEWS_HOST ? GOOGLE_NEWS_SOURCE : host
+  if (host === GOOGLE_NEWS_HOST) return GOOGLE_NEWS_SOURCE
+  return host === BING_NEWS_HOST ? BING_NEWS_SOURCE : host
 }
 
 /** The public address of the main server, which fetches built in: the only one until the fetching servers of 28.4. */
@@ -44,9 +51,16 @@ export interface SourceLimit {
 /** A source that nothing holds back: its requests go at once and Redis is not asked. */
 export const NO_LIMIT: SourceLimit = { pause: null, perMinute: null, perHour: null, atOnce: null, tries: DEFAULT_TRIES }
 
-/** The limits of the code, which a row of the table of limits replaces (28.5): all are off but Google News', 2 to 3 seconds apart. */
+/** The pause between two requests of an unofficial feed of news: 2 to 3 seconds, each drawn at random (record 0015). */
+const NEWS_FEED_PAUSE: PauseRange = { fromMs: 2000, toMs: 3000 }
+
+/**
+ * The limits of the code, which a row of the table of limits replaces (28.5): all are off but those of Google News and of Bing News, 2 to 3 seconds apart
+ * (Bing's own limit is unknown, so it starts with Google's, 28.6).
+ */
 export const DEFAULT_LIMITS: Readonly<Record<string, SourceLimit>> = {
-  [GOOGLE_NEWS_SOURCE]: { ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } }
+  [GOOGLE_NEWS_SOURCE]: { ...NO_LIMIT, pause: NEWS_FEED_PAUSE },
+  [BING_NEWS_SOURCE]: { ...NO_LIMIT, pause: NEWS_FEED_PAUSE }
 }
 
 export function isUnlimited(limit: SourceLimit): boolean {

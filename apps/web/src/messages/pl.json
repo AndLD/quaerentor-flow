@@ -1552,11 +1552,13 @@
       "source": {
         "tavily": "Wyszukiwanie w internecie (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Kanały RSS wydawców"
       },
       "sourceHint": {
         "tavily": "Przeszukuje cały internet za pomocą Twojego własnego klucza Tavily.",
         "google-news-rss": "Przeszukuje Google News według tytułów. Nie wymaga klucza.",
+        "bing-news-rss": "Przeszukuje Bing News według tytułów, jako dodatek do Google News: znajduje mniej wiadomości. Nie wymaga klucza.",
         "rss": "Czyta kanały RSS bota i zostawia to, co pasuje do jego zapytań."
       },
       "noTavilyKey": "Wymaga klucza Tavily, a ani ten bot, ani Twoje konto go nie ma.",
@@ -2205,6 +2207,7 @@
       "sourceKind": {
         "tavily": "wyszukiwanie w internecie",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "kanały RSS"
       },
       "change": {
@@ -4323,6 +4326,7 @@
     "firstOf": "Pierwsze {shown} z {total} hostów.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Kanały i strony"
     },
     "setByAdmin": "Ustawił admin.",
@@ -4682,6 +4686,7 @@
     "kinds": {
       "tavily": "Wyszukiwanie w internecie (Tavily)",
       "google-news-rss": "Kanał Google News",
+      "bing-news-rss": "Kanał Bing News",
       "rss": "Kanały RSS wydawców"
     },
     "feeds": "{count, plural, one {# kanał RSS} few {# kanały RSS} many {# kanałów RSS} other {# kanału RSS}}",
@@ -5071,6 +5076,7 @@
         "kind": {
           "tavily": "Wyszukiwanie w internecie (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Kanały RSS"
         },
         "on": "włączone",
@@ -5080,6 +5086,7 @@
         "language": "Język: {code}",
         "languageStrict": "Tylko język {code}",
         "edition": "Wydanie: {edition}",
+        "market": "Rynek: {market}",
         "blocked": "Zablokowane strony: {sites}",
         "leaveOutRussia": "Pomija media z Rosji",
         "outlets": "Wydawcy znalezieni przez jego uruchomienia: zachowywani po {kept, plural, one {# uruchomieniu} few {# uruchomieniach} many {# uruchomieniach} other {# uruchomienia}}, dodawanych do {added}.",

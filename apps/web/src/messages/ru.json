@@ -1552,11 +1552,13 @@
       "source": {
         "tavily": "Поиск в интернете (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Ленты изданий"
       },
       "sourceHint": {
         "tavily": "Ищет во всем интернете с вашим собственным ключом Tavily.",
         "google-news-rss": "Ищет в Google News по заголовкам. Ключ не нужен.",
+        "bing-news-rss": "Ищет в Bing News по заголовкам как дополнение к Google News: находит меньше новостей. Ключ не нужен.",
         "rss": "Читает ленты бота и оставляет то, что подходит к его запросам."
       },
       "noTavilyKey": "Нужен ключ Tavily, а у этого бота и в вашем аккаунте его нет.",
@@ -2205,6 +2207,7 @@
       "sourceKind": {
         "tavily": "веб-поиск",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "ленты"
       },
       "change": {
@@ -4323,6 +4326,7 @@
     "firstOf": "Первые {shown} из {total} хостов.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Ленты и сайты"
     },
     "setByAdmin": "Задано админом.",
@@ -4682,6 +4686,7 @@
     "kinds": {
       "tavily": "Веб-поиск (Tavily)",
       "google-news-rss": "Лента Google News",
+      "bing-news-rss": "Лента Bing News",
       "rss": "Ленты изданий"
     },
     "feeds": "{count, plural, one {# лента} few {# ленты} many {# лент} other {# ленты}}",
@@ -5071,6 +5076,7 @@
         "kind": {
           "tavily": "Поиск в интернете (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Ленты"
         },
         "on": "включено",
@@ -5080,6 +5086,7 @@
         "language": "Язык: {code}",
         "languageStrict": "Только язык {code}",
         "edition": "Издание: {edition}",
+        "market": "Рынок: {market}",
         "blocked": "Заблокированные сайты: {sites}",
         "leaveOutRussia": "Исключает медиа России",
         "outlets": "Издания, найденные его запусками: хранятся после {kept, plural, one {# запуска} few {# запусков} many {# запусков} other {# запуска}}, добавляется до {added}.",

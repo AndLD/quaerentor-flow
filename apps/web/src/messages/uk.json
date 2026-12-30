@@ -1552,11 +1552,13 @@
       "source": {
         "tavily": "Пошук в інтернеті (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Стрічки видань"
       },
       "sourceHint": {
         "tavily": "Шукає в усьому інтернеті з вашим власним ключем Tavily.",
         "google-news-rss": "Шукає в Google News за заголовками. Ключ не потрібен.",
+        "bing-news-rss": "Шукає в Bing News за заголовками, як доповнення до Google News: знаходить менше новин. Ключ не потрібен.",
         "rss": "Читає стрічки бота й лишає те, що підходить до його запитів."
       },
       "noTavilyKey": "Потрібен ключ Tavily, а в цього бота й у вашому акаунті його немає.",
@@ -2205,6 +2207,7 @@
       "sourceKind": {
         "tavily": "вебпошук",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "стрічки"
       },
       "change": {
@@ -4323,6 +4326,7 @@
     "firstOf": "Перші {shown} із {total} хостів.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Стрічки й сайти"
     },
     "setByAdmin": "Задано адміном.",
@@ -4682,6 +4686,7 @@
     "kinds": {
       "tavily": "Вебпошук (Tavily)",
       "google-news-rss": "Стрічка Google News",
+      "bing-news-rss": "Стрічка Bing News",
       "rss": "Стрічки видань"
     },
     "feeds": "{count, plural, one {# стрічка} few {# стрічки} many {# стрічок} other {# стрічки}}",
@@ -5071,6 +5076,7 @@
         "kind": {
           "tavily": "Пошук в інтернеті (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Стрічки"
         },
         "on": "увімкнено",
@@ -5080,6 +5086,7 @@
         "language": "Мова: {code}",
         "languageStrict": "Лише мова {code}",
         "edition": "Видання: {edition}",
+        "market": "Ринок: {market}",
         "blocked": "Заблоковані сайти: {sites}",
         "leaveOutRussia": "Виключає медіа Росії",
         "outlets": "Видання, знайдені його запусками: зберігаються після {kept, plural, one {# запуску} few {# запусків} many {# запусків} other {# запуску}}, додається до {added}.",

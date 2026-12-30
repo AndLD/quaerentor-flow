@@ -137,7 +137,7 @@ describe("the API's fetching servers of the admin area", () => {
     expect(answer.headers.get('cache-control')).toBe('no-store')
     expect(fetchingServersSchema.parse(answer.body)).toMatchObject({
       version: 0,
-      sources: ['google-news', 'feeds'],
+      sources: ['google-news', 'bing-news', 'feeds'],
       servers: [{ name: 'main', main: true, reads: { kind: 'all' } }]
     })
   })

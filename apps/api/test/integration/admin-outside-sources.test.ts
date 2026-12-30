@@ -91,7 +91,7 @@ describe("the API's outside sources of the admin area", () => {
   it('lists the sources that have a name, with the default limit of the code, and the fetching servers with the main one first, for outside.manage', async () => {
     const list = outsideSourcesSchema.parse((await call(MANAGER, 'GET', '/admin/outside-sources')).body)
 
-    expect(list.sources.map(({ id }) => id)).toEqual(['google-news'])
+    expect(list.sources.map(({ id }) => id)).toEqual(['google-news', 'bing-news'])
     expect(list.sources[0]).toMatchObject({
       named: true,
       changed: false,

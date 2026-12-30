@@ -203,7 +203,7 @@ The owner may **hand a bot over** to another user, who then owns it.
 - **French, German and Polish** each have a pack like that of Russian: the instructions to the model, the summary, the dates and the weekdays in the language
   (`26 décembre` and `samedi`, `26. Dezember` and `Samstag`, `26 grudnia` and `sobota`), the names of the parts of the day, the first template ("L'essentiel du {date}",
   "Das Wichtigste vom {date}", "Najważniejsze z {date}") and the sample post of the editor. A bot reads the edition of Google News of the country the language is of (France, Germany,
-  Poland: `hl=fr, gl=FR`, `hl=de, gl=DE`, `hl=pl, gl=PL`) and its model writes the queries of a topic in the language; the section of a site that a feed is looked for in is `/fr`, `/de` or `/pl`.
+  Poland: `hl=fr, gl=FR`, `hl=de, gl=DE`, `hl=pl, gl=PL`) and Bing News, once its user switches it on, the market of the language (`uk-UA`, `en-US`, `ru-UA`, `fr-FR`, `de-DE`, `pl-PL`); its model writes the queries of a topic in the language; the section of a site that a feed is looked for in is `/fr`, `/de` or `/pl`.
   **The check of the language** cannot tell these languages and English by their letters, which they share. **A post** is judged by the model's own answer on every text, with the Cyrillic
   letters the one letter that is forbidden (no Latin letter is, since names carry them). **A text a person writes into a form, the titles of a feed and a sentence** are judged without
   the model, by the common words of each language and the letters that mark it (`ąćęłńóśźż`, `äöüß`, `àâçéèêëîïôùûÿ`), where at least two words give the evidence and it is twice that of any other

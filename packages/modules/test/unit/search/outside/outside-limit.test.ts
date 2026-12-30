@@ -49,8 +49,9 @@ describe('the limit of a source', () => {
     expect(isUnlimited(limit)).toBe(false)
   })
 
-  it('has by default no limit but a pause of 2 to 3 seconds for Google News', () => {
-    expect(DEFAULT_LIMITS).toEqual({ [GOOGLE_NEWS_SOURCE]: { ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } } })
+  it('has by default no limit but a pause of 2 to 3 seconds for Google News and for Bing News', () => {
+    const pause = { ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } }
+    expect(DEFAULT_LIMITS).toEqual({ [GOOGLE_NEWS_SOURCE]: pause, 'bing-news': pause })
   })
 })
 
