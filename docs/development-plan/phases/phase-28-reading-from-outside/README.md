@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart (19 SP)
+# Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; and Bing News as a second search with no key (24 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -8,7 +8,7 @@ Asked by the owner on 2026-12-30, after Google News refused some bots with a 429
 This phase builds one system for every request that reads from outside ([record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md)): it begins inside the backend, and its fetching can move to a server of its own, on
 the same VM or on another, one or several. The channels of Telegram (phase 23, `0.4.0`) use it and build none of it. Release: `0.2.15` ([releases](../../releases.md)). **Not started before the owner's word.**
 
-**Execution order:** 28.1 first; then 28.2 and 28.4 side by side; then 28.3 and 28.5.
+**Execution order:** 28.1 first; then 28.2 and 28.4 side by side; then 28.3, 28.5 and 28.6; 28.7 last.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -18,11 +18,13 @@ the same VM or on another, one or several. The channels of Telegram (phase 23, `
 | [28.3](./28.3.md) | Send the feeds, Tavily, the users' data requests and the checks of the library through the door, so that nothing reads from outside around it | C2 | 3 | ⬜ |
 | [28.4](./28.4.md) | Let the fetching run apart as a small server, a fetcher, one or several, on the same VM or another, by settings alone; off on production | C3 | 5 | ⬜ |
 | [28.5](./28.5.md) | Give the admin area a page of the outside sources: each one's limit to change or switch off, its queue, its refusals and its fetcher | C2 | 3 | ⬜ |
+| [28.6](./28.6.md) | Let a bot search Bing News too, a source with no key beside Google News, which its user switches on | C2 | 3 | ⬜ |
+| [28.7](./28.7.md) | Let an admin choose which sources a new bot starts with: Google News, on at first, and Bing News, off at first | C2 | 2 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
 
-**Exit criteria:** No request that reads from outside goes around the door; a run that Google News refuses once still gets the rest of its searches; an admin sees each source's queue and refusals, and changes or switches off its limit without a release; the same reads work with the fetching built in, with one fetcher in a container of its own and with two, by settings alone; production runs with the fetching built in.
+**Exit criteria:** No request that reads from outside goes around the door; a run that Google News refuses once still gets the rest of its searches; an admin sees each source's queue and refusals, and changes or switches off its limit without a release; the same reads work with the fetching built in, with one fetcher in a container of its own and with two, by settings alone; production runs with the fetching built in; a bot finds news by Bing News when its user switches it on, and an admin chooses which of the two a new bot starts with.
 
 ## Implementation log
 

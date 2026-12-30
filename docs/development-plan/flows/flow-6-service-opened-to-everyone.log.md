@@ -3926,3 +3926,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-30 02:50 — decision D2: two gaps of the tries are closed (28.2, 28.5)
 - **By the owner, on 2026-12-30:** "Add both fixes", to the two gaps that the orchestrator found in the plan
 - **Choice:** the wait for a turn is not counted in the ten minutes that a run may wait for a source; a web page in place of a feed is a failed answer, and from Google News a 429; a feed with no items is only counted, on the page of the admins. No change of a size, a step or a row. Step 10p stays held · **Decided by:** owner (both), orchestrator (the wording of the rules)
+
+### 2026-12-30 03:14 — decision D2: Bing News and the sources of a new bot join `0.2.15` (28.6, 28.7)
+- **By the owner, on 2026-12-30:** "Add Bing News to 0.2.15, it should be off by default for now. But these sources default flags should also be configurable from Admin area"
+- **Choice:** 28.6 (3 SP) beside 28.3 and 28.5 in their row, 28.7 (2 SP) in a row of its own after them, since it needs both; step 10p is 24 SP and the flow 627. The default is for new bots alone; one of the two stays on. Step 10p stays held · **Decided by:** owner (the source, its default and the switches), orchestrator (the split, the pause, the rule of the last one)
