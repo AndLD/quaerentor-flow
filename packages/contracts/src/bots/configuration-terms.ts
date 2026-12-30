@@ -33,7 +33,13 @@ export type DestinationMode = (typeof DESTINATION_MODE)[keyof typeof DESTINATION
 export const DIGEST_CHANNEL = 'private-chat'
 
 /** The kinds of the sources of the search (task 8.1 of 0.1.0). */
-export const SOURCE_KIND = { Tavily: 'tavily', GoogleNewsRss: 'google-news-rss', Rss: 'rss' } as const
+export const SOURCE_KIND = {
+  Tavily: 'tavily',
+  GoogleNewsRss: 'google-news-rss',
+  /** Bing News' RSS feed (28.6): a search with no key beside Google News, which a user switches on. */
+  BingNewsRss: 'bing-news-rss',
+  Rss: 'rss'
+} as const
 export type SourceKind = (typeof SOURCE_KIND)[keyof typeof SOURCE_KIND]
 
 /** The formatting of a line of a post. */

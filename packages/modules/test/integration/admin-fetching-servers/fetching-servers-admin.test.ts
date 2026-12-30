@@ -112,7 +112,7 @@ describe('the fetching servers in the admin area', () => {
   it('lists the main server alone at first, reading everything, with the sources that a server reads by', async () => {
     const view = await admin.view()
 
-    expect(view).toMatchObject({ version: 0, sources: ['google-news', 'feeds'], now: NOW.toISOString() })
+    expect(view).toMatchObject({ version: 0, sources: ['google-news', 'bing-news', 'feeds'], now: NOW.toISOString() })
     expect(view.servers).toEqual([
       expect.objectContaining({
         name: 'main',
@@ -258,13 +258,16 @@ describe('the fetching servers in the admin area', () => {
 
     it('refuses a save that leaves a source with no server, with its name, and changes neither server', async () => {
       const version = await checkedServers()
-      await admin.saveRules({ readAtVersion: version, rules: { main: only('feeds'), second: only('google-news') } })
+      await admin.saveRules({
+        readAtVersion: version,
+        rules: { main: only('feeds'), second: only('google-news', 'bing-news') }
+      })
       const before = await store.read()
 
       const refused = await admin
         .saveRules({
           readAtVersion: before.version,
-          rules: { main: only('feeds'), second: only('google-news'), third: only('google-news') }
+          rules: { main: only('feeds'), second: only('google-news', 'bing-news'), third: only('google-news') }
         })
         .then(
           () => undefined,
@@ -282,10 +285,10 @@ describe('the fetching servers in the admin area', () => {
           (error: unknown) => error
         )
       expect(nobody).toBeInstanceOf(SourcesWouldBeUnread)
-      expect((nobody as SourcesWouldBeUnread).sources).toEqual(['google-news'])
+      expect((nobody as SourcesWouldBeUnread).sources).toEqual(['google-news', 'bing-news'])
       expect((await store.read()).rules).toEqual({
         main: only('feeds'),
-        second: only('google-news'),
+        second: only('google-news', 'bing-news'),
         third: only('google-news')
       })
     })
@@ -322,7 +325,7 @@ describe('the fetching servers in the admin area', () => {
 
     it('refuses a rule that names what is not a source, a server that is not in the list, and keeps the list in its order', async () => {
       const version = await checkedServers()
-      expect(await refusal(admin.saveRules({ readAtVersion: version, rules: { second: only('bing-news') } }))).toBe(
+      expect(await refusal(admin.saveRules({ readAtVersion: version, rules: { second: only('not-a-source') } }))).toBe(
         FETCHER_PROBLEM.UnknownSource
       )
       expect(await refusal(admin.saveRules({ readAtVersion: version, rules: { ghost: only('feeds') } }))).toBe(

@@ -220,7 +220,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   resend while a run or another resend of that bot is working.
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
-- **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
+- **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, Bing News, the feeds of outlets) is switched
   on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's and marked as an admin's, so that a run reads it at once.
 - **The versions of a bot's settings** (`bots.view`, I-205): the bot's page links to the table of the history (I-204: [bots](./bots.md)), read for any bot; the user's own page of it is closed since I-222, so the admins alone read it. For a version that an admin made (a source switched off, or the address of a feed that the bot uses changed) the page names the admin, found in the
   audit log: the entries of a switch of a source of that bot or of a change of a feed's address in the two minutes after it: one admin's entries name the admin; when none stands there,

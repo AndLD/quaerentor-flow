@@ -57,6 +57,8 @@ function sourceOf(source: Source): Source {
       }
     case SOURCE_KIND.GoogleNewsRss:
       return { ...shownOf('googleNews', source), edition: shownOf('edition', source.edition) }
+    case SOURCE_KIND.BingNewsRss:
+      return shownOf('bingNews', source)
     case SOURCE_KIND.Rss:
       return { ...shownOf('rss', source), feeds: source.feeds.map((feed) => shownOf('feed', feed)) }
   }

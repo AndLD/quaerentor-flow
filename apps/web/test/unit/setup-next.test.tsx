@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { NextStepCard } from '../../src/components/bots/test/next-step-card'
 import { canTestAgain } from '../../src/components/bots/test/quick-change-form'
 import { quickDraftOf, quickTopicsOf, withQuick } from '../../src/lib/bots/quick-draft'
-import { googleNewsSourceOf } from '../../src/lib/bots/default-sources'
+import { bingNewsSourceOf, googleNewsSourceOf } from '../../src/lib/bots/default-sources'
 import { createApiClient } from '../../src/lib/api/client'
 import { startTestRun } from '../../src/lib/bots/start-test'
 import { json, refusal, stubApi } from './api-stub'
@@ -91,6 +91,25 @@ describe('the short form of a bot’s settings', () => {
     const { configuration } = withQuick(own, { ...quickDraftOf(own, 'x'), language: 'en' })
 
     expect(configuration.sources.sources[0]).toEqual(expect.objectContaining(googleNewsSourceOf('uk')))
+  })
+
+  it('moves the market of Bing News with the language, as the edition of Google News, and leaves a market that the user set otherwise', () => {
+    const withBing = (language: 'uk' | 'en', market?: string): BotConfiguration => ({
+      ...made.configuration,
+      language,
+      sources: {
+        ...made.configuration.sources,
+        sources: [{ ...googleNewsSourceOf(language) }, { ...bingNewsSourceOf(language), ...(market && { market }) }]
+      }
+    })
+
+    const moved = withQuick(withBing('en'), { ...quickDraftOf(withBing('en'), 'x'), language: 'de' }).configuration
+    expect(moved.sources.sources[1]).toEqual(expect.objectContaining({ kind: 'bing-news-rss', market: 'de-DE' }))
+    expect(moved.sources.sources[0]).toEqual(expect.objectContaining(googleNewsSourceOf('de')))
+
+    const own = withBing('en', 'en-GB')
+    const kept = withQuick(own, { ...quickDraftOf(own, 'x'), language: 'de' }).configuration
+    expect(kept.sources.sources[1]).toEqual(expect.objectContaining({ market: 'en-GB' }))
   })
 
   it.each([

@@ -185,6 +185,7 @@ The owner's answer (2026-12-12):
 - The micro VM that runs 0.1.0 joins production's fallback only after production moves to the service ([16.5](../../phases/phase-16-service-hosting/16.5.md)).
   **Changed by the owner on 2026-12-19:** that VM runs `0.1.1`, which is supported, and is not reused for anything, a development environment
   included, until the owner says that `0.1.1` is out of support.
+- **Changed by the owner on 2026-12-30:** production's server leaves the paid E5 machine, before that trial ends on 2027-01-01, for one Lightsail machine in the AWS account that holds the sign-in (`medium_3_0` in Frankfurt, deleted by a scheduler on a day given before its credit ends; [16.12](../../phases/phase-16-service-hosting/16.12.md), the code in `deploy/terraform/hosting-aws`). The buckets of the files and of the backups stay in Oracle's storage, and the VM of `0.1.1` where it is.
 - Splitting the work across other free services (the web app on Cloudflare Workers, development on Google Cloud's e2-micro), the register's
   third option, is not taken.
 - **The risk of the second account** is [R20](../risk-register.md): Oracle's Free Tier terms, as far as known, allow one free account per

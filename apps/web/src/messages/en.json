@@ -1553,11 +1553,13 @@
       "source": {
         "tavily": "Web search (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Feeds of outlets"
       },
       "sourceHint": {
         "tavily": "Searches the whole web with your own Tavily key.",
         "google-news-rss": "Searches Google News by titles. Needs no key.",
+        "bing-news-rss": "Searches Bing News by titles, as an addition to Google News: it finds fewer news. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
       "noTavilyKey": "Needs a Tavily key, and neither this bot nor your account has one.",
@@ -2206,6 +2208,7 @@
       "sourceKind": {
         "tavily": "web search",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "feeds"
       },
       "change": {
@@ -4326,6 +4329,7 @@
     "firstOf": "The first {shown} of {total} hosts.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Feeds and sites"
     },
     "setByAdmin": "Set by an admin.",
@@ -4685,6 +4689,7 @@
     "kinds": {
       "tavily": "Web search (Tavily)",
       "google-news-rss": "Google News feed",
+      "bing-news-rss": "Bing News feed",
       "rss": "Feeds of outlets"
     },
     "feeds": "{count, plural, one {# feed} other {# feeds}}",
@@ -5113,6 +5118,7 @@
         "kind": {
           "tavily": "Web search (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Feeds"
         },
         "on": "on",
@@ -5122,6 +5128,7 @@
         "language": "Language: {code}",
         "languageStrict": "Only the language {code}",
         "edition": "Edition: {edition}",
+        "market": "Market: {market}",
         "blocked": "Blocked sites: {sites}",
         "leaveOutRussia": "Leaves out the media of Russia",
         "outlets": "Outlets found by its runs: kept after {kept, plural, one {# run} other {# runs}}, up to {added} added.",

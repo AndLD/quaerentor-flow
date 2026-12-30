@@ -944,6 +944,7 @@ export {
 } from './bots/fixed-item-editor.js'
 export {
   blockedSiteSchema,
+  BING_NEWS_RSS_URL,
   botSourcesSchema,
   GOOGLE_NEWS_RSS_URL,
   insecureFeedsOf,
@@ -1279,7 +1280,7 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
-export { FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
+export { bingMarketOf, bingNewsSourceOf, FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,

@@ -36,6 +36,12 @@ function SourceLine({ source }: { source: Source }): JSX.Element {
           <TypedAddress address={source.url} />
         </>
       )}
+      {source.kind === 'bing-news-rss' && (
+        <>
+          <p className="text-sm break-all">{t('market', { market: source.market })}</p>
+          <TypedAddress address={source.url} />
+        </>
+      )}
       {source.kind === 'rss' && (
         <ul className="grid gap-1">
           {source.feeds.map((feed) => (

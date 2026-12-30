@@ -1553,11 +1553,13 @@
       "source": {
         "tavily": "Recherche sur le web (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Flux de médias"
       },
       "sourceHint": {
         "tavily": "Cherche sur tout le web avec votre propre clé Tavily.",
         "google-news-rss": "Cherche dans Google News par titres. Aucune clé n’est nécessaire.",
+        "bing-news-rss": "Cherche dans Bing News par titres, en complément de Google News : il trouve moins d’actualités. Aucune clé n’est nécessaire.",
         "rss": "Lit les flux du bot et garde ce qui correspond à ses requêtes."
       },
       "noTavilyKey": "Une clé Tavily est nécessaire, et ni ce bot ni votre compte n’en a.",
@@ -2206,6 +2208,7 @@
       "sourceKind": {
         "tavily": "recherche web",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "flux"
       },
       "change": {
@@ -4326,6 +4329,7 @@
     "firstOf": "Les {shown} premiers de {total} hôtes.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Flux et sites"
     },
     "setByAdmin": "Définie par un admin.",
@@ -4685,6 +4689,7 @@
     "kinds": {
       "tavily": "Recherche sur le web (Tavily)",
       "google-news-rss": "Flux Google News",
+      "bing-news-rss": "Flux Bing News",
       "rss": "Flux de médias"
     },
     "feeds": "{count, plural, one {# flux} other {# flux}}",
@@ -5113,6 +5118,7 @@
         "kind": {
           "tavily": "Recherche sur le web (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Flux"
         },
         "on": "activé",
@@ -5122,6 +5128,7 @@
         "language": "Langue : {code}",
         "languageStrict": "Seulement la langue {code}",
         "edition": "Édition : {edition}",
+        "market": "Marché : {market}",
         "blocked": "Sites bloqués : {sites}",
         "leaveOutRussia": "Exclut les médias de Russie",
         "outlets": "Médias trouvés par ses exécutions : conservés après {kept, plural, one {# exécution} other {# exécutions}}, jusqu’à {added} ajoutés.",
