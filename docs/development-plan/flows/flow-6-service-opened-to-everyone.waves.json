@@ -63,7 +63,8 @@
     ["10o"],
     ["28.1"],
     ["28.2", "28.4"],
-    ["28.3", "28.5"],
+    ["28.3", "28.5", "28.6"],
+    ["28.7"],
     ["10q"],
     ["12"]
   ],
@@ -242,6 +243,7 @@
     "28.2": ["modules: tries of the outside reads", "modules: sources of a run", "web: page of a run"],
     "28.4": ["modules: transport of the outside reads", "fetcher", "deploy"],
     "28.3": ["modules: feeds", "modules: search by tavily", "modules: data requests"],
-    "28.5": ["web: admin outside sources", "modules: admin outside sources"]
+    "28.5": ["web: admin outside sources", "modules: admin outside sources"],
+    "28.6": ["modules: search by bing", "web: sources of a bot"]
   }
 }

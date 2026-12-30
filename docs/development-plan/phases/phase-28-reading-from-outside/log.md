@@ -21,3 +21,7 @@ Append-only log of what concerns the whole phase; each task has a log of its own
 ### 2026-12-30 — two gaps closed
 - **Decisions / deviations from the plan:** by the owner's word, the ten minutes of 28.2 count only the waits after refusals and failures, not the wait for a turn, so that many bots started at once lose no search; and a web page in place of a feed is tried again, while the feeds with no items are only counted (28.2, 28.5). The sizes stay.
 - **Next step:** 28.1, at the owner's word and not before.
+
+### 2026-12-30 — Bing News, and the sources of a new bot
+- **Decisions / deviations from the plan:** by the owner's word, Bing News is added as a source (28.6, 3 SP), off by default, and an admin chooses which of Google News and Bing News a new bot starts with (28.7, 2 SP). The phase is 24 SP. Its pause of 2 to 3 seconds and the rule that one of the two stays on are the orchestrator's, told to the owner. GDELT was tried and left out: slow, its words in English only, its dates in the future.
+- **Next step:** 28.1, at the owner's word and not before.
