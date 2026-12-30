@@ -77,7 +77,13 @@ export function OutsideSourceCard({
             {source.pausedUntil === null ? (
               t('notPaused')
             ) : (
-              <PausedUntil source={source} timeZone={timeZone} onChanged={onChanged} onStale={onStale} />
+              <PausedUntil
+                id={source.id}
+                until={source.pausedUntil}
+                timeZone={timeZone}
+                onChanged={onChanged}
+                onStale={onStale}
+              />
             )}
           </dd>
         </div>
@@ -116,12 +122,14 @@ function LimitSummary({ limit }: { limit: OutsideLimit }): JSX.Element {
 
 /** The pause a refusal set, with the button that ends it. */
 function PausedUntil({
-  source,
+  id,
+  until,
   timeZone,
   onChanged,
   onStale
 }: {
-  source: OutsideSource
+  id: string
+  until: string
   timeZone: string
   onChanged: (source: OutsideSource) => void
   onStale: () => void
@@ -131,7 +139,7 @@ function PausedUntil({
   const [api] = useState(() => createApiClient())
   const form = useApiForm({
     schema: z.object({}),
-    send: () => api.DELETE('/admin/outside-sources/{source}/pause', { params: { path: { source: source.id } } }),
+    send: () => api.DELETE('/admin/outside-sources/{source}/pause', { params: { path: { source: id } } }),
     onSuccess: (_body, next) => {
       onChanged(next)
     },
@@ -144,7 +152,7 @@ function PausedUntil({
   })
   return (
     <div className="grid gap-2">
-      <p>{t('pausedUntil', { time: zoned.timeToSecond(source.pausedUntil ?? '') })}</p>
+      <p>{t('pausedUntil', { time: zoned.timeToSecond(until) })}</p>
       <div>
         <Button
           type="button"

@@ -389,4 +389,121 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
     expect(within(one).getByText('Пауза від 2 до 3 с між двома запитами')).toBeInTheDocument()
     expect(within(one).getByRole('button', { name: 'Вимкнути ліміт' })).toBeInTheDocument()
   })
+
+  it('says what each kind of rule lets a server read, and since when a server answers', async () => {
+    reads(
+      list({
+        fetchers: [
+          {
+            name: 'main',
+            main: true,
+            publicAddress: null,
+            paused: false,
+            answers: true,
+            since: null,
+            reads: { kind: 'all' }
+          },
+          {
+            name: 'one',
+            main: false,
+            publicAddress: '203.0.113.1',
+            paused: false,
+            answers: true,
+            since: '2026-12-30T09:00:00.000Z',
+            reads: { kind: 'except', sources: ['google-news', 'feeds'] }
+          },
+          {
+            name: 'two',
+            main: false,
+            publicAddress: '203.0.113.2',
+            paused: false,
+            answers: true,
+            since: null,
+            reads: { kind: 'only', sources: [] }
+          },
+          {
+            name: 'three',
+            main: false,
+            publicAddress: '203.0.113.3',
+            paused: false,
+            answers: true,
+            since: null,
+            reads: { kind: 'except', sources: [] }
+          },
+          {
+            name: 'four',
+            main: false,
+            publicAddress: '203.0.113.4',
+            paused: false,
+            answers: true,
+            since: null,
+            reads: { kind: 'all' }
+          }
+        ]
+      })
+    )
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    const [, , one, two, three] = within(screen.getByRole('table', { name: 'Fetching servers' })).getAllByRole('row')
+    expect(one).toHaveTextContent(
+      /Answers since Dec 30, 2026, 11:00:00 AM.*Everything except Google News, Feeds and sites/
+    )
+    expect(two).toHaveTextContent(/Nothing: it has no rule yet/)
+    expect(three).toHaveTextContent(/Everything$/)
+  })
+
+  it('names a pause that is fixed and every number that holds requests back', async () => {
+    reads(
+      list({
+        sources: [
+          { ...google, limit: { pause: { fromMs: 2500, toMs: 2500 }, perMinute: 5, perHour: 100, atOnce: 3, tries: 1 } }
+        ]
+      })
+    )
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    const one = card('Google News')
+    for (const line of [
+      'A pause of 2.5 s between two requests',
+      'At most 5 requests in a minute',
+      'At most 100 requests in an hour',
+      'At most 3 requests at once',
+      '1 try for a request, the first counted'
+    ]) {
+      expect(within(one).getByText(line)).toBeInTheDocument()
+    }
+  })
+
+  it('says so when no host was asked', async () => {
+    reads(list({ hosts: [], hostsTotal: 0 }))
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    expect(screen.getByText('No other host was asked in the last 7 days.')).toBeInTheDocument()
+  })
+
+  it('reads the page again when the pause that it was told to end had ended already', async () => {
+    const asked = stubApi({
+      'DELETE /api/admin/outside-sources/google-news/pause': () =>
+        json({ code: 'not_found', message: 'Not paused' }, 404),
+      'GET /api/admin/outside-sources': () => json(list({ sources: [{ ...google, pausedUntil: null }] }))
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    fireEvent.click(within(card('Google News')).getByRole('button', { name: 'End the pause' }))
+
+    expect(await within(card('Google News')).findByText('Not paused.')).toBeInTheDocument()
+    expect(asked.map(({ method }) => method)).toEqual(['DELETE', 'GET'])
+  })
+
+  it('shows another refusal of the end of a pause where the admin pressed it, and keeps the pause', async () => {
+    stubApi({
+      'DELETE /api/admin/outside-sources/google-news/pause': () => json({ code: 'internal', message: 'x' }, 500)
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    fireEvent.click(within(card('Google News')).getByRole('button', { name: 'End the pause' }))
+
+    expect(await within(card('Google News')).findByRole('alert')).toBeInTheDocument()
+    expect(within(card('Google News')).getByRole('button', { name: 'End the pause' })).toBeInTheDocument()
+  })
 })
