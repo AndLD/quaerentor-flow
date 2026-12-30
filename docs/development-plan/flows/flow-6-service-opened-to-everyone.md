@@ -77,7 +77,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10m | cut | `0.2.13` | 10l | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10n | tasks | `I-238` | 10m | — | 2 | 0.5% | Sonnet 5.5 at high effort, a review by Opus 5.5 | ✅ |
 | 10o | cut | `0.2.14` | 10n | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 10p | tasks | `28.1`, `28.2`, `28.3`, `28.4`, `28.5`, `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-240`, `I-241` | 10o | — | 37 | 9.3% | Sonnet 5.5 at high effort, reviews by Opus 5.5 of 28.1 and 28.4 | ⏸ |
+| 10p | tasks | `28.1`, `28.2`, `28.3`, `28.4`, `28.5`, `28.6`, `28.7`, `28.8`, `28.9`, `28.10`, `I-239`, `I-240`, `I-241` | 10o | — | 42 | 10.6% | Sonnet 5.5 at high effort, reviews by Opus 5.5 of 28.1, 28.4 and 28.10 | ⏸ |
 | 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 12 | tasks | `21.17`, `16.9` | 10q | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
