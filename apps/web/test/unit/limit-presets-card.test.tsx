@@ -1,7 +1,7 @@
 import type { AdminUserDetail, LimitPreset } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { LimitPresetsCard } from '../../src/components/admin/limit-presets-card'
-import { json, refusal, stubApi } from './api-stub'
+import { json, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const USER = '00000000-0000-4000-8000-0000000000a1'
@@ -50,33 +50,13 @@ const press = (name: string | RegExp): void => {
 }
 
 describe('the presets of limits on a user’s page', () => {
-  it('say there is none, and keep a preset a name and the limits it names, a name taken refused', async () => {
-    let taken = true
-    const asked = stubApi({
-      [LIST]: () => json({ presets: [] }),
-      'POST /api/admin/limit-presets': () => (taken ? refusal('limit_preset_name_taken', 409) : json(pilot))
-    })
+  it('say there is none, and lead to the page Defaults where presets are made, changed and deleted', async () => {
+    stubApi({ [LIST]: () => json({ presets: [] }) })
     renderIn('en', <LimitPresetsCard detail={detail} onApplied={jest.fn()} />)
     expect(await screen.findByText('No preset yet.')).toBeInTheDocument()
 
-    press('New preset')
-    fireEvent.click(screen.getByRole('button', { name: 'Make the preset' }))
-    expect(await screen.findByText('Enter a name of up to 60 characters.')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Name of the preset'), { target: { value: 'Pilot' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Make the preset' }))
-    expect(await screen.findByText('Name at least one limit.')).toBeInTheDocument()
-
-    fireEvent.change(within(screen.getByRole('form')).getByLabelText('Number of bots'), { target: { value: '5' } })
-    fireEvent.click(within(screen.getByRole('form')).getByRole('checkbox', { name: 'Runs in 24 hours: unlimited' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Make the preset' }))
-    expect(await screen.findByText('Another preset has this name. Choose another one.')).toBeInTheDocument()
-    taken = false
-    fireEvent.click(screen.getByRole('button', { name: 'Make the preset' }))
-    await waitFor(() => {
-      expect(asked.filter(({ method }) => method === 'POST').at(-1)).toMatchObject({
-        body: { name: 'Pilot', limits: { ...NONE, bots: 5, runsPer24Hours: 'unlimited' } }
-      })
-    })
+    expect(screen.getByRole('link', { name: 'Presets' })).toHaveAttribute('href', '/en/admin/defaults#presets')
+    expect(screen.queryByRole('button', { name: 'New preset' })).not.toBeInTheDocument()
   })
 
   it('tells what applying will change, applies after a confirmation, and says the user is told', async () => {
@@ -106,49 +86,22 @@ describe('the presets of limits on a user’s page', () => {
     expect(asked.at(-1)).toMatchObject({ method: 'POST', body: { presetId: PILOT } })
   })
 
-  it('edits a preset in the form, and deletes one after a second press, the list read again', async () => {
-    let listed = [pilot]
-    const asked = stubApi({
-      [LIST]: () => json({ presets: listed }),
-      [`PUT /api/admin/limit-presets/${PILOT}`]: () => json({ ...pilot, name: 'Pilot 2' }),
-      [`DELETE /api/admin/limit-presets/${PILOT}`]: () => {
-        listed = []
-        return json({ deleted: true })
-      }
-    })
-    renderIn('en', <LimitPresetsCard detail={detail} onApplied={jest.fn()} />)
-    await screen.findByText('Number of bots: 5')
-
-    press('Edit Pilot')
-    expect(screen.getByLabelText('Name of the preset')).toHaveValue('Pilot')
-    fireEvent.change(screen.getByLabelText('Name of the preset'), { target: { value: 'Pilot 2' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save the preset' }))
-    await waitFor(() => {
-      expect(asked.find(({ method }) => method === 'PUT')).toMatchObject({ body: { name: 'Pilot 2' } })
-    })
-    await waitFor(() => {
-      expect(screen.queryByRole('form')).not.toBeInTheDocument()
-    })
-
-    press('Delete Pilot')
-    expect(asked.some(({ method }) => method === 'DELETE')).toBe(false)
-    press('Confirm deleting Pilot')
-    expect(await screen.findByText('No preset yet.')).toBeInTheDocument()
-  })
-
-  it('cancels a confirmation, and keeps the list it has where the API does not answer', async () => {
-    stubApi({})
-    renderIn('en', <LimitPresetsCard detail={detail} onApplied={jest.fn()} />)
-    expect(await screen.findByText('No preset yet.')).toBeInTheDocument()
-    press('New preset')
-    press('Cancel')
-    expect(screen.queryByRole('form')).not.toBeInTheDocument()
-
+  it('offers no edit and no deletion of a preset, and cancels a confirmation', async () => {
     stubApi({ [LIST]: () => json({ presets: [pilot] }) })
     renderIn('en', <LimitPresetsCard detail={detail} onApplied={jest.fn()} />)
     await screen.findAllByText('Number of bots: 5')
-    press('Delete Pilot')
+
+    expect(screen.queryByRole('button', { name: 'Edit Pilot' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete Pilot' })).not.toBeInTheDocument()
+    press('Apply Pilot to this user')
     press('Cancel')
-    expect(screen.getByRole('button', { name: 'Delete Pilot' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Apply Pilot to this user' })).toBeInTheDocument()
+  })
+
+  it('keeps no list where the API does not answer, and still leads to the page Defaults', async () => {
+    stubApi({})
+    renderIn('en', <LimitPresetsCard detail={detail} onApplied={jest.fn()} />)
+    expect(await screen.findByText('No preset yet.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Presets' })).toBeInTheDocument()
   })
 })

@@ -197,21 +197,14 @@ describe('the service’s resources on the dashboard', () => {
     })
   })
 
-  it('saves the limits of the test mode at once, and refuses a field that is no number', async () => {
-    const asked = stubApi({ 'PUT /api/admin/service/test-limits': () => json({ done: true }) })
+  it('leads to the limits of the test mode on the page Defaults, and only an admin who may change them (I-241)', () => {
     show()
-    const form = screen.getByRole('form', { name: 'Limits of the test mode' })
-    const perUser = within(form).getByLabelText('Test runs of a user in all')
+    expect(screen.getByRole('link', { name: 'Free tests' })).toHaveAttribute('href', '/en/admin/defaults#free-tests')
+    expect(screen.queryByRole('form', { name: 'Limits of the test mode' })).not.toBeInTheDocument()
+  })
 
-    fireEvent.change(perUser, { target: { value: '' } })
-    press('Save the limits')
-    expect(within(form).getByText('A whole number from 0.')).toBeInTheDocument()
-    expect(asked).toHaveLength(0)
-
-    fireEvent.change(perUser, { target: { value: '8' } })
-    press('Save the limits')
-
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
-    expect(asked[0]?.body).toEqual({ ...limits, perUser: 8 })
+  it('shows no link to the limits to an admin who may not change them', () => {
+    show({}, false)
+    expect(screen.queryByRole('link', { name: 'Free tests' })).not.toBeInTheDocument()
   })
 })

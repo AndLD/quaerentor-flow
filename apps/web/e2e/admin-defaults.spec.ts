@@ -25,7 +25,18 @@ const TEXT = {
     tests: 'Перевірки запитів даних за 24 години',
     savePlan: 'Зберегти ліміти тарифу Безкоштовний',
     savedPlan: 'Збережено. Ліміти тарифу Безкоштовний діють відтепер.',
-    notFound: 'Сторінку не знайдено'
+    notFound: 'Сторінку не знайдено',
+    newBots: 'Нові боти',
+    plansAndPresets: 'Тарифи й набори',
+    plansTitle: 'Ліміти тарифів',
+    freeTests: 'Безкоштовні тести',
+    testLimits: 'Ліміти тестового режиму',
+    perUser: 'Тестових запусків користувача загалом',
+    saveLimits: 'Зберегти ліміти',
+    savedLimits: 'Збережено.',
+    presets: 'Набори лімітів',
+    elsewhere: 'Налаштування на інших сторінках',
+    outside: 'Зовнішні джерела'
   },
   en: {
     title: 'Defaults of the service',
@@ -41,7 +52,18 @@ const TEXT = {
     tests: 'Tests of data requests in 24 hours',
     savePlan: 'Save the limits of Free',
     savedPlan: 'Saved. The limits of Free hold from now.',
-    notFound: 'Page not found'
+    notFound: 'Page not found',
+    newBots: 'New bots',
+    plansAndPresets: 'Plans and presets',
+    plansTitle: 'Limits of the plans',
+    freeTests: 'Free tests',
+    testLimits: 'Limits of the test mode',
+    perUser: 'Test runs of a user in all',
+    saveLimits: 'Save the limits',
+    savedLimits: 'Saved.',
+    presets: 'Presets of limits',
+    elsewhere: 'Kept on other pages',
+    outside: 'Outside sources'
   }
 } as const satisfies Record<Language, object>
 
@@ -130,6 +152,79 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       } finally {
         await page.request.put('/api/admin/defaults/plans/free', { data: FREE })
       }
+    })
+
+    test('has a section for each address, and the page opens at the one that the address names, once its data is there', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['defaults.manage', 'users.limits', 'dashboard.view'])
+      const headings: Record<string, string> = {
+        'new-bots': text.newBots,
+        plans: text.plansTitle,
+        presets: text.presets,
+        'free-tests': text.freeTests
+      }
+      for (const [anchor, heading] of Object.entries(headings)) {
+        await page.goto(`/${language}/admin/defaults#${anchor}`)
+        await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible()
+        await expect(page.locator(`#${anchor}`)).toBeInViewport()
+        if (anchor !== 'new-bots') expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+        await noOverflow(page)
+      }
+    })
+
+    test('changes a limit of the free tests on the page, reached from the dashboard at the width of a phone, and puts it back', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['defaults.manage', 'dashboard.view'])
+      await page.setViewportSize({ width: 360, height: 740 })
+      const read = async (): Promise<Record<string, number>> =>
+        ((await (await page.request.get('/api/admin/service')).json()) as { limits: Record<string, number> }).limits
+      const before = await read()
+      try {
+        await page.goto(`/${language}/admin/dashboard`)
+        await page.getByRole('link', { name: text.freeTests }).click()
+        await expect(page).toHaveURL(/\/admin\/defaults#free-tests$/)
+        await expect(page.locator('#free-tests')).toBeInViewport()
+        expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+        await noOverflow(page)
+
+        const form = page.getByRole('form', { name: text.testLimits })
+        await form.getByLabel(text.perUser).fill(String((before.perUser ?? 0) + 1))
+        await form.getByRole('button', { name: text.saveLimits }).click()
+        await expect(form.getByRole('status')).toHaveText(text.savedLimits)
+        expect((await read()).perUser).toBe((before.perUser ?? 0) + 1)
+      } finally {
+        await page.request.put('/api/admin/service/test-limits', { data: before })
+      }
+    })
+
+    test('shows an admin with users.limits alone the presets and no other section, and keeps the other routes shut', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['users.limits'])
+
+      await page.goto(`/${language}/admin/defaults`)
+
+      await expect(page.getByRole('heading', { level: 2, name: text.plansAndPresets })).toBeVisible()
+      await expect(page.locator('#presets')).toBeVisible()
+      await expect(page.locator('#new-bots, #plans, #free-tests')).toHaveCount(0)
+      await expect(page.getByRole('form', { name: text.schedule })).toHaveCount(0)
+      expect((await page.request.get('/api/admin/defaults')).status()).toBe(403)
+      expect((await page.request.get('/api/admin/limit-presets')).status()).toBe(200)
+    })
+
+    test('ends with a link to the settings kept elsewhere, to an admin who may open their page alone', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['defaults.manage', 'outside.manage'])
+
+      await page.goto(`/${language}/admin/defaults`)
+      // The menu names the page too: the link that this page ends with is in its last section
+      const link = page.locator('#elsewhere').getByRole('link', { name: text.outside, exact: true })
+      await expect(page.getByRole('heading', { level: 2, name: text.elsewhere })).toBeVisible()
+      await link.click()
+      await expect(page).toHaveURL(new RegExp(`/${language}/admin/outside-sources$`))
     })
 
     test('is not there for an admin without the permission', async ({ page }) => {

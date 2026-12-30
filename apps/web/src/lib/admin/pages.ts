@@ -178,7 +178,8 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     path: '/defaults',
     label: 'defaults',
     group: ADMIN_GROUP.Service,
-    permissions: [PERMISSION.DefaultsManage],
+    // The presets of limits are made here, and they are `users.limits` (I-241)
+    permissions: [PERMISSION.DefaultsManage, PERMISSION.UsersLimits],
     icon: SlidersHorizontalIcon
   },
   {

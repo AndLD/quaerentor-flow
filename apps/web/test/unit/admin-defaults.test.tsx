@@ -1,6 +1,6 @@
-import type { Account, OwnAccess, Permission, ServiceDefaults } from '@quaerentor/contracts'
+import type { Account, LimitPreset, OwnAccess, Permission, ServiceDefaults, TestLimits } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DefaultsPage from '../../src/app/[locale]/admin/defaults/page'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
 import { json, stubApi } from './api-stub'
@@ -51,6 +51,31 @@ const FREE = {
   guestsPerBot: 1
 }
 const defaults: ServiceDefaults = { schedule: { times: ['09:00'] }, plans: [{ id: 'free', limits: FREE }] }
+const NO_LIMIT = {
+  bots: null,
+  topicsPerBot: null,
+  runsPer24Hours: null,
+  fixedItemsPerBot: null,
+  retentionDays: null,
+  dataRequestTestsPerDay: null,
+  sentenceLength: null,
+  guestsPerBot: null
+}
+const pilot: LimitPreset = {
+  id: '00000000-0000-4000-8000-0000000000b1',
+  name: 'Pilot',
+  limits: { ...NO_LIMIT, bots: 5 },
+  updatedAt: '2026-12-22T10:00:00.000Z'
+}
+const testLimits = { perUser: 3, perUserADay: 2 } as unknown as TestLimits
+/** What the API answers to each route that the page reads. */
+const ANSWERS: Readonly<Record<string, unknown>> = {
+  '/admin/defaults': defaults,
+  '/admin/limit-presets': { presets: [pilot] },
+  '/admin/service': { limits: testLimits }
+}
+const read = (path: string): Promise<unknown> => Promise.resolve({ data: ANSWERS[path], response: { status: 200 } })
+const asked = (): string[] => mockGet.mock.calls.map(([path]) => path)
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 
 const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
@@ -61,14 +86,15 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage]))
-  mockGet.mockResolvedValue({ data: defaults, response: { status: 200 } })
+  mockGet.mockImplementation(read)
 })
 
 describe('the page of the defaults of the service in the admin area (task 13.14)', () => {
-  it('is in the sidebar for defaults.manage and no other permission', () => {
+  it('is in the sidebar for defaults.manage and for users.limits, and no other permission', () => {
     const defaultsPage = adminPageAt('/defaults')
     expect(ADMIN_PAGES).toContain(defaultsPage)
     expect(isOpenTo(defaultsPage, [PERMISSION.DefaultsManage])).toBe(true)
+    expect(isOpenTo(defaultsPage, [PERMISSION.UsersLimits])).toBe(true)
     expect(isOpenTo(defaultsPage, [PERMISSION.DashboardView, PERMISSION.PlansManage])).toBe(false)
   })
 
@@ -204,5 +230,110 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
       expect(within(form).queryByRole('status')).not.toBeInTheDocument()
       expect(within(form).getByRole('alert')).toBeInTheDocument()
     })
+  })
+})
+
+describe('the three sections of the page and the links out of it (I-241)', () => {
+  const ALL = [PERMISSION.DefaultsManage, PERMISSION.UsersLimits, PERMISSION.DashboardView]
+  const anchors = (): string[] =>
+    ['new-bots', 'plans', 'presets', 'free-tests'].filter((id) => document.getElementById(id) !== null)
+
+  it('shows every section, each by its anchor, to an admin who holds all the permissions of them', async () => {
+    mockAccess.mockResolvedValue(access(ALL))
+    await show()
+
+    expect(anchors()).toEqual(['new-bots', 'plans', 'presets', 'free-tests'])
+    expect(screen.getByRole('heading', { level: 2, name: 'New bots' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Plans and presets' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Free tests' })).toBeInTheDocument()
+    expect(
+      within(document.getElementById('new-bots') as HTMLElement).getByRole('form', { name: 'Schedule of a new bot' })
+    ).toBeInTheDocument()
+    expect(
+      within(document.getElementById('plans') as HTMLElement).getByRole('form', { name: 'Plan Free' })
+    ).toBeInTheDocument()
+    expect(within(document.getElementById('presets') as HTMLElement).getByText('Number of bots: 5')).toBeInTheDocument()
+    expect(
+      within(document.getElementById('free-tests') as HTMLElement).getByLabelText('Test runs of a user in all')
+    ).toHaveValue('3')
+    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/limit-presets', '/admin/service'])
+  })
+
+  it('takes the page to the section of its address once it has its data', async () => {
+    const scroll = jest.fn()
+    window.HTMLElement.prototype.scrollIntoView = scroll
+    window.location.hash = '#free-tests'
+    mockAccess.mockResolvedValue(access(ALL))
+    await show()
+
+    expect(scroll).toHaveBeenCalledTimes(1)
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById('free-tests'))
+    window.location.hash = ''
+  })
+
+  it('shows defaults.manage the schedule and the plans, and asks for nothing else, not the presets and not the test limits', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage]))
+    await show()
+
+    expect(anchors()).toEqual(['new-bots', 'plans'])
+    expect(screen.queryByRole('heading', { name: 'Free tests' })).not.toBeInTheDocument()
+    expect(asked()).toEqual(['/admin/defaults'])
+  })
+
+  it('shows defaults.manage with dashboard.view the limits of the free tests too, and a link to what they have used', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage, PERMISSION.DashboardView]))
+    await show()
+
+    expect(anchors()).toEqual(['new-bots', 'plans', 'free-tests'])
+    expect(screen.getByRole('link', { name: 'the dashboard' })).toHaveAttribute('href', '/en/admin/dashboard')
+    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/service'])
+  })
+
+  it('shows users.limits the presets alone, and asks for the presets alone', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersLimits]))
+    await show()
+
+    expect(anchors()).toEqual(['presets'])
+    expect(screen.getByRole('heading', { level: 2, name: 'Plans and presets' })).toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Schedule of a new bot' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Plan Free' })).not.toBeInTheDocument()
+    expect(asked()).toEqual(['/admin/limit-presets'])
+  })
+
+  it('ends with the settings that are kept elsewhere, each link to an admin who may open its page alone', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage]))
+    await show()
+    expect(screen.queryByRole('heading', { name: 'Kept on other pages' })).not.toBeInTheDocument()
+    cleanup()
+
+    mockAccess.mockResolvedValue(
+      access([PERMISSION.DefaultsManage, PERMISSION.SignupManage, PERMISSION.BotsLibraryView, PERMISSION.ReadersView])
+    )
+    await show()
+    const kept = within(screen.getByRole('heading', { name: 'Kept on other pages' }).parentElement as HTMLElement)
+    expect(kept.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/en/admin/signup',
+      '/en/admin/bots-library#review-settings',
+      '/en/admin/bots-library#landing-lists',
+      '/en/admin/readers#reader-cleanup'
+    ])
+    cleanup()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage, PERMISSION.OutsideManage]))
+    await show()
+    expect(
+      within(screen.getByRole('heading', { name: 'Kept on other pages' }).parentElement as HTMLElement)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/en/admin/outside-sources'])
+  })
+
+  it('names its sections in Ukrainian', async () => {
+    mockAccess.mockResolvedValue(access(ALL))
+    await show('uk')
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Нові боти' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Тарифи й набори' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Безкоштовні тести' })).toBeInTheDocument()
   })
 })

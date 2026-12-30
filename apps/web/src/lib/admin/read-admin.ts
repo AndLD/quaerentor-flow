@@ -37,6 +37,7 @@ import type {
   LegalAdmin,
   RunDetail,
   RunList,
+  LimitPreset,
   ServiceDefaults,
   ServiceResources,
   SignUpSettings,
@@ -270,6 +271,12 @@ export async function readUsageSeries(): Promise<UsageSeries> {
 export async function readServiceDefaults(): Promise<ServiceDefaults> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
+}
+
+/** The presets of limits, asked of the API on the server (task 13.19), for the page Defaults (I-241). */
+export async function readLimitPresets(): Promise<LimitPreset[]> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/limit-presets'), 'the presets of limits')).presets
 }
 
 /** The words of the website as an admin set them, asked of the API on the server (task 14.10). */

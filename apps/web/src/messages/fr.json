@@ -342,9 +342,7 @@
     "defaults": "Valeurs par défaut",
     "defaultsPage": {
       "title": "Valeurs par défaut du service",
-      "lead": "Ce par quoi démarre un nouveau bot et ce que donne chaque formule, modifiés sans déploiement. Une modification touche les bots créés et les limites comptées à partir de maintenant, et ne change aucun bot existant.",
-      "reviewBefore": "Le fait qu’un bot soit relu avant d’apparaître dans la bibliothèque de bots ne se règle pas ici, mais à côté de la liste qu’il remplit :",
-      "reviewLink": "la relecture de la bibliothèque de bots"
+      "lead": "Ce par quoi démarre un nouveau bot et ce que donne chaque formule, modifiés sans déploiement. Une modification touche les bots créés et les limites comptées à partir de maintenant, et ne change aucun bot existant."
     },
     "website": "Textes du site",
     "websitePage": {
@@ -750,7 +748,10 @@
       "willChange": "{name} change :",
       "change": "{limit} : {now} actuellement, {next} avec le préréglage",
       "noLower": "Un nombre inférieur à celui de la formule ne change rien.",
-      "applied": "{name} est appliqué. L’utilisateur en est informé."
+      "applied": "{name} est appliqué. L’utilisateur en est informé.",
+      "leadManage": "Des ensembles nommés de limites. On en applique un à un utilisateur depuis la page de cet utilisateur. Modifier ou supprimer un préréglage ne change aucun utilisateur.",
+      "managedOn": "Créer, modifier et supprimer les préréglages se fait sur la page Valeurs par défaut :",
+      "managedLink": "Préréglages"
     },
     "filterTags": "Étiquettes",
     "filterTagsHint": "Affiche les utilisateurs qui ont toutes les étiquettes choisies.",
@@ -3609,7 +3610,9 @@
           "widerPerUser": "Exécutions avec recherche web d’un utilisateur au total",
           "widerADay": "Exécutions avec recherche web par jour",
           "keptForTestsPercent": "Part de chaque clé réservée aux exécutions d’essai, en pourcentage (les bots sur les clés du service ne l’utilisent jamais)"
-        }
+        },
+        "movedBefore": "Les limites des essais gratuits se règlent sur la page Valeurs par défaut, dans la section :",
+        "movedLink": "Essais gratuits"
       }
     }
   },
@@ -4729,6 +4732,45 @@
         "guestsPerBot": "Personnes avec qui un bot est partagé"
       },
       "boundedError": "Un nombre entier de {min} à {max}."
+    },
+    "newBots": {
+      "title": "Nouveaux bots",
+      "lead": "Ce par quoi démarre un bot quand on le crée. Un bot qui existe garde ce qu’il a."
+    },
+    "plansAndPresets": {
+      "title": "Formules et préréglages"
+    },
+    "freeTests": {
+      "title": "Essais gratuits",
+      "lead": "Ce qu’une personne peut essayer du service avec les clés du service, avant d’apporter les siennes. Un changement s’applique dès le prochain lancement et la prochaine requête.",
+      "usedBefore": "Ce que les essais ont déjà utilisé se voit sur",
+      "usedLink": "le tableau de bord"
+    },
+    "elsewhere": {
+      "title": "Réglages d’autres pages",
+      "lead": "Ces réglages relèvent d’une seule partie du service, et chacun se règle donc sur la page de cette partie.",
+      "items": {
+        "signup": {
+          "link": "Inscription",
+          "what": "qui peut s’inscrire, et la liste d’attente"
+        },
+        "review": {
+          "link": "Vérification de la bibliothèque de bots",
+          "what": "si un bot attend une vérification avant d’entrer dans la bibliothèque"
+        },
+        "landingLists": {
+          "link": "Listes de bots de la page d’accueil",
+          "what": "les bots que montre chaque langue du site, et leur nombre"
+        },
+        "readerCleanup": {
+          "link": "Nettoyage des lecteurs",
+          "what": "quand sont supprimées les fiches des personnes qui se sont arrêtées ou ont été retirées"
+        },
+        "outsideSources": {
+          "link": "Sources externes",
+          "what": "les limites de chaque source que le service lit à l’extérieur, et les serveurs de lecture"
+        }
+      }
     }
   },
   "AdminWebsite": {

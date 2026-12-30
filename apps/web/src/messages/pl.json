@@ -342,9 +342,7 @@
     "defaults": "Wartości domyślne",
     "defaultsPage": {
       "title": "Wartości domyślne usługi",
-      "lead": "Z czym zaczyna nowy bot i co daje każdy plan, zmieniane bez wdrożenia. Zmiana dotyczy botów tworzonych i limitów liczonych od tej chwili i nie zmienia żadnego istniejącego bota.",
-      "reviewBefore": "To, czy bot jest sprawdzany, zanim pojawi się w bibliotece botów, nie jest ustawiane tutaj, lecz obok listy, którą wypełnia:",
-      "reviewLink": "sprawdzanie biblioteki botów"
+      "lead": "Z czym zaczyna nowy bot i co daje każdy plan, zmieniane bez wdrożenia. Zmiana dotyczy botów tworzonych i limitów liczonych od tej chwili i nie zmienia żadnego istniejącego bota."
     },
     "website": "Teksty strony",
     "websitePage": {
@@ -750,7 +748,10 @@
       "willChange": "Zastosowanie zestawu {name} zmienia:",
       "change": "{limit}: teraz {now}, z zestawem {next}",
       "noLower": "Liczba niższa niż w planie niczego nie zmienia.",
-      "applied": "Zestaw {name} został zastosowany. Użytkownik dostaje informację."
+      "applied": "Zestaw {name} został zastosowany. Użytkownik dostaje informację.",
+      "leadManage": "Nazwane zestawy limitów. Zastosowanie zestawu do użytkownika odbywa się na stronie tego użytkownika. Zmiana lub usunięcie zestawu nie zmienia żadnego użytkownika.",
+      "managedOn": "Tworzenie, zmiana i usuwanie zestawów jest na stronie Wartości domyślne:",
+      "managedLink": "Zestawy"
     },
     "filterTags": "Tagi",
     "filterTagsHint": "Pokazuje użytkowników, którzy mają każdy z wybranych tagów.",
@@ -3609,7 +3610,9 @@
           "widerPerUser": "Uruchomienia z wyszukiwaniem w internecie użytkownika w ogóle",
           "widerADay": "Uruchomienia z wyszukiwaniem w internecie dziennie",
           "keptForTestsPercent": "Część każdego klucza zachowana dla uruchomień próbnych, w procentach (boty na kluczach usługi nigdy jej nie używają)"
-        }
+        },
+        "movedBefore": "Limity darmowych testów ustawia się na stronie Wartości domyślne, w sekcji:",
+        "movedLink": "Darmowe testy"
       }
     }
   },
@@ -4729,6 +4732,45 @@
         "guestsPerBot": "Osoby, którym udostępniono bota"
       },
       "boundedError": "Liczba całkowita od {min} do {max}."
+    },
+    "newBots": {
+      "title": "Nowe boty",
+      "lead": "Z czym zaczyna bot, gdy go tworzymy. Bot, który już istnieje, zachowuje to, co ma."
+    },
+    "plansAndPresets": {
+      "title": "Plany i zestawy"
+    },
+    "freeTests": {
+      "title": "Darmowe testy",
+      "lead": "Ile usługi osoba może wypróbować na własnych kluczach usługi, zanim przyniesie swoje. Zmiana działa od następnego uruchomienia i żądania.",
+      "usedBefore": "To, ile zużyły dotąd testy, widać na",
+      "usedLink": "pulpicie"
+    },
+    "elsewhere": {
+      "title": "Ustawienia na innych stronach",
+      "lead": "Te ustawienia należą do jednej części usługi, więc każde ustawia się na jej własnej stronie.",
+      "items": {
+        "signup": {
+          "link": "Rejestracja",
+          "what": "kto może się zarejestrować, i lista oczekujących"
+        },
+        "review": {
+          "link": "Przegląd biblioteki botów",
+          "what": "czy bot czeka na przegląd, zanim trafi do biblioteki"
+        },
+        "landingLists": {
+          "link": "Listy botów strony głównej",
+          "what": "boty, które pokazuje każdy język strony, i ile ich"
+        },
+        "readerCleanup": {
+          "link": "Czyszczenie czytelników",
+          "what": "kiedy usuwa się zapisy osób, które się zatrzymały lub zostały usunięte"
+        },
+        "outsideSources": {
+          "link": "Źródła zewnętrzne",
+          "what": "limity każdego źródła, które usługa czyta z zewnątrz, i serwery pobierania"
+        }
+      }
     }
   },
   "AdminWebsite": {
