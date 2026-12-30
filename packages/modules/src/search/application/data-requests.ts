@@ -24,7 +24,7 @@ export interface DataRequestSpec {
   readonly url: string
   readonly headers: Readonly<Record<string, string>>
   /** The JSON body of a POST. */
-  readonly body?: Readonly<Record<string, string>>
+  readonly body?: Readonly<Record<string, unknown>>
   /** The address is a feed's, which may be longer than a data request's answer (I-49). Only the service's own reads of feeds say so. */
   readonly feed?: boolean
   /**
@@ -32,8 +32,13 @@ export interface DataRequestSpec {
    * origin that forwards its query cannot take a key elsewhere (22.2).
    */
   readonly keys?: readonly string[]
-  /** The request is the service's own read of a page of the library, not a user's: the ledger does not count it. */
+  /**
+   * The request is the service's own (a page of the library, a search of a source), not a user's: the ledger does not count it, its address holds no
+   * user's key, and a POST of it (a search) is read-only and tried again by the door as a GET is (28.3).
+   */
   readonly own?: boolean
+  /** How long the whole request may take, in milliseconds; a data request's own limit when not given. Only the service's own requests set it. */
+  readonly timeoutMs?: number
 }
 
 /** Whether an address holds a key, as it is, percent-encoded or decoded. */
@@ -47,6 +52,15 @@ function holdsKey(address: string, keys: readonly string[]): boolean {
   return keys.some((key) =>
     [address, decoded].some((text) => text.includes(key) || text.includes(encodeURIComponent(key)))
   )
+}
+
+/**
+ * A provider's address that the operator gave over plain HTTP, a stub on this machine (a test's, or a local run's): the service's own requests to exactly
+ * this origin go to its fetcher with no guard of address, as the check of the users' keys does. A user's request never does (28.3).
+ */
+export interface OperatorStub {
+  readonly origin: string
+  readonly fetcher: GuardedFetcher
 }
 
 /** The token of `DataRequests` among the providers. */
@@ -68,7 +82,8 @@ export class DataRequests {
     private readonly blocked: BlockedDomains,
     private readonly pages: PageReader,
     private readonly log: Logger,
-    private readonly ledger: DataRequestRecorder
+    private readonly ledger: DataRequestRecorder,
+    private readonly stub?: OperatorStub
   ) {}
 
   async fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> {
@@ -105,14 +120,16 @@ export class DataRequests {
   }
 
   private async follow(spec: DataRequestSpec): Promise<DataRequestAnswer> {
-    const signal = AbortSignal.timeout(DATA_REQUEST_LIMITS.timeoutMs)
+    const signal = AbortSignal.timeout(spec.timeoutMs ?? DATA_REQUEST_LIMITS.timeoutMs)
     let url = parsed(spec.url)
     let method = spec.method
     let headers = spec.headers
     let body = spec.body === undefined ? undefined : JSON.stringify(spec.body)
     for (let redirects = 0; ; redirects += 1) {
-      await this.guard(url)
-      const answer = await this.fetcher.send({
+      // The operator's own stub is the one address that is let past the guards, for the service's own request
+      const local = spec.own === true && this.stub !== undefined && url.origin === this.stub.origin
+      if (!local) await this.guard(url)
+      const answer = await (local && this.stub !== undefined ? this.stub.fetcher : this.fetcher).send({
         method,
         url,
         headers,

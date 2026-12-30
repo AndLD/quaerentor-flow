@@ -1,4 +1,5 @@
 import { type FeedReader, FeedUnread } from '../../application/feed-reader.js'
+import type { OutsideTally } from '../../application/outside-tally.js'
 import { SearchFailed } from '../../application/search-failed.js'
 import type { ItemSearcher } from '../../application/item-searcher.js'
 import type { FoundItems } from '@quaerentor/kernel'
@@ -16,6 +17,8 @@ export interface RssFeedsSearcherOptions {
   /** Told of a feed that failed in a run, which goes on with the others. */
   readonly onFeedFailed: (feed: RssFeed, reason: string, error?: unknown) => void
   readonly reader: FeedReader
+  /** What the run's reading of the feeds has cost at the door, added up over their hosts (28.3): the run's source reads it. */
+  readonly tally?: OutsideTally
 }
 
 /** The feeds with each address once, whichever outlets name it (I-21), `www.` aside; the first to name it keeps it. */
@@ -39,6 +42,10 @@ export class RssFeedsSearcher implements ItemSearcher {
   private run: { readonly key: string; readonly items: Promise<FoundItems[]> } | undefined
 
   constructor(private readonly options: RssFeedsSearcherOptions) {}
+
+  get tally(): OutsideTally | undefined {
+    return this.options.tally
+  }
 
   async search(_query: string, window: TimeWindow, terms: readonly string[]): Promise<FoundItems[]> {
     const items = await this.candidatesOf(window)

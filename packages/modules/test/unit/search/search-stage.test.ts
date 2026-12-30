@@ -407,7 +407,7 @@ describe('the search stage', () => {
 
 describe('the searches of the sources of a bot', () => {
   it("are 0.1.0's adapters, Tavily's with the user's key", () => {
-    const searchers = new HttpSearchers('https://api.tavily.com', stubFeedReader, doorOf(stubFeedReader), log)
+    const searchers = new HttpSearchers('https://api.tavily.com', doorOf(stubFeedReader), log)
     const [tavily, google, rss] = ownerConfiguration.sources.sources as SourceSettings[]
 
     expect(searchers.searcherOf(tavily as SourceSettings, KEY, noActiveOutlets)).toBeInstanceOf(TavilySearcher)

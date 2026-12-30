@@ -1,6 +1,8 @@
 import { ServiceKeysExhausted } from '@quaerentor/kernel'
-import { jest } from '@jest/globals'
+import { DataRequestFailed, DataRequestRefused } from '../../../../../src/search/application/guarded-fetcher.js'
+import { OutsideTally } from '../../../../../src/search/application/outside-tally.js'
 import { SearchFailed } from '../../../../../src/search/application/search-failed.js'
+import { DATA_REQUEST_REFUSAL } from '../../../../../src/search/domain/data-request.js'
 import { createTimeWindow } from '@quaerentor/kernel'
 import { TavilySearcher } from '../../../../../src/search/infrastructure/tavily/tavily-searcher.js'
 
@@ -9,60 +11,62 @@ const answer = (): Response => Response.json({ results: [] })
 const status = (code: number): Response => Response.json({ detail: 'failed' }, { status: code })
 
 describe('TavilySearcher (statuses)', () => {
-  const sleeps: number[] = []
-  const searcher = new TavilySearcher({
-    apiKey: 'k',
-    apiUrl: 'http://tavily.invalid',
-    sleep: (ms) => {
-      sleeps.push(ms)
-      return Promise.resolve()
-    }
-  })
-  let fetchMock: jest.SpiedFunction<typeof fetch>
+  const sends: string[] = []
+  const searcherOf = (replies: Response[] | (() => Promise<Response>)): TavilySearcher =>
+    new TavilySearcher({
+      apiKey: 'k',
+      apiUrl: 'http://tavily.invalid',
+      fetch: (url) => {
+        sends.push(url)
+        return typeof replies === 'function' ? replies() : Promise.resolve(replies.shift() as Response)
+      }
+    })
 
   beforeEach(() => {
-    sleeps.length = 0
-    fetchMock = jest.spyOn(globalThis, 'fetch')
+    sends.length = 0
   })
 
-  afterEach(() => {
-    fetchMock.mockRestore()
+  it('sends one request for a search: its tries are the door\'s', async () => {
+    await expect(searcherOf([status(503), answer()]).search('news', window)).rejects.toThrow(SearchFailed)
+    expect(sends).toEqual(['http://tavily.invalid/search'])
   })
 
-  it('tries again after a 503 and returns the next answer', async () => {
-    fetchMock.mockResolvedValueOnce(status(503)).mockResolvedValueOnce(answer())
-
-    await expect(searcher.search('news', window)).resolves.toEqual([])
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(sleeps).toEqual([2000])
+  it.each([429, 503])('fails with SearchFailed when the answer that the door gives is %i', async (code) => {
+    await expect(searcherOf([status(code)]).search('news', window)).rejects.toThrow(SearchFailed)
   })
 
-  it('fails with SearchFailed when every try answers 503', async () => {
-    fetchMock.mockImplementation(() => Promise.resolve(status(503)))
-
-    await expect(searcher.search('news', window)).rejects.toThrow(SearchFailed)
-    expect(fetchMock).toHaveBeenCalledTimes(4)
+  it('fails with a reason that says the time ran out', async () => {
+    const timedOut = (): Promise<Response> => Promise.reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, 'tavily.invalid'))
+    await expect(searcherOf(timedOut).search('news', window)).rejects.toThrow(/did not answer in time/)
   })
 
-  it('does not try again after a 400', async () => {
-    fetchMock.mockResolvedValueOnce(status(400))
+  it('fails with a reason that says what a guard or the connection said', async () => {
+    const lost = (): Promise<Response> => Promise.reject(new DataRequestFailed('tavily.invalid has no address'))
+    await expect(searcherOf(lost).search('news', window)).rejects.toThrow(/could not be reached/)
+  })
 
-    await expect(searcher.search('news', window)).rejects.toThrow(/status 400/)
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+  it('fails with SearchFailed on a 400, with its status', async () => {
+    await expect(searcherOf([status(400)]).search('news', window)).rejects.toThrow(/status 400/)
+  })
+
+  it('gives the door the time it may take and what a run has spent', async () => {
+    const seen: unknown[] = []
+    const tally = new OutsideTally('tavily')
+    await new TavilySearcher({
+      apiKey: 'k',
+      apiUrl: 'http://tavily.invalid',
+      requestTimeoutMs: 1234,
+      tally,
+      fetch: (_url, init) => {
+        seen.push(init.outside)
+        return Promise.resolve(answer())
+      }
+    }).search('news', window)
+    expect(seen).toEqual([{ timeoutMs: 1234, tally }])
   })
 })
 
 describe('TavilySearcher (what a request finds of the key, task 12.13)', () => {
-  let fetchMock: jest.SpiedFunction<typeof fetch>
-
-  beforeEach(() => {
-    fetchMock = jest.spyOn(globalThis, 'fetch')
-  })
-
-  afterEach(() => {
-    fetchMock.mockRestore()
-  })
-
   it.each([
     [200, ['valid']],
     [401, ['invalid']],
@@ -77,9 +81,9 @@ describe('TavilySearcher (what a request finds of the key, task 12.13)', () => {
       keyFound: (state) => {
         found.push(state)
         return Promise.resolve()
-      }
+      },
+      fetch: () => Promise.resolve(code === 200 ? answer() : status(code))
     })
-    fetchMock.mockResolvedValueOnce(code === 200 ? answer() : status(code))
 
     await searcher.search('news', window).catch((error: unknown) => {
       expect(error).toBeInstanceOf(SearchFailed)

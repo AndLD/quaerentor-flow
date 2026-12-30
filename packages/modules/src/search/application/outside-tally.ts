@@ -16,7 +16,9 @@ export class OutsideTally {
     /** The source as the door names it (`google-news`, or the host that is asked). */
     readonly source: string,
     private readonly patienceMs: number = PATIENCE_MS,
-    private readonly onLeftOut: () => void = () => undefined
+    private readonly onLeftOut: () => void = () => undefined,
+    /** A tally that adds up the tallies of several sources of a run (the hosts of its feeds): what this one counts, that one counts too, and it ends nothing for it (28.3). */
+    private readonly parent?: OutsideTally
   ) {}
 
   /** The time spent so far waiting after refusals and failures. */
@@ -60,11 +62,13 @@ export class OutsideTally {
   /** A site refused a try. */
   refusal(): void {
     this.refusedTimes += 1
+    this.parent?.refusal()
   }
 
   /** A wait is begun after a try failed, and the try that follows is a try made again. */
   waits(ms: number): void {
     this.spentMs += ms
     this.again += 1
+    this.parent?.waits(ms)
   }
 }

@@ -94,7 +94,7 @@ describe('the searches of Google News at the door, with the tries of record 0015
     })
     return {
       door: sent,
-      searchers: new HttpSearchers('https://api.tavily.com', { read: () => Promise.resolve('') }, sent, silent)
+      searchers: new HttpSearchers('https://api.tavily.com', sent, silent)
     }
   }
 

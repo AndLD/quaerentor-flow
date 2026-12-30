@@ -189,7 +189,6 @@ describe("the outlets that a bot's runs find", () => {
         ),
         new HttpSearchers(
           'http://127.0.0.1:1',
-          new GuardedFeedReader(web.requests),
           doorOf(new GuardedFeedReader(web.requests)),
           log
         ),

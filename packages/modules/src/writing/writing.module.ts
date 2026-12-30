@@ -8,7 +8,7 @@ import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, type Runs, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
-import { BOT_SOURCES, type BotSources, DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
+import { BOT_SOURCES, type BotSources, OUTSIDE_REQUESTS, type OutsideRequests, SearchSourcesModule } from '../search/index.js'
 import { POST_REWRITER, RewritePosts } from './application/rewrite-posts.js'
 import { WRITING_STAGE, WritingStage } from './application/writing-stage.js'
 import { WRITINGS, Writings } from './application/writings.js'
@@ -46,7 +46,7 @@ export class WritingPostsModule {}
         settings: GeminiSettings,
         clock: Clock,
         log: Logger,
-        requests: DataRequests,
+        requests: OutsideRequests,
         secrets: BotSecrets,
         sources: BotSources,
         topics: TopicGate,
@@ -75,7 +75,7 @@ export class WritingPostsModule {}
         GEMINI_SETTINGS,
         CLOCK,
         LOGGER,
-        DATA_REQUESTS,
+        OUTSIDE_REQUESTS,
         BOT_SECRETS,
         BOT_SOURCES,
         TOPIC_GATE,
@@ -91,7 +91,7 @@ export class WritingPostsModule {}
         settings: GeminiSettings,
         clock: Clock,
         log: Logger,
-        requests: DataRequests,
+        requests: OutsideRequests,
         secrets: BotSecrets,
         sources: BotSources,
         readers: ReaderFeed
@@ -115,7 +115,7 @@ export class WritingPostsModule {}
         GEMINI_SETTINGS,
         CLOCK,
         LOGGER,
-        DATA_REQUESTS,
+        OUTSIDE_REQUESTS,
         BOT_SECRETS,
         BOT_SOURCES,
         READER_FEED

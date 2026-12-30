@@ -44,6 +44,8 @@ export interface OutsideRequest {
   /** How long the request may wait for its turn, in milliseconds. */
   readonly maxWaitMs: number
   readonly spec: DataRequestSpec
+  /** The most tries this request may have, whatever its source allows: a request that a person waits for (a test of a data request) is tried once (28.3). */
+  readonly maxTries?: number
   /** What a run's reading of this source has cost so far, shared by its requests: the waits after refusals count against its ten minutes (28.2). A request with none has a tally of its own. */
   readonly tally?: OutsideTally
 }
@@ -126,10 +128,15 @@ export class OutsideDoor {
   }
 
   /** What one run's reading of a source costs, for its requests to keep and its sources to read (28.2): the searches it leaves out are counted for the page of the admins. */
-  tallyOf(source: string): OutsideTally {
-    return new OutsideTally(source, PATIENCE_MS, () => {
-      this.parts.observer.leftOut?.(source)
-    })
+  tallyOf(source: string, parts: { readonly patienceMs?: number; readonly parent?: OutsideTally } = {}): OutsideTally {
+    return new OutsideTally(
+      source,
+      parts.patienceMs ?? PATIENCE_MS,
+      () => {
+        this.parts.observer.leftOut?.(source)
+      },
+      parts.parent
+    )
   }
 
   /** The requests of one source, as the guarded request's own `fetch`, so that a reader of feeds or a searcher takes them as it took that. */
@@ -220,9 +227,9 @@ export class OutsideDoor {
         if (fault.verdict === TRY_VERDICT.Refused) {
           await this.pauseSource(request, address, this.now() + wait)
         }
-        // A user's POST may do something twice: it is never tried again, whatever the tries of its source
-        if (request.spec.method === 'POST') throw error
-        if (tries >= limit.tries) {
+        // A user's POST may do something twice: it is never tried again, whatever the tries of its source. The service's own POST is a search, which reads only
+        if (request.spec.method === 'POST' && request.spec.own !== true) throw error
+        if (tries >= Math.min(limit.tries, request.maxTries ?? limit.tries)) {
           this.log(
             'warn',
             { source: request.source, address, tries, status: fault.status },

@@ -1,6 +1,9 @@
 /** The source of Google News' searches: the first one that goes through the door (28.1). */
 export const GOOGLE_NEWS_SOURCE = 'google-news'
 
+/** The source of Tavily's searches (28.3): counted for each key, whose requests carry it. */
+export const TAVILY_SOURCE = 'tavily'
+
 /** The host of Google News' feed: a bot whose source asks another address (a user may set it) is not Google News, and takes none of its turns. */
 const GOOGLE_NEWS_HOST = 'news.google.com'
 

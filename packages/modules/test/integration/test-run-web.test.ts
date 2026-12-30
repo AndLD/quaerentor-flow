@@ -119,7 +119,7 @@ describe("a test run of a bot with Tavily among its own sources, on the service'
           { hasRoom },
           () => (input, init) => fetch(input, init)
         ),
-        new HttpSearchers(tavily.url, stubFeedReader, doorOf(stubFeedReader), log),
+        new HttpSearchers(tavily.url, doorOf(stubFeedReader, undefined, tavily.url), log),
         NO_OUTLETS,
         log
       ),

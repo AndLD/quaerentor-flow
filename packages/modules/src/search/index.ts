@@ -1,5 +1,6 @@
 export { DataRequestTestsModule } from './data-request-tests.module.js'
 export { SearchModule, SearchSourcesModule } from './search.module.js'
+export { OutsideDoorModule } from './outside-door.module.js'
 export { type ActiveOutlet, OUTLETS_OF_BOTS, type OutletsOfBots } from './application/active-outlets.js'
 export { BOT_SOURCES, BotSources, type BotOfRun, type SourcesOfRun } from './application/bot-sources.js'
 export {
@@ -27,6 +28,7 @@ export {
   type OutsideCountsOf
 } from './application/outside-counts.js'
 export { OutsideTally } from './application/outside-tally.js'
+export { OUTSIDE_REQUESTS, OutsideRequests } from './application/outside-requests.js'
 export { OUTSIDE_DOOR, OutsideDoor, OutsideNoTurn, type OutsideRequest } from './application/outside-door.js'
 export { GOOGLE_NEWS_SOURCE } from './domain/outside-limit.js'
 export { fetchingServersCommand, type FetchingAdmin } from './application/fetching-command.js'
