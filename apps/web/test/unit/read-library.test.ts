@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { readAutomaticSources, readBotSources, readLibrary } from '../../src/lib/bots/read-library'
+import { readAutomaticSources, readBotsTakeSources, readBotSources, readLibrary } from '../../src/lib/bots/read-library'
 
 jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
@@ -53,5 +53,12 @@ describe('what a bot takes from the library, asked of the API on the server', ()
     routes[`GET /api/bots/${BOT_ID}/sources/automatic`] = () =>
       answer(404, { code: 'not_found', message: 'No such bot' })
     expect(await readAutomaticSources(BOT_ID)).toBeNull()
+  })
+
+  it('tells whether the service lets the bots take new sources by themselves (28.8)', async () => {
+    routes['GET /api/outlet-settings'] = () => answer(200, { botsTakeSources: false })
+    expect(await readBotsTakeSources()).toBe(false)
+    routes['GET /api/outlet-settings'] = () => answer(200, { botsTakeSources: true })
+    expect(await readBotsTakeSources()).toBe(true)
   })
 })
