@@ -322,7 +322,7 @@
     "outsideSources": "Sources externes",
     "outsideSourcesPage": {
       "title": "Sources externes",
-      "lead": "Les sources que le service lit à l’extérieur : la limite de chacune, à changer ou à désactiver, ses essais, sa file, sa pause après un refus, ce que ses requêtes ont donné et les serveurs qui les exécutent."
+      "lead": "Les sources que le service lit à l’extérieur : la limite de chacune, à changer ou à désactiver, ses essais, sa file, sa pause après un refus, ce que ses requêtes ont donné et les serveurs qui les exécutent."
     },
     "search": "Recherche",
     "searchPage": {
@@ -4304,11 +4304,11 @@
   "AdminOutsideSources": {
     "read": "Relire",
     "reading": "Lecture…",
-    "reach": "Un changement vaut dès la requête suivante. Un processus qui ne l’a pas fait le lit dans les {seconds, number} secondes ; rien ne redémarre.",
+    "reach": "Un changement vaut dès la requête suivante. Un processus qui ne l’a pas fait le lit dans les {seconds, number} secondes ; rien ne redémarre.",
     "sourcesTitle": "Sources nommées",
-    "sourcesLead": "Les sources que le service lit à l’extérieur et qui ont un nom propre. Chacune a une seule limite pour tous les bots, tous les processus et tous les serveurs ensemble : une pause entre deux requêtes, un nombre de requêtes par minute et par heure, et un nombre en même temps. Les attentes entre les essais sont les mêmes pour toutes les sources et ne se changent pas ici.",
+    "sourcesLead": "Les sources que le service lit à l’extérieur et qui ont un nom propre. Chacune a une seule limite pour tous les bots, tous les processus et tous les serveurs ensemble : une pause entre deux requêtes, un nombre de requêtes par minute et par heure, et un nombre en même temps. Les attentes entre les essais sont les mêmes pour toutes les sources et ne se changent pas ici.",
     "hostsTitle": "Hôtes interrogés ces derniers jours",
-    "hostsLead": "Tout autre site interrogé ces 7 derniers jours ou qui a sa propre limite, ceux qui posent le plus de problèmes d’abord : les flux de la bibliothèque et des bots des utilisateurs, et les requêtes de données. Seul l’hôte est conservé, jamais une adresse, ses paramètres ni une réponse.",
+    "hostsLead": "Tout autre site interrogé ces 7 derniers jours ou qui a sa propre limite, ceux qui posent le plus de problèmes d’abord : les flux de la bibliothèque et des bots des utilisateurs, et les requêtes de données. Seul l’hôte est conservé, jamais une adresse, ses paramètres ni une réponse.",
     "noHosts": "Aucun autre hôte n’a été interrogé ces 7 derniers jours.",
     "firstOf": "Les {shown} premiers de {total} hôtes.",
     "names": {
@@ -4318,13 +4318,13 @@
     "setByAdmin": "Définie par un admin.",
     "isDefault": "La limite du service s’applique.",
     "limitTitle": "Ce qui retient les requêtes",
-    "nothingHoldsBack": "Rien ne retient les requêtes : elles partent aussitôt, dès que les bots les demandent.",
+    "nothingHoldsBack": "Rien ne retient les requêtes : elles partent aussitôt, dès que les bots les demandent.",
     "queueTitle": "En attente maintenant",
     "nothingWaits": "Aucune requête n’attend son tour.",
     "waiting": "{count, plural, one {# requête attend} other {# requêtes attendent}}, la plus longue depuis {seconds, number} s.",
     "fetchedTitle": "Exécutée par",
     "fetchedBy": "{servers}",
-    "fetchedByNone": "Aucun serveur : personne ne la lit pour l’instant.",
+    "fetchedByNone": "Aucun serveur : personne ne la lit pour l’instant.",
     "mainServer": "le serveur principal",
     "pauseTitle": "Pause après un refus",
     "notPaused": "Pas en pause.",
@@ -4361,8 +4361,8 @@
       "perHour": "Maximum de requêtes par heure",
       "atOnce": "Maximum de requêtes en même temps",
       "tries": "Essais par requête",
-      "triesHint": "De {min} à {max} ; le premier compte, donc 1 veut dire pas de second essai.",
-      "emptyIsOff": "Une partie laissée vide est désactivée. Quand toutes les parties sont vides, rien ne retient les requêtes. La pause est tirée entre ses deux bouts pour chaque requête ; le même nombre aux deux bouts est une pause fixe, et elle n’est jamais plus longue que 60 secondes.",
+      "triesHint": "De {min} à {max} ; le premier compte, donc 1 veut dire pas de second essai.",
+      "emptyIsOff": "Une partie laissée vide est désactivée. Quand toutes les parties sont vides, rien ne retient les requêtes. La pause est tirée entre ses deux bouts pour chaque requête ; le même nombre aux deux bouts est une pause fixe, et elle n’est jamais plus longue que 60 secondes.",
       "save": "Enregistrer la limite",
       "saving": "Enregistrement…",
       "switchOff": "Désactiver la limite",
@@ -4380,7 +4380,7 @@
     "fetchers": {
       "title": "Serveurs de récupération",
       "lead": "Le serveur principal et les serveurs de la liste, s’ils ont répondu à la dernière requête qui leur est parvenue, et ce que chacun lit.",
-      "onlyMain": "Aucun autre serveur dans la liste : le serveur principal récupère tout.",
+      "onlyMain": "Aucun autre serveur dans la liste : le serveur principal récupère tout.",
       "main": "Serveur principal",
       "columns": {
         "name": "Serveur",
@@ -4388,13 +4388,13 @@
         "state": "État",
         "reads": "Lit"
       },
-      "paused": "En pause : ne prend aucune nouvelle requête",
+      "paused": "En pause : ne prend aucune nouvelle requête",
       "answers": "Répond",
       "answersSince": "Répond depuis {time}",
       "silentSince": "Ne répond pas depuis {time}",
       "notAsked": "Pas encore interrogé",
       "readsAll": "Tout",
-      "readsNothing": "Rien : il n’a pas encore de règle",
+      "readsNothing": "Rien : il n’a pas encore de règle",
       "readsOnly": "Seulement {sources}",
       "readsExcept": "Tout sauf {sources}"
     }
