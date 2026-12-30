@@ -1,4 +1,5 @@
 // The fetching servers of the outside reads (record 0015, task 28.4): who may read which source, and what may leave the main server at all.
+import { isIP } from 'node:net'
 import type { SecretPlace } from '@quaerentor/kernel'
 import { GOOGLE_NEWS_SOURCE, sourceOfAddress } from './outside-limit.js'
 
@@ -40,6 +41,10 @@ export interface FetchingServer {
   /** Its secret, sealed as the tokens are: opened only where it is used. */
   readonly sealedSecret: string
   readonly paused: boolean
+  /** It passed a check (28.10): until then it takes no request, whatever its rule says. */
+  readonly checked: boolean
+  /** The SHA-256 fingerprint of the certificate it proved with its secret at its first check: the main server trusts that one alone. None for a server on the network of the compose file. */
+  readonly certificateFingerprint: string | null
 }
 
 /**
@@ -59,7 +64,7 @@ export const MAIN_ALONE: FetchingSnapshot = { version: 0, servers: [], rules: {}
 /** Whether a server of the snapshot may be given a new request of a source. */
 export function mayRead(snapshot: FetchingSnapshot, server: FetchingServer, source: string): boolean {
   const rule = Object.hasOwn(snapshot.rules, server.name) ? snapshot.rules[server.name] : undefined
-  return !server.paused && rule !== undefined && reads(rule, source)
+  return !server.paused && server.checked && rule !== undefined && reads(rule, source)
 }
 
 /** Whether the main server reads a source by the rules of the snapshot. */
@@ -67,6 +72,14 @@ export function mainReads(snapshot: FetchingSnapshot, source: string): boolean {
   return reads(
     (Object.hasOwn(snapshot.rules, MAIN_SERVER) ? snapshot.rules[MAIN_SERVER] : undefined) ?? READS_ALL,
     source
+  )
+}
+
+/** The sources that no server reads by the rules of a snapshot (with `ignoringPauses`, as if every server worked), in the order of the list: a request of one fails with "no server may fetch it". */
+export function unreadOf(snapshot: FetchingSnapshot, ignoringPauses = false): string[] {
+  const servers = ignoringPauses ? snapshot.servers.map((server) => ({ ...server, paused: false })) : snapshot.servers
+  return [...NAMED_SOURCES, FEEDS_SOURCE].filter(
+    (source) => !mainReads(snapshot, source) && !servers.some((server) => mayRead(snapshot, server, source))
   )
 }
 
@@ -158,3 +171,73 @@ export const fetcherSecretPlace = (name: string): SecretPlace => ({
   rowId: name,
   field: 'secret'
 })
+
+/** What is wrong with the address of a server: the key of the page's text for it, which the contracts name too (`FETCHER_PROBLEM`). */
+export type AddressProblem =
+  'address-unreadable' | 'address-not-web' | 'address-holds' | 'address-main' | 'address-machine' | 'address-needs-tls'
+
+/** The names that the services of the main server have on the network of the compose file: a fetching server is never one of them. */
+export const MAIN_SERVER_HOSTS: readonly string[] = ['localhost', 'api', 'runner', 'web', 'caddy', 'postgres', 'redis']
+
+/** What the machine is known by to itself: its names and the addresses of its network interfaces, read where the check is made. */
+export interface MachineIdentity {
+  readonly names: ReadonlySet<string>
+  readonly addresses: ReadonlySet<string>
+}
+
+const bare = (host: string): string => host.replace(/^\[|\]$/g, '').toLowerCase()
+
+/** Whether an address of a host is one that never leaves the machine or names no machine: loopback, unspecified, link-local, or one of the machine's own. */
+export function isMachineAddress(address: string, machine: MachineIdentity): boolean {
+  const host = bare(address)
+  if (machine.addresses.has(host)) return true
+  const version = isIP(host)
+  if (version === 4) {
+    const [first = 0, second = 0] = host.split('.').map(Number)
+    return first === 0 || first === 127 || (first === 169 && second === 254)
+  }
+  if (version === 6) {
+    if (host === '::' || host === '::1') return true
+    if (/^fe[89ab]/.test(host)) return true
+    // An IPv4 address written in IPv6: the same machine when the IPv4 one is
+    const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(host)
+    if (dotted?.[1] !== undefined) return isMachineAddress(dotted[1], machine)
+    // The same, as a URL writes it: two groups of hexadecimal
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(host)
+    if (hex?.[1] === undefined || hex[2] === undefined) return false
+    const high = Number.parseInt(hex[1], 16)
+    const low = Number.parseInt(hex[2], 16)
+    return isMachineAddress(
+      `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`,
+      machine
+    )
+  }
+  return false
+}
+
+/**
+ * What is wrong with the address of a server that an admin adds, as the key of the page's text, or nothing: the checks of `serverAddressProblem`, and that the address is
+ * never the main server's own (the services of the compose file) nor the machine's (its names, its loopback and link-local addresses, its interfaces). A name that
+ * resolves to such an address is judged by the caller, which asks the resolver.
+ */
+export function fetcherAddressProblem(address: string, machine: MachineIdentity): AddressProblem | undefined {
+  const url = URL.parse(address)
+  if (url === null) return 'address-unreadable'
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'address-not-web'
+  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '' || url.pathname !== '/') {
+    return 'address-holds'
+  }
+  const host = bare(url.hostname).replace(/\.$/, '')
+  if (MAIN_SERVER_HOSTS.includes(host) && host !== 'localhost') return 'address-main'
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    machine.names.has(host) ||
+    isMachineAddress(host, machine)
+  ) {
+    return 'address-machine'
+  }
+  const onTheNetworkOfTheDeployment = !host.includes('.') && !host.includes(':')
+  if (url.protocol === 'http:' && !onTheNetworkOfTheDeployment) return 'address-needs-tls'
+  return undefined
+}

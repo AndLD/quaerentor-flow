@@ -1,83 +1,83 @@
 // The accounts module (record 0002): the users, their sessions and their keys. The passwords are the identity provider's (record 0005).
 model User {
-  id                  String               @id @db.Uuid
+  id                   String                 @id @db.Uuid
   /// The user's lasting id at the identity provider; none for a record no one has signed in to yet
-  subject             String?              @unique
+  subject              String?                @unique
   /// The address the identity provider confirmed, as of the last sign-in
-  email               String?
+  email                String?
   /// Whether the identity provider had a proof of the email at the last sign-in; the waiting list lets in only those who have it (task 13.16)
-  emailConfirmed      Boolean              @default(true) @map("email_confirmed")
+  emailConfirmed       Boolean                @default(true) @map("email_confirmed")
   /// What the user is called, as they wrote it; none until they set one
-  name                String?
+  name                 String?
   /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
-  avatarKey           String?              @map("avatar_key")
+  avatarKey            String?                @map("avatar_key")
   /// The language of the user's pages and of a new bot: uk or en
-  language            String
+  language             String
   /// The time zone of a new bot, such as Europe/Kyiv
-  timeZone            String               @map("time_zone")
+  timeZone             String                 @map("time_zone")
   /// The id of the user's plan, free until they pay for another (the plans module)
-  plan                String               @default("free")
+  plan                 String                 @default("free")
   /// active, or waiting on the waiting list for an admin's approval (task 12.16)
-  access              String               @default("active")
+  access               String                 @default("active")
   /// Whether only Google signs the user in: `subject` is then a Google user of the identity provider (task 12.17)
-  googleOnly          Boolean              @default(false) @map("google_only")
+  googleOnly           Boolean                @default(false) @map("google_only")
   /// Whether the user turned Google off for the account; the link stays at the identity provider, and the service refuses the sign-in
-  googleOff           Boolean              @default(false) @map("google_off")
+  googleOff            Boolean                @default(false) @map("google_off")
   /// Whether the user has an authenticator app, as the service last saw it: a password sign-in tells it, and so does each change of the app (task 13.15)
-  authenticator       Boolean              @default(false)
+  authenticator        Boolean                @default(false)
   /// The Google user that `subject` was before the user added a password; none for everyone else
-  formerSubject       String?              @unique @map("former_subject")
+  formerSubject        String?                @unique @map("former_subject")
   /// Whether the user finished or skipped the onboarding and the tour of the cabinet (task 12.10)
-  onboardingDone      Boolean              @default(false) @map("onboarding_done")
-  tourDone            Boolean              @default(false) @map("tour_done")
-  createdAt           DateTime             @map("created_at") @db.Timestamptz(3)
-  sessions            Session[]
-  bots                Bot[]
-  botGuests           BotGuest[]           @relation("BotGuestUser")
-  botGuestsGiven      BotGuest[]           @relation("BotGuestGranter")
-  invitationsSent     BotInvitation[]      @relation("BotInvitationInviter")
-  invitationsRefused  BotInvitationRefusal[] @relation("InvitationRefuser")
-  refusedByOthers     BotInvitationRefusal[] @relation("InvitationRefused")
-  invitationSends     BotInvitationSend[]  @relation("InvitationSender")
-  handedOver          BotHandover[]        @relation("HandoverFrom")
-  handedToUser        BotHandover[]        @relation("HandoverTo")
-  botVersionsAuthored BotVersion[]         @relation("BotVersionAuthor")
-  runsStarted         Run[]                @relation("RunStartedBy")
-  apiKeys             UserApiKey[]
-  telegramChat        TelegramChat?
-  userTelegramBots    UserTelegramBot[]
-  channelConnections  ChannelConnection[]
-  channelConnectionsBy ChannelConnection[] @relation("ChannelConnectionBy")
-  botGifts            BotGift[]
-  testResidence       TestResidenceAnswer?
-  testWait            TestWait?
-  topicJudgements     TestTopicJudgement[]
-  botIdeas            BotIdea[]
-  testClosure         TestClosure?
-  serviceKeyUser      ServiceKeyUser?
-  setupMarks          SetupMark[]
-  setupReminders      SetupReminder[]
-  telegramLinkCode    TelegramLinkCode?
-  readerLinks         ReaderLink[]
-  runs                Run[]                @relation("RunUser")
-  limitOverride       UserLimitOverride?
+  onboardingDone       Boolean                @default(false) @map("onboarding_done")
+  tourDone             Boolean                @default(false) @map("tour_done")
+  createdAt            DateTime               @map("created_at") @db.Timestamptz(3)
+  sessions             Session[]
+  bots                 Bot[]
+  botGuests            BotGuest[]             @relation("BotGuestUser")
+  botGuestsGiven       BotGuest[]             @relation("BotGuestGranter")
+  invitationsSent      BotInvitation[]        @relation("BotInvitationInviter")
+  invitationsRefused   BotInvitationRefusal[] @relation("InvitationRefuser")
+  refusedByOthers      BotInvitationRefusal[] @relation("InvitationRefused")
+  invitationSends      BotInvitationSend[]    @relation("InvitationSender")
+  handedOver           BotHandover[]          @relation("HandoverFrom")
+  handedToUser         BotHandover[]          @relation("HandoverTo")
+  botVersionsAuthored  BotVersion[]           @relation("BotVersionAuthor")
+  runsStarted          Run[]                  @relation("RunStartedBy")
+  apiKeys              UserApiKey[]
+  telegramChat         TelegramChat?
+  userTelegramBots     UserTelegramBot[]
+  channelConnections   ChannelConnection[]
+  channelConnectionsBy ChannelConnection[]    @relation("ChannelConnectionBy")
+  botGifts             BotGift[]
+  testResidence        TestResidenceAnswer?
+  testWait             TestWait?
+  topicJudgements      TestTopicJudgement[]
+  botIdeas             BotIdea[]
+  testClosure          TestClosure?
+  serviceKeyUser       ServiceKeyUser?
+  setupMarks           SetupMark[]
+  setupReminders       SetupReminder[]
+  telegramLinkCode     TelegramLinkCode?
+  readerLinks          ReaderLink[]
+  runs                 Run[]                  @relation("RunUser")
+  limitOverride        UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)
-  deletion            AccountDeletion?
+  deletion             AccountDeletion?
   /// The roles of the admin area the user holds (task 13.1)
-  roles               UserRole[]
-  notifications       Notification[]
-  notificationChoices NotificationChoice[]
-  emails              EmailLog[]
-  legalAcceptances    LegalAcceptance[]
-  legalVersions       LegalVersion[]
-  waitlistGroup       WaitlistGroupMember?
+  roles                UserRole[]
+  notifications        Notification[]
+  notificationChoices  NotificationChoice[]
+  emails               EmailLog[]
+  legalAcceptances     LegalAcceptance[]
+  legalVersions        LegalVersion[]
+  waitlistGroup        WaitlistGroupMember?
   /// Whether the user may put a bot in the bots library; an admin takes the right away with a reason (task 25.1)
-  mayPublish          Boolean              @default(true) @map("may_publish")
-  publishDeniedReason String?              @map("publish_denied_reason")
-  botLikes            BotLike[]
-  botCopies           BotCopy[]
+  mayPublish           Boolean                @default(true) @map("may_publish")
+  publishDeniedReason  String?                @map("publish_denied_reason")
+  botLikes             BotLike[]
+  botCopies            BotCopy[]
   /// The tags the admins put on the user; the user does not see them (task 13.20)
-  userTags            UserTagAssignment[]
+  userTags             UserTagAssignment[]
 
   @@map("users")
 }
@@ -191,22 +191,22 @@ model RequestCount {
 /// A version of a legal page that an admin published (task 14.11): its texts in both languages, what it changed, and when it takes effect. The
 /// first version of each page is the website's content file and has no row. A version is never changed or deleted once it took effect.
 model LegalVersion {
-  id          String   @id @db.Uuid
+  id            String   @id @db.Uuid
   /// terms, privacy or cookies
-  document    String
+  document      String
   /// The day it takes effect, with a counter after it when a page has two the same day
-  version     String
+  version       String
   /// The texts in both languages (the contract's `legalTextsSchema`)
-  texts       Json
-  summaryUk   String   @map("summary_uk")
-  summaryEn   String   @map("summary_en")
+  texts         Json
+  summaryUk     String   @map("summary_uk")
+  summaryEn     String   @map("summary_en")
   /// What it changed in the other languages, a JSON object by language code (`ru`, `fr`, `de`, `pl`), where an admin wrote them; none for a version before 26.5 (task 26.5)
-  summaryOthers Json?  @map("summary_others")
-  effectiveAt DateTime @map("effective_at") @db.Timestamptz(3)
-  publishedAt DateTime @map("published_at") @db.Timestamptz(3)
+  summaryOthers Json?    @map("summary_others")
+  effectiveAt   DateTime @map("effective_at") @db.Timestamptz(3)
+  publishedAt   DateTime @map("published_at") @db.Timestamptz(3)
   /// The admin who published it; none once their account is gone
-  publishedBy String?  @map("published_by") @db.Uuid
-  admin       User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+  publishedBy   String?  @map("published_by") @db.Uuid
+  admin         User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
 
   @@unique([document, version])
   @@index([document, effectiveAt])

@@ -47,6 +47,7 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
   secondFactor: true
 })
 
+const NO_REQUESTS = { requests: 0, refused: 0, failed: 0 }
 const NOTHING = { pause: null, perMinute: null, perHour: null, atOnce: null }
 const google: OutsideSource = {
   id: 'google-news',
@@ -88,7 +89,8 @@ const list = (overrides: Partial<OutsideSources> = {}): OutsideSources => ({
       paused: false,
       answers: true,
       since: null,
-      reads: { kind: 'all' }
+      reads: { kind: 'all' },
+      day: NO_REQUESTS
     },
     {
       name: 'alpha',
@@ -97,9 +99,19 @@ const list = (overrides: Partial<OutsideSources> = {}): OutsideSources => ({
       paused: false,
       answers: false,
       since: '2026-12-30T09:00:00.000Z',
-      reads: { kind: 'only', sources: ['google-news'] }
+      reads: { kind: 'only', sources: ['google-news'] },
+      day: NO_REQUESTS
     },
-    { name: 'beta', main: false, publicAddress: '203.0.113.9', paused: true, answers: null, since: null, reads: null }
+    {
+      name: 'beta',
+      main: false,
+      publicAddress: '203.0.113.9',
+      paused: true,
+      answers: null,
+      since: null,
+      reads: null,
+      day: NO_REQUESTS
+    }
   ],
   reachMs: 5000,
   now: '2026-12-30T10:00:00.000Z',
@@ -401,7 +413,8 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
             paused: false,
             answers: true,
             since: null,
-            reads: { kind: 'all' }
+            reads: { kind: 'all' },
+            day: NO_REQUESTS
           },
           {
             name: 'one',
@@ -410,7 +423,8 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
             paused: false,
             answers: true,
             since: '2026-12-30T09:00:00.000Z',
-            reads: { kind: 'except', sources: ['google-news', 'feeds'] }
+            reads: { kind: 'except', sources: ['google-news', 'feeds'] },
+            day: NO_REQUESTS
           },
           {
             name: 'two',
@@ -419,7 +433,8 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
             paused: false,
             answers: true,
             since: null,
-            reads: { kind: 'only', sources: [] }
+            reads: { kind: 'only', sources: [] },
+            day: NO_REQUESTS
           },
           {
             name: 'three',
@@ -428,7 +443,8 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
             paused: false,
             answers: true,
             since: null,
-            reads: { kind: 'except', sources: [] }
+            reads: { kind: 'except', sources: [] },
+            day: NO_REQUESTS
           },
           {
             name: 'four',
@@ -437,7 +453,8 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
             paused: false,
             answers: true,
             since: null,
-            reads: { kind: 'all' }
+            reads: { kind: 'all' },
+            day: NO_REQUESTS
           }
         ]
       })
@@ -449,7 +466,7 @@ describe('the page of the outside sources in the admin area (task 28.5)', () => 
       /Answers since Dec 30, 2026, 11:00:00 AM.*Everything except Google News, Feeds and sites/
     )
     expect(two).toHaveTextContent(/Nothing: it has no rule yet/)
-    expect(three).toHaveTextContent(/Everything$/)
+    expect(three).toHaveTextContent(/Everything\s*Last 24 hours0 requests, 0 refused, 0 failed$/)
   })
 
   it('names a pause that is fixed and every number that holds requests back', async () => {

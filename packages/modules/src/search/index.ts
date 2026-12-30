@@ -32,7 +32,17 @@ export { OUTSIDE_REQUESTS, OutsideRequests } from './application/outside-request
 export { OUTSIDE_DOOR, OutsideDoor, OutsideNoTurn, type OutsideRequest } from './application/outside-door.js'
 export { GOOGLE_NEWS_SOURCE } from './domain/outside-limit.js'
 export { fetchingServersCommand, type FetchingAdmin } from './application/fetching-command.js'
-export { PrismaFetchingServers } from './infrastructure/outside/prisma-fetching-servers.js'
+export {
+  FetchingChanged,
+  FetchingRefused,
+  FetchingUnchecked,
+  FetchingUnread,
+  type FetchingGuard,
+  leaveNoSourceUnread,
+  PrismaFetchingServers
+} from './infrastructure/outside/prisma-fetching-servers.js'
+export { checkFetchingServer } from './infrastructure/outside/fetcher-check.js'
+export { serverCounted } from './application/counting-observer.js'
 export { FETCHING_KEPT_MS, FetchingChoice } from './application/fetching-choice.js'
 export { TransportUnavailable } from './application/outside-transport.js'
 export { fetcherSecretPlace } from './domain/fetching-servers.js'
@@ -41,10 +51,18 @@ export { type LimitSettings, SourceLimits } from './application/outside-limits.j
 export { PrismaSourceLimits } from './infrastructure/outside/prisma-source-limits.js'
 export { DEFAULT_LIMITS, isUnlimited, MAIN_ADDRESS, NO_LIMIT, type SourceLimit } from './domain/outside-limit.js'
 export {
+  FEEDS_SOURCE,
+  fetcherAddressProblem,
+  isMachineAddress,
+  isServerName,
+  MAIN_SERVER_HOSTS,
   MAIN_SERVER,
   mainReads,
   mayRead,
+  type MachineIdentity,
   NAMED_SOURCES,
+  readingNameOf,
+  unreadOf,
   type FetchingServer,
   type FetchingSnapshot,
   type ReadsRule

@@ -100,4 +100,92 @@ describe('the door that a process builds', () => {
     // Neither went out before the pause of 1.5 seconds that the site named, whichever process asked
     expect(Math.min(...times) - began).toBeGreaterThanOrEqual(1400)
   })
+
+  it('serves the checks of the fetching servers where it holds the key pair and has a Redis, answers what the check says, and stops with the process', async () => {
+    const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
+    const { RedisFetcherChecks } = await import('../../../../src/queue/redis-fetcher-checks.js')
+    const { FakeCipher } = await import('../../../support/fake-cipher.js')
+    const built = createOutsideDoor({
+      requests: { fetch: () => Promise.reject(new Error('never')) },
+      database,
+      log: silent,
+      redisUrl,
+      requestsOver: () => ({ fetch: () => Promise.reject(new Error('never')) }),
+      cipher: new FakeCipher()
+    })
+    built.start()
+    // A second start changes nothing
+    built.start()
+
+    const answer = await new RedisFetcherChecks(redisUrl).ask({ name: 'nobody', trustNewCertificate: false }, 8000)
+
+    expect(answer).toEqual({ outcome: 'no-answer', detail: 'there is no such server' })
+    await built.close()
+  })
+
+  it('says that a check failed when it cannot be finished, and goes on serving', async () => {
+    const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
+    const { RedisFetcherChecks } = await import('../../../../src/queue/redis-fetcher-checks.js')
+    const { FakeCipher } = await import('../../../support/fake-cipher.js')
+    const { createServer } = await import('node:http')
+    const { fetcherSecretPlace } = await import('../../../../src/search/domain/fetching-servers.js')
+    // A server that answers the check, and meanwhile is changed in the list, so that the answer is no longer about the server that is there
+    const cipher = new FakeCipher()
+    const answering = createServer((_request, response) => {
+      void database.outsideFetcher
+        .update({ where: { name: 'moving' }, data: { address: 'http://elsewhere:3003' } })
+        .then(() => response.writeHead(200).end('{"status":"ok"}'))
+    })
+    await new Promise<void>((resolve) => answering.listen(0, '127.0.0.1', resolve))
+    const port = (answering.address() as { port: number }).port
+    await database.outsideFetcher.create({
+      data: {
+        name: 'moving',
+        address: `http://localhost:${String(port)}`,
+        publicAddress: 'main',
+        sealedSecret: cipher.encrypt(
+          'a-secret-that-is-long-enough-for-it'.padEnd(48, 'x'),
+          fetcherSecretPlace('moving')
+        ),
+        createdAt: new Date()
+      }
+    })
+    const built = createOutsideDoor({
+      requests: { fetch: () => Promise.reject(new Error('never')) },
+      database,
+      log: silent,
+      redisUrl,
+      requestsOver: () => ({ fetch: () => Promise.reject(new Error('never')) }),
+      cipher
+    })
+    built.start()
+    try {
+      const answer = await new RedisFetcherChecks(redisUrl).ask({ name: 'moving', trustNewCertificate: false }, 8000)
+
+      expect(answer).toEqual({ outcome: 'no-answer', detail: 'the check failed' })
+      expect((await database.outsideFetcher.findUniqueOrThrow({ where: { name: 'moving' } })).checkedAt).toBeNull()
+    } finally {
+      await built.close()
+      answering.closeAllConnections()
+      await new Promise<void>((resolve) =>
+        answering.close(() => {
+          resolve()
+        })
+      )
+      await database.outsideFetcher.deleteMany()
+    }
+  })
+
+  it('serves no check where it holds no key pair', () => {
+    const built = createOutsideDoor({
+      requests: { fetch: () => Promise.reject(new Error('never')) },
+      database,
+      log: silent,
+      redisUrl: undefined
+    })
+    expect(() => {
+      built.start()
+    }).not.toThrow()
+    return built.close()
+  })
 })

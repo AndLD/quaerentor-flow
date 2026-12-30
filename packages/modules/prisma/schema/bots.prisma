@@ -93,21 +93,21 @@ model BotVersion {
 
 /// A guest of a bot, beside its owner (task 22.1): the access is read at each request, so that taking it away holds at once.
 model BotGuest {
-  botId     String   @map("bot_id") @db.Uuid
-  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  userId    String   @map("user_id") @db.Uuid
-  user      User     @relation("BotGuestUser", fields: [userId], references: [id], onDelete: Cascade)
+  botId         String    @map("bot_id") @db.Uuid
+  bot           Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId        String    @map("user_id") @db.Uuid
+  user          User      @relation("BotGuestUser", fields: [userId], references: [id], onDelete: Cascade)
   /// viewer or editor
-  access    String
+  access        String
   /// The owner who gave it (the user's record, which may be gone)
-  grantedBy String?  @map("granted_by") @db.Uuid
-  granter   User?    @relation("BotGuestGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
-  createdAt DateTime @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  grantedBy     String?   @map("granted_by") @db.Uuid
+  granter       User?     @relation("BotGuestGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @map("updated_at") @db.Timestamptz(3)
   /// Set while the guest is above the owner's limit of guests: the row stays, the access rests, and it comes back when there is room (task 22.5)
-  restsSince DateTime? @map("rests_since") @db.Timestamptz(3)
+  restsSince    DateTime? @map("rests_since") @db.Timestamptz(3)
   /// An editor's choice to be told what goes wrong with the bot, off at first (task 22.5)
-  notifyTrouble Boolean @default(false) @map("notify_trouble")
+  notifyTrouble Boolean   @default(false) @map("notify_trouble")
 
   @@id([botId, userId])
   @@index([userId])
@@ -118,23 +118,23 @@ model BotGuest {
 /// An invitation of a person to a bot, by their email, that waits for the answer (task 22.3). The row is deleted when the invitation ends, the address with it.
 /// No link is kept: it is made from the id and the key of the sessions, and made again for a copy.
 model BotInvitation {
-  id        String    @id @db.Uuid
-  botId     String    @map("bot_id") @db.Uuid
-  bot       Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  id           String    @id @db.Uuid
+  botId        String    @map("bot_id") @db.Uuid
+  bot          Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
   /// The owner who invited
-  invitedBy String    @map("invited_by") @db.Uuid
-  inviter   User      @relation("BotInvitationInviter", fields: [invitedBy], references: [id], onDelete: Cascade)
+  invitedBy    String    @map("invited_by") @db.Uuid
+  inviter      User      @relation("BotInvitationInviter", fields: [invitedBy], references: [id], onDelete: Cascade)
   /// The address the owner typed, in lower case: a person's personal data, held only while the invitation waits
-  email     String
+  email        String
   /// viewer or editor; owner for the offer to hand the bot over (task 22.6)
-  access    String
+  access       String
   /// For the offer to hand the bot over: what the owner stays as, editor, viewer or none; null for an invitation to a guest
-  keeps     String?
-  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  keeps        String?
+  createdAt    DateTime  @map("created_at") @db.Timestamptz(3)
   /// When the invitation ends; the time its person waits on the waiting list is not counted (it is pushed on by what has passed)
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
   /// Since when the clock is held, while the account with this email waits for an admin; none when it runs
-  pausedAt  DateTime? @map("paused_at") @db.Timestamptz(3)
+  pausedAt     DateTime? @map("paused_at") @db.Timestamptz(3)
   /// When the owner was told that the invitation ran out of its days (the days from the day it was made, which the owner sees whatever the person's wait does); none until then
   expiryToldAt DateTime? @map("expiry_told_at") @db.Timestamptz(3)
 
@@ -147,16 +147,16 @@ model BotInvitation {
 
 /// A bot handed over from a user to another (task 22.6), kept with the bot: the two ids, the time and what the former owner stayed as. No address or name: an erased account leaves a null.
 model BotHandover {
-  id     String   @id @db.Uuid
-  botId  String   @map("bot_id") @db.Uuid
-  bot    Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  id         String   @id @db.Uuid
+  botId      String   @map("bot_id") @db.Uuid
+  bot        Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
   fromUserId String?  @map("from_user_id") @db.Uuid
-  from   User?    @relation("HandoverFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
+  from       User?    @relation("HandoverFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
   toUserId   String?  @map("to_user_id") @db.Uuid
-  to     User?    @relation("HandoverTo", fields: [toUserId], references: [id], onDelete: SetNull)
+  to         User?    @relation("HandoverTo", fields: [toUserId], references: [id], onDelete: SetNull)
   /// editor, viewer or none: what the former owner stayed as
-  keeps  String
-  at     DateTime @db.Timestamptz(3)
+  keeps      String
+  at         DateTime @db.Timestamptz(3)
 
   @@index([botId, at])
   @@index([fromUserId])

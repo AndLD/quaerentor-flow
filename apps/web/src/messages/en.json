@@ -1273,7 +1273,11 @@
     "readerNoServiceBot": "The service has no Telegram bot yet, so a link would lead nowhere.",
     "landingListStale": "Another admin saved this list after this page read it. The lists were read again.",
     "landingListFull": "The list holds as many bots as the two numbers say. Take one out before you add another.",
-    "landingBotNotPublic": "That bot is not public now, so it cannot be added to a list."
+    "landingBotNotPublic": "That bot is not public now, so it cannot be added to a list.",
+    "fetcherRefused": "The server was refused.",
+    "fetchingChanged": "Another admin saved the servers first.",
+    "fetchingUnread": "A source would be left with no server.",
+    "fetchingBusy": "The server has requests that it has not finished."
   },
   "SignIn": {
     "title": "Sign in",
@@ -3337,7 +3341,13 @@
       "bots_library_landing_settings": "Numbers of the landing page set",
       "outside_limit_set": "Limit of an outside source set",
       "outside_limit_reset": "Limit of an outside source put back to the default",
-      "outside_pause_end": "Pause of an outside source ended"
+      "outside_pause_end": "Pause of an outside source ended",
+      "fetcher_add": "Fetching server added",
+      "fetcher_check": "Fetching server checked",
+      "fetcher_pause": "Fetching server paused or let work again",
+      "fetcher_secret": "Fetching server given a new secret",
+      "fetcher_remove": "Fetching server taken away",
+      "fetcher_reads": "What the fetching servers read saved"
     }
   },
   "AdminPosts": {
@@ -4386,7 +4396,8 @@
         "name": "Server",
         "address": "Public address",
         "state": "State",
-        "reads": "Reads"
+        "reads": "Reads",
+        "day": "Last 24 hours"
       },
       "paused": "Paused: takes no new request",
       "answers": "Answers",
@@ -4396,7 +4407,147 @@
       "readsAll": "Everything",
       "readsNothing": "Nothing: it has no rule yet",
       "readsOnly": "Only {sources}",
-      "readsExcept": "Everything except {sources}"
+      "readsExcept": "Everything except {sources}",
+      "counts": "{requests} requests, {refused} refused, {failed} failed"
+    },
+    "manage": {
+      "serversTitle": "Fetching servers",
+      "serversLead": "The main server and the servers of the list. A change holds from the next request of every process, within 5 seconds, with no restart.",
+      "onlyMain": "No other server is in the list: the main server fetches everything. Add one below.",
+      "readsTitle": "What each server reads",
+      "readsLead": "One form holds all the servers, the main one too, and one button saves them at once: there is no moment between two changes when both servers read a source or neither does.",
+      "addTitle": "Add a fetching server",
+      "addLead": "Make the VM first and open its port to the main server alone, as the guide says. Then give the server a name and its addresses: you get its secret and the command that starts it, shown once. A new server takes no request until it passes the check and you have saved what it reads.",
+      "unreadRefused": "The save was refused: a source would be left with no server.",
+      "saveFailed": "The servers could not be saved. Try again.",
+      "unsaved": "The form has changes that are not saved yet.",
+      "secret": {
+        "title": "The secret of {name}",
+        "once": "It is shown this once and never again, and it is kept sealed. Start the fetching server with it now; if you lose it, give the server a new one.",
+        "secret": "Secret",
+        "command": "Command that starts the server",
+        "copy": "Copy the command",
+        "copied": "Copied",
+        "done": "I have started it",
+        "next": "Then press “Check” on the server. It takes no request until it passes the check and you have saved what it reads."
+      },
+      "conflict": {
+        "title": "Another admin changed the servers since you opened this form.",
+        "nothingShown": "Something else about the servers changed.",
+        "added": "{name} was added.",
+        "removed": "{name} was taken away.",
+        "paused": "{name} was paused.",
+        "resumed": "{name} works again.",
+        "checked": "{name} passed its check.",
+        "reads": "What {name} reads was changed.",
+        "nothingLost": "Nothing was saved and nothing is lost: your form is still here.",
+        "keepMine": "Keep my form on top of their change",
+        "takeTheirs": "Take their version and drop mine"
+      },
+      "add": {
+        "formLabel": "Add a fetching server",
+        "name": "Name",
+        "nameHint": "Lower case letters, digits and dashes, such as fetch-2.",
+        "address": "Address the main server asks it on",
+        "addressHint": "http://fetcher:3003 on the network of the compose file, otherwise https:// with its name and port.",
+        "publicAddress": "Public address it goes out by",
+        "publicAddressHint": "The address that the sites see, which its limits count; “main” for a server on the main server’s own machine.",
+        "submit": "Add the server",
+        "adding": "Adding…",
+        "problems": {
+          "name-invalid": "That cannot be the name of a server: lower case letters, digits and dashes, the first a letter, never “main”.",
+          "name-taken": "A server of that name is in the list already.",
+          "address-unreadable": "The address cannot be read.",
+          "address-not-web": "The address must begin with http:// or https://.",
+          "address-holds": "The address is a scheme, a name and a port: no user, no path, no query.",
+          "address-needs-tls": "A server outside the network of the compose file is asked over https:// alone.",
+          "address-main": "That is the address of the main server itself.",
+          "address-machine": "That is the address of this machine itself, or of one that never leaves it.",
+          "public-address-empty": "Give the public address it goes out by: a name or a number, or “main”.",
+          "no-such-server": "There is no such server in the list.",
+          "not-checked": "The server has not passed a check yet.",
+          "main-fixed": "The main server is never paused or taken away.",
+          "unknown-source": "That is not a source of the list.",
+          "secrets-not-configured": "The service has no public key for its secrets, so it cannot seal this one.",
+          "other": "The server could not be added. Try again."
+        }
+      },
+      "server": {
+        "main": "Main server",
+        "checked": "Passed its check.",
+        "notChecked": "Not checked yet: it takes no request and can be given no source.",
+        "address": "Address it is asked on",
+        "publicAddress": "Public address",
+        "state": "State",
+        "pinned": "Its certificate is pinned.",
+        "reads": "Reads",
+        "last24h": "Last 24 hours",
+        "counts": "{requests} requests, {refused} refused, {failed} failed",
+        "leftTitle": "Requests sent and not finished",
+        "leftNone": "None: nothing is left for it to finish.",
+        "left": "{count}, which it finishes, their further tries included.",
+        "checkButton": "Check",
+        "checking": "Checking…",
+        "pause": "Pause",
+        "resume": "Let it work again",
+        "newSecret": "New secret",
+        "remove": "Take away",
+        "cancel": "Cancel",
+        "askPause": "Nobody else reads {sources}: nothing will read it until this server works again. Pause it all the same?",
+        "pauseAnyway": "Pause it",
+        "askSecret": "A new secret holds from the next request, and the server stops answering until it is started with the new one. Give it now?",
+        "giveSecret": "Give a new secret",
+        "askRemove": "Take the server away with what it reads? That cannot be undone.",
+        "removeYes": "Take it away",
+        "askRemoveBusy": "It has {count} requests that it has not finished. Taking it away now loses them, and they fail.",
+        "removeWithout": "Take it away without them",
+        "paused": "Paused: it takes no new request and finishes what it has sent.",
+        "resumed": "It works again.",
+        "secretGiven": "A new secret is given: it is shown above.",
+        "removed": "The server is taken away.",
+        "unread": "Refused: nobody else would read {sources}.",
+        "busy": "It has {count} requests that it has not finished.",
+        "failed": "That could not be done. Try again.",
+        "trustNew": "Trust its new certificate",
+        "check": {
+          "ok": "It answers and knows the secret: it passed the check.",
+          "no-answer": "It does not answer.",
+          "wrong-secret": "It answers but does not accept the secret.",
+          "not-fetcher": "It answers, but it is no fetching server.",
+          "certificate-changed": "Its certificate is not the one it proved at its first check.",
+          "certificate-unproven": "It could not prove its certificate with the secret, so none is trusted.",
+          "no-runner": "No runner took the check in time: nothing was asked of the server."
+        }
+      },
+      "reads": {
+        "formLabel": "What each server reads",
+        "lead": "For each server: everything, only the sources named, or everything except those named. The main server may be restricted; a request that carries a user’s key is always read by it.",
+        "mainServer": "Main server",
+        "checkFirst": "Check this server first: it takes no request until it passes the check.",
+        "how": "How it reads",
+        "which": "Which sources",
+        "mode": {
+          "all": "Everything",
+          "only": "Only the sources named",
+          "except": "Everything except the sources named"
+        },
+        "allWarning": "A server that holds the keys of accounts (as Telegram’s will) should read only the sources that are known, and never everything.",
+        "stopOnMain": "Stop reading them on the main server",
+        "tableTitle": "Who will read each source",
+        "tableLabel": "Who reads each source",
+        "columns": {
+          "source": "Source",
+          "now": "Now",
+          "after": "After the save"
+        },
+        "changed": "(changed)",
+        "nobodyReads": "Nobody",
+        "nobody": "The save is refused: {sources} would be left with no server.",
+        "save": "Save all the servers at once",
+        "saving": "Saving…",
+        "undo": "Put the form back"
+      },
+      "readAgain": "Read the servers again"
     }
   },
   "AdminLibrary": {

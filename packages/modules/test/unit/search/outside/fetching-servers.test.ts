@@ -1,5 +1,8 @@
 import {
   FEEDS_SOURCE,
+  fetcherAddressProblem,
+  type FetchingSnapshot,
+  isMachineAddress,
   isServerName,
   MAIN_ALONE,
   mainReads,
@@ -8,10 +11,20 @@ import {
   mayRead,
   readingNameOf,
   reads,
-  serverAddressProblem
+  type ReadsRule,
+  serverAddressProblem,
+  unreadOf
 } from '../../../../src/search/domain/fetching-servers.js'
 
-const server = { name: 'second', address: 'http://fetcher:3003', publicAddress: 'x', sealedSecret: 's', paused: false }
+const server = {
+  name: 'second',
+  address: 'http://fetcher:3003',
+  publicAddress: 'x',
+  sealedSecret: 's',
+  paused: false,
+  checked: true,
+  certificateFingerprint: null
+}
 
 describe('what the fetching servers read', () => {
   it('names a source by its own name when it has one, and every other as the feeds and sites of any address', () => {
@@ -115,5 +128,85 @@ describe('the names and the addresses of the fetching servers', () => {
     expect(serverAddressProblem('https://u:p@fetch.example.org')).toMatch(/user/)
     expect(serverAddressProblem('https://fetch.example.org/a')).toMatch(/path/)
     expect(serverAddressProblem('nonsense')).toMatch(/cannot be read/)
+  })
+})
+
+describe('what 28.10 adds to the rules of the servers', () => {
+  const machine = { names: new Set(['quaerentor-vm']), addresses: new Set(['10.0.0.5']) }
+  const checked = { ...server, checked: true, certificateFingerprint: null }
+
+  it('gives a source to a server only when it has passed a check', () => {
+    const snapshot = {
+      version: 1,
+      servers: [{ ...checked, checked: false }],
+      rules: { second: { kind: 'all' as const } }
+    }
+    expect(mayRead(snapshot, snapshot.servers[0] as never, 'google-news')).toBe(false)
+    expect(mayRead({ ...snapshot, servers: [checked] }, checked, 'google-news')).toBe(true)
+  })
+
+  it('names the sources that no server reads, in the order of the list, from the main server and the others that may read them', () => {
+    const snapshot = (rules: Record<string, ReadsRule>, paused = false): FetchingSnapshot => ({
+      version: 1,
+      servers: [{ ...checked, paused }],
+      rules
+    })
+    expect(unreadOf(snapshot({}))).toEqual([])
+    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] } }))).toEqual(['google-news', 'feeds'])
+    expect(
+      unreadOf(snapshot({ main: { kind: 'only', sources: [] }, second: { kind: 'only', sources: ['feeds'] } }))
+    ).toEqual(['google-news'])
+    // A paused server reads nothing, and so leaves the sources it alone reads with no server
+    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] }, second: { kind: 'all' } }, true))).toEqual([
+      'google-news',
+      'feeds'
+    ])
+  })
+
+  it('refuses the address of the main server and of the machine itself, in every way it may be written', () => {
+    const problem = (address: string): string | undefined => fetcherAddressProblem(address, machine)
+    expect(problem('http://fetcher:3003')).toBeUndefined()
+    expect(problem('https://fetch.example.org:8443')).toBeUndefined()
+    expect(problem('https://203.0.113.9')).toBeUndefined()
+    for (const own of [
+      'http://api:3001',
+      'http://runner:3002',
+      'http://redis:6379',
+      'http://postgres:5432',
+      'http://web:3000'
+    ]) {
+      expect(problem(own)).toBe('address-main')
+    }
+    for (const machineOwn of [
+      'http://localhost:3003',
+      'https://localhost',
+      'https://app.localhost',
+      'http://127.0.0.1:3003',
+      'https://127.5.5.5',
+      'http://0.0.0.0:3003',
+      'https://[::1]:8443',
+      'https://[::]',
+      'https://[::ffff:127.0.0.1]',
+      'https://169.254.169.254',
+      'https://[fe80::1]',
+      'http://quaerentor-vm:3003',
+      'https://QUAERENTOR-VM',
+      'https://10.0.0.5'
+    ]) {
+      expect(problem(machineOwn)).toBe('address-machine')
+    }
+    expect(problem('https://fetch.example.org/a')).toBe('address-holds')
+    expect(problem('https://u:p@fetch.example.org')).toBe('address-holds')
+    expect(problem('http://fetch.example.org:3003')).toBe('address-needs-tls')
+    expect(problem('ftp://fetcher')).toBe('address-not-web')
+    expect(problem('nonsense')).toBe('address-unreadable')
+  })
+
+  it('says an address is the machine`s when it is a loopback, link-local or unspecified one, or one of its interfaces', () => {
+    expect(isMachineAddress('127.0.0.1', machine)).toBe(true)
+    expect(isMachineAddress('10.0.0.5', machine)).toBe(true)
+    expect(isMachineAddress('10.0.0.6', machine)).toBe(false)
+    expect(isMachineAddress('203.0.113.9', machine)).toBe(false)
+    expect(isMachineAddress('2001:db8::1', machine)).toBe(false)
   })
 })

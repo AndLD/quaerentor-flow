@@ -1,8 +1,9 @@
+import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { OutsideSourcesPanel } from '@/components/admin/outside-sources/outside-sources-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readOutsideSources } from '@/lib/admin/read-admin'
+import { readFetchingServers, readOutsideSources } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -23,12 +24,18 @@ export default async function OutsideSourcesPage({
   params: Promise<{ locale: string }>
 }): Promise<JSX.Element> {
   const { locale } = await params
-  await requireAdminPage(locale, adminPageAt('/outside-sources'))
-  const [sources, timeZone] = await Promise.all([readOutsideSources(), adminTimeZone(locale)])
+  const access = await requireAdminPage(locale, adminPageAt('/outside-sources'))
+  // The servers are changed by their own permission, which the super-admin's role alone holds at first (28.10)
+  const manages = access.permissions.includes(PERMISSION.FetchersManage)
+  const [sources, timeZone, servers] = await Promise.all([
+    readOutsideSources(),
+    adminTimeZone(locale),
+    manages ? readFetchingServers() : null
+  ])
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <OutsideSourcesTitle />
-      <OutsideSourcesPanel initial={sources} timeZone={timeZone} />
+      <OutsideSourcesPanel initial={sources} timeZone={timeZone} servers={servers} />
     </div>
   )
 }

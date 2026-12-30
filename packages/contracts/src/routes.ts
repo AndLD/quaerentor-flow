@@ -150,6 +150,16 @@ import {
 import { blockDomainSchema, blockedDomainsSchema, dataRequestHostsSchema } from './admin/data-requests.js'
 import { outsideLimitSchema, outsideSourceSchema, outsideSourcesSchema } from './admin/outside-sources.js'
 import {
+  addFetchingServerSchema,
+  addedFetchingServerSchema,
+  checkFetchingServerSchema,
+  checkedFetchingServerSchema,
+  fetchingServersSchema,
+  pauseFetchingServerSchema,
+  removeFetchingServerSchema,
+  saveFetchingRulesSchema
+} from './admin/fetching-servers.js'
+import {
   authenticatorResetSchema,
   deletionCancelledSchema,
   deletionErasedSchema,
@@ -2001,6 +2011,67 @@ export const API_ROUTES = {
     summary:
       'Ends the pause that a refusal set for a source, for every bot and every server at once: the next request goes by the limit alone, and the site may refuse it again; outside.manage, audited; 404 when the source is not paused',
     response: outsideSourceSchema
+  },
+  listFetchingServers: {
+    method: 'get',
+    path: '/admin/fetching-servers',
+    operationId: 'listFetchingServers',
+    summary:
+      'The fetching servers with what each reads, whether it passed its check, its address, how many requests it has not finished and what its requests came to, with the version that a save must name; fetchers.manage',
+    response: fetchingServersSchema
+  },
+  addFetchingServer: {
+    method: 'post',
+    path: '/admin/fetching-servers',
+    operationId: 'addFetchingServer',
+    summary:
+      'Adds a fetching server by its name, its address and its public address; the answer holds its secret and the command that starts it, shown this once, and the server reads nothing until it is checked and an admin has saved what it reads; fetchers.manage, audited without the secret; 422 for a name or an address that is refused (the message is the reason)',
+    body: addFetchingServerSchema,
+    response: addedFetchingServerSchema
+  },
+  checkFetchingServer: {
+    method: 'post',
+    path: '/admin/fetching-servers/{name}/check',
+    operationId: 'checkFetchingServer',
+    summary:
+      'Asks a server whether it answers, knows the secret and holds the certificate that it proved at its first check, which the check pins when there is none; a runner makes the check, since the API cannot open a secret; fetchers.manage, audited; 404 for a server that is not on the list',
+    body: checkFetchingServerSchema,
+    response: checkedFetchingServerSchema
+  },
+  saveFetchingRules: {
+    method: 'put',
+    path: '/admin/fetching-servers/rules',
+    operationId: 'saveFetchingRules',
+    summary:
+      'Saves what every server reads, the main one included, at once or not at all: refused with 409 when another admin saved since the form was opened (the message names the version) and when a source would be left with no server, and with 422 for a server that has not passed a check or a source that is not on the list; fetchers.manage, audited',
+    body: saveFetchingRulesSchema,
+    response: fetchingServersSchema
+  },
+  pauseFetchingServer: {
+    method: 'post',
+    path: '/admin/fetching-servers/{name}/pause',
+    operationId: 'pauseFetchingServer',
+    summary:
+      'Pauses a server, which takes no new request from the next one and finishes what it has sent, or lets it work again; never refused, but when it leaves a source with no server it needs `confirmed` (409 otherwise); the main server is never paused; fetchers.manage, audited',
+    body: pauseFetchingServerSchema,
+    response: fetchingServersSchema
+  },
+  replaceFetchingSecret: {
+    method: 'post',
+    path: '/admin/fetching-servers/{name}/secret',
+    operationId: 'replaceFetchingSecret',
+    summary:
+      "Gives a server a new secret, shown this once with the command that starts it: it holds from the next request, so the server's own must be changed with it; fetchers.manage, audited without the secret",
+    response: addedFetchingServerSchema
+  },
+  removeFetchingServer: {
+    method: 'post',
+    path: '/admin/fetching-servers/{name}/remove',
+    operationId: 'removeFetchingServer',
+    summary:
+      'Takes a server away with its rule: refused with 409 when it leaves a source with no server, and when it has requests that it has not finished unless `withoutWaiting`; the main server is never taken away; fetchers.manage, audited',
+    body: removeFetchingServerSchema,
+    response: fetchingServersSchema
   },
   searchAdminBots: {
     method: 'post',

@@ -8,7 +8,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { useSourceName } from './source-name'
 
-/** The fetching servers: the main server and the others of the list, with whether they answer and what they read. They are listed here and added and changed elsewhere. */
+/** The fetching servers: the main server and the others of the list, with whether they answer, what they read and what they did in 24 hours. An admin with `fetchers.manage` changes them in the form below (28.10). */
 export function OutsideFetchersCard({
   fetchers,
   timeZone
@@ -25,8 +25,18 @@ export function OutsideFetchersCard({
       cell: (fetcher) => (fetcher.main ? t('main') : fetcher.name)
     },
     { key: 'address', heading: t('columns.address'), address: true, cell: (fetcher) => fetcher.publicAddress ?? '—' },
-    { key: 'state', heading: t('columns.state'), cell: (fetcher) => <State fetcher={fetcher} timeZone={timeZone} /> },
-    { key: 'reads', heading: t('columns.reads'), cell: (fetcher) => <Reads rule={fetcher.reads} /> }
+    {
+      key: 'state',
+      heading: t('columns.state'),
+      cell: (fetcher) => <FetcherState fetcher={fetcher} timeZone={timeZone} />
+    },
+    { key: 'reads', heading: t('columns.reads'), cell: (fetcher) => <FetcherReads rule={fetcher.reads} /> },
+    {
+      key: 'day',
+      heading: t('columns.day'),
+      cell: (fetcher) =>
+        t('counts', { requests: fetcher.day.requests, refused: fetcher.day.refused, failed: fetcher.day.failed })
+    }
   ]
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
@@ -37,7 +47,7 @@ export function OutsideFetchersCard({
 }
 
 /** Whether a server is paused, answers or does not, and since when. */
-function State({ fetcher, timeZone }: { fetcher: OutsideFetcher; timeZone: string }): JSX.Element {
+export function FetcherState({ fetcher, timeZone }: { fetcher: OutsideFetcher; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminOutsideSources.fetchers')
   const zoned = useZonedTime(timeZone)
   return (
@@ -59,7 +69,7 @@ function State({ fetcher, timeZone }: { fetcher: OutsideFetcher; timeZone: strin
 }
 
 /** What a server reads, in words, the sources named as the page names them. */
-function Reads({ rule }: { rule: FetchingRule | null }): JSX.Element {
+export function FetcherReads({ rule }: { rule: FetchingRule | null }): JSX.Element {
   const t = useTranslations('AdminOutsideSources.fetchers')
   const name = useSourceName()
   if (rule === null) return <>{t('readsNothing')}</>

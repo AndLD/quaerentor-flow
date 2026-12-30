@@ -33,7 +33,8 @@ import {
   NAMED_SOURCES,
   NO_LIMIT,
   type OutsideCounts,
-  type SourceLimit
+  type SourceLimit,
+  serverCounted
 } from '../../search/index.js'
 
 /** The token of `OutsideSourcesAdmin` among the providers. */
@@ -105,8 +106,8 @@ export class OutsideSourcesAdmin {
   }
 
   /** A source as it stands now. */
-  async source(id: string): Promise<OutsideSource> {
-    return this.rowOf(id, NAMED_SOURCES.includes(id), await this.look())
+  async source(id: string, lenient = false): Promise<OutsideSource> {
+    return this.rowOf(id, NAMED_SOURCES.includes(id), await this.look(lenient))
   }
 
   /** Sets the limit and the tries of a source; the limit that holds nothing back is the way to switch it off. */
@@ -114,12 +115,12 @@ export class OutsideSourcesAdmin {
     const problem = outsideLimitProblem(limit)
     if (problem !== null) throw new OutsideLimitRefused(problem)
     await this.limits.set(id, limit, this.clock.now())
-    return this.source(id)
+    return this.source(id, true)
   }
 
   /** Puts the code's default back; nothing when an admin had set none. */
   async reset(id: string): Promise<OutsideSource | null> {
-    return (await this.limits.remove(id)) ? this.source(id) : null
+    return (await this.limits.remove(id)) ? this.source(id, true) : null
   }
 
   /** Ends the pause that refusals set for a source; nothing when it was not paused. */
@@ -127,18 +128,21 @@ export class OutsideSourcesAdmin {
     const turns = (await this.turns.overview(this.clock.now().getTime())).get(id)
     if (turns === undefined || turns.pauses.length === 0) return null
     await this.turns.endPauses(id)
-    return this.source(id)
+    return this.source(id, true)
   }
 
-  private async look(): Promise<Look> {
+  /** `lenient`: what the runners record on Redis is left out when Redis does not answer, so that the answer to a change that was made is never lost. */
+  private async look(lenient = false): Promise<Look> {
     const now = this.clock.now().getTime()
+    const soft = <T>(read: Promise<ReadonlyMap<string, T>>): Promise<ReadonlyMap<string, T>> =>
+      lenient ? read.catch(() => new Map<string, T>()) : read
     const [stored, snapshot, day, week, turns, states] = await Promise.all([
       this.limits.all(),
       this.servers.read(),
-      this.counts.since(now - DAY_MS),
-      this.counts.since(now - 7 * DAY_MS),
-      this.turns.overview(now),
-      this.states.all()
+      soft(this.counts.since(now - DAY_MS)),
+      soft(this.counts.since(now - 7 * DAY_MS)),
+      soft(this.turns.overview(now)),
+      soft(this.states.all())
     ])
     return { now, stored, snapshot, day, week, turns, states }
   }
@@ -164,7 +168,8 @@ export class OutsideSourcesAdmin {
     }
   }
 
-  private fetchersOf({ snapshot, states }: Look): OutsideFetcher[] {
+  private fetchersOf(look: Look): OutsideFetcher[] {
+    const { snapshot, states } = look
     const rule = (name: string): FetchingRule | null => {
       const stored = Object.hasOwn(snapshot.rules, name) ? snapshot.rules[name] : undefined
       return stored === undefined
@@ -172,6 +177,10 @@ export class OutsideSourcesAdmin {
         : stored.kind === 'all'
           ? stored
           : { kind: stored.kind, sources: [...stored.sources] }
+    }
+    const day = (name: string): { requests: number; refused: number; failed: number } => {
+      const counted = look.day.get(serverCounted(name))
+      return { requests: counted?.requests ?? 0, refused: counted?.refused ?? 0, failed: counted?.failed ?? 0 }
     }
     return [
       {
@@ -181,7 +190,8 @@ export class OutsideSourcesAdmin {
         paused: false,
         answers: true,
         since: null,
-        reads: rule(MAIN_SERVER) ?? { kind: 'all' }
+        reads: rule(MAIN_SERVER) ?? { kind: 'all' },
+        day: day(MAIN_SERVER)
       },
       ...snapshot.servers.map((server: FetchingServer): OutsideFetcher => {
         const state = states.get(server.name)
@@ -192,7 +202,8 @@ export class OutsideSourcesAdmin {
           paused: server.paused,
           answers: state?.answers ?? null,
           since: state === undefined ? null : iso(state.since),
-          reads: rule(server.name)
+          reads: rule(server.name),
+          day: day(server.name)
         }
       })
     ]

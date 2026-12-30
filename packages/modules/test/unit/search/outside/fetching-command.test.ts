@@ -11,7 +11,10 @@ describe('the command that fills the list of the fetching servers', () => {
     read: () => Promise.resolve(snapshot),
     add: (server) => {
       calls.push(`add ${server.name} ${server.address} ${server.publicAddress}`)
-      snapshot = { ...snapshot, servers: [...snapshot.servers, { ...server, paused: false }] }
+      snapshot = {
+        ...snapshot,
+        servers: [...snapshot.servers, { ...server, paused: false, checked: true, certificateFingerprint: null }]
+      }
       return Promise.resolve(snapshot.version + 1)
     },
     replaceRules: (rules, version) => {

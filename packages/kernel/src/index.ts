@@ -51,6 +51,14 @@ export {
   type OutsideCountsOf
 } from './outside-counts.js'
 export {
+  FETCHER_CHECK_OUTCOME,
+  type FetcherCheckAsk,
+  type FetcherCheckOutcome,
+  type FetcherCheckResult,
+  type FetcherChecks,
+  type FetcherLoad
+} from './fetcher-links.js'
+export {
   BEHIND_POLL_MS,
   BUSY_POLL_MS,
   HOUR_MS,

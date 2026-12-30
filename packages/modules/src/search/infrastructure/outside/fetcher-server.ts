@@ -1,11 +1,20 @@
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual, X509Certificate } from 'node:crypto'
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createHttpsServer } from 'node:https'
 import type { Logger } from '@quaerentor/kernel'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, HTTPS_PROTOCOL, hostOf } from '../../domain/data-request.js'
 import { HEADERS_THAT_LEAVE } from '../../domain/fetching-servers.js'
 import { DataRequestFailed, DataRequestRefused, type GuardedFetcher } from '../../application/guarded-fetcher.js'
-import { FETCHER_PATHS, MAX_STEP_BYTES, stepOf, type WireResult } from './fetcher-protocol.js'
+import {
+  FETCHER_PATHS,
+  MAX_STEP_BYTES,
+  NONCE,
+  proofOf,
+  proofTokenOf,
+  stepOf,
+  type WireProof,
+  type WireResult
+} from './fetcher-protocol.js'
 
 export interface FetcherServerOptions {
   /** The one secret that a caller must know: the only thing the server holds of the service. */
@@ -21,6 +30,13 @@ export interface FetcherServerOptions {
 
 const digestOf = (text: string): Buffer => createHash('sha256').update(text).digest()
 
+/** The nonce of a call to the proof path, or nothing when the call is to another path. */
+function proofNonceOf(url: string | undefined): string | undefined {
+  if (url === undefined || !url.startsWith(`${FETCHER_PATHS.proof}?nonce=`)) return undefined
+  const nonce = url.slice(`${FETCHER_PATHS.proof}?nonce=`.length)
+  return NONCE.test(nonce) ? nonce : undefined
+}
+
 /**
  * The fetching server (record 0015, 28.4): a small process of its own that takes one step of a guarded request, fetches it and answers. It has no database,
  * no Redis, no queue and no key of the service: only the secret that its callers prove themselves with, which every path asks for first, so that a caller
@@ -29,10 +45,15 @@ const digestOf = (text: string): Buffer => createHash('sha256').update(text).dig
  */
 export class FetcherServer {
   private readonly secretDigest: Buffer
+  private readonly proofDigest: Buffer
+  /** The fingerprint of the certificate that the server is reached by, which its proof is bound to; none where it holds none. */
+  private readonly fingerprint: string | undefined
   private inFlight = 0
 
   constructor(private readonly options: FetcherServerOptions) {
     this.secretDigest = digestOf(options.secret)
+    this.proofDigest = digestOf(proofTokenOf(options.secret))
+    this.fingerprint = options.tls === undefined ? undefined : new X509Certificate(options.tls.cert).fingerprint256
   }
 
   /** The server, not yet listening; the caller gives it its port and its address. */
@@ -49,7 +70,19 @@ export class FetcherServer {
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     try {
-      if (!this.knowsSecret(request)) {
+      const proof = request.method === 'GET' ? proofNonceOf(request.url) : undefined
+      if (proof !== undefined) {
+        // The first check of a certificate: a caller that does not trust it yet proves the secret without sending it (28.10)
+        request.resume()
+        if (this.bearerMatches(request, this.proofDigest)) this.proveTo(response, proof)
+        else {
+          this.options.log.warn(
+            { from: request.socket.remoteAddress },
+            'A call that did not know the secret was refused'
+          )
+          this.send(response, 401)
+        }
+      } else if (!this.knowsSecret(request)) {
         this.options.log.warn({ from: request.socket.remoteAddress }, 'A call that did not know the secret was refused')
         request.resume()
         this.send(response, 401)
@@ -71,8 +104,21 @@ export class FetcherServer {
   }
 
   private knowsSecret(request: IncomingMessage): boolean {
+    return this.bearerMatches(request, this.secretDigest)
+  }
+
+  private bearerMatches(request: IncomingMessage, digest: Buffer): boolean {
     const header = request.headers.authorization ?? ''
-    return header.startsWith('Bearer ') && timingSafeEqual(digestOf(header.slice('Bearer '.length)), this.secretDigest)
+    return header.startsWith('Bearer ') && timingSafeEqual(digestOf(header.slice('Bearer '.length)), digest)
+  }
+
+  /** The proof of a nonce, bound to the certificate that this server is reached by. */
+  private proveTo(response: ServerResponse, nonce: string): void {
+    const body: WireProof = {
+      proof: proofOf(this.options.secret, nonce, this.fingerprint ?? ''),
+      bound: this.fingerprint !== undefined
+    }
+    this.send(response, 200, body)
   }
 
   private async step(request: IncomingMessage, response: ServerResponse): Promise<void> {

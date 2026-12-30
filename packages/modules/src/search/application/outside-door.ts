@@ -56,6 +56,8 @@ export interface OutsideEvent {
   readonly source: string
   /** The public address it went out by, or empty when it never went. */
   readonly address: string
+  /** The name of the server that fetched it (28.10), none when it never went. */
+  readonly server?: string
   readonly outcome: 'answered' | 'failed' | 'refused' | 'no-turn'
   /** The status of an answer that is not a success. */
   readonly status?: number
@@ -184,6 +186,9 @@ export class OutsideDoor {
     let refusals = 0
     let sentBy: OutsideTransport | undefined
     let failure: Error | undefined
+    // The transport this request is bound to from its first turn until it ends, so that a server knows how many it has not finished (28.10)
+    let bound: OutsideTransport | undefined
+    let server: string | undefined
     try {
       for (;;) {
         const deadline = this.now() + request.maxWaitMs
@@ -195,6 +200,11 @@ export class OutsideDoor {
         })
         const { transport, held, limit } = turn
         address = transport.address
+        server = transport.server
+        if (bound === undefined) {
+          bound = transport
+          bound.begin?.()
+        }
         waitedMs += this.now() - turnAt
         let result: Tried
         try {
@@ -206,6 +216,12 @@ export class OutsideDoor {
           // A server that could not take the request, never having been sent it, is left out by the choice: the request asks again for a turn and meets
           // the others, in the time it was given. One that was sent once and is gone is a lost connection, tried again at the same server, and no other
           if (sentBy === undefined) {
+            // It was never sent: not bound to the server that could not take it
+            bound.end?.()
+            bound = undefined
+            // It never went: it is no server's, and went out by no address
+            address = ''
+            server = undefined
             if (this.now() >= deadline) throw result.unavailable
             continue
           }
@@ -219,6 +235,7 @@ export class OutsideDoor {
           this.tell({
             source: request.source,
             address,
+            ...(server !== undefined && { server }),
             outcome: 'answered',
             waitedMs,
             ...(tries > 1 && { tries }),
@@ -276,10 +293,13 @@ export class OutsideDoor {
     } catch (error) {
       this.tell({
         ...this.eventOf(request, address, address === '' ? this.now() - startedAt : waitedMs, error),
+        ...(server !== undefined && address !== '' && { server }),
         ...(tries > 1 && { tries }),
         ...(refusals > 0 && { refusals })
       })
       throw error
+    } finally {
+      bound?.end?.()
     }
   }
 
