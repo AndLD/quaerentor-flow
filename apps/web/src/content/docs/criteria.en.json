@@ -35,6 +35,7 @@
       ],
       "items": [
         "Google News searches the news by titles and needs no key.",
+        "Bing News does the same as an addition to Google News, needs no key and finds fewer news. It is off until you switch it on.",
         "Web search (Tavily) searches the whole web and needs your own Tavily key in “API keys”. Without one, the page says that the key is needed.",
         "Feeds of outlets reads the feeds of the bot and keeps what fits its queries."
       ]

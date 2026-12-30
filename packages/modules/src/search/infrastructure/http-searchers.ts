@@ -9,17 +9,18 @@ import { OutsideRequests, OUTSIDE_TURN_WAIT_MS } from '../application/outside-re
 import { FEEDS_SOURCE } from '../domain/fetching-servers.js'
 import { sourceOfAddress, TAVILY_SOURCE } from '../domain/outside-limit.js'
 import { HtmlPageReader } from './data-requests/html-page-reader.js'
+import { BingNewsSearcher } from './bing-news/bing-news-searcher.js'
 import { GoogleNewsSearcher } from './google-news/google-news-searcher.js'
 import { GuardedFeedReader } from './rss/guarded-feed-reader.js'
 import { RssFeedsSearcher } from './rss/rss-feeds-searcher.js'
 import { tavilyDoorSend } from './tavily/tavily-door-send.js'
 import { TavilySearcher } from './tavily/tavily-searcher.js'
 
-/** How long a request of Google News may wait for its turn: many bots may start at once, and a search that comes late is not lost (28.2). */
+/** How long a request of Google News or of Bing News may wait for its turn: many bots may start at once, and a search that comes late is not lost (28.2). */
 export const GOOGLE_NEWS_TURN_WAIT_MS = 30 * 60 * 1000
 
 /**
- * The searches of 0.1.0's adapters, for a bot's sources: Tavily with its user's key, Google News' feed and the bot's feeds, every one read through the
+ * The searches of 0.1.0's adapters, for a bot's sources: Tavily with its user's key, Google News' and Bing News' feeds and the bot's feeds, every one read through the
  * door (record 0015), which holds the limits of each source, tries a request again by the one rule and counts it.
  */
 export class HttpSearchers implements SearcherFactory {
@@ -62,6 +63,16 @@ export class HttpSearchers implements SearcherFactory {
           url: settings.url,
           reader: new GuardedFeedReader(this.door.requestsOf(source, GOOGLE_NEWS_TURN_WAIT_MS, undefined, tally)),
           edition: settings.edition,
+          tally
+        })
+      }
+      case SourceKind.BingNewsRss: {
+        const source = sourceOfAddress(settings.url)
+        const tally = this.door.tallyOf(source)
+        return new BingNewsSearcher({
+          url: settings.url,
+          reader: new GuardedFeedReader(this.door.requestsOf(source, GOOGLE_NEWS_TURN_WAIT_MS, undefined, tally)),
+          market: settings.market,
           tally
         })
       }

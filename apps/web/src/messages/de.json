@@ -1552,11 +1552,13 @@
       "source": {
         "tavily": "Websuche (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Feeds von Medien"
       },
       "sourceHint": {
         "tavily": "Durchsucht das ganze Web mit Ihrem eigenen Tavily-Schlüssel.",
         "google-news-rss": "Durchsucht Google News nach Titeln. Braucht keinen Schlüssel.",
+        "bing-news-rss": "Durchsucht Bing News nach Titeln, als Ergänzung zu Google News: findet weniger Nachrichten. Braucht keinen Schlüssel.",
         "rss": "Liest die Feeds des Bots und behält, was zu seinen Suchanfragen passt."
       },
       "noTavilyKey": "Braucht einen Tavily-Schlüssel, und weder dieser Bot noch Ihr Konto hat einen.",
@@ -2205,6 +2207,7 @@
       "sourceKind": {
         "tavily": "Websuche",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Feeds"
       },
       "change": {
@@ -4323,6 +4326,7 @@
     "firstOf": "Die ersten {shown} von {total} Hosts.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Feeds und Seiten"
     },
     "setByAdmin": "Von einem Admin gesetzt.",
@@ -4682,6 +4686,7 @@
     "kinds": {
       "tavily": "Websuche (Tavily)",
       "google-news-rss": "Google-News-Feed",
+      "bing-news-rss": "Bing-News-Feed",
       "rss": "Feeds von Medien"
     },
     "feeds": "{count, plural, one {# Feed} other {# Feeds}}",
@@ -5071,6 +5076,7 @@
         "kind": {
           "tavily": "Websuche (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Feeds"
         },
         "on": "an",
@@ -5080,6 +5086,7 @@
         "language": "Sprache: {code}",
         "languageStrict": "Nur die Sprache {code}",
         "edition": "Ausgabe: {edition}",
+        "market": "Markt: {market}",
         "blocked": "Gesperrte Seiten: {sites}",
         "leaveOutRussia": "Lässt die Medien Russlands aus",
         "outlets": "Von seinen Läufen gefundene Medien: behalten nach {kept, plural, one {# Lauf} other {# Läufen}}, bis zu {added} hinzugefügt.",

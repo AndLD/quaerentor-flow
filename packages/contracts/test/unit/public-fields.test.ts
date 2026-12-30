@@ -15,7 +15,7 @@ const keys = (...shapes: Record<string, unknown>[]): string[] => [...new Set(sha
 
 const searchFieldOptions = searchFixedItemSchema.shape.fields.element.options
 const apiFieldOptions = apiFixedItemSchema.shape.fields.element.options
-const [tavily, googleNews, rss] = sourceSchema.options
+const [tavily, googleNews, bingNews, rss] = sourceSchema.options
 const template = postTemplateSchema.shape
 
 /** What each level of a configuration holds now. */
@@ -41,6 +41,7 @@ const HELD: Record<PublicLevel, string[]> = {
   tavily: keys(tavily.shape),
   tavilyLanguage: keys(tavily.shape.language.unwrap().shape),
   googleNews: keys(googleNews.shape),
+  bingNews: keys(bingNews.shape),
   edition: keys(googleNews.shape.edition.shape),
   rss: keys(rss.shape),
   feed: keys(rss.shape.feeds.unwrap().element.shape)

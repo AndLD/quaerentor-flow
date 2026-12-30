@@ -6,7 +6,12 @@ import {
 } from '../../../src/admin-outside-sources/application/outside-sources-admin.js'
 import type { LimitSettings } from '../../../src/search/application/outside-limits.js'
 import { OUTSIDE_COUNTER } from '../../../src/search/application/outside-counts.js'
-import { GOOGLE_NEWS_SOURCE, NO_LIMIT, type SourceLimit } from '../../../src/search/domain/outside-limit.js'
+import {
+  BING_NEWS_SOURCE,
+  GOOGLE_NEWS_SOURCE,
+  NO_LIMIT,
+  type SourceLimit
+} from '../../../src/search/domain/outside-limit.js'
 import type { FetchingSnapshot } from '../../../src/search/domain/fetching-servers.js'
 
 const NOW = Date.parse('2026-12-30T12:00:00Z')
@@ -62,7 +67,14 @@ describe('the outside sources in the admin area', () => {
   it('lists the sources that have a name first, from the one list, with the default limit of the code and nothing counted', async () => {
     const { sources } = await admin.list()
 
-    expect(sources.map(({ id }) => id)).toEqual([GOOGLE_NEWS_SOURCE])
+    expect(sources.map(({ id }) => id)).toEqual([GOOGLE_NEWS_SOURCE, BING_NEWS_SOURCE])
+    // Bing News (28.6) starts with the limit of Google News
+    expect(sources[1]).toMatchObject({
+      id: BING_NEWS_SOURCE,
+      named: true,
+      limit: { ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } },
+      changed: false
+    })
     expect(sources[0]).toMatchObject({
       id: GOOGLE_NEWS_SOURCE,
       named: true,

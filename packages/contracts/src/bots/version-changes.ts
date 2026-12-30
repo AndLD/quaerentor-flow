@@ -402,6 +402,7 @@ function requestLines(configuration: BotConfiguration): Lines['requests'] {
 const SOURCE_LABEL: Record<Source['kind'], string> = {
   [SOURCE_KIND.Tavily]: 'Tavily',
   [SOURCE_KIND.GoogleNewsRss]: 'Google News',
+  [SOURCE_KIND.BingNewsRss]: 'Bing News',
   [SOURCE_KIND.Rss]: 'RSS'
 }
 

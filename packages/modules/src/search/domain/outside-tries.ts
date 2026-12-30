@@ -1,5 +1,5 @@
 import { DATA_REQUEST_REFUSAL } from './data-request.js'
-import { GOOGLE_NEWS_SOURCE, MAX_TRIES, MIN_TRIES } from './outside-limit.js'
+import { BING_NEWS_SOURCE, GOOGLE_NEWS_SOURCE, MAX_TRIES, MIN_TRIES } from './outside-limit.js'
 
 // The tries of the requests that read from outside (record 0015, task 28.2): one rule for every source, kept at the door.
 
@@ -69,9 +69,9 @@ export function faultOfPage(page: FeedFault, source: string): TryFault {
   return { verdict: refusalByPage(source) ? TRY_VERDICT.Refused : TRY_VERDICT.Lost, status: 200, page }
 }
 
-/** The sources whose page in place of a feed is a refusal: Google News answers so when it will not answer (a page that asks for a consent, or a proof of a person). */
+/** The sources whose page in place of a feed is a refusal: Google News answers so when it will not answer (a page that asks for a consent, or a proof of a person), and Bing News, an unofficial feed too, is taken to do the same. */
 function refusalByPage(source: string): boolean {
-  return source === GOOGLE_NEWS_SOURCE
+  return source === GOOGLE_NEWS_SOURCE || source === BING_NEWS_SOURCE
 }
 
 const FEED_ENDS = /<\/(?:rss|feed|rdf:rdf)\s*>\s*$/i

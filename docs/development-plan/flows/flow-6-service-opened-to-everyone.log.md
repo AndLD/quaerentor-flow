@@ -4189,3 +4189,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 - Tests that fail by chance: `fetching-servers-door.test.ts`, `bots-library-auto-update.test.ts`, `failed-sign-ins.test.ts`, `reader-invitation.spec.ts`, `admin.test.tsx`
 - Redis is looked at again a day after `0.2.15`: 10.5 MB of 128 before it
 - **Next:** each is put to the owner with the summary of `0.2.16`, to be an issue or not
+
+### 2026-12-30 22:50 — decision D3: production runs on the server in AWS (16.12)
+- **By the owner, on 2026-12-30:** "Yes, create and switch", and "Allow release/0.2.15" for the branches that GitHub lets deploy
+- **Made:** the 13 items of the plan, in two applies: the first made six and was refused for the machine and the address, since Lightsail wants one name for one thing whatever its kind and the key pair held it. They are `…-server` and `…-address` now
+- **Before the switch,** from the new address: five of five searches of Google News, Telegram, Gemini and Tavily reached, five of the six feeds of the active bots; `sud.ua` answers 403 there and 200 to the old server. One bot reads that feed. The four schedules were the same on both
+- **The switch:** maintenance on from 22:13 (the owner); the records changed by the owner, then the old service stopped at 22:43 with none of its containers running and its timers off; the takeover on `release/0.2.15` (run 52836333088) green at 22:49, the job of 0.1.1 skipped. The order was changed on purpose, the records before the stop, so that the site was away for about five minutes once
+- **After it:** the site, `www`, `/api/ready` and the sign-in page answer from the new address with new certificates to 2027-03-30; 3 users, 10 bots, 149 runs and 226 versions as before; the four runs of 2026-12-31 at their times; a backup made by the new server; the container of 0.1.1 was not restarted. The branch is off GitHub's list again
+- **Open:** the end of the maintenance and a test run (the owner), the runs of 2026-12-31 from 18:06, the night's backup, then the removal of the old machine by a plan that the owner reads. The way back until then: the records to the old address, the new service stopped, the old one started · **Decided by:** owner
+
+### 2026-12-30 22:50 — step 10r ended: partial
+- **Unit:** 28.6
+- **Status:** done. #885, squash 882304f1, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** Bing News is a source that a bot's user may switch on, off in every bot. **Before going back to `0.2.15`** the owner runs `docs/operations/going-back-bing-news.sql`: a bot that ever had Bing News on is not read by `0.2.15`
+- **For I-242:** what is sent to Bing is the words of one query, the market and the time, with no key, cookie or name, from the address of the machine that reads

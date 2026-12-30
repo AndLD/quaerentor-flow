@@ -35,6 +35,7 @@
       ],
       "items": [
         "Google News durchsucht die Nachrichten nach Titeln und braucht keinen Schlüssel.",
+        "Bing News tut dasselbe als Ergänzung zu Google News, braucht keinen Schlüssel und findet weniger Nachrichten. Es ist ausgeschaltet, bis Sie es einschalten.",
         "Die Websuche (Tavily) durchsucht das ganze Web und braucht Ihren eigenen Tavily-Schlüssel unter „API-Schlüssel“. Ohne einen sagt die Seite, dass der Schlüssel nötig ist.",
         "Feeds von Medien liest die Feeds des Bots und behält, was zu seinen Suchanfragen passt."
       ]

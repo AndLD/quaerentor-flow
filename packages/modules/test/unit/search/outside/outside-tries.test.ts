@@ -1,4 +1,4 @@
-import { GOOGLE_NEWS_SOURCE } from '../../../../src/search/domain/outside-limit.js'
+import { BING_NEWS_SOURCE, GOOGLE_NEWS_SOURCE } from '../../../../src/search/domain/outside-limit.js'
 import {
   boundedTries,
   faultOfPage,
@@ -45,9 +45,11 @@ describe('what a try of a request that reads from outside came to', () => {
     }
   })
 
-  it('reads a page or a cut text as a refusal from Google News, and as a lost connection from any other source', () => {
+  it('reads a page or a cut text as a refusal from Google News and from Bing News, and as a lost connection from any other source', () => {
     expect(faultOfPage('page', GOOGLE_NEWS_SOURCE)).toEqual({ verdict: TRY_VERDICT.Refused, status: 200, page: 'page' })
     expect(faultOfPage('cut', GOOGLE_NEWS_SOURCE).verdict).toBe(TRY_VERDICT.Refused)
+    expect(faultOfPage('page', BING_NEWS_SOURCE).verdict).toBe(TRY_VERDICT.Refused)
+    expect(faultOfPage('cut', BING_NEWS_SOURCE).verdict).toBe(TRY_VERDICT.Refused)
     expect(faultOfPage('page', 'example.com').verdict).toBe(TRY_VERDICT.Lost)
     expect(faultOfPage('cut', 'example.com').verdict).toBe(TRY_VERDICT.Lost)
   })

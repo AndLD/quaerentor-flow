@@ -35,6 +35,7 @@
       ],
       "items": [
         "Google News przeszukuje wiadomości według tytułów i nie wymaga klucza.",
+        "Bing News robi to samo jako dodatek do Google News, nie wymaga klucza i znajduje mniej wiadomości. Jest wyłączony, dopóki go nie włączysz.",
         "Wyszukiwanie w internecie (Tavily) przeszukuje cały internet i wymaga Twojego własnego klucza Tavily w „Klucze API”. Bez niego strona mówi, że klucz jest potrzebny.",
         "Kanały RSS wydawców czytają kanały RSS bota i zostawiają to, co pasuje do jego zapytań."
       ]
