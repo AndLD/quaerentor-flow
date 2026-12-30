@@ -2,7 +2,7 @@ import { API_KEY_PROVIDER, type BotConfiguration, type BotLanguage, WIDER_SOURCE
 import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
-import { feedSourceIdOf, SourceKind, type SourceSettings } from '../domain/source-settings.js'
+import { feedSourceIdOf, foundFeedsSourceOf, SourceKind, type SourceSettings } from '../domain/source-settings.js'
 import { TEST_LOOK_BACK_HOURS, TEST_SEARCHES_PER_RUN } from '../../runs/index.js'
 import { RunSources } from './run-sources.js'
 import { RussiaRule } from '../domain/russia-rule.js'
@@ -92,6 +92,10 @@ export class BotSources {
     const russia = sources.leaveOutRussia
       ? new RussiaRule(true, [...feeds.map(({ domain }) => domain), ...(await outlets.chosenByHand())], ownFeeds)
       : RussiaRule.off()
+    // A bot with no source of feeds reads the feeds of the sites its runs found all the same (I-239); a source that its user switched off stays off, and the found feeds with it
+    if (!sources.sources.some((source) => source.kind === SourceKind.Rss) && (await outlets.feeds([])).length > 0) {
+      enabled = [...enabled, foundFeedsSourceOf(sources.sources)]
+    }
     const run = enabled.map((settings) => ({
       settings,
       searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found, opened?.fetch)
