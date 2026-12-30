@@ -1450,7 +1450,7 @@
     "limit": "Your plan allows at most {limit, plural, one {# bot} other {# bots}}. Delete a bot to make a new one.",
     "new": {
       "title": "New bot",
-      "lead": "It starts with a simple setup: one topic, one run a day at 09:00 and Google News as its source.",
+      "lead": "It starts with a simple setup: one topic, one run a day at 09:00 and a news search as its source.",
       "name": "Name",
       "topic": "What should it follow?",
       "topicHint": "A subject, a person or a place, in a few words.",
@@ -3314,6 +3314,7 @@
       "library_review": "Entry of the library approved or rejected",
       "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
+      "defaults_new_bot_search": "Search services of a new bot set",
       "defaults_plan_limits": "Limits of a plan set",
       "user_tag_create": "Tag of users made",
       "user_tag_update": "Tag of users changed",
@@ -4712,6 +4713,22 @@
       "working": "Saving…",
       "saved": "Saved. The next bot made starts on this schedule.",
       "invalid": "Give at least one time of day, none twice, each at least {hours} hours from the next, midnight included."
+    },
+    "search": {
+      "title": "Search services of a new bot",
+      "lead": "Which of the search services that need no key a bot has switched on when it is made from now on. A service that is off still stands in the bot’s sources, switched off, and its user switches it on or off whatever is chosen here. A bot that exists and a copy of a public bot keep their own sources.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "The main search: it finds the most news."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "An addition to Google News: it finds fewer news."
+      },
+      "save": "Save the search services",
+      "working": "Saving…",
+      "saved": "Saved. The next bot made starts with these services.",
+      "lastOn": "One search service stays on, or a new bot would have nothing to search."
     },
     "plans": {
       "title": "Limits of the plans",

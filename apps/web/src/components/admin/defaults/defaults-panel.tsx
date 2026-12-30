@@ -5,6 +5,7 @@ import type { JSX } from 'react'
 import { LimitsForm } from '@/components/admin/service/limits-form'
 import { Link } from '@/i18n/navigation'
 import { KeptElsewhere } from './kept-elsewhere'
+import { NewBotSearchForm } from './new-bot-search-form'
 import { PlanLimitsForm } from './plan-limits-form'
 import { PresetsSection } from './presets-section'
 import { ScheduleDefaultForm } from './schedule-default-form'
@@ -15,7 +16,7 @@ import { ScrollToSection } from './scroll-to-section'
  * route was not asked.
  */
 export interface DefaultsParts {
-  /** The schedule of a new bot and the limits of the plans (`defaults.manage`). */
+  /** The schedule and the search services of a new bot, and the limits of the plans (`defaults.manage`). */
   readonly defaults: ServiceDefaults | null
   /** The presets of limits (`users.limits`). */
   readonly presets: readonly LimitPreset[] | null
@@ -23,7 +24,7 @@ export interface DefaultsParts {
   readonly testLimits: TestLimits | null
 }
 
-/** The section "New bots": what a bot starts with when it is made. The schedule is here; the search sources (28.7) and the starter sets (28.9) join it. */
+/** The section "New bots": what a bot starts with when it is made. The schedule and the search services (28.7) are here; the starter sets (28.9) join them. */
 function NewBotsSection({ defaults }: { defaults: ServiceDefaults }): JSX.Element {
   const t = useTranslations('AdminDefaults.newBots')
   return (
@@ -33,6 +34,7 @@ function NewBotsSection({ defaults }: { defaults: ServiceDefaults }): JSX.Elemen
       </h2>
       <p className="text-muted-foreground">{t('lead')}</p>
       <ScheduleDefaultForm times={defaults.schedule.times} />
+      <NewBotSearchForm search={defaults.newBotSearch} />
     </section>
   )
 }

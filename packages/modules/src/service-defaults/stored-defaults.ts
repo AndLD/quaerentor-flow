@@ -1,5 +1,8 @@
 import {
   type BotConfiguration,
+  DEFAULT_NEW_BOT_SEARCH,
+  type NewBotSearch,
+  newBotSearchSchema,
   type PlanLimits,
   GUESTS_PER_BOT,
   guestsPerBotSchema,
@@ -18,6 +21,8 @@ type Schedule = BotConfiguration['schedule']
 /** What an admin set, each part as the contract has it; a part never set, or no longer fitting its form, is not here. */
 export interface StoredDefaults {
   readonly schedule: Schedule | undefined
+  /** The search services a new bot starts with that an admin set (28.7); not here before a first change. */
+  readonly newBotSearch: NewBotSearch | undefined
   /** The limits of the plans an admin set, by the plan's id. */
   readonly planLimits: Readonly<Record<string, PlanLimits>>
 }
@@ -42,12 +47,20 @@ const planLimitsOf = (value: unknown): Record<string, PlanLimits> =>
 /** The defaults an admin set, read at each use so that a change applies at once. */
 export async function readStoredDefaults(database: Database): Promise<StoredDefaults> {
   const row = await database.serviceDefaults.findUnique({ where: { id: ROW } })
-  return { schedule: scheduleSchema.safeParse(row?.schedule).data, planLimits: planLimitsOf(row?.planLimits) }
+  return {
+    schedule: scheduleSchema.safeParse(row?.schedule).data,
+    newBotSearch: newBotSearchSchema.safeParse(row?.newBotSearch).data,
+    planLimits: planLimitsOf(row?.planLimits)
+  }
 }
 
 /** The schedule a new bot starts with, as an admin set it; nothing before a first change. */
 export const storedSchedule = (database: Database) => async (): Promise<Schedule | undefined> =>
   (await readStoredDefaults(database)).schedule
+
+/** The search services a new bot starts with, as an admin set them; Google News on and Bing News off before a first change. */
+export const storedNewBotSearch = (database: Database) => async (): Promise<NewBotSearch> =>
+  (await readStoredDefaults(database)).newBotSearch ?? DEFAULT_NEW_BOT_SEARCH
 
 /** The limits of a plan, as an admin set them; nothing for a plan they never set. */
 export const storedPlanLimits =
@@ -60,6 +73,14 @@ export async function saveDefaultSchedule(database: Database, next: Schedule, at
     where: { id: ROW },
     create: { id: ROW, schedule: next, updatedAt: at },
     update: { schedule: next, updatedAt: at }
+  })
+}
+
+export async function saveNewBotSearch(database: Database, next: NewBotSearch, at: Date): Promise<void> {
+  await database.serviceDefaults.upsert({
+    where: { id: ROW },
+    create: { id: ROW, newBotSearch: next, updatedAt: at },
+    update: { newBotSearch: next, updatedAt: at }
   })
 }
 

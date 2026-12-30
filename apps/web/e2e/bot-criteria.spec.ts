@@ -108,7 +108,13 @@ for (const language of ['uk', 'en'] as const) {
         ],
         exclude: [{ group: 'Ads', words: ['discount'] }],
         // A run of three queries needs three searches of its source
-        sources: { sources: [{ kind: 'google-news-rss', searchesPerRun: 3 }], blocked: ['ads.example'] }
+        sources: {
+          sources: [
+            { kind: 'google-news-rss', searchesPerRun: 3 },
+            { kind: 'bing-news-rss', enabled: false }
+          ],
+          blocked: ['ads.example']
+        }
       })
       await page.reload()
       await expect(topic.getByLabel(text.queries)).toHaveValue('football results\nthe cup final')
@@ -117,15 +123,19 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Energy news')
     })
 
-    test('offer Bing News beside Google News, switched off, and add it to the bot in its market once it is switched on (28.6)', async ({
+    test('offer Bing News beside Google News, switched off, and switch it on in the bot, in its market (28.6, 28.7)', async ({
       page
     }) => {
       await page.goto(`/${language}/app/bots/${id}/search`)
       const bing = page.getByRole('checkbox', { name: text.bingNews })
       await expect(bing).not.toBeChecked()
       await expect(page.getByRole('checkbox', { name: text.googleNews })).toBeChecked()
-      expect((await savedBot(page, id)).configuration.sources.sources.map(({ kind }) => kind)).toEqual([
-        'google-news-rss'
+      // A new bot has both services in its card, as the server gives them: Bing News stands in it switched off (28.7)
+      expect(
+        (await savedBot(page, id)).configuration.sources.sources.map(({ kind, enabled }) => [kind, enabled])
+      ).toEqual([
+        ['google-news-rss', true],
+        ['bing-news-rss', false]
       ])
       await noOverflow(page)
 

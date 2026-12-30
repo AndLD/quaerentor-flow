@@ -3,6 +3,8 @@ import {
   AUDIT_ACTION,
   AUDIT_TARGET,
   type DefaultsChanged,
+  type NewBotSearch,
+  newBotSearchSchema,
   PERMISSION,
   type PlanLimits,
   planLimitsSchema,
@@ -19,6 +21,12 @@ const scheduleAudited = ({ body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Defaults,
   id: 'schedule',
   change: { ...(body as object) }
+})
+
+const searchAudited = ({ body }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.Defaults,
+  id: 'new-bot-search',
+  change: { ...(body as NewBotSearch) }
 })
 
 const planAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
@@ -43,6 +51,13 @@ export class DefaultsController {
   @Audited(AUDIT_ACTION.DefaultsSchedule, scheduleAudited)
   changeSchedule(@Body(new ZodValidationPipe(scheduleSchema)) schedule: { times: string[] }): Answer<DefaultsChanged> {
     return this.defaults.changeSchedule(schedule).then(() => CHANGED)
+  }
+
+  @Put('new-bot-search')
+  @Requires(PERMISSION.DefaultsManage)
+  @Audited(AUDIT_ACTION.DefaultsNewBotSearch, searchAudited)
+  changeNewBotSearch(@Body(new ZodValidationPipe(newBotSearchSchema)) search: NewBotSearch): Answer<DefaultsChanged> {
+    return this.defaults.changeNewBotSearch(search).then(() => CHANGED)
   }
 
   @Put('plans/:planId')

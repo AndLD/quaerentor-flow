@@ -1,3 +1,4 @@
+import { DEFAULT_NEW_BOT_SEARCH, startingSearchSourcesOf } from '@quaerentor/contracts'
 import {
   type CriteriaDraft,
   criteriaDraftOf,
@@ -144,9 +145,12 @@ describe('the criteria of a bot in the editor', () => {
 describe('the problems of the criteria', () => {
   it('are none for a valid bot, the new one too', () => {
     expect(problemsOf(draft)).toEqual({})
+    const made = newBotOf({ name: 'News', topic: 'Energy' }).configuration
     const fresh = {
       ...rich,
-      ...newBotOf({ name: 'News', topic: 'Energy' }, 'uk').configuration,
+      ...made,
+      // The server gives a new bot its search services (28.7): the page's body names none
+      sources: { ...made.sources, sources: startingSearchSourcesOf('uk', DEFAULT_NEW_BOT_SEARCH) },
       language: 'uk' as const,
       timeZone: 'UTC'
     }

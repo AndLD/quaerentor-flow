@@ -282,11 +282,15 @@ export {
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
 export {
+  DEFAULT_NEW_BOT_SEARCH,
   defaultsChangedSchema,
+  LAST_SEARCH_SERVICE,
   MOST_PLAN_LIMIT,
+  newBotSearchSchema,
   planLimitsSchema,
   serviceDefaultsSchema,
   type DefaultsChanged,
+  type NewBotSearch,
   type PlanLimits,
   type ServiceDefaults
 } from './admin/defaults.js'
@@ -1280,7 +1284,14 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
-export { bingMarketOf, bingNewsSourceOf, FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
+export {
+  bingMarketOf,
+  bingNewsSourceOf,
+  FIRST_SEARCH_BUDGET,
+  googleNewsSourceOf,
+  startingSearchSourcesOf,
+  type StartingSearch
+} from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,

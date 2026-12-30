@@ -1450,7 +1450,7 @@
     "limit": "Votre formule autorise {limit, plural, one {# bot} other {# bots}} au plus. Supprimez un bot pour en créer un nouveau.",
     "new": {
       "title": "Nouveau bot",
-      "lead": "Il démarre avec une configuration simple : un sujet, une exécution par jour à 09:00 et Google News comme source.",
+      "lead": "Il démarre avec une configuration simple : un sujet, une exécution par jour à 09:00 et une recherche d’actualités comme source.",
       "name": "Nom",
       "topic": "Que doit-il suivre ?",
       "topicHint": "Un sujet, une personne ou un lieu, en quelques mots.",
@@ -3314,6 +3314,7 @@
       "library_review": "Entrée de la bibliothèque approuvée ou rejetée",
       "library_entry_edit": "Entrée de la bibliothèque modifiée",
       "defaults_schedule": "Planification par défaut d’un nouveau bot définie",
+      "defaults_new_bot_search": "Services de recherche d’un nouveau bot définis",
       "defaults_plan_limits": "Limites d’une formule définies",
       "user_tag_create": "Étiquette d’utilisateurs créée",
       "user_tag_update": "Étiquette d’utilisateurs modifiée",
@@ -4712,6 +4713,22 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. Le prochain bot créé démarre avec cette planification.",
       "invalid": "Donnez au moins une heure de la journée, sans doublon, chacune à au moins {hours} heures de la suivante, minuit compris."
+    },
+    "search": {
+      "title": "Services de recherche d’un nouveau bot",
+      "lead": "Lesquels des services de recherche qui n’ont pas besoin de clé sont activés dans un bot quand on le crée à partir de maintenant. Un service désactivé figure quand même parmi les sources du bot, désactivé, et son utilisateur l’active ou le désactive comme il veut, quel que soit le choix fait ici. Un bot qui existe et la copie d’un bot public gardent leurs propres sources.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "La recherche principale : elle trouve le plus d’actualités."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "Un complément de Google News : il trouve moins d’actualités."
+      },
+      "save": "Enregistrer les services de recherche",
+      "working": "Enregistrement…",
+      "saved": "Enregistré. Le prochain bot créé démarrera avec ces services.",
+      "lastOn": "Un service de recherche reste activé, sinon un nouveau bot n’aurait rien à chercher."
     },
     "plans": {
       "title": "Limites des formules",
