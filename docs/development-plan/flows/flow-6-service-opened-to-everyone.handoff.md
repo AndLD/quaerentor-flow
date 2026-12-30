@@ -7,6 +7,8 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## To go on from here (2026-12-30)
 
+- **Where it stands in the evening of 2026-12-30:** `0.2.15` is on production (#884, the tag `v0.2.15`), so what is said of it below as planned is done. `0.2.16` is built in the rows 64, 66 and 67 of the map. **Before its cut** the server of production moves to AWS (16.12), which waits for the owner's yes to the plan; **after it** the owner buys `quaerentor.com` (16.13), and then comes the acceptance. What was decided, and why, is in the log from the entry of 2026-12-30 19:45 on, and the steps of the move are in [the service's guide](../../operations/service-deployment.md) once #890 is merged.
+- **The owner's own parts of the move:** `aws login`, the yes to the plan, the maintenance mode on and off, two DNS records, one test run. The bot 0.1.1 and its VM are not touched.
 - **What the owner wants of the next run** (2026-12-30): a new session completes and cuts `0.2.15`, and then `0.2.16`, without asking them. **Their message that says so is the word** that the steps 10p and 10r wait for, and that the cuts 10q and 10s name ("is complete"); log it, take the steps off ⏸, and give their merges into `main` by it. `0.2.16` starts once `0.2.15` is on production and looked over. After `0.2.16` the flow stops for the acceptance.
 - **Open all the sessions on that first turn,** the seven units and the cut of each release, those of later rows held ("Ready", then "Go:"), since the app may refuse a start on a later turn.
 - **What stays as it is at both releases:** the main server alone fetches, and no VM is made; Bing News is off in new bots; the starter sets are empty.

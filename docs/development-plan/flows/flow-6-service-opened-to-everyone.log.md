@@ -4163,3 +4163,29 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-30 21:35 — decision D0: the Mac was restarted at about 21:29, and the three workers go on
 - **Choice:** 28.6, I-241 and 16.12 were cut in their turns; every one had its work committed, so each goes on from its last commit with a message. No other session was at work · **Decided by:** orchestrator
+
+### 2026-12-30 21:40 — decision D2: the move is made the safest way for the bots that work (16.12)
+- **By the owner, on 2026-12-30:** "we want to migrate our server the most safe way for currently working bots on our production"
+- **Read on production:** four active bots run at 18:06, 19:06, 20:09 and 21:09; no run at work; the queue holds the repeating schedules alone
+- **Choice:** the switch is in the morning, with the whole day before the first run; one runner at any moment; before it, a few real reads from the new address, since an address of AWS may be refused where Oracle's is not, and no switch when they are; after it, the four schedules compared, a test run, and the evening's runs watched; the old server stays stopped and whole through them and a night's backup · **Decided by:** owner (the aim), orchestrator (the gates)
+
+### 2026-12-30 21:51 — decision D1: the move leaves the bot 0.1.1 as it is (16.12)
+- **By the owner, on 2026-12-30:** the bot 0.1.1 is kept where it works now, as it is
+- **Found:** the takeover by `deploy.yml` on `main` would restart it on its own VM; a run on a release branch skips that job, and `release/0.2.15` has the same tree as `main`
+- **Choice:** the standby and the takeover run on `release/0.2.15`, and the start time of its container is compared before and after. Its VM is an Always Free shape (`VM.Standard.E2.1.Micro`) and no part of the move · **Decided by:** owner (kept as it is), orchestrator (the branch)
+
+### 2026-12-30 21:53 — decision D0: what was said about the move and stood nowhere (16.12, 16.13)
+- **The plan is made and not applied:** `13 to add, 0 to change, 0 to destroy`, the machine in `eu-central-1a`, deleted on **2027-05-24 at 12:00 UTC** at about 116 of the 120 USD, the reminder on 2027-04-24. It waits for the owner's yes, and nothing exists in AWS yet. Its values are in `production.tfvars` of the main checkout, which git ignores
+- **When:** the evening's four runs of 2026-12-30 were published by 21:12, so the switch may be made the same night; else on 2026-12-31, by 16:00 at the latest, two hours before the run at 18:06. The machine at Oracle may be taken from 2027-01-01
+- **If it cannot be made in time,** the way out offered to the owner is to put the present Oracle account on paying by use, about 31 USD a month; they have not chosen it. No search for a free Ampere machine goes on, by their word
+- **The maintenance mode** is on around the switch: the owner starts it at once, just before the old service stops, and ends it after the checks that need no change by a user; then one test run to their private chat. It does not stop scheduled runs, and a visitor sees an error while no server answers
+- **The storage** of files and backups stays at Oracle, about 34 MB of 20 GB free
+- **The CI/CD stays as it is:** GitHub Actions deploys by the address and the key in the secrets, and Terraform is run by hand alone, after the owner's yes
+- **The bot 0.1.1 and releases:** a merge into `main` restarts it, as before. The owner was asked whether that is to end and has not answered; `0.2.16` is merged away from its runs of 07:00 and 19:00
+- **The domain:** `quaerentor.com` is bought by the owner after `0.2.16` and before the acceptance (16.13) · **Decided by:** owner (AWS, the storage, no Ampere search, the bot kept, the domain), orchestrator (the rest)
+
+### 2026-12-30 21:53 — decision D0: points found on the way that have no issue yet
+- The address of a fetching server is not checked again after it was added; the run's page reads `searchesLeftOut` with no guard; the worker of a queue is not closed when the process stops
+- Tests that fail by chance: `fetching-servers-door.test.ts`, `bots-library-auto-update.test.ts`, `failed-sign-ins.test.ts`, `reader-invitation.spec.ts`, `admin.test.tsx`
+- Redis is looked at again a day after `0.2.15`: 10.5 MB of 128 before it
+- **Next:** each is put to the owner with the summary of `0.2.16`, to be an issue or not
