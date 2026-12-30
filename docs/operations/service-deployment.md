@@ -43,8 +43,8 @@ The first machine is answered `404` 120 times and `429` after; the second machin
 
 ## 2. A move to another name
 
-Production's name is `quaerentor.dpdns.org` until `quaerentor.eu.org`, asked for and waiting for an approval by hand (its DNS will be at deSEC), is granted
-(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). The owner may skip it and go straight to a bought `quaerentor.com` (2026-12-27, not decided). This checklist holds for a move between any two names.
+Production's name is `quaerentor.dpdns.org` until it moves to a bought `quaerentor.com`, the owner's choice of 2026-12-30 ([16.13](../development-plan/phases/phase-16-service-hosting/16.13.md))
+(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). This checklist holds for a move between any two names.
 
 1. At the DNS host of the new name: `A` of the domain and of `www` to the server's reserved address, **with no proxy in front** (at Cloudflare, "DNS only"): the server has certificates of its own, and the API would
    see the proxy's addresses in place of the visitors'. Change nothing else until `dig +short <domain>` and `dig +short www.<domain>` answer that address.
