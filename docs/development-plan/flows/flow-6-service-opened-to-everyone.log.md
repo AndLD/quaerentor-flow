@@ -4134,3 +4134,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Telegram** did not answer twice (a time-out); both sends were made again and delivered
 - **Memory:** the runner 204 MB of 512, Redis 15 MB of its container. No line of turns that are not shared
 - **Left:** Redis a day after
+
+### 2026-12-30 20:42 — step 10r ended: partial
+- **Unit:** I-239
+- **Status:** done, #887 (e94229df) merged at 20:40, 21 checks green, the trees equal: a run reads the feeds that a bot's runs found, with no source of feeds in its settings; one that its user switched off stays off. No migration, nothing is written into the settings
+- **For the note of the release:** two active bots begin to read found feeds at once (two and one), and the paused one with nineteen when it is resumed; at most 30 candidates a run come from them; going back to `0.2.15` is safe. The select for before and after is in the log of the issue
+
+### 2026-12-30 20:42 — decision D3: production moves to Google Cloud and not to a new Oracle account (16.12)
+- **By the owner, on 2026-12-30:** "I found a problem on creating a second Oracle account. Can we migrate our main backend to VM from different provider, for example, Google Cloud. I want to create new account in Google Cloud to get 3 month free credits to maintain simple VM with about 4-6 GB ram"
+- **Choice:** one e2-medium (2 shared processors, 4 GB) in Frankfurt, as code, in a Terraform folder of its own; it can be made larger with a stop of a few minutes, and production uses 1.4 GB in all today. The files and the backups stay in Oracle's storage (34 MB), so only the server's address and its key change. The date stays, before 2027-01-01; the credit's end, three months after the account is made, brings the same question back · **Decided by:** owner (the provider, the size), orchestrator (the type, the region, the storage left where it is)
+- **The worker's turn was stopped,** since three messages of the orchestrator waited behind a long wait for checks; its pull request (#890) was held as a draft and is reshaped
