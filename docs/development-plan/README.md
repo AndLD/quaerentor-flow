@@ -5,7 +5,7 @@ The phases of the first version (1–8) build from the bottom up: the quality ga
 the retention and the admin bot, and the deployment last, so that every phase ships green and each one uses only what the phases before it
 delivered. The phases of the service for many users (9–22, releases `0.2.0` to `0.4.2`) start from its design with the owner (phase 9), then
 its skeleton, the bots on the service, the accounts and the cabinet, the admin area, the website and the notifications, and its hosting; then
-shared bots (`0.2.11`), the readers of a bot (`0.2.12`), the bots of the landing page by language (`0.2.13`), a test post to the readers too (`0.2.14`), payments and support (`0.3.0`), Telegram channels as sources (`0.4.0`), the referral program (`0.4.1`) and the development environment (`0.4.2`); review before publishing is
+shared bots (`0.2.11`), the readers of a bot (`0.2.12`), the bots of the landing page by language (`0.2.13`), a test post to the readers too (`0.2.14`), one way of reading from outside (`0.2.15`), payments and support (`0.3.0`), Telegram channels as sources (`0.4.0`), the referral program (`0.4.1`) and the development environment (`0.4.2`); review before publishing is
 phase 24, built in `0.2.4`.
 
 **Phase status legend:** ⬜ not started · 🟡 in progress · ✅ done. A phase's status is kept in the summary table and in the phase file, and
@@ -42,12 +42,13 @@ is updated in the change that starts or finishes it.
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
 | 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | 🟡 In progress |
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ✅ Done |
-| 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
+| 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 23 | C2–C3 | ⬜ Not started |
 | 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 17 | C2–C3 | ✅ Done |
 | 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 41 | C2–C3 | ✅ Done |
 | 26 | More languages: the whole service in French, German and Polish, and bots that write in them | 34 | C2–C3 | ✅ Done |
 | 27 | Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start | 22 | C2–C3 | ✅ Done |
-|  | **Total of Phases 1–27** | **801** | | |
+| 28 | Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart | 19 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–28** | **817** | | |
 <!-- plan-summary:end -->
 
 **Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
@@ -56,7 +57,7 @@ every pull request that files or finishes an issue would rewrite it, and two suc
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
 
 <!-- plan-releases:start -->
-Current release: `0.2.3` (🟡 developing). Next: `0.3.0-dev.1` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
+Current release: `0.2.3` (🟡 developing). Next: `0.2.15` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
 <!-- plan-releases:end -->
 
 ---
@@ -76,7 +77,7 @@ core, hosted with TLS: accounts, a user's own bots and the first pages of the ad
 `0.2.2`, the notifications; `0.2.3`, the first result and the easy start for a new user;
 `0.2.4`, the owner's findings on the admin area and a bot's setup, the history of the use of resources,
 presets of limits and review before publishing; `0.2.5`, the public website with the legal pages, and people let in by small groups; `0.2.6`, the rest of
-the admin area (the owner's split of 2026-12-17); `0.2.7`, Russian as the third language; `0.2.8`, the emails from the service's own sender; `0.2.9`, the history of a bot's versions, and French, German and Polish; `0.2.10`, the owner's findings in `0.2.9`; `0.2.11`, shared bots and the length of a bot's sentence as a limit; `0.2.12`, people without an account who get a bot's posts; `0.2.13`, the landing page's bots and its intro video chosen for each language; `0.2.14`, the test post of a digest to its readers too; `0.3.0`, payments, support and incidents;
+the admin area (the owner's split of 2026-12-17); `0.2.7`, Russian as the third language; `0.2.8`, the emails from the service's own sender; `0.2.9`, the history of a bot's versions, and French, German and Polish; `0.2.10`, the owner's findings in `0.2.9`; `0.2.11`, shared bots and the length of a bot's sentence as a limit; `0.2.12`, people without an account who get a bot's posts; `0.2.13`, the landing page's bots and its intro video chosen for each language; `0.2.14`, the test post of a digest to its readers too; `0.2.15`, one way of reading from outside, with a queue for each source; `0.3.0`, payments, support and incidents;
 `0.4.0`, Telegram channels as sources; `0.4.1`, the referral program; `0.4.2`, a development environment. Its open questions are the product register's Q9–Q35 and the
 [engineering questions](./cross-cutting/open-questions.md) T1–T17, answered in the design records of phase 9 (and 17.1, 18.1, 19.1, 20.1)
 before the work they shape. Excluded: the other networks and video (the backlog), and an agent that writes the configuration of a fixed item.
@@ -149,9 +150,10 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 20 — Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards (14 SP)](./phases/phase-20-referral-program/README.md)
 - [Phase 21 — The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work (50 SP)](./phases/phase-21-first-result/README.md)
 - [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over (23 SP)](./phases/phase-22-shared-bots/README.md)
-- [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)](./phases/phase-23-telegram-channels/README.md)
+- [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (23 SP)](./phases/phase-23-telegram-channels/README.md)
 - [Phase 24 — Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it (17 SP)](./phases/phase-24-review-before-publishing/README.md)
 - [Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (41 SP)](./phases/phase-25-bots-library/README.md)
 - [Phase 26 — More languages: the whole service in French, German and Polish, and bots that write in them (34 SP)](./phases/phase-26-more-languages/README.md)
 - [Phase 27 — Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start (22 SP)](./phases/phase-27-readers-of-a-bot/README.md)
+- [Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart (19 SP)](./phases/phase-28-reading-from-outside/README.md)
 <!-- plan-contents:end -->

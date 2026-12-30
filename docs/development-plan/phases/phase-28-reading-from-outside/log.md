@@ -1,0 +1,11 @@
+[← Phase 28 — Reading from outside](./README.md)
+
+# Phase 28 — work log
+
+Append-only log of what concerns the whole phase; each task has a log of its own.
+
+## Entries
+
+### 2026-12-30 — planned
+- **Decisions / deviations from the plan:** asked by the owner, who agreed to the design of [record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md) before the phase was written. They made clear that the reading of Telegram channels, their page (way 2) and a connected account (way 3) above all, goes through the same queue; what stays out is the sending of posts to Telegram and the language model.
+- **Next step:** 28.1, at the owner's word and not before.

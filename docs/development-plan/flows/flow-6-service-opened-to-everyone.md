@@ -2,9 +2,9 @@
 
 # Flow 6 — The service opened to everyone
 
-**Releases:** `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11`, `0.2.12`, `0.2.13`, `0.2.14` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
+**Releases:** `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11`, `0.2.12`, `0.2.13`, `0.2.14`, `0.2.15` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
 
-Delivers what the owner moved out of `0.2.0` on 2026-12-17, in fourteen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. It ends with the owner's acceptance of everything that `0.2.0` to `0.2.14` brought (16.9), which they moved here on 2026-12-19. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
+Delivers what the owner moved out of `0.2.0` on 2026-12-17, in fifteen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. It ends with the owner's acceptance of everything that `0.2.0` to `0.2.15` brought (16.9), which they moved here on 2026-12-19. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
 
 ## Settings
 
@@ -77,7 +77,9 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10m | cut | `0.2.13` | 10l | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10n | tasks | `I-238` | 10m | — | 2 | 0.5% | Sonnet 5.5 at high effort, a review by Opus 5.5 | ✅ |
 | 10o | cut | `0.2.14` | 10n | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 12 | tasks | `21.17`, `16.9` | 10o | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10p | tasks | `28.1`, `28.2`, `28.3`, `28.4`, `28.5` | 10o | — | 19 | 4.8% | Sonnet 5.5 at high effort, reviews by Opus 5.5 of 28.1 and 28.4 | ⏸ |
+| 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 12 | tasks | `21.17`, `16.9` | 10q | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 

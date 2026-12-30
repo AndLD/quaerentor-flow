@@ -84,3 +84,7 @@ Kept as they were written in the log of flow 7, "Telegram channels as sources". 
 ### 2026-12-27 03:24 — decision D3: the Telegram channels are `0.2.11`; the issues of steps 1a and 1b go to flow 6
 - **By the owner, on 2026-12-27:** "make 0.2.10 as separate release for the issues I described and move Telegram release as 0.2.11. And 0.2.10 should be in flow 6, not flow 7"
 - **Choice:** the steps 1a (I-219) and 1b (I-220 to I-226) leave this flow, before any of them started, and are step 10f of [flow 6](./flow-6-service-opened-to-everyone.md); this flow delivers `0.2.11`, with phase 23 alone, 27 SP · **Decided by:** owner
+
+### 2026-12-30 02:18 — decision D3: the reading system leaves `0.4.0` for `0.2.15`
+- **By the owner, on 2026-12-30:** one architecture for every request that reads from outside, built in `0.2.15`; "rewrite part of Search Telegram release tasks to make Search Telegram release tasks to consume already implemented system, and not building the system in the Search Telegram release"
+- **Choice:** 23.8 is 3 SP and 23.4 is 2 SP (they were 5 and 3); steps 2 and 3 follow, and the flow has 51 SP. The steps need nothing new: flow 6 comes before this flow · **Decided by:** owner (the move), orchestrator (the sizes)

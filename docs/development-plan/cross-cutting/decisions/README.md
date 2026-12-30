@@ -27,6 +27,7 @@ disagree; a decision that is small and local is made in the task and noted in it
 | [0007](./0007-the-web-application.md) | The web application: one Next.js app for the public site, the cabinet and the admin area, in two languages, with live notifications | accepted | 2026-12-12 |
 | [0008](./0008-secrets-and-costs-of-users-bots.md) | The secrets and the costs of users' bots: a hybrid post-quantum envelope that only the runners open, and each user's own keys | accepted | 2026-12-12 |
 | [0013](./0013-the-test-mode.md) | The test mode: a new user's first runs on the service's own keys, and the service's own Telegram bot (replaces part of 0008) | accepted | 2026-12-21 |
+| [0015](./0015-reading-from-outside.md) | Reading from outside: one door for every request, a queue and a limit for each source, and fetchers that can run apart | accepted | 2026-12-30 |
 
 ## Template
 

@@ -3907,3 +3907,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has two warnings, both Google News answering 429, at 20:16 (`cf729e9d`) and 21:16 (`2f9902d5`). All containers are healthy, up since the release
 - **The alarms:** eight. Of the seven of before six go on and the one of Google News for `f8ed6ad5` is over; two of the same kind are new: `2f9902d5` since 09:45, before this release, and `cf729e9d` since 20:16. `jobs-piling-up` goes on
 - **Corrected in the handoff:** an older line "Still to look at" (after `0.2.5`) and what follows this flow, both lost in the record of `0.2.14`
+
+### 2026-12-30 02:18 — decision D3: `0.2.15` is planned, one way of reading from outside (steps 10p and 10q)
+- **By the owner, on 2026-12-30:** a queue for any source or API that is read, one architecture from a module of the backend to servers of its own, built in `0.2.15` and used by the Telegram release; "Do not start development of 0.2.15 without my approve and without my word". They agreed to the design and to the four answers, and made clear that the reading of Telegram channels goes through the same queue
+- **What was measured first,** by selects and logs alone, for 2026-12-27 to 2026-12-29: 5 of about 219 requests to Google News refused, no threshold found, and 110 of 329 requests never sent, since the first refusal ends the source for the run ([record 0015](../cross-cutting/decisions/0015-reading-from-outside.md))
+- **Choice:** [phase 28](../phases/phase-28-reading-from-outside/README.md), 19 SP in five tasks and three rows; the limits off but that of Google News; a fetcher built and tested, and off on production; the language model and the sending of posts stay out. Phase 23 loses what this phase builds and is 23 SP (it was 26). The flow has 622 SP
+- **Held:** step 10p is ⏸ until the owner says to start, who may add more to the release; the cut waits for their word too
+- **Decided by:** owner (the release, the design, the hold), orchestrator (the tasks, their sizes and their order)
