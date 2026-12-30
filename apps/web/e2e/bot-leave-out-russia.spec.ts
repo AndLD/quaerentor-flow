@@ -132,9 +132,11 @@ test.describe('the page of sources', () => {
 
     // It is turned off again, and everything is back
     await page.goto(`/uk/app/bots/${id}/sources`)
-    await page.getByLabel(WORDS.option).uncheck()
-    await page.getByRole('button', { name: WORDS.save, exact: true }).click()
-    await expect(page.getByRole('status').first()).toHaveText(WORDS.saved)
+    // The page holds a card of its own for each setting that saves on its own (the checkbox of new sources, 28.8), each with its button
+    const again = page.getByRole('region', { name: WORDS.card })
+    await again.getByLabel(WORDS.option).uncheck()
+    await again.getByRole('button', { name: WORDS.save, exact: true }).click()
+    await expect(again.getByRole('status')).toHaveText(WORDS.saved)
     expect((await botOf(page, id)).configuration.sources.leaveOutRussia).toBe(false)
   })
 })
