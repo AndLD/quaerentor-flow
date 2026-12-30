@@ -49,6 +49,12 @@ export const LOGGER = Symbol('Logger')
 /** The address of Tavily's API (a stub's in the tests). */
 export const TAVILY_API_URL = Symbol('TavilyApiUrl')
 
+/**
+ * The sends of the keyed requests of a provider that reads from outside, by the provider: the door's, which the keys of the service's pool send their
+ * requests with (28.3). A process that has none sends them as they are.
+ */
+export const OUTSIDE_SENDS = Symbol('OutsideSends')
+
 /** The settings of the language model (`GeminiSettings` of the writing module): its address and the names of its models. */
 export const GEMINI_SETTINGS = Symbol('GeminiSettings')
 

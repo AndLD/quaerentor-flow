@@ -423,6 +423,117 @@ describe('the tries of a request at the door of the outside sources', () => {
     })
   })
 
+  describe('the service’s own POST, a search (28.3)', () => {
+    const search: DataRequestSpec = {
+      method: 'POST',
+      url: 'https://api.example/search',
+      headers: { authorization: 'Bearer k' },
+      body: { query: 'q' },
+      own: true
+    }
+
+    it('is tried again as a GET is, since it reads and changes nothing, and a user’s POST of the same shape is not', async () => {
+      const transport = transportAt('main', [failed(503), ok('{}')])
+      candidates = [transport]
+
+      const answer = await send(door(), { spec: search })
+
+      expect(answer.body).toBe('{}')
+      expect(transport.sentAt).toHaveLength(2)
+
+      const users = transportAt('main', [failed(503), ok('{}')])
+      candidates = [users]
+      await expect(send(door(), { spec: { ...search, own: undefined } })).rejects.toMatchObject({ status: 503 })
+      expect(users.sentAt).toHaveLength(1)
+    })
+
+    it('never tries a key that is spent (432) or refused (401) again', async () => {
+      for (const status of [401, 432, 433]) {
+        const transport = transportAt('main', [failed(status), ok('{}')])
+        candidates = [transport]
+        await expect(send(door(), { spec: search })).rejects.toMatchObject({ status })
+        expect(transport.sentAt).toHaveLength(1)
+      }
+      expect(slept).toEqual([])
+    })
+  })
+
+  describe('a request that a person waits for (28.3)', () => {
+    it('is tried once whatever its source allows, and its source is paused all the same when the site refused it', async () => {
+      limit = { ...NO_LIMIT, tries: 5 }
+      const transport = transportAt('main', [failed(429), ok()])
+      candidates = [transport]
+
+      await expect(
+        door().send({ source: 'example.com', maxWaitMs: 1000, spec: SPEC, maxTries: 1 })
+      ).rejects.toMatchObject({
+        status: 429
+      })
+
+      expect(transport.sentAt).toHaveLength(1)
+      expect(await turns.pausedUntil({ source: 'example.com', key: '' }, 'main', now)).toBeGreaterThan(now)
+    })
+  })
+
+  describe('the tallies of the hosts of a run’s feeds (28.3)', () => {
+    it('add up to the run’s tally, which ends nothing, while each host keeps its ten minutes', async () => {
+      const total = new OutsideTally('feeds', Number.POSITIVE_INFINITY)
+      const first = new OutsideTally('first.example', 10 * 60 * 1000, undefined, total)
+      const second = new OutsideTally('second.example', 10 * 60 * 1000, undefined, total)
+      candidates = [transportAt('main', [failed(429), ok()])]
+      await send(door(), { tally: first })
+      candidates = [transportAt('main', [failed(500), ok()])]
+      await send(door(), { tally: second })
+
+      expect(total.refused).toBe(1)
+      expect(total.triedAgain).toBe(2)
+      expect(total.waitedMs).toBe(first.waitedMs + second.waitedMs)
+      expect(total.exhausted).toBe(false)
+      expect(first.exhausted).toBe(false)
+    })
+  })
+
+  describe('the bodies of the feeds read at once (28.3)', () => {
+    it('are no more than the bound, whatever many are asked together, and each is answered, a failed one included, and the bound is free again', async () => {
+      let inside = 0
+      let most = 0
+      const slow: OutsideTransport = {
+        address: 'main',
+        fetch: async (spec) => {
+          inside += 1
+          most = Math.max(most, inside)
+          await new Promise((resolve) => setImmediate(resolve))
+          inside -= 1
+          if (spec.url.endsWith('/bad')) throw failed(404)
+          return { status: 200, contentType: 'application/rss+xml', body: FEED }
+        }
+      }
+      candidates = [slow]
+      const bounded = new OutsideDoor({
+        limits: { limitOf: () => Promise.resolve(limit) },
+        turns,
+        choice: { candidatesOf: () => candidates },
+        observer,
+        now: () => now,
+        sleep: () => Promise.resolve(),
+        feedsAtOnce: 3
+      })
+      const url = (name: string): DataRequestSpec => ({ ...SPEC, url: `https://news.example/${name}` })
+
+      const results = await Promise.allSettled([
+        ...Array.from({ length: 10 }, (_, index) => send(bounded, { spec: url(String(index)) })),
+        send(bounded, { spec: url('bad') })
+      ])
+
+      expect(most).toBe(3)
+      expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(10)
+      expect(results[10]?.status).toBe('rejected')
+      // A request that is no feed is not held back by it
+      candidates = [transportAt('main', [ok('{}')])]
+      await expect(send(bounded, { spec: { ...SPEC, feed: undefined } })).resolves.toMatchObject({ body: '{}' })
+    })
+  })
+
   describe('with a fetching server (28.4)', () => {
     const unavailable = (): Error => new TransportUnavailable('far', 'it does not answer')
 

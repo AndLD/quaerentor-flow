@@ -6,14 +6,13 @@ import type { ItemSearcher } from '../../application/item-searcher.js'
 import type { FoundItems } from '@quaerentor/kernel'
 import type { SearchLanguage } from '../../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
-import { HttpStatus, isTransientStatus } from '../../../http/index.js'
-import { RetryableFailure, retryWithBackoff, wait } from '../../../http/index.js'
+import { DataRequestFailed, DataRequestRefused } from '../../application/guarded-fetcher.js'
+import type { OutsideTally } from '../../application/outside-tally.js'
+import { DATA_REQUEST_REFUSAL } from '../../domain/data-request.js'
 import { candidatesInWindow, tavilySearchResponseSchema } from './tavily-results.js'
+import type { OutsideInit } from './tavily-door-send.js'
 
 const MAX_RESULTS = 20
-/** Tries of a search that fails transiently; the waits between them add up to 14 s (I-6). */
-const MAX_TRIES = 4
-const FIRST_BACKOFF_MS = 2000
 const REQUEST_TIMEOUT_MS = 30_000
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -27,19 +26,21 @@ export interface TavilySearcherOptions {
   readonly outlets?: { domains(owner: readonly string[]): Promise<string[]> }
   /** The language of the results, sent as `language` and, when strict, `filter_by_language`; none sends neither. */
   readonly language?: SearchLanguage
-  /** Waits between two tries of a request that failed transiently; a test passes a fake. */
-  readonly sleep?: (ms: number) => Promise<void>
-  /** The wait before the second try; it doubles before each next one. */
-  readonly firstBackoffMs?: number
   readonly requestTimeoutMs?: number
   /** Told what a request finds of the key: that it works, that Tavily refuses it, or that its quota is used up. */
   readonly keyFound?: KeyFinding
-  /** Sends a request with a key of the service in place of `apiKey` (a test run, record 0013); `fetch` unless given. */
-  readonly fetch?: (url: string, init: RequestInit) => Promise<Response>
+  /**
+   * Sends a request: through the door of the outside reads, which holds its turn, its tries and its counts (28.3), with the user's key in its header, or with a
+   * key of the service in place of `apiKey` (a test run, record 0013).
+   */
+  readonly fetch: (url: string, init: OutsideInit) => Promise<Response>
+  /** What this run's requests have cost at the door so far: the run's source reads it (28.2). */
+  readonly tally?: OutsideTally
 }
 
 /** Tavily's answers to a request past the limit of the key, of the plan or of the pay-as-you-go. */
 const LIMIT_STATUSES = [432, 433]
+const TOO_MANY_REQUESTS = 429
 const REFUSED_STATUS = 401
 
 /** What an answer says of the key; a limit of requests or a failure of Tavily says nothing of it. */
@@ -53,19 +54,19 @@ const day = (date: Date): string => date.toISOString().slice(0, 10)
 
 /**
  * The search through Tavily (design record 0001): `POST /search` in the news topic, basic depth, the window as days, the owner's outlets
- * and language when set (issue I-9), then the window applied to the publication times and the section pages dropped. Retries a timeout, a rate limit and a transient error of the server (`isTransientStatus`) with backoff,
- * at most 4 tries; any other failure is a `SearchFailed`.
+ * and language when set (issue I-9), then the window applied to the publication times and the section pages dropped. One request goes out for a search: its tries
+ * are the door's (28.3), by the one rule of every source, counted for each key; a key that is out (401, 432, 433) is told and not tried again. Any failure is a `SearchFailed`.
  */
 export class TavilySearcher implements ItemSearcher {
-  private readonly sleep: (ms: number) => Promise<void>
   private readonly requestTimeoutMs: number
-  private readonly firstBackoffMs: number
   private run: { readonly key: string; readonly domains: Promise<readonly string[]> } | undefined
 
   constructor(private readonly options: TavilySearcherOptions) {
-    this.sleep = options.sleep ?? wait
     this.requestTimeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
-    this.firstBackoffMs = options.firstBackoffMs ?? FIRST_BACKOFF_MS
+  }
+
+  get tally(): OutsideTally | undefined {
+    return this.options.tally
   }
 
   async search(query: string, window: TimeWindow): Promise<FoundItems[]> {
@@ -116,39 +117,32 @@ export class TavilySearcher implements ItemSearcher {
     }
   }
 
-  private post(body: string): Promise<unknown> {
-    return retryWithBackoff(() => this.tryOnce(body), {
-      maxTries: MAX_TRIES,
-      firstBackoffMs: this.firstBackoffMs,
-      sleep: this.sleep,
-      exhausted: (failure) => new SearchFailed(`${failure.message}, ${String(MAX_TRIES)} tries made`, failure)
-    })
-  }
-
-  private async tryOnce(body: string): Promise<unknown> {
+  private async post(body: string): Promise<unknown> {
     let response: Response
     try {
-      const send = this.options.fetch ?? fetch
-      response = await send(`${this.options.apiUrl}/search`, {
+      response = await this.options.fetch(`${this.options.apiUrl}/search`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.options.apiKey}` },
         body,
-        signal: AbortSignal.timeout(this.requestTimeoutMs)
+        outside: {
+          timeoutMs: this.requestTimeoutMs,
+          ...(this.options.tally !== undefined && { tally: this.options.tally })
+        }
       })
     } catch (error) {
       if (error instanceof ServiceKeysExhausted) throw new SearchFailed(error.message, error)
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
-        throw new RetryableFailure('Tavily did not answer in time')
+      if (error instanceof DataRequestRefused && error.refusal === DATA_REQUEST_REFUSAL.Timeout) {
+        throw new SearchFailed('Tavily did not answer in time', error)
+      }
+      if (error instanceof DataRequestFailed || error instanceof DataRequestRefused) {
+        throw new SearchFailed(`Tavily could not be reached: ${error.message}`, error)
       }
       throw new SearchFailed('Tavily could not be reached', error)
     }
     const state = keyStateOf(response)
     if (state !== undefined) await this.options.keyFound?.(state)
-    if (response.status === HttpStatus.TooManyRequests) {
-      throw new RetryableFailure('Tavily limited the rate of requests')
-    }
-    if (isTransientStatus(response.status)) {
-      throw new RetryableFailure(`Tavily answered with status ${String(response.status)}`)
+    if (response.status === TOO_MANY_REQUESTS) {
+      throw new SearchFailed('Tavily limited the rate of requests')
     }
     if (!response.ok) {
       throw new SearchFailed(`Tavily answered with status ${String(response.status)}`)

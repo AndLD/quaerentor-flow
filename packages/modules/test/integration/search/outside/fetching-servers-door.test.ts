@@ -36,6 +36,10 @@ function gate(): { opened: Promise<void>; open: () => void } {
   return { opened, open }
 }
 
+/** A feed whose one item says where it was read, as a feed that is asked as a feed must be one. */
+const feedFrom = (name: string): string =>
+  `<?xml version="1.0"?><rss version="2.0"><channel><title>from ${name}</title><item><title>from ${name}</title></item></channel></rss>`
+
 const answered = (guard: RecordingGuard): Promise<DataRequestAnswer> =>
   Promise.resolve({ status: 200, contentType: 'text/xml', body: `from ${guard.name}` })
 
@@ -245,6 +249,49 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       expect(await read('news.example', 'b', { keys: ['the-key'] })).toBe('from main')
       expect(await read('news.example', 'c')).toBe('from second')
       expect(second.guard.steps.map(({ url }) => url)).toEqual(['https://news.example/c'])
+    })
+
+    it('keeps a feed whose address may hold a key of its reader (a query, a user, a long piece of its path) on the main server (28.3)', async () => {
+      const second = await register('second', 'second', (fetcher) => {
+        fetcher.guard.behave = () => Promise.resolve({ status: 200, contentType: 'text/xml', body: feedFrom('second') })
+      })
+      main.behave = () => Promise.resolve({ status: 200, contentType: 'text/xml', body: feedFrom('main') })
+      await saveRules({ main: NEVER, second: ALL })
+      build()
+      const feed = (address: string): Promise<string> =>
+        door
+          .requestsOf('news.example', 15_000)
+          .fetch({ method: 'GET', url: address, headers: { accept: 'application/rss+xml' }, feed: true })
+          .then((answer) => /from (\w+)/.exec(answer.body)?.[0] ?? answer.body)
+
+      expect(await feed('https://news.example/feed?token=abc')).toBe('from main')
+      expect(await feed('https://news.example/feed?format=rss')).toBe('from main')
+      expect(await feed('https://reader:pass@news.example/feed')).toBe('from main')
+      expect(await feed('https://news.example/feed/3f9a8b7c6d5e4f3a2b1c0d9e')).toBe('from main')
+      // A bare address is public, and goes to the fetching server that the rules give it
+      expect(await feed('https://news.example/rss')).toBe('from second')
+      expect(await feed('https://news.example/news/feed.xml')).toBe('from second')
+      expect(second.guard.steps.map(({ url }) => url)).toEqual([
+        'https://news.example/rss',
+        'https://news.example/news/feed.xml'
+      ])
+    })
+
+    it("lets the service's own read of a page of the library go with a query, since the library is public, and a named source with the query of its search", async () => {
+      await register('second', 'second', (fetcher) => {
+        fetcher.guard.behave = () => Promise.resolve({ status: 200, contentType: 'text/xml', body: feedFrom('second') })
+      })
+      await saveRules({ main: NEVER, second: ALL })
+      build()
+      const own = await door
+        .requestsOf('news.example', 15_000)
+        .fetch({ method: 'GET', url: 'https://news.example/?feed=rss2', headers: {}, own: true })
+      const named = await door
+        .requestsOf('google-news', 15_000)
+        .fetch({ method: 'GET', url: 'https://news.google.com/rss/search?q=news', headers: {}, feed: true })
+
+      expect([own.body, named.body]).toEqual([feedFrom('second'), feedFrom('second')])
+      expect(main.steps).toEqual([])
     })
 
     it('leaves out a server that does not know the secret, as one that was never asked: with no other the request has no turn', async () => {

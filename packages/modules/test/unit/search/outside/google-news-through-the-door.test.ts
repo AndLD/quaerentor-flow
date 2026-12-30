@@ -1,6 +1,5 @@
 import { createTimeWindow } from '@quaerentor/kernel'
 import { OutsideDoor, UNOBSERVED } from '../../../../src/search/application/outside-door.js'
-import type { FeedReader } from '../../../../src/search/application/feed-reader.js'
 import type { SourceSettings } from '../../../../src/search/domain/source-settings.js'
 import { GOOGLE_NEWS_SOURCE, NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { BuiltInTransport, OnlyTransport } from '../../../../src/search/infrastructure/outside/built-in-transport.js'
@@ -22,7 +21,7 @@ describe('the searches that go through the door of the outside sources', () => {
   let limits: Record<string, SourceLimit>
   let searchers: HttpSearchers
 
-  const wire = (feeds: FeedReader): HttpSearchers => {
+  const wire = (): HttpSearchers => {
     const door = new OutsideDoor({
       limits: {
         limitOf: (source) => {
@@ -48,7 +47,7 @@ describe('the searches that go through the door of the outside sources', () => {
       },
       chance: () => 0.5
     })
-    return new HttpSearchers('https://api.tavily.com', feeds, door, silent)
+    return new HttpSearchers('https://api.tavily.com', door, silent)
   }
 
   beforeEach(() => {
@@ -57,7 +56,7 @@ describe('the searches that go through the door of the outside sources', () => {
     sent.length = 0
     now = 1_000_000
     limits = { [GOOGLE_NEWS_SOURCE]: { ...NO_LIMIT, pause: { fromMs: 2000, toMs: 3000 } } }
-    searchers = wire({ read: () => Promise.resolve(EMPTY_FEED) })
+    searchers = wire()
   })
 
   it('send Google News’ requests through it, 2 to 3 seconds apart by the limit of the service and not by the bot’s settings', async () => {
@@ -93,11 +92,29 @@ describe('the searches that go through the door of the outside sources', () => {
     expect(sleeps).toEqual([])
   })
 
-  it('let a bot’s own feeds and Tavily go around it, until 28.3 moves them', async () => {
-    await searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets).search('anything', DAY, [])
+  it('send a bot’s own feeds through it, each to the source of its host, with a tally for the run that adds the hosts up', async () => {
+    const searcher = searchers.searcherOf(rss as SourceSettings, null, noActiveOutlets)
 
-    expect(asked).toEqual([])
-    expect(sent).toEqual([])
+    await searcher.search('anything', DAY, [])
+
+    const hosts = new Set(
+      (rss as unknown as { feeds: { url: string }[] }).feeds.map(({ url }) => new URL(url).hostname)
+    )
+    expect(new Set(asked)).toEqual(hosts)
+    expect(sent).toHaveLength(hosts.size)
+    expect(searcher.tally?.source).toBe('feeds')
+  })
+
+  it('send Tavily’s searches through it, as the source `tavily`', async () => {
+    const [tavily] = ownerConfiguration.sources.sources as SourceSettings[]
+    const searcher = searchers.searcherOf(tavily as SourceSettings, 'a-key', noActiveOutlets)
+
+    // The stub answers a feed, which is no answer of Tavily: the search fails, after the request has gone through the door
+    await expect(searcher.search('anything', DAY, [])).rejects.toThrow()
+
+    expect(new Set(asked)).toEqual(new Set(['tavily']))
+    expect(sent).toHaveLength(1)
+    expect(searcher.tally?.source).toBe('tavily')
   })
 
   it('wait for the turn longer than a run waits for anything else, since a search that comes late is not lost', () => {

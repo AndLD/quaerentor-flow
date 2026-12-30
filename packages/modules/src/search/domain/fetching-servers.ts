@@ -1,6 +1,6 @@
 // The fetching servers of the outside reads (record 0015, task 28.4): who may read which source, and what may leave the main server at all.
 import type { SecretPlace } from '@quaerentor/kernel'
-import { GOOGLE_NEWS_SOURCE } from './outside-limit.js'
+import { GOOGLE_NEWS_SOURCE, sourceOfAddress } from './outside-limit.js'
 
 /** The name of the main server, the first entry of the list: it fetches built in, is always there, and is no row of the table of servers. */
 export const MAIN_SERVER = 'main'
@@ -81,6 +81,10 @@ export const HEADERS_THAT_LEAVE = new Set([
 
 /** What a request needs to be judged by whether it may leave the main server. */
 export interface LeavingRequest {
+  /** The address that is asked. A source that has no name of its own (a feed, a site of a user) is asked at an address that a user wrote, which may hold a key (28.3). */
+  readonly url?: string
+  /** The request is the service's own read of a public page (the library's): its address holds no user's key. */
+  readonly own?: boolean
   /** An id of a key that the request is asked with, if it has one. */
   readonly key?: string
   readonly headers: Readonly<Record<string, string>>
@@ -96,10 +100,36 @@ export interface LeavingRequest {
  */
 export function mayLeaveTheMainServer(request: LeavingRequest): boolean {
   if (request.key !== undefined || request.method !== 'GET') return false
+  if (
+    request.url !== undefined &&
+    request.own !== true &&
+    !isNamedAddress(request.url) &&
+    addressMayHoldKey(request.url)
+  ) {
+    return false
+  }
   if (request.keys !== undefined && request.keys.length > 0) return false
   if (request.body !== undefined) return false
   return Object.keys(request.headers).every((name) => HEADERS_THAT_LEAVE.has(name.toLowerCase()))
 }
+
+/** A piece of a path that looks like a secret handed out in an address: long, of letters and digits, with both. */
+const TOKEN_LIKE = /^(?=.*\d)(?=.*[A-Za-z])[A-Za-z0-9_-]{20,}$/
+
+/**
+ * Whether an address may hold a key that a user put in it (28.3): a private feed names its reader by a query (`?token=`), by a user in the address, or by a
+ * piece of its path. The service cannot tell which, so an address with a user, a query, a fragment or a piece of a path that looks like a secret is read by
+ * the main server alone, which holds the keys: a fetching server never sees it. A bare address of an outlet's feed or of a page is public, and may leave.
+ */
+export function addressMayHoldKey(address: string): boolean {
+  const url = URL.parse(address)
+  if (url === null) return true
+  if (url.username !== '' || url.password !== '' || url.search !== '' || url.hash !== '') return true
+  return url.pathname.split('/').some((piece) => TOKEN_LIKE.test(piece))
+}
+
+/** Whether an address is asked of a source that has a name of its own (Google News): its address is the service's, and holds no key of a user. */
+const isNamedAddress = (address: string): boolean => readingNameOf(sourceOfAddress(address)) !== FEEDS_SOURCE
 
 const NAME = /^[a-z][a-z0-9-]{0,39}$/
 

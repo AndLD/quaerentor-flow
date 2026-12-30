@@ -3,6 +3,7 @@ import {
   isServerName,
   MAIN_ALONE,
   mainReads,
+  addressMayHoldKey,
   mayLeaveTheMainServer,
   mayRead,
   readingNameOf,
@@ -59,6 +60,43 @@ describe('what may leave the main server', () => {
     expect(mayLeaveTheMainServer({ ...plain, keys: [] })).toBe(true)
     // A POST is a user's, and a fetching server fetches by GET alone
     expect(mayLeaveTheMainServer({ ...plain, method: 'POST' })).toBe(false)
+  })
+})
+
+describe('an address that may hold a key of its reader (28.3)', () => {
+  const feed = { method: 'GET', headers: { accept: 'text/xml' } } as const
+
+  it.each([
+    'https://news.example/feed?token=abc',
+    'https://news.example/feed?format=rss',
+    'https://news.example/feed#key',
+    'https://user:pass@news.example/feed',
+    'https://news.example/private/3f9a8b7c6d5e4f3a2b1c0d9e/feed.xml',
+    'https://news.example/u/Kx9-TqL2_mZ8vB4nR7wY1cD/rss'
+  ])('keeps %s on the main server', (url) => {
+    expect(addressMayHoldKey(url)).toBe(true)
+    expect(mayLeaveTheMainServer({ ...feed, url })).toBe(false)
+  })
+
+  it.each([
+    'https://news.example/rss',
+    'https://news.example/news/feed.xml',
+    'https://news.example/feeds/ukraine-politics-and-economy-news',
+    'https://news.example/rss/2026/12/30'
+  ])('lets the bare address %s go', (url) => {
+    expect(addressMayHoldKey(url)).toBe(false)
+    expect(mayLeaveTheMainServer({ ...feed, url })).toBe(true)
+  })
+
+  it('keeps an address that cannot be read on the main server', () => {
+    expect(addressMayHoldKey('not an address')).toBe(true)
+  })
+
+  it('lets Google News go with the query of its search, and the service’s own read of a page of the library with any', () => {
+    expect(mayLeaveTheMainServer({ ...feed, url: 'https://news.google.com/rss/search?q=news&hl=uk' })).toBe(true)
+    expect(mayLeaveTheMainServer({ ...feed, url: 'https://news.example/?feed=rss2', own: true })).toBe(true)
+    // A request that carries a key stays, whatever its address
+    expect(mayLeaveTheMainServer({ ...feed, url: 'https://news.example/rss', own: true, key: 'id' })).toBe(false)
   })
 })
 

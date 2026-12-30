@@ -125,7 +125,10 @@ A group's queue of a stage is `stageQueueName(stage, group)`.
 `InMemoryTurns` (the tests, and a process whose Redis is away) in `packages/modules/src/queue/`. The door itself, `OutsideDoor`, is of the search module
 (`application/outside-door.ts`): it reads the limits of a source (the defaults of the code and the table `outside_source_limits`, read whole every 5
 seconds), asks the turns only for a source that has a limit, and sends the request through an `OutsideTransport` (built in: `DataRequests` with its guards).
-The runner's `REDIS_URL` reaches it by the `REDIS_URL` token; a process with none keeps its turns in memory.
+The runner's `REDIS_URL` reaches it by the `REDIS_URL` token; a process with none keeps its turns in memory. Since 28.3 `OutsideDoorModule` (global, the one door of a process, API and
+runner) holds it, and `DataRequestsModule` the guarded request that the door wraps: a consumer asks `OUTSIDE_REQUESTS` (`OutsideRequests`: the guarded request's `fetch` read through the door, each
+address at the source of its host) and never `DATA_REQUESTS`, which only the door's built-in transport uses; Tavily's key pool sends through the door by the `OUTSIDE_SENDS` token. The lint rule
+`door/reads-from-outside-through-the-door` (`eslint/outside-door-rule.mjs`) refuses a request written around the door, except in the files that `eslint/outside-door.mjs` lists with a reason.
 
 **The fetching servers** (28.4): the transport behind the door is chosen when a request's turn comes by `FetchingChoice`, from the list in the tables `outside_fetchers` and
 `outside_fetching_rules` (one record with one version, read whole every 5 seconds) and what each server reads; a server that is paused, has no rule, or did not answer a moment

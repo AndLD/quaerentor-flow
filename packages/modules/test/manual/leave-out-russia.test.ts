@@ -69,7 +69,7 @@ const sourcesOf = (leaveOutRussia: boolean): BotConfiguration['sources'] => ({
 async function runWith(
   leaveOutRussia: boolean
 ): Promise<{ domains: Map<string, number>; leftOut: number; total: number }> {
-  const searchers = new HttpSearchers('https://api.tavily.com', reader, doorOf(reader), log)
+  const searchers = new HttpSearchers('https://api.tavily.com', doorOf(reader), log)
   const botSources = new BotSources({ open: () => Promise.resolve(null) }, searchers, outlets, log)
   const { sources } = await botSources.forRun(bot, sourcesOf(leaveOutRussia), QUERIES.length)
   const domains = new Map<string, number>()

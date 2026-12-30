@@ -37,7 +37,7 @@ const bestOf = (feeds: readonly Feed[]): Feed | undefined =>
  * Finds an outlet's own feed as 0.1.0 does (its task 8.5 and issue I-20), through the guarded requests (11.10): it asks every address its
  * homepage names and the usual paths, also when the homepage cannot be read, and, when none of the feeds found is in the bot's language, the
  * same paths in the site's section of the language. Of those that answer with a feed it takes the one in the language with the most items.
- * Each address is asked once, never retried. With no feed it says whether the site refused; a refusal is never worked around.
+ * Each address is asked once through the door, which tries a lost connection again by its one rule; a refusal of the site is told, never worked around.
  */
 export class HomepageFeedFinder implements FeedFinder {
   constructor(private readonly requests: Pick<DataRequests, 'fetch'>) {}

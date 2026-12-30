@@ -7,6 +7,7 @@ import nextPlugin from '@next/eslint-plugin-next'
 import reactHooks from 'eslint-plugin-react-hooks'
 import { insensitiveEqualsRule } from './eslint/insensitive-equals-rule.mjs'
 import { outsideSdkRule } from './eslint/outside-sdk-rule.mjs'
+import { readsThroughTheDoorRule } from './eslint/outside-door-rule.mjs'
 
 export default tseslint.config(
   // The vendored framework is linted where it comes from; the build and coverage output are generated
@@ -65,6 +66,12 @@ export default tseslint.config(
       }
     },
     rules: { 'local/outside-sdk-only-in-its-adapter': 'error', 'local/no-insensitive-equals': 'error' }
+  },
+  {
+    // No request that reads from outside goes around the door of the search module (record 0015, 28.3); the web calls the service's own API, which no door holds
+    files: ['apps/{api,runner}/src/**/*.ts', 'packages/{kernel,contracts,modules}/src/**/*.ts'],
+    plugins: { door: { rules: { 'reads-from-outside-through-the-door': readsThroughTheDoorRule } } },
+    rules: { 'door/reads-from-outside-through-the-door': 'error' }
   },
   { rules: { 'no-console': 'error' } },
   prettier

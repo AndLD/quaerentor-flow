@@ -116,8 +116,7 @@ describe('the search stage against the stub servers of the sources', () => {
         runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
         new HttpSearchers(
           tavily.url,
-          { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },
-          doorOf({ read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) }),
+          doorOf({ read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) }, undefined, tavily.url),
           log
         ),
         NO_OUTLETS,
