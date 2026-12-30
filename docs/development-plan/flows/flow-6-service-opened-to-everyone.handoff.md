@@ -68,7 +68,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **A record** is made in a worktree of its own, on a fresh branch from `origin/develop`, documents only, one pull request for a row: its starts are logged at once in the branch, and it is pushed when the row is done. After its squash merge the next branch starts from `origin/develop` again.
 - **A merge is checked** by comparing the merge commit with the pull request's head (`git diff --shortstat` of the two is empty) and by its checks; then the unit's end is logged and what it leaves for the note of the release goes into this file.
 - **The log's times** are read from the clock at the moment of writing. After the unit's end the worktrees are cleared by `npm run --silent worktrees-clear -- <paths>`, never that of a held session.
-- **Production is read** by `ssh -o BatchMode=yes -i ~/.ssh/quaerentor-production ubuntu@quaerentor.dpdns.org` and by selects through `podman exec -i -w /app quaerentor-server-api-1 node -` with `pg`; never an email, a token, a key or a channel is printed, and nothing is changed without the owner's word.
+- **Production is read** by `ssh -o BatchMode=yes -i ~/.ssh/quaerentor-production ubuntu@quaerentor.com` and by selects through `podman exec -i -w /app quaerentor-server-api-1 node -` with `pg`; never an email, a token, a key or a channel is printed, and nothing is changed without the owner's word.
 
 ## The cut of a release: what the worker's brief says beside `harness flow prompt 6 <step>`
 

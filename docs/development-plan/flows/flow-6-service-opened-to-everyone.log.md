@@ -4270,3 +4270,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 01:44 — decision D3: `0.2.17` starts only at the owner's word
 - **By the owner, on 2026-12-31:** "Do not start 0.2.17 yet, I will ask you myself in the right moment"
 - **Choice:** step 10v is ⏸ until they say so; the reset of the week's window starts nothing. This takes the place of "when" in the entry before. `0.2.16` goes on as approved · **Decided by:** owner
+
+### 2026-12-31 01:47 — decision D0: the old server does not start by itself any more (16.12)
+- **Found** when the owner asked whether it is off: its service was stopped at 22:43 and nothing ran, but the unit `quaerentor.service` was still enabled, so a restart of the machine would have started the old runner beside the new one. Step 10 of the guide disables it; the switch was made before the guide had that line, and the orchestrator did not go back to it
+- **Done:** the unit is disabled, like the two timers. The machine itself runs, empty, until its removal. The way back takes `systemctl --user enable quaerentor.service` too · **Decided by:** orchestrator (the step of the guide)

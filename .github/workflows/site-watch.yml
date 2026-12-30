@@ -45,7 +45,7 @@ jobs:
       - name: Ask the site
         id: ask
         env:
-          SITE_URL: ${{ vars.SITE_WATCH_URL || 'https://quaerentor.dpdns.org/api/ready' }}
+          SITE_URL: ${{ vars.SITE_WATCH_URL || 'https://quaerentor.com/api/ready' }}
           ALARM_TELEGRAM_TOKEN: ${{ secrets.ALARM_TELEGRAM_TOKEN }}
           ALARM_TELEGRAM_CHAT: ${{ secrets.ALARM_TELEGRAM_CHAT }}
           WAS: ${{ steps.last.outputs.was }}
