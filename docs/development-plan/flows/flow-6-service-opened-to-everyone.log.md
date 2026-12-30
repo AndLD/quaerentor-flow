@@ -4229,3 +4229,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-30 23:33 — step 10r started
 - **Unit:** I-242
+
+### 2026-12-30 23:36 — decision D3: `quaerentor.com` is bought and connected now, before `0.2.16` (16.13)
+- **By the owner, on 2026-12-30:** "Let's now buy and connect new domain quaerentor.com". This changes the order of step 10u, which stood after the cut 10s: the server's move is made, so the name gets its final address
+- **Found:** the registry holds no such name, so it is free. The way: the owner buys it at Cloudflare, where the old name's DNS is; the two `A` records; `SITE_DOMAIN` and a deployment of `0.2.15`; the callback address of the user pool, the old one kept beside it; the old name redirected for a year by a rule at Cloudflare, with no code · **Decided by:** owner (now), orchestrator (the way)
