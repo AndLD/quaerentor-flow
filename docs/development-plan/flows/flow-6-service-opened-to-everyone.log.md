@@ -4471,3 +4471,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 22:48 — decision D3: I-245 goes on without waiting for the reset
 - **By the owner, on 2026-12-31:** "Do note wait for reset, continue now", at 91% of the 5-hour window, which resets at 23:10. It holds for this window; the stops of the flow stay as they are · **Decided by:** owner
+
+### 2026-12-31 23:58 — step 10v ended: partial
+- **Unit:** I-245
+- **Status:** done. #931, squash d9591667, 21 checks green, the tree of the merge equal to the head of the pull request; the review by Opus found nothing that had to be mended
+- **For the note of the release:** the migration `20270108120000_alarm_switches` (a table, and the permission `alarms.manage` for the super-admin alone); all kinds are on; the first deployment and the watch on GitHub send everything until they know the switches. After the deployment `state/alarm-switches` on the server holds an empty list of what is off, and the watch on GitHub is looked at once, since the name of its step that carries the copy is not proven
+- **Usage:** 5-hour 2% (resets 04:10), weekly 13%
+
+### 2026-12-31 23:58 — decision D0: I-250 has the turn; what I-243 and I-246 have to change
+- **Why:** the four stopped sessions still wait for the owner's word; I-250 needs none. The rest takes its mended tests in
+- **I-243:** its migration `20270108100000_public_channels` is now older than the newest on `develop`; it gets the stamp `20270108130000` before its push
+- **I-246:** adds the page "Alarm chat" and its seven anchors, listed in the log of I-245 · **Decided by:** orchestrator
+
+### 2026-12-31 23:58 — step 10v started
+- **Unit:** I-250
+- **Executor:** session · **Worker:** `local_9cf186c6-a1a5-4733-8741-6c542f8ad179` (f6-r71-i-250) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
