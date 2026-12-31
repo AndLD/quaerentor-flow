@@ -24,7 +24,8 @@ the plans and the payment are stub pages that show the plans and take no payment
 ## The trial
 
 - A new account may try Pro for **7 days**, without a card. The service runs the trial itself; it is not a subscription at the gateway.
-- One trial per account.
+- **It can be started only once buying is open for that user** ([the switch](#payments)), so that nobody spends it before they can pay. Until then the pricing page and the cabinet say that it comes with the opening. The user starts it by a press, and an account made before the opening has it too.
+- One trial per account. A trial that has begun runs to its end even if buying is closed again.
 - The user gets an email 3 days before the trial ends and on its last day.
 - At its end without a payment the account drops to the Free plan, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
 
