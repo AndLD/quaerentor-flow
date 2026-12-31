@@ -26,8 +26,8 @@ export class AlarmSwitchesOffController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  async off(): Promise<AlarmSwitchesOff> {
-    return { off: [...(await this.switches.off())] }
+  off(): Promise<AlarmSwitchesOff> {
+    return this.switches.off().then((off) => ({ off: [...off] }))
   }
 }
 
