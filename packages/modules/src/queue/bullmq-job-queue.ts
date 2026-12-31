@@ -36,7 +36,9 @@ const HELD = new Set<string>(['waiting', 'active', 'delayed', 'prioritized', 'wa
 /** How long a stop lets the jobs at work end by themselves, before it gives back those that have not. */
 export const STOP_WAIT_MS = 3_000
 /** The longest the whole stop takes, whatever Redis does: a container is given ten seconds (I-192), and the rest of the process stops after it. */
-const STOP_LIMIT_MS = 6_000
+const STOP_LIMIT_MS = 5_000
+/** The longest the close of the connection waits for a server that does not answer. */
+const QUIT_LIMIT_MS = 1_000
 
 /** The result of `work`, or nothing once `ms` have passed. */
 async function within(work: Promise<unknown>, ms: number): Promise<void> {
@@ -244,7 +246,7 @@ export class BullMqJobQueue implements JobQueue {
   async close(): Promise<void> {
     await this.stop()
     await Promise.all([...this.queues.values()].map((queue) => queue.close()))
-    await within(this.connection.quit(), STOP_LIMIT_MS)
+    await within(this.connection.quit(), QUIT_LIMIT_MS)
     this.connection.disconnect()
   }
 
@@ -299,13 +301,21 @@ export class BullMqJobQueue implements JobQueue {
   }
 
   private async stopWorkers(): Promise<QueueStop> {
-    // No worker takes a new job from here on; the jobs at work are not waited for by it
-    await within(Promise.all(this.workers.map((worker) => worker.pause(true))), STOP_LIMIT_MS)
-    this.stopping.abort()
-    await within(this.settle(), STOP_LIMIT_MS)
-    // The jobs given back are gone from the workers, and a held one stays held by its lock
-    await within(Promise.all(this.workers.map((worker) => worker.close(true))), STOP_LIMIT_MS)
+    // A failure of Redis ends the stop as its time does: the process goes on to end, and the jobs left are the queue's stalled ones
+    await within(
+      this.stopWorkersUnbounded().catch(() => undefined),
+      STOP_LIMIT_MS
+    )
     return { givenBack: this.givenBack, held: this.held }
+  }
+
+  /** No worker takes a new job from here on, the jobs at work are let end for a few seconds, and those left are given back. */
+  private async stopWorkersUnbounded(): Promise<void> {
+    await Promise.all(this.workers.map((worker) => worker.pause(true)))
+    this.stopping.abort()
+    await this.settle()
+    // The jobs given back are gone from the workers, and a held one stays held by its lock
+    await Promise.all(this.workers.map((worker) => worker.close(true)))
   }
 
   /** Lets the jobs at work end for the wait of the stop, then gives back those whose handler has not ended. */
