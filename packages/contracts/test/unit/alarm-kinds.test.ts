@@ -13,6 +13,7 @@ describe('the kinds of the alarm chat', () => {
     expect(() => alarmKindSchema.parse('runner.down')).toThrow('Invalid')
     expect(() => alarmKindSchema.parse('')).toThrow('Invalid')
     expect(ALARM_KIND_IDS.map((id) => alarmKindOf(id).id)).toEqual(ALARM_KIND_IDS)
+    expect(() => alarmKindOf('nope' as never)).toThrow('No kind of alarm is named nope')
   })
 
   it('are switched by one flag, and nothing else is taken', () => {
