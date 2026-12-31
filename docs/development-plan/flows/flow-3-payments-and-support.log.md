@@ -96,3 +96,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 14:25 — decision D2: the trial begins only once buying is open for the user
 - **By the owner, on 2026-12-31:** "once buying opens", so that nobody spends the one trial of their account while nothing can be bought
 - **Choice:** the switch of buying decides it, by the user's tag too; accounts made before the opening have the trial as well; a trial that runs is not cut short. The text of the request to AWS (16.7) was brought up to date with it · **Decided by:** owner (the rule), orchestrator (its edges)
+
+### 2026-12-31 14:47 — decision D3: the emails go through Amazon SES, chosen kind by kind, with a count of the month
+- **By the owner, on 2026-12-31:** SES stays, though it has no free amount; an admin manages which emails are sent, above all those to every user, and sees how many were sent in a month
+- **Choice:** I-253 (5 SP) in `0.3.1`, in step 5b before the rest of 16.7: emails to everyone are off at first and chosen for one sending, those to one person are on, the codes and the security are always sent. The service's own emails are turned on only with it. On 2027-04-24 the owner chooses between paying and a free provider · **Decided by:** owner (the provider, the wish), orchestrator (the rest)

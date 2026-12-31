@@ -38,7 +38,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 3 | tasks | `17.1`, `17.2`, `17.3`, `17.4`, `17.5`, `17.6`, `17.7`, `17.8`, `17.9`, `17.10`, `17.12`, `17.15`, `17.14` | — | — (the gateway's test store is prepared before the start) | 38 | 9.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 4 | cut | `0.3.0` | 3 | D3: the payments go to production with buying closed; the owner tries them on the page of test payments | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8`, `18.9` | 4 | — (record 0010 is accepted) | 23 | 5.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
-| 5b | tasks | `16.7` | 5 | — (the sitting is made before the start; if AWS is late, the cut does not wait) | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
+| 5b | tasks | `I-253`, `16.7` | 5 | — (the sitting is made before the start; if AWS is late, the cut does not wait) | 8 | 2% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-253 | ⬜ |
 | 6 | cut | `0.3.1` | 5, 5b | D3: the support goes to production | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `I-251`, `I-252`, `16.14`, `17.11` | 6 | — (the sitting is made before the start; the review of the brand holds up nothing) | 12 | 3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8 | cut | `0.3.2` | 7 | D3: the site is ready for the gateway's review, with buying closed | 1 | 0.7% | Sonnet 5.5 | ⬜ |
@@ -53,7 +53,7 @@ The owner wants the development as seamless as it can be (2026-12-31). Of ten po
 
 | What | Whose part | Task |
 | ---- | ---------- | ---- |
-| The emails through Amazon SES: the sign-in to AWS, the word on the plan, the DNS records, the request for production access; after AWS's answer the switch | the owner; an agent prepares the plan and the text | 16.7 |
+| The emails through Amazon SES: the sign-in to AWS, the word on the plan, the DNS records, the request for production access; after AWS's answer the switch of the codes. **Begun** on 2026-12-31: what AWS needs is made | the owner; an agent prepares the plan and the text | 16.7 |
 | The sign-in with Google: published, the domain proved, `auth.quaerentor.com` with its DNS records and its address in Google's client, then the review of the brand | the owner; an agent does the Terraform | 16.14 |
 | The gateway's account and test store, its test key in the owner's local file, sent on by the script that prints names only | the owner | 17.1, 17.14 |
 | Sentry's free account, in its EU region, with its address for the errors in the same file | the owner | 18.7 |
