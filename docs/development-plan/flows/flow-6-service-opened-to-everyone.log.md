@@ -4364,3 +4364,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Seen:** every merge into `main` built its image anew and restarted it, though its code had not changed; nothing else updates it (its container has no automatic update)
 - **Choice:** the job `deploy` of `deploy.yml` runs only by hand on `main` with `what=news-bot`, and such a run leaves the service alone, so a fix can still be sent when somebody wants one. It holds from the next merge into `main`, `0.2.17`: that merge brings this very file
 - **What follows:** a cut has to keep away from the runs of the service's bots only, no more from 07:00 and 19:00 of `0.1.1` · **Decided by:** owner (that it is left alone), orchestrator (how)
+
+### 2026-12-31 13:06 — decision D3: the acceptance is no more the end of this flow
+- **By the owner, on 2026-12-31:** the acceptance of `0.2.0` to `0.2.17` (step 12: 21.17 and 16.9) moves to the end of flow 3, before the sign-up opens to everyone. The flow ends with the cut of `0.2.17`, which still starts only at their word. The map of the waves lost its last row · **Decided by:** owner

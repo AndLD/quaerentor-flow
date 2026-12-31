@@ -99,11 +99,11 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 - The CI runs every check of every workspace (10.7).
 - Users' tokens are stored encrypted and never returned (11.2); every admin endpoint is guarded by a permission (13.1).
 - The website answers only over HTTPS (16.2); the database is backed up and a restore was tried (16.4).
-- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.2.7`.
+- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.3.2`.
 
 Before the owner's real channel is published by the service: the owner has said that `0.1.1` is out of support, and production moves from `packages/bot` with no run missed or doubled (16.5).
 
-Before the first group of the waiting list is let in (after `0.2.7`): the owner has accepted the whole service (16.9), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
+Before the first group of the waiting list is let in (after `0.3.2`): the owner has accepted the whole service (16.9), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
 
 Before each next group, whose size the owner chooses: the group before has used the service for about a week, and the owner has looked at how many got a first post, what failed, and how much of the free tiers was used (21.7, 13.7).
 
