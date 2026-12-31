@@ -39,4 +39,6 @@ the `Reported:` line of the issue that holds it.
 | [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | C1 | 1 | ⬜ | — |
 | [I-249](./I-249.md) | A stop of the service closes the workers of its queues, so that a run at work is taken up at once and is not lost by a second stop | Unclassified | C3 | 3 | ⬜ | — |
 | [I-250](./I-250.md) | The tests that fail now and then by chance hold every time | Unclassified | C2 | 3 | ⬜ | — |
+| [I-251](./I-251.md) | The legal pages no longer say that they are a draft | Unclassified | C1 | 1 | ⬜ | — |
+| [I-252](./I-252.md) | An admin makes invitation links that lead a new person past the waiting list | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

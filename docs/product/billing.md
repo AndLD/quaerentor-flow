@@ -14,7 +14,7 @@ the plans and the payment are stub pages that show the plans and take no payment
 - **A smaller plan,** or a month instead of a year, begins at the end of the paid period; nothing is given back, and until then the user may take the change back. A cancellation works the same way: the plan stays to the end of the paid period, then the account is on the Free plan.
 - **A renewal that fails** keeps the plan while the gateway tries again, and the user is told to change the card. When the tries end, the account drops to the Free plan ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
 - **Deleting the account** cancels the subscription at once, when the deletion is asked for; an account that is kept after all is on the Free plan until the user subscribes again.
-- **Buying has a switch** in the admin area: while it is off the prices are shown and nobody can pay.
+- **Buying has a switch** in the admin area: closed, open for the people with a chosen tag, or open to everyone. While it is closed the prices are shown and nobody can pay.
 - The gateway takes no payment from some countries and regions, among them Crimea and the Donetsk, Luhansk, Kherson and Zaporizhzhia regions; the pricing page and the checkout say so before the payment.
 - A changed price is announced **30 days** ahead and applies only to new subscriptions.
 - The first payment of a subscription, and each renewal of a yearly one, may be refunded within **14 days** ([the refund policy](./website.md#the-legal-pages)); a refund ends the paid plan at once. A monthly renewal is not refunded: the user may cancel at any time.
