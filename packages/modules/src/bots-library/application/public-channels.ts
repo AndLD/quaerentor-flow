@@ -136,7 +136,7 @@ function cleanName(
   configuration: Pick<BotConfiguration, 'destinations'>,
   channel: Pick<OfferedChannel, 'destinationId' | 'named'>
 ): string {
-  const hidden = configuration.destinations.filter(({ id }) => channel.named === false || id !== channel.destinationId)
+  const hidden = configuration.destinations.filter(({ id }) => !channel.named || id !== channel.destinationId)
   return withoutOwnChannels(name.trim(), ownChannelsPattern(hidden))
 }
 

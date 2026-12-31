@@ -88,7 +88,7 @@ for (const language of LANGUAGES) {
       ])
       const everything = await (await guest.get(`/api/bots-library/bots/${id}`)).text()
       expect(everything).not.toContain('EndToEndInvite01')
-      expect(everything).not.toContain('1234567890')
+      expect(everything).not.toContain('7654321098')
       expect(shown[0]?.join).toBe(`/api/bots-library/bots/${id}/channels/news/join`)
 
       // The press counts once and leads to the link stored for the channel; a crawler is not counted

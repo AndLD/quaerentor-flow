@@ -94,6 +94,8 @@ export function PublicBotView({
               )}
             </div>
           </div>
+          {/* Near the top, on a phone too: right under the name and the author, before the figures and the tags */}
+          <PublicBotChannels channels={bot.channels} />
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <li>{t('likes', { count: likes })}</li>
             <li>{t('language', { language: LOCALE_NAMES[bot.language] })}</li>
@@ -109,7 +111,6 @@ export function PublicBotView({
               ))}
             </ul>
           )}
-          <PublicBotChannels channels={bot.channels} />
           {(likeAction !== undefined || copyAction !== undefined) && (
             <div className="flex flex-wrap gap-2" data-testid="public-bot-actions">
               {likeAction}

@@ -253,7 +253,7 @@ export async function withLiveChannels(page: Page, botId: string): Promise<void>
       version: bot.version,
       configuration: {
         ...bot.configuration,
-        destinations: [destination('news', '@energy_news_channel'), destination('club', '-1001234567890')]
+        destinations: [destination('news', '@energy_news_channel'), destination('club', '-1007654321098')]
       }
     }
   })

@@ -133,7 +133,7 @@ describe('the channels on the public page of a bot, through the API (I-243)', ()
     return answer.status === 200 ? publicBotSchema.parse(answer.body) : null
   }
 
-  const choose = (bot: Bot, channels: unknown[], user: SignedInUser = ANN) =>
+  const choose = (bot: Bot, channels: unknown[], user: SignedInUser = ANN): ReturnType<typeof call> =>
     call(user, 'PUT', `/bots/${bot.id}/profile`, { channels })
 
   const SECOND = { destinationId: 'second' }

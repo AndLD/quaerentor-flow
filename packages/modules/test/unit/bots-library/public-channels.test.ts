@@ -137,7 +137,7 @@ describe('the Telegram channels that a bot may show on its public page (I-243)',
         { destinationId: 'club', name: 'Club, also https://t.me/news_channel and -1001234567890', link: INVITE }
       ])
       // The channel's own address is the chosen one's to show; another channel of the bot is never in the name
-      expect(chosen).toMatchObject({ ok: true, value: [{ name: expect.not.stringContaining('news_channel') }] })
+      expect(chosen.ok && chosen.value[0]?.name).not.toContain('news_channel')
     })
 
     it('takes the address of a private channel out of its own name, which a public name is not', () => {

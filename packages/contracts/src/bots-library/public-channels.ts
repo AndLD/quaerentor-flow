@@ -12,7 +12,8 @@ export const TELEGRAM_INVITE_LINK = /^https:\/\/t\.me\/(?:\+|joinchat\/)[A-Za-z0
 export const publicChannelLinkOf = (username: string): string => `https://t.me/${username.replace(/^@/, '')}`
 
 /** Whether a link is one that a visitor may be sent to: a Telegram invitation, or the page of a channel by its public name. */
-export const isJoinLink = (link: string): boolean => TELEGRAM_INVITE_LINK.test(link) || /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{4,31}$/.test(link)
+export const isJoinLink = (link: string): boolean =>
+  TELEGRAM_INVITE_LINK.test(link) || /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{4,31}$/.test(link)
 
 /** The days that the figures of a channel's presses are told for, beside the total. */
 export const PRESS_DAYS = 30

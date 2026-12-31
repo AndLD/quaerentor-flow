@@ -353,12 +353,14 @@ for (const language of LANGUAGES) {
       )
       const html = await page.content()
       expect(html).not.toContain('EndToEndInvite01')
-      expect(html).not.toContain('-1001234567890')
+      expect(html).not.toContain('-1007654321098')
       await expectFits(page, `${address}/${id}`)
 
       const pressed = await page.request.get(`/api/bots-library/bots/${id}/channels/club/join`, { maxRedirects: 0 })
       expect(pressed.status()).toBe(302)
       expect(pressed.headers()['location']).toBe('https://t.me/+EndToEndInvite01')
+      // The bot leaves the library, so that no other test of this spec finds or counts it
+      expect((await owner.request.put(`/api/bots/${id}/profile`, { data: { published: false } })).ok()).toBe(true)
     })
 
     test('puts the bots that an admin marked on the landing page before the samples, in their order, and takes a blocked one off (task 25.8)', async ({

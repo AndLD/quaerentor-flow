@@ -72,14 +72,16 @@ const profile = (channels: BotProfile['channels'], rest: Partial<BotProfile> = {
 })
 
 describe('the switches of the channels, in the cabinet (I-243)', () => {
-  const channels = (): ReturnType<typeof within> => within(screen.getByTestId('public-channels'))
+  const channels = (): HTMLElement => screen.getByTestId('public-channels')
 
   it('offers a switch for each live channel, off at first, and says that everyone will see the name and can join', () => {
     renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile([named(), club()])} />)
 
-    expect(channels().getAllByRole('checkbox', { name: 'Show this channel on the public page' })).toHaveLength(2)
-    for (const box of channels().getAllByRole('checkbox')) expect(box).not.toBeChecked()
-    expect(channels().queryByLabelText('Invitation link of the channel')).toBeNull()
+    expect(within(channels()).getAllByRole('checkbox', { name: 'Show this channel on the public page' })).toHaveLength(
+      2
+    )
+    for (const box of within(channels()).getAllByRole('checkbox')) expect(box).not.toBeChecked()
+    expect(within(channels()).queryByLabelText('Invitation link of the channel')).toBeNull()
     fireEvent.click(within(screen.getByTestId('public-channel-news')).getByRole('checkbox'))
     expect(screen.getByText('Everyone will see this channel’s name and can join it.')).toBeVisible()
   })
@@ -88,7 +90,7 @@ describe('the switches of the channels, in the cabinet (I-243)', () => {
     renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile([])} />)
 
     expect(screen.getByTestId('no-channels')).toHaveTextContent(/has no live Telegram channel/)
-    expect(channels().queryByRole('button', { name: 'Save the channels' })).toBeNull()
+    expect(within(channels()).queryByRole('button', { name: 'Save the channels' })).toBeNull()
   })
 
   it('sends the whole set that is on: a channel with a public name by its name, and no link', async () => {

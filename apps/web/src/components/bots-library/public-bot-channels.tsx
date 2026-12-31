@@ -26,7 +26,7 @@ export function PublicBotChannels({ channels }: { channels: readonly PublicChann
             >
               {initialsOf(name.replace(/^@/, ''), null)}
             </span>
-            <span className="min-w-0 flex-1 text-base font-medium [overflow-wrap:anywhere]">{name}</span>
+            <span className="min-w-0 flex-[1_1_9rem] text-base font-medium [overflow-wrap:anywhere]">{name}</span>
             <a
               href={join}
               rel="nofollow noopener noreferrer"

@@ -4,7 +4,9 @@ import { ChannelJoin, type ChannelPressStore, isPress } from '../../../src/bots-
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const CHROME =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
-const visit = (change: { method?: string; userAgent?: string | undefined; purpose?: string } = {}) => ({
+const visit = (
+  change: { method?: string; userAgent?: string | undefined; purpose?: string } = {}
+): { method: string; userAgent: string | undefined; purpose: string | undefined } => ({
   method: change.method ?? 'GET',
   userAgent: 'userAgent' in change ? change.userAgent : CHROME,
   purpose: change.purpose
@@ -41,7 +43,9 @@ describe('the press of the button of a channel (I-243)', () => {
   })
 
   describe('where it leads', () => {
-    const setup = (link: string | null) => {
+    const setup = (
+      link: string | null
+    ): { join: ChannelJoin; count: jest.Mock<ChannelPressStore['count']>; warn: jest.Mock } => {
       const count = jest.fn<ChannelPressStore['count']>().mockResolvedValue(undefined)
       const warn = jest.fn()
       const join = new ChannelJoin(
