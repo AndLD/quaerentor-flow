@@ -1,8 +1,9 @@
 name: Deploy
 
-# Deploys every push to main to the VM, and redeploys the tip of main when started by hand (guide: docs/operations/deployment.md, section 7).
-# It builds the image once for the VM's platform and pushes it to the GitHub container registry, then deploy/update.sh --pull on the VM
-# (through the forced command deploy/ssh-gate.sh) writes the environment file, pulls the image and replaces the container. A held process
+# Deploys the service on every push to main. The bot of 0.1.1 (packages/bot) on its own VM is left as it runs: only a run by hand on main with
+# what=news-bot updates it (guide: docs/operations/deployment.md, section 7; the owner, 2026-12-31).
+# The job deploy, of that bot, builds the image once for the VM's platform and pushes it to the GitHub container registry, then
+# deploy/update.sh --pull on the VM (through the forced command deploy/ssh-gate.sh) writes the environment file, pulls the image and replaces the container. A held process
 # (deploy/hold.sh) is updated but not started; a version that does not log its start is replaced by the previous one, and the job fails.
 # The jobs service-* deploy the service of 0.2.0 to its own server (guide: docs/operations/service-deployment.md): an image per deployable for
 # amd64 and arm64, then deploy/service/server/service.sh on the server through its forced command. They run on main and, by hand, on a release
@@ -14,6 +15,11 @@ on:
     branches: [develop, main]
   workflow_dispatch:
     inputs:
+      what:
+        description: The service, or the bot of 0.1.1 on its own VM, which nothing else updates
+        type: choice
+        options: [service, news-bot]
+        default: service
       action:
         description: Deploy, or bring the service back to the release before the current one
         type: choice
@@ -35,8 +41,10 @@ defaults:
 
 jobs:
   deploy:
-    # packages/bot: never for a rollback or the next server of the service
-    if: github.ref_name == github.event.repository.default_branch && inputs.action != 'rollback' && inputs.server != 'next'
+    # packages/bot: only when asked for by hand, never by a push, a rollback or the next server of the service
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.what == 'news-bot' &&
+      github.ref_name == github.event.repository.default_branch && inputs.action != 'rollback' && inputs.server != 'next'
     runs-on: ubuntu-latest
     environment: production
     # One deployment at a time, in a group of its own so it never drops a queued stop or start of the workflow Hosted process; on the VM,
@@ -143,7 +151,8 @@ jobs:
     name: service images (${{ matrix.arch }})
     if: >-
       (github.ref_name == github.event.repository.default_branch ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))) && inputs.action != 'rollback'
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'release/'))) && inputs.action != 'rollback' &&
+      inputs.what != 'news-bot'
     strategy:
       matrix:
         include:
@@ -203,7 +212,7 @@ jobs:
     needs: service-manifest
     # After the images, or at once for a rollback
     if: >-
-      !cancelled() && (needs.service-manifest.result == 'success' || (inputs.action == 'rollback' &&
+      !cancelled() && inputs.what != 'news-bot' && (needs.service-manifest.result == 'success' || (inputs.action == 'rollback' &&
       (github.ref_name == github.event.repository.default_branch || startsWith(github.ref_name, 'release/'))))
     runs-on: ubuntu-24.04
     environment: production

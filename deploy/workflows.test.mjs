@@ -1,5 +1,6 @@
 // Checks of the CI definitions that reach the VM: third-party actions pinned to a full commit; the hosted-process workflow started by hand
-// only, and the deployment on a push to main, both in the environment production, reading no secret but its own. Run: npm run test:deploy
+// only, and the deployment of the service on a push to main and of the bot of 0.1.1 by hand alone, in the environment production, reading no
+// secret but its own. Run: npm run test:deploy
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
@@ -71,17 +72,26 @@ describe('deploy.yml', () => {
   const used = (context, text = bot) =>
     new Set([...text.matchAll(new RegExp(`\\b${context}\\.(\\w+)`, 'g'))].map(([, name]) => name))
 
-  it('runs on a push to the default branch main and by hand, one deployment of the VM at a time', () => {
+  it('runs on a push to the default branch main and by hand', () => {
     const triggers = workflow.slice(workflow.indexOf('\non:\n'), workflow.indexOf('\npermissions:'))
     assert.deepEqual(
       [...triggers.matchAll(/^ {2}(\w+):/gm)].map(([, trigger]) => trigger),
       ['push', 'workflow_dispatch']
     )
     assert.match(triggers, /^ {4}branches: \[develop, main\]$/m)
-    assert.match(
-      bot,
-      /^ {4}if: github\.ref_name == github\.event\.repository\.default_branch && inputs\.action != 'rollback' && inputs\.server != 'next'$/m
+  })
+
+  it('leaves the bot of 0.1.1 alone unless a run by hand on main asks for it, one deployment at a time', () => {
+    const condition = bot
+      .slice(bot.indexOf('\n  deploy:\n'))
+      .match(/^ {4}if: >-\n((?: {6}.*\n)+)/m)?.[1]
+      .replaceAll(/\s+/g, ' ')
+      .trim()
+    assert.equal(
+      condition,
+      "github.event_name == 'workflow_dispatch' && inputs.what == 'news-bot' && github.ref_name == github.event.repository.default_branch && inputs.action != 'rollback' && inputs.server != 'next'"
     )
+    assert.match(workflow, /^ {8}options: \[service, news-bot\]\n {8}default: service$/m)
     assert.match(workflow, /^ {4}concurrency:\n {6}group: vm-deployment\n {6}cancel-in-progress: false$/m)
   })
 
@@ -189,6 +199,12 @@ describe('deploy.yml, the service', () => {
   it('builds on both platforms, and gives the server a token that only reads', () => {
     assert.match(service, /runner: ubuntu-24\.04-arm/)
     assert.match(job, /^ {4}permissions:\n {6}contents: read\n {6}packages: read$/m)
+  })
+
+  it('does not run when the bot of 0.1.1 is asked for', () => {
+    const conditions = [...service.matchAll(/^ {4}if: >-\n((?: {6}.*\n)+)/gm)].map(([, text]) => text)
+    assert.equal(conditions.length, 2)
+    for (const condition of conditions) assert.match(condition, /&&\s+inputs\.what != 'news-bot'/)
   })
 
   it('runs from a release branch by hand only, and never replaces the next server by the current one', () => {

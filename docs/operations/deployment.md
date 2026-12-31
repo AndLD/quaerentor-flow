@@ -167,9 +167,14 @@ docker compose -f deploy/compose.yaml logs --tail 20
 
 ## 7. Updating
 
-A merge into `main` deploys itself: a release or a hotfix merged there ([releasing](./releasing.md)) starts the workflow **Deploy**
-([`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)), in the GitHub environment `production`, one deployment at a time
-(a push to `develop` shows a skipped run). A stop or a start of the workflow Hosted process has a queue of its own, so a deployment never drops it; on the VM, `update.sh` and `hold.sh stop|start` wait for each other (the lock `~/.config/news-bot/lock`), and the waiting one says so in its log. It:
+**A release does not touch this bot** (the owner, 2026-12-31): a merge into `main` deploys the service alone ([its guide](./service-deployment.md)), and the bot goes on with the version it runs. It is updated only when somebody asks for it, by the workflow **Deploy**
+([`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml)) started by hand on `main`, which restarts it and leaves the service alone:
+
+```bash
+gh workflow run deploy.yml --ref main -f what=news-bot
+```
+
+It runs in the GitHub environment `production`, one deployment at a time. A stop or a start of the workflow Hosted process has a queue of its own, so a deployment never drops it; on the VM, `update.sh` and `hold.sh stop|start` wait for each other (the lock `~/.config/news-bot/lock`), and the waiting one says so in its log. It:
 
 1. writes the environment file of the VM from the secrets and variables of `production`, by the names of `.env.example`: a name the environment lacks fails the run before anything changes, naming it ([`deploy/env-file.mjs`](../../deploy/env-file.mjs)); no value is printed;
 2. builds the image once for the platform of the variable `VM_PLATFORM` and pushes it to the GitHub container registry as `ghcr.io/andld/news-bot:<commit>` and `:<version>` (the bot's image of the repository's owner, whatever the repository is called: `update.sh` on the VM reads only the owner from its clone's remote, I-40);
@@ -192,7 +197,7 @@ file follows the versions.
 
 A held process ([section 9](#9-stop-and-start-from-github-the-hold)) is updated but not started, and the run's summary says **Held**: `hold.sh start` starts the new version. The summary says **Deployed** or **Failed** otherwise.
 A version that needs a new variable says so in its [changelog](../../CHANGELOG.md): add it to `.env.production` and copy it into GitHub (section 5) before the merge; without it the deployment fails and names it.
-To deploy the tip of `main` again: `gh workflow run deploy.yml --ref main` (or *Actions* → *Deploy* → *Run workflow*).
+Without `what=news-bot` the same workflow deploys the service.
 
 ### Set up the deployment once
 
