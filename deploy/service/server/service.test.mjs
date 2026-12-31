@@ -31,6 +31,13 @@ const SECOND_NAME = '9.0.0-b (bbbbbbbbbbbb)'
 const THIRD_NAME = '9.0.0-c (cccccccccccc)'
 
 const STUBS = {
+  // A release's folder is named by the second and the commit: each call of the script has a second of its own, so that one commit can be
+  // deployed twice
+  date: `#!/bin/sh
+count="$(cat "$FAKE_LOG.seconds" 2>/dev/null || echo 0)"
+echo $((count + 1)) >"$FAKE_LOG.seconds"
+printf '20270101T0000%02d\\n' "$((count + 1))"
+`,
   git: `#!/bin/sh
 shift 2
 [ "$1" != show ] || printf '{\\n  "name": "quaerentor-flow",\\n  "version": "9.0.0-%.1s",\\n  "engines": {\\n    "version": "1"\\n  }\\n}\\n' "$2"
@@ -125,6 +132,129 @@ describe('what service.sh tells the alarm chat', () => {
     forget()
     deployed(SECOND)
     assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${SECOND_NAME}`)])
+  })
+
+  describe('a deployment of what already runs (I-244)', () => {
+    const SAME_COMMIT_ONLY_SETTINGS = ['SOMETHING_NEW=1']
+    const output = (result) => result.stdout + result.stderr
+    const withImages = (digest) => (commit) =>
+      service(
+        ['deploy', commit],
+        ['user', 'registry-token', 'SITE_DOMAIN=example.com']
+          .concat(
+            ['API', 'RUNNER', 'WEB'].map(
+              (name) => `${name}_IMAGE=${PREFIX}/quaerentor-${name.toLowerCase()}@sha256:${digest.repeat(64)}`
+            )
+          )
+          .join('\n') + '\n'
+      )
+
+    it('tells the first deployment, and does not tell the same commit with the same services again, which says so in its output', () => {
+      deployed(FIRST)
+      assert.equal(told().length, 1)
+      forget()
+
+      const again = deployWith(SAME_COMMIT_ONLY_SETTINGS, FIRST)
+
+      assert.equal(again.status, 0, again.stderr)
+      assert.deepEqual(told(), [])
+      assert.match(output(again), /the alarm chat was not told: 9\.0\.0-a \(aaaaaaaaaaaa\) already ran/)
+      assert.match(again.stdout, new RegExp(`deployed ${FIRST}`))
+      assert.equal(readFileSync(state('previous'), 'utf8').trim().endsWith('aaaaaaaaaaaa'), true)
+    })
+
+    it('tells another commit, even after the same one was deployed again', () => {
+      deployed(FIRST)
+      deployed(FIRST)
+      forget()
+
+      deployed(SECOND)
+
+      assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${SECOND_NAME}`)])
+    })
+
+    it('tells the same commit with other images', () => {
+      assert.equal(withImages('0')(FIRST).status, 0)
+      forget()
+
+      assert.equal(withImages('1')(FIRST).status, 0)
+
+      assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${FIRST_NAME}`)])
+    })
+
+    it('tells a server that passes from standing by to serving, and not one that stands by again', () => {
+      assert.equal(deploy(FIRST, '--standby').status, 0)
+      forget()
+
+      assert.equal(deploy(FIRST, '--standby').status, 0)
+      assert.deepEqual(told(), [])
+
+      assert.equal(deploy(FIRST).status, 0)
+      assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${FIRST_NAME}`)])
+      forget()
+
+      deployed(FIRST)
+      assert.deepEqual(told(), [])
+    })
+
+    it('tells the same commit when the service was stopped, since it runs again', () => {
+      deployed(FIRST)
+      assert.equal(service(['stop']).status, 0)
+      forget()
+
+      deployed(FIRST)
+
+      assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: ${FIRST_NAME}`)])
+    })
+
+    it('tells a failure and a way back always, also for the commit that runs', () => {
+      deployed(FIRST)
+      forget()
+      env.FAKE_MIGRATION_FAIL = '1'
+      assert.equal(deploy(FIRST).status, 1)
+      assert.equal(told().length, 1)
+      delete env.FAKE_MIGRATION_FAIL
+
+      forget()
+      env.FAKE_UNHEALTHY = FIRST
+      assert.equal(deploy(FIRST).status, 1)
+      assert.equal(told().length, 1)
+      delete env.FAKE_UNHEALTHY
+
+      deployed(SECOND)
+      forget()
+      assert.equal(service(['rollback']).status, 0)
+      assert.deepEqual(told(), [said(`🟢 🚀 DEPLOYED @: went back to ${FIRST_NAME}`)])
+    })
+
+    it('works with the state that 0.2.16 left: a current release without a trace of this change, and one with files missing', () => {
+      deployed(FIRST)
+      const [release] = readdirSync(join(folder, 'releases'))
+      // The state is the same files as before: a release folder with its commit, services and stack.env, and the pointers
+      for (const name of ['commit', 'services', 'stack.env', 'compose.yaml']) {
+        assert.equal(existsSync(join(folder, 'releases', release, name)), true, name)
+      }
+      forget()
+      deployed(FIRST)
+      assert.deepEqual(told(), [])
+
+      rmSync(join(folder, 'releases', readFileSync(state('current'), 'utf8').trim(), 'services'))
+      deployed(FIRST)
+      assert.equal(told().length, 1)
+    })
+
+    it('fails no deployment when the chat cannot be told, and says nothing of a message it did not send', () => {
+      deployed(FIRST)
+      env.FAKE_ALARM_FAIL = '1'
+
+      const same = deploy(FIRST)
+      assert.equal(same.status, 0, same.stderr)
+      assert.doesNotMatch(output(same), /secret-token|-100500/)
+
+      const other = deploy(SECOND)
+      assert.equal(other.status, 0, other.stderr)
+      assert.match(other.stderr, /the alarm chat was not told$/m)
+    })
   })
 
   it('tells a rollback by hand, and nothing when the service is stopped, started or looked at', () => {
