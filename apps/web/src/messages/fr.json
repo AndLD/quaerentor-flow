@@ -1020,8 +1020,8 @@
     "close": "Fermer"
   },
   "AdminAlarmChat": {
-    "allOn": "Tout est activé : le chat entend tout.",
-    "someOff": "Types désactivés : {count}.",
+    "allOn": "Tout est activé : le chat entend tout.",
+    "someOff": "Types désactivés : {count}.",
     "subjects": {
       "people": "Personnes",
       "bots": "Bots",
@@ -1043,13 +1043,13 @@
     },
     "hasEnd": "A une fin verte",
     "noEnd": "Pas de message de fin",
-    "neverChanged": "Jamais modifié : activé depuis le début.",
+    "neverChanged": "Jamais modifié : activé depuis le début.",
     "changed": "Modifié par {who}, {when}.",
     "someone": "un admin dont le compte a disparu",
     "on": "Activé",
     "off": "Désactivé",
-    "confirmTitle": "Désactiver « {name} » ?",
-    "confirmText": "Le chat n’entendra plus ceci : {tells} Personne ne sera prévenu dans le chat, quoi qu’il arrive.",
+    "confirmTitle": "Désactiver « {name} » ?",
+    "confirmText": "Le chat n’entendra plus ceci : {tells} Personne ne sera prévenu dans le chat, quoi qu’il arrive.",
     "confirm": "Désactiver",
     "switching": "Désactivation…",
     "cancel": "Annuler",
@@ -1060,7 +1060,7 @@
       },
       "user_cap_reached": {
         "name": "Le plafond d’utilisateurs est atteint",
-        "tells": "Le plafond d’utilisateurs est atteint ; et quand il y a de nouveau de la place."
+        "tells": "Le plafond d’utilisateurs est atteint ; et quand il y a de nouveau de la place."
       },
       "roles_changed": {
         "name": "Un rôle d’admin donné ou retiré",
@@ -1076,35 +1076,35 @@
       },
       "service_check_failed": {
         "name": "Une clé ou le bot Telegram échoue au contrôle",
-        "tells": "Une clé propre au service ou son bot Telegram a échoué au contrôle ; et quand il le réussit de nouveau."
+        "tells": "Une clé propre au service ou son bot Telegram a échoué au contrôle ; et quand il le réussit de nouveau."
       },
       "service_key_near_cap": {
         "name": "Une clé près de son plafond",
-        "tells": "Une clé du service a utilisé la plus grande part de son plafond ; et quand elle repasse sous l’avertissement."
+        "tells": "Une clé du service a utilisé la plus grande part de son plafond ; et quand elle repasse sous l’avertissement."
       },
       "service_key_spent": {
         "name": "Une clé a atteint son plafond",
-        "tells": "Une clé du service a utilisé tout son plafond ; et quand elle a de nouveau de la marge."
+        "tells": "Une clé du service a utilisé tout son plafond ; et quand elle a de nouveau de la marge."
       },
       "runner_down": {
         "name": "Un groupe d’exécuteurs n’a pas d’exécuteur",
-        "tells": "Les exécutions de ses bots attendent un exécuteur ; et quand un exécuteur est de retour."
+        "tells": "Les exécutions de ses bots attendent un exécuteur ; et quand un exécuteur est de retour."
       },
       "jobs_piling_up": {
         "name": "Des tâches en échec s’accumulent",
-        "tells": "Des tâches en échec attendent dans les files ; et quand elles sont de nouveau peu nombreuses."
+        "tells": "Des tâches en échec attendent dans les files ; et quand elles sont de nouveau peu nombreuses."
       },
       "free_tier_near_limit": {
         "name": "Une offre gratuite près de sa limite",
-        "tells": "Une offre gratuite dont vit le service est presque épuisée ; et quand elle a de nouveau de la marge."
+        "tells": "Une offre gratuite dont vit le service est presque épuisée ; et quand elle a de nouveau de la marge."
       },
       "services_down": {
         "name": "Un service ou le site ne fonctionne pas",
-        "tells": "Un service du serveur ne tourne pas ou n’est pas sain, ou le site ne répond pas ; de nouveau après six heures, et quand tout refonctionne."
+        "tells": "Un service du serveur ne tourne pas ou n’est pas sain, ou le site ne répond pas ; de nouveau après six heures, et quand tout refonctionne."
       },
       "backup_late": {
         "name": "La sauvegarde est en retard",
-        "tells": "La dernière sauvegarde date de plus de 36 heures ; et quand une nouvelle est stockée."
+        "tells": "La dernière sauvegarde date de plus de 36 heures ; et quand une nouvelle est stockée."
       },
       "backup_failed": {
         "name": "Une sauvegarde a échoué",
@@ -1112,19 +1112,19 @@
       },
       "disk_full": {
         "name": "Le disque est presque plein",
-        "tells": "Le disque du serveur est plein à plus de 80 %, en rouge au-delà de 95 % ; et quand il ne l’est plus."
+        "tells": "Le disque du serveur est plein à plus de 80 %, en rouge au-delà de 95 % ; et quand il ne l’est plus."
       },
       "certificate_ending": {
         "name": "Le certificat n’a pas été renouvelé",
-        "tells": "Le certificat du site n’a pas été renouvelé à temps ; et quand il l’est."
+        "tells": "Le certificat du site n’a pas été renouvelé à temps ; et quand il l’est."
       },
       "domain_ending": {
         "name": "Le domaine expire bientôt",
-        "tells": "L’enregistrement du domaine se termine dans moins de 30 jours, en rouge dans moins de 7 ; et quand il est renouvelé."
+        "tells": "L’enregistrement du domaine se termine dans moins de 30 jours, en rouge dans moins de 7 ; et quand il est renouvelé."
       },
       "restart_wanted": {
         "name": "Le serveur demande un redémarrage",
-        "tells": "Les mises à jour d’Ubuntu attendent un redémarrage du serveur ; et quand ce n’est plus le cas."
+        "tells": "Les mises à jour d’Ubuntu attendent un redémarrage du serveur ; et quand ce n’est plus le cas."
       },
       "deployed": {
         "name": "Un déploiement a eu lieu",
@@ -1132,7 +1132,7 @@
       },
       "deployment_failed": {
         "name": "Un déploiement a échoué",
-        "tells": "Une version n’a pas été prise : la migration a échoué ou elle n’est pas devenue saine ; ce qui tourne maintenant est nommé."
+        "tells": "Une version n’a pas été prise : la migration a échoué ou elle n’est pas devenue saine ; ce qui tourne maintenant est nommé."
       },
       "deployment_taken_back": {
         "name": "Un déploiement a été annulé",
@@ -1140,7 +1140,7 @@
       },
       "site_not_answering": {
         "name": "Le site ne répond pas (contrôle extérieur)",
-        "tells": "Le contrôle de GitHub, qui fonctionne même serveur éteint, constate que le site ne répond pas ; et quand il répond de nouveau."
+        "tells": "Le contrôle de GitHub, qui fonctionne même serveur éteint, constate que le site ne répond pas ; et quand il répond de nouveau."
       }
     }
   },
