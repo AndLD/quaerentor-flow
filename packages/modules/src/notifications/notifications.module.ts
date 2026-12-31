@@ -24,9 +24,12 @@ import { EmailConsumer } from './interfaces/email.consumer.js'
 import { EmailEventsController } from './interfaces/email-events.controller.js'
 import { EmailLogController } from './interfaces/email-log.controller.js'
 import { UnsubscribeController } from './interfaces/unsubscribe.controller.js'
+import { ALARM_SWITCHES, AlarmSwitches } from './application/alarm-switches.js'
 import { NOTICES, Notices } from './application/notices.js'
 import { NOTIFICATIONS, Notifications } from './application/notifications.js'
 import { AlarmConsumer } from './interfaces/alarm.consumer.js'
+import { AdminAlarmSwitchesController, AlarmSwitchesOffController } from './interfaces/alarm-switches.controller.js'
+import { PrismaAlarmSwitchStore } from './infrastructure/prisma-alarm-switch-store.js'
 import { PrismaNoticeAudience } from './infrastructure/prisma-notice-audience.js'
 import { prismaTroubleListeners } from './infrastructure/prisma-trouble-listeners.js'
 import { PrismaChoiceRepository } from './infrastructure/prisma-choice-repository.js'
@@ -53,6 +56,10 @@ export const createNotificationChoices = (
     sender?.delivers ?? false
   )
 }
+
+/** The switches of the alarm chat over a store (I-245): the API's and the runner's senders read them, and the admin area sets them. */
+export const createAlarmSwitches = (database: Database, clock: Clock, log: Logger): AlarmSwitches =>
+  new AlarmSwitches(new PrismaAlarmSwitchStore(database), clock, log)
 
 /** The notifications over a store: what both processes make of an event. */
 export const createNotifications = (database: Database, clock: Clock, log: Logger, queue: JobQueue): Notifications => {
@@ -85,7 +92,8 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
     randomUUID,
     log,
     undefined,
-    prismaTroubleListeners(database)
+    prismaTroubleListeners(database),
+    createAlarmSwitches(database, clock, log)
   )
 }
 
@@ -131,12 +139,15 @@ const providers = [
     EmailEventsController,
     EmailLogController,
     NoticesController,
-    SharedBotNoticesController
+    SharedBotNoticesController,
+    AlarmSwitchesOffController,
+    AdminAlarmSwitchesController
   ],
   providers: [
     ...providers,
     ...emailProviders,
     { provide: NOTICES, useFactory: createNotices, inject: [DATABASE, NOTIFICATIONS] },
+    { provide: ALARM_SWITCHES, useFactory: createAlarmSwitches, inject: [DATABASE, CLOCK, LOGGER] },
     {
       provide: SHARED_BOT_NOTICES,
       useFactory: (database: Database): SharedBotNotices =>

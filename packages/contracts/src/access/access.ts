@@ -37,6 +37,8 @@ export const PERMISSION = {
   QueuesManage: 'queues.manage',
   RunnersManage: 'runners.manage',
   MaintenanceManage: 'maintenance.manage',
+  /** Switches each kind of message of the alarm chat on and off; the super-admin role alone holds it at first (I-245). */
+  AlarmsManage: 'alarms.manage',
   ContentManage: 'content.manage',
   ContentVisibility: 'content.visibility',
   ContentPreview: 'content.preview',
@@ -120,6 +122,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.QueuesManage]: PERMISSION_SECTION.Service,
   [PERMISSION.RunnersManage]: PERMISSION_SECTION.Service,
   [PERMISSION.MaintenanceManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.AlarmsManage]: PERMISSION_SECTION.Service,
   [PERMISSION.RolesManage]: PERMISSION_SECTION.Access,
   [PERMISSION.AdminsManage]: PERMISSION_SECTION.Access
 }

@@ -255,6 +255,11 @@
       "title": "Maintenance mode",
       "lead": "Start a maintenance at once, or announce one for a time. While it is on, every page of the website shows the maintenance page and the API refuses changes; the admin area and the sign-in stay open. The users are told when it is announced, starts, ends or is cancelled."
     },
+    "alarmChat": "Alarm chat",
+    "alarmChatPage": {
+      "title": "Alarm chat",
+      "lead": "Every kind of message that goes to the admins' alarm chat in Telegram. Switch a kind off and its beginning, its reminder and its end are no longer sent to the chat. The bell and the emails of the admins keep their own settings. All kinds are on at first."
+    },
     "signupPage": {
       "title": "Sign-up",
       "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
@@ -1013,6 +1018,131 @@
     "making": "Making visible…",
     "cancel": "Cancel",
     "close": "Close"
+  },
+  "AdminAlarmChat": {
+    "allOn": "Every kind is on: the chat hears everything.",
+    "someOff": "Kinds switched off: {count}.",
+    "subjects": {
+      "people": "People",
+      "bots": "Bots",
+      "keys": "The service's keys",
+      "capacity": "Capacity and queues",
+      "server": "The server",
+      "deployment": "Deployments",
+      "website": "The website and its address"
+    },
+    "severities": {
+      "red": "Red",
+      "yellow": "Yellow",
+      "blue": "Information"
+    },
+    "senders": {
+      "api": "Sent by the API",
+      "server": "Sent by the server's scripts",
+      "watch": "Sent by the watch from outside (GitHub)"
+    },
+    "hasEnd": "Has a green end",
+    "noEnd": "No end message",
+    "neverChanged": "Never changed: on since the start.",
+    "changed": "Changed by {who}, {when}.",
+    "someone": "an admin whose account is gone",
+    "on": "On",
+    "off": "Off",
+    "confirmTitle": "Switch off “{name}”?",
+    "confirmText": "The chat will no longer hear this: {tells} Nobody will be told in the chat, whatever happens.",
+    "confirm": "Switch it off",
+    "switching": "Switching…",
+    "cancel": "Cancel",
+    "kinds": {
+      "waitlist_joined": {
+        "name": "A person joined the waiting list",
+        "tells": "A person joined the waiting list."
+      },
+      "user_cap_reached": {
+        "name": "The cap of users reached",
+        "tells": "The cap of users is reached, and again when there is room."
+      },
+      "roles_changed": {
+        "name": "An admin role given or taken",
+        "tells": "A role of the admin area was given or taken."
+      },
+      "runs_failing": {
+        "name": "Runs failing in a row",
+        "tells": "The scheduled runs of a bot failed in a row, and the bot is paused."
+      },
+      "bot_unreadable": {
+        "name": "A bot's settings cannot be read",
+        "tells": "The stored settings of a bot cannot be read by this version of the service, so the bot has no schedule."
+      },
+      "service_check_failed": {
+        "name": "A key or the Telegram bot fails its check",
+        "tells": "One of the service's own keys, or its Telegram bot, failed its check; and when it passes again."
+      },
+      "service_key_near_cap": {
+        "name": "A key near its cap",
+        "tells": "One of the service's keys has used most of its cap; and when it is below the warning again."
+      },
+      "service_key_spent": {
+        "name": "A key past its cap",
+        "tells": "One of the service's keys has used its whole cap; and when it has room again."
+      },
+      "runner_down": {
+        "name": "A runner group has no runner",
+        "tells": "The runs of its bots wait for a runner; and when a runner is back."
+      },
+      "jobs_piling_up": {
+        "name": "Failed jobs piling up",
+        "tells": "Failed jobs wait in the queues; and when they are few again."
+      },
+      "free_tier_near_limit": {
+        "name": "A free tier near its limit",
+        "tells": "A free tier that the service lives on is used almost up; and when it has room again."
+      },
+      "services_down": {
+        "name": "A service or the website not working",
+        "tells": "A service of the server is not running or not healthy, or the website does not answer; again after six hours, and when all works."
+      },
+      "backup_late": {
+        "name": "The backup is late",
+        "tells": "The last backup is older than 36 hours; and when a new one is stored."
+      },
+      "backup_failed": {
+        "name": "A backup failed",
+        "tells": "A backup could not be stored."
+      },
+      "disk_full": {
+        "name": "The disk is nearly full",
+        "tells": "The server's disk is over 80% full, in red over 95%; and when it is not."
+      },
+      "certificate_ending": {
+        "name": "The certificate was not renewed",
+        "tells": "The website's certificate was not renewed in time; and when it is renewed."
+      },
+      "domain_ending": {
+        "name": "The domain ends soon",
+        "tells": "The registration of the domain ends within 30 days, in red within 7; and when it is renewed."
+      },
+      "restart_wanted": {
+        "name": "The server wants a restart",
+        "tells": "Ubuntu's updates wait for a restart of the server; and when they no longer do."
+      },
+      "deployed": {
+        "name": "A deployment was made",
+        "tells": "A release was deployed, or the server passed from standing by to serving. The same commit deployed again with only new settings is not told."
+      },
+      "deployment_failed": {
+        "name": "A deployment failed",
+        "tells": "A release was not taken because it did not migrate or did not become healthy; what runs now is named."
+      },
+      "deployment_taken_back": {
+        "name": "A deployment was taken back",
+        "tells": "The server went back to the release before."
+      },
+      "site_not_answering": {
+        "name": "The website does not answer (the check from outside)",
+        "tells": "The check on GitHub, which works when the server is off, finds the website not answering; and when it answers again."
+      }
+    }
   },
   "AdminMaintenance": {
     "stateTitle": "State",
@@ -3366,7 +3496,8 @@
       "fetcher_pause": "Fetching server paused or let work again",
       "fetcher_secret": "Fetching server given a new secret",
       "fetcher_remove": "Fetching server taken away",
-      "fetcher_reads": "What the fetching servers read saved"
+      "fetcher_reads": "What the fetching servers read saved",
+      "alarm_switch_set": "Kind of alarm chat message switched on or off"
     }
   },
   "AdminPosts": {

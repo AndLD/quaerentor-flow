@@ -61,6 +61,25 @@ describe('what reading the stored settings of the bots finds (I-179)', () => {
     expect(text).toMatch(/^🟡 🤖 /)
   })
 
+  it('raises the alarm again after a quarter of an hour, so that a chat whose kind was switched off hears it once the kind is on (I-245)', async () => {
+    const { settings, log } = watched()
+    const now = jest.spyOn(Date, 'now')
+    const raise = jest.spyOn(RecordingNotifier.prototype, 'raise')
+    now.mockReturnValue(1_000_000)
+    await settings.unreadable(BOT, ['a'])
+    now.mockReturnValue(1_000_000 + 5 * 60_000)
+    await settings.unreadable(BOT, ['a'])
+    expect(raise).toHaveBeenCalledTimes(1)
+
+    now.mockReturnValue(1_000_000 + 16 * 60_000)
+    await settings.unreadable(BOT, ['a'])
+
+    expect(raise).toHaveBeenCalledTimes(2)
+    expect(log.warn).toHaveBeenCalledTimes(1)
+    now.mockRestore()
+    raise.mockRestore()
+  })
+
   it('reads for a store with no one to tell, and still gives nothing or the error for settings that cannot be read', async () => {
     const stored = { ...ownerConfiguration, language: 'klingon' }
 

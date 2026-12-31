@@ -66,6 +66,7 @@ model User {
   /// The roles of the admin area the user holds (task 13.1)
   roles                UserRole[]
   notifications        Notification[]
+  alarmSwitches        AlarmSwitch[]
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]
   legalAcceptances     LegalAcceptance[]

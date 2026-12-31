@@ -131,8 +131,9 @@ release_name() {
 }
 
 # Never fails, and keeps what the sending prints to itself: the log of a deployment is public
+#   notify <kind> <text>: the kind is one of the list of the alarm chat (monitoring.sh), which an admin may have switched off
 notify() {
-  sh "$clone/deploy/service/server/monitoring.sh" alarm "$1" >/dev/null 2>&1 || echo 'service: the alarm chat was not told' >&2 || true
+  sh "$clone/deploy/service/server/monitoring.sh" alarm "$1" "$2" >/dev/null 2>&1 || echo 'service: the alarm chat was not told' >&2 || true
 }
 
 # Whether the release in the folder $2 runs something other than the one in the folder $1: another commit, other services, other images.
@@ -149,7 +150,7 @@ runs_the_same() {
 
 # A release that was not taken: $1 says what happened, $2 what runs now
 not_taken() {
-  notify "🔴 ↩️ DEPLOYMENT FAILED $(hostname): $1; $2"
+  notify deployment_failed "🔴 ↩️ DEPLOYMENT FAILED $(hostname): $1; $2"
 }
 
 prune() {
@@ -311,7 +312,7 @@ deploy() {
   if [ -n "$same" ]; then
     echo "service: the alarm chat was not told: $(release_name "$folder") already ran, with the same services and images; only the settings are new"
   else
-    notify "🟢 🚀 DEPLOYED $(hostname): $(release_name "$folder")$aside"
+    notify deployed "🟢 🚀 DEPLOYED $(hostname): $(release_name "$folder")$aside"
   fi
   prune
   echo "deployed $commit"
@@ -338,7 +339,7 @@ rollback() {
   fi
   basename "$previous" >"$state/current"
   basename "$current" >"$state/previous"
-  notify "🟢 🚀 DEPLOYED $(hostname): went back to $(release_name "$previous")"
+  notify deployment_taken_back "🟢 🚀 DEPLOYED $(hostname): went back to $(release_name "$previous")"
   echo "rolled back to $(cat "$previous/commit")"
   compose "$previous" ps
 }

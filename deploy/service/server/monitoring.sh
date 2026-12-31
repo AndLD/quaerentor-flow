@@ -3,7 +3,8 @@
 #   monitoring.sh configure       NAME=value lines on standard input go to $SERVICE_ROOT/state/monitoring.env (mode 600): the alarm's bot and
 #                                 chat, the backup's bucket and keys, and DOMAIN_EXPIRES=YYYY-MM-DD, the day the domain is registered to,
 #                                 which the owner writes at each renewal; read by name and never run
-#   monitoring.sh alarm <text>    sends the text to the alarm chat in Telegram (the admins' private chat, record 0002)
+#   monitoring.sh alarm <kind> <text>   (and, for the scripts of 0.2.16, `alarm <text>` of a deployment or a backup, whose kind its text tells)  sends the text to the alarm chat in Telegram (the admins' private chat, record 0002), unless an admin switched
+#                                 the kind off in the admin area (I-245); a kind that is not on the list below is refused, so that no message goes with none
 #   monitoring.sh check           tells the alarm chat once when a service of the current release is not running and healthy, when the website
 #                                 does not answer, or when the last backup is older than 36 hours; and once more when it works again. It also
 #                                 tells what the server itself knows: a disk over 80% full (over 95%: red), a certificate of the website
@@ -12,6 +13,10 @@
 # Each message of `check` starts with the circle of its severity, so that it is read from the notification alone: red while a service or the
 # website is down, yellow when only the backup is late, green when all works again. The server's own alarms add an emoji of their subject and
 # are kept apart from the services. The text of `alarm` is sent as it is given.
+# The kinds are the list of `ALARM_KINDS` in packages/contracts/src/notifications/alarm-kinds.ts that this server and the watch on GitHub send: a test holds
+# the two lists, and every call of `alarm` here and in the other scripts, to each other. The switches are asked of the website (`/api/alarm-switches`, open,
+# the names of the kinds that are off and nothing else) at every `check` and every `alarm`, and the last answer that could be read is kept in
+# $SERVICE_ROOT/state/alarm-switches: this watch must work when the service does not. With no copy, or one that cannot be read, every kind is SENT.
 # `service.sh stop` leaves a mark that silences the watch of the services until `service.sh up`, and a deployment that is running is not
 # judged; the server's own alarms still come.
 set -eu
@@ -30,7 +35,48 @@ setting() {
   sed -n "s/^$1=//p" "$settings" 2>/dev/null | head -n 1
 }
 
-alarm() {
+# The kinds of message that the server's scripts send (the contracts' list: a test holds them equal)
+known_kind() {
+  case "$1" in
+    services_down | backup_late | backup_failed | disk_full | certificate_ending | domain_ending | restart_wanted | deployed | deployment_failed | deployment_taken_back) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# The kind of a text that the scripts of 0.2.16 sent by `alarm <text>`; none for any other
+legacy_kind() {
+  case "$1" in
+    *"DEPLOYMENT FAILED"*) echo deployment_failed ;;
+    *"went back to"*) echo deployment_taken_back ;;
+    *"DEPLOYED"*) echo deployed ;;
+    *"BACKUP FAILED"*) echo backup_failed ;;
+    *) return 1 ;;
+  esac
+}
+
+switches="$state/alarm-switches"
+# What the open route answers: the names that are off, as JSON
+switches_shape='^\{"off":\[("[a-z_]+"(,"[a-z_]+")*)?\]\}$'
+
+# Asks the website which kinds are off and keeps the answer, when it can be read; otherwise the copy stays as it was. Never fails
+refresh_switches() {
+  site="$(served_site)"
+  [ -n "$site" ] || return 0
+  answer="$(curl --silent --fail --max-time 5 "https://$site/api/alarm-switches" </dev/null 2>/dev/null)" || return 0
+  printf '%s\n' "$answer" | grep -Eq "$switches_shape" || return 0
+  { printf '%s\n' "$answer" >"$switches.new" && mv "$switches.new" "$switches"; } 2>/dev/null || rm -f "$switches.new" 2>/dev/null || true
+}
+
+# Whether the copy says the kind $1 is off; no copy, an unreadable one and a kind that is not named all say no, so that the message is sent
+switched_off() {
+  [ -f "$switches" ] || return 1
+  copy="$(head -n 1 "$switches" 2>/dev/null)" || return 1
+  printf '%s\n' "$copy" | grep -Eq "$switches_shape" || return 1
+  printf '%s\n' "$copy" | grep -q "\"$1\""
+}
+
+# Sends the text to the chat as it is, with no look at the switches
+send() {
   token="$(setting ALARM_TELEGRAM_TOKEN)"
   chat="$(setting ALARM_TELEGRAM_CHAT)"
   [ -n "$token" ] && [ -n "$chat" ] || fail "the alarm is not set: monitoring.sh configure (ALARM_TELEGRAM_TOKEN, ALARM_TELEGRAM_CHAT)"
@@ -38,6 +84,16 @@ alarm() {
   printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" |
     curl --silent --show-error --fail --max-time 20 --retry 3 --retry-max-time 40 --config - \
       --data-urlencode "chat_id=$chat" --data-urlencode "text=$1" >/dev/null || fail "the alarm could not be sent"
+}
+
+# The text of a kind to the chat, unless an admin switched the kind off
+alarm() {
+  known_kind "$1" || fail "unknown kind of alarm: $1"
+  if switched_off "$1"; then
+    echo "monitoring: the alarm chat was not told: the kind $1 is switched off"
+    return 0
+  fi
+  send "$2"
 }
 
 configure() {
@@ -124,8 +180,20 @@ told() {
   fi
 }
 
+# The kind of each of the server's own alarms
+kind_of_notice() {
+  case "$1" in
+    disk) echo disk_full ;;
+    certificate) echo certificate_ending ;;
+    domain) echo domain_ending ;;
+    restart) echo restart_wanted ;;
+  esac
+}
+
 #   notice <name> <level: red, yellow or empty> <emoji of the subject> <what is wrong> <what is well again>
+# A kind that is off tells nothing and keeps what was told as it was, so that what goes on when it is switched on again is told at the next look
 notice() {
+  ! switched_off "$(kind_of_notice "$1")" || return 0
   before="$(told "$1")"
   circle='🟡'
   [ "$2" != red ] || circle='🔴'
@@ -136,7 +204,7 @@ notice() {
     message="🔴 $3 STILL $(hostname): $4"
   fi
   [ -n "$message" ] || return 0
-  (alarm "$message") || {
+  (send "$message") || {
     unsent=1
     return 0
   }
@@ -243,6 +311,15 @@ remember_down() {
   [ -z "$1" ] || touch "$state/alarm-told-$(printf '%s' "${1% }" | tr ' ' ',')" || true
 }
 
+# The names of $1 whose kind is on: the backup is its own kind, everything else (a service, the website, what cannot be read) is the services'
+unswitched() {
+  for name in $1; do
+    kind=services_down
+    [ "$name" != backup ] || kind=backup_late
+    switched_off "$kind" || printf '%s ' "$name"
+  done
+}
+
 # Tells the chat when what is not working in the current release changes, and again after six hours
 services() {
   [ ! -e "$state/stopped" ] || return 0
@@ -254,16 +331,18 @@ services() {
     # A last backup that cannot be read counts as none: the alarm is the better mistake
     [ $((now - $(number backup-last 0))) -le 129600 ] || down="${down}backup "
   fi
-  previous="$(told_down)"
+  # What is off is neither told nor remembered: switching it off says no "working again", and switching it on tells what still goes on
+  down="$(unswitched "$down")"
+  previous="$(unswitched "$(told_down)")"
   if [ "$down" != "$previous" ]; then
     if [ -n "$down" ]; then
-      alarm "$(severity "$down") ALARM $(hostname): not working: $down"
+      send "$(severity "$down") ALARM $(hostname): not working: $down"
     else
-      alarm "🟢 OK $(hostname): working again (was: $previous)"
+      send "🟢 OK $(hostname): working again (was: $previous)"
     fi
     remember_down "$down"
   elif [ -n "$down" ] && [ -n "$(find "$state"/alarm-told-* -mmin +359)" ]; then
-    alarm "$(severity "$down") STILL NOT WORKING $(hostname): $down"
+    send "$(severity "$down") STILL NOT WORKING $(hostname): $down"
     remember_down "$down"
   fi
 }
@@ -271,6 +350,7 @@ services() {
 check() {
   now="$(date -u +%s)"
   unsent=''
+  refresh_switches
   # On a server whose alarm is not set yet, there is nobody to tell
   if [ -n "$(setting ALARM_TELEGRAM_TOKEN)" ] && [ -n "$(setting ALARM_TELEGRAM_CHAT)" ]; then
     disk
@@ -286,7 +366,20 @@ command="${1:-}"
 [ $# -eq 0 ] || shift
 case "$command" in
   configure) configure ;;
-  alarm) alarm "${1:?usage: monitoring.sh alarm <text>}" ;;
+  alarm)
+    [ $# -ge 1 ] || fail 'usage: monitoring.sh alarm <kind> <text>'
+    if [ $# -eq 1 ]; then
+      # The form of 0.2.16 and before, `alarm <text>`: the deployment of this release is run by the script of the release before it, which calls
+      # it so. The kind is told by the text, and a text that is none of the four that those scripts send is refused
+      text="$1"
+      kind="$(legacy_kind "$text")" || fail 'usage: monitoring.sh alarm <kind> <text>'
+    else
+      kind="$1"
+      text="$2"
+    fi
+    refresh_switches
+    alarm "$kind" "$text"
+    ;;
   check) check ;;
-  *) fail "usage: monitoring.sh configure | alarm <text> | check" ;;
+  *) fail "usage: monitoring.sh configure | alarm <kind> <text> | check" ;;
 esac
