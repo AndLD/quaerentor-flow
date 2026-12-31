@@ -46,6 +46,7 @@ Grouped as the settings group them:
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
+The chat is also told of a **deployment**: once when what runs changes (another commit, other images, or a server that passes from standing by to serving), and when a deployment fails or goes back; a deployment of what already runs, which only brings settings, is not told ([the deployment guide](../operations/service-deployment.md#7-backups-and-the-watch)).
 Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;

@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-243](./I-243.md) | The public page of a bot shows the Telegram channels that its owner chose, with a button to join each, and the presses are counted | Unclassified | C2 | 5 | ⬜ | — |
-| [I-244](./I-244.md) | The alarm chat is told "DEPLOYED" once for a version, and not again when the same version is deployed again | Unclassified | C1 | 1 | ⬜ | — |
 | [I-245](./I-245.md) | An admin with a permission of its own switches each kind of message of the alarm chat on and off | Unclassified | C3 | 5 | ⬜ | — |
 | [I-247](./I-247.md) | The address of a fetching server is checked at every connection, and not only when an admin adds it | Unclassified | C3 | 2 | ⬜ | — |
 | [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | C1 | 1 | ⬜ | — |

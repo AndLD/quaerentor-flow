@@ -231,4 +231,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-241](./I-241.md) | The admins' page Defaults holds all that a new bot starts with and the limits of the users, in three sections, and each place that a setting leaves links to its new one | Unclassified | 3 | — |
 | [I-242](./I-242.md) | The privacy policy says that the search words of a bot go to Google News and to Bing News, as a new version that every user accepts | Unclassified | 1 | — |
 | [I-246](./I-246.md) | A search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place | Unclassified | 5 | — |
+| [I-244](./I-244.md) | The alarm chat is told "DEPLOYED" once for a version, and not again when the same version is deployed again | Unclassified | 1 | — |
 <!-- issue-queue:end -->
