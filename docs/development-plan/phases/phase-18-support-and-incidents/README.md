@@ -6,7 +6,7 @@
 
 Users report a problem or ask for a feature from the cabinet; the service collects its own problems (failed requests, failed runs and stages,
 dead letters, strange results) as incidents, grouped and given a severity; admins handle both on one board, and the serious ones reach the admin
-chat in Telegram if one is connected. How much of it is built here and how much is a tool is Q32 (record 0010). Release: `0.3.0` ([releases](../../releases.md)).
+chat in Telegram if one is connected. How much of it is built here and how much is a tool is Q32 (record 0010). Release: `0.3.1` ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
