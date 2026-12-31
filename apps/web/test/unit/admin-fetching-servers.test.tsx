@@ -363,6 +363,21 @@ describe('the fetching servers of the admin area (task 28.10)', () => {
     expect(await within(card('alpha')).findByText(/it passed the check/)).toBeInTheDocument()
   })
 
+  it('says that the connection reached this machine or a service of the main server, and offers no new certificate for it', async () => {
+    stubApi({
+      'POST /api/admin/fetching-servers/alpha/check': () =>
+        json({ outcome: 'address-refused', detail: 'the connection reached this machine', pinned: false, servers: view() })
+    })
+    renderIn('en', await OutsideSourcesPage({ params: page() }))
+
+    fireEvent.click(within(card('alpha')).getByRole('button', { name: 'Check' }))
+
+    expect(
+      await within(card('alpha')).findByText(/It was reached at this machine itself or at a service of the main server/)
+    ).toBeInTheDocument()
+    expect(within(card('alpha')).queryByRole('button', { name: 'Trust its new certificate' })).toBeNull()
+  })
+
   it('says why a server does not answer', async () => {
     stubApi({
       'POST /api/admin/fetching-servers/alpha/check': () =>

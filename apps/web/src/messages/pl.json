@@ -4538,6 +4538,7 @@
           "not-fetcher": "Odpowiada, ale to nie jest serwer pobierania.",
           "certificate-changed": "Jego certyfikat nie jest tym, który udowodnił przy pierwszym sprawdzeniu.",
           "certificate-unproven": "Nie potrafił udowodnić certyfikatu sekretem, więc żadnemu nie ufamy.",
+          "address-refused": "Połączenie dotarło do tej samej maszyny albo do usługi serwera głównego, cokolwiek mówi jego nazwa: nic nie wysłano.",
           "no-runner": "Żaden wykonawca nie przyjął sprawdzenia na czas: o nic nie zapytano serwera."
         }
       },

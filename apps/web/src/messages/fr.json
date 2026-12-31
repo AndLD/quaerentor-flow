@@ -4538,6 +4538,7 @@
           "not-fetcher": "Il répond, mais ce n’est pas un serveur de récupération.",
           "certificate-changed": "Son certificat n’est pas celui qu’il a prouvé lors de sa première vérification.",
           "certificate-unproven": "Il n’a pas pu prouver son certificat avec le secret, donc aucun n’est approuvé.",
+          "address-refused": "La connexion a abouti à cette machine elle-même ou à un service du serveur principal, quoi que dise son nom : rien n’a été envoyé.",
           "no-runner": "Aucun exécuteur n’a pris la vérification à temps : rien n’a été demandé au serveur."
         }
       },
