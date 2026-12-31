@@ -369,7 +369,7 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
 
 ### The facts of the move
 
-Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). The maintenance mode was ended and a test post published the same night, and the E5 was deleted on 2026-12-31 at 02:10 by the owner's word, before the runs that step 16 waits for. Not done yet when this was written: the scheduled runs of 2026-12-31 and a restore of a backup from the new server; the task stays open for them.
+Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). The maintenance mode was ended and a test post published the same night, and the E5 was deleted on 2026-12-31 at 02:10 by the owner's word, before the runs that step 16 waits for. The five scheduled runs of 2026-12-31 were published on their minute, and the backup that the new server made that night was restored on the same day.
 
 | What | Result |
 | ---- | ------ |

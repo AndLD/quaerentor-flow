@@ -4418,3 +4418,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Done:** `quaerentor-20261231T031800Z.dump.age` (2,892,034 bytes) restored into a scratch Postgres that only this machine could reach: 3 users, 15 bots, 151 runs, 249 versions, as production had them at that minute, and 93 migrations. The container, its data and the copy of the file are removed
 - **For the guide:** the scratch database of section 7, step 7 is to listen on `127.0.0.1` alone (`-p 127.0.0.1:55432:5432`), since it holds the data of real users, and the check counts `users`, not `"User"`
 - **Left of 16.12:** the runs of 19:06, 20:09 and 21:09
+
+### 2026-12-31 20:17 — step 10v ended: partial
+- **Unit:** I-244
+- **Status:** done. #926, squash b03ba870, 21 checks green
+- **For the note of the release:** the deployment that brings `0.2.17` is run by the script of `0.2.16`, so it is told as before; the next one of the same commit is the first that is not told. No migration, no setting
+- **Deviation:** the checks ran four times, for `bots-library-auto-update.test.ts` alone; it is in I-250, and goes first there
+
+### 2026-12-31 21:32 — decision D0: the owner's machine crashed, and heavy runs go one at a time
+- **Found:** it restarted at 21:17, as on 2026-12-30 at 21:29; both reports name a watchdog timeout with 26 to 29 swap files and little swap space left. Five workers at their pushes, each with the whole tests, and Docker with 12 GB of the 32 are too much for it
+- **Lost:** nothing. The commits of I-243, I-246 to I-249 were in their worktrees; the five go on since 21:30
+- **Choice:** the pushes with the hook, the whole test runs and the end-to-end runs of all workers wait for one lock of the machine. The number of workers stays. Ten worktrees of ended units are cleared, 33.6 GB free before and 47.4 after; `flow-6-record` is kept, it has a change that is not committed
+- **For the procedure:** its six workers at once fit this machine only with such a lock · **Decided by:** orchestrator
+
+### 2026-12-31 21:32 — step 10t ended: done
+- **Unit:** 16.12
+- **Status:** done: the five runs of 2026-12-31 published, 98 searches of Google News with 2 refused and answered again; a backup of the new server restored. 25 data requests, most to one address, were stopped by the guard, as it should be
+
+### 2026-12-31 21:32 — step 10u ended: done
+- **Unit:** 16.13
+- **Status:** done; HSTS is I-254, not before 2027-01-07, outside this flow
+
+### 2026-12-31 21:32 — decision D0: row 71 waits for the reset of 23:10
+- **Gate:** 5-hour 71% (resets 23:10), weekly 10%: I-245 and I-250 (8 SP) do not fit beside the five that finish
