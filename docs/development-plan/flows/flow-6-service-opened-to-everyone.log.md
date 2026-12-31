@@ -4274,3 +4274,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 01:47 — decision D0: the old server does not start by itself any more (16.12)
 - **Found** when the owner asked whether it is off: its service was stopped at 22:43 and nothing ran, but the unit `quaerentor.service` was still enabled, so a restart of the machine would have started the old runner beside the new one. Step 10 of the guide disables it; the switch was made before the guide had that line, and the orchestrator did not go back to it
 - **Done:** the unit is disabled, like the two timers. The machine itself runs, empty, until its removal. The way back takes `systemctl --user enable quaerentor.service` too · **Decided by:** orchestrator (the step of the guide)
+
+### 2026-12-31 02:10 — decision D3: the old Oracle server is deleted, before the scheduled runs (16.12)
+- **By the owner, on 2026-12-31,** after they were told what may go wrong with the runs and that it was the quick way back: "I suggest not to wait for, and destroy Oracle e5 VM right now"
+- **Done:** `0 to add, 0 to change, 2 to destroy`, the E5 with its disk and its reserved address, by the targeted plan of the guide with `-var capacity=e5`: the values of the main checkout still say `e5-and-ampere`, with which the plan stops on an error. Before it the machine held nothing of its own: the code, the old queue, the old certificates. The VM of 0.1.1 is in no state of Terraform and was not touched; the buckets stay
+- **The way back is gone.** What goes wrong in a run is mended on the server in AWS. A new paid machine at Oracle can be made only while the trial lasts, to 2027-01-01, or after the account pays by use
+- **Take care:** a whole plan of `deploy/terraform/hosting` would now make the E5 again. It is not applied; the capacity of the values is the owner's file
+- **Open in 16.12:** the runs of 2026-12-31 from 18:06, the night's backup and its restore · **Decided by:** owner
