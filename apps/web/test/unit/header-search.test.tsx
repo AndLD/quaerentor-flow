@@ -47,7 +47,7 @@ const mockFetch = jest.fn()
 beforeEach(() => {
   mockPathname = '/app'
   mockFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve(ANSWER) })
-  globalThis.fetch = mockFetch as unknown as typeof fetch
+  globalThis.fetch = mockFetch
   window.matchMedia = ((query: string) => ({
     matches: true,
     media: query,
@@ -144,7 +144,7 @@ describe('the search of the header', () => {
     expect(await screen.findByRole('option', { name: /Topics/ })).toHaveAttribute('href', '/app/bots/b/search#topics')
   })
 
-  it('opens by / and by Ctrl+K, except while a field is being typed in', async () => {
+  it('opens by / and by Ctrl+K, except while a field is being typed in', () => {
     renderIn('en', <HeaderSearch area="/admin" />)
     fireEvent.keyDown(document.body, { key: '/' })
     expect(box()).toHaveFocus()
@@ -166,7 +166,7 @@ describe('the search of the header', () => {
       removeEventListener: jest.fn()
     })) as unknown as typeof window.matchMedia
     renderIn('en', <HeaderSearch area="/app" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Find a page or a setting' }))
     await waitFor(() => {
       expect(box()).toHaveFocus()
     })

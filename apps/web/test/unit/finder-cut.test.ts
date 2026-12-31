@@ -46,13 +46,19 @@ describe('the cut of the admin area’s list (I-246)', () => {
     expect(adminCut([PERMISSION.SignupManage]).map(entryKey)).toEqual([
       'admin',
       'admin-signup',
-      'admin-signup-switches'
+      'admin-signup-switches',
+      'admin-signup-admit-next'
     ])
     expect(adminCut([PERMISSION.WaitlistApprove]).map(entryKey)).toEqual([
       'admin',
       'admin-signup',
       'admin-signup-admit-next'
     ])
+    // The cards that the page shows to one of its permissions only (a review found them offered to the other)
+    expect(adminCut([PERMISSION.DefaultsManage]).map(entryKey)).not.toContain('admin-defaults-presets')
+    expect(adminCut([PERMISSION.UsersLimits]).map(entryKey)).toContain('admin-defaults-presets')
+    expect(adminCut([PERMISSION.RequestsBlock]).map(entryKey)).not.toContain('admin-data-requests-domains')
+    expect(adminCut([PERMISSION.RequestsView]).map(entryKey)).toContain('admin-data-requests-domains')
     expect(adminCut([PERMISSION.OutsideManage]).map(entryKey)).toEqual(['admin', 'admin-outside-sources'])
     expect(adminCut([PERMISSION.OutsideManage, PERMISSION.FetchersManage]).map(entryKey)).toContain(
       'admin-outside-sources-fetching-servers'
@@ -66,13 +72,13 @@ describe('the cut of the admin area’s list (I-246)', () => {
   })
 
   it('writes the answer in the language of the page, with the path from the group of the menu, and names no page of the cabinet', () => {
-    const answer = adminAnswer([PERMISSION.ContentManage, PERMISSION.UsersView], messages.en as FinderMessages)
+    const answer = adminAnswer([PERMISSION.ContentManage, PERMISSION.UsersView], messages.en)
     expect(answer.bots).toEqual([])
     const website = answer.items.find(({ href }) => href === '/admin/website')
     expect(website).toMatchObject({ name: 'Website texts', trail: ['The service', 'Website content', 'Website texts'] })
     expect(answer.items.map(({ href }) => href)).toEqual(['/admin', '/admin/users', '/admin/website'])
     expect(JSON.stringify(answer)).not.toContain('/app')
-    const german = adminAnswer([PERMISSION.UsersView], messages.de as FinderMessages)
+    const german = adminAnswer([PERMISSION.UsersView], messages.de)
     expect(german.items[1]?.trail).toEqual(['Nutzer und Zugriff', 'Nutzer'])
   })
 
@@ -139,7 +145,7 @@ describe('the cut of the cabinet’s list (I-246)', () => {
   })
 
   it('names the user’s bots, links the library outside the cabinet, and writes the path of a card under its page', () => {
-    const answer = cabinetAnswer(cabinet(), messages.en as FinderMessages)
+    const answer = cabinetAnswer(cabinet(), messages.en)
     expect(answer.bots).toEqual([{ id: 'own', name: 'Mine' }])
     expect(answer.items.find(({ href }) => href === '/bots-library')).toMatchObject({
       name: 'Bots library',

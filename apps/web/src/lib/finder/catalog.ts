@@ -100,7 +100,7 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/signup', {
     anchor: 'admit-next',
     anchorIn: 'components/admin/admit-next-card.tsx',
-    also: [PERMISSION.WaitlistApprove]
+    also: [PERMISSION.WaitlistApprove, PERMISSION.SignupManage]
   }),
   admin('/bots'),
   admin('/bots-library'),
@@ -108,7 +108,11 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/queues'),
   admin('/runners'),
   admin('/data-requests'),
-  admin('/data-requests', { anchor: 'domains', anchorIn: 'components/admin/data-requests-panel.tsx' }),
+  admin('/data-requests', {
+    anchor: 'domains',
+    anchorIn: 'components/admin/data-requests-panel.tsx',
+    also: [PERMISSION.RequestsView]
+  }),
   admin('/outside-sources'),
   admin('/outside-sources', {
     anchor: 'fetching-servers',
@@ -128,7 +132,11 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/maintenance'),
   admin('/maintenance', { anchor: 'start', anchorIn: 'components/admin/maintenance-panel.tsx' }),
   admin('/defaults'),
-  admin('/defaults', { anchor: 'presets', anchorIn: 'components/admin/defaults/presets-section.tsx' }),
+  admin('/defaults', {
+    anchor: 'presets',
+    anchorIn: 'components/admin/defaults/presets-section.tsx',
+    also: [PERMISSION.UsersLimits]
+  }),
   admin('/notices'),
   admin('/notices', { anchor: 'write', anchorIn: 'components/admin/notice-panel.tsx' }),
   admin('/emails'),

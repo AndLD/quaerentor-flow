@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { makeBot, noOverflow } from './support/bots'
-import { finderField, finderTexts } from './support/finder'
+import { finderField, finderOptions, finderTexts } from './support/finder'
 import { messages } from '../src/i18n/messages'
 
 // I-246: the cabinet's search in its header: pages, settings and the user's own bots, matched in the browser, with the link leading to the card.
@@ -24,7 +24,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const field = await finderField(page, language)
       await field.click()
       await field.pressSequentially(entries['cabinet-bot-search-topics'].name.toLowerCase(), { delay: 20 })
-      await expect(page.getByRole('option').first()).toContainText(entries['cabinet-bot-search-topics'].name)
+      await expect(finderOptions(page).first()).toContainText(entries['cabinet-bot-search-topics'].name)
       expect(asked.filter((url) => url.endsWith('/finder'))).toHaveLength(1)
       expect(
         asked.filter((url) =>
@@ -34,7 +34,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         )
       ).toEqual([])
 
-      await page.getByRole('option').first().click()
+      await finderOptions(page).first().click()
       await expect(page).toHaveURL(new RegExp(`/${language}/app/bots/${botId}/search#topics$`))
       await expect(page.locator('#topics')).toBeInViewport()
       await expect(page.locator('#topics')).toHaveAttribute('data-landed', '')
@@ -42,7 +42,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const again = await finderField(page, language)
       await again.click()
       await again.fill('energy')
-      await page.getByRole('option', { name: /Energy news/ }).click()
+      await finderOptions(page).filter({ hasText: 'Energy news' }).click()
       await expect(page).toHaveURL(new RegExp(`/${language}/app/bots/${botId}$`))
     })
 
@@ -56,9 +56,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await field.fill('qqqqqqq')
       await expect(page.getByRole('status').filter({ hasText: texts.none })).toHaveCount(1)
       await field.fill(entries['cabinet-settings-security'].name.slice(0, -1) + 'z')
-      await expect(page.getByRole('option').first()).toContainText(
-        entries['cabinet-settings-security'].name.slice(0, 3)
-      )
+      await expect(finderOptions(page).first()).toContainText(entries['cabinet-settings-security'].name.slice(0, 3))
       await field.press('Escape')
       await noOverflow(page)
 
@@ -73,7 +71,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const field = await finderField(page, language)
       await field.click()
       await field.fill(entries['cabinet-settings'].name.slice(0, 4))
-      await expect(page.getByRole('option').first()).toBeVisible()
+      await expect(finderOptions(page).first()).toBeVisible()
       const box = await field.boundingBox()
       const width = page.viewportSize()?.width ?? 0
       if (width < 768) expect((box?.width ?? 0) + (box?.x ?? 0) * 2).toBeGreaterThan(width - 80)

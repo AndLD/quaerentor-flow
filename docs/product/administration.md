@@ -88,7 +88,7 @@ that is open says so beside its heading. The group inside a group only heads its
 
 ### The search in the header
 
-The header has a search of the pages and of the settings inside them, which the admin's permissions cut **on the server**: an entry holds the permissions of its page, read from
+The header has a search of the pages and of the settings inside them, which the admin's permissions cut on the server: an entry holds the permissions of its page, read from
 the same list as the menu, and its own where a card asks for more (the switches of the sign-up ask `signup.manage`, the admitting of the waiting list `waitlist.approve`), so that the browser never gets the name of a page that the admin may not open; an admin whose session did not pass the second factor gets none.
 It finds no data (a user, a bot, a post), and the admin area's search never names a page of the cabinet. How it works, by keyboard and on a phone, and its anchors, are in
 [the cabinet's section](./accounts.md#the-search-in-the-header); the pages go on checking for themselves.

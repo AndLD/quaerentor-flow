@@ -3,7 +3,7 @@ import { PERMISSION } from '@quaerentor/contracts'
 import { expect, test } from '@playwright/test'
 import type { Language } from './support/account'
 import { adminOf } from './support/admin'
-import { finderField, finderTexts } from './support/finder'
+import { finderField, finderOptions, finderTexts } from './support/finder'
 import { noOverflow } from './support/bots'
 import { messages } from '../src/i18n/messages'
 
@@ -23,7 +23,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await field.click()
       await field.fill(admin.audit.slice(0, 4))
 
-      const options = page.getByRole('option')
+      const options = finderOptions(page)
       await expect(options).toHaveCount(1)
       await expect(options.first()).toContainText(admin.audit)
       await field.press('ArrowDown')
@@ -34,7 +34,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const again = await finderField(page, language)
       await again.click()
       await again.fill(admin.roles)
-      await expect(page.getByRole('option')).toHaveCount(0)
+      await expect(finderOptions(page)).toHaveCount(0)
       await expect(page.getByRole('status').filter({ hasText: texts.none })).toHaveCount(1)
       await noOverflow(page)
 
@@ -46,12 +46,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     })
 
     test('leads to a card, scrolls to it, marks it, and opens the fold that holds it', async ({ page }) => {
-      await adminOf(page, language, [PERMISSION.DashboardView, PERMISSION.DefaultsManage])
+      await adminOf(page, language, [PERMISSION.DashboardView, PERMISSION.DefaultsManage, PERMISSION.UsersLimits])
       await page.goto(`/${language}/admin`)
       let field = await finderField(page, language)
       await field.click()
-      await field.fill('presets')
-      await page.getByRole('option').first().click()
+      await field.fill(messages[language].Finder.entries['admin-defaults-presets'].name)
+      await finderOptions(page).first().click()
       await expect(page).toHaveURL(new RegExp(`/${language}/admin/defaults#presets$`))
       await expect(page.locator('#presets')).toBeInViewport()
       await expect(page.locator('#presets')).toHaveAttribute('data-landed', '')
@@ -59,7 +59,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       field = await finderField(page, language)
       await field.click()
       await field.fill(messages[language].Finder.entries['admin-dashboard-queues'].name)
-      await page.getByRole('option').first().click()
+      await finderOptions(page).first().click()
       await expect(page).toHaveURL(new RegExp(`/${language}/admin/dashboard#queues$`))
       await expect(page.locator('#queues')).toBeInViewport()
       await expect(page.locator('#queues').getByRole('button', { expanded: true })).toHaveCount(1)
@@ -68,16 +68,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     test('has an open list that axe finds nothing wrong with, and does not widen the page', async ({ page }) => {
       await adminOf(page, language, [PERMISSION.AuditView, PERMISSION.UsersView])
       await page.goto(`/${language}/admin`)
-      const field = await finderField(page, language)
-      await field.click()
-      await field.fill(admin.users.slice(0, 3))
-      await expect(page.getByRole('option').first()).toBeVisible()
-      await expect(field).toHaveAttribute('aria-expanded', 'true')
+      // A toast of another spec's account may take the focus off the field, which closes the list: the field is opened again
+      await expect(async () => {
+        const field = await finderField(page, language)
+        await field.click()
+        await field.fill(admin.users.slice(0, 3))
+        await expect(finderOptions(page).first()).toBeVisible({ timeout: 2000 })
+      }).toPass()
       const results = await new AxeBuilder({ page }).include('header').analyze()
       expect(results.violations).toEqual([])
       await noOverflow(page)
-      await field.press('Escape')
-      await expect(field).toHaveAttribute('aria-expanded', 'false')
+      await page.keyboard.press('Escape')
+      await expect(finderOptions(page)).toHaveCount(0)
     })
   })
 }

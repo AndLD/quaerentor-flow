@@ -5664,7 +5664,7 @@
     "placeholder": "Search pages and settings",
     "label": "Search pages and settings",
     "hint": "Press / to search",
-    "open": "Search",
+    "open": "Find a page or a setting",
     "close": "Close the search",
     "none": "Nothing found",
     "loading": "Loading…",

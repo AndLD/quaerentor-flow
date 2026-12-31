@@ -9,6 +9,10 @@ export const finderTexts = (language: Language): (typeof messages)['en']['Finder
 export async function finderField(page: Page, language: Language): Promise<Locator> {
   const texts = finderTexts(language)
   const field = page.getByRole('combobox', { name: texts.label })
-  if (!(await field.isVisible())) await page.getByRole('button', { name: texts.open }).click()
+  if (!(await field.isVisible()))
+    await page.locator('header').getByRole('button', { name: texts.open, exact: true }).click()
   return field
 }
+
+/** The suggestions of the header's search: the language's own select has options too, so they are asked of the list that the field controls. */
+export const finderOptions = (page: Page): Locator => page.locator('[role="listbox"]').getByRole('option')

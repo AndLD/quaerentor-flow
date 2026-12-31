@@ -62,6 +62,7 @@ export function HeaderSearch({ area }: { area: typeof AREA_PATH.Cabinet | typeof
   const [loading, setLoading] = useState<Loading>('idle')
   const [choosing, setChoosing] = useState<Suggestion | null>(null)
   const loadedAt = useRef(0)
+  const asking = useRef(false)
 
   const openBot = useMemo(() => {
     const found = /^\/app\/bots\/([^/]+)/.exec(pathname)
@@ -69,7 +70,8 @@ export function HeaderSearch({ area }: { area: typeof AREA_PATH.Cabinet | typeof
   }, [pathname])
 
   const load = useCallback(async (): Promise<void> => {
-    if (answer !== null && Date.now() - loadedAt.current < FRESH_FOR) return
+    if (asking.current || (answer !== null && Date.now() - loadedAt.current < FRESH_FOR)) return
+    asking.current = true
     setLoading('loading')
     try {
       const response = await fetch(`/${locale}${area}/finder`, { cache: 'no-store', credentials: 'same-origin' })
@@ -79,6 +81,8 @@ export function HeaderSearch({ area }: { area: typeof AREA_PATH.Cabinet | typeof
       setLoading('idle')
     } catch {
       setLoading('failed')
+    } finally {
+      asking.current = false
     }
   }, [answer, area, locale])
 

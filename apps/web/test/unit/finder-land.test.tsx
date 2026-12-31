@@ -5,7 +5,7 @@ import { LAND_EVENT, landOn as landOnAnchor, MARK_MILLISECONDS } from '../../src
 
 // The landing on the anchor of a link of the header's search (I-246): the page opens, scrolls to the card, opens it when it is folded, and marks it.
 
-let mockPathname = '/app'
+const mockPathname = '/app'
 jest.mock('../../src/i18n/navigation', () => ({ usePathname: () => mockPathname }))
 
 const scrolled = jest.fn()
