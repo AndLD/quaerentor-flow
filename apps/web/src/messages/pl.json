@@ -2255,6 +2255,12 @@
       "removed": "{count, plural, one {Usunięto stronę} few {Usunięto strony} many {Usunięto stron} other {Usunięto strony}}: {sites}",
       "run": "Uruchomienie, które je znalazło"
     },
+    "addByItself": {
+      "cardTitle": "Nowe źródła",
+      "label": "Dodawaj nowe źródła samodzielnie",
+      "reason": "Strona, której wiadomości bot zachowuje w kilku swoich uruchomieniach, staje się jednym z jego źródeł, a jej kanał jest wyszukiwany. Wyłącz to, aby tak się nie działo: źródła, które bot już ma, zostają i są czytane, a własne źródła nadal dodajesz ręcznie.",
+      "serviceOff": "Usługa zatrzymała samodzielne dodawanie nowych źródeł przez wszystkie boty, więc tego pola nie można teraz zmienić. Twój wybór jest zachowany i znów zadziała, gdy usługa na to pozwoli."
+    },
     "russia": {
       "label": "Pomijaj media z Rosji",
       "reason": "Google News po rosyjsku pokazuje też media z Rosji. Z powodu wojny Ukraina blokuje dostęp do wielu z nich. Włącz to, aby wszystkie media z Rosji nie trafiały do Twoich postów.",
@@ -2695,6 +2701,8 @@
       "outletsMaxAdded": "Najwyżej dodawanych wydawców: {value}",
       "outletsFindFeedsOn": "Szuka kanałów RSS wydawców",
       "outletsFindFeedsOff": "Nie szuka kanałów RSS wydawców",
+      "outletsAddOn": "Dodaje nowe źródła samodzielnie",
+      "outletsAddOff": "Nie dodaje nowych źródeł samodzielnie",
       "neverAdd": "Nigdy nie jest dodawany jako wydawca: {value}",
       "channelLive": "Kanał {value}, aktywny",
       "channelTest": "Kanał {value}, testowy",
@@ -3311,6 +3319,7 @@
       "outlet_feed_set": "Wybrano kanał RSS wydawcy",
       "outlet_feed_remove": "Usunięto kanał RSS wydawcy",
       "outlet_feed_search": "Wyszukano kanał RSS wydawcy",
+      "outlets_take_sources": "Zmieniono dodawanie nowych źródeł przez boty",
       "library_review": "Zatwierdzono lub odrzucono wpis biblioteki",
       "library_entry_edit": "Edytowano wpis biblioteki",
       "defaults_schedule": "Ustawiono domyślny harmonogram nowego bota",
@@ -4629,6 +4638,17 @@
     "suggestedNote": "Zatwierdzony wpis jest proponowany każdemu botowi; ten, który czeka, jest proponowany, gdy wybierze go trzech różnych użytkowników (każdy liczy się raz, bez względu na liczbę jego botów, a kopia publicznego bota nie jest wyborem); dopóki administrator go nie zatwierdzi, inni użytkownicy widzą stronę z jego adresu, a nie nazwę wpisaną przez jego użytkownika. Kanał RSS, który nie odpowiada, nie jest proponowany nikomu. Użytkownik, który dodał wpis, dostaje informację o jego zatwierdzeniu lub odrzuceniu."
   },
   "AdminSearch": {
+    "take": {
+      "title": "Dodawanie nowych źródeł",
+      "lead": "Czy boty dodają do swoich źródeł strony, których wiadomości zachowują ich uruchomienia, i czy szukają kanałów tych stron. Na początku włączone.",
+      "isOn": "Włączone: boty dodają nowe źródła samodzielnie, każdy według własnego pola.",
+      "isOff": "Wyłączone: żaden bot nie dodaje nowych źródeł, cokolwiek mówi jego pole.",
+      "label": "Pozwól botom dodawać nowe źródła samodzielnie",
+      "offReason": "Wyłączenie niczego nie odbiera: źródła, które boty już mają, zostają i są czytane, użytkownicy nadal dodają źródła ręcznie, a wybór każdego bota jest zachowany do ponownego włączenia.",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano."
+    },
     "search": "Szukaj",
     "searching": "Wyszukiwanie…",
     "searchLabel": "Część domeny",
@@ -4786,6 +4806,10 @@
         "outsideSources": {
           "link": "Źródła zewnętrzne",
           "what": "limity każdego źródła, które usługa czyta z zewnątrz, i serwery pobierania"
+        },
+        "takeSources": {
+          "link": "Dodawanie nowych źródeł",
+          "what": "czy boty same dodają nowe źródła"
         }
       }
     }

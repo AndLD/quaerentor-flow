@@ -165,7 +165,9 @@ export class BotLibrary {
       : (await this.repository.usesOf(botId))
           .filter(({ entry }) => entry.kind === kind && entry.address === address)
           .map(({ entry }) => entry.id)
-    const uses: FullUses = { ...NO_USES, remove: taken }
+    // A site that the user takes off is never added again by the runs (28.8); a feed is no site
+    const dismiss = kind === LIBRARY_KIND.Feed || taken.length === 0 ? [] : [outletDomainOf(address)]
+    const uses: FullUses = { ...NO_USES, remove: taken, dismiss }
     let together = false
     if (kind === LIBRARY_KIND.Feed) {
       const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft, uses)
@@ -391,7 +393,7 @@ export class BotLibrary {
 
 /** A change of the bot's uses that changes nothing. */
 type FullUses = Required<UsesChange>
-const NO_USES: FullUses = { add: [], setPrivate: [], makePrivate: [], remove: [] }
+const NO_USES: FullUses = { add: [], setPrivate: [], makePrivate: [], remove: [], dismiss: [] }
 
 /** The bot's source of feeds that has a feed. */
 const holderOf = (bot: StoredBot, address: string): RssSource | undefined =>

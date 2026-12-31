@@ -3,6 +3,7 @@ import { FindFeeds } from '../../../src/library/application/find-feeds.js'
 import type { OutletRepository, OutletToSearch } from '../../../src/library/application/outlet-repository.js'
 
 const at = new Date('2026-12-16T10:00:00Z')
+const TAKING = { botsTakeSources: () => Promise.resolve(true) }
 const told: object[] = []
 const log: Logger = {
   debug: () => undefined,
@@ -24,7 +25,8 @@ const outlet = (domain: string, failedChecks: number | null = null): OutletToSea
 /** The search over outlets whose claims and finds the test sets, with the domains it asked and the feeds it set. */
 async function search(
   wanting: OutletToSearch[],
-  claimed: (entryId: string) => boolean = () => true
+  claimed: (entryId: string) => boolean = () => true,
+  taking: { botsTakeSources: () => Promise<boolean> } = TAKING
 ): Promise<{ asked: string[]; set: [string, object][] }> {
   const asked: string[] = []
   const set: [string, object][] = []
@@ -43,7 +45,7 @@ async function search(
     }
   }
   const library = { add: () => Promise.reject(new Error('no feed is found')) }
-  await new FindFeeds(outlets, library, finder, { now: () => at }, () => 'an-id', log).searchDue()
+  await new FindFeeds(outlets, library, finder, { now: () => at }, () => 'an-id', log, taking).searchDue()
   return { asked, set }
 }
 
@@ -61,6 +63,16 @@ describe('the search of the feeds that are due', () => {
     expect(asked).toEqual(['new.example', 'silent.example'])
     expect(set).toEqual([['new.example', { missing: 'none' }]])
     expect(told).toEqual([{ searched: 3, found: [] }])
+  })
+
+  it('searches no feed while the service has stopped the bots from taking new sources, and says nothing (28.8)', async () => {
+    const { asked, set } = await search([outlet('new.example'), outlet('silent.example', 2)], () => true, {
+      botsTakeSources: () => Promise.resolve(false)
+    })
+
+    expect(asked).toEqual([])
+    expect(set).toEqual([])
+    expect(told).toEqual([])
   })
 
   it('says nothing when none is due', async () => {
@@ -102,7 +114,7 @@ describe("the search of one outlet's feed that an admin asked for", () => {
         return Promise.resolve({ entry: { id: 'feed-id' } })
       }
     }
-    await new FindFeeds(outlets, library as never, finder, { now: () => at }, () => 'an-id', log).searchOne(
+    await new FindFeeds(outlets, library as never, finder, { now: () => at }, () => 'an-id', log, TAKING).searchOne(
       entry?.entryId ?? 'x'
     )
     return { claimed, asked, set, added }

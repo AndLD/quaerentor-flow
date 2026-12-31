@@ -28,6 +28,7 @@ import {
   openInvitationSchema,
   myInvitationSchema
 } from './bots/bot-invitation.js'
+import { outletSettingsSchema } from './admin/outlet-settings.js'
 import { automaticSourcesSchema } from './bots/bot-version.js'
 import { botVersionDetailSchema, botVersionPageSchema, botVersionSearchSchema } from './bots/bot-history.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
@@ -2310,6 +2311,31 @@ export const API_ROUTES = {
       'A page of the outlets of the library by domain, each with its state, its bots and its feed; those a user keeps private are left out; library.manage or outlets.manage',
     body: adminOutletSearchSchema,
     response: adminOutletListSchema
+  },
+  readBotsTakeSources: {
+    method: 'get',
+    path: '/outlet-settings',
+    operationId: 'readBotsTakeSources',
+    summary:
+      "Whether the service lets the bots take new sources by themselves (28.8); when it does not, a bot's own checkbox cannot be changed and has no effect; any signed-in user",
+    response: outletSettingsSchema
+  },
+  readOutletSettings: {
+    method: 'get',
+    path: '/admin/outlet-settings',
+    operationId: 'readOutletSettings',
+    summary:
+      "Whether the bots take new sources by themselves, the service's one switch (on at first); library.manage or outlets.manage",
+    response: outletSettingsSchema
+  },
+  saveOutletSettings: {
+    method: 'put',
+    path: '/admin/outlet-settings',
+    operationId: 'saveOutletSettings',
+    summary:
+      "Switches the taking of new sources by the bots on or off for the whole service: off, no run adds a site and none searches the feed of a site, whatever a bot's own checkbox says, and what a bot has stays and is read; outlets.manage, audited",
+    body: outletSettingsSchema,
+    response: outletSettingsSchema
   },
   setAdminOutlet: {
     method: 'put',

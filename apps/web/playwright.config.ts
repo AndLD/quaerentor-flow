@@ -44,8 +44,10 @@ const WIDTH_PASS = /phone-width(-[a-z-]+)?\.spec\.ts/
 const LANDING_LISTS = /admin-landing-lists\.spec\.ts/
 // What the fetching servers read is the service's one state too, which every read from outside goes by: its spec runs alone, last (task 28.10)
 const FETCHERS = /admin-fetching-servers\.spec\.ts/
+// The bots' taking of new sources by themselves is the service's one switch, which the page of every bot's sources reads: its spec runs alone, last (task 28.8)
+const TAKING = /bot-take-sources\.spec\.ts/
 const BY_THEMSELVES =
-  /admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /bot-take-sources\.spec\.ts|admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -103,7 +105,9 @@ const chainProjects: Project[] = [
   { name: 'landing-lists-desktop', testMatch: LANDING_LISTS, dependencies: ['website-phone'], use: DESKTOP },
   { name: 'landing-lists-phone', testMatch: LANDING_LISTS, dependencies: ['landing-lists-desktop'], use: PHONE },
   { name: 'fetchers-desktop', testMatch: FETCHERS, dependencies: ['landing-lists-phone'], use: DESKTOP },
-  { name: 'fetchers-phone', testMatch: FETCHERS, dependencies: ['fetchers-desktop'], use: PHONE }
+  { name: 'fetchers-phone', testMatch: FETCHERS, dependencies: ['fetchers-desktop'], use: PHONE },
+  { name: 'taking-desktop', testMatch: TAKING, dependencies: ['fetchers-phone'], use: DESKTOP },
+  { name: 'taking-phone', testMatch: TAKING, dependencies: ['taking-desktop'], use: PHONE }
 ]
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({

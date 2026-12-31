@@ -80,6 +80,17 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
     expect(made?.configuration.language).toBe(ownerConfiguration.language)
   })
 
+  it("starts a copy with its checkbox of new sources on, whatever its author's was, and the public page shows the author's own (28.8)", () => {
+    const off = structuredClone(ownerConfiguration)
+    off.sources.outlets.addByItself = false
+    const view = publicBotOf(realRecord(off))
+
+    expect(view.settings.searchSources.outlets.addByItself).toBe(false)
+    const made = copiedBotOf(view)
+    expect(made?.configuration.sources.outlets.addByItself).toBe(true)
+    expect(made?.configuration.sources.outlets).toEqual({ ...off.sources.outlets, addByItself: true })
+  })
+
   it('keeps the template of each channel until a channel is connected, in order, and the digest as it is', () => {
     const configuration = structuredClone(ownerConfiguration)
     const [channel] = configuration.destinations

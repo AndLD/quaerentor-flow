@@ -232,6 +232,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   takes its feed away (the feed stays in the library, and no search gives another), or asks for a search of the feed of an outlet that has
   none or none that answers, which a runner makes out of its week ([search](./search.md#the-search-run)). Each change is in the audit log
   (which keeps the host of a feed, not its address). The outlets a user keeps private are not listed. The user who added an outlet is told when an admin switches it off, as of a rejection; the page shows a feed an admin has just given as not read by the check yet, until the daily check has read it.
+  **The taking of new sources by the bots (28.8)** has one switch above the list, on at first, read with either permission and changed with `outlets.manage`, in the audit log (`outlets.take_sources`): off, no bot adds a site by itself and no feed is searched for a bot's sites, whatever a bot's own checkbox says; the sources that bots have stay and are read, users add sources by hand, and each bot's own choice is kept for when it is on. The page Defaults links to it.
 
 ## The library of sources
 

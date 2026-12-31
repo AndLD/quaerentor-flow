@@ -66,6 +66,7 @@ export const AUDIT_ACTION = {
   LegalCancel: 'legal.cancel',
   BotSourceSwitch: 'bot.source_switch',
   OutletSwitch: 'outlet.switch',
+  OutletsTakeSources: 'outlets.take_sources',
   OutletFeedSet: 'outlet.feed_set',
   OutletFeedRemove: 'outlet.feed_remove',
   OutletFeedSearch: 'outlet.feed_search',

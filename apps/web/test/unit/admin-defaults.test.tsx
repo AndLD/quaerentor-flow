@@ -381,6 +381,16 @@ describe('the three sections of the page and the links out of it (I-241)', () =>
         .getAllByRole('link')
         .map((link) => link.getAttribute('href'))
     ).toEqual(['/en/admin/outside-sources'])
+    cleanup()
+
+    // The service's switch of the bots' taking of new sources is on the page Search (28.8), which either of its two permissions opens
+    mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage, PERMISSION.OutletsManage]))
+    await show()
+    const takes = within(screen.getByRole('heading', { name: 'Kept on other pages' }).parentElement as HTMLElement)
+    expect(takes.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/en/admin/search#take-sources'
+    ])
+    expect(takes.getByRole('link', { name: 'Taking new sources' })).toBeInTheDocument()
   })
 
   it('names its sections in Ukrainian', async () => {
