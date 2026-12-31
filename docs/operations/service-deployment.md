@@ -463,13 +463,13 @@ Once, in order. `<address>` is the server's; the commands of Terraform run in `d
 
    If the name differs, `service.sh status` names the containers. Remove `deploy/service/.env.monitoring` after step 4 (or keep it off the repository's folder).
 
-7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 55432:5432 postgres:17-alpine`), and run, on your machine or on the server (on a machine with Docker, with `SERVICE_RUNTIME=docker` before the command, and `host.docker.internal` for `localhost` in the address: `pg_restore` runs in a container, where `localhost` is that container itself):
+7. **A restore, tried once** into a scratch database. Download the newest object from Oracle's console (your own login reads it; the server's key cannot), make an empty Postgres of your own (a free Neon branch, or `docker run --rm -e POSTGRES_PASSWORD=scratch -p 127.0.0.1:55432:5432 postgres:17-alpine`), and run, on your machine or on the server (on a machine with Docker, with `SERVICE_RUNTIME=docker` before the command, and `host.docker.internal` for `localhost` in the address: `pg_restore` runs in a container, where `localhost` is that container itself):
 
    ```bash
    deploy/service/server/backup.sh restore ~/Downloads/<object>.dump.age ~/.ssh/quaerentor-backup.age postgresql://postgres:scratch@localhost:55432/postgres
    ```
 
-   The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from "User"'`), then remove the scratch database. Write the date in the log of 16.4.
+   The script refuses a target on the host of the store that runs, but it knows that store only on the server (on your machine it checks nothing): never aim it at the real database. A restore into the real store is by hand, after your decision. Check a table (`psql … -c 'select count(*) from users'`), then remove the scratch database. Write the date in the log of 16.4.
 
 **The logs.** Every container of the release keeps up to 50 MB of its own log, newest lines last (`compose.server.yaml`); a service's last lines are `service.sh logs <service>`, the backup's and the watch's are `journalctl --user -u quaerentor-backup` and `-u quaerentor-monitor`. Nothing leaves the server.
 

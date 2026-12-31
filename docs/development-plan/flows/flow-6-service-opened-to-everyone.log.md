@@ -4412,3 +4412,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 18:24 — step 10v started
 - **Unit:** I-249
 - **Executor:** session · **Worker:** `local_95b2b4c3-21c1-4986-bd4d-896d45d1e9a8` (f6-r70-i-249) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2026-12-31 18:27 — decision D0: a backup made by the server in AWS is restored (16.12)
+- **By the owner, on 2026-12-31:** "Can you run the commands yourself then"; so the orchestrator ran them on the owner's machine, with their command line of Oracle and their key of `age`, which was read there alone
+- **Done:** `quaerentor-20261231T031800Z.dump.age` (2,892,034 bytes) restored into a scratch Postgres that only this machine could reach: 3 users, 15 bots, 151 runs, 249 versions, as production had them at that minute, and 93 migrations. The container, its data and the copy of the file are removed
+- **For the guide:** the scratch database of section 7, step 7 is to listen on `127.0.0.1` alone (`-p 127.0.0.1:55432:5432`), since it holds the data of real users, and the check counts `users`, not `"User"`
+- **Left of 16.12:** the runs of 19:06, 20:09 and 21:09
