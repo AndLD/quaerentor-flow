@@ -2,7 +2,7 @@
 
 # Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself (35 SP)
 
-**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-30, after Google News refused some bots with a 429. Today each kind of source limits and repeats its requests in its own way or not at all, and one refusal ends Google News for the run.
 This phase builds one system for every request that reads from outside ([record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md)): it begins inside the backend, and its fetching can move to a server of its own, on
