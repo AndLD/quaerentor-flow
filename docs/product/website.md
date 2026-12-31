@@ -95,7 +95,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The terms of use:** what a user may publish through the service, and that a user answers for the terms of the sites their bots gather from. They have a section on the [bots library](./bots-library.md#in-the-rest-of-the-service): what a user allows by publishing a bot (everyone sees it as the library shows it, any user may copy it, and a copy that was made stays), that the author is named unless they choose otherwise, what may not be published, and that an admin may read, block and take the right to publish away.
 - **The privacy policy,** and the **cookie notice** above. The policy has a section on the bots library (what is public, what is kept of likes and copies, what the deletion of an account does to them), and says that a bot may have keys of its own and that an admin may let a user's bots work on the service's keys.
 - **The refund policy** ([billing](./billing.md#payments)).
-- They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
+- They are written under Ukrainian law by an AI agent and read by the owner; a lawyer's check is optional, and no page says that one was made; they name the
   owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions of the terms and the privacy policy at sign-up, and is told when a new one takes effect; the admins see
   who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export. The cookie notice has versions too,
@@ -130,7 +130,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **Acceptance.** The sign-up keeps the versions in force accepted under the email; the first sign-in gives them to the user. A person who signs up with
   Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
   waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
-- **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
+- **The draft notice.** Each page says today that it is a draft; the notice goes with `0.3.0` ([I-251](../development-plan/issues/I-251.md)).
   The texts cover the test mode: what goes to Google on the service's key, the private chat's id, and that Google's Gemini terms ask users in the
   European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 
