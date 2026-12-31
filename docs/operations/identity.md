@@ -325,7 +325,7 @@ needs your sign-in to AWS, to Cloudflare or to GitHub, so none of it was done by
 names work for any other domain. The commands run from `deploy/terraform/identity` with the exports of [section 10](#10-the-pool-of-production). Cost: nothing within SES's free allowance of the account (and a few cents a month beyond it).
 
 **What a deployment needs.** The pool's own emails (the codes) change by Terraform alone: **steps 1 to 6 and 11 need no release**, and they are what lifts the limit of 50 a day. The service's own emails (notifications, the approval of the waiting list) and the
-bounces and complaints need the API of `0.2.8`, with the values of step 7: until then they are only logged, as they are now. No release waits for them: an invitation to a bot (`0.2.11`) has a link to copy. They are wanted before the sign-up opens to everyone (`0.3.0`). The key of section 11 is known to the deployment since `0.2.6` and reaches the API with the next one.
+bounces and complaints need the API of `0.2.8`, with the values of step 7: until then they are only logged, as they are now. No release waits for them: an invitation to a bot (`0.2.11`) has a link to copy. They are wanted before the sign-up opens to everyone (after `0.3.2`). The key of section 11 is known to the deployment since `0.2.6` and reaches the API with the next one.
 
 **Which steps wait for AWS.** Steps 1 to 5 can all be done at once. Step 6 is AWS's answer, usually within a day. **Steps 7 to 11 follow the grant** (never the switch of step 11 before it: in the sandbox the codes reach only verified addresses, so sign-ups and resets of everyone else fail); step 11 needs no release and may go right after it, while 7 to 10 need `0.2.8` or later on the server, which it has since 2026-12-26.
 

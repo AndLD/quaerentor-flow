@@ -7,9 +7,9 @@
 Release `0.3.0` takes payments. The owner wants a gateway that a private person can use without registering a business (Q28); plans and
 prices are configuration (Q29), the trial lasts a week by default (Q30), promo codes prepare the referral program of `0.4.1` (Q31), and an admin
 gives a free subscription to a special user. Tried first in the gateway's test mode on the owner's machine, since the development environment (phase 19) comes later, with `0.4.2`. The gateway is Creem ([record 0009](../../cross-cutting/decisions/0009-the-payment-gateway.md)).
-Release: 17.1 to 17.10, 17.12 and 17.15 in `0.3.0-dev.1`, 17.11 and 17.14 in `0.3.0`, which goes to production with buying closed; 17.13 opens it after the gateway's review ([releases](../../releases.md)).
+Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 opens buying after the gateway's review, with no release ([releases](../../releases.md)).
 
-**Execution order:** 17.1, 17.2, 17.3, then 17.4 to 17.10, 17.12 and 17.15 by their needs, then the cut of `0.3.0-dev.1`; the support of [phase 18](../phase-18-support-and-incidents/README.md); then 17.11 and 17.14, the cut of `0.3.0`, and last 17.13.
+**Execution order:** 17.1, 17.2, 17.3, then 17.4 to 17.10, 17.12 and 17.15 by their needs, 17.14 and the cut of `0.3.0`; the support of [phase 18](../phase-18-support-and-incidents/README.md) as `0.3.1`; then 17.11, the cut of `0.3.2`, and last 17.13.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
