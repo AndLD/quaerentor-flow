@@ -4317,3 +4317,40 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 06:45 — step 10s started
 - **Unit:** 10s
+
+### 2026-12-31 06:46 — decision D0: the old callback address is out of the sign-in (16.13)
+- **Done:** production's client of the user pool allows `https://quaerentor.com/api/session/google/callback` alone, by AWS's API; the client read before and after differs in that one line. The sign-in with Google still starts and reaches Google's page
+- **For the next plan of `deploy/terraform/identity`:** `site_url` is given as `https://quaerentor.com`; the main checkout holds no file of production's values for it, so nothing was changed there
+- **Left of 16.13:** a sign-in with the password (the owner), and HSTS from 2027-01-07
+
+### 2026-12-31 07:41 — decision D0: the cut of `0.2.16` is read and waits for the evening (10s)
+- **#905** into `main`: ready, 21 checks green, no auto-merge. Its note holds every point of the units' ends. It mends a fault of `going-back-bing-news.sql`, whose third statement read a wrong name and so changed no public snapshot; read and right
+- **Production before it:** no run at work, the last migration `20270106150000_fetching_servers_page`, no legal version published by an admin, three users who will accept the policy again, neither `SEARCH_INDEXING` nor `SUPPORT_URL` set, no maintenance
+- **A fifth active bot** was made in the night and runs at 11:00, so the first run on a schedule from AWS is that of 2026-12-31 at 11:00
+- **The merge** is after the run of 21:09 and before midnight, since the version of the policy is 2026-12-31. If it is later, the seven places of the note move first. The orchestrator wakes itself at 11:05, 18:11 and 21:15 by timers of its session, which end with it · **Decided by:** orchestrator
+
+### 2026-12-31 09:47 — decision D0: `0.2.16` is merged after the run of 11:00, and not of 21:09 (10s)
+- **Why:** the run of 11:00 is on a schedule from AWS, which is what the evening was waited for; after it seven hours are left before the next run at 18:06 to see and mend a fault, and the day of the policy's version is not at risk. If the run of 11:00 is not published, or Google News refuses more than one search in five, the merge waits for the evening as before
+- **Told to the owner** before it is made · **Decided by:** orchestrator
+
+### 2026-12-31 10:01 — decision D3: `0.2.16` is merged and released, by the owner's word
+- **By the owner:** their first word of 2026-12-30 for the cut, and "Release now" on 2026-12-31, so it did not wait for the run of 11:00
+- **Made:** #905 into `main` by a merge commit, 3249ea37, at 09:49, with no run at work; Deploy 52926329565 green at 09:54; the tag `v0.2.16`; `main` back into `develop` by a pull request of its own. The log of 0.1.1 is kept on its VM as `news-bot-0.2.15.log`
+
+### 2026-12-31 10:01 — decision D0: production is looked over on `0.2.16`, and it stays
+- The server runs 3249ea37, the five services healthy, no error in the logs; the three migrations applied, the five counts of the note 0, and the six counts of `going-back-check.sql` 0; 3 users, 11 bots, 152 runs and 259 versions as before; the five schedules as before (11:12, 18:06, 19:06, 20:09, 21:09)
+- From outside: the pages, `/api/ready`, the policy of 2026-12-31 with Bing News and Amazon Web Services. 0.1.1 runs under the label `0.2.16` since 09:50 and polls
+- Before I-239 took hold no active bot had a candidate from a feed in 21 days (0 of 815, 125, 155 and 185): the figure to compare with after some runs
+- **Not looked at:** the admin pages, which need the owner's sign-in
+
+### 2026-12-31 10:01 — step 10s ended: done
+- **Unit:** 10s
+
+### 2026-12-31 10:01 — decision D3: `0.2.17` is held again
+- **By the owner, on 2026-12-31:** "Do not start 0.2.17 after 0.2.16 completed, I will ask you later to do it"
+- **Choice:** step 10v is ⏸, and the word to start it at once is withdrawn. Its five sessions stay open and held, and the flow stops here · **Decided by:** owner
+
+### 2026-12-31 10:34 — decision D3: the four points with no issue go into `0.2.17`: I-247 to I-250
+- **By the owner, on 2026-12-31:** "Add all four to release 0.2.17"
+- **Read in the code and the logs:** the address of a fetching server is judged only when it is added (I-247); the page of a run reads a list that an older API does not send (I-248); nothing closes the queue's workers at a stop, so a run is taken up after a minute and a second stop loses it (I-249); five tests fail by chance, and three more were noted (I-250). The size of Redis, the fifth point of that list, is settled: 5.3 MB of 128 after the release
+- **Choice:** step 10v, 25 SP now: I-247, I-248 and I-249 in the first row, I-250 in the second beside I-245, when the tests that the others touch are merged. Nothing is started: `0.2.17` stays held until the owner asks · **Decided by:** owner (the content), orchestrator (the rows)
