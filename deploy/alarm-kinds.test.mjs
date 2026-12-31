@@ -10,7 +10,9 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 /** The kinds of the contracts' list by the sender that is named in it: `{ id: 'x', sender: SENDER.Server, … }` */
 function kindsBy(sender) {
   const list = read('packages/contracts/src/notifications/alarm-kinds.ts')
-  return [...list.matchAll(/\{\s*id: '([a-z_]+)',\s*sender: SENDER\.(\w+),/g)].filter(([, , by]) => by === sender).map(([, id]) => id)
+  return [...list.matchAll(/\{\s*id: '([a-z_]+)',\s*sender: SENDER\.(\w+),/g)]
+    .filter(([, , by]) => by === sender)
+    .map(([, id]) => id)
 }
 
 const SCRIPTS = {
@@ -51,7 +53,10 @@ describe('the kinds of the alarm chat that the scripts send', () => {
   })
 
   it('name the kind of each of the server’s own alarms and of each name of the services’ list', () => {
-    const body = SCRIPTS.monitoring.slice(SCRIPTS.monitoring.indexOf('kind_of_notice() {'), SCRIPTS.monitoring.indexOf('#   notice <name>'))
+    const body = SCRIPTS.monitoring.slice(
+      SCRIPTS.monitoring.indexOf('kind_of_notice() {'),
+      SCRIPTS.monitoring.indexOf('#   notice <name>')
+    )
     const own = [...body.matchAll(/\) echo ([a-z_]+) ;;/g)].map(([, kind]) => kind)
     assert.deepEqual(own.sort(), ['certificate_ending', 'disk_full', 'domain_ending', 'restart_wanted'])
     assert.match(SCRIPTS.monitoring, /kind=services_down\n\s+\[ "\$name" != backup \] \|\| kind=backup_late/)

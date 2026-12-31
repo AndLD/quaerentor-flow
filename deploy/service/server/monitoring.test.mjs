@@ -672,10 +672,15 @@ describe('the watch and the backup of a server', () => {
 
   describe('the switches of the alarm chat (I-245)', () => {
     const OFF = (...kinds) => JSON.stringify({ off: kinds })
-    const copy = () => (existsSync(state('alarm-switches')) ? readFileSync(state('alarm-switches'), 'utf8').trim() : null)
+    const copy = () =>
+      existsSync(state('alarm-switches')) ? readFileSync(state('alarm-switches'), 'utf8').trim() : null
     const diskAt = (percent) => (env.FAKE_DISK = String(percent))
     const apiDown = () =>
-      setProcesses(ALL_UP.map((line) => (line.startsWith(`${container('api')}|`) ? `${container('api')}|Exited (1) 1 minute ago` : line)))
+      setProcesses(
+        ALL_UP.map((line) =>
+          line.startsWith(`${container('api')}|`) ? `${container('api')}|Exited (1) 1 minute ago` : line
+        )
+      )
 
     beforeEach(() => {
       configure()
@@ -692,7 +697,14 @@ describe('the watch and the backup of a server', () => {
     })
 
     it('tells nothing of a kind that is off, for each kind of the watch, and the others still', () => {
-      env.FAKE_SWITCHES = OFF('disk_full', 'restart_wanted', 'certificate_ending', 'domain_ending', 'services_down', 'backup_late')
+      env.FAKE_SWITCHES = OFF(
+        'disk_full',
+        'restart_wanted',
+        'certificate_ending',
+        'domain_ending',
+        'services_down',
+        'backup_late'
+      )
       diskAt(97)
       writeFileSync(env.SERVICE_RESTART_MARK, '')
       apiDown()

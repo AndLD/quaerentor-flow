@@ -60,6 +60,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Operations | `queues.manage` | retry and delete the failed jobs of the queues |
 | | `runners.manage` | the runner groups |
 | | `maintenance.manage` | schedule, cancel and start a maintenance |
+| | `alarms.manage` | switch each kind of message of the alarm chat on and off, on the page [Alarm chat](#the-alarm-chat) (the super-admin role alone holds it at first: a kind that is off is never heard of in the chat) |
 | Website | `content.manage` | the content of the website |
 | | `content.visibility` | which public content of the website is [visible](./website.md#what-is-visible) |
 | | `content.preview` | see the hidden content of the website |
@@ -293,6 +294,24 @@ alarm that ends, the bell of the admins says too ([notifications](./notification
 Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
 stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that
 asks for nothing at once.
+
+**The kinds and their switches** (I-245, `alarms.manage`, the page **Alarm chat** at `/admin/alarm-chat`, in the group "The service"). Every message of the chat has a
+**kind**, and the kinds are one list in the code, each with its sender, its subject, its severity at the worst and whether it ends in green; a message with no kind in the
+list cannot be sent, and a test holds the three senders to it. The senders are three that know nothing of each other: **the API** (a person on the waiting list, the
+user cap, a role given or taken, runs failing in a row, the settings of a bot that cannot be read, a key or the Telegram bot failing its check, a key near its cap or past
+it, a runner group with no runner, failed jobs piling up, a free tier near its limit), **the server's scripts** (a service or the website not working, the backup late or
+failed, the disk, the certificate, the domain, a restart that Ubuntu's updates want, a deployment made, failed or taken back) and **the watch from outside**
+(`site-watch.yml`, on GitHub: the website does not answer). The page shows **every kind, grouped by its subject**, each with what it tells, its severity, who sends it,
+its **switch**, and who changed it last and when. **All are on at first**, so that nothing changes at the release. **A kind that is red asks for a confirmation** before it
+is switched off, which says what the chat will no longer hear; switching on again asks nothing. Each change is a line of the audit log (`alarm_switch.set`, the kind and the flag).
+
+- **What a switch holds:** the kind's beginning, its reminder (after six hours, for what goes on) and its green end, together. It holds **for the chat alone**: the bell and the
+  emails of the admins keep their own settings ([notifications](./notifications.md#settings)). An alarm that goes on when its kind is switched on again is **told at the next
+  look** (the API looks every 15 minutes, the server's watch every minute, the watch from outside every five); an alarm whose beginning the chat never heard has no end for it.
+- **The senders outside the API** must work when the service does not, which is what they are for. They ask the website for the switches (an open route that answers the names
+  of the kinds that are off and nothing else: no admin, no time) while it answers, and **keep the last answer they could read**. **With no copy, or one that cannot be read,
+  they send**: a first deployment, a server that stands by, and the watch on GitHub before its first good answer all send everything.
+- **Not held by it:** the messages of the bot `0.1.1`, which stays as it is.
 
 ## The bots library in the admin area
 
