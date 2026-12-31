@@ -593,6 +593,47 @@ describe('the data of an account', () => {
       await database.user.update({ where: { id: ANN }, data: { mayPublish: true, publishDeniedReason: null } })
     })
 
+    it('holds the channels that the user switched on for the public page, with the link and the presses of each day, and none of another user (I-243)', async () => {
+      await seedLibrary()
+      await database.botProfile.update({
+        where: { botId: id('a', 3, 1) },
+        data: {
+          channels: [
+            { destinationId: 'news', address: '@ann_channel', name: 'Ann news', link: 'https://t.me/ann_channel' }
+          ]
+        }
+      })
+      await database.botChannelPress.createMany({
+        data: [
+          { botId: id('a', 3, 1), destinationId: 'news', day: new Date('2027-01-08'), presses: 3 },
+          { botId: id('a', 3, 1), destinationId: 'news', day: new Date('2027-01-09'), presses: 1 },
+          { botId: id('b', 3, 1), destinationId: 'news', day: new Date('2027-01-09'), presses: 40 }
+        ]
+      })
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.botProfiles?.[0]?.channels).toEqual([
+        {
+          destinationId: 'news',
+          name: 'Ann news',
+          link: 'https://t.me/ann_channel',
+          presses: [
+            { day: '2027-01-08', presses: 3 },
+            { day: '2027-01-09', presses: 1 }
+          ]
+        }
+      ])
+      expect(JSON.stringify(data)).not.toContain('@ann_channel')
+      // A profile with no channel switched on has no such part, and the presses of another user's bot are not here
+      expect(
+        JSON.stringify(dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)))
+      ).not.toContain('"presses":[{"day":"2027-01-08"')
+      await database.botChannelPress.deleteMany()
+      await dropLibrary()
+      await database.user.update({ where: { id: ANN }, data: { mayPublish: true, publishDeniedReason: null } })
+    })
+
     it('has no part of the bots library for a user who has none of it', async () => {
       const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
 
