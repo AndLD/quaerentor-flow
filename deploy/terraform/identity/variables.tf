@@ -48,6 +48,22 @@ variable "site_url" {
   }
 }
 
+variable "sign_in_domain" {
+  description = "A name of the site for the pool's own pages, such as auth.example.com (task 16.14), whose parent has an A record; empty for Cognito's address alone. Its records are the output SIGN_IN_DNS_RECORDS."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.sign_in_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.){2,}[a-z]{2,63}$", var.sign_in_domain))
+    error_message = "The name is a lower-case subdomain such as auth.example.com: no scheme, path or port."
+  }
+
+  validation {
+    condition     = var.sign_in_domain == "" || var.google_client_id != ""
+    error_message = "The pool's own pages serve the sign-in with Google alone: a name for them needs Google's client."
+  }
+}
+
 variable "email_domain" {
   description = "The domain whose emails SES sends (task 16.7, record 0005), such as example.com: it is verified in SES by its DNS records (the output EMAIL_DNS_RECORDS). Empty for no SES at all."
   type        = string

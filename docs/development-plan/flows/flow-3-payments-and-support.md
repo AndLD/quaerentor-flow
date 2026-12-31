@@ -54,8 +54,8 @@ The owner wants the development as seamless as it can be (2026-12-31). Of ten po
 | What | Whose part | Task |
 | ---- | ---------- | ---- |
 | The emails through Amazon SES: the sign-in to AWS, the word on the plan, the DNS records, the request for production access; after AWS's answer the switch of the codes. **Begun** on 2026-12-31: what AWS needs is made | the owner; an agent prepares the plan and the text | 16.7 |
-| The sign-in with Google: published, the domain proved, `auth.quaerentor.com` with its DNS records and its address in Google's client, then the review of the brand | the owner; an agent does the Terraform | 16.14 |
-| The gateway's account and test store, its test key in the owner's local file, sent on by the script that prints names only | the owner | 17.1, 17.14 |
+| The sign-in with Google: published, the domain proved, `auth.quaerentor.com` with its DNS records and its address in Google's client, then the review of the brand. **Begun** on 2026-12-31: the domain is proved to Google, and production signs in through `auth.quaerentor.com`; left are the publishing of the app and the review of the brand, which waits for 18.9 and I-251 | the owner; an agent does the Terraform | 16.14 |
+| The gateway's account and test store, its test key in the owner's local file, sent on by the script that prints names only. **Begun** on 2026-12-31: the test store is made and is empty, and the gateway's command line on the owner's machine is signed in to it; the key for the service's own file is left | the owner | 17.1, 17.14 |
 | Sentry's free account, in its EU region, with its address for the errors in the same file | the owner | 18.7 |
 | The design of the support and the incidents (record 0010): **done** on 2026-12-31 | the owner; an agent wrote it | 18.1 |
 
