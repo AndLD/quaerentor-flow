@@ -48,9 +48,11 @@ case "$1" in
     esac ;;
 esac
 `,
+  // The open route of the switches answers FAKE_SWITCHES (nothing while it is not set), or fails with FAKE_SWITCHES_DOWN
   curl: `#!/bin/sh
 echo "curl $*" >>"$FAKE_LOG"
 case "$*" in
+  *alarm-switches*) [ -z "\${FAKE_SWITCHES_DOWN:-}" ] || exit 22; printf '%s' "\${FAKE_SWITCHES:-}" ;;
   *--config*) cat >>"$FAKE_LOG"; [ -z "\${FAKE_ALARM_FAIL:-}" ] || exit 22 ;;
   *) [ -z "\${FAKE_SITE_DOWN:-}" ] || exit 22 ;;
 esac
@@ -168,25 +170,55 @@ describe('the watch and the backup of a server', () => {
 
   describe('the alarm', () => {
     it('refuses to run unset, and sends the chat the text, with the token only on curl’s standard input', () => {
-      assert.equal(sh('./monitoring.sh', 'alarm', 'hello').status, 1)
+      assert.equal(sh('./monitoring.sh', 'alarm', 'services_down', 'hello').status, 1)
 
       configure()
-      const sent = sh('./monitoring.sh', 'alarm', 'hello')
+      const sent = sh('./monitoring.sh', 'alarm', 'services_down', 'hello')
 
       assert.equal(sent.status, 0)
       const lines = log().split('\n')
-      const call = lines.find((line) => line.startsWith('curl '))
+      const call = lines.find((line) => line.startsWith('curl ') && line.includes('text='))
       assert.doesNotMatch(call, /secret-token/)
       assert.match(call, /text=hello/)
       assert.match(call, /chat_id=-100500/)
       assert.match(log(), /api\.telegram\.org\/bot123456:secret-token\/sendMessage/)
     })
 
+    it('refuses a kind that is not on the list, and a call with none, and sends nothing', () => {
+      configure()
+
+      for (const args of [['nonsense', 'hello'], ['deployed'], []]) {
+        assert.equal(sh('./monitoring.sh', 'alarm', ...args).status, 1, args.join(' '))
+      }
+      assert.equal(alarms(), 0)
+    })
+
+    it('still takes the one text of the scripts of 0.2.16, which run the deployment of this release, by the kind its text tells', () => {
+      configure()
+      const kinds = [
+        ['🟢 🚀 DEPLOYED host: 0.2.17 (abc)', 'deployed'],
+        ['🟢 🚀 DEPLOYED host: went back to 0.2.16 (abc)', 'deployment_taken_back'],
+        ['🔴 ↩️ DEPLOYMENT FAILED host: x; y', 'deployment_failed'],
+        ['🟡 BACKUP FAILED host: the dump was not stored', 'backup_failed']
+      ]
+      for (const [text, kind] of kinds) {
+        env.FAKE_SWITCHES = JSON.stringify({ off: [kind] })
+        assert.equal(sh('./monitoring.sh', 'alarm', text).status, 0, text)
+      }
+      // Each was kept from the chat by the switch of its own kind
+      assert.equal(alarms(), 0)
+
+      env.FAKE_SWITCHES = JSON.stringify({ off: [] })
+      for (const [text] of kinds) assert.equal(sh('./monitoring.sh', 'alarm', text).status, 0, text)
+      assert.equal(alarms(), 4)
+      assert.equal(sh('./monitoring.sh', 'alarm', 'some other text').status, 1)
+    })
+
     it('fails when the message does not go', () => {
       configure()
       env.FAKE_ALARM_FAIL = '1'
 
-      const result = sh('./monitoring.sh', 'alarm', 'hello')
+      const result = sh('./monitoring.sh', 'alarm', 'services_down', 'hello')
 
       assert.equal(result.status, 1)
       assert.doesNotMatch(result.stderr, /secret-token/)
@@ -635,6 +667,172 @@ describe('the watch and the backup of a server', () => {
       check()
 
       assert.equal(texts().length, 4)
+    })
+  })
+
+  describe('the switches of the alarm chat (I-245)', () => {
+    const OFF = (...kinds) => JSON.stringify({ off: kinds })
+    const copy = () => (existsSync(state('alarm-switches')) ? readFileSync(state('alarm-switches'), 'utf8').trim() : null)
+    const diskAt = (percent) => (env.FAKE_DISK = String(percent))
+    const apiDown = () =>
+      setProcesses(ALL_UP.map((line) => (line.startsWith(`${container('api')}|`) ? `${container('api')}|Exited (1) 1 minute ago` : line)))
+
+    beforeEach(() => {
+      configure()
+      writeFileSync(state('backup-last'), `${Math.floor(Date.now() / 1000)}\n`)
+    })
+
+    it('keeps the answer of the website as its copy, and asks it at every look', () => {
+      env.FAKE_SWITCHES = OFF('disk_full')
+
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(copy(), OFF('disk_full'))
+      assert.match(log(), /curl --silent --fail --max-time 5 https:\/\/example\.com\/api\/alarm-switches/)
+    })
+
+    it('tells nothing of a kind that is off, for each kind of the watch, and the others still', () => {
+      env.FAKE_SWITCHES = OFF('disk_full', 'restart_wanted', 'certificate_ending', 'domain_ending', 'services_down', 'backup_late')
+      diskAt(97)
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+      apiDown()
+      writeFileSync(state('backup-last'), '1\n')
+      env.FAKE_NOT_BEFORE = 'Jan  1 00:00:00 2019 GMT'
+      env.FAKE_NOT_AFTER = 'Jan  1 00:00:00 2020 GMT'
+      spawnSync('sh', [path('./monitoring.sh'), 'configure'], {
+        env,
+        input: 'DOMAIN_EXPIRES=2020-01-01\n',
+        encoding: 'utf8'
+      })
+
+      assert.equal(sh('./monitoring.sh', 'check').status, 0)
+
+      assert.equal(alarms(), 0)
+    })
+
+    it('tells a kind that is on though others are off', () => {
+      env.FAKE_SWITCHES = OFF('restart_wanted')
+      diskAt(97)
+      writeFileSync(env.SERVICE_RESTART_MARK, '')
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🔴 💽 ALARM .*the disk is 97% full/)
+      assert.doesNotMatch(log(), /restart/i)
+    })
+
+    it('tells at the next look what goes on when its kind is switched on again, and says no "well again" for one switched off', () => {
+      env.FAKE_SWITCHES = OFF('disk_full')
+      diskAt(97)
+      sh('./monitoring.sh', 'check')
+      assert.equal(alarms(), 0)
+
+      env.FAKE_SWITCHES = OFF()
+      sh('./monitoring.sh', 'check')
+      assert.match(log(), /text=🔴 💽 ALARM .*the disk is 97% full/)
+      assert.equal(alarms(), 1)
+
+      // Told, then switched off: its end is not told, and not as a beginning when it comes back
+      env.FAKE_SWITCHES = OFF('disk_full')
+      diskAt(40)
+      sh('./monitoring.sh', 'check')
+      assert.equal(alarms(), 1)
+    })
+
+    it('keeps the backup apart from the services in one list of what is not working', () => {
+      env.FAKE_SWITCHES = OFF('backup_late')
+      writeFileSync(state('backup-last'), '1\n')
+      apiDown()
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🔴 ALARM .*not working: api $/m)
+      assert.doesNotMatch(log(), /backup/)
+
+      env.FAKE_SWITCHES = OFF()
+      sh('./monitoring.sh', 'check')
+      assert.match(log(), /not working: api backup/)
+    })
+
+    it('does not tell "working again" when the kind of what was told is switched off', () => {
+      apiDown()
+      sh('./monitoring.sh', 'check')
+      assert.equal(alarms(), 1)
+
+      env.FAKE_SWITCHES = OFF('services_down')
+      setProcesses(ALL_UP)
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(alarms(), 1)
+    })
+
+    it('sends every kind while the website does not answer and there is no copy', () => {
+      env.FAKE_SWITCHES_DOWN = '1'
+      diskAt(97)
+
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(copy(), null)
+      assert.match(log(), /text=🔴 💽 ALARM/)
+    })
+
+    it('keeps its last copy while the website does not answer, and obeys it', () => {
+      env.FAKE_SWITCHES = OFF('disk_full')
+      sh('./monitoring.sh', 'check')
+      env.FAKE_SWITCHES_DOWN = '1'
+      diskAt(97)
+
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(copy(), OFF('disk_full'))
+      assert.equal(alarms(), 0)
+    })
+
+    it('sends when the copy is broken, and does not take an answer that is not the list as a copy', () => {
+      writeFileSync(state('alarm-switches'), '{"off":["disk_full"\n')
+      env.FAKE_SWITCHES_DOWN = '1'
+      diskAt(97)
+
+      sh('./monitoring.sh', 'check')
+
+      assert.match(log(), /text=🔴 💽 ALARM/)
+
+      rmSync(state('alarm-switches'))
+      delete env.FAKE_SWITCHES_DOWN
+      env.FAKE_SWITCHES = '<html>maintenance</html>'
+      sh('./monitoring.sh', 'check')
+      assert.equal(copy(), null)
+    })
+
+    it('does not ask a server that stands by, which has no website of its own to ask', () => {
+      writeFileSync(join(folder, 'releases/r1/stack.env'), "SITE_DOMAIN='example.com'\nCADDYFILE='Caddyfile.trial'\n")
+      env.FAKE_SWITCHES = OFF('disk_full')
+      diskAt(97)
+
+      sh('./monitoring.sh', 'check')
+
+      assert.doesNotMatch(log(), /alarm-switches/)
+      assert.match(log(), /text=🔴 💽 ALARM/)
+    })
+
+    it('leaves a message of the scripts that has a kind off, and sends the others, by `alarm`', () => {
+      env.FAKE_SWITCHES = OFF('deployed')
+
+      const off = sh('./monitoring.sh', 'alarm', 'deployed', '🟢 🚀 DEPLOYED host: x')
+      const on = sh('./monitoring.sh', 'alarm', 'deployment_failed', '🔴 DEPLOYMENT FAILED host: x')
+
+      assert.equal(off.status, 0)
+      assert.match(off.stdout, /the kind deployed is switched off/)
+      assert.equal(on.status, 0)
+      assert.equal(alarms(), 1)
+    })
+
+    it('does not put the copy under a name the answer chooses: only the shape of the list is kept', () => {
+      env.FAKE_SWITCHES = '{"off":["../../etc/passwd"]}'
+
+      sh('./monitoring.sh', 'check')
+
+      assert.equal(copy(), null)
     })
   })
 

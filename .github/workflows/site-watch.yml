@@ -30,18 +30,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          was=up
-          # The newest earlier run of this branch that came to hold something: the success of one of the two steps below. A run that failed
-          # before it asked, with a setting missing for one, holds nothing and is passed over.
+          was=''
+          switches=''
+          # The newest earlier run of this branch that came to hold something: the success of one of the steps below that name it, one for what
+          # the chat was told and one for the copy of the switches of its kinds (I-245). A run that failed before it asked, with a setting missing
+          # for one, holds nothing and is passed over. No copy means every kind is sent.
           runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&branch=$GITHUB_REF_NAME&per_page=20" --jq '.workflow_runs[].id')"
           for run in $runs; do
             steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[].steps[] | "\(.conclusion) \(.name)"')"
-            held="$(sed -n 's/^success The chat holds the site as //p' <<<"$steps")"
-            [ -n "$held" ] || continue
-            was="$held"
-            break
+            [ -n "$was" ] || was="$(sed -n 's/^success The chat holds the site as //p' <<<"$steps")"
+            [ -n "$switches" ] || switches="$(sed -n 's/^success The copy of the switches is //p' <<<"$steps")"
+            [ -z "$was" ] || [ -z "$switches" ] || break
           done
-          echo "was=$was" >>"$GITHUB_OUTPUT"
+          echo "was=${was:-up}" >>"$GITHUB_OUTPUT"
+          echo "switches=${switches:-unknown}" >>"$GITHUB_OUTPUT"
       - name: Ask the site
         id: ask
         env:
@@ -49,7 +51,12 @@ jobs:
           ALARM_TELEGRAM_TOKEN: ${{ secrets.ALARM_TELEGRAM_TOKEN }}
           ALARM_TELEGRAM_CHAT: ${{ secrets.ALARM_TELEGRAM_CHAT }}
           WAS: ${{ steps.last.outputs.was }}
+          SWITCHES: ${{ steps.last.outputs.switches }}
         run: sh deploy/site-watch.sh
+      # What the run read of the switches of the alarm chat's kinds, in its name, for the next run: the site may not answer then
+      - name: The copy of the switches is ${{ steps.ask.outputs.switches }}
+        if: always() && steps.ask.outputs.switches != ''
+        run: echo 'The switches of the alarm chat that this run read, or the copy that it was given.'
       - name: The chat holds the site as down
         if: always() && steps.ask.outputs.told == 'down'
         run: echo 'The chat was told that the site does not answer.'

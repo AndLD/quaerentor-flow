@@ -26,6 +26,19 @@ model OngoingAlarm {
   @@map("ongoing_alarms")
 }
 
+/// A kind of message of the alarm chat that an admin switched on or off (I-245). A kind with no row is on, so that nothing changes until an admin touches it
+model AlarmSwitch {
+  /// The name of the kind, from the list of the contracts
+  kind      String   @id
+  enabled   Boolean
+  changedAt DateTime @map("changed_at") @db.Timestamptz(3)
+  /// The admin who changed it last; none once their account is erased
+  changedBy String?  @map("changed_by") @db.Uuid
+  user      User?    @relation(fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@map("alarm_switches")
+}
+
 /// What a person chose to be told (task 15.4): a group or one event, by the website or by the email. Only a choice is kept; the rest is the default
 model NotificationChoice {
   userId  String  @map("user_id") @db.Uuid
