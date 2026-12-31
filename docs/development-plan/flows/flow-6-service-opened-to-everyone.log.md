@@ -4354,3 +4354,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** "Add all four to release 0.2.17"
 - **Read in the code and the logs:** the address of a fetching server is judged only when it is added (I-247); the page of a run reads a list that an older API does not send (I-248); nothing closes the queue's workers at a stop, so a run is taken up after a minute and a second stop loses it (I-249); five tests fail by chance, and three more were noted (I-250). The size of Redis, the fifth point of that list, is settled: 5.3 MB of 128 after the release
 - **Choice:** step 10v, 25 SP now: I-247, I-248 and I-249 in the first row, I-250 in the second beside I-245, when the tests that the others touch are merged. Nothing is started: `0.2.17` stays held until the owner asks · **Decided by:** owner (the content), orchestrator (the rows)
+
+### 2026-12-31 11:18 — decision D0: the first scheduled run on AWS and on `0.2.16` is published
+- **Seen:** the run scheduled for 11:12 began at 11:12:00 by itself and was published; no warning of the runner in its window; the runner at 179 MB of 512, the machine with 2.7 GB free; the website answers. The four evening runs (18:06 to 21:09) are looked at next, then the restore of a backup, and 16.12 may close
+- **Decided by:** orchestrator
