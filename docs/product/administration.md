@@ -65,7 +65,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `content.preview` | see the hidden content of the website |
 | | `legal.manage` | the versions of the legal pages |
 | Communication | `notices.send` | a notice to every user |
-| | `emails.view` | the email log |
+| | `emails.view` | the email log, and the count of the month |
+| | `emails.manage` | which kinds of email the service sends, the price and the warning of the count (with `0.3.1`) |
 | Insight | `analytics.view` | the analytics |
 | | `audit.view` | the audit log |
 | Access | `roles.manage` | the roles |
