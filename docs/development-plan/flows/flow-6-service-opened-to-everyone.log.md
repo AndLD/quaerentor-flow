@@ -4281,3 +4281,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The way back is gone.** What goes wrong in a run is mended on the server in AWS. A new paid machine at Oracle can be made only while the trial lasts, to 2027-01-01, or after the account pays by use
 - **Take care:** a whole plan of `deploy/terraform/hosting` would now make the E5 again. It is not applied; the capacity of the values is the owner's file
 - **Open in 16.12:** the runs of 2026-12-31 from 18:06, the night's backup and its restore · **Decided by:** owner
+
+### 2026-12-31 02:21 — decision D0: what was said after midnight and stood nowhere (16.12, 16.13)
+- **Asked by the owner** whether every decision is written: the decisions were in this log; the handoff file, the text of 16.12 and the guides still told of the old server, and are brought up to date
+- **The old callback address** of the sign-in is taken out now and not after a week: the owner asked why it waits, and the way back that it was kept for is gone. HSTS waits for a week, to 2027-01-07 at the soonest, since browsers keep it and it cannot be taken back
+- **If Google News refuses the address of AWS** in the runs: the owner said that a new paid machine at Oracle could be made then. That holds only while the trial lasts, or once that account pays by use, which they have not chosen; Bing News of `0.2.16` and the limits of the reads come first
+- **A small language model on our own server** was talked over on 2026-12-30 and nothing was decided: it is no task
+- **The merge of #903** waits for #898, so that the checks of 28.8 do not start again · **Decided by:** orchestrator

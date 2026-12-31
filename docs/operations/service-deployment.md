@@ -359,17 +359,17 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
     ```
 
     ```bash
-    terraform plan -destroy -var-file=production.tfvars -target='oci_core_instance.host["e5"]' -target=oci_core_public_ip.edge -out remove-e5.tfplan
+    terraform plan -destroy -var-file=production.tfvars -var capacity=e5 -target='oci_core_instance.host["e5"]' -target=oci_core_public_ip.edge -out remove-e5.tfplan
     ```
 
-    *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy** (and nothing of `0.1.1`: its VM, its network and its address are not in this state, so no plan of it can name them; read the plan for exactly those two lines) (the buckets stay in use), and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: that guard was made for plans that are not this one, and a task changes it, not this step. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none. Not tried against an account before 2026-12-30.
+    *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy** (and nothing of `0.1.1`: its VM, its network and its address are not in this state, so no plan of it can name them; read the plan for exactly those two lines) (the buckets stay in use), and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: that guard was made for plans that are not this one, and a task changes it, not this step. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none. Made on 2026-12-31: with the capacity `e5-and-ampere` in the values the plan stops on an error, which is why the command names `e5`.
 17. **A:** what happens at the end, written for the owner and read once: the machine is deleted by the scheduler on `deletion_date` at 12:00 UTC and the site is away from then; a month before, an email says so; to move the day or to go on by paying, [the hosting guide](./hosting.md#6-a-server-in-aws). The new place of the site after the credit is the owner's decision before the reminder (another provider, or paying).
 
 **How long the site is away,** by step: 1 to 8b, not at all (from 8b to 13b a user can read and cannot change anything, which is not being away); 9, about 20 seconds; 10, none more; 11, about a minute of the owner's work, in which a visitor's resolver may still hold `<old>`, which has nothing running (the time to live of 1 minute bounds it); 12, about 4 to 5 minutes of the workflow and 30 seconds to 2 minutes for Caddy's certificate; 13, none. **In all about 7 to 9 minutes; 15 is the longest to wait before the way back**, which itself takes about 4 minutes. No scheduled run is in the window, and the new queue's schedules are the old ones made again by the API.
 
 ### The facts of the move
 
-Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). Not done yet when this was written: the end of the maintenance mode, a test post, the scheduled runs of 2026-12-31, the night's backup from the new server, and the removal of the E5 (step 16); the task stays open for them.
+Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). The maintenance mode was ended and a test post published the same night, and the E5 was deleted on 2026-12-31 at 02:10 by the owner's word, before the runs that step 16 waits for. Not done yet when this was written: the scheduled runs of 2026-12-31 and a restore of a backup from the new server; the task stays open for them.
 
 | What | Result |
 | ---- | ------ |
@@ -377,10 +377,10 @@ Written after it, with no address, key or value. **Production has run on the Lig
 | The gate of the address, `<new>` and `<old>` (step 6b) | from AWS's address Google News answered 5 of 5; one outlet's host (`sud.ua`) answered 403 |
 | The window: stop, records, takeover finished, away for | maintenance on, the records changed by the owner, the old service stopped and the takeover at once: away about five minutes; the standby from `main` with `server=next`, the takeover from `release/0.2.15` after the owner allowed that branch, taken off the list again after it |
 | The values of the monitoring (step 7) | `monitoring.sh configure` with the file is the owner's to run |
-| The schedules, old and new (step 13a) | to be read from the log of the move |
+| The schedules, old and new (step 13a) | the same four times on both: 18:06, 19:06, 20:09 and 21:09 |
 | The first scheduled runs (step 13c) | not yet |
-| The bot of `0.1.1`, its start time before and after | to be read from the log of the move |
-| What went wrong | the names of Lightsail (above) |
+| The bot of `0.1.1`, its start time before and after | the same: 2026-12-30 17:14 UTC, so not restarted |
+| What went wrong | the names of Lightsail (above); `quaerentor.service` of the old server was left enabled at the stop (step 10), so a restart of that machine would have started a second runner: found and disabled three hours later |
 
 ## 7. Backups and the watch
 
