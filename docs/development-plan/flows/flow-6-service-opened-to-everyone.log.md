@@ -4372,3 +4372,43 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** "In the new session I want to do the checks you prevented to launch and to continue flow 6, start and cut of 0.2.17 without asking me." It takes back the hold of the morning, and covers the eight tasks, the cut, the merge into `main` and the deployment of `0.2.17`, as for the two releases before it, and nothing after it
 - **Why another account:** the week of account 1 stands at 99%. The two timers for the runs of the evening were stopped at the owner's word; the run of 18:06 was seen published
 - **Left for the new session:** the [handoff](./flow-6-service-opened-to-everyone.handoff.md), rewritten for it · **Decided by:** owner
+
+### 2026-12-31 18:24 — running
+- **Session:** `local_8906bf5b-4419-412b-a156-cd6b14a233d2`, on account 1 of this Mac as the app names it (its week stands at 0%) · **Mode:** seamless · **Steps:** by waves, from row 70 to row 72, then stop: the flow ends with the cut of `0.2.17`
+- **By the owner, on 2026-12-31:** "Continue flow 6 by waves. [...] Without waiting for my restore, start 0.2.17 (I-243 to I-250), complete it and cut it, without asking me. The release is complete as planned, and I approve its merge into main and the deployment. Start new worker sessions without asking me. Do not start 0.3.0; I will ask for it myself."
+- **Usage before:** 5-hour 1% (resets 2026-12-31T21:10:00Z) · weekly 0% (resets 2027-01-05T07:00:00Z), plan Pro
+
+### 2026-12-31 18:24 — decision D0: the checks that were left are begun (16.12)
+- **The runs of the day so far:** 11:12 published in 3 minutes 37 seconds, 2 of 25 searches of Google News refused and answered at the second try, none left out; 18:06 published in 33 seconds, none refused, `sud.ua` 403 as known. The runner at 162 of 537 MB, the machine with 2.7 GB free, the five services healthy
+- **The backup of 2026-12-31 03:18 UTC is whole in the bucket:** 2,892,034 bytes, the size that the script wrote; so the lines "Failed to write container stdin" of its journal lose nothing
+- **The restore for the owner** was rehearsed on their machine with a key and a database made for it: the script restores with `SERVICE_RUNTIME=docker` and `host.docker.internal`
+- **Next:** 19:06, 20:09 and 21:09, looked at after the last; the night's backup after 05:20
+
+### 2026-12-31 18:24 — decision D0: wave 70 started before 16.12 is closed: I-243, I-244, I-246, I-247, I-248, I-249
+- **Why:** the command holds row 65 as the current one until the owner's restore; step 10v needs 10s alone, and the owner said not to wait
+- **Gate:** 17 SP, by the real cost of the rows before (4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point) about 77% and 11%: the row fits; row 71 (8 SP) is gated anew
+- **Held sessions, each waits for "Go:":** I-245 `local_7b706297-80a7-475e-a029-cc3552b6f044`, I-250 `local_9cf186c6-a1a5-4733-8741-6c542f8ad179`, the cut `local_87ebf16c-f791-4821-b8b4-969efc6b639b`
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-243
+- **Executor:** session · **Worker:** `local_16b15e63-2eda-4a96-b0c0-e149875e2aa4` (f6-r70-i-243) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus of what the public sees · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-244
+- **Executor:** session · **Worker:** `local_9a154a4a-be4f-4aa7-840b-8d242b462e09` (f6-r70-i-244) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-246
+- **Executor:** session · **Worker:** `local_d095a206-8c4d-4feb-83f1-8e6c3463ca69` (f6-r70-i-246) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus of the permissions · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-247
+- **Executor:** session · **Worker:** `local_83f9f0d6-4ee6-4fbb-a4f3-faf49382ab21` (f6-r70-i-247) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-248
+- **Executor:** session · **Worker:** `local_db8e3775-251e-4108-a6d5-01f7ee02c852` (f6-r70-i-248) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-249
+- **Executor:** session · **Worker:** `local_95b2b4c3-21c1-4986-bd4d-896d45d1e9a8` (f6-r70-i-249) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
