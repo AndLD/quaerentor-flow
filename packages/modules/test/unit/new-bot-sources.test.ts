@@ -154,3 +154,91 @@ describe('the sources that a new bot starts with (28.7)', () => {
     ])
   })
 })
+
+describe('the starter set of the language that a new bot is given (28.9)', () => {
+  let ids = 0
+  const BBC = {
+    id: '00000000-0000-4000-8000-0000000000b1',
+    kind: 'feed' as const,
+    address: 'https://feeds.bbci.co.uk/ukrainian/rss.xml'
+  }
+  const DW = { id: '00000000-0000-4000-8000-0000000000b2', kind: 'outlet' as const, address: 'dw.com' }
+  const setup = (
+    sets: Record<string, { id: string; kind: 'feed' | 'outlet'; address: string }[]>
+  ): { bots: Bots; store: MemoryBots; sets: typeof sets } => {
+    const store = new MemoryBots()
+    const limits = new UserLimits(
+      {
+        recordOf: () => Promise.resolve<PlanRecord>({ plan: 'free', override: { bots: 'unlimited' } }),
+        countBots: () => Promise.resolve(0),
+        countRuns: () => Promise.resolve(0),
+        saveOverride: () => Promise.resolve(false)
+      },
+      { now: () => at }
+    )
+    const bots = new Bots(
+      store,
+      new BotSchedules(new InMemoryJobQueue()),
+      { now: () => at },
+      () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
+      limits,
+      undefined,
+      undefined,
+      undefined,
+      (language) => Promise.resolve(sets[language] ?? [])
+    )
+    return { bots, store, sets }
+  }
+
+  it('gives a bot as it was with every set empty', async () => {
+    const { bots, store } = setup({})
+    const made = await bots.create(ANN, { name: 'One', configuration: bare() })
+
+    expect(made.ok && made.value.configuration.sources.sources.map(({ id }) => id)).toEqual([
+      'google-news',
+      'bing-news'
+    ])
+    expect(made.ok && store.given.get(made.value.id)).toEqual([])
+  })
+
+  it('gives the set of the language of the bot, its feeds in the configuration and its entries to the set of the bot', async () => {
+    const { bots, store } = setup({ uk: [BBC, DW], en: [DW] })
+    const made = await bots.create(ANN, { name: 'One', configuration: bare() })
+    const english = await bots.create(ANN, { name: 'Two', configuration: { ...bare(), language: 'en' } })
+
+    if (!made.ok || !english.ok) throw new Error('the bots are allowed')
+    expect(made.value.configuration.sources.sources.map(({ id }) => id)).toEqual(['google-news', 'bing-news', 'rss'])
+    expect(store.given.get(made.value.id)).toEqual([BBC.id, DW.id])
+    expect(english.value.configuration.sources.sources.map(({ id }) => id)).toEqual(['google-news', 'bing-news'])
+    expect(store.given.get(english.value.id)).toEqual([DW.id])
+  })
+
+  it('reads the set at each new bot and leaves a bot that exists as it is', async () => {
+    const { bots, sets } = setup({})
+    const first = await bots.create(ANN, { name: 'First', configuration: bare() })
+    if (!first.ok) throw new Error('the bot is allowed')
+
+    sets['uk'] = [BBC]
+    const second = await bots.create(ANN, { name: 'Second', configuration: bare() })
+
+    const again = await bots.read(ANN, first.value.id)
+    expect(again.ok && again.value.configuration.sources.sources.map(({ id }) => id)).toEqual([
+      'google-news',
+      'bing-news'
+    ])
+    expect(second.ok && second.value.configuration.sources.sources.map(({ id }) => id)).toContain('rss')
+  })
+
+  it('gives a request that names sources, and a copy of a public bot, nothing of it', async () => {
+    const { bots, store } = setup({ uk: [BBC, DW] })
+    const own = [{ ...googleNewsSourceOf('uk'), id: 'mine' }]
+
+    const named = await bots.create(ANN, { name: 'Own', configuration: bare(own) })
+    const copied = await bots.createCopy(ANN, COPY_ID, { name: 'Copy', configuration: bare() })
+
+    expect(named.ok && named.value.configuration.sources.sources).toEqual(own)
+    expect(named.ok && store.given.get(named.value.id)).toEqual([])
+    expect(copied.ok && copied.value.configuration.sources.sources).toEqual([])
+    expect(store.given.get(COPY_ID)).toEqual([])
+  })
+})

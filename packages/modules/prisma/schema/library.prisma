@@ -22,6 +22,7 @@ model LibraryEntry {
   createdAt      DateTime       @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime       @map("updated_at") @db.Timestamptz(3)
   uses           LibraryUse[]
+  starterSets    StarterSetEntry[]
   /// An outlet's own feed, found by a search or chosen by hand (I-43)
   feedId         String?        @map("feed_id") @db.Uuid
   feed           LibraryEntry?  @relation("OutletFeed", fields: [feedId], references: [id], onDelete: SetNull)
@@ -54,9 +55,25 @@ model LibraryUse {
   feedLanguage String?      @map("feed_language")
   /// The bot's user keeps the source from the public (I-197): off for every bot saved before it, and the bot reads it as before
   private      Boolean      @default(false)
+  /// The service gave it to the bot at its start, from the starter set of the bot's language (28.9): it is no choice of the bot's user, so it is not counted among the users that make an entry suggested
+  starter      Boolean      @default(false)
   createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
 
   @@id([entryId, botId])
   @@index([botId])
   @@map("library_uses")
+}
+
+/// An entry in the starter set of a language of the posts (28.9): what a new bot of that language is given with its search services. Empty until an admin fills it.
+model StarterSetEntry {
+  language String
+  entryId  String       @map("entry_id") @db.Uuid
+  entry    LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  /// The place in the set, from 0: the order the bot's sources are given in
+  position Int
+  addedAt  DateTime     @map("added_at") @db.Timestamptz(3)
+
+  @@id([language, entryId])
+  @@index([language, position])
+  @@map("starter_set_entries")
 }

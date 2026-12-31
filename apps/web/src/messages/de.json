@@ -337,7 +337,9 @@
     "library": "Quellenbibliothek",
     "libraryPage": {
       "title": "Quellenbibliothek",
-      "lead": "Die Quellen, die Feeds und die Medien, die die Bots nutzen, jeweils mit ihren Tags. Geben Sie frei, was ein Nutzer hinzugefügt hat, damit es jedem Bot vorgeschlagen wird, oder lehnen Sie es ab; korrigieren Sie einen Namen, eine Adresse und die Tags; und sehen Sie die Feeds, die nicht mehr antworten."
+      "lead": "Die Quellen, die Feeds und die Medien, die die Bots nutzen, jeweils mit ihren Tags. Geben Sie frei, was ein Nutzer hinzugefügt hat, damit es jedem Bot vorgeschlagen wird, oder lehnen Sie es ab; korrigieren Sie einen Namen, eine Adresse und die Tags; und sehen Sie die Feeds, die nicht mehr antworten.",
+      "starterBefore": "Quellen, die ein Admin freigegeben hat, können je nach Sprache neuen Bots gegeben werden. Die Sets stehen auf der Seite",
+      "starterLink": "Standardwerte"
     },
     "defaults": "Standardwerte",
     "defaultsPage": {
@@ -2061,6 +2063,7 @@
       },
       "found": "von den Läufen gefunden",
       "dead": "antwortet nicht",
+      "starter": "zum Start gegeben",
       "own": {
         "private": "privat",
         "pending": "Ihre, geteilt",
@@ -3315,6 +3318,8 @@
       "library_entry_edit": "Eintrag der Bibliothek bearbeitet",
       "defaults_schedule": "Standardzeitplan eines neuen Bots festgelegt",
       "defaults_new_bot_search": "Suchdienste eines neuen Bots festgelegt",
+      "defaults_starter_set": "Startset von Quellen geändert",
+      "defaults_starter_source": "Sets, in denen eine Quelle steht, geändert",
       "defaults_plan_limits": "Limits eines Tarifs festgelegt",
       "user_tag_create": "Tag für Nutzer erstellt",
       "user_tag_update": "Tag für Nutzer geändert",
@@ -4729,6 +4734,38 @@
       "working": "Wird gespeichert …",
       "saved": "Gespeichert. Der nächste angelegte Bot startet mit diesen Diensten.",
       "lastOn": "Ein Suchdienst bleibt eingeschaltet, sonst hätte ein neuer Bot nichts zu suchen."
+    },
+    "starterSets": {
+      "title": "Startsets von Quellen",
+      "lead": "Für jede Sprache der Beiträge: die Quellen der Bibliothek, die ein neuer Bot dieser Sprache zusammen mit seinen Suchdiensten bekommt. Jedes Set ist leer, bis Sie es füllen, ein neuer Bot beginnt also wie bisher. Ein Bot, den es schon gibt, behält, was er hat; die Kopie eines öffentlichen Bots bekommt, was sie heute bekommt; und eine so gegebene Quelle ist keine Wahl des Nutzers des Bots, sie zählt also nicht zu den Nutzern, durch die eine Quelle anderen vorgeschlagen wird. Gegeben wird nur eine Quelle, die ein Admin freigegeben hat: eine abgelehnte oder ein Feed, der nicht antwortet, wird ausgelassen, bis sie freigegeben wird oder er wieder antwortet.",
+      "find": "Quelle hinzufügen",
+      "findHint": "Durchsuchen Sie die Bibliothek nach einem Teil der Adresse oder des Namens. Gefunden werden nur Quellen, die ein Admin freigegeben hat, und Feeds, die antworten.",
+      "search": "Suchen",
+      "searching": "Suche…",
+      "noCandidates": "Es wurde keine Quelle gefunden, die gegeben werden kann.",
+      "candidates": "Gefundene Quellen",
+      "languagesOf": "Sets, in denen {name} steht",
+      "saveSource": "Sets von {name} speichern",
+      "saveSourceShort": "Speichern",
+      "saved": "Gespeichert. Der nächste neue Bot beginnt damit.",
+      "setTitle": "{language}: {count} von {max}",
+      "setList": "Quellen des Sets: {language}",
+      "empty": "Leer: Ein neuer Bot dieser Sprache bekommt von hier nichts.",
+      "notGiven": "Derzeit nicht gegeben: nicht freigegeben, oder der Feed antwortet nicht.",
+      "up": "{name} nach oben",
+      "upShort": "Hoch",
+      "down": "{name} nach unten",
+      "downShort": "Runter",
+      "remove": "{name} aus dem Set nehmen",
+      "removeShort": "Entfernen",
+      "languages": {
+        "uk": "Ukrainisch",
+        "en": "Englisch",
+        "ru": "Russisch",
+        "fr": "Französisch",
+        "de": "Deutsch",
+        "pl": "Polnisch"
+      }
     },
     "plans": {
       "title": "Limits der Tarife",

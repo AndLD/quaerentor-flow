@@ -269,6 +269,13 @@ import {
   readerSettingsSchema,
   shownReaderLinkSchema
 } from './admin/readers.js'
+import {
+  starterCandidatesSchema,
+  starterLanguagesSchema,
+  starterOrderSchema,
+  starterSearchSchema,
+  starterSetsSchema
+} from './admin/starter-sets.js'
 import { defaultsChangedSchema, newBotSearchSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
@@ -2719,6 +2726,41 @@ export const API_ROUTES = {
     summary:
       'Sets which of the search services that need no key, Google News and Bing News, a new bot starts with, on or off; no bot that exists is changed, and a copy of a public bot keeps its own; one stays on, or the change is refused with the reason; defaults.manage',
     body: newBotSearchSchema,
+    response: defaultsChangedSchema
+  },
+  readStarterSets: {
+    method: 'get',
+    path: '/admin/defaults/starter-sets',
+    operationId: 'readStarterSets',
+    summary:
+      'The starter set of sources of each language, in the order a new bot in that language is given them, and the most a set holds; every set is empty until an admin fills it; defaults.manage',
+    response: starterSetsSchema
+  },
+  searchStarterSources: {
+    method: 'post',
+    path: '/admin/defaults/starter-sets/search',
+    operationId: 'searchStarterSources',
+    summary:
+      'Searches the sources of the library that may be put in a set, those an admin approved and, for a feed, that answer, with the languages whose sets each stands in; defaults.manage',
+    body: starterSearchSchema,
+    response: starterCandidatesSchema
+  },
+  changeStarterSource: {
+    method: 'put',
+    path: '/admin/defaults/starter-sets/sources/{sourceId}',
+    operationId: 'changeStarterSource',
+    summary:
+      'Sets the languages whose starter sets one source stands in: it joins the end of each set it is new to and leaves the others; one that is not approved, or a feed that does not answer, is refused with the reason, and so is a set that would hold more than the most (409); no bot that exists is changed; defaults.manage; 404',
+    body: starterLanguagesSchema,
+    response: defaultsChangedSchema
+  },
+  changeStarterSet: {
+    method: 'put',
+    path: '/admin/defaults/starter-sets/{language}',
+    operationId: 'changeStarterSet',
+    summary:
+      'Puts the sources of one language in a new order and takes out those left out; it adds none (409 when the set changed meanwhile); no bot that exists is changed; defaults.manage; 404',
+    body: starterOrderSchema,
     response: defaultsChangedSchema
   },
   changePlanLimits: {

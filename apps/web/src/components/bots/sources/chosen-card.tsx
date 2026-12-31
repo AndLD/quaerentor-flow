@@ -63,7 +63,8 @@ export function ChosenCard({
                   marks={[
                     ...(source.found ? [t('found')] : []),
                     ...(source.off ? [t('off')] : []),
-                    ...(source.dead ? [t('dead')] : [])
+                    ...(source.dead ? [t('dead')] : []),
+                    ...(source.starter === true ? [t('starter')] : [])
                   ]}
                 />
                 <Button

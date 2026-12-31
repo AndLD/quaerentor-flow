@@ -1,4 +1,13 @@
-import type { Account, LimitPreset, OwnAccess, Permission, ServiceDefaults, TestLimits } from '@quaerentor/contracts'
+import type {
+  Account,
+  LimitPreset,
+  OwnAccess,
+  Permission,
+  ServiceDefaults,
+  StarterCandidates,
+  StarterSets,
+  TestLimits
+} from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DefaultsPage from '../../src/app/[locale]/admin/defaults/page'
@@ -71,10 +80,28 @@ const pilot: LimitPreset = {
   limits: { ...NO_LIMIT, bots: 5 },
   updatedAt: '2026-12-22T10:00:00.000Z'
 }
+const BBC = '00000000-0000-4000-8000-0000000000c1'
+const DW = '00000000-0000-4000-8000-0000000000c2'
+const LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
+const starterSets = (
+  filled: Partial<Record<(typeof LANGUAGES)[number], StarterSets['sets'][number]['entries']>> = {}
+): StarterSets => ({
+  max: 20,
+  sets: LANGUAGES.map((language) => ({ language, entries: filled[language] ?? [] }))
+})
+const BBC_ENTRY = {
+  id: BBC,
+  kind: 'feed',
+  address: 'https://feeds.bbci.co.uk/ukrainian/rss.xml',
+  name: 'BBC Ukrainian',
+  given: true
+} as const
+const DW_ENTRY = { id: DW, kind: 'outlet', address: 'dw.com', name: 'Deutsche Welle', given: false } as const
 const testLimits = { perUser: 3, perUserADay: 2 } as unknown as TestLimits
 /** What the API answers to each route that the page reads. */
-const ANSWERS: Readonly<Record<string, unknown>> = {
+const ANSWERS: Record<string, unknown> = {
   '/admin/defaults': defaults,
+  '/admin/defaults/starter-sets': starterSets(),
   '/admin/limit-presets': { presets: [pilot] },
   '/admin/service': { limits: testLimits }
 }
@@ -88,6 +115,8 @@ const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  ANSWERS['/admin/defaults'] = defaults
+  ANSWERS['/admin/defaults/starter-sets'] = starterSets()
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access([PERMISSION.DefaultsManage]))
   mockGet.mockImplementation(read)
@@ -122,10 +151,7 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
   })
 
   it('names a plan that the messages do not know by its id, and shows a limit that is unlimited as an empty field', async () => {
-    mockGet.mockResolvedValue({
-      data: { ...defaults, plans: [{ id: 'plus', limits: { ...FREE, bots: 'unlimited' } }] },
-      response: { status: 200 }
-    })
+    ANSWERS['/admin/defaults'] = { ...defaults, plans: [{ id: 'plus', limits: { ...FREE, bots: 'unlimited' } }] }
     await show()
 
     const plan = screen.getByRole('form', { name: 'Plan plus' })
@@ -223,6 +249,118 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
     expect(within(form).getByRole('checkbox', { name: 'Bing News' })).not.toBeChecked()
   })
 
+  describe('the starter sets of sources (28.9)', () => {
+    const section = (): HTMLElement => document.getElementById('starter-sets') as HTMLElement
+
+    it('shows a set for each language, every one empty at first, in the section of the new bots', async () => {
+      await show()
+
+      const within_ = within(section())
+      expect(section().parentElement?.id).toBe('new-bots')
+      expect(within_.getByRole('heading', { level: 3, name: 'Starter sets of sources' })).toBeInTheDocument()
+      for (const name of ['Ukrainian', 'English', 'Russian', 'French', 'German', 'Polish']) {
+        expect(within_.getByRole('heading', { name: `${name}: 0 of 20` })).toBeInTheDocument()
+      }
+      expect(within_.getAllByText(/^Empty: a new bot in this language gets no source from here/)).toHaveLength(6)
+    })
+
+    it('shows the sources of a set in their order, and one that is not given now says so', async () => {
+      ANSWERS['/admin/defaults/starter-sets'] = starterSets({ uk: [BBC_ENTRY, DW_ENTRY] })
+      await show()
+
+      const list = within(section()).getByRole('list', { name: 'Sources of the set: Ukrainian' })
+      const rows = within(list).getAllByRole('listitem')
+      expect(rows[0]).toHaveTextContent('BBC Ukrainian')
+      expect(rows[1]).toHaveTextContent('Deutsche Welle')
+      expect(within(rows[0] as HTMLElement).queryByText(/Not given now/)).not.toBeInTheDocument()
+      expect(within(rows[1] as HTMLElement).getByText(/Not given now/)).toBeInTheDocument()
+      expect(within(rows[0] as HTMLElement).getByRole('button', { name: 'Move BBC Ukrainian up' })).toBeDisabled()
+      expect(within(rows[1] as HTMLElement).getByRole('button', { name: 'Move Deutsche Welle down' })).toBeDisabled()
+    })
+
+    it('moves a source down and takes one out, each saved at once as the new order of that language', async () => {
+      ANSWERS['/admin/defaults/starter-sets'] = starterSets({ uk: [BBC_ENTRY, DW_ENTRY] })
+      const taken = stubApi({ 'PUT /api/admin/defaults/starter-sets/uk': () => json({ changed: true }) })
+      const asked = (): typeof taken => taken.filter(({ method }) => method === 'PUT')
+      await show()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Move BBC Ukrainian down' }))
+      await waitFor(() => {
+        expect(asked()).toHaveLength(1)
+      })
+      fireEvent.click(await screen.findByRole('button', { name: 'Take Deutsche Welle out of the set' }))
+
+      await waitFor(() => {
+        expect(asked()).toHaveLength(2)
+      })
+      expect(asked()[0]).toMatchObject({ body: { entries: [DW, BBC] } })
+      expect(asked()[1]).toMatchObject({ body: { entries: [BBC] } })
+    })
+
+    it('searches the library, and puts a source in the sets of the languages ticked, in one place', async () => {
+      const found: StarterCandidates = { candidates: [{ ...BBC_ENTRY, languages: ['uk'] }] }
+      const asked = stubApi({
+        'POST /api/admin/defaults/starter-sets/search': () => json(found),
+        [`PUT /api/admin/defaults/starter-sets/sources/${BBC}`]: () => json({ changed: true }),
+        'GET /api/admin/defaults/starter-sets': () => json(starterSets({ uk: [BBC_ENTRY], de: [BBC_ENTRY] }))
+      })
+      await show()
+
+      fireEvent.change(within(section()).getByRole('textbox', { name: 'Add a source' }), { target: { value: 'bbc' } })
+      fireEvent.click(within(section()).getByRole('button', { name: 'Search' }))
+      const group = await within(section()).findByRole('group', { name: 'Sets that BBC Ukrainian stands in' })
+      expect(within(group).getByRole('checkbox', { name: 'Ukrainian' })).toBeChecked()
+      expect(within(group).getByRole('checkbox', { name: 'German' })).not.toBeChecked()
+      fireEvent.click(within(group).getByRole('checkbox', { name: 'German' }))
+      fireEvent.click(within(section()).getByRole('button', { name: 'Save the sets of BBC Ukrainian' }))
+
+      expect(await within(section()).findByRole('status')).toHaveTextContent('Saved')
+      expect(asked[0]).toMatchObject({ method: 'POST', body: { search: 'bbc' } })
+      expect(asked[1]).toMatchObject({ method: 'PUT', body: { languages: ['uk', 'de'] } })
+      expect(await within(section()).findByRole('heading', { name: 'German: 1 of 20' })).toBeInTheDocument()
+    })
+
+    it('says that nothing could be given when the search finds nothing, and tells what the API refused', async () => {
+      stubApi({
+        'POST /api/admin/defaults/starter-sets/search': () => json({ candidates: [{ ...BBC_ENTRY, languages: [] }] }),
+        [`PUT /api/admin/defaults/starter-sets/sources/${BBC}`]: () =>
+          json({ code: 'validation_failed', message: 'x' }, 422)
+      })
+      await show()
+
+      fireEvent.click(within(section()).getByRole('button', { name: 'Search' }))
+      fireEvent.click(await within(section()).findByRole('button', { name: 'Save the sets of BBC Ukrainian' }))
+
+      expect(await within(section()).findByRole('alert')).toBeInTheDocument()
+    })
+
+    it('does not offer a language whose set is full to a source that is not in it', async () => {
+      const many = Array.from({ length: 20 }, (_, n) => ({
+        ...DW_ENTRY,
+        id: `00000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`,
+        name: `Site ${String(n)}`,
+        given: true
+      }))
+      ANSWERS['/admin/defaults/starter-sets'] = starterSets({ pl: many })
+      stubApi({
+        'POST /api/admin/defaults/starter-sets/search': () => json({ candidates: [{ ...BBC_ENTRY, languages: [] }] })
+      })
+      await show()
+
+      fireEvent.click(within(section()).getByRole('button', { name: 'Search' }))
+      const group = await within(section()).findByRole('group', { name: 'Sets that BBC Ukrainian stands in' })
+
+      expect(within(group).getByRole('checkbox', { name: 'Polish' })).toBeDisabled()
+      expect(within(group).getByRole('checkbox', { name: 'German' })).toBeEnabled()
+    })
+
+    it('is in Ukrainian too', async () => {
+      await show('uk')
+
+      expect(screen.getByRole('heading', { level: 3, name: 'Стартові набори джерел' })).toBeInTheDocument()
+    })
+  })
+
   it('saves the limits of a plan to that plan, and refuses an empty field, a fraction and a number too large', async () => {
     const asked = stubApi({ 'PUT /api/admin/defaults/plans/free': () => json({ changed: true }) })
     await show()
@@ -311,7 +449,12 @@ describe('the three sections of the page and the links out of it (I-241)', () =>
     expect(
       within(document.getElementById('free-tests') as HTMLElement).getByLabelText('Test runs of a user in all')
     ).toHaveValue('3')
-    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/limit-presets', '/admin/service'])
+    expect(asked().sort()).toEqual([
+      '/admin/defaults',
+      '/admin/defaults/starter-sets',
+      '/admin/limit-presets',
+      '/admin/service'
+    ])
   })
 
   it('takes the page to the section of its address once it has its data', async () => {
@@ -332,7 +475,7 @@ describe('the three sections of the page and the links out of it (I-241)', () =>
 
     expect(anchors()).toEqual(['new-bots', 'plans'])
     expect(screen.queryByRole('heading', { name: 'Free tests' })).not.toBeInTheDocument()
-    expect(asked()).toEqual(['/admin/defaults'])
+    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/defaults/starter-sets'])
   })
 
   it('shows defaults.manage with dashboard.view the limits of the free tests too, and a link to what they have used', async () => {
@@ -341,7 +484,7 @@ describe('the three sections of the page and the links out of it (I-241)', () =>
 
     expect(anchors()).toEqual(['new-bots', 'plans', 'free-tests'])
     expect(screen.getByRole('link', { name: 'the dashboard' })).toHaveAttribute('href', '/en/admin/dashboard')
-    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/service'])
+    expect(asked().sort()).toEqual(['/admin/defaults', '/admin/defaults/starter-sets', '/admin/service'])
   })
 
   it('shows users.limits the presets alone, and asks for the presets alone', async () => {

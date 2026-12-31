@@ -107,6 +107,21 @@ describe("the choice of a bot's sources", () => {
     expect(library.getByText('Added')).toBeInTheDocument()
   })
 
+  it('marks a source that the service gave the bot at its start, and one that the user chose has no such mark (28.9)', () => {
+    const given: BotSource = {
+      ...added,
+      address: 'https://rss.dw.com/rdf/rss-ukr-all',
+      name: 'Deutsche Welle',
+      starter: true
+    }
+    renderIn('en', editor([given, chosen]))
+
+    const taken = region('This bot’s sources')
+    expect(taken.getByText('Feed · given at the start')).toBeInTheDocument()
+    expect(taken.getByText('Site · found by the runs · does not answer')).toBeInTheDocument()
+    expect(taken.getAllByText(/given at the start/)).toHaveLength(1)
+  })
+
   it("says beside a source of Russia what the option does to it: the user's own is read, a found one is left out", () => {
     const own: BotSource = { ...added, address: 'https://lenta.ru/rss', name: 'Lenta', ofRussia: true }
     const found: BotSource = { ...chosen, address: 'rt.com', name: 'RT', ofRussia: true }

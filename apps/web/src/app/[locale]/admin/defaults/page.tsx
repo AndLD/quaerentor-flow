@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { DefaultsPanel } from '@/components/admin/defaults/defaults-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readLimitPresets, readServiceDefaults, readServiceResources } from '@/lib/admin/read-admin'
+import { readLimitPresets, readServiceDefaults, readServiceResources, readStarterSets } from '@/lib/admin/read-admin'
 import { requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -26,15 +26,19 @@ export default async function DefaultsPage({ params }: { params: Promise<{ local
   const { locale } = await params
   const { permissions } = await requireAdminPage(locale, adminPageAt('/defaults'))
   const manages = permissions.includes(PERMISSION.DefaultsManage)
-  const [defaults, presets, resources] = await Promise.all([
+  const [defaults, starterSets, presets, resources] = await Promise.all([
     manages ? readServiceDefaults() : null,
+    manages ? readStarterSets() : null,
     permissions.includes(PERMISSION.UsersLimits) ? readLimitPresets() : null,
     manages && permissions.includes(PERMISSION.DashboardView) ? readServiceResources() : null
   ])
   return (
     <div className="mx-auto grid max-w-3xl gap-8">
       <DefaultsTitle />
-      <DefaultsPanel parts={{ defaults, presets, testLimits: resources?.limits ?? null }} holds={permissions} />
+      <DefaultsPanel
+        parts={{ defaults, starterSets, presets, testLimits: resources?.limits ?? null }}
+        holds={permissions}
+      />
     </div>
   )
 }

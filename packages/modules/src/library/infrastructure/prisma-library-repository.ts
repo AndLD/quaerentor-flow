@@ -124,10 +124,11 @@ export class PrismaLibraryRepository implements LibraryRepository {
       orderBy: { entry: { address: 'asc' } }
     })
     const entries = new Map((await this.entriesOf(rows.map(({ entry }) => entry))).map((entry) => [entry.id, entry]))
-    return rows.map(({ entry, found, private: isPrivate }) => ({
+    return rows.map(({ entry, found, private: isPrivate, starter }) => ({
       entry: entries.get(entry.id) as LibraryEntry,
       found,
-      private: isPrivate
+      private: isPrivate,
+      starter
     }))
   }
 
