@@ -93,16 +93,16 @@ SET configuration = jsonb_set(
     '[]'::jsonb))
 WHERE row.configuration #> '{sources,sources}' @> '[{"kind":"bing-news-rss"}]';
 
--- The public snapshots (what the bots library shows of a public bot): the sources stand in `searchSources`. The snapshot's fingerprint is a hash of the settings and is
+-- The public snapshots (what the bots library shows of a public bot): the sources stand in `sources` of the settings (`searchSources` is the name in the public view only). The snapshot's fingerprint is a hash of the settings and is
 -- not changed here, so a bot that was public may look changed to its user, who updates it in the library when they want; it stays public meanwhile.
 UPDATE bot_snapshots AS row
 SET settings = jsonb_set(
   jsonb_set(
     row.settings,
-    '{searchSources,sources}',
+    '{sources,sources}',
     COALESCE(
       (SELECT jsonb_agg(source ORDER BY position)
-         FROM jsonb_array_elements(row.settings #> '{searchSources,sources}') WITH ORDINALITY AS each(source, position)
+         FROM jsonb_array_elements(row.settings #> '{sources,sources}') WITH ORDINALITY AS each(source, position)
         WHERE each.source ->> 'kind' <> 'bing-news-rss'),
       '[]'::jsonb)),
   '{topics}',
@@ -122,7 +122,7 @@ SET settings = jsonb_set(
                                      FROM jsonb_array_elements(item -> 'sources') WITH ORDINALITY AS each_named(named, named_position)
                                     WHERE (named #>> '{}') NOT IN (
                                       SELECT bing.source ->> 'id'
-                                        FROM jsonb_array_elements(row.settings #> '{searchSources,sources}') AS bing(source)
+                                        FROM jsonb_array_elements(row.settings #> '{sources,sources}') AS bing(source)
                                        WHERE bing.source ->> 'kind' = 'bing-news-rss')),
                                   '[]'::jsonb))
                               ELSE item END
@@ -132,6 +132,6 @@ SET settings = jsonb_set(
               ORDER BY topic_position)
        FROM jsonb_array_elements(row.settings -> 'topics') WITH ORDINALITY AS each_topic(topic, topic_position)),
     '[]'::jsonb))
-WHERE row.settings #> '{searchSources,sources}' @> '[{"kind":"bing-news-rss"}]';
+WHERE row.settings #> '{sources,sources}' @> '[{"kind":"bing-news-rss"}]';
 
 COMMIT;

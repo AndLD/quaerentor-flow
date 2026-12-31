@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { botConfigurationSchema, type BotConfiguration } from '@quaerentor/contracts'
+import { botConfigurationSchema, snapshotSettingsOf, type BotConfiguration } from '@quaerentor/contracts'
 import { createDatabase, type Database, migrateDatabase } from '../../../src/database/index.js'
 import { createTestDatabase } from '../support/test-database.js'
 
@@ -109,10 +109,8 @@ describe('the way back to 0.2.15 for a bot that has Bing News switched on', () =
     const [withId, withoutId, secondBot] = [randomUUID(), randomUUID(), randomUUID()]
     const snapshot = (id: string, bot: string, number: number, settings: unknown): string =>
       `insert into bot_snapshots (id, bot_id, status, number, made_at, bot_version, fingerprint, settings) values ('${id}', '${bot}', 'public', ${String(number)}, now(), 1, 'f', ${json(settings)})`
-    const snapshotOf = (configuration: BotConfiguration): unknown => ({
-      topics: configuration.topics,
-      searchSources: { sources: configuration.sources.sources, blocked: [] }
-    })
+    // The shape the service itself stores (`snapshotSettingsOf`): the bot's sources stand under `sources`, not under the public view's `searchSources`
+    const snapshotOf = (configuration: BotConfiguration): unknown => snapshotSettingsOf(configuration)
 
     await insert([
       `insert into bot_versions (bot_id, version, configuration, created_at) values ('${withId}', 1, ${json(clean)}, '${stamp.toISOString()}')`,
