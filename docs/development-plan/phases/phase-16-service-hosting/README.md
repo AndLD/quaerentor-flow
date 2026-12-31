@@ -25,7 +25,7 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | ✅ |
 | [16.12](./16.12.md) | Move production's server to one Lightsail machine in AWS before 2027-01-01, with the site, the bots' schedules and the backups going on, and take the old machine away | C3 | 3 | 🟡 |
 | [16.13](./16.13.md) | Buy `quaerentor.com` and move the website to it, with the old address leading to the new one for a year | C2 | 2 | 🟡 |
-| [16.14](./16.14.md) | Put the sign-in with Google into production: the consent screen published, then the name and the logo of the service on it | C2 | 3 | ⬜ |
+| [16.14](./16.14.md) | Put the sign-in with Google into production: the consent screen published, then the name and the logo of the service on it | C2 | 3 | 🟡 |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

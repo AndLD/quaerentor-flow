@@ -469,3 +469,32 @@ The key of the API (`SES_ACCESS_KEY_ID`) may send from the one address through t
 The key is rotated by a plan that replaces it, read and applied: `terraform plan -var-file=production.tfvars -replace='aws_iam_access_key.email_sender[0]' -out rotate.tfplan`. The old key stops working at the apply and the new one reaches the server with the next deployment: put the new
 `SES_ACCESS_KEY_ID` and `SES_SECRET_ACCESS_KEY` in `.env.ses` in place of the old lines, send them as in step 7 (those two names; the secret of the events stays), and deploy at once: an email that a wrong key meanwhile refuses is a lasting failure and is not tried again: its job ends among the failed ones of the emails queue, where an admin sees it and puts it back once the key is right (a failure that passes, such as no answer, is tried again over about an hour).
 The secret of the events is rotated the other way round: a new value in `.env.ses`, sent and deployed, then `TF_VAR_email_events_secret` with it and a plan with `-replace='aws_sns_topic_subscription.api[0]'` (the subscription's address is not compared by a plan, because SNS hides its password).
+
+## 13. The sign-in at a name of our own (task 16.14)
+
+The pages of the pool that a sign-in with Google passes through stand at Cognito's address. A second address, `auth.<SITE_DOMAIN>`, serves the same pages ([`own-domain.tf`](../../deploy/terraform/identity/own-domain.tf)), so that Google can review the brand with domains that are ours. The accounts, their links with Google and Cognito's address stay as they are. Cost: nothing; the certificate is a public one of AWS. The domain needs an `A` record, which it has.
+
+Before it, the sign-in and the exports of [section 12](#12-the-emails-through-amazon-ses-the-owners-sitting-task-167).
+
+1. **The plan,** with `sign_in_domain = "auth.<SITE_DOMAIN>"` added to `production.tfvars`:
+
+   ```bash
+   terraform plan -var-file=production.tfvars -out auth.tfplan
+   ```
+
+   Expected: **3 to add** (the certificate, the wait for it, the second domain), **0 to destroy**. Two may show as changed in place, both empty values that AWS fills in by itself: the provider of Google (six addresses, section 12, step 1) and the `delivery_options` of the configuration set of SES. The pool and its client do not change.
+2. **Apply** it. It waits for the certificate for up to 30 minutes; meanwhile, in another window, read the record that proves the domain and add it at the DNS host, DNS only (never proxied):
+
+   ```bash
+   aws acm list-certificates --region us-east-1 --query 'CertificateSummaryList[].CertificateArn' --output text
+   ```
+
+   ```bash
+   aws acm describe-certificate --region us-east-1 --certificate-arn <arn> --query 'Certificate.DomainValidationOptions[].ResourceRecord'
+   ```
+
+   The record stays for good: AWS renews the certificate by it. If the time runs out, apply a new plan; what is made is kept.
+3. **The name itself:** `terraform output SIGN_IN_DNS_RECORDS` gives both records; add the second, `CNAME auth` to the address at `cloudfront.net`, DNS only. The check: `https://auth.<SITE_DOMAIN>/login` answers over HTTPS (an error page of Cognito without a client is right).
+4. **Google's console** (the owner): Credentials, the OAuth client, Authorized redirect URIs: add `https://auth.<SITE_DOMAIN>/oauth2/idpresponse` beside the old one.
+5. **The switch:** the variable `COGNITO_DOMAIN` of the environment `production` at GitHub to `https://auth.<SITE_DOMAIN>`, then the job `service on its server` alone is run again, as in section 12, step 8, away from the runs of the bots. The check: a sign-in with Google by a linked account and by a new one. **Undo:** the old value, and the job again.
+6. **Afterwards** the old redirect address leaves Google's client (the owner), and the review of the brand may be asked for. Cognito's address stays in the pool, unused.

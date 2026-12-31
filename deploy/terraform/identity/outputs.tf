@@ -13,9 +13,18 @@ output "COGNITO_CLIENT_SECRET" {
   sensitive = true
 }
 
-# None without the sign-in with Google, and the API then shows no button
+# None without the sign-in with Google, and the API then shows no button. The name of our own when there is one; Cognito's address works beside it
 output "COGNITO_DOMAIN" {
-  value = local.google ? "https://${aws_cognito_user_pool_domain.users[0].domain}.auth.${var.region}.amazoncognito.com" : null
+  value = !local.google ? null : local.own_domain ? "https://${aws_cognito_user_pool_domain.own[0].domain}" : "https://${aws_cognito_user_pool_domain.users[0].domain}.auth.${var.region}.amazoncognito.com"
+}
+
+# What the DNS host gets for the name of our own, one record a line as `TYPE name value`: the proof for the certificate, which the apply waits for,
+# and the name itself, which leads to Cognito's pages and is never proxied
+output "SIGN_IN_DNS_RECORDS" {
+  value = !local.own_domain ? [] : [
+    "${local.certificate_record.resource_record_type} ${trimsuffix(local.certificate_record.resource_record_name, ".")} ${trimsuffix(local.certificate_record.resource_record_value, ".")}",
+    "CNAME ${var.sign_in_domain} ${aws_cognito_user_pool_domain.own[0].cloudfront_distribution}"
+  ]
 }
 
 output "SITE_URL" {
