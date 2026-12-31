@@ -2,9 +2,9 @@
 
 # Flow 6 — The service opened to everyone
 
-**Releases:** `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11`, `0.2.12`, `0.2.13`, `0.2.14`, `0.2.15`, `0.2.16` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
+**Releases:** `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11`, `0.2.12`, `0.2.13`, `0.2.14`, `0.2.15`, `0.2.16`, `0.2.17` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
 
-Delivers what the owner moved out of `0.2.0` on 2026-12-17, in sixteen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. It ends with the owner's acceptance of everything that `0.2.0` to `0.2.16` brought (16.9), which they moved here on 2026-12-19. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
+Delivers what the owner moved out of `0.2.0` on 2026-12-17, in seventeen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. It ends with the owner's acceptance of everything that `0.2.0` to `0.2.17` brought (16.9), which they moved here on 2026-12-19. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
 
 ## Settings
 
@@ -81,13 +81,17 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10r | tasks | `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-241`, `I-242` | 10q | — | 17 | 4.3% | Sonnet 5.5 at high effort | 🟡 |
 | 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
-| 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 12 | tasks | `21.17`, `16.9` | 10u | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | 🟡 |
+| 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | 🟡 |
+| 10v | tasks | `I-243`, `I-244`, `I-245` | 10s, 10u | — | 11 | 2.8% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 | ⏸ |
+| 10w | cut | `0.2.17` | 10v | the owner's word that `0.2.17` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 12 | tasks | `21.17`, `16.9` | 10w | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-**Step 10t comes before the cut 10s**, though its number is later: the machine that production runs on is taken away with its trial on 2027-01-01, so `0.2.16` is merged only when the new server runs (16.12). The map of the waves holds this order. Step 10u, the domain, follows the cut, and the acceptance is made at the new address.
+**Step 10v starts only at the owner's word** (theirs of 2026-12-31: they ask for `0.2.17` themselves, in the right moment). It stays ⏸ until then: no session starts it, and none asks about it.
+
+**Step 10t comes before the cut 10s**, though its number is later: the machine that production runs on is taken away with its trial on 2027-01-01, so `0.2.16` is merged only when the new server runs (16.12). The map of the waves holds this order. Step 10u, the domain, was planned after the cut and was made before it, at the owner's word of 2026-12-30; the acceptance is made at the new address.
 
 **The texts are in Ukrainian and English** until step 9, which adds Russian to all of them at once (I-91). From 26.1 on (step 10d) a new text is written in six languages.
 
