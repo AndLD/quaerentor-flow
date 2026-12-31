@@ -4468,3 +4468,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Built** at 6e67d88e, #931, reviewed by Opus with nothing that had to be mended; left: the whole tests, its integration and end-to-end specs, the rehearsal
 - **Gate:** 5-hour 91% of the 95% allowed (resets 23:10), weekly 12%
 - **I-249** still waits for the owner's word in its session · **Decided by:** orchestrator
+
+### 2026-12-31 22:48 — decision D3: I-245 goes on without waiting for the reset
+- **By the owner, on 2026-12-31:** "Do note wait for reset, continue now", at 91% of the 5-hour window, which resets at 23:10. It holds for this window; the stops of the flow stay as they are · **Decided by:** owner
