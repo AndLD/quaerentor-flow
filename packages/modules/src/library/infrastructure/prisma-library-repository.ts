@@ -128,7 +128,8 @@ export class PrismaLibraryRepository implements LibraryRepository {
       entry: entries.get(entry.id) as LibraryEntry,
       found,
       private: isPrivate,
-      starter
+      // Only a use that the service gave at the bot's start has the mark (28.9)
+      ...(starter && { starter: true })
     }))
   }
 
