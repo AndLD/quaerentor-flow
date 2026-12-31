@@ -321,7 +321,7 @@ person's own calls and the client's are not enough. The API takes the key from t
 
 [Record 0005](../development-plan/cross-cutting/decisions/0005-identity-and-access.md): Cognito's own sender carries 50 emails a day for the whole service. This is the one sitting that moves the pool's codes and the
 service's own emails to Amazon SES, from the domain `no-reply@<SITE_DOMAIN>`. The code is ready and checked without an account ([`email.tf`](../../deploy/terraform/identity/email.tf)); every step below
-needs your sign-in to AWS, to Cloudflare or to GitHub, so none of it was done by an agent. Everything is in the region of the pool (`eu-central-1`); the domain is `quaerentor.dpdns.org`, whose DNS is the Cloudflare zone of [the service's guide](./service-deployment.md); the same
+needs your sign-in to AWS, to Cloudflare or to GitHub, so none of it was done by an agent. Everything is in the region of the pool (`eu-central-1`); the domain is `quaerentor.com`, whose DNS is the Cloudflare zone of [the service's guide](./service-deployment.md); the same
 names work for any other domain. The commands run from `deploy/terraform/identity` with the exports of [section 10](#10-the-pool-of-production). Cost: nothing within SES's free allowance of the account (and a few cents a month beyond it).
 
 **What a deployment needs.** The pool's own emails (the codes) change by Terraform alone: **steps 1 to 6 and 11 need no release**, and they are what lifts the limit of 50 a day. The service's own emails (notifications, the approval of the waiting list) and the

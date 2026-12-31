@@ -21,6 +21,7 @@ const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 const mockSources = jest.fn()
 const mockAutomatic = jest.fn()
+const mockTakes = jest.fn()
 
 const mockFacts = jest.fn<Promise<unknown>, []>()
 const mockStanding = jest.fn()
@@ -52,6 +53,7 @@ jest.mock('../../src/lib/bots/read-draft', () => ({ readBotDraft: () => mockDraf
 jest.mock('../../src/lib/bots/read-library', () => ({
   readBotSources: () => mockSources() as unknown,
   readAutomaticSources: () => mockAutomatic() as unknown,
+  readBotsTakeSources: () => mockTakes() as unknown,
   readLibrary: () => Promise.resolve([])
 }))
 const mockProfile = jest.fn()
@@ -172,6 +174,7 @@ beforeEach(() => {
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
   mockAutomatic.mockResolvedValue({ changes: [] })
+  mockTakes.mockResolvedValue(true)
   mockDraft.mockResolvedValue(null)
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
@@ -511,6 +514,20 @@ describe("the editors of a bot's configuration", () => {
 
     expect(screen.getByRole('heading', { name: 'Sources added automatically' })).toBeInTheDocument()
     expect(screen.getByTestId('automatic-sources')).toHaveTextContent('Site added: found.example')
+  })
+
+  it("offer the bot's checkbox of new sources, and say on it when the service's switch is off, then it cannot be changed (28.8)", async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue(null)
+    const { unmount } = renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+    expect(screen.getByLabelText('Add new sources by itself')).toBeEnabled()
+    expect(screen.queryByTestId('service-off')).toBeNull()
+    unmount()
+
+    mockTakes.mockResolvedValue(false)
+    renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+    expect(screen.getByLabelText('Add new sources by itself')).toBeDisabled()
+    expect(screen.getByTestId('service-off')).toBeInTheDocument()
   })
 
   it('are not found when the sources of the bot are not', async () => {

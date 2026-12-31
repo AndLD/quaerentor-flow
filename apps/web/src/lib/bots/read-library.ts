@@ -26,3 +26,9 @@ export async function readAutomaticSources(botId: string): Promise<AutomaticSour
   if (answer.response.status === 404) return null
   return answerOf(answer, "a bot's automatic sources")
 }
+
+/** Whether the service lets the bots take new sources by themselves (28.8); when it does not, a bot's own checkbox cannot be changed. */
+export async function readBotsTakeSources(): Promise<boolean> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/outlet-settings'), "the service's taking of new sources")).botsTakeSources
+}

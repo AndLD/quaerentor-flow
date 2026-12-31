@@ -432,6 +432,7 @@ export {
   type TrySettingsChoice,
   type SaveDraft
 } from './bots/bot-draft.js'
+export * from './admin/outlet-settings.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
 export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'

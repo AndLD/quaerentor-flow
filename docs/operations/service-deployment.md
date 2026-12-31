@@ -7,9 +7,9 @@ The deployment of 0.1.0 (the news bot on its micro VM) has its own [guide](./dep
 
 ## 1. The address and HTTPS
 
-The website's address is **one setting**, `SITE_DOMAIN` (the variable of the GitHub environment `production`); no code names a domain. Production is on `quaerentor.dpdns.org`, a free name of
-DigitalPlat with its DNS in a free Cloudflare zone: `A` records of the domain and of `www` lead to the server's reserved address. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
-them by itself and keeps them in a volume that outlives a new deployment. The API is under `/api`, a WebSocket passes through it, and the web app has everything else. HSTS waits for the final domain.
+The website's address is **one setting**, `SITE_DOMAIN` (the variable of the GitHub environment `production`); no code names a domain. Production is on `quaerentor.com` since 2026-12-31, bought
+at Cloudflare with its DNS there: `A` records of the domain and of `www`, with the proxy off, lead to the server's static address. Caddy ([`deploy/service/Caddyfile.server`](../../deploy/service/Caddyfile.server)) serves HTTPS on it, sends `www.` and HTTP to it, asks Let's Encrypt for both certificates by HTTP-01, renews
+them by itself and keeps them in a volume that outlives a new deployment. The API is under `/api`, a WebSocket passes through it, and the web app has everything else. HSTS comes once the name has worked for a week ([16.13](../development-plan/phases/phase-16-service-hosting/16.13.md)).
 
 **A first try** spends none of the limits of Let's Encrypt: set the variable `CERTIFICATE_TRIAL` to `on` before the first deployment. Caddy then asks Let's Encrypt's staging authority
 ([`Caddyfile.trial`](../../deploy/service/Caddyfile.trial)), a browser warns of the certificate, and **the renewal is tried at once**: its log says `certificate renewed successfully` for both names, and again every few
@@ -43,8 +43,8 @@ The first machine is answered `404` 120 times and `429` after; the second machin
 
 ## 2. A move to another name
 
-Production's name is `quaerentor.dpdns.org` until it moves to a bought `quaerentor.com`, the owner's choice of 2026-12-30 ([16.13](../development-plan/phases/phase-16-service-hosting/16.13.md))
-(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). This checklist holds for a move between any two names.
+Production moved from `quaerentor.dpdns.org` to `quaerentor.com` on 2026-12-31 ([16.13](../development-plan/phases/phase-16-service-hosting/16.13.md), record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)).
+**The old name leads to the new one until 2027-12-31** by a rule at Cloudflare and no code: a Redirect Rule in the zone of the old name, for all incoming requests, dynamic, `concat("https://quaerentor.com", http.request.uri.path)`, 301, with the query kept, and both `A` records of the old name with the proxy **on**, without which the rule does not run. A rule made in the zone of the new name does nothing. This checklist holds for a move between any two names.
 
 1. At the DNS host of the new name: `A` of the domain and of `www` to the server's reserved address, **with no proxy in front** (at Cloudflare, "DNS only"): the server has certificates of its own, and the API would
    see the proxy's addresses in place of the visitors'. Change nothing else until `dig +short <domain>` and `dig +short www.<domain>` answer that address.
@@ -73,7 +73,7 @@ Production's name is `quaerentor.dpdns.org` until it moves to a bought `quaerent
    ([section 7](#7-backups-and-the-watch)). Sessions do not move with the name: everyone signs in again. Then the old name can be deleted at its DNS host, unless it redirects.
 9. HSTS, once the final name has worked for a week.
 
-**Keeping the name.** A name of DigitalPlat is held until the expiry date its dashboard shows in the **Domain List**. Set a reminder a month before that date and renew the name in the dashboard;
+**Keeping the names.** `quaerentor.com` is renewed by Cloudflare by itself while its automatic renewal is on and the card is valid; it is registered until 2027-12-30. The old name must be kept for the year of its redirect. A name of DigitalPlat is held until the expiry date its dashboard shows in the **Domain List**. Set a reminder a month before that date and renew the name in the dashboard;
 the provider's terms can change, so read what it shows then. After a renewal, set the reminder for the new date. **The risk:** `us.kg`, a sister suffix of the same provider, was suspended for abuse,
 and `dpdns.org` could be too. So no link, email or setting relies on the name beyond `SITE_DOMAIN` and the pool, and this checklist is the way out.
 
@@ -359,17 +359,17 @@ Task 16.12, from 2026-12-30. The address does not go from one provider to the ot
     ```
 
     ```bash
-    terraform plan -destroy -var-file=production.tfvars -target='oci_core_instance.host["e5"]' -target=oci_core_public_ip.edge -out remove-e5.tfplan
+    terraform plan -destroy -var-file=production.tfvars -var capacity=e5 -target='oci_core_instance.host["e5"]' -target=oci_core_public_ip.edge -out remove-e5.tfplan
     ```
 
-    *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy** (and nothing of `0.1.1`: its VM, its network and its address are not in this state, so no plan of it can name them; read the plan for exactly those two lines) (the buckets stay in use), and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: that guard was made for plans that are not this one, and a task changes it, not this step. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none. Not tried against an account before 2026-12-30.
+    *Expect* `0 to add, 0 to change, 2 to destroy`: the E5 and the reserved address, **no bucket, user, group or policy** (and nothing of `0.1.1`: its VM, its network and its address are not in this state, so no plan of it can name them; read the plan for exactly those two lines) (the buckets stay in use), and Terraform's warning of `-target`, which is meant here. If Oracle has taken the machine already, the plan says so and destroys less. If it refuses with "This would remove a server", stop: that guard was made for plans that are not this one, and a task changes it, not this step. After `terraform apply remove-e5.tfplan`, `ssh-keygen -R <old>` and `<old>` out of the database's allowed addresses, if there is a list. *Back:* none. Made on 2026-12-31: with the capacity `e5-and-ampere` in the values the plan stops on an error, which is why the command names `e5`.
 17. **A:** what happens at the end, written for the owner and read once: the machine is deleted by the scheduler on `deletion_date` at 12:00 UTC and the site is away from then; a month before, an email says so; to move the day or to go on by paying, [the hosting guide](./hosting.md#6-a-server-in-aws). The new place of the site after the credit is the owner's decision before the reminder (another provider, or paying).
 
 **How long the site is away,** by step: 1 to 8b, not at all (from 8b to 13b a user can read and cannot change anything, which is not being away); 9, about 20 seconds; 10, none more; 11, about a minute of the owner's work, in which a visitor's resolver may still hold `<old>`, which has nothing running (the time to live of 1 minute bounds it); 12, about 4 to 5 minutes of the workflow and 30 seconds to 2 minutes for Caddy's certificate; 13, none. **In all about 7 to 9 minutes; 15 is the longest to wait before the way back**, which itself takes about 4 minutes. No scheduled run is in the window, and the new queue's schedules are the old ones made again by the API.
 
 ### The facts of the move
 
-Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). Not done yet when this was written: the end of the maintenance mode, a test post, the scheduled runs of 2026-12-31, the night's backup from the new server, and the removal of the E5 (step 16); the task stays open for them.
+Written after it, with no address, key or value. **Production has run on the Lightsail machine since 2026-12-30 22:49** (Kyiv; the full entry is in the flow's log). The maintenance mode was ended and a test post published the same night, and the E5 was deleted on 2026-12-31 at 02:10 by the owner's word, before the runs that step 16 waits for. Not done yet when this was written: the scheduled runs of 2026-12-31 and a restore of a backup from the new server; the task stays open for them.
 
 | What | Result |
 | ---- | ------ |
@@ -377,10 +377,10 @@ Written after it, with no address, key or value. **Production has run on the Lig
 | The gate of the address, `<new>` and `<old>` (step 6b) | from AWS's address Google News answered 5 of 5; one outlet's host (`sud.ua`) answered 403 |
 | The window: stop, records, takeover finished, away for | maintenance on, the records changed by the owner, the old service stopped and the takeover at once: away about five minutes; the standby from `main` with `server=next`, the takeover from `release/0.2.15` after the owner allowed that branch, taken off the list again after it |
 | The values of the monitoring (step 7) | `monitoring.sh configure` with the file is the owner's to run |
-| The schedules, old and new (step 13a) | to be read from the log of the move |
+| The schedules, old and new (step 13a) | the same four times on both: 18:06, 19:06, 20:09 and 21:09 |
 | The first scheduled runs (step 13c) | not yet |
-| The bot of `0.1.1`, its start time before and after | to be read from the log of the move |
-| What went wrong | the names of Lightsail (above) |
+| The bot of `0.1.1`, its start time before and after | the same: 2026-12-30 17:14 UTC, so not restarted |
+| What went wrong | the names of Lightsail (above); `quaerentor.service` of the old server was left enabled at the stop (step 10), so a restart of that machine would have started a second runner: found and disabled three hours later |
 
 ## 7. Backups and the watch
 
@@ -397,10 +397,10 @@ Each message of the watch and of the backup starts with the circle of its severi
 | 🌐 domain | 30 days before the day it is registered to | 7 days before |
 | 🔄 Ubuntu's updates wait for a restart (`/var/run/reboot-required`) | yes | — |
 
-**The domain's day** is a setting: `quaerentor.dpdns.org` is under `dpdns.org`, for which no public record of the day was found. Write it after each renewal; without it nothing is told of the domain:
+**The domain's day** is a setting, 2027-12-30 for `quaerentor.com` (`curl -s https://rdap.verisign.com/com/v1/domain/quaerentor.com` tells it). Write it after each renewal; without it nothing is told of the domain:
 
 ```bash
-echo 'DOMAIN_EXPIRES=2027-01-31' | ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure
+echo 'DOMAIN_EXPIRES=2027-12-30' | ssh -i ~/.ssh/quaerentor-production ubuntu@<address> quaerentor/deploy/service/server/monitoring.sh configure
 ```
 
 **Deployments** are told by `service.sh`: 🟢 🚀 with the version and the commit when a release becomes the current one or a rollback by hand goes back, 🔴 ↩️ when the migration fails or a release does not become healthy, with what runs now. A message that cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so the deployment that first brings these messages is not told by them.
@@ -408,7 +408,7 @@ The server's key for the bucket only **creates and inspects** objects, and the p
 Every dump is a download from Neon, whose Free plan gives [5 GB a month](https://neon.com/docs/introduction/plans) and then refuses connections, the site's too: a database of about 160 MB uses that up with a dump a day. Look at its size before step 4, and
 dump less often, or take Neon's paid plan, when it comes near.
 
-**The outside check.** The watch runs on the server, so it says nothing when the whole server is off or cut from the network. The workflow `Site watch` (`.github/workflows/site-watch.yml`, `deploy/site-watch.sh`) asks `https://<domain>/api/ready` from outside every five minutes, up to three times before it rings, and tells the alarm chat once in red when the site stops answering and once in green when it answers again; the watch on the server may tell the same. Its run is red while the site does not answer. It needs two secrets of the repository (Settings, Secrets and variables, Actions), with the values of the watch: `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`; without them every run fails and names them, never their values. The address is the variable `SITE_WATCH_URL` of the repository, `https://quaerentor.dpdns.org/api/ready` while it is not set. GitHub runs a schedule from the default branch only (`main`), every five minutes at best and often later, and switches it off after 60 days without activity in the repository: enable it again in the Actions tab.
+**The outside check.** The watch runs on the server, so it says nothing when the whole server is off or cut from the network. The workflow `Site watch` (`.github/workflows/site-watch.yml`, `deploy/site-watch.sh`) asks `https://<domain>/api/ready` from outside every five minutes, up to three times before it rings, and tells the alarm chat once in red when the site stops answering and once in green when it answers again; the watch on the server may tell the same. Its run is red while the site does not answer. It needs two secrets of the repository (Settings, Secrets and variables, Actions), with the values of the watch: `ALARM_TELEGRAM_TOKEN` and `ALARM_TELEGRAM_CHAT`; without them every run fails and names them, never their values. The address is the variable `SITE_WATCH_URL` of the repository, `https://quaerentor.com/api/ready` while it is not set. GitHub runs a schedule from the default branch only (`main`), every five minutes at best and often later, and switches it off after 60 days without activity in the repository: enable it again in the Actions tab.
 
 Once, in order. `<address>` is the server's; the commands of Terraform run in `deploy/terraform/hosting`.
 

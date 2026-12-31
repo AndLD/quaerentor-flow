@@ -209,13 +209,15 @@ export interface UsesChange {
   /** The entries that only the bot's user added and nobody reviewed, to make private; one that was reviewed, or is private, is left. */
   readonly makePrivate?: readonly string[]
   readonly remove?: readonly string[]
+  /** The sites (registrable domains) that the user took off the bot with this change: the runs never add them again (28.8). */
+  readonly dismiss?: readonly string[]
 }
 
 /** Writes a change of the bot's uses in the transaction that holds the bot's row; the bot's version is the caller's. */
 export async function applyUses(
   transaction: Transaction,
   botId: string,
-  { add = [], setPrivate = [], makePrivate = [], remove = [] }: UsesChange,
+  { add = [], setPrivate = [], makePrivate = [], remove = [], dismiss = [] }: UsesChange,
   at: Date
 ): Promise<void> {
   if (add.length > 0) {
@@ -246,6 +248,12 @@ export async function applyUses(
   }
   if (remove.length > 0) {
     await transaction.libraryUse.deleteMany({ where: { botId, entryId: { in: [...remove] } } })
+  }
+  if (dismiss.length > 0) {
+    await transaction.botDismissed.createMany({
+      data: dismiss.map((domain) => ({ botId, domain, createdAt: at })),
+      skipDuplicates: true
+    })
   }
   // A source that is private now leaves the update that waits for a review, in this transaction (I-210); only an added or marked use can make one so
   if (add.length > 0 || setPrivate.length > 0 || makePrivate.length > 0)

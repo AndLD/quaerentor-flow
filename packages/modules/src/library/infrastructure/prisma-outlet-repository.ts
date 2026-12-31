@@ -40,6 +40,11 @@ export class PrismaOutletRepository implements OutletRepository {
     }))
   }
 
+  async dismissedBy(botId: string): Promise<string[]> {
+    const rows = await this.database.botDismissed.findMany({ where: { botId }, select: { domain: true } })
+    return rows.map(({ domain }) => domain)
+  }
+
   async updateFound(botId: string, entryId: string, found: FoundOutlet): Promise<void> {
     await this.database.libraryUse.updateMany({ where: { botId, entryId }, data: columnsOf(found) })
   }

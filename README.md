@@ -38,7 +38,7 @@ Ukrainian and English. The people who run the service have their own pages to lo
 
 ## Where it runs
 
-On one rented server in Oracle's cloud, at <https://quaerentor.dpdns.org>. The data is kept in a database at Neon, and Amazon Cognito
+On one rented server at Amazon Web Services in Frankfurt, at <https://quaerentor.com>; the users' files and the backups are in Oracle's storage. The data is kept in a database at Neon, and Amazon Cognito
 handles the sign-in. The first version, a single bot for one channel, still runs on its own until that channel moves to the service.
 
 ## What it is built with

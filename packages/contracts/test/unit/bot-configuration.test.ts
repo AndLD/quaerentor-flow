@@ -676,3 +676,19 @@ describe('the language of a bot in a language that is in preview (task 26.1)', (
     }
   )
 })
+
+describe("a bot's own checkbox of new sources (28.8)", () => {
+  type WithOutlets = { sources: { outlets: Record<string, unknown> } }
+  const withCheckbox = (value?: unknown): unknown => {
+    const configuration = clone(owner) as WithOutlets
+    if (value === undefined) delete configuration.sources.outlets['addByItself']
+    else configuration.sources.outlets['addByItself'] = value
+    return configuration
+  }
+
+  it('is on for a configuration stored before it, is kept when it is off, and takes no other value', () => {
+    expect(botConfigurationSchema.parse(withCheckbox()).sources.outlets.addByItself).toBe(true)
+    expect(botConfigurationSchema.parse(withCheckbox(false)).sources.outlets.addByItself).toBe(false)
+    expect(botConfigurationSchema.safeParse(withCheckbox('no')).success).toBe(false)
+  })
+})
