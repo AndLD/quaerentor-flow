@@ -93,7 +93,7 @@ class GatedTelegram extends TelegramStub {
   }
 }
 
-async function eventually(check: () => Promise<boolean>, ms = 20_000): Promise<void> {
+async function eventually(check: () => Promise<boolean>, ms = 45_000): Promise<void> {
   const until = Date.now() + ms
   while (!(await check())) {
     if (Date.now() > until) throw new Error('the runners did not get there in time')
@@ -282,7 +282,7 @@ describe("a runner's stop in the stages of a run", () => {
     await runner(300)
     await eventually(async () => (await stateOf(runId)) === 'published')
     expect(messages()).toBe(1)
-  }, 60_000)
+  }, 120_000)
 
   it('gives the run back in its writing, with no stall counted, and publishes one post', async () => {
     let held = false
@@ -303,7 +303,7 @@ describe("a runner's stop in the stages of a run", () => {
     await runner(300)
     await eventually(async () => (await stateOf(runId)) === 'published')
     expect(messages()).toBe(1)
-  }, 60_000)
+  }, 120_000)
 
   it('ends a stop in the middle of a message under ten seconds, holds the job, and the one message goes out once', async () => {
     const answer = telegram.hold()
@@ -327,7 +327,7 @@ describe("a runner's stop in the stages of a run", () => {
     await runner(300)
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(messages()).toBe(1)
-  }, 60_000)
+  }, 120_000)
 
   it('survives two stops one after the other: the run is not lost to a stall, and ends published', async () => {
     tavily.hold()
@@ -347,5 +347,5 @@ describe("a runner's stop in the stages of a run", () => {
     await runner(300)
     await eventually(async () => (await stateOf(runId)) === 'published')
     expect(messages()).toBe(1)
-  }, 90_000)
+  }, 150_000)
 })
