@@ -7,6 +7,7 @@ import {
   type JobQueue,
   type QueueCounts,
   type QueueMemory,
+  type QueueStop,
   type QueueDefinition,
   REVIEW_STATE,
   RUN_STATE,
@@ -105,6 +106,10 @@ export class RecordingQueue implements JobQueue {
 
   isReachable(): Promise<boolean> {
     return Promise.resolve(true)
+  }
+
+  stop(): Promise<QueueStop> {
+    return this.inner.stop()
   }
 
   close(): Promise<void> {

@@ -24,6 +24,7 @@ export {
   type Answer
 } from './tokens.js'
 export { isMaintenanceExempt, MaintenanceExempt } from './maintenance-exempt.js'
+export { QueueAtShutdown } from './queue-at-shutdown.js'
 export { stopAtTheSignal } from './stop-at-the-signal.js'
 export { ZodValidationPipe } from './zod-validation.pipe.js'
 export {

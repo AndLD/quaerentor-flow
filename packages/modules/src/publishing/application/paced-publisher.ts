@@ -1,13 +1,25 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { telegramTargetOf } from '@quaerentor/contracts'
-import type { Clock } from '@quaerentor/kernel'
+import { type Clock, StopRequested, stopSignal, throwIfStopping } from '@quaerentor/kernel'
 import type { DeliveryMessage } from '../domain/delivery.js'
 import { MessageNotSent, type NetworkPublisher } from './network-publisher.js'
 
-/** A wait, which a test passes over. */
-export type Pause = (ms: number) => Promise<void>
+/** A wait, which a test passes over; one given a signal ends when it aborts, by rejecting. */
+export type Pause = (ms: number, signal?: AbortSignal) => Promise<void>
 
-export const sleepFor: Pause = (ms) => sleep(ms)
+export const sleepFor: Pause = (ms, signal) => sleep(ms, undefined, signal === undefined ? undefined : { signal })
+
+/** Waits for `ms` unless the process stops meanwhile, which ends the work of the job at this point (I-249). */
+async function restUnlessStopped(pause: Pause, ms: number): Promise<void> {
+  const signal = stopSignal()
+  try {
+    await pause(ms, signal)
+  } catch (error) {
+    if (signal?.aborted === true) throw new StopRequested()
+    throw error
+  }
+  throwIfStopping()
+}
 
 /** Telegram's limits of a bot's messages to one chat: about one a second, and twenty a minute to a group or a channel. */
 export const MESSAGE_GAP_MS = 1100
@@ -67,10 +79,12 @@ export class PacedPublisher implements NetworkPublisher {
   send(token: string, chat: string, message: DeliveryMessage): Promise<number> {
     return sendingAgain(
       async () => {
+        // The point where a stop is let in: no message goes out after it, and one that is out has its id saved before the next is asked for
+        throwIfStopping()
         await this.turn(token, chat)
         return this.network.send(token, chat, message)
       },
-      this.pause,
+      (ms) => restUnlessStopped(this.pause, ms),
       ({ retryAfterMs }) => retryAfterMs,
       LONGEST_WAIT_MS
     )
@@ -96,7 +110,7 @@ export class PacedPublisher implements NetworkPublisher {
       ofBot === undefined ? now : ofBot + BOT_GAP_MS,
       oldestOfFull === undefined ? now : oldestOfFull + GROUP_WINDOW_MS
     )
-    if (openAt > now) await this.pause(openAt - now)
+    if (openAt > now) await restUnlessStopped(this.pause, openAt - now)
     const at = this.clock.now().getTime()
     this.sent.set(key, [...recent, at].slice(-GROUP_MESSAGES))
     this.lastOfBot.set(botId, at)

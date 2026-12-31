@@ -44,6 +44,7 @@ import {
   LOGGER,
   DATABASE,
   JOB_QUEUE,
+  QueueAtShutdown,
   REDIS_URL,
   RESOURCE_SAMPLES,
   RUN_SETTINGS,
@@ -150,6 +151,11 @@ export class AppModule {
       { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret },
       { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic }
     ]
-    return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
+    return {
+      module: AppModule,
+      global: true,
+      providers: [...providers, QueueAtShutdown],
+      exports: providers.map((provider) => provider.provide)
+    }
   }
 }

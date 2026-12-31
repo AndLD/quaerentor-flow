@@ -48,6 +48,12 @@ export interface QueueCounts {
   readonly consumers: number
 }
 
+/** What a stop did to the jobs at work: how many it gave back to the queue, and how many it left held by their locks. */
+export interface QueueStop {
+  readonly givenBack: number
+  readonly held: number
+}
+
 /** The bytes the queue's server holds, and its limit; none where it has no limit. */
 export interface QueueMemory {
   readonly used: number
@@ -71,9 +77,20 @@ export class PassingFailure extends Error {
 /** How many jobs of each stage's queue one runner handles at once. */
 export type StageConcurrency = Readonly<Record<Stage, number>>
 
+/** What a stop does to a job whose handler has not ended when the wait is over. */
+export const AT_STOP = {
+  /** The job goes back to the queue at once, and the next worker takes it up from the start of its stage. */
+  GiveBack: 'give-back',
+  /** The job stays held by its lock, which the queue takes as a stall later: for a handler that may be in the middle of what cannot be done twice. */
+  Hold: 'hold'
+} as const
+export type AtStop = (typeof AT_STOP)[keyof typeof AT_STOP]
+
 export interface ConsumeOptions {
   /** How many jobs of the queue are handled at once; one without it. */
   readonly concurrency?: number
+  /** What a stop does to a job still at work after the wait it gives; `AT_STOP.GiveBack` without it. */
+  readonly atStop?: AtStop
 }
 
 /**
@@ -110,6 +127,12 @@ export interface JobQueue {
   memory(): Promise<QueueMemory>
   /** Whether the queue's server answers now: what a readiness check asks. */
   isReachable(): Promise<boolean>
+  /**
+   * The process is stopping: no new job is taken, a job at work is let end for a few seconds, and one still at work is given back to the queue, to be
+   * taken up at once by another worker, which is no stall and no try (`AT_STOP`). A second call waits for the first.
+   */
+  stop(): Promise<QueueStop>
+  /** Stops, then closes the connections. */
   close(): Promise<void>
 }
 
