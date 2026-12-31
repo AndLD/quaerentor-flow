@@ -198,6 +198,7 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The usage and limits** of the user's plan, and the **plans** ([plans and limits](./plans-and-limits.md), [billing](./billing.md)).
 - **The notifications** ([notifications](./notifications.md)).
 - **The settings** and **the API keys** (above).
+- **A search in the header** of pages and settings ([below](#the-search-in-the-header)).
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
@@ -226,3 +227,18 @@ The signed-in part of the website, where a user runs their bots. Every page work
   email or shown in the cabinet). Nothing is sent to a user who left the chat, whose account is blocked, for whom the test mode is closed, or
   whose bot has posted for real. Which reminder was sent, and when, is kept and goes in the data export, and nothing of its text. The admins'
   figures show where people stop, and so which reminder is worth its message.
+
+
+### The search in the header
+
+The header of the cabinet and the header of the [admin area](./administration.md#the-search-in-the-header) each have a search of pages and settings, **two
+searches that share one part of the code**: the cabinet's finds the cabinet's alone, and the admin area's the admin area's alone, and neither names a page of the other, an admin included.
+It is not in the header of a page outside the two areas.
+
+- **What it finds:** pages, and the settings inside them (a card, a section, a field worth its own link), by the name, by the words of its description and by a few other words that people use for it. It finds **no data**: no post, source or user by its text. The one exception is the user's **own bots, by their names**, since the settings of a bot are reached through it (the bots shared with them too).
+- **What the user may open, and no more:** the list is cut **on the server**, so that the browser never gets the name of a page that its user may not open. A place of a bot asks what the user is to the bot (a viewer, an editor, a manager, the owner), their plan (a limit that is zero hides what it gives, such as the sharing of a bot) and the switches of the service (the [bots library](./bots-library.md) while it is off). The pages go on checking for themselves: the search gives no access.
+- **In a bot:** on the page of a bot its own settings come first; elsewhere a setting of a bot leads straight to the bot when the user has one to go to, and asks which bot when there are several.
+- **The suggestions:** from the first letters, at once, about eight, each with the name, the path to it ("Bot, Search, Topics") and the matched part marked. The list is asked of the server once, when the search is first used, and every letter is matched in the browser: **what is typed is neither sent nor kept.** Small slips and the endings of words are forgiven, in the six languages. With nothing found it says so.
+- **The link** leads to an anchor: the page opens, scrolls to the card, opens it when it is folded, and marks it for a moment. Every card that the search names has a lasting anchor in English, the same in every language (`/app/bots/<id>/search#topics`), so that a link to it can be sent to someone.
+- **By keyboard and on a phone:** `/` or Ctrl or ⌘ + K opens it, the arrows and Enter choose, Esc closes; it is a combobox, and a screen reader is told of the number of suggestions and of the choice. Below 768 pixels it is an icon in the header that opens it over the whole width.
+- **A page that is added** is found when it is built: a test fails for a page of the menu or of the cabinet that has no entry, for an entry that leads to an anchor that its page lacks, and for a text that is missing in a language.

@@ -5659,5 +5659,403 @@
     "gone": "Ce lien ne fonctionne pas.",
     "busy": "Trop d’essais. Attendez une minute et rouvrez le lien.",
     "qr": "Code QR : pointez l’appareil photo de votre téléphone dessus pour ouvrir Telegram"
+  },
+  "FinderUi": {
+    "placeholder": "Chercher des pages et des réglages",
+    "label": "Chercher des pages et des réglages",
+    "hint": "Appuyez sur / pour chercher",
+    "open": "Recherche",
+    "close": "Fermer la recherche",
+    "none": "Rien trouvé",
+    "loading": "Chargement…",
+    "failed": "La recherche n’est pas disponible pour le moment.",
+    "count": "{count, plural, one {# suggestion} many {# suggestions} other {# suggestions}}",
+    "chooseBot": "Quel bot ?",
+    "bots": "Bots"
+  },
+  "Finder": {
+    "bot": "Bot",
+    "entries": {
+      "admin": {
+        "name": "Vue d’ensemble",
+        "text": "La première page de l’espace d’administration",
+        "words": "accueil début principal état"
+      },
+      "admin-dashboard": {
+        "name": "Tableau de bord",
+        "text": "État du service, exécutions, files et usage",
+        "words": "surveillance santé graphiques alertes"
+      },
+      "admin-dashboard-queues": {
+        "name": "Files d’attente",
+        "text": "Les files du service et leurs tâches",
+        "words": "tâches travailleurs échecs attente"
+      },
+      "admin-roles": {
+        "name": "Rôles",
+        "text": "Les rôles comme ensembles de permissions",
+        "words": "permissions droits accès catalogue"
+      },
+      "admin-admins": {
+        "name": "Administrateurs",
+        "text": "Donner ou retirer les rôles d’un utilisateur",
+        "words": "administrateurs modérateurs équipe accorder retirer"
+      },
+      "admin-users": {
+        "name": "Utilisateurs",
+        "text": "Tous les inscrits, leurs bots et limites",
+        "words": "comptes personnes blocage limites recherche email"
+      },
+      "admin-readers": {
+        "name": "Lecteurs",
+        "text": "Liens qui donnent aux lecteurs les posts d’un bot",
+        "words": "abonnés invitation lecteurs audience"
+      },
+      "admin-deletions": {
+        "name": "Suppressions",
+        "text": "Comptes dont la suppression est en cours",
+        "words": "supprimer effacer comptes rgpd"
+      },
+      "admin-signup": {
+        "name": "Inscription",
+        "text": "Ouvrir ou fermer l’inscription, la liste d’attente",
+        "words": "inscription liste attente invitation plafond"
+      },
+      "admin-signup-switches": {
+        "name": "Les interrupteurs",
+        "text": "Activer ou couper l’inscription et la liste d’attente",
+        "words": "inscription ouvrir fermer plafond"
+      },
+      "admin-signup-admit-next": {
+        "name": "Faire entrer les suivants",
+        "text": "Faire entrer les prochaines personnes de la liste d’attente",
+        "words": "admettre approuver accepter file"
+      },
+      "admin-bots": {
+        "name": "Bots",
+        "text": "Tous les bots de tous les utilisateurs",
+        "words": "recherche trouver inspecter pause configuration"
+      },
+      "admin-bots-library": {
+        "name": "Bibliothèque de bots",
+        "text": "La bibliothèque publique de bots : revue et blocages",
+        "words": "galerie publication modération blocage"
+      },
+      "admin-posts": {
+        "name": "Publications",
+        "text": "Les posts faits par les bots",
+        "words": "messages publiés textes recherche"
+      },
+      "admin-queues": {
+        "name": "Files d’attente",
+        "text": "Les files, leurs tâches et les lettres mortes",
+        "words": "tâches échecs relance bloquées"
+      },
+      "admin-runners": {
+        "name": "Groupes d’exécuteurs",
+        "text": "Les groupes d’exécuteurs qui prennent les tâches",
+        "words": "workers serveurs capacité"
+      },
+      "admin-data-requests": {
+        "name": "Demandes de données",
+        "text": "Les demandes de données des bots et les domaines appelés",
+        "words": "api récupération hôtes blocage urls"
+      },
+      "admin-data-requests-domains": {
+        "name": "Domaines appelés",
+        "text": "Les domaines appelés par les demandes de données",
+        "words": "hôtes échecs refus blocage"
+      },
+      "admin-outside-sources": {
+        "name": "Sources externes",
+        "text": "Sources extérieures et les serveurs qui les récupèrent",
+        "words": "flux rss api externes récupération"
+      },
+      "admin-outside-sources-fetching-servers": {
+        "name": "Serveurs de récupération",
+        "text": "Les serveurs qui récupèrent pages et flux pour les bots",
+        "words": "récupérateurs proxy adresse ssrf"
+      },
+      "admin-search": {
+        "name": "Recherche",
+        "text": "Médias, réglages de recherche et revue des sources",
+        "words": "médias tavily domaines sites actualités"
+      },
+      "admin-search-take-sources": {
+        "name": "Ajout de nouvelles sources",
+        "text": "Les bots ajoutent-ils les sites de leurs actualités à leurs sources",
+        "words": "automatique découvrir flux médias"
+      },
+      "admin-library": {
+        "name": "Bibliothèque de sources",
+        "text": "La bibliothèque de sources que les bots peuvent choisir",
+        "words": "catalogue suggérées sites flux revue"
+      },
+      "admin-content": {
+        "name": "Visibilité des pages",
+        "text": "Quelles pages publiques tout le monde voit",
+        "words": "masquer afficher projet social bibliothèque interrupteur"
+      },
+      "admin-website": {
+        "name": "Textes du site",
+        "text": "Les textes de la page d’accueil et du site",
+        "words": "textes accueil modifier langues"
+      },
+      "admin-legal": {
+        "name": "Pages juridiques",
+        "text": "Conditions, politique de confidentialité et mentions du propriétaire",
+        "words": "conditions confidentialité politique versions publication"
+      },
+      "admin-maintenance": {
+        "name": "Maintenance",
+        "text": "Fermer le site pour une maintenance planifiée",
+        "words": "indisponibilité hors ligne fermé planning"
+      },
+      "admin-maintenance-start": {
+        "name": "Lancer une maintenance",
+        "text": "Lancer ou planifier une maintenance avec un avis",
+        "words": "indisponibilité hors ligne fermer début"
+      },
+      "admin-defaults": {
+        "name": "Valeurs par défaut",
+        "text": "Ce avec quoi démarrent les nouveaux bots et plans",
+        "words": "préréglages plans limites planning défauts quotas"
+      },
+      "admin-defaults-presets": {
+        "name": "Préréglages de limites",
+        "text": "Créer des préréglages de limites pour les utilisateurs",
+        "words": "plans quotas augmenter lot"
+      },
+      "admin-notices": {
+        "name": "Avis",
+        "text": "Envoyer un avis à tous les utilisateurs",
+        "words": "annonce message diffusion cloche email"
+      },
+      "admin-notices-write": {
+        "name": "Rédiger l’avis",
+        "text": "Rédiger le texte d’un avis dans chaque langue",
+        "words": "annonce diffusion composer"
+      },
+      "admin-emails": {
+        "name": "E-mails",
+        "text": "Les emails envoyés par le service",
+        "words": "journal envoyés livraison codes ses"
+      },
+      "admin-analytics": {
+        "name": "Statistiques d’audience",
+        "text": "Visites et usage du site",
+        "words": "statistiques umami trafic pages vues"
+      },
+      "admin-audit": {
+        "name": "Journal d’audit",
+        "text": "Qui a changé quoi dans l’espace d’administration",
+        "words": "historique journal modifications trace admins"
+      },
+      "cabinet": {
+        "name": "Aperçu",
+        "text": "La première page du cabinet",
+        "words": "accueil début principal"
+      },
+      "cabinet-bots": {
+        "name": "Bots",
+        "text": "Vos bots et leur liste",
+        "words": "liste mes bot bots"
+      },
+      "cabinet-bots-new-bot": {
+        "name": "Créer un bot à la main",
+        "text": "Créer un nouveau bot à partir de son nom et de ses sujets",
+        "words": "créer nouveau ajouter bot"
+      },
+      "cabinet-keys": {
+        "name": "Clés API",
+        "text": "Vos clés de recherche et du modèle",
+        "words": "clé jeton gemini tavily api fournisseur"
+      },
+      "cabinet-settings": {
+        "name": "Réglages",
+        "text": "Votre profil, langue, fuseau horaire et données",
+        "words": "compte profil préférences options"
+      },
+      "cabinet-settings-profile": {
+        "name": "Profil",
+        "text": "Votre nom, email et image",
+        "words": "nom avatar photo email image"
+      },
+      "cabinet-settings-preferences": {
+        "name": "Langue et fuseau horaire",
+        "text": "La langue du service et votre fuseau horaire",
+        "words": "langue locale fuseau horloge traduire"
+      },
+      "cabinet-settings-telegram": {
+        "name": "Telegram",
+        "text": "Lier votre compte Telegram au service",
+        "words": "telegram chat messagerie lier connecter"
+      },
+      "cabinet-settings-your-data": {
+        "name": "Vos données et votre compte",
+        "text": "Télécharger vos données ou supprimer votre compte",
+        "words": "export télécharger supprimer compte rgpd"
+      },
+      "cabinet-settings-security": {
+        "name": "Sécurité",
+        "text": "Les moyens de connexion et vos sessions",
+        "words": "connexion mot de passe protection double facteur"
+      },
+      "cabinet-settings-security-password": {
+        "name": "Mot de passe",
+        "text": "Définir ou changer votre mot de passe",
+        "words": "changer réinitialiser secret"
+      },
+      "cabinet-settings-security-authenticator": {
+        "name": "Application d’authentification",
+        "text": "Une seconde étape de connexion par code",
+        "words": "2fa double facteur code totp"
+      },
+      "cabinet-settings-security-sessions": {
+        "name": "Sessions",
+        "text": "Où vous êtes connecté, et la déconnexion",
+        "words": "appareils déconnexion actives navigateurs"
+      },
+      "cabinet-settings-notifications": {
+        "name": "Notifications",
+        "text": "Choisir ce que le service vous signale",
+        "words": "alertes email cloche messages"
+      },
+      "cabinet-bots-library": {
+        "name": "Bibliothèque de bots",
+        "text": "La page publique des bots que les utilisateurs partagent",
+        "words": "public catalogue galerie copier"
+      },
+      "cabinet-bot": {
+        "name": "État et commandes",
+        "text": "L’état d’un bot, sa prochaine exécution et ses actions principales",
+        "words": "aperçu statut pause reprendre interrupteur"
+      },
+      "cabinet-bot-test": {
+        "name": "Post de test",
+        "text": "Essayer le bot avec un post de test avant le vrai travail",
+        "words": "essai aperçu exemple démo test"
+      },
+      "cabinet-bot-controls": {
+        "name": "Marche et arrêt",
+        "text": "Mettre le bot en marche, en pause ou le reprendre",
+        "words": "démarrer arrêter pause reprendre activer"
+      },
+      "cabinet-bot-share": {
+        "name": "Partager le bot",
+        "text": "Inviter des personnes à voir ou modifier le bot",
+        "words": "inviter invité collaborateur éditeur gestionnaire accès"
+      },
+      "cabinet-bot-delete": {
+        "name": "Supprimer le bot",
+        "text": "Supprimer le bot pour de bon",
+        "words": "retirer effacer détruire céder"
+      },
+      "cabinet-bot-channels": {
+        "name": "Canaux",
+        "text": "Où le bot publie",
+        "words": "telegram canal destination chat publication"
+      },
+      "cabinet-bot-channels-connect-channel": {
+        "name": "Connecter un canal",
+        "text": "Ajouter un canal Telegram pour le bot",
+        "words": "telegram ajouter lier jeton chat"
+      },
+      "cabinet-bot-channels-digest": {
+        "name": "Digest",
+        "text": "Comment les posts forment un digest",
+        "words": "résumé message format regroupement"
+      },
+      "cabinet-bot-search": {
+        "name": "Recherche",
+        "text": "Ce que le bot cherche",
+        "words": "critères sujets trouver actualités"
+      },
+      "cabinet-bot-search-topics": {
+        "name": "Sujets",
+        "text": "Les sujets des actualités que le bot cherche",
+        "words": "thèmes mots-clés limites"
+      },
+      "cabinet-bot-search-exclusions": {
+        "name": "Mots à écarter",
+        "text": "Des mots qui écartent une actualité",
+        "words": "exclure stop liste noire ignorer filtre"
+      },
+      "cabinet-bot-sources": {
+        "name": "Sources",
+        "text": "Les sites et flux que le bot lit",
+        "words": "sites flux rss médias domaine"
+      },
+      "cabinet-bot-sources-chosen-sources": {
+        "name": "Sources choisies",
+        "text": "Les sources que vous avez choisies pour le bot",
+        "words": "liste ajouter retirer sites flux"
+      },
+      "cabinet-bot-sources-add-by-itself": {
+        "name": "Ajout de nouvelles sources",
+        "text": "Laisser le bot ajouter de nouvelles sources seul",
+        "words": "automatique découvrir flux"
+      },
+      "cabinet-bot-items": {
+        "name": "Éléments fixes",
+        "text": "Éléments toujours dans le post, et leurs données",
+        "words": "épinglés toujours secrets requêtes de données"
+      },
+      "cabinet-bot-post": {
+        "name": "Post",
+        "text": "À quoi ressemble le post et ce qu’il dit",
+        "words": "modèle format texte style langue"
+      },
+      "cabinet-bot-post-look": {
+        "name": "Aspect du post",
+        "text": "Les émojis, la langue et la forme du post",
+        "words": "emoji style apparence design"
+      },
+      "cabinet-bot-schedule": {
+        "name": "Planning",
+        "text": "Quand le bot s’exécute",
+        "words": "heure heures jours horaire"
+      },
+      "cabinet-bot-schedule-times": {
+        "name": "Heures des exécutions",
+        "text": "Les heures des exécutions du bot",
+        "words": "heures horloge jours quand quotidien"
+      },
+      "cabinet-bot-schedule-retention": {
+        "name": "Durée de conservation des actualités",
+        "text": "Combien de jours les actualités sont conservées",
+        "words": "conservation jours historique supprimer anciennes"
+      },
+      "cabinet-bot-library": {
+        "name": "Page publique",
+        "text": "Montrer le bot dans la bibliothèque de bots, et ses étiquettes",
+        "words": "publication bibliothèque étiquettes public profil"
+      },
+      "cabinet-bot-library-public-profile": {
+        "name": "Profil public",
+        "text": "Le nom, l’image et le texte de la page publique du bot",
+        "words": "publication visibilité profil image interrupteur"
+      },
+      "cabinet-bot-keys": {
+        "name": "Clés du bot",
+        "text": "Les clés avec lesquelles le bot travaille",
+        "words": "api tavily gemini jeton fournisseur"
+      },
+      "cabinet-bot-runs": {
+        "name": "Exécutions",
+        "text": "La liste des exécutions du bot et de leurs posts",
+        "words": "historique journal résultats posts"
+      },
+      "cabinet-bot-versions": {
+        "name": "Versions",
+        "text": "L’historique des changements des réglages du bot",
+        "words": "historique modifications révisions annuler journal"
+      },
+      "cabinet-bot-draft": {
+        "name": "Brouillon",
+        "text": "Réglages modifiés mais pas encore publiés",
+        "words": "modifications non publiées publier abandonner"
+      }
+    }
   }
 }

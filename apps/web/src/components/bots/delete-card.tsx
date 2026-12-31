@@ -27,7 +27,7 @@ export function DeleteCard({ botId, name }: { botId: string; name: string }): JS
   })
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="delete" title={t('title')} lead={t('lead')}>
       {confirming ? (
         <div role="group" aria-label={t('confirm', { name })} className="grid gap-3">
           <p>{t('confirm', { name })}</p>

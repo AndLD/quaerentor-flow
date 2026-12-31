@@ -106,7 +106,7 @@ function HostsCard({
       : [])
   ]
   return (
-    <SettingsCard title={t('hostsTitle')} lead={t('hostsLead', { days: hosts.days })}>
+    <SettingsCard id="domains" title={t('hostsTitle')} lead={t('hostsLead', { days: hosts.days })}>
       {hosts.hosts.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('noCalls')}</p>
       ) : (
