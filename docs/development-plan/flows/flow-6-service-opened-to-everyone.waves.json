@@ -72,6 +72,9 @@
     ["28.9"],
     ["10s"],
     ["16.13"],
+    ["I-243", "I-244"],
+    ["I-245"],
+    ["10w"],
     ["12"]
   ],
   "areas": {
@@ -259,6 +262,9 @@
     "I-241": ["web: admin defaults", "web: admin dashboard", "web: admin limits of a user"],
     "I-239": ["modules: sources of a run"],
     "I-240": ["web: admin readers"],
-    "I-242": ["web: privacy policy"]
+    "I-242": ["web: privacy policy"],
+    "I-243": ["modules: public profile", "web: public page of a bot"],
+    "I-244": ["deploy: server messages"],
+    "I-245": ["modules: alarm chat", "web: admin alarm chat", "deploy: server messages"]
   }
 }

@@ -4203,3 +4203,70 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done. #885, squash 882304f1, 21 checks green, the tree of the merge equal to the head of the pull request
 - **For the note of the release:** Bing News is a source that a bot's user may switch on, off in every bot. **Before going back to `0.2.15`** the owner runs `docs/operations/going-back-bing-news.sql`: a bot that ever had Bing News on is not read by `0.2.15`
 - **For I-242:** what is sent to Bing is the words of one query, the market and the time, with no key, cookie or name, from the address of the machine that reads
+
+### 2026-12-30 23:33 — step 10r ended: partial
+- **Unit:** I-241
+- **Status:** done. #886, squash fe3dad91, 21 checks green, the tree of the merge equal to the head of the pull request; one review by Opus of the permissions, two small faults mended
+- **For the note of the release:** the limits of the free tests and the making of presets are on the page Defaults. Going back to `0.2.15` is safe for it
+
+### 2026-12-30 23:33 — decision D0: the first run on the server in AWS is looked at (16.12)
+- The owner ended the maintenance, made a test run to a channel and confirmed the emails of AWS. The run of 23:29 was published in 105 seconds: 12 searches of Google News, none refused; the feed of `sud.ua` answered 403; Tavily answered 432, the limit of the key's plan, after the scheduled runs of the evening had used it on the old server, so not a matter of the move. No other warning
+- **Next:** the runs of 2026-12-31 from 18:06, and the night's backup · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — decision D0: wave 64 done; wave 66 started: 28.7, 28.8, I-242
+- **Units:** 28.7, 28.8, I-242. Row 65 (16.12) runs beside them and waits for the evening's runs; it changes no file of theirs
+- **Gate:** 5-hour 17% (resets 02:40), weekly 84% (resets 2027-01-03 23:00), the stop at 98%: the row and 28.9 with the cut are expected to fit
+- **Merges of documents** into `develop` wait for the end of the row, since each starts the checks of the open pull requests again
+
+### 2026-12-30 23:33 — decision D1: I-242 names the new place of the servers too
+- **Choice:** the policy says that the servers are at Oracle Cloud, which stopped being true with 16.12. The same new version says Amazon Web Services in Frankfurt for the servers, and Oracle Cloud for the files and the backups, so that users are asked once · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.7
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.8
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** I-242
+
+### 2026-12-30 23:36 — decision D3: `quaerentor.com` is bought and connected now, before `0.2.16` (16.13)
+- **By the owner, on 2026-12-30:** "Let's now buy and connect new domain quaerentor.com". This changes the order of step 10u, which stood after the cut 10s: the server's move is made, so the name gets its final address
+- **Found:** the registry holds no such name, so it is free. The way: the owner buys it at Cloudflare, where the old name's DNS is; the two `A` records; `SITE_DOMAIN` and a deployment of `0.2.15`; the callback address of the user pool, the old one kept beside it; the old name redirected for a year by a rule at Cloudflare, with no code · **Decided by:** owner (now), orchestrator (the way)
+
+### 2026-12-31 00:08 — step 10u started
+- **Unit:** 16.13
+- **Made, with the owner's word:** `quaerentor.com` is bought by the owner at Cloudflare (to 2027-12-30) and answers since 2026-12-31 00:07: `SITE_DOMAIN` changed and `0.2.15` deployed again from `release/0.2.15` (run 52849043944, the job of 0.1.1 skipped, its container not restarted; the branch allowed for it and taken off the list again)
+- **Checked from outside:** the domain, `www` with its path and query kept, `/api/ready`, the pages, certificates to 2027-03-30, the sign-in with Google up to Google's page. The callback address was added to the client of production's user pool by AWS's API, the old one kept, no other field changed. The watch from outside asks the new name (`SITE_WATCH_URL`), and the server's watch has the new day of the domain
+- **Open:** the redirect of the old name, a rule at Cloudflare that the owner makes, until which the old address shows an error; a sign-in by the owner; the old name in the README, the guides, `site-watch.yml` and the pool's Terraform values; what BotFather and the service's Telegram bot hold of it; HSTS after a week; the old callback address taken out after that
+
+### 2026-12-31 01:24 — decision D0: the old name leads to the new one (16.13)
+- The owner made the redirect at Cloudflare: a rule for every request of `quaerentor.dpdns.org`, 301 to the same path of `quaerentor.com` with the query kept, both `A` records of the old name proxied. Checked from outside: the domain and `www`, http and https, a path, a query. No code and no release were needed. The records of the new name stay unproxied
+- **It holds** as long as the old name is registered and at Cloudflare: for a year, by the task · **Decided by:** owner
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** I-242
+- **Status:** done. #899, squash bedfa98b, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** every user is asked to accept the privacy policy of 2026-12-31 at the next visit, and once more after a way back and forth. The cut moves the version if the day is another: the log of the issue lists the seven places
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** 28.7
+- **Status:** done. #900, squash 5f841014, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** the page Defaults has the search services of a new bot. One migration, `20270107120000_new_bot_search`. **The way back is heavier than by 28.6 alone:** every bot made on `0.2.16` holds a source of Bing News, off, which `0.2.15` cannot read, so `docs/operations/going-back-bing-news.sql` is needed for each of them
+- **Usage:** 5-hour 49% (resets 02:40), weekly 88%
+
+### 2026-12-31 01:24 — decision D0: 28.9 starts before row 66 ends
+- **Choice:** it needs 28.7 alone, which is merged, and shares no area with 28.8, the last of row 66 · **Decided by:** orchestrator
+
+### 2026-12-31 01:24 — step 10r started
+- **Unit:** 28.9
+
+### 2026-12-31 01:41 — decision D3: the release `0.2.17` is added: I-243, I-244, I-245
+- **By the owner, on 2026-12-31:** a channel made visible on the public page of a bot, with a link to join and a count of the clicks; the repeated "DEPLOYED" in the alarm chat; every kind of message of that chat switched on and off by an admin with a special permission
+- **Found:** "DEPLOYED" is sent by a deployment and by a way back alone, never by a restart. The three of the night were three deployments of the same version by the orchestrator: standing by, the takeover, the new address
+- **Choice:** steps 10v and 10w, after the cut of `0.2.16` and the domain and before the acceptance, which looks at `0.2.17` too. I-245 comes after I-244, since both change the messages of the server's scripts. The defaults are in the issues: a channel is hidden until its owner shows it, a private one needs a link that the owner gives, the count is of presses with nothing kept of a person, every kind of alarm is on at first
+- **When:** nothing is started. The week's usage is at 88% of the 98% that the flow may use, and `0.2.16` takes the rest, so it is built after the window resets on 2027-01-03 at 23:00 · **Decided by:** owner (the content), orchestrator (the place and the defaults)
+
+### 2026-12-31 01:44 — decision D3: `0.2.17` starts only at the owner's word
+- **By the owner, on 2026-12-31:** "Do not start 0.2.17 yet, I will ask you myself in the right moment"
+- **Choice:** step 10v is ⏸ until they say so; the reset of the week's window starts nothing. This takes the place of "when" in the entry before. `0.2.16` goes on as approved · **Decided by:** owner
