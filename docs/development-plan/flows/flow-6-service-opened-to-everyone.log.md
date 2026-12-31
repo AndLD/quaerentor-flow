@@ -4463,3 +4463,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 22:14 — step 10v started
 - **Unit:** I-245
 - **Executor:** session · **Worker:** `local_7b706297-80a7-475e-a029-cc3552b6f044` (f6-r71-i-245) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 22:40 — decision D0: I-245 is ready to push and waits for the reset of 23:10
+- **Built** at 6e67d88e, #931, reviewed by Opus with nothing that had to be mended; left: the whole tests, its integration and end-to-end specs, the rehearsal
+- **Gate:** 5-hour 91% of the 95% allowed (resets 23:10), weekly 12%
+- **I-249** still waits for the owner's word in its session · **Decided by:** orchestrator
