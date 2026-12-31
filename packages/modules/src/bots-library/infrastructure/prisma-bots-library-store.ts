@@ -36,7 +36,7 @@ import {
   type SourcesView,
   tagKeysOf
 } from '../application/snapshot-content.js'
-import { type ChosenChannel, chosenOf, stillOffered } from '../application/public-channels.js'
+import { type ChosenChannel, chosenOf, type SnapshotChannel, stillOffered } from '../application/public-channels.js'
 import { publicBotWhere } from './public-bot-where.js'
 import { colorOf, EARLIER, keysOf, SNAPSHOT_SELECT, snapshotOf, snapshotsOf } from './snapshot-rows.js'
 
@@ -142,8 +142,8 @@ async function changedByHand(database: Queryable, botId: string, version: number
       select v.version, v.author, v.changes, v.configuration, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
       from bot_versions v where v.bot_id = ${botId}::uuid and v.version >= ${version} order by v.version`
   )
-  const [live] = await database.$queryRaw<{ name: string; description: string | null }[]>(
-    Prisma.sql`select b.name, p.description from bots b left join bot_profiles p on p.bot_id = b.id where b.id = ${botId}::uuid`
+  const [live] = await database.$queryRaw<{ name: string; description: string | null; channels: unknown }[]>(
+    Prisma.sql`select b.name, p.description, p.channels from bots b left join bot_profiles p on p.bot_id = b.id where b.id = ${botId}::uuid`
   )
   // The texts that a snapshot holds beside the settings, as they stand: both versions of a pair are read with them, so that only the settings differ
   const contentOf = (configuration: unknown): string | null => {
@@ -157,7 +157,9 @@ async function changedByHand(database: Queryable, botId: string, version: number
             imageKey: null,
             coverImageKey: null,
             coverColor: null,
-            sources: { shown: [], privateFeeds: new Set() }
+            sources: { shown: [], privateFeeds: new Set() },
+            // The channels that the owner chose, as the versions stand: one put back to live is a change that the public would see (I-243)
+            channels: chosenOf(live?.channels)
           })
         )
       : null
@@ -456,7 +458,9 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       where: { id: botId },
       select: {
         name: true,
-        profile: { select: { description: true, imageKey: true, coverImageKey: true, coverColor: true, channels: true } },
+        profile: {
+          select: { description: true, imageKey: true, coverImageKey: true, coverColor: true, channels: true }
+        },
         versions: { orderBy: { version: 'desc' }, take: 1, select: { version: true, configuration: true } }
       }
     })
@@ -541,7 +545,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       id: row.bot.id,
       snapshot: snapshotOf(snapshot),
       channels: await this.channelsOf(botId),
-      channelIds: await this.channelIdsOf(botId, profileOf(row).channels),
+      channelIds: await this.channelIdsOf(botId, profileOf(row).channels, snapshotOf(snapshot).content?.channels ?? []),
       profile: { ...profileOf(row), publishedAt: row.publishedAt },
       author
     }
@@ -654,9 +658,18 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   }
 
   /** The ids of the channels that the owner has switched on and that are live channels of the bot now (I-243). */
-  private async channelIdsOf(botId: string, chosen: readonly ChosenChannel[]): Promise<string[]> {
+  private async channelIdsOf(
+    botId: string,
+    chosen: readonly ChosenChannel[],
+    snapshot: readonly SnapshotChannel[]
+  ): Promise<string[]> {
     const configuration = chosen.length === 0 ? null : await this.liveConfigurationOf(botId)
-    return configuration === null ? [] : stillOffered(chosen, configuration).map(({ destinationId }) => destinationId)
+    if (configuration === null) return []
+    // The snapshot's channel is the one chosen now only if the destination still has the address it had when the snapshot was made
+    const held = new Map(snapshot.map(({ id, address }) => [id, address]))
+    return stillOffered(chosen, configuration)
+      .filter(({ destinationId, address }) => held.get(destinationId) === address)
+      .map(({ destinationId }) => destinationId)
   }
 
   async publicTagKeys(userId: string): Promise<readonly (readonly string[])[]> {

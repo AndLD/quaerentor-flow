@@ -35,9 +35,10 @@ export interface ChosenChannel {
   readonly link: string
 }
 
-/** A channel as a snapshot holds it: what the page shows and where the press leads. */
+/** A channel as a snapshot holds it: what the page shows and where the press leads. `address` is kept to tell that a destination still is the channel that was chosen; it is never in an answer. */
 export interface SnapshotChannel {
   readonly id: string
+  readonly address: string
   readonly name: string
   readonly link: string
 }
@@ -45,7 +46,9 @@ export interface SnapshotChannel {
 const chosenSchema = z.array(
   z.object({ destinationId: z.string(), address: z.string(), name: z.string(), link: z.string() })
 )
-const snapshotSchema = z.array(z.object({ id: z.string(), name: z.string(), link: z.string() }))
+const snapshotSchema = z.array(
+  z.object({ id: z.string(), address: z.string().default(''), name: z.string(), link: z.string() })
+)
 
 /** The channels of a profile as stored; what cannot be read is none, and nothing is guessed. */
 export function chosenOf(stored: unknown): ChosenChannel[] {
@@ -100,8 +103,7 @@ export function chosenFrom(
     if (channel === undefined) return failed(CHANNEL_REFUSAL.NotOffered)
     if (seen.has(channel.destinationId)) return failed(CHANNEL_REFUSAL.Repeated)
     seen.add(channel.destinationId)
-    const others = configuration.destinations.filter(({ id }) => id !== channel.destinationId)
-    const typed = withoutOwnChannels((input.name ?? '').trim(), ownChannelsPattern(others)).trim()
+    const typed = cleanName(input.name ?? '', configuration, channel).trim()
     if (channel.named) {
       if (input.link !== undefined && input.link !== '') return failed(CHANNEL_REFUSAL.LinkRefused)
       chosen.push({
@@ -125,6 +127,19 @@ export function chosenFrom(
   return succeeded(chosen)
 }
 
+/**
+ * A name that the owner typed, less every channel of the bot that is not shown: the other channels, and the address of this one where it is private (a
+ * channel with a public name is shown by its name, which is no secret).
+ */
+function cleanName(
+  name: string,
+  configuration: Pick<BotConfiguration, 'destinations'>,
+  channel: Pick<OfferedChannel, 'destinationId' | 'named'>
+): string {
+  const hidden = configuration.destinations.filter(({ id }) => channel.named === false || id !== channel.destinationId)
+  return withoutOwnChannels(name.trim(), ownChannelsPattern(hidden))
+}
+
 /** The chosen channels that are still live channels of the bot at the address they were chosen at: one that was taken off the bot, put out of `live` or given another address is not shown. */
 export function stillOffered(
   chosen: readonly ChosenChannel[],
@@ -139,4 +154,10 @@ export const snapshotChannelsFrom = (
   chosen: readonly ChosenChannel[],
   configuration: Pick<BotConfiguration, 'destinations'>
 ): SnapshotChannel[] =>
-  stillOffered(chosen, configuration).map(({ destinationId, name, link }) => ({ id: destinationId, name, link }))
+  stillOffered(chosen, configuration).map(({ destinationId, address, name, link }) => ({
+    id: destinationId,
+    address,
+    // A channel added to the bot after the name was typed is taken out of it too, as it is of every text of a snapshot
+    name: cleanName(name, configuration, { destinationId, named: address.startsWith('@') }),
+    link
+  }))

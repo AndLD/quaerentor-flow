@@ -380,9 +380,15 @@ export class BotsLibrary {
   } | null> {
     const found = isId(botId) ? await this.store.reviewBot(botId) : null
     if (found === null) return null
-    const bot = await this.publicView(found.bot, found.bot.snapshot.fingerprint)
-    if (bot === null) return null
+    const read = await this.publicView(found.bot, found.bot.snapshot.fingerprint)
+    if (read === null) return null
     const shown = found.bot.snapshot
+    // The admin who decides reads where each button leads (no press is counted, and the page of a waiting snapshot has no button that works yet)
+    const links = new Map((shown.content?.channels ?? []).map(({ id, link }) => [id, link]))
+    const bot = {
+      ...read,
+      channels: read.channels.map((channel) => ({ ...channel, join: links.get(channel.id) ?? channel.join }))
+    }
     const against = found.public
     const differences =
       against === null || against.id === shown.id

@@ -140,6 +140,30 @@ describe('the Telegram channels that a bot may show on its public page (I-243)',
       expect(chosen).toMatchObject({ ok: true, value: [{ name: expect.not.stringContaining('news_channel') }] })
     })
 
+    it('takes the address of a private channel out of its own name, which a public name is not', () => {
+      const chosen = chosenFrom(configuration(NAMED, PRIVATE), [
+        { destinationId: 'club', name: 'Club -1001234567890', link: INVITE },
+        { destinationId: 'news', name: 'News @news_channel' }
+      ])
+      expect(chosen).toMatchObject({
+        ok: true,
+        value: [{ name: 'Club [channel]' }, { name: 'News @news_channel' }]
+      })
+    })
+
+    it('takes a channel that the bot got after the name was typed out of the name when the snapshot is made', () => {
+      const chosen = [
+        {
+          destinationId: 'news',
+          address: '@news_channel',
+          name: 'News, also @later_channel',
+          link: 'https://t.me/news_channel'
+        }
+      ]
+      const later = destination('later', '@later_channel')
+      expect(snapshotChannelsFrom(chosen, configuration(NAMED, later))[0]?.name).toBe('News, also [channel]')
+    })
+
     it('shortens a name that is too long', () => {
       const chosen = chosenFrom(configuration(NAMED), [{ destinationId: 'news', name: 'x'.repeat(64) }])
       expect(chosen).toMatchObject({ ok: true, value: [{ name: 'x'.repeat(64) }] })
@@ -172,10 +196,10 @@ describe('the Telegram channels that a bot may show on its public page (I-243)',
     it('puts into a snapshot the name and the link, never the address of the channel', () => {
       const made = snapshotChannelsFrom(chosen, configuration(NAMED, PRIVATE))
       expect(made).toEqual([
-        { id: 'news', name: 'News', link: 'https://t.me/news_channel' },
-        { id: 'club', name: 'Club', link: INVITE }
+        { id: 'news', address: '@news_channel', name: 'News', link: 'https://t.me/news_channel' },
+        { id: 'club', address: '-1001234567890', name: 'Club', link: INVITE }
       ])
-      expect(JSON.stringify(made)).not.toContain('-1001234567890')
+      expect(JSON.stringify(made.map(({ id, name, link }) => ({ id, name, link })))).not.toContain('-1001234567890')
     })
   })
 

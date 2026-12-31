@@ -224,3 +224,40 @@ export async function publishInLibrary(page: Page, botId: string, entry: Library
   })
   if (!published.ok()) throw new Error(`The publishing of a test bot failed: ${String(published.status())}`)
 }
+
+/**
+ * Gives a bot two live Telegram channels (I-243): `news` by a public name and `club`, a private one. They are the only ones, and no token is needed to
+ * show them: the page of the library offers a channel by its address and its mode.
+ */
+export async function withLiveChannels(page: Page, botId: string): Promise<void> {
+  const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
+    version: number
+    configuration: object
+  }
+  const template = {
+    header: { text: 'News of {date}', style: 'bold' },
+    topic: { text: '{icon} {name}', style: 'bold' },
+    topicPart: { text: '{name}', style: 'plain' },
+    item: { text: '{emoji} {title} · {source}', style: 'plain', linked: 'source' },
+    footer: [{ text: '#first', style: 'plain' }]
+  }
+  const destination = (id: string, channel: string): object => ({
+    id,
+    network: 'telegram',
+    channel,
+    mode: 'live',
+    template
+  })
+  const saved = await page.request.put(`/api/bots/${botId}`, {
+    data: {
+      version: bot.version,
+      configuration: {
+        ...bot.configuration,
+        destinations: [destination('news', '@energy_news_channel'), destination('club', '-1001234567890')]
+      }
+    }
+  })
+  if (!saved.ok()) {
+    throw new Error(`The giving of channels to a test bot failed: ${String(saved.status())} ${await saved.text()}`)
+  }
+}

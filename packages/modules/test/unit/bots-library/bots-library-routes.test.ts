@@ -498,7 +498,10 @@ describe('the routes of the bots library (task 25.1)', () => {
     const joining = {} as unknown as ChannelJoin
     const view = { id: BOT } as never
     const open = new PublicBotsController({ publicBot: () => Promise.resolve(view) } as unknown as BotsLibrary, joining)
-    const closed = new PublicBotsController({ publicBot: () => Promise.resolve(null) } as unknown as BotsLibrary, joining)
+    const closed = new PublicBotsController(
+      { publicBot: () => Promise.resolve(null) } as unknown as BotsLibrary,
+      joining
+    )
 
     expect(await open.read(BOT)).toBe(view)
     await expect(closed.read(BOT)).rejects.toThrow(NotFoundException)
@@ -507,8 +510,14 @@ describe('the routes of the bots library (task 25.1)', () => {
   it('answers everyone the runs of a public bot, and 404 for any other', async () => {
     const joining = {} as unknown as ChannelJoin
     const runs = { runs: [] }
-    const open = new PublicBotsController({ publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary, joining)
-    const closed = new PublicBotsController({ publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary, joining)
+    const open = new PublicBotsController(
+      { publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary,
+      joining
+    )
+    const closed = new PublicBotsController(
+      { publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary,
+      joining
+    )
 
     expect(await open.runs(BOT)).toBe(runs)
     await expect(closed.runs(BOT)).rejects.toThrow(NotFoundException)

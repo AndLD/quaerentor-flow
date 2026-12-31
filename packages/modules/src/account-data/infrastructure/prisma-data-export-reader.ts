@@ -55,13 +55,13 @@ const exportedProfile = (
   reviewAskedAt: isoOrNull(profile.reviewAskedAt),
   reviewedAt: isoOrNull(profile.reviewedAt),
   ...(chosenOf(profile.channels).length > 0 && {
-    channels: chosenOf(profile.channels).map(({ destinationId, name, link }) => ({
+    channels: chosenOf(profile.channels).map(({ destinationId, name, link }) => ({ destinationId, name, link }))
+  }),
+  ...(presses.length > 0 && {
+    channelPresses: presses.map(({ destinationId, day, presses: count }) => ({
       destinationId,
-      name,
-      link,
-      presses: presses
-        .filter((press) => press.destinationId === destinationId)
-        .map(({ day, presses: count }) => ({ day: day.toISOString().slice(0, 10), presses: count }))
+      day: day.toISOString().slice(0, 10),
+      presses: count
     }))
   })
 })

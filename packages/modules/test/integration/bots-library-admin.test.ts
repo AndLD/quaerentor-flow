@@ -250,11 +250,23 @@ describe('the bots library in the admin area, in the store', () => {
     expect(await order(ADMIN_BOTS_LIBRARY_SORT.Promoted)).toEqual(['Third', 'Second', 'First'])
     const counts = (await admin.search({ sort: ADMIN_BOTS_LIBRARY_SORT.Copies, show: ADMIN_BOTS_LIBRARY_SHOW.Public }))
       .bots[0]
-    expect(counts).toMatchObject({ name: 'Second', likes: 1, copies: 2, copiers: 2 })
+    expect(counts).toMatchObject({ name: 'Second', likes: 1, copies: 2, copiers: 2, channelPresses: 0 })
+    // The presses of the buttons of the channels that owners show (I-243), counted for a bot and summed for the library
+    await database.botChannelPress.createMany({
+      data: [
+        { botId: second, destinationId: 'news', day: new Date('2027-01-08'), presses: 4 },
+        { botId: second, destinationId: 'club', day: new Date('2027-01-09'), presses: 3 },
+        { botId: third, destinationId: 'news', day: new Date('2027-01-09'), presses: 2 }
+      ]
+    })
+    expect(
+      (await admin.search({ sort: ADMIN_BOTS_LIBRARY_SORT.Copies, show: ADMIN_BOTS_LIBRARY_SHOW.Public })).bots[0]
+    ).toMatchObject({ name: 'Second', channelPresses: 7 })
     expect((await admin.search({ show: ADMIN_BOTS_LIBRARY_SHOW.Public })).statistics).toMatchObject({
       likes: 3,
       copies: 3,
-      copiers: 3
+      copiers: 3,
+      channelPresses: 9
     })
     expect(await admin.search({ page: 3, show: ADMIN_BOTS_LIBRARY_SHOW.Public })).toMatchObject({
       bots: [],

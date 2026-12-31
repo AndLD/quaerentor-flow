@@ -370,7 +370,8 @@
       "copies": "Copies faites",
       "copiers": "Personnes qui ont copié",
       "waiting": "En attente de relecture",
-      "changed": "Modifiés depuis la dernière consultation"
+      "changed": "Modifiés depuis la dernière consultation",
+      "channelPresses": "Appuis sur les boutons des chaînes"
     },
     "search": "Recherche",
     "searching": "Recherche en cours…",
@@ -568,7 +569,8 @@
       "boxesOf": "Listes de {name}",
       "position": "n° {place}",
       "listFull": "La liste de la langue « {language} » est pleine : retirez-en d’abord un bot."
-    }
+    },
+    "channelPresses": "Appuis sur les boutons des chaînes"
   },
   "AdminDeletions": {
     "title": "Suppressions",
@@ -1280,7 +1282,8 @@
     "fetcherRefused": "Le serveur a été refusé.",
     "fetchingChanged": "Un autre admin a enregistré les serveurs avant vous.",
     "fetchingUnread": "Une source resterait sans serveur.",
-    "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées."
+    "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées.",
+    "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -2418,6 +2421,25 @@
         "takeBack": "Retirer la mise à jour",
         "takeBackNote": "Cela supprime la mise à jour en attente et rien d’autre : ce que tout le monde voit, les mentions « j’aime », l’historique et les rangs restent, de même que vos modifications dans le bot. Le bouton est de nouveau libre.",
         "sourcesNote": "La bibliothèque montre encore les sources de ce bot telles qu’elles étaient. Une source que vous avez ajoutée, retirée ou marquée privée ne l’atteint que lorsque vous mettez le bot à jour dans celle-ci."
+      },
+      "channels": {
+        "title": "Chaînes Telegram sur la page publique",
+        "lead": "Montrez une chaîne Telegram de ce bot sur sa page de la bibliothèque de bots, avec un bouton pour la rejoindre. Aucun compte n’est nécessaire pour appuyer dessus, et vous n’avez besoin d’aucun admin. Aucune autre chaîne du bot n’est jamais montrée.",
+        "none": "Ce bot n’a aucune chaîne Telegram active à montrer. Une chaîne de test, une chaîne désactivée et le résumé personnel ne sont jamais proposés.",
+        "show": "Montrer cette chaîne sur la page publique",
+        "everyoneSees": "Tout le monde verra le nom de cette chaîne et pourra la rejoindre.",
+        "name": "Nom sur la page",
+        "nameHintNamed": "Laissez vide pour montrer {address}.",
+        "nameHintPrivate": "Le nom que les gens voient. Le service ne peut pas le lire depuis Telegram : saisissez-le.",
+        "nameNeeded": "Saisissez le nom que la page montre.",
+        "link": "Lien d’invitation de la chaîne",
+        "linkHint": "Le lien d’invitation de Telegram qui permet de rejoindre cette chaîne privée : https://t.me/+… ou https://t.me/joinchat/… Rien d’autre n’est accepté.",
+        "linkRefused": "Ce n’est pas un lien d’invitation de Telegram (https://t.me/+… ou https://t.me/joinchat/…).",
+        "anyoneMayJoin": "Quiconque voit la page pourra alors rejoindre cette chaîne privée.",
+        "anonymousWarning": "Ce bot est publié sans le nom de son auteur, mais la chaîne peut malgré tout révéler qui en est l’auteur.",
+        "pressesNote": "Un changement parvient au public avec la prochaine mise à jour du bot dans la bibliothèque, comme la description ; une chaîne que vous désactivez est masquée aussitôt. Les chiffres comptent les appuis sur le bouton, pas les personnes qui ont rejoint.",
+        "presses": "Appuis sur le bouton : {total} au total, {recent} ces {days} derniers jours.",
+        "save": "Enregistrer les chaînes"
       }
     },
     "copied": {
@@ -5231,6 +5253,12 @@
       "lead": "Ce bot enfreint-il les règles ?",
       "link": "Signaler ce bot",
       "subject": "Signalement d’un bot de la bibliothèque de bots : {id}"
+    },
+    "channels": {
+      "title": "Chaînes Telegram de ce bot",
+      "join": "Rejoindre sur Telegram",
+      "joinFor": "Rejoindre {name} sur Telegram",
+      "counted": "Le service compte les appuis sur ce bouton. Il garde un nombre par jour et rien à votre sujet."
     }
   },
   "PublicBotCopy": {
@@ -5272,7 +5300,8 @@
     "templates": "les modèles de publication",
     "requests": "les requêtes de données",
     "sources": "les sources",
-    "other": "d’autres paramètres que le public voit"
+    "other": "d’autres paramètres que le public voit",
+    "public-channels": "les chaînes Telegram montrées sur la page"
   },
   "Invitations": {
     "title": "{owner} vous invite sur le bot « {bot} »",

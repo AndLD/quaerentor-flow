@@ -614,21 +614,17 @@ describe('the data of an account', () => {
       const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
 
       expect(data.botProfiles?.[0]?.channels).toEqual([
-        {
-          destinationId: 'news',
-          name: 'Ann news',
-          link: 'https://t.me/ann_channel',
-          presses: [
-            { day: '2027-01-08', presses: 3 },
-            { day: '2027-01-09', presses: 1 }
-          ]
-        }
+        { destinationId: 'news', name: 'Ann news', link: 'https://t.me/ann_channel' }
+      ])
+      expect(data.botProfiles?.[0]?.channelPresses).toEqual([
+        { destinationId: 'news', day: '2027-01-08', presses: 3 },
+        { destinationId: 'news', day: '2027-01-09', presses: 1 }
       ])
       expect(JSON.stringify(data)).not.toContain('@ann_channel')
       // A profile with no channel switched on has no such part, and the presses of another user's bot are not here
       expect(
         JSON.stringify(dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)))
-      ).not.toContain('"presses":[{"day":"2027-01-08"')
+      ).not.toContain('"day":"2027-01-08"')
       await database.botChannelPress.deleteMany()
       await dropLibrary()
       await database.user.update({ where: { id: ANN }, data: { mayPublish: true, publishDeniedReason: null } })

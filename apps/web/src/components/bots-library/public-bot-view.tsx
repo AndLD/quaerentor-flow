@@ -5,6 +5,7 @@ import { initialsOf } from '@/components/settings/avatar'
 import { LOCALE_NAMES, localeOf } from '@/i18n/locales'
 import { dayText } from '@/lib/bots-library/day'
 import { COVER_CLASSES, NO_COVER_CLASSES } from '@/lib/bots-library/cover'
+import { PublicBotChannels } from './public-bot-channels'
 import { PublicBotRuns } from './public-bot-runs'
 import { PublicBotSettings } from './public-bot-settings'
 import { SafeImage } from './safe-image'
@@ -108,6 +109,7 @@ export function PublicBotView({
               ))}
             </ul>
           )}
+          <PublicBotChannels channels={bot.channels} />
           {(likeAction !== undefined || copyAction !== undefined) && (
             <div className="flex flex-wrap gap-2" data-testid="public-bot-actions">
               {likeAction}

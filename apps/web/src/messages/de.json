@@ -370,7 +370,8 @@
       "copies": "Erstellte Kopien",
       "copiers": "Personen, die kopiert haben",
       "waiting": "Wartet auf eine Prüfung",
-      "changed": "Seit der Ansicht geändert"
+      "changed": "Seit der Ansicht geändert",
+      "channelPresses": "Klicks auf die Kanal-Schaltflächen"
     },
     "search": "Suchen",
     "searching": "Suche läuft …",
@@ -568,7 +569,8 @@
       "boxesOf": "Listen von {name}",
       "position": "{place}.",
       "listFull": "Die Liste der Sprache „{language}“ ist voll: Nehmen Sie zuerst einen Bot heraus."
-    }
+    },
+    "channelPresses": "Klicks auf die Kanal-Schaltflächen"
   },
   "AdminDeletions": {
     "title": "Löschungen",
@@ -1280,7 +1282,8 @@
     "fetcherRefused": "Der Server wurde abgelehnt.",
     "fetchingChanged": "Ein anderer Admin hat die Server zuerst gespeichert.",
     "fetchingUnread": "Eine Quelle bliebe ohne Server.",
-    "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat."
+    "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat.",
+    "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -2418,6 +2421,25 @@
         "takeBack": "Die Aktualisierung zurücknehmen",
         "takeBackNote": "Das löscht die wartende Aktualisierung und sonst nichts: Was alle sehen, die Likes, der Verlauf und die Plätze bleiben, ebenso Ihre Änderungen im Bot. Der Button ist wieder frei.",
         "sourcesNote": "Die Bibliothek zeigt die Quellen dieses Bots noch, wie sie waren. Eine Quelle, die Sie hinzugefügt, entfernt oder als privat markiert haben, erreicht sie erst, wenn Sie den Bot dort aktualisieren."
+      },
+      "channels": {
+        "title": "Telegram-Kanäle auf der öffentlichen Seite",
+        "lead": "Zeigen Sie einen Telegram-Kanal dieses Bots auf seiner Seite in der Bot-Bibliothek, mit einer Schaltfläche zum Beitreten. Zum Drücken braucht niemand ein Konto, und Sie brauchen keinen Admin. Kein anderer Kanal des Bots wird je gezeigt.",
+        "none": "Dieser Bot hat keinen aktiven Telegram-Kanal zum Zeigen. Testkanäle, ausgeschaltete Kanäle und der persönliche Digest werden nie angeboten.",
+        "show": "Diesen Kanal auf der öffentlichen Seite zeigen",
+        "everyoneSees": "Alle sehen den Namen dieses Kanals und können ihm beitreten.",
+        "name": "Name auf der Seite",
+        "nameHintNamed": "Leer lassen, um {address} zu zeigen.",
+        "nameHintPrivate": "Der Name, den die Leute sehen. Der Dienst kann ihn nicht aus Telegram lesen, also tippen Sie ihn ein.",
+        "nameNeeded": "Geben Sie den Namen ein, den die Seite zeigt.",
+        "link": "Einladungslink des Kanals",
+        "linkHint": "Der Telegram-Einladungslink, der diesem privaten Kanal beitreten lässt: https://t.me/+… oder https://t.me/joinchat/… Etwas anderes wird nicht angenommen.",
+        "linkRefused": "Das ist kein Telegram-Einladungslink (https://t.me/+… oder https://t.me/joinchat/…).",
+        "anyoneMayJoin": "Dann kann jeder, der die Seite sieht, diesem privaten Kanal beitreten.",
+        "anonymousWarning": "Dieser Bot ist ohne den Namen seines Autors veröffentlicht, aber der Kanal kann trotzdem verraten, wer der Autor ist.",
+        "pressesNote": "Eine Änderung erreicht die Öffentlichkeit mit der nächsten Aktualisierung des Bots in der Bibliothek, wie die Beschreibung; ein Kanal, den Sie ausschalten, wird sofort verborgen. Die Zahlen zählen Klicks auf die Schaltfläche, nicht die Menschen, die beigetreten sind.",
+        "presses": "Klicks auf die Schaltfläche: {total} insgesamt, {recent} in den letzten {days} Tagen.",
+        "save": "Kanäle speichern"
       }
     },
     "copied": {
@@ -5231,6 +5253,12 @@
       "lead": "Verstößt dieser Bot gegen die Regeln?",
       "link": "Diesen Bot melden",
       "subject": "Meldung eines Bots der Bot-Bibliothek: {id}"
+    },
+    "channels": {
+      "title": "Telegram-Kanäle dieses Bots",
+      "join": "In Telegram beitreten",
+      "joinFor": "{name} in Telegram beitreten",
+      "counted": "Der Dienst zählt die Klicks auf diese Schaltfläche. Er speichert nur eine Zahl pro Tag und nichts über Sie."
     }
   },
   "PublicBotCopy": {
@@ -5272,7 +5300,8 @@
     "templates": "die Beitragsvorlagen",
     "requests": "die Datenabfragen",
     "sources": "die Quellen",
-    "other": "weitere Einstellungen, die die Öffentlichkeit sieht"
+    "other": "weitere Einstellungen, die die Öffentlichkeit sieht",
+    "public-channels": "die Telegram-Kanäle auf der Seite"
   },
   "Invitations": {
     "title": "{owner} lädt Sie zum Bot „{bot}“ ein",

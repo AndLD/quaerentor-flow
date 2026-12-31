@@ -150,16 +150,11 @@ const exportedBotProfileSchema = z.object({
   reviewReason: z.string().nullable(),
   reviewAskedAt: time.nullable(),
   reviewedAt: time.nullable(),
-  /** The Telegram channels the user switched on for the public page (I-243), with the link the button leads to and its presses for each day; absent in the files made before. */
-  channels: z
-    .array(
-      z.object({
-        destinationId: z.string(),
-        name: z.string(),
-        link: z.string(),
-        presses: z.array(z.object({ day: z.string(), presses: z.number().int().nonnegative() }))
-      })
-    )
+  /** The Telegram channels the user switched on for the public page (I-243), with the link the button leads to; absent in the files made before. */
+  channels: z.array(z.object({ destinationId: z.string(), name: z.string(), link: z.string() })).optional(),
+  /** The presses of the buttons of the bot's channels for each channel and day, also of a channel that was switched off since; absent while there are none. */
+  channelPresses: z
+    .array(z.object({ destinationId: z.string(), day: z.string(), presses: z.number().int().nonnegative() }))
     .optional()
 })
 
