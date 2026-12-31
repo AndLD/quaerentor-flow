@@ -4317,3 +4317,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 06:45 — step 10s started
 - **Unit:** 10s
+
+### 2026-12-31 06:46 — decision D0: the old callback address is out of the sign-in (16.13)
+- **Done:** production's client of the user pool allows `https://quaerentor.com/api/session/google/callback` alone, by AWS's API; the client read before and after differs in that one line. The sign-in with Google still starts and reaches Google's page
+- **For the next plan of `deploy/terraform/identity`:** `site_url` is given as `https://quaerentor.com`; the main checkout holds no file of production's values for it, so nothing was changed there
+- **Left of 16.13:** a sign-in with the password (the owner), and HSTS from 2027-01-07
