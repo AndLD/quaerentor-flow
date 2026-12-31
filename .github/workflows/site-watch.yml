@@ -35,9 +35,9 @@ jobs:
           # The newest earlier run of this branch that came to hold something: the success of one of the steps below that name it, one for what
           # the chat was told and one for the copy of the switches of its kinds (I-245). A run that failed before it asked, with a setting missing
           # for one, holds nothing and is passed over. No copy means every kind is sent.
-          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&branch=$GITHUB_REF_NAME&per_page=20" --jq '.workflow_runs[].id')"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-watch.yml/runs?status=completed&branch=$GITHUB_REF_NAME&per_page=20" --jq '.workflow_runs[].id')" || runs=''
           for run in $runs; do
-            steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[].steps[] | "\(.conclusion) \(.name)"')"
+            steps="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[].steps[] | "\(.conclusion) \(.name)"')" || continue
             [ -n "$was" ] || was="$(sed -n 's/^success The chat holds the site as //p' <<<"$steps")"
             [ -n "$switches" ] || switches="$(sed -n 's/^success The copy of the switches is //p' <<<"$steps")"
             [ -z "$was" ] || [ -z "$switches" ] || break

@@ -38,6 +38,9 @@ printf '%s\n' "$switches" | grep -Eq "$copy_shape" || switches=unknown
 
 if [ "$answers" = yes ]; then
   asked="$(curl --silent --fail --max-time 20 "${SWITCHES_URL:-${SITE_URL%/ready}/alarm-switches}" 2>/dev/null)" || asked=''
+  # Only a one-line answer is the list: grep takes a line of several, and the rest would go into the output of the step
+  case "$asked" in *'
+'*) asked='' ;; esac
   if printf '%s\n' "$asked" | grep -Eq '^\{"off":\[("[a-z_]+"(,"[a-z_]+")*)?\]\}$'; then
     switches="$(printf '%s' "$asked" | sed -e 's/^{"off":\[//' -e 's/\]}$//' -e 's/"//g')"
     [ -n "$switches" ] || switches='-'

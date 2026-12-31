@@ -96,12 +96,14 @@ export class Notifications implements Notifier {
         const at = this.clock.now()
         if (!(await this.repository.beginAlarm(name, at))) return this.tellHeld(name, notice, at)
         const chatOn = await this.chatIsOn(notice)
+        // The kind is off: the chat hears the alarm at the next look after it is switched on, if the alarm still goes on. The record comes first, so that
+        // a failure after it leaves the alarm held and never going on with nothing to tell the chat
+        const held = !chatOn && alarmOf(notice) !== undefined
+        if (held) await this.repository.beginAlarm(heldOf(name), at)
         // Admins who could not be told are told at the next look: the alarm is not recorded as going on
         if (!(await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` }, chatOn))) {
           await this.repository.endAlarm(name)
-        } else if (!chatOn) {
-          // The kind is off: the chat hears the alarm at the next look after it is switched on, if the alarm still goes on
-          await this.repository.beginAlarm(heldOf(name), at)
+          if (held) await this.repository.endAlarm(heldOf(name))
         }
       })
     )

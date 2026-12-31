@@ -19,6 +19,8 @@ export interface StoredAlarmSwitch {
 export interface AlarmSwitchStore {
   /** Every switch that was ever set, on or off. */
   all(): Promise<readonly StoredAlarmSwitch[]>
+  /** The names of the kinds that are off, with nothing joined: what the open route reads. */
+  off(): Promise<readonly AlarmKind[]>
   /** Sets one, by the admin of the id, and answers it. */
   set(kind: AlarmKind, enabled: boolean, adminId: string, at: Date): Promise<StoredAlarmSwitch>
 }
@@ -57,7 +59,7 @@ export class AlarmSwitches {
 
   /** The names of the kinds that are off, in the order of the list; what the scripts outside the API read. */
   async off(): Promise<readonly AlarmKind[]> {
-    const off = new Set((await this.store.all()).filter(({ enabled }) => !enabled).map(({ kind }) => kind))
+    const off = new Set(await this.store.off())
     return ALARM_KIND_IDS.filter((kind) => off.has(kind))
   }
 

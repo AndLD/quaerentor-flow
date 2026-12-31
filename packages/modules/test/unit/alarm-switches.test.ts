@@ -33,6 +33,10 @@ class MemorySwitches implements AlarmSwitchStore {
     return this.broken ? Promise.reject(new Error('the store is away')) : Promise.resolve([...this.rows.values()])
   }
 
+  off(): Promise<readonly AlarmKind[]> {
+    return Promise.resolve([...this.rows.values()].filter(({ enabled }) => !enabled).map(({ kind }) => kind))
+  }
+
   set(kind: AlarmKind, enabled: boolean, _adminId: string, at: Date): Promise<StoredAlarmSwitch> {
     const row = { kind, enabled, changedAt: at, changedBy: 'ann@example.com' }
     this.rows.set(kind, row)
@@ -267,6 +271,26 @@ describe('the alarm chat of the API with a kind switched off', () => {
     await notifications.raise('check:a', failing)
 
     expect(posted).toEqual(["🔴 🗝️ The service's Groq key failed its check."])
+  })
+
+  it('holds the alarm before it tells the admins, so that a failure between the two never leaves it going on and unheard', async () => {
+    const { notifications, repository, switches } = setUp()
+    await switches.set('service_check_failed', false, ADMIN)
+    const order: string[] = []
+    const begin = repository.beginAlarm.bind(repository)
+    repository.beginAlarm = (name) => {
+      order.push(name)
+      return begin(name)
+    }
+    const add = repository.add.bind(repository)
+    repository.add = (items) => {
+      order.push('bell')
+      return add(items)
+    }
+
+    await notifications.raise('check:a', failing)
+
+    expect(order).toEqual(['check:a', 'chat-held:check:a', 'bell'])
   })
 
   it('holds one alarm of a kind without holding another of the same kind', async () => {

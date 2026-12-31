@@ -141,6 +141,12 @@ describe('the outside check of the site', () => {
       assert.match(output(), /^told=down\nanswers=no\n/)
     })
 
+    it('takes no answer of several lines for the list, though one of its lines is one, and writes nothing of it to the output', () => {
+      watch({ FAKE_SWITCHES: `${OFF('disk_full')}\ntold=down` })
+
+      assert.equal(output(), 'told=up\nanswers=yes\nswitches=unknown\n')
+    })
+
     it('sends when there is no copy, or one that cannot be read', () => {
       for (const SWITCHES of ['unknown', 'site_not_answering;rm', '{"off":[]}', '']) {
         watch({ FAKE_LOST: '9', SWITCHES })
