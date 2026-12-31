@@ -1,5 +1,6 @@
 import type { BotReviewState, CoverColor, ReviewBasis } from '@quaerentor/contracts'
 import type { OwnerFacts } from './public-rule.js'
+import type { ChosenChannel } from './public-channels.js'
 import type { SnapshotContent, SourcesView } from './snapshot-content.js'
 
 /** Where a snapshot stands (I-199): the one everyone reads, the one that waits for an admin, or a public one that was replaced. */
@@ -44,6 +45,8 @@ export interface StoredProfile {
   readonly updateReason: string | null
   /** The snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203). */
   readonly autoUpdate: boolean
+  /** The Telegram channels its user switched on for the public page (I-243), whether or not they are live channels of the bot now. */
+  readonly channels: readonly ChosenChannel[]
 }
 
 /** A bot of a user with its profile, and the facts about its user that the rule reads. */
@@ -57,6 +60,8 @@ export interface BotWithProfile {
   /** The settings as they are saved now (as they are stored), the version they are, and their fingerprint. */
   readonly live: { readonly configuration: unknown; readonly version: number; readonly fingerprint: string }
   readonly snapshots: BotSnapshots
+  /** The presses of the buttons of the bot's channels by the id of the destination, in all and for the last days (I-243); a channel never pressed is not in it. */
+  readonly presses: ReadonlyMap<string, { readonly total: number; readonly recent: number }>
   readonly owner: OwnerFacts & { readonly publishDeniedReason: string | null; readonly name: string | null }
 }
 
@@ -107,6 +112,8 @@ export interface ProfileChange {
   readonly hideRuns?: boolean
   /** The checkbox of the automatic update (I-203). */
   readonly autoUpdate?: boolean
+  /** The channels switched on, the whole set (I-243); a change of it is a version of the bot made by its user, as a new description is. */
+  readonly channels?: readonly ChosenChannel[]
   /**
    * The save is an automatic update (I-203): it makes its snapshot only if, under the hold of the bot, the checkbox is on, the bot is public, the bot has
    * a version that no snapshot was made of, and no change by hand has come since the public snapshot; else it changes nothing and says `skipped`.
@@ -143,6 +150,11 @@ export interface StoredPublicBot {
    * never shown (a snapshot holds none).
    */
   readonly channels: readonly string[]
+  /**
+   * The ids of the channels of its snapshot that the page offers now (I-243): those its owner has switched on and that are live channels of the bot. A
+   * channel switched off, taken off the bot or put out of `live` is hidden at once, though the snapshot still holds it until the next update.
+   */
+  readonly channelIds: readonly string[]
   readonly profile: StoredProfile & { readonly publishedAt: Date }
   readonly author: { readonly name: string | null; readonly avatarKey: string | null }
 }
@@ -207,6 +219,8 @@ export interface LibraryCount {
   /** How many copies were made of it, and how many users made them (one for a user, however many copies). */
   readonly copies: number
   readonly copiers: number
+  /** How many times the buttons of the bot's channels were pressed, in all (I-243); the admins read it, and the public never does. */
+  readonly presses: number
 }
 
 /** The reader of the counts of likes and copies (task 25.1); every count is zero until a like or a copy is written. */

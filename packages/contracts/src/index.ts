@@ -1371,6 +1371,8 @@ export {
   COVER_COLOR,
   MAX_LIKE_QUESTION,
   MAX_PROFILE_DESCRIPTION_LENGTH,
+  MAX_PUBLIC_CHANNEL_NAME_LENGTH,
+  MAX_PUBLIC_CHANNELS,
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   PUBLISH_BLOCK,
@@ -1412,6 +1414,19 @@ export {
   type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'
+export {
+  isJoinLink,
+  PRESS_DAYS,
+  publicChannelInputSchema,
+  publicChannelLinkOf,
+  publicChannelOfferSchema,
+  publicChannelSchema,
+  publicChannelsInputSchema,
+  TELEGRAM_INVITE_LINK,
+  type PublicChannel,
+  type PublicChannelInput,
+  type PublicChannelOffer
+} from './bots-library/public-channels.js'
 export {
   CARD_DESCRIPTION_LENGTH,
   LIBRARY_ORDER,

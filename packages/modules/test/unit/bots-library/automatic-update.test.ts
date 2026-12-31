@@ -52,9 +52,11 @@ const bot = (
     everPublic: true,
     updateReason: null,
     autoUpdate: true,
+    channels: [],
     ...change.profile
   },
   live: { configuration: ownerConfiguration, version: 2, fingerprint: 'fp-live' },
+  presses: new Map(),
   snapshots: {
     public: change.public === false ? null : snapshot('public-1', SNAPSHOT_STATUS.Public),
     waiting: change.waiting === true ? snapshot('waiting-1', SNAPSHOT_STATUS.Waiting) : null

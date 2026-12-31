@@ -32,5 +32,9 @@ export const MAX_TAG_LENGTH = 24
 /** The longest description a bot's public profile has. */
 export const MAX_PROFILE_DESCRIPTION_LENGTH = 1000
 
+/** The most Telegram channels of a bot that its public page may show (I-243), and the longest name that its owner gives one. */
+export const MAX_PUBLIC_CHANNELS = 10
+export const MAX_PUBLIC_CHANNEL_NAME_LENGTH = 64
+
 /** The folder of the files of the bots' public profiles in the file storage, beside the avatars'. */
 export const BOT_IMAGE_FOLDER = 'bot-images'

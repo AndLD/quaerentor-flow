@@ -40,6 +40,7 @@ model Bot {
   likes          BotLike[]
   /// The copies that were made of this bot
   copiesMade     BotCopy[]          @relation("CopySource")
+  channelPresses BotChannelPress[]
   /// Where this bot was copied from, when it is a copy
   copiedFrom     BotCopy?           @relation("CopyOfBot")
   botInvitations BotInvitation[]

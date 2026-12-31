@@ -4,6 +4,7 @@ import { NO_MANAGER_NOTICES } from '../../support/manager-fakes.js'
 import { API_ERROR_CODE, BOT_REVIEW_STATE, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import { normalizedAddress } from '../../../src/library/index.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import type { ChannelJoin } from '../../../src/bots-library/application/channel-join.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from '../../../src/bots-library/application/library-admin.js'
@@ -63,9 +64,11 @@ const stored = (
     everPublic: false,
     updateReason: null,
     autoUpdate: true,
+    channels: [],
     ...change.profile
   },
   live: { configuration: ownerConfiguration, version: 1, fingerprint: 'fp-live' },
+  presses: new Map(),
   snapshots: { public: null, waiting: null },
   owner: {
     active: true,
@@ -234,6 +237,7 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
           id: BOT,
           snapshot: { id: 'snapshot', status: 'public', madeAt: at, botVersion: 1, fingerprint: 'fp', content },
           channels: [],
+          channelIds: [],
           profile: { ...stored().profile, published: true, publishedAt: at },
           author: { name: 'Ann', avatarKey: null }
         } as const),
@@ -491,18 +495,20 @@ describe('the routes of the bots library (task 25.1)', () => {
   })
 
   it('answers everyone a public bot, and 404 for any other', async () => {
+    const joining = {} as unknown as ChannelJoin
     const view = { id: BOT } as never
-    const open = new PublicBotsController({ publicBot: () => Promise.resolve(view) } as unknown as BotsLibrary)
-    const closed = new PublicBotsController({ publicBot: () => Promise.resolve(null) } as unknown as BotsLibrary)
+    const open = new PublicBotsController({ publicBot: () => Promise.resolve(view) } as unknown as BotsLibrary, joining)
+    const closed = new PublicBotsController({ publicBot: () => Promise.resolve(null) } as unknown as BotsLibrary, joining)
 
     expect(await open.read(BOT)).toBe(view)
     await expect(closed.read(BOT)).rejects.toThrow(NotFoundException)
   })
 
   it('answers everyone the runs of a public bot, and 404 for any other', async () => {
+    const joining = {} as unknown as ChannelJoin
     const runs = { runs: [] }
-    const open = new PublicBotsController({ publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary)
-    const closed = new PublicBotsController({ publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary)
+    const open = new PublicBotsController({ publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary, joining)
+    const closed = new PublicBotsController({ publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary, joining)
 
     expect(await open.runs(BOT)).toBe(runs)
     await expect(closed.runs(BOT)).rejects.toThrow(NotFoundException)
@@ -637,6 +643,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
                 id: BOT,
                 snapshot: { id: BOT, status: 'waiting', madeAt: at, botVersion: 1, fingerprint: 'fp', content },
                 channels: [],
+                channelIds: [],
                 profile: { ...stored().profile, publishedAt: at },
                 author: { name: 'Ann', avatarKey: null }
               }

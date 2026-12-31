@@ -46,7 +46,8 @@ const countOf = (store: { readonly likes: Set<string> }): Pick<LibraryCounts, 'o
           {
             likes: [...store.likes].filter((like) => like.endsWith(`/${id}`) && !like.startsWith(ANN)).length,
             copies: 0,
-            copiers: 0
+            copiers: 0,
+            presses: 0
           }
         ])
       )
