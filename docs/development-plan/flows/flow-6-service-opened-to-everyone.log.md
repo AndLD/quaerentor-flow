@@ -4288,3 +4288,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **If Google News refuses the address of AWS** in the runs: the owner said that a new paid machine at Oracle could be made then. That holds only while the trial lasts, or once that account pays by use, which they have not chosen; Bing News of `0.2.16` and the limits of the reads come first
 - **A small language model on our own server** was talked over on 2026-12-30 and nothing was decided: it is no task
 - **The merge of #903** waits for #898, so that the checks of 28.8 do not start again · **Decided by:** orchestrator
+
+### 2026-12-31 02:27 — decision D3: the search in the header is added to `0.2.17`: I-246
+- **By the owner, on 2026-12-31:** a search of settings and pages in the header of the admin area and of the cabinet, by the permissions of the user, for each area apart, with suggestions while typing that are links with anchors
+- **Found:** nothing of it was planned; few cards of the pages have an anchor, so the task gives them theirs
+- **Choice:** in step 10v, beside I-243 and I-244. The defaults are in the issue: it finds pages and settings and no data, but for the user's own bots by name; the list is cut on the server; what is typed is not sent. `0.2.17` still starts only at the owner's word · **Decided by:** owner (the content), orchestrator (the place and the defaults)

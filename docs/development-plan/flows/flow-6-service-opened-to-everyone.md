@@ -83,7 +83,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | 🟡 |
 | 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | 🟡 |
-| 10v | tasks | `I-243`, `I-244`, `I-245` | 10s, 10u | — | 11 | 2.8% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 | ⏸ |
+| 10v | tasks | `I-243`, `I-244`, `I-245`, `I-246` | 10s, 10u | — | 16 | 4.1% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 and of the permissions of I-246 | ⏸ |
 | 10w | cut | `0.2.17` | 10v | the owner's word that `0.2.17` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 12 | tasks | `21.17`, `16.9` | 10w | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 

@@ -5,7 +5,7 @@ The phases of the first version (1–8) build from the bottom up: the quality ga
 the retention and the admin bot, and the deployment last, so that every phase ships green and each one uses only what the phases before it
 delivered. The phases of the service for many users (9–22, releases `0.2.0` to `0.4.2`) start from its design with the owner (phase 9), then
 its skeleton, the bots on the service, the accounts and the cabinet, the admin area, the website and the notifications, and its hosting; then
-shared bots (`0.2.11`), the readers of a bot (`0.2.12`), the bots of the landing page by language (`0.2.13`), a test post to the readers too (`0.2.14`), one way of reading from outside (`0.2.15`), Bing News and the sources that bots start with (`0.2.16`), a bot's channel on its public page and the switches of the alarm chat (`0.2.17`), payments and support (`0.3.0`), Telegram channels as sources (`0.4.0`), the referral program (`0.4.1`) and the development environment (`0.4.2`); review before publishing is
+shared bots (`0.2.11`), the readers of a bot (`0.2.12`), the bots of the landing page by language (`0.2.13`), a test post to the readers too (`0.2.14`), one way of reading from outside (`0.2.15`), Bing News and the sources that bots start with (`0.2.16`), a bot's channel on its public page, the switches of the alarm chat and a search in the header (`0.2.17`), payments and support (`0.3.0`), Telegram channels as sources (`0.4.0`), the referral program (`0.4.1`) and the development environment (`0.4.2`); review before publishing is
 phase 24, built in `0.2.4`.
 
 **Phase status legend:** ⬜ not started · 🟡 in progress · ✅ done. A phase's status is kept in the summary table and in the phase file, and
