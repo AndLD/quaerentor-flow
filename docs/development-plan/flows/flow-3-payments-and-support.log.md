@@ -110,3 +110,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Done at the owner's word on 2026-12-31:** they made the account and connected it to the agent (reading errors, projects and teams, sorting the issues); the organization is in the EU region, and the project `quaerentor` (Node.js) is made. Nothing sends to it: the code is 18.7
 - **For 18.7:** only errors are sent, as record 0010 says, not the traces and logs that Sentry offers beside them; Sentry's own AI is not used without the owner's word, since it may cost
 - **Left of the preparation:** AWS's answer (16.7) and the publishing of the app at Google (16.14) · **Decided by:** owner (the account), orchestrator (the rest)
+
+### 2026-12-31 18:07 — decision D1: the address of support is the contact of the legal pages too, from 0.3.1
+- **By the owner, on 2026-12-31:** the address known outside is the one of support; their own mailbox leaves the legal pages. It goes into 18.8, as a setting changed with the cut of `0.3.1`
+- **Checked by the owner:** an email from outside reaches the mailbox of support; the key of the gateway's test store is in their local file
+- **Left of the preparation:** AWS's answer (16.7) alone · **Decided by:** owner
