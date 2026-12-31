@@ -112,6 +112,10 @@ More languages of the website and of the posts beyond Ukrainian, English, Russia
 
 A public page of the service's health and incidents, for the users; the incidents stay on the admin page until then (the owner, 2026-12-11).
 
+## A summary of an incident by the model
+
+A few plain sentences on an incident for the admin, written by the language model from what the service recorded; the severity stays with the rules (put off by the owner, 2026-12-31).
+
 ## Readers invited by users
 
 A user invites [readers](./readers.md) to their own bots, within a limit of their plan and on their own keys. A reader then knows no admin, so the first message of
