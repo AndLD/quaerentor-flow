@@ -4328,3 +4328,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Production before it:** no run at work, the last migration `20270106150000_fetching_servers_page`, no legal version published by an admin, three users who will accept the policy again, neither `SEARCH_INDEXING` nor `SUPPORT_URL` set, no maintenance
 - **A fifth active bot** was made in the night and runs at 11:00, so the first run on a schedule from AWS is that of 2026-12-31 at 11:00
 - **The merge** is after the run of 21:09 and before midnight, since the version of the policy is 2026-12-31. If it is later, the seven places of the note move first. The orchestrator wakes itself at 11:05, 18:11 and 21:15 by timers of its session, which end with it · **Decided by:** orchestrator
+
+### 2026-12-31 09:47 — decision D0: `0.2.16` is merged after the run of 11:00, and not of 21:09 (10s)
+- **Why:** the run of 11:00 is on a schedule from AWS, which is what the evening was waited for; after it seven hours are left before the next run at 18:06 to see and mend a fault, and the day of the policy's version is not at risk. If the run of 11:00 is not published, or Google News refuses more than one search in five, the merge waits for the evening as before
+- **Told to the owner** before it is made · **Decided by:** orchestrator
