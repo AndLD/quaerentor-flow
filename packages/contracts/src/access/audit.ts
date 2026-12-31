@@ -62,6 +62,8 @@ export const AUDIT_ACTION = {
   DefaultsSchedule: 'defaults.schedule',
   DefaultsPlanLimits: 'defaults.plan_limits',
   DefaultsNewBotSearch: 'defaults.new_bot_search',
+  DefaultsStarterSet: 'defaults.starter_set',
+  DefaultsStarterSource: 'defaults.starter_source',
   LegalPublish: 'legal.publish',
   LegalCancel: 'legal.cancel',
   BotSourceSwitch: 'bot.source_switch',

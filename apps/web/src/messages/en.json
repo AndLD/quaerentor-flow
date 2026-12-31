@@ -337,7 +337,9 @@
     "library": "Sources library",
     "libraryPage": {
       "title": "Sources library",
-      "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering."
+      "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering.",
+      "starterBefore": "Sources that an admin approved can be given to new bots by language. The sets are on the page",
+      "starterLink": "Defaults"
     },
     "defaults": "Defaults",
     "defaultsPage": {
@@ -2061,6 +2063,7 @@
       },
       "found": "found by the runs",
       "dead": "does not answer",
+      "starter": "given at the start",
       "own": {
         "private": "private",
         "pending": "yours, shared",
@@ -3324,6 +3327,8 @@
       "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
       "defaults_new_bot_search": "Search services of a new bot set",
+      "defaults_starter_set": "Starter set of sources changed",
+      "defaults_starter_source": "Sets that a source stands in changed",
       "defaults_plan_limits": "Limits of a plan set",
       "user_tag_create": "Tag of users made",
       "user_tag_update": "Tag of users changed",
@@ -4749,6 +4754,38 @@
       "working": "Saving…",
       "saved": "Saved. The next bot made starts with these services.",
       "lastOn": "One search service stays on, or a new bot would have nothing to search."
+    },
+    "starterSets": {
+      "title": "Starter sets of sources",
+      "lead": "For each language of the posts, the sources of the library that a new bot in that language is given, with its search services. Every set is empty until you fill it, so a new bot starts as before. A bot that exists keeps what it has, a copy of a public bot gets what it gets today, and a source given so is no choice of the bot’s user, so it does not count among the users that make a source suggested to others. Only a source that an admin approved is given: one that is rejected, or a feed that does not answer, is left out until it is approved or answers again.",
+      "find": "Add a source",
+      "findHint": "Search the library by a part of the address or the name. Only sources that an admin approved, and feeds that answer, are found.",
+      "search": "Search",
+      "searching": "Searching…",
+      "noCandidates": "No source that can be given was found.",
+      "candidates": "Sources found",
+      "languagesOf": "Sets that {name} stands in",
+      "saveSource": "Save the sets of {name}",
+      "saveSourceShort": "Save",
+      "saved": "Saved. The next bot made starts with it.",
+      "setTitle": "{language}: {count} of {max}",
+      "setList": "Sources of the set: {language}",
+      "empty": "Empty: a new bot in this language gets no source from here.",
+      "notGiven": "Not given now: not approved, or the feed does not answer.",
+      "up": "Move {name} up",
+      "upShort": "Up",
+      "down": "Move {name} down",
+      "downShort": "Down",
+      "remove": "Take {name} out of the set",
+      "removeShort": "Take out",
+      "languages": {
+        "uk": "Ukrainian",
+        "en": "English",
+        "ru": "Russian",
+        "fr": "French",
+        "de": "German",
+        "pl": "Polish"
+      }
     },
     "plans": {
       "title": "Limits of the plans",

@@ -2,7 +2,7 @@
 
 # Phase 28 — Reading from outside: one door for every request that reads, with a queue, a limit and tries for each source, and fetchers that can run apart; Bing News as a second search with no key; and what sources a bot starts with and takes by itself (35 SP)
 
-**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-30, after Google News refused some bots with a 429. Today each kind of source limits and repeats its requests in its own way or not at all, and one refusal ends Google News for the run.
 This phase builds one system for every request that reads from outside ([record 0015](../../cross-cutting/decisions/0015-reading-from-outside.md)): it begins inside the backend, and its fetching can move to a server of its own, on
@@ -21,7 +21,7 @@ the same VM or on another, one or several. The channels of Telegram (phase 23, `
 | [28.6](./28.6.md) | Let a bot search Bing News too, a source with no key beside Google News, which its user switches on | C2 | 3 | ✅ |
 | [28.7](./28.7.md) | Let an admin choose which sources a new bot starts with: Google News, on at first, and Bing News, off at first | C2 | 2 | ✅ |
 | [28.8](./28.8.md) | Let a bot's owner, and an admin for the whole service, stop the bots from taking new sources by themselves | C2 | 3 | ✅ |
-| [28.9](./28.9.md) | Let an admin make a starter set of sources for each language, which a new bot in that language gets, empty at first | C2 | 3 | ⬜ |
+| [28.9](./28.9.md) | Let an admin make a starter set of sources for each language, which a new bot in that language gets, empty at first | C2 | 3 | ✅ |
 | [28.10](./28.10.md) | Let an admin add a fetching server, say what it reads, pause it and take it away, with no restart and no change of the repository | C3 | 5 | ✅ |
 <!-- phase-tasks:end -->
 

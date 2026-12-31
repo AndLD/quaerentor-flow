@@ -40,6 +40,7 @@ import type {
   RunList,
   LimitPreset,
   ServiceDefaults,
+  StarterSets,
   ServiceResources,
   SignUpSettings,
   SiteContent,
@@ -272,6 +273,12 @@ export async function readUsageSeries(): Promise<UsageSeries> {
 export async function readServiceDefaults(): Promise<ServiceDefaults> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
+}
+
+/** The starter set of sources of each language, asked of the API on the server (28.9), for the page Defaults. */
+export async function readStarterSets(): Promise<StarterSets> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/defaults/starter-sets'), 'the starter sets of sources')
 }
 
 /** The presets of limits, asked of the API on the server (task 13.19), for the page Defaults (I-241). */

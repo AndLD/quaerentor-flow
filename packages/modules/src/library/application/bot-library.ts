@@ -418,12 +418,17 @@ function markOf(
   entry: LibraryEntry | undefined,
   uses: readonly BotEntry[],
   feedAddress?: string
-): Pick<BotSource, 'private' | 'shared'> {
+): Pick<BotSource, 'private' | 'shared' | 'starter'> {
   if (entry === undefined) return { private: false, shared: false }
   const kept = keptOf(uses)
   const use = uses.find((each) => each.entry.id === entry.id)
   const hidden = use !== undefined ? isHidden(use, kept) : feedAddress !== undefined && kept.feeds.has(feedAddress)
-  return { private: hidden, shared: entry.visibility !== LIBRARY_VISIBILITY.Private }
+  return {
+    private: hidden,
+    shared: entry.visibility !== LIBRARY_VISIBILITY.Private,
+    // Given at the start by the starter set of the bot's language (28.9)
+    ...(use?.starter === true && { starter: true })
+  }
 }
 
 /** The sites of a bot's set, those its runs found marked. */

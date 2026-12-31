@@ -337,7 +337,9 @@
     "library": "Biblioteka źródeł",
     "libraryPage": {
       "title": "Biblioteka źródeł",
-      "lead": "Źródła, kanały RSS i wydawcy, których używają boty, każdy z tagami. Zatwierdź to, co dodał użytkownik, aby było proponowane każdemu botowi, albo to odrzuć; popraw nazwę, adres i tagi; oraz zobacz kanały RSS, które przestały odpowiadać."
+      "lead": "Źródła, kanały RSS i wydawcy, których używają boty, każdy z tagami. Zatwierdź to, co dodał użytkownik, aby było proponowane każdemu botowi, albo to odrzuć; popraw nazwę, adres i tagi; oraz zobacz kanały RSS, które przestały odpowiadać.",
+      "starterBefore": "Źródła zatwierdzone przez admina można nadawać nowym botom według języka. Zestawy są na stronie",
+      "starterLink": "Wartości domyślne"
     },
     "defaults": "Wartości domyślne",
     "defaultsPage": {
@@ -2059,6 +2061,7 @@
       },
       "found": "znalezione przez uruchomienia",
       "dead": "nie odpowiada",
+      "starter": "nadane na starcie",
       "own": {
         "private": "prywatne",
         "pending": "Twoje, udostępnione",
@@ -3324,6 +3327,8 @@
       "library_entry_edit": "Edytowano wpis biblioteki",
       "defaults_schedule": "Ustawiono domyślny harmonogram nowego bota",
       "defaults_new_bot_search": "Ustawiono usługi wyszukiwania nowego bota",
+      "defaults_starter_set": "Zmieniono startowy zestaw źródeł",
+      "defaults_starter_source": "Zmieniono zestawy, w których jest źródło",
       "defaults_plan_limits": "Ustawiono limity planu",
       "user_tag_create": "Utworzono tag użytkowników",
       "user_tag_update": "Zmieniono tag użytkowników",
@@ -4749,6 +4754,38 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Następny utworzony bot zacznie z tymi usługami.",
       "lastOn": "Jedna usługa wyszukiwania zostaje włączona, inaczej nowy bot nie miałby czego szukać."
+    },
+    "starterSets": {
+      "title": "Startowe zestawy źródeł",
+      "lead": "Dla każdego języka wpisów — źródła biblioteki, które nowy bot tego języka dostaje razem ze swoimi usługami wyszukiwania. Każdy zestaw jest pusty, dopóki go nie wypełnisz, więc nowy bot zaczyna jak dotąd. Bot, który już istnieje, zachowuje to, co ma; kopia publicznego bota dostaje to, co dostaje dziś; a źródło nadane w ten sposób nie jest wyborem użytkownika bota, więc nie liczy się wśród użytkowników, przez których źródło jest proponowane innym. Nadawane jest tylko źródło zatwierdzone przez admina: odrzucone albo kanał, który nie odpowiada, jest pomijany, dopóki nie zostanie zatwierdzone albo nie odpowie ponownie.",
+      "find": "Dodaj źródło",
+      "findHint": "Szukaj w bibliotece po części adresu lub nazwy. Znajdują się tylko źródła zatwierdzone przez admina i kanały, które odpowiadają.",
+      "search": "Szukaj",
+      "searching": "Szukam…",
+      "noCandidates": "Nie znaleziono źródła, które można nadać.",
+      "candidates": "Znalezione źródła",
+      "languagesOf": "Zestawy, w których jest {name}",
+      "saveSource": "Zapisz zestawy dla {name}",
+      "saveSourceShort": "Zapisz",
+      "saved": "Zapisano. Następny utworzony bot zacznie od tego.",
+      "setTitle": "{language}: {count} z {max}",
+      "setList": "Źródła zestawu: {language}",
+      "empty": "Pusto: nowy bot tego języka nic stąd nie dostaje.",
+      "notGiven": "Teraz nienadawane: niezatwierdzone albo kanał nie odpowiada.",
+      "up": "Przesuń {name} w górę",
+      "upShort": "W górę",
+      "down": "Przesuń {name} w dół",
+      "downShort": "W dół",
+      "remove": "Usuń {name} z zestawu",
+      "removeShort": "Usuń",
+      "languages": {
+        "uk": "Ukraiński",
+        "en": "Angielski",
+        "ru": "Rosyjski",
+        "fr": "Francuski",
+        "de": "Niemiecki",
+        "pl": "Polski"
+      }
     },
     "plans": {
       "title": "Limity planów",

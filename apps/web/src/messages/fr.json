@@ -337,7 +337,9 @@
     "library": "Bibliothèque de sources",
     "libraryPage": {
       "title": "Bibliothèque de sources",
-      "lead": "Les sources, les flux et les médias que les bots utilisent, chacun avec ses étiquettes. Approuvez ce qu’un utilisateur a ajouté pour que ce soit proposé à chaque bot, ou rejetez-le ; corrigez un nom, une adresse et les étiquettes ; et voyez les flux qui ont cessé de répondre."
+      "lead": "Les sources, les flux et les médias que les bots utilisent, chacun avec ses étiquettes. Approuvez ce qu’un utilisateur a ajouté pour que ce soit proposé à chaque bot, ou rejetez-le ; corrigez un nom, une adresse et les étiquettes ; et voyez les flux qui ont cessé de répondre.",
+      "starterBefore": "Les sources approuvées par un admin peuvent être données aux nouveaux bots selon la langue. Les jeux sont sur la page",
+      "starterLink": "Valeurs par défaut"
     },
     "defaults": "Valeurs par défaut",
     "defaultsPage": {
@@ -2061,6 +2063,7 @@
       },
       "found": "trouvé par les exécutions",
       "dead": "ne répond pas",
+      "starter": "donnée au départ",
       "own": {
         "private": "privée",
         "pending": "à vous, partagée",
@@ -3324,6 +3327,8 @@
       "library_entry_edit": "Entrée de la bibliothèque modifiée",
       "defaults_schedule": "Planification par défaut d’un nouveau bot définie",
       "defaults_new_bot_search": "Services de recherche d’un nouveau bot définis",
+      "defaults_starter_set": "Jeu de sources de départ modifié",
+      "defaults_starter_source": "Jeux où figure une source modifiés",
       "defaults_plan_limits": "Limites d’une formule définies",
       "user_tag_create": "Étiquette d’utilisateurs créée",
       "user_tag_update": "Étiquette d’utilisateurs modifiée",
@@ -4749,6 +4754,38 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. Le prochain bot créé démarrera avec ces services.",
       "lastOn": "Un service de recherche reste activé, sinon un nouveau bot n’aurait rien à chercher."
+    },
+    "starterSets": {
+      "title": "Jeux de sources de départ",
+      "lead": "Pour chaque langue des publications : les sources de la bibliothèque qu’un nouveau bot de cette langue reçoit avec ses services de recherche. Chaque jeu est vide tant que vous ne l’avez pas rempli, donc un nouveau bot démarre comme avant. Un bot qui existe garde ce qu’il a, la copie d’un bot public reçoit ce qu’elle reçoit aujourd’hui, et une source donnée ainsi n’est pas un choix de l’utilisateur du bot : elle ne compte pas parmi les utilisateurs qui font proposer une source aux autres. Seule une source qu’un admin a approuvée est donnée : une source rejetée, ou un flux qui ne répond pas, est laissée de côté jusqu’à son approbation ou jusqu’à ce qu’il réponde de nouveau.",
+      "find": "Ajouter une source",
+      "findHint": "Cherchez dans la bibliothèque par une partie de l’adresse ou du nom. Seules les sources approuvées par un admin et les flux qui répondent sont trouvés.",
+      "search": "Chercher",
+      "searching": "Recherche…",
+      "noCandidates": "Aucune source qui puisse être donnée n’a été trouvée.",
+      "candidates": "Sources trouvées",
+      "languagesOf": "Jeux où figure {name}",
+      "saveSource": "Enregistrer les jeux de {name}",
+      "saveSourceShort": "Enregistrer",
+      "saved": "Enregistré. Le prochain bot créé démarrera avec.",
+      "setTitle": "{language} : {count} sur {max}",
+      "setList": "Sources du jeu : {language}",
+      "empty": "Vide : un nouveau bot de cette langue ne reçoit rien d’ici.",
+      "notGiven": "Non donnée pour l’instant : non approuvée, ou le flux ne répond pas.",
+      "up": "Monter {name}",
+      "upShort": "Monter",
+      "down": "Descendre {name}",
+      "downShort": "Descendre",
+      "remove": "Retirer {name} du jeu",
+      "removeShort": "Retirer",
+      "languages": {
+        "uk": "Ukrainien",
+        "en": "Anglais",
+        "ru": "Russe",
+        "fr": "Français",
+        "de": "Allemand",
+        "pl": "Polonais"
+      }
     },
     "plans": {
       "title": "Limites des formules",

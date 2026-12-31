@@ -97,7 +97,7 @@ export class PrismaBotRepository implements BotRepository {
     private readonly readings: SettingsReadings = UNWATCHED_SETTINGS
   ) {}
 
-  async create(bot: StoredBot, allowed: Limit): Promise<boolean> {
+  async create(bot: StoredBot, allowed: Limit, given: readonly string[] = []): Promise<boolean> {
     // A new bot is active: a pause comes later, by `setState`
     const { id, userId, name, state, runnerGroup, version, configuration, createdAt, updatedAt } = bot
     return this.database.$transaction(async (transaction) => {
@@ -121,6 +121,20 @@ export class PrismaBotRepository implements BotRepository {
       await transaction.botVersion.create({
         data: { botId: id, version, configuration, createdAt, authorUserId: userId }
       })
+      if (given.length > 0) {
+        // The starter set of the bot's language (28.9): no choice of its user, so each use is marked, and the sites of it are in the first version
+        // An entry that is gone since the set was read is skipped, so the bot is made all the same
+        await transaction.$executeRaw`
+          insert into library_uses (entry_id, bot_id, starter, created_at)
+          select e.id, ${id}::uuid, true, ${createdAt} from library_entries e where e.id = any(${[...given]}::uuid[])
+          on conflict do nothing`
+        await reconcileSources(transaction, id, {
+          author: VERSION_AUTHOR.User,
+          authorUserId: userId,
+          at: createdAt,
+          into: 'first'
+        })
+      }
       return true
     })
   }

@@ -294,6 +294,25 @@ export {
   type PlanLimits,
   type ServiceDefaults
 } from './admin/defaults.js'
+export {
+  STARTER_CANDIDATES_SHOWN,
+  STARTER_REFUSAL,
+  STARTER_SET_MAX,
+  starterCandidatesSchema,
+  starterLanguagesSchema,
+  starterOrderSchema,
+  starterSearchSchema,
+  starterSetsSchema,
+  type StarterCandidate,
+  type StarterCandidates,
+  type StarterEntry,
+  type StarterLanguages,
+  type StarterOrder,
+  type StarterRefusal,
+  type StarterSearch,
+  type StarterSet,
+  type StarterSets
+} from './admin/starter-sets.js'
 export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from './routes.js'
 export {
   botConfigurationSchema,

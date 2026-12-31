@@ -1,5 +1,5 @@
 import { PERMISSION } from '@quaerentor/contracts'
-import type { LimitPreset, Permission, ServiceDefaults, TestLimits } from '@quaerentor/contracts'
+import type { LimitPreset, Permission, ServiceDefaults, StarterSets, TestLimits } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { LimitsForm } from '@/components/admin/service/limits-form'
@@ -10,6 +10,7 @@ import { PlanLimitsForm } from './plan-limits-form'
 import { PresetsSection } from './presets-section'
 import { ScheduleDefaultForm } from './schedule-default-form'
 import { ScrollToSection } from './scroll-to-section'
+import { StarterSetsSection } from './starter-sets-section'
 
 /**
  * What the server read for the page, each part for the admin who may change it and none for another: a part that is null is not shown, and its
@@ -18,14 +19,22 @@ import { ScrollToSection } from './scroll-to-section'
 export interface DefaultsParts {
   /** The schedule and the search services of a new bot, and the limits of the plans (`defaults.manage`). */
   readonly defaults: ServiceDefaults | null
+  /** The starter set of sources of each language (`defaults.manage`, 28.9). */
+  readonly starterSets?: StarterSets | null
   /** The presets of limits (`users.limits`). */
   readonly presets: readonly LimitPreset[] | null
   /** The limits of the test mode (`defaults.manage`, and the dashboard's route that reads them: `dashboard.view`). */
   readonly testLimits: TestLimits | null
 }
 
-/** The section "New bots": what a bot starts with when it is made. The schedule and the search services (28.7) are here; the starter sets (28.9) join them. */
-function NewBotsSection({ defaults }: { defaults: ServiceDefaults }): JSX.Element {
+/** The section "New bots": what a bot starts with when it is made: the schedule, the search services (28.7) and the starter sets of sources (28.9). */
+function NewBotsSection({
+  defaults,
+  starterSets
+}: {
+  defaults: ServiceDefaults
+  starterSets: StarterSets | null
+}): JSX.Element {
   const t = useTranslations('AdminDefaults.newBots')
   return (
     <section id="new-bots" aria-labelledby="defaults-new-bots" className="grid scroll-mt-4 gap-4">
@@ -35,6 +44,7 @@ function NewBotsSection({ defaults }: { defaults: ServiceDefaults }): JSX.Elemen
       <p className="text-muted-foreground">{t('lead')}</p>
       <ScheduleDefaultForm times={defaults.schedule.times} />
       <NewBotSearchForm search={defaults.newBotSearch} />
+      {starterSets !== null && <StarterSetsSection first={starterSets} />}
     </section>
   )
 }
@@ -93,11 +103,11 @@ function FreeTestsSection({ limits, opensDashboard }: { limits: TestLimits; open
  * `holds` are the permissions of the admin; a section shows when its data was read, which the page did for who may change it.
  */
 export function DefaultsPanel({ parts, holds }: { parts: DefaultsParts; holds: readonly Permission[] }): JSX.Element {
-  const { defaults, presets, testLimits } = parts
+  const { defaults, presets, testLimits, starterSets = null } = parts
   return (
     <div className="grid gap-10">
       <ScrollToSection />
-      {defaults !== null && <NewBotsSection defaults={defaults} />}
+      {defaults !== null && <NewBotsSection defaults={defaults} starterSets={starterSets} />}
       {(defaults !== null || presets !== null) && <PlansSection parts={parts} />}
       {testLimits !== null && (
         <FreeTestsSection limits={testLimits} opensDashboard={holds.includes(PERMISSION.DashboardView)} />
