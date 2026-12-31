@@ -4297,3 +4297,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 02:30 — decision D3: `0.2.17` is built and cut after `0.2.16`, without asking
 - **By the owner, on 2026-12-31:** "let's add 0.2.17 into this row. So after 0.2.16 completed and cut off, start and cut off 0.2.17 without asking me". It has the terms of their first word of 2026-12-30 for `0.2.15` and `0.2.16`: complete as planned, with the merge into `main` and the deployment
 - **Choice:** step 10v is ⬜ and no longer ⏸, and this is the word that the cut 10w waits for. It takes the place of the entry of 01:44. It needs the cut 10s alone and no longer the domain (10u), whose HSTS waits for 2027-01-07 and which none of its tasks needs; the acceptance needs both. The usage stops hold: what does not fit in this week goes on after the reset of 2027-01-03 at 23:00. The flow then stops for the acceptance · **Decided by:** owner
+
+### 2026-12-31 06:45 — step 10r ended: partial
+- **Unit:** 28.8
+- **Status:** done. #898, squash ed58716b, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** a checkbox of each bot, on, and a switch of the service; a site taken off a bot stays off. The migration `20270107110000_taking_sources`. **The way back needs `docs/operations/going-back-taking-sources.sql`** beside the script of Bing News, for every bot saved by `0.2.16`. A public bot may look changed once after its first save
+
+### 2026-12-31 06:45 — step 10r ended: done
+- **Unit:** 28.9
+- **Status:** done. #901, squash 2a73f928, 21 checks green, the tree of the merge equal to the head of the pull request. Phase 28 is closed
+- **For the note of the release:** the sets are empty, so nothing changes for a user. The migration `20270107130000_starter_sets`, the newest. Its log says that one script is enough for the way back: that is true of 28.9 alone, 28.8 has its own
+
+### 2026-12-31 06:45 — decision D0: the first backup by its timer on the server in AWS is seen (16.12)
+- **Found:** stored at 05:18, 2.9 MB, as the nights before (2.2 to 2.9). The lines "Failed to write container stdin" in its journal are of the tool, and came with the backup made by hand the evening before too. The five services are healthy, 1.2 of 3.8 GB in use. A restore is left
+
+### 2026-12-31 06:45 — decision D0: wave 66 done; the cut of `0.2.16` started
+- **Gate:** 5-hour 11% (resets 10:20), weekly 92% (resets 2027-01-03 23:00), the stop at 98%: the cut fits; `0.2.17` is looked at after it
+- **When it merges:** after the run of 21:09, the last of the first evening on AWS, if the four are published
+
+### 2026-12-31 06:45 — step 10s started
+- **Unit:** 10s
