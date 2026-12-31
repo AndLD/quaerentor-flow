@@ -49,6 +49,7 @@ import type {
   WaitingList,
   WaitlistGroup
 } from '@quaerentor/contracts'
+import { runDetailOf } from '@/lib/bots/run-answer'
 import { isUnreadableBot, UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
@@ -227,7 +228,7 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
   const api = await createServerApi()
   const answer = await api.GET('/admin/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
   if (answer.response.status === NOT_FOUND) return null
-  return answerOf(answer, 'a run')
+  return runDetailOf(await answerOf(answer, 'a run'))
 }
 
 /** The newest entries of the audit log, asked of the API on the server. */
