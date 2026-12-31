@@ -1,10 +1,11 @@
+import { X509Certificate } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 import { createServer as createSecureServer } from 'node:https'
 import type { AddressInfo, LookupFunction } from 'node:net'
 import { FETCHER_CHECK_OUTCOME } from '@quaerentor/kernel'
 import type { AddressProblem } from '../../../../src/search/domain/fetching-servers.js'
 import { TransportUnavailable, UNAVAILABLE } from '../../../../src/search/application/outside-transport.js'
-import type { DataRequestStep } from '../../../../src/search/application/guarded-fetcher.js'
+import { DataRequestRefused, type DataRequestStep } from '../../../../src/search/application/guarded-fetcher.js'
 import { fetcherSecretPlace, type FetchingServer } from '../../../../src/search/domain/fetching-servers.js'
 import type { ConnectionGuard } from '../../../../src/search/infrastructure/outside/fetcher-address.js'
 import { checkFetchingServer } from '../../../../src/search/infrastructure/outside/fetcher-check.js'
@@ -213,6 +214,77 @@ describe('a fetching server whose name leads to the machine itself after it was 
 
     // The two that were let through reached the server, with the secret, and the one that was not did not
     expect(target.requests.map(({ authorization }) => authorization)).toEqual([`Bearer ${SECRET}`, `Bearer ${SECRET}`])
+  })
+
+  it('waits for the verdict before it sends anything, even when the verdict takes long, on TLS too', async () => {
+    for (const secure of [undefined, certificate]) {
+      const { spy: target, port } = await spy('127.0.0.1', secure)
+      const slow: ConnectionGuard = {
+        problemOf: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 300))
+          // Nothing has been sent in all that time
+          expect(target.requests).toEqual([])
+          return undefined
+        }
+      }
+      const client = new RemoteGuardedFetcher({
+        address: `${secure === undefined ? 'http' : 'https'}://${NAME}:${String(port)}`,
+        secret: SECRET,
+        guard: slow,
+        lookup: leadingTo('127.0.0.1'),
+        ...(secure !== undefined && { fingerprint: new X509Certificate(secure.cert).fingerprint256 })
+      })
+
+      await expect(client.ready()).resolves.toBeUndefined()
+      expect(target.requests).toHaveLength(1)
+    }
+  })
+
+  it('is not available, and does not hang, when the peer closes the connection while the verdict is still being made', async () => {
+    const { spy: target, port } = await spy()
+    target.server.on('connection', (socket) => {
+      socket.end()
+    })
+    const slow: ConnectionGuard = {
+      problemOf: () =>
+        new Promise((resolve) =>
+          setTimeout(() => {
+            resolve(undefined)
+          }, 400)
+        )
+    }
+    const client = new RemoteGuardedFetcher({
+      address: `http://${NAME}:${String(port)}`,
+      secret: SECRET,
+      guard: slow,
+      lookup: leadingTo('127.0.0.1')
+    })
+    const started = Date.now()
+
+    const error: unknown = await client.ready().then(
+      () => undefined,
+      (caught: unknown) => caught
+    )
+
+    expect(error).toBeInstanceOf(TransportUnavailable)
+    expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Connection)
+    expect(Date.now() - started).toBeLessThan(1500)
+    expect(target.requests).toEqual([])
+  })
+
+  it('is a request out of time, and not a server that is down, when the request is given up while it is being connected', async () => {
+    const { port } = await spy()
+    const pending: ConnectionGuard = { problemOf: () => new Promise(() => undefined) }
+    const client = new RemoteGuardedFetcher({
+      address: `http://${NAME}:${String(port)}`,
+      secret: SECRET,
+      guard: pending,
+      lookup: leadingTo('127.0.0.1')
+    })
+
+    await expect(client.send({ ...step(), signal: AbortSignal.timeout(100) })).rejects.toBeInstanceOf(
+      DataRequestRefused
+    )
   })
 
   it('makes one connection for a good server, which is judged by the one it sends over: never a second', async () => {

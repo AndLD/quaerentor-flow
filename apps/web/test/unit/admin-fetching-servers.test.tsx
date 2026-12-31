@@ -366,7 +366,12 @@ describe('the fetching servers of the admin area (task 28.10)', () => {
   it('says that the connection reached this machine or a service of the main server, and offers no new certificate for it', async () => {
     stubApi({
       'POST /api/admin/fetching-servers/alpha/check': () =>
-        json({ outcome: 'address-refused', detail: 'the connection reached this machine', pinned: false, servers: view() })
+        json({
+          outcome: 'address-refused',
+          detail: 'the connection reached this machine',
+          pinned: false,
+          servers: view()
+        })
     })
     renderIn('en', await OutsideSourcesPage({ params: page() }))
 

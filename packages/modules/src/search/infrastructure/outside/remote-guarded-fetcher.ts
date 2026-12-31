@@ -96,7 +96,12 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     const { socket } = await connectJudged(address, trust, {
       ...(connectMs !== undefined && { connectMs }),
       ...(guard !== undefined && { guard }),
-      ...(lookup !== undefined && { lookup })
+      ...(lookup !== undefined && { lookup }),
+      signal
+    }).catch((error: unknown) => {
+      // A request that was given up while it was being connected is a request that ran out of time, as it was when the connection was made by the request itself
+      if (signal.aborted) throw new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host)
+      throw error
     })
     try {
       return await this.callOver(path, body, signal, limit, host, socket)

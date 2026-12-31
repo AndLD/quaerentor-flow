@@ -34,6 +34,8 @@ export interface ConnectOptions {
   readonly guard?: ConnectionGuard
   /** How a name is resolved when the connection is made; the system's by default, and the tests give their own. */
   readonly lookup?: LookupFunction
+  /** The connection is given up when it aborts. */
+  readonly signal?: AbortSignal
 }
 
 const hostOfAddress = (url: URL): string => url.hostname.replace(/^\[|\]$/g, '')
@@ -83,6 +85,11 @@ export function connectJudged(
     }, options.connectMs ?? CONNECT_MS)
     const settle = (): void => {
       if (finished || !judged || !secured) return
+      // A peer that closed meanwhile leaves a socket that raised no error and is of no use
+      if (socket.destroyed) {
+        end(new TransportUnavailable(address, 'no connection: it closed the connection'))
+        return
+      }
       const fingerprint = tlsSocket?.getPeerCertificate().fingerprint256
       if (trust?.kind === 'fingerprint' && trust.expected !== undefined && fingerprint !== trust.expected) {
         end(
@@ -108,8 +115,23 @@ export function connectJudged(
         )
       )
     })
+    socket.once('close', () => {
+      end(new TransportUnavailable(address, 'no connection: it closed the connection'))
+    })
+    options.signal?.addEventListener(
+      'abort',
+      () => {
+        end(new TransportUnavailable(address, 'no connection: it was given up'))
+      },
+      { once: true }
+    )
     // The address is judged as soon as the connection is made, and nothing but the opening of TLS goes over it before the verdict
     socket.once('connect', () => {
+      // A peer that is gone at once has no address to judge: no connection, and not a verdict about where it went
+      if (socket.remoteAddress === undefined) {
+        end(new TransportUnavailable(address, 'no connection: it closed the connection'))
+        return
+      }
       guard.problemOf(host, socket.remoteAddress).then(
         (problem) => {
           if (problem !== undefined) {
@@ -184,7 +206,7 @@ export async function proveCertificate(
         headers: { authorization: `Bearer ${proofTokenOf(secret)}` },
         // With a connection of its own, and no agent: an agent would make its own, and ask an authority about the certificate
         createConnection: () => socket,
-        // The connection was made by `connectPinned`, so the request's own timeout does not watch it: a signal does
+        // The connection was made by `connectJudged`, so the request's own timeout does not watch it: a signal does
         signal: AbortSignal.timeout(answerMs)
       })
       outgoing.on('error', reject)

@@ -3,6 +3,7 @@ import { hostname, networkInterfaces } from 'node:os'
 import { isIP } from 'node:net'
 import {
   type AddressProblem,
+  canonicalAddress,
   isMachineAddress,
   MAIN_SERVER_HOSTS,
   type MachineIdentity
@@ -32,30 +33,24 @@ export const resolveAll = async (host: string): Promise<string[]> => {
   }
 }
 
-/**
- * An address in one form, whatever the way it is written: no zone, lower case, IPv6 as a URL writes it, and an IPv4 address written in IPv6 (`::ffff:127.0.0.1`,
- * `::ffff:7f00:1`, or the old `::127.0.0.1`) as the plain IPv4 one. A text that is no address is returned as it is, lower case.
- */
-export function canonicalAddress(address: string): string {
-  const text = address
-    .replace(/%.*$/, '')
-    .replace(/^\[|\]$/g, '')
-    .toLowerCase()
-  if (isIP(text) !== 6) return text
-  const written = URL.parse(`http://[${text}]/`)?.hostname.replace(/^\[|\]$/g, '') ?? text
-  // An IPv4 address inside an IPv6 one: mapped (`::ffff:`), the old compatible form (`::`), or through NAT64 (`64:ff9b::`). `::1` has one group and is an IPv6 address of its own.
-  const inside = /^(?:::(?:ffff:)?|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(written)
-  if (inside?.[1] === undefined || inside[2] === undefined) return written
-  const high = Number.parseInt(inside[1], 16)
-  const low = Number.parseInt(inside[2], 16)
-  return `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`
+/** The addresses that a name resolves to, none for a name that is not there, and a failure of the resolver itself thrown: the guard must not take a failed lookup for "none". */
+const resolveStrict = async (host: string): Promise<string[]> => {
+  try {
+    return (await lookup(host, { all: true })).map(({ address }) => address)
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    if (code === 'ENOTFOUND' || code === 'ENODATA') return []
+    throw error
+  }
 }
 
 /** How long the addresses of the main server's own services are kept: they change with a deployment, and a connection must not wait for the resolver each time. */
-const OWN_KEPT_MS = 60_000
+export const OWN_KEPT_MS = 60_000
+/** How long after a lookup that failed the next one is tried: the last addresses that were read go on meanwhile. */
+export const OWN_RETRY_MS = 5000
 
 export interface ConnectionGuardParts {
-  /** The machine as it knows itself, and what a name resolves to: the tests give their own. */
+  /** The machine as it knows itself, and what a name resolves to (it throws when it cannot say): the tests give their own. */
   readonly machine?: () => MachineIdentity
   readonly resolve?: (host: string) => Promise<string[]>
   readonly now?: () => number
@@ -80,11 +75,13 @@ export class MachineConnectionGuard implements ConnectionGuard {
   private readonly machine: () => MachineIdentity
   private readonly resolve: (host: string) => Promise<string[]>
   private readonly now: () => number
-  private own: { readonly at: number; readonly addresses: Promise<ReadonlySet<string>> } | undefined
+  /** The addresses of the services that were read last, and when the next read is due. */
+  private own: { readonly addresses: ReadonlySet<string>; readonly until: number } | undefined
+  private reading: Promise<ReadonlySet<string>> | undefined
 
   constructor(parts: ConnectionGuardParts = {}) {
     this.machine = parts.machine ?? ownMachine
-    this.resolve = parts.resolve ?? resolveAll
+    this.resolve = parts.resolve ?? resolveStrict
     this.now = parts.now ?? Date.now
   }
 
@@ -94,7 +91,7 @@ export class MachineConnectionGuard implements ConnectionGuard {
       .replace(/\.$/, '')
       .toLowerCase()
     if (judgedByTextAlone(name)) return undefined
-    // A socket with no remote address is not connected to anything that can be judged: it is not used
+    // A socket that has no remote address was never connected to anything that can be judged: the caller does not use it
     if (remote === undefined || remote === '') return 'address-machine'
     const reached = canonicalAddress(remote)
     const machine = this.machine()
@@ -106,15 +103,30 @@ export class MachineConnectionGuard implements ConnectionGuard {
     return (await this.ownAddresses()).has(reached) ? 'address-main' : undefined
   }
 
+  /** What the services of the main server resolve to: waited for once, then served from memory while a read in the background renews them, and kept when a read fails. */
   private ownAddresses(): Promise<ReadonlySet<string>> {
-    const now = this.now()
-    if (this.own === undefined || now - this.own.at >= OWN_KEPT_MS) {
-      const addresses = Promise.all(MAIN_SERVER_HOSTS.filter((each) => each !== 'localhost').map(this.resolve)).then(
-        (found) => new Set(found.flat().map(canonicalAddress))
-      )
-      this.own = { at: now, addresses }
-    }
-    return this.own.addresses
+    if (this.own === undefined) return this.read()
+    if (this.now() >= this.own.until) void this.read().catch(() => undefined)
+    return Promise.resolve(this.own.addresses)
+  }
+
+  private read(): Promise<ReadonlySet<string>> {
+    this.reading ??= Promise.all(MAIN_SERVER_HOSTS.filter((each) => each !== 'localhost').map(this.resolve))
+      .then((found) => {
+        const addresses = new Set(found.flat().map(canonicalAddress))
+        this.own = { addresses, until: this.now() + OWN_KEPT_MS }
+        return addresses
+      })
+      .catch((error: unknown) => {
+        // Not known now: the last addresses go on, and the next connection tries again soon; with none read yet the connection is refused, as it cannot be judged
+        if (this.own === undefined) throw error
+        this.own = { addresses: this.own.addresses, until: this.now() + OWN_RETRY_MS }
+        return this.own.addresses
+      })
+      .finally(() => {
+        this.reading = undefined
+      })
+    return this.reading
   }
 }
 

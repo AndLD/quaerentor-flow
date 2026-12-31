@@ -1,6 +1,8 @@
+import { canonicalAddress } from '../../../../src/search/domain/fetching-servers.js'
 import {
-  canonicalAddress,
-  MachineConnectionGuard
+  MachineConnectionGuard,
+  OWN_KEPT_MS,
+  OWN_RETRY_MS
 } from '../../../../src/search/infrastructure/outside/fetcher-address.js'
 
 const MACHINE = {
@@ -100,7 +102,7 @@ describe('the guard of a connection to a fetching server', () => {
     expect(await guard().problemOf('fetcher', '127.0.0.1')).toBe('address-machine')
   })
 
-  it('asks what the services resolve to once in a minute, and not at each connection', async () => {
+  it('asks what the services resolve to once in a minute, and not at each connection, and a connection never waits for the renewal', async () => {
     let now = 0
     const kept = guard(() => now)
 
@@ -109,13 +111,49 @@ describe('the guard of a connection to a fetching server', () => {
     const first = asked.length
     expect(asked.sort()).toEqual(['api', 'caddy', 'postgres', 'redis', 'runner', 'web'])
 
-    now = 59_000
+    now = OWN_KEPT_MS - 1
     await kept.problemOf('fetcher.example.com', '93.184.216.34')
     expect(asked).toHaveLength(first)
 
-    now = 60_000
-    await kept.problemOf('fetcher.example.com', '93.184.216.34')
+    // Due: the connection is judged by what is kept, and the renewal runs behind it
+    now = OWN_KEPT_MS
+    expect(await kept.problemOf('fetcher.example.com', '172.18.0.4')).toBe('address-main')
+    await new Promise((resolve) => setImmediate(resolve))
     expect(asked).toHaveLength(first * 2)
+  })
+
+  it('goes on with the addresses it has read when the resolver fails, and tries again soon', async () => {
+    let now = 0
+    let failing = false
+    const resolve = (host: string): Promise<string[]> => {
+      asked.push(host)
+      return failing ? Promise.reject(new Error('the resolver is down')) : Promise.resolve(SERVICES[host] ?? [])
+    }
+    const kept = new MachineConnectionGuard({ machine: () => MACHINE, resolve, now: () => now })
+    await kept.problemOf('fetcher.example.com', '93.184.216.34')
+
+    failing = true
+    now = OWN_KEPT_MS
+    expect(await kept.problemOf('fetcher.example.com', '172.18.0.4')).toBe('address-main')
+    await new Promise((resolveLater) => setImmediate(resolveLater))
+    const afterFailure = asked.length
+    // Not asked again before the short retry, asked again after it, with the old addresses still in force
+    now += OWN_RETRY_MS - 1
+    expect(await kept.problemOf('fetcher.example.com', '172.18.0.4')).toBe('address-main')
+    expect(asked).toHaveLength(afterFailure)
+    now += 1
+    expect(await kept.problemOf('fetcher.example.com', '172.18.0.4')).toBe('address-main')
+    await new Promise((resolveLater) => setImmediate(resolveLater))
+    expect(asked.length).toBeGreaterThan(afterFailure)
+  })
+
+  it('cannot judge a connection when nothing was read yet and the resolver fails: it throws, and the connection is not used', async () => {
+    const down = new MachineConnectionGuard({
+      machine: () => MACHINE,
+      resolve: () => Promise.reject(new Error('the resolver is down'))
+    })
+
+    await expect(down.problemOf('fetcher.example.com', '93.184.216.34')).rejects.toThrow('the resolver is down')
   })
 
   it('reads the machine again at each connection, so that an interface that came up is known', async () => {
