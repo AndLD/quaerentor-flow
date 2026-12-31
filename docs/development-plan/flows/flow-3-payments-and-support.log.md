@@ -105,3 +105,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Done with the owner on 2026-12-31:** the domain verified at SES and the request sent, AWS asked for more and has the answers (16.7); the sign-in of production at `auth.quaerentor.com` and the domain proved to Google (16.14); the gateway's test store, with its command line signed in by the owner (17.1)
 - **Choice:** the review of the brand is asked for only after 18.9 and I-251, since Google reads the privacy page: 18.9 adds to its version that the basic profile is asked of Google, beside the email, and I-251 takes the notice of a draft away without a new version. No second analytics tool: Umami is enough until there is paid advertising
 - **Left:** AWS's answer, the publishing of the app at Google, the error tracker's account · **Decided by:** owner (each step), orchestrator (the order)
+
+### 2026-12-31 17:14 — decision D0: the error tracker is prepared
+- **Done at the owner's word on 2026-12-31:** they made the account and connected it to the agent (reading errors, projects and teams, sorting the issues); the organization is in the EU region, and the project `quaerentor` (Node.js) is made. Nothing sends to it: the code is 18.7
+- **For 18.7:** only errors are sent, as record 0010 says, not the traces and logs that Sentry offers beside them; Sentry's own AI is not used without the owner's word, since it may cost
+- **Left of the preparation:** AWS's answer (16.7) and the publishing of the app at Google (16.14) · **Decided by:** owner (the account), orchestrator (the rest)
