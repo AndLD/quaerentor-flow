@@ -26,6 +26,7 @@ disagree; a decision that is small and local is made in the task and noted in it
 | [0006](./0006-hosting-edge-and-tls.md) | Hosting, edge and TLS: an Ampere VM of Oracle's free tier (AMD micro VMs the fallback), Caddy with Let's Encrypt, compose files for Podman and Docker, and Terraform | accepted | 2026-12-12 |
 | [0007](./0007-the-web-application.md) | The web application: one Next.js app for the public site, the cabinet and the admin area, in two languages, with live notifications | accepted | 2026-12-12 |
 | [0008](./0008-secrets-and-costs-of-users-bots.md) | The secrets and the costs of users' bots: a hybrid post-quantum envelope that only the runners open, and each user's own keys | accepted | 2026-12-12 |
+| [0009](./0009-the-payment-gateway.md) | The payment gateway: Creem as the seller of record, behind the `PaymentGateway` port, with the trial, the limits and the promo codes kept by the service (replaces the Paddle of 0002) | accepted | 2026-12-31 |
 | [0013](./0013-the-test-mode.md) | The test mode: a new user's first runs on the service's own keys, and the service's own Telegram bot (replaces part of 0008) | accepted | 2026-12-21 |
 | [0015](./0015-reading-from-outside.md) | Reading from outside: one door for every request, a queue and a limit for each source, and fetchers that can run apart | accepted | 2026-12-30 |
 

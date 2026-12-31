@@ -35,12 +35,13 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
-| 3 | tasks | `0.3.0-dev.1` | — | the owner's acceptance of record 0009 (17.1) and a real payment on production | 31 | 7.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
-| 4 | cut | `0.3.0-dev.1` | 3 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8` | 4 | the owner's acceptance of record 0010 (18.1) | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 3 | tasks | `17.1`, `17.2`, `17.3`, `17.4`, `17.5`, `17.6`, `17.7`, `17.8`, `17.9`, `17.10`, `17.12`, `18.8`, `17.11` | — | the owner's sign-in at the gateway in test mode (17.1), the mailbox of support (18.8), and the lawyer's check of the legal pages (17.11) | 38 | 9.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 4 | cut | `0.3.0-dev.1` | 3 | D3: it goes to production, with buying closed | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 4b | tasks | `17.13` | 4 | the owner's sitting at the gateway (identity, payout account, the request), the gateway's answer, and a real payment on production | 2 | 0.5% | Sonnet 5.5 | ⬜ |
+| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7` | 4 | the owner's acceptance of record 0010 (18.1) | 18 | 4.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 5b | tasks | `16.7` | 5 | the owner's sitting in AWS, and AWS's answer | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
-| 6 | cut | `0.3.0` | 5, 5b | D3: the final cut; after its deployment the owner switches the waiting list off | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 6 | cut | `0.3.0` | 4b, 5, 5b | D3: the final cut; after its deployment the owner switches the waiting list off | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
-The steps begin at 3: the steps 1 and 2 were the development environment, now in flow 4; the steps 4b to 4d were the shared bots, now in flow 6. The ids are kept, since the log names them. Step 5b (16.7) was step 11 of flow 6: its code is merged, and the owner's sitting is left, by [the guide](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It may be done earlier, at the owner's word.
+The payments go to production before the support, with buying closed, since the gateway approves a store only by its live site with real prices ([record 0009](../cross-cutting/decisions/0009-the-payment-gateway.md)); while step 4b waits for its answer, step 5 goes on. The steps begin at 3: the steps 1 and 2 were the development environment, now in flow 4; the steps 4b to 4d were the shared bots, now in flow 6. The ids are kept, since the log names them. Step 5b (16.7) was step 11 of flow 6: its code is merged, and the owner's sitting is left, by [the guide](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It may be done earlier, at the owner's word.
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
