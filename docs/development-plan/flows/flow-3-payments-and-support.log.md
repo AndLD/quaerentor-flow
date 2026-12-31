@@ -100,3 +100,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 14:47 — decision D3: the emails go through Amazon SES, chosen kind by kind, with a count of the month
 - **By the owner, on 2026-12-31:** SES stays, though it has no free amount; an admin manages which emails are sent, above all those to every user, and sees how many were sent in a month
 - **Choice:** I-253 (5 SP) in `0.3.1`, in step 5b before the rest of 16.7: emails to everyone are off at first and chosen for one sending, those to one person are on, the codes and the security are always sent. The service's own emails are turned on only with it. On 2027-04-24 the owner chooses between paying and a free provider · **Decided by:** owner (the provider, the wish), orchestrator (the rest)
+
+### 2026-12-31 17:02 — decision D1: the preparation goes on, and nothing of the flow is started
+- **Done with the owner on 2026-12-31:** the domain verified at SES and the request sent, AWS asked for more and has the answers (16.7); the sign-in of production at `auth.quaerentor.com` and the domain proved to Google (16.14); the gateway's test store, with its command line signed in by the owner (17.1)
+- **Choice:** the review of the brand is asked for only after 18.9 and I-251, since Google reads the privacy page: 18.9 adds to its version that the basic profile is asked of Google, beside the email, and I-251 takes the notice of a draft away without a new version. No second analytics tool: Umami is enough until there is paid advertising
+- **Left:** AWS's answer, the publishing of the app at Google, the error tracker's account · **Decided by:** owner (each step), orchestrator (the order)
