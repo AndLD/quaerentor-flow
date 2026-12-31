@@ -87,3 +87,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** the development of `0.3.0` to `0.3.2` as seamless as it can be; "Change the plan" to what was laid before them. Nothing is started by it
 - **Choice:** the sittings in AWS (16.7), at Google (16.14), at the gateway (17.1) and at Sentry (18.7), and the design of the support (18.1), are made before the start; the acceptance of `0.2.x` (16.9, 21.17) moves from step 12 of flow 6 to step 10 here, before the sign-up opens; the owner's tests hold up no release; an answer of the gateway against a rule of billing is decided for the buyer's safety and logged; the limits of the usage are those of flow 6 (95% and 98%)
 - **Left:** the gateway's review with the owner's part of it, and the real payment with the opening of buying (17.13) · **Decided by:** owner
+
+### 2026-12-31 14:21 — decision D3: record 0010, the support and the incidents, is accepted
+- **By the owner, on 2026-12-31,** answering each question: a report is a conversation with pictures; the critical and high incidents and each new report go to the alarm chat, switched in the admin area; many users are 3 or more within an hour; the clean-up of the incidents is on, after 90 days, and can be changed or switched off; a fourth kind of report for a question; each scope of work brings its own version of the texts
+- **Not planned, by the owner:** a translation of the messages and a public status page; a summary by a model is put off to the backlog
+- **Follows:** 18.9 is new, 18.2 is 5 SP; phase 18 has 23 SP. Nothing is started · **Decided by:** owner (the rules), orchestrator (the design under them)

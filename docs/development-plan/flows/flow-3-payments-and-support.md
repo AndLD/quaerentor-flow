@@ -4,7 +4,7 @@
 
 **Releases:** `0.3.0`, `0.3.1`, `0.3.2` · **Needs:** flow 6 · **Log:** [`flow-3-payments-and-support.log.md`](./flow-3-payments-and-support.log.md)
 
-Delivers the releases `0.3.0` (payments), `0.3.1` (support) and `0.3.2` (the opening made ready) of the [releases file](../releases.md), each on production by its cut, so that the owner tries each part there (the owner, 2026-12-31). The service's own emails through Amazon SES (16.7) come with the support; it came from flow 6 on 2026-12-27 (the owner). The shared bots, which came between the two, are `0.2.11` in [flow 6](./flow-6-service-opened-to-everyone.md) since 2026-12-27 (the owner). The hosted development environment, which was its first part, comes last in [flow 4](./flow-4-telegram-referrals-environments.md) since 2026-12-27 (the owner), so payments are tried in the gateway's test mode on the owner's machine and then by one real payment on production. The design records are settled with the owner before the start (0009 is accepted), so that no phase stops for one. Planned on 2026-12-09; the owner has not approved it yet.
+Delivers the releases `0.3.0` (payments), `0.3.1` (support) and `0.3.2` (the opening made ready) of the [releases file](../releases.md), each on production by its cut, so that the owner tries each part there (the owner, 2026-12-31). The service's own emails through Amazon SES (16.7) come with the support; it came from flow 6 on 2026-12-27 (the owner). The shared bots, which came between the two, are `0.2.11` in [flow 6](./flow-6-service-opened-to-everyone.md) since 2026-12-27 (the owner). The hosted development environment, which was its first part, comes last in [flow 4](./flow-4-telegram-referrals-environments.md) since 2026-12-27 (the owner), so payments are tried in the gateway's test mode on the owner's machine and then by one real payment on production. The design records are settled with the owner before the start (0009 and 0010 are accepted), so that no phase stops for one. Planned on 2026-12-09; the owner has not approved it yet.
 
 ## Settings
 
@@ -37,7 +37,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 3 | tasks | `17.1`, `17.2`, `17.3`, `17.4`, `17.5`, `17.6`, `17.7`, `17.8`, `17.9`, `17.10`, `17.12`, `17.15`, `17.14` | — | — (the gateway's test store is prepared before the start) | 38 | 9.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 4 | cut | `0.3.0` | 3 | D3: the payments go to production with buying closed; the owner tries them on the page of test payments | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8` | 4 | — (the design of the support is settled before the start) | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8`, `18.9` | 4 | — (record 0010 is accepted) | 23 | 5.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 5b | tasks | `16.7` | 5 | — (the sitting is made before the start; if AWS is late, the cut does not wait) | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.3.1` | 5, 5b | D3: the support goes to production | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 7 | tasks | `I-251`, `I-252`, `16.14`, `17.11` | 6 | — (the sitting is made before the start; the review of the brand holds up nothing) | 12 | 3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
@@ -57,7 +57,7 @@ The owner wants the development as seamless as it can be (2026-12-31). Of ten po
 | The sign-in with Google: published, the domain proved, `auth.quaerentor.com` with its DNS records and its address in Google's client, then the review of the brand | the owner; an agent does the Terraform | 16.14 |
 | The gateway's account and test store, its test key in the owner's local file, sent on by the script that prints names only | the owner | 17.1, 17.14 |
 | Sentry's free account, in its EU region, with its address for the errors in the same file | the owner | 18.7 |
-| The design of the support and the incidents (record 0010) read and accepted | the owner; an agent writes it | 18.1 |
+| The design of the support and the incidents (record 0010): **done** on 2026-12-31 | the owner; an agent wrote it | 18.1 |
 
 **On the way:**
 

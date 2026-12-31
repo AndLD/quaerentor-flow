@@ -32,7 +32,7 @@ Grouped as the settings group them:
 ## For the admins
 
 - a new user; a person on the waiting list; the user cap reached; a bot that waits for the admin's review before the bots library (for those who may manage it, once for each asking);
-- scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
+- scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident); a new [report](./support.md#a-users-report) of a user, and an answer in one;
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards ([data requests](./data-requests.md)): the domain and the reason in words; at most 10 such notices a day, then one that says how many more domains there were;
 - many failed sign-ins on one account (10 refused sign-ins of one email within 15 to 30 minutes, a wrong password or the identity provider's own limit; told once while the refusals go on, and again when many come after a whole 15 minutes with none; at most 5 accounts are told of in 15 minutes; the notice names the account by its id, never an email or an address of the network, and an email with no account is told to no one); roles given or taken;

@@ -72,7 +72,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `admins.manage` | who holds which role |
 | Billing | `promo.manage` | the promo codes |
 | Support | `support.view` | the users' reports and the incidents |
-| | `support.manage` | answer a report, change its status |
+| | `support.manage` | answer a report, change its status; change the severity of an incident, and the clean-up of the incidents |
 | Referrals | `referrals.manage` | the partners' codes, revoke a reward |
 
 ## The pages of the admin area
