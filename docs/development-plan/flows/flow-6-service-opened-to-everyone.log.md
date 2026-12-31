@@ -4322,3 +4322,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Done:** production's client of the user pool allows `https://quaerentor.com/api/session/google/callback` alone, by AWS's API; the client read before and after differs in that one line. The sign-in with Google still starts and reaches Google's page
 - **For the next plan of `deploy/terraform/identity`:** `site_url` is given as `https://quaerentor.com`; the main checkout holds no file of production's values for it, so nothing was changed there
 - **Left of 16.13:** a sign-in with the password (the owner), and HSTS from 2027-01-07
+
+### 2026-12-31 07:41 — decision D0: the cut of `0.2.16` is read and waits for the evening (10s)
+- **#905** into `main`: ready, 21 checks green, no auto-merge. Its note holds every point of the units' ends. It mends a fault of `going-back-bing-news.sql`, whose third statement read a wrong name and so changed no public snapshot; read and right
+- **Production before it:** no run at work, the last migration `20270106150000_fetching_servers_page`, no legal version published by an admin, three users who will accept the policy again, neither `SEARCH_INDEXING` nor `SUPPORT_URL` set, no maintenance
+- **A fifth active bot** was made in the night and runs at 11:00, so the first run on a schedule from AWS is that of 2026-12-31 at 11:00
+- **The merge** is after the run of 21:09 and before midnight, since the version of the policy is 2026-12-31. If it is later, the seven places of the note move first. The orchestrator wakes itself at 11:05, 18:11 and 21:15 by timers of its session, which end with it · **Decided by:** orchestrator
