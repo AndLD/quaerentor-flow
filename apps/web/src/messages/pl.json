@@ -3496,7 +3496,8 @@
       "fetcher_pause": "Serwer pobierania wstrzymano albo znów uruchomiono",
       "fetcher_secret": "Serwerowi pobierania nadano nowy sekret",
       "fetcher_remove": "Usunięto serwer pobierania",
-      "fetcher_reads": "Zapisano, co czytają serwery pobierania"
+      "fetcher_reads": "Zapisano, co czytają serwery pobierania",
+      "alarm_switch_set": "Rodzaj wiadomości czatu alarmowego włączony lub wyłączony"
     }
   },
   "AdminPosts": {

@@ -3496,7 +3496,8 @@
       "fetcher_pause": "Abrufserver pausiert oder wieder in Betrieb genommen",
       "fetcher_secret": "Abrufserver ein neues Geheimnis gegeben",
       "fetcher_remove": "Abrufserver entfernt",
-      "fetcher_reads": "Gespeichert, was die Abrufserver lesen"
+      "fetcher_reads": "Gespeichert, was die Abrufserver lesen",
+      "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet"
     }
   },
   "AdminPosts": {

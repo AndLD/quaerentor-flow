@@ -380,7 +380,7 @@ export const API_ROUTES = {
     path: '/alarm-switches',
     operationId: 'getAlarmSwitchesOff',
     summary:
-      'The kinds of message of the alarm chat that are switched off, by name and nothing else, for the server\'s scripts and the watch from outside, which must work when the service does not and keep their last copy; open to everyone and never cached, since it holds nothing secret and opens nothing else',
+      "The kinds of message of the alarm chat that are switched off, by name and nothing else, for the server's scripts and the watch from outside, which must work when the service does not and keep their last copy; open to everyone and never cached, since it holds nothing secret and opens nothing else",
     response: alarmSwitchesOffSchema
   },
   listAlarmSwitches: {

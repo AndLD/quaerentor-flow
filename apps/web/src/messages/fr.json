@@ -3496,7 +3496,8 @@
       "fetcher_pause": "Serveur de récupération mis en pause ou remis au travail",
       "fetcher_secret": "Nouveau secret donné à un serveur de récupération",
       "fetcher_remove": "Serveur de récupération retiré",
-      "fetcher_reads": "Ce que lisent les serveurs de récupération enregistré"
+      "fetcher_reads": "Ce que lisent les serveurs de récupération enregistré",
+      "alarm_switch_set": "Type de message du chat d’alarme activé ou désactivé"
     }
   },
   "AdminPosts": {

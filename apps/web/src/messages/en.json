@@ -3496,7 +3496,8 @@
       "fetcher_pause": "Fetching server paused or let work again",
       "fetcher_secret": "Fetching server given a new secret",
       "fetcher_remove": "Fetching server taken away",
-      "fetcher_reads": "What the fetching servers read saved"
+      "fetcher_reads": "What the fetching servers read saved",
+      "alarm_switch_set": "Kind of alarm chat message switched on or off"
     }
   },
   "AdminPosts": {

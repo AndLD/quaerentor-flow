@@ -67,9 +67,7 @@ export class AlarmSwitches {
     return {
       switches: ALARM_KIND_IDS.map((kind) => {
         const found = kept.get(kind)
-        return found === undefined
-          ? { kind, enabled: true, changedAt: null, changedBy: null }
-          : switchOf(found)
+        return found === undefined ? { kind, enabled: true, changedAt: null, changedBy: null } : switchOf(found)
       })
     }
   }
