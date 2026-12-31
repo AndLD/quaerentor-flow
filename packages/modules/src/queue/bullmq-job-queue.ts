@@ -57,9 +57,16 @@ interface AtWork {
   readonly atStop: AtStop
   /** Settles when its handler ends, however it ends. */
   readonly ended: Promise<void>
+  /** Settles when the stop is done with the job (given back, or held); the processor then returns, though its handler may go on. */
+  readonly left: Promise<void>
+  leave: () => void
   /** Set before the job is put back, so that the late end of its handler touches nothing. */
   handedBack: boolean
+  /** Whether the stop has left the job: a handler that ends with `StopRequested` after that gives it back. */
+  released: boolean
 }
+
+const LEFT = Symbol('left')
 
 const retrying = (retry?: RetryPolicy): JobsOptions =>
   retry ? { attempts: retry.attempts, backoff: { type: BACKOFF, delay: retry.backoffMs } } : {}
@@ -106,8 +113,9 @@ export class BullMqJobQueue implements JobQueue {
   /** Aborts when the stop begins: the handlers read it (`stopSignal`) at the points where their work may be taken up again. */
   private readonly stopping = new AbortController()
   private stopped: Promise<QueueStop> | undefined
-  private givenBack = 0
-  private held = 0
+  /** The ids of the jobs the stop gave back, and of those it left held. */
+  private readonly givenBack = new Set<string>()
+  private readonly held = new Set<string>()
 
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis; `stopWaitMs` is how long a stop lets the jobs at work end. */
   constructor(
@@ -245,16 +253,21 @@ export class BullMqJobQueue implements JobQueue {
 
   async close(): Promise<void> {
     await this.stop()
-    await Promise.all([...this.queues.values()].map((queue) => queue.close()))
-    await within(this.connection.quit(), QUIT_LIMIT_MS)
+    await within(Promise.all([...this.queues.values()].map((queue) => queue.close())), QUIT_LIMIT_MS)
+    // A connection that is dropped already has nothing to quit
+    await within(
+      this.connection.quit().catch(() => undefined),
+      QUIT_LIMIT_MS
+    )
     this.connection.disconnect()
   }
 
   /**
    * Runs the handler of a job, which the stop may end in three ways. The handler ends by itself: nothing is different. It ends with
    * `StopRequested`, at a point where its work may be taken up again: the job is given back. It is still at work when the wait of the stop
-   * is over: the stop gives the job back (unless the queue holds its jobs at a stop) and the handler goes on in a process that ends soon.
-   * BullMQ is told to leave the job as it is by the error it documents for a job moved out of its active state (`WaitingError`).
+   * is over: the stop gives the job back (unless the queue holds its jobs at a stop), the processor returns at once, and the handler goes on in a
+   * process that ends soon. BullMQ is told to leave the job as it is by the error it documents for a job moved out of its active state
+   * (`WaitingError`).
    */
   private async work<Payload>(
     definition: QueueDefinition<Payload>,
@@ -264,39 +277,64 @@ export class BullMqJobQueue implements JobQueue {
     atStop: AtStop
   ): Promise<void> {
     let end = (): void => undefined
+    let leave = (): void => undefined
     const entry: AtWork = {
       job,
       token,
       atStop,
+      ended: new Promise<void>((resolve) => (end = resolve)),
+      left: new Promise<void>((resolve) => (leave = resolve)),
+      leave: () => {
+        entry.released = true
+        leave()
+      },
       handedBack: false,
-      ended: new Promise<void>((resolve) => (end = resolve))
+      released: false
     }
     this.atWork.add(entry)
-    try {
+    const handling = (async (): Promise<void> => {
       // A job that a worker took as the stop began is not started
       if (this.stopping.signal.aborted) throw new StopRequested()
       await runUntilStop(this.stopping.signal, () => deliver(definition, handle, job))
-    } catch (error) {
-      if (!entry.handedBack && !(error instanceof StopRequested)) throw error
-      await this.giveBack(entry)
-      throw new WaitingError()
-    } finally {
+    })()
+    // Never rejects: it settles with the error of the handler, if any
+    const finished = handling.then(
+      () => undefined,
+      (error: unknown) => error ?? new Error('a handler failed with nothing')
+    )
+    void finished.then(async (error) => {
       this.atWork.delete(entry)
       end()
+      // A handler that the stop left behind and that ends at a point where its work may be taken up again: the job goes back now
+      if (entry.released && error instanceof StopRequested) await this.giveBack(entry)
+    })
+    const result = await Promise.race([finished, entry.left.then(() => LEFT)])
+    if (result === LEFT) throw new WaitingError()
+    if (result === undefined) {
+      if (entry.handedBack) throw new WaitingError()
+      return
     }
-    if (entry.handedBack) throw new WaitingError()
+    if (result instanceof StopRequested || entry.handedBack) {
+      await this.giveBack(entry)
+      throw new WaitingError()
+    }
+    throw result instanceof Error ? result : new Error(describeError(result))
   }
 
   /** Puts a job at work back to the queue, at the front of its line, with no stall and no try counted. A job whose lock is lost stays as it is. */
   private async giveBack(entry: AtWork): Promise<void> {
     if (entry.handedBack) return
     entry.handedBack = true
+    const id = String(entry.job.id)
     try {
       await entry.job.moveToWait(entry.token)
-      this.givenBack += 1
+      this.givenBack.add(id)
+      this.held.delete(id)
     } catch {
       // The lock was lost already: the queue takes the job as stalled, as it would have
-      this.held += 1
+      this.held.add(id)
+    } finally {
+      entry.leave()
     }
   }
 
@@ -306,7 +344,7 @@ export class BullMqJobQueue implements JobQueue {
       this.stopWorkersUnbounded().catch(() => undefined),
       STOP_LIMIT_MS
     )
-    return { givenBack: this.givenBack, held: this.held }
+    return { givenBack: this.givenBack.size, held: this.held.size }
   }
 
   /** No worker takes a new job from here on, the jobs at work are let end for a few seconds, and those left are given back. */
@@ -314,15 +352,19 @@ export class BullMqJobQueue implements JobQueue {
     await Promise.all(this.workers.map((worker) => worker.pause(true)))
     this.stopping.abort()
     await this.settle()
-    // The jobs given back are gone from the workers, and a held one stays held by its lock
-    await Promise.all(this.workers.map((worker) => worker.close(true)))
+    // Every processor has returned, so this waits for no handler: it ends the blocked wait for a job, and a job that the wait took meanwhile is
+    // given back by `work`, which sees the stop, before the workers are done
+    await Promise.all(this.workers.map((worker) => worker.close()))
   }
 
-  /** Lets the jobs at work end for the wait of the stop, then gives back those whose handler has not ended. */
+  /** Lets the jobs at work end for the wait of the stop, then gives back those whose handler has not ended, and leaves the held ones to their locks. */
   private async settle(): Promise<void> {
     await within(Promise.all([...this.atWork].map(({ ended }) => ended)), this.stopWaitMs)
     const unended = [...this.atWork]
-    this.held += unended.filter(({ atStop }) => atStop === AT_STOP.Hold).length
+    for (const entry of unended.filter(({ atStop }) => atStop === AT_STOP.Hold)) {
+      this.held.add(String(entry.job.id))
+      entry.leave()
+    }
     await Promise.all(unended.filter(({ atStop }) => atStop !== AT_STOP.Hold).map((entry) => this.giveBack(entry)))
   }
 

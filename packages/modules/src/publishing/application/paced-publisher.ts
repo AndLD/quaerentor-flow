@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { telegramTargetOf } from '@quaerentor/contracts'
 import { type Clock, StopRequested, stopSignal, throwIfStopping } from '@quaerentor/kernel'
 import type { DeliveryMessage } from '../domain/delivery.js'
-import { MessageNotSent, type NetworkPublisher } from './network-publisher.js'
+import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
 
 /** A wait, which a test passes over; one given a signal ends when it aborts, by rejecting. */
 export type Pause = (ms: number, signal?: AbortSignal) => Promise<void>
@@ -19,6 +19,36 @@ async function restUnlessStopped(pause: Pause, ms: number): Promise<void> {
     throw error
   }
   throwIfStopping()
+}
+
+/**
+ * How long a message that is in flight when the process stops is waited for. Past it the message counts as unanswered, as one that Telegram did
+ * not answer in time does: it is saved so, and never sent again, whether it went out or not (record 0002, rule 3). It is shorter than the wait
+ * that the queue's stop gives a job, so that the job ends with this saved, and the next runner never sends that message a second time.
+ */
+export const STOP_ANSWER_MS = 2000
+
+/** The answer of the network to a message, or an unanswered message once the process has been stopping for `STOP_ANSWER_MS`. */
+async function answeredBeforeStopEnds<Value>(sending: Promise<Value>): Promise<Value> {
+  const stopping = stopSignal()
+  if (stopping === undefined) return sending
+  let timer: NodeJS.Timeout | undefined
+  let begin = (): void => undefined
+  const late = new Promise<never>((_resolve, reject) => {
+    begin = () => {
+      timer = setTimeout(() => {
+        reject(new MessageNotSent(SEND_FAILURE.Unanswered, 'Telegram did not answer before the service stopped'))
+      }, STOP_ANSWER_MS)
+    }
+  })
+  if (stopping.aborted) begin()
+  else stopping.addEventListener('abort', begin, { once: true })
+  try {
+    return await Promise.race([sending, late])
+  } finally {
+    stopping.removeEventListener('abort', begin)
+    clearTimeout(timer)
+  }
 }
 
 /** Telegram's limits of a bot's messages to one chat: about one a second, and twenty a minute to a group or a channel. */
@@ -82,7 +112,7 @@ export class PacedPublisher implements NetworkPublisher {
         // The point where a stop is let in: no message goes out after it, and one that is out has its id saved before the next is asked for
         throwIfStopping()
         await this.turn(token, chat)
-        return this.network.send(token, chat, message)
+        return answeredBeforeStopEnds(this.network.send(token, chat, message))
       },
       (ms) => restUnlessStopped(this.pause, ms),
       ({ retryAfterMs }) => retryAfterMs,

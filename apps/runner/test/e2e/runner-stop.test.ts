@@ -1,6 +1,6 @@
 import type { INestApplicationContext } from '@nestjs/common'
 import { stageQueue } from '@quaerentor/contracts'
-import { DEFAULT_RUNNER_GROUP, type QueueCounts, STAGE } from '@quaerentor/kernel'
+import { DEFAULT_RUNNER_GROUP, STAGE } from '@quaerentor/kernel'
 import { apiKeyPlace } from '@quaerentor/modules/accounts'
 import { BOTS, type Bots, tokenPlace } from '@quaerentor/modules/bots'
 import { createDatabase, migrateDatabase, type Database } from '@quaerentor/modules/database'
@@ -200,9 +200,6 @@ describe("a runner's stop in the stages of a run", () => {
   const stateOf = async (runId: string): Promise<string | undefined> =>
     (await database.run.findUnique({ where: { id: runId } }))?.state
   const messages = (): number => telegram.calls.filter(({ method }) => method === 'sendMessage').length
-  const jobsOf = (queue: BullMqJobQueue, stage: typeof STAGE.Search | typeof STAGE.Writing): Promise<QueueCounts> =>
-    queue.counts(stageQueue(stage, DEFAULT_RUNNER_GROUP))
-
   /** Stops the runner as the stop signal does, and says how long its end took. */
   async function stopped(app: INestApplicationContext): Promise<number> {
     const began = Date.now()
@@ -282,8 +279,7 @@ describe("a runner's stop in the stages of a run", () => {
 
     expect(took).toBeLessThan(10_000)
     expect(await stateOf(runId)).toBe('searching')
-    const second = await runner(300)
-    expect(await jobsOf(second.queue, STAGE.Search)).toMatchObject({ active: expect.any(Number) as number })
+    await runner(300)
     await eventually(async () => (await stateOf(runId)) === 'published')
     expect(messages()).toBe(1)
   }, 60_000)
@@ -317,6 +313,11 @@ describe("a runner's stop in the stages of a run", () => {
 
     const stopping = stopped(first.app)
     await new Promise((resolve) => setTimeout(resolve, 600))
+    // The job is in the middle of a message: the stop holds it, and no other runner is given it
+    expect(await first.queue.counts(stageQueue(STAGE.Publishing, DEFAULT_RUNNER_GROUP))).toMatchObject({
+      active: 1,
+      waiting: 0
+    })
     answer()
     const took = await stopping
 

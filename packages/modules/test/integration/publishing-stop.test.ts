@@ -285,21 +285,25 @@ describe('the stop of a runner that publishes', () => {
 
   it('stops before the first message when the stop comes first: nothing is sent, and the next runner sends both once', async () => {
     const runId = await writtenRun()
-    const first = new BullMqJobQueue(url, prefix, 300)
+    const first = new BullMqJobQueue(url, prefix, 1500)
     queues.push(first)
     // A runner that stops while its job begins: it takes the job and is stopped before its first message
     let began = (): void => undefined
     const arrived = new Promise<void>((resolve) => (began = resolve))
     const stage = newStage()
     let ended = Promise.resolve()
-    await first.consume(stageQueue(STAGE.Publishing, DEFAULT_RUNNER_GROUP), ({ id, payload }) => {
-      began()
-      ended = (async () => {
-        await new Promise((resolve) => setTimeout(resolve, 200))
-        await stage.handle(payload.runId, PUBLISHING_ACTION.Publish, false, { jobId: id })
-      })()
-      return ended
-    })
+    await first.consume(
+      stageQueue(STAGE.Publishing, DEFAULT_RUNNER_GROUP),
+      ({ id, payload }) => {
+        began()
+        ended = (async () => {
+          await new Promise((resolve) => setTimeout(resolve, 200))
+          await stage.handle(payload.runId, PUBLISHING_ACTION.Publish, false, { jobId: id })
+        })()
+        return ended
+      },
+      { atStop: AT_STOP.Hold }
+    )
     await publish(first, runId)
     await arrived
 
@@ -313,5 +317,28 @@ describe('the stop of a runner that publishes', () => {
     await eventually(async () => (await stateOf(runId)) === RUN_STATE.Published)
     await settled(second)
     expect(messages().sort()).toEqual(['@news_one', '@news_two'])
+  })
+
+  it('counts a message that is in flight as unanswered once the stop has waited two seconds, saves it so, and never sends it again', async () => {
+    const runId = await writtenRun()
+    // Telegram takes the first message and does not answer: it may have gone out
+    const release = telegram.hold()
+    const first = await runnerQueue(3000)
+    await publish(first, runId)
+    await eventually(() => Promise.resolve(messages().length === 1))
+
+    const began = Date.now()
+    const stopped = await first.stop()
+
+    // The handler gave up the message at STOP_ANSWER_MS, saved it unknown and ended at the next message: the job is given back, not held
+    expect(Date.now() - began).toBeLessThan(3000)
+    expect(stopped).toEqual({ givenBack: 1, held: 0 })
+    const delivery = await database.delivery.findFirstOrThrow({ where: { runId, destinationId: 'live' } })
+    expect(JSON.stringify(delivery.messages)).toContain('"unknown":true')
+    const second = await runnerQueue(3000)
+    await eventually(async () => (await stateOf(runId)) !== RUN_STATE.Publishing)
+    await settled(second)
+    expect(messages()).toEqual(['@news_one', '@news_two'])
+    release()
   })
 })

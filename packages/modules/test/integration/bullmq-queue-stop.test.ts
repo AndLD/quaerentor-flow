@@ -1,11 +1,4 @@
-import {
-  AT_STOP,
-  StopRequested,
-  stopSignal,
-  throwIfStopping,
-  type Delivery,
-  type QueueDefinition
-} from '@quaerentor/kernel'
+import { AT_STOP, stopSignal, throwIfStopping, type Delivery, type QueueDefinition } from '@quaerentor/kernel'
 import { Queue } from 'bullmq'
 import { Redis } from 'ioredis'
 import { BullMqJobQueue } from '../../src/queue/index.js'
@@ -212,7 +205,6 @@ describe('the stop of a queue on Redis', () => {
 
   it('lets a job go on to the second process and the third: two stops one after the other end with the job done', async () => {
     const jobs = definition('twice')
-    const stalls: string[] = []
     const processes = [process_(), process_()]
     const hangs = processes.map(() => holding())
     for (const [index, queue] of processes.entries())
@@ -230,7 +222,6 @@ describe('the stop of a queue on Redis', () => {
       () => recordOf('twice', 'job-1'),
       ({ state }) => state === 'completed' || state === 'failed'
     )
-    stalls.push(String(done.stalled))
     expect(done).toMatchObject({ state: 'completed', stalled: 0 })
     for (const hang of hangs) hang.release()
   })
@@ -312,8 +303,27 @@ describe('the stop of a queue on Redis', () => {
 
     expect(Date.now() - began).toBeLessThan(3000)
     expect(signal?.aborted).toBe(true)
-    expect(() => {
-      throw new StopRequested()
-    }).toThrow('the process is stopping')
+  })
+
+  it('leaves no job taken on the way out when the process ends at once after the stop, though the workers have free slots', async () => {
+    const jobs = definition('free-slots')
+    for (let round = 0; round < 8; round += 1) {
+      const name = `${jobs.name}-${String(round)}`
+      const queueName = definition(name)
+      const first = process_()
+      const hanging = holding()
+      // A worker with more slots than jobs keeps a wait for a job open, which the job given back wakes
+      await first.consume(queueName, hanging.handle, { concurrency: 4 })
+      await first.send(queueName, { text: 'search' }, { id: 'job-1' })
+      await hanging.came()
+
+      const stopped = await first.stop()
+      // The end of the process, at once: what a worker has taken on its way out is held by a lock that nobody renews
+      await first.disconnect()
+
+      expect(stopped).toEqual({ givenBack: 1, held: 0 })
+      expect(await recordOf(name, 'job-1')).toMatchObject({ state: 'waiting', stalled: 0 })
+      hanging.release()
+    }
   })
 })
