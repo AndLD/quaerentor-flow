@@ -4358,3 +4358,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 11:18 — decision D0: the first scheduled run on AWS and on `0.2.16` is published
 - **Seen:** the run scheduled for 11:12 began at 11:12:00 by itself and was published; no warning of the runner in its window; the runner at 179 MB of 512, the machine with 2.7 GB free; the website answers. The four evening runs (18:06 to 21:09) are looked at next, then the restore of a backup, and 16.12 may close
 - **Decided by:** orchestrator
+
+### 2026-12-31 12:18 — decision D2: a release no longer updates or restarts the bot of `0.1.1`
+- **By the owner, on 2026-12-31:** take the bot of `0.1.1` out of the restarts at each new version; it goes on as it is, with no updates for now
+- **Seen:** every merge into `main` built its image anew and restarted it, though its code had not changed; nothing else updates it (its container has no automatic update)
+- **Choice:** the job `deploy` of `deploy.yml` runs only by hand on `main` with `what=news-bot`, and such a run leaves the service alone, so a fix can still be sent when somebody wants one. It holds from the next merge into `main`, `0.2.17`: that merge brings this very file
+- **What follows:** a cut has to keep away from the runs of the service's bots only, no more from 07:00 and 19:00 of `0.1.1` · **Decided by:** owner (that it is left alone), orchestrator (how)

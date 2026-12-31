@@ -11,9 +11,9 @@ branches, merge commits, the owner's approval of each merge, or that of a flow t
 3. Run `npm run docs:check`, `npm run lint` and `npm run test:coverage`, commit, and open the pull request into the production
    branch; after it is merged, merge the production branch back into the integration branch by a second pull request.
 4. Tag the merge commit on the production branch `v<x.y.z>`; the host's release workflow publishes the changelog section of the version.
-5. The merge into the production branch (`main`) starts the workflow **Deploy**, which deploys the version to the VM
-   ([deployment guide, section 7](./deployment.md#7-updating)); check that its run ends **Deployed** (or **Held**, when the hold is on). A
-   version that needs a new variable has it in the GitHub environment `production` before the merge.
+5. The merge into the production branch (`main`) starts the workflow **Deploy**, which deploys the service to its server
+   ([its guide](./service-deployment.md)); check that its run ends green. The bot of `0.1.1` is not touched by a release: it is updated only by
+   hand ([deployment guide, section 7](./deployment.md#7-updating)). A version that needs a new variable has it in the GitHub environment `production` before the merge.
 
 ## The migration note and going back
 
