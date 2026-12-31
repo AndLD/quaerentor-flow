@@ -4441,3 +4441,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 21:32 — decision D0: row 71 waits for the reset of 23:10
 - **Gate:** 5-hour 71% (resets 23:10), weekly 10%: I-245 and I-250 (8 SP) do not fit beside the five that finish
+
+### 2026-12-31 21:46 — decision D0: the units of row 70 that are left finish one after another
+- **By the owner, on 2026-12-31:** "Can you pause some workers until others complete, because now all of them running tests concurrently and mac too loaded"
+- **Found:** the five pushes had begun before the word on the lock was read: load 68, 12.4 GB of swap in use, 24% of the memory free. I-243, I-246, I-247 and I-249 were stopped with their test runs, nothing of theirs is lost (all committed); then 74% free
+- **Choice:** the lock is dropped, since auto mode refused its script to the workers. The orchestrator gives each its turn by a message when the one before is merged: I-248, I-249, I-247, I-246, I-243. Row 71 the same way: one worker at its tests at a time · **Decided by:** owner (the pause), orchestrator (the order)
