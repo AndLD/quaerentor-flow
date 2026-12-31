@@ -5,6 +5,7 @@ import { isFeedSearchDue, weekBefore } from '../domain/outlet.js'
 import type { FeedFinder } from './feed-finder.js'
 import type { LibraryRepository } from './library-repository.js'
 import type { OutletRepository, OutletToSearch } from './outlet-repository.js'
+import type { OutletSettingsStore } from './outlet-settings.js'
 
 /**
  * The one place that searches feeds (0.1.0's task 8.8): for the outlets that bots want a feed of and that have none, or one that the daily
@@ -18,10 +19,13 @@ export class FindFeeds {
     private readonly finder: FeedFinder,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly settings: Pick<OutletSettingsStore, 'botsTakeSources'>
   ) {}
 
+  /** Nothing while the service's switch of the taking of new sources is off (28.8): no feed is searched by itself, and an admin's own ask (`searchOne`) goes on. */
   async searchDue(): Promise<void> {
+    if (!(await this.settings.botsTakeSources())) return
     const due = (await this.outlets.wantingFeeds()).filter(({ feed }) => isFeedSearchDue(feed, this.clock.now()))
     const found: string[] = []
     for (const outlet of due) {

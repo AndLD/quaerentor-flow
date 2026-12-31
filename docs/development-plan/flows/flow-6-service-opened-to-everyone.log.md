@@ -4066,3 +4066,234 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 28.10
 - **Executor:** session · **Worker:** `local_c6e15a2b-4425-4772-883c-3f3d9d394c24` (f6-r62-28-10) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree
 - **Wave:** row 62
+
+### 2026-12-30 18:02 — step 10p ended: done
+- **Unit:** 28.10
+- **Status:** done, #882 (c89286a9) merged at 18:01, 21 checks green, the trees equal: an admin with the new permission `fetchers.manage` adds, checks, pauses and takes away fetching servers and says what each reads, in one save. Migration `20270106150000`. Looked at on the desktop and at 360 px, in English
+- **The review by Opus had two parts:** its own change (nine findings, fixed) and 28.5's merged change, which had missed it: one finding (an answer and its audit entry were lost when Redis failed after the write), fixed here
+- **Decision D1:** the address of a fetching server is not looked at again after it is added, so a name that later points at the machine itself would be asked. Only a holder of `fetchers.manage` can add one and production has none, so it does not hold the release; it is told to the owner, for the issue queue
+- **For the note of the release:** going back to `0.2.14` is safe
+
+### 2026-12-30 18:02 — decision D0: wave 62 done; wave 63 started: 10q
+- **Units:** the cut of `0.2.15`, released with "Go:". 28.3's session said that nothing closes the door's connections when a process is told to stop, so the cut checks what a deployment does to a run that waits for a further try
+- **Gate:** 5-hour 7% (resets 2026-12-30T19:40:00Z), weekly 75% (resets 2027-01-03T21:00:00Z), account 2. The 26 points of `0.2.15` took 16% of the week, so `0.2.16` (17 SP) and both cuts should end near 90%, under the stop of 98%
+
+### 2026-12-30 18:02 — step 10q started
+- **Executor:** session · **Worker:** `local_31957f25-a76e-4574-ba20-bc6fb281a0de` (f6-r63-cut-0-2-15) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 63
+
+### 2026-12-30 19:29 — decision D3: `0.2.15` is merged and released, by the owner's word
+- **By the owner, on 2026-12-30:** "Complete and cut 0.2.15 ... without asking me", and "I approve their merges into main and the deployments"
+- **Before the merge:** the note read whole against the orchestrator's own list and the five migrations; nothing to correct. Production: 3 users, 10 bots, 4 of them active; the super-admin role holds `requests.block`; Redis at 10.5 MB of 128; no variable to set. The merge waited for two runs: the service's of 19:06, and that of `0.1.1`, which Gemini's 503 held until 19:12. The VM's log is kept (`news-bot-0.2.14.log`)
+- **What a stop does to a run,** tried by the cut's worker on a throwaway Redis: a search that waits is read again from its start a minute after one stop, and is given up when a second stop comes within that minute. So no merge and no way back within two minutes of another stop of the runner
+- **The release:** #884, merged at 19:13 by a merge commit (dc8fcc8e), 21 checks green; the deployment (run 52799891468) green in all its jobs at 19:17; the tag `v0.2.15`
+
+### 2026-12-30 19:29 — decision D0: production is looked over on `0.2.15`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit, no `fetcher` and nothing on port 3003, the five migrations applied, both new permissions in the super-admin role, the three new tables empty, the same counts as before, no warning and no error in the logs of the API, the runner and the web; the runner at 171 MB of 512, Redis at 10.2 MB
+- **`0.1.1`:** labelled `0.2.15`, started, its admin bot polls; its code is the same as in `0.2.14`
+- **The website:** the pages asked in Ukrainian, English and German answer
+- **Not checked yet:** the first scheduled runs (from 20:09), Redis a day after, the new admin pages with a signed-in person, the new texts by readers of French, German, Polish and Russian
+
+### 2026-12-30 19:29 — step 10q ended: done
+- **Status:** done, `0.2.15` is on both servers; `main` goes back into `develop` by a merge commit (#888)
+- **Points of the cut's worker, open, no issue yet:** the page of a run reads `searchesLeftOut` with no guard, which shows only on the way back; nothing closes the queue's worker when the runner stops; `fetching-servers-door.test.ts` ("share one limit") fails now and then by chance under load
+
+### 2026-12-30 19:29 — decision D0: wave 63 done; wave 64 started: 28.6, I-239, I-241
+- **Units:** 28.6 (3 SP), I-239 (2 SP) and I-241 (3 SP), the first of `0.2.16`, released with "Go:" at 19:20, after the look at production
+- **Gate:** 5-hour 15% (resets 2026-12-30T19:40:00Z), weekly 76% (resets 2027-01-03T21:00:00Z), account 2; it fits both windows
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** 28.6
+- **Executor:** session · **Worker:** `local_7ff8f1ed-452c-48e4-974e-ee5f16f8953e` (f6-r64-28-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 64
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** I-239
+- **Executor:** session · **Worker:** `local_1414398f-2106-48ca-afe7-d2b1df768cd4` (f6-r64-i-239) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 64
+
+### 2026-12-30 19:29 — step 10r started
+- **Unit:** I-241
+- **Executor:** session · **Worker:** `local_95563d25-5cea-4654-9a84-93cbb63d43e2` (f6-r64-i-241) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus of the permissions · **Permissions:** auto · its own worktree
+- **Wave:** row 64
+
+### 2026-12-30 19:45 — decision D3: production's server moves to a new Oracle account (16.12), and the website to `quaerentor.com` (16.13)
+- **By the owner, on 2026-12-30:** "we gonna switch to a new Oracle account free VM (paid by trial credits for 1 more month). Add a task for it to flow 6. Also add task to buy and connect quaerentor.com domain. Put these tasks in right order if it matters"
+- **Why now:** the trial that pays production's machine ends on 2027-01-01, found when the owner asked for the command of the retry for Ampere
+- **Choice, and the order:** 16.12 (3 SP) is step 10t, started at once beside row 64, since it needs nothing of `0.2.16` and has a date; the cut of `0.2.16` (10s) waits for it, so that no release goes to a machine about to be taken away (the map and a line of the flow say it, since a step of the table needs only steps above it). 16.13 (2 SP) is step 10u, after the cut, on the address that then stays; the acceptance (12) needs it, and so do the emails (16.7), whose domain is then verified once. Neither has code of the product, so neither is a release. The flow has 652 SP and the map 70 rows · **Decided by:** owner (both tasks), orchestrator (the order and the steps, which they left to it)
+
+### 2026-12-30 20:14 — step 10t started
+- **Unit:** 16.12
+- **Executor:** session · **Worker:** `local_3941fe4e-0b9b-47c7-9e50-89846b3f5345` (f6-r65-16-12) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 65, started at 19:53 beside row 64 for its date. The first part is what can be ready before the account exists; the second, the move, waits for "Go:". The owner makes the account in Frankfurt (at 19:56 they asked for the instructions and for the agent to work its CLI), and sees each plan before it is applied. The files and the backups are copied to the new account too
+
+### 2026-12-30 20:14 — decision D0: the first scheduled run on `0.2.15` is looked at
+- **How:** by selects and the runner's log alone; nothing was changed
+- **The run of 20:09:** published in 4 minutes, delivered to its chat and to its five readers. **Google News: 17 searches, 1 refused (429), tried again after 29 seconds and answered, none left out**; the rule of `0.2.14` would have ended the source there. Tavily: 17 searches, none refused
+- **Feeds:** three hosts were given up after three tries. `7dniv.rv.ua` answers 429 to every try, which held the run for about two and a half minutes; two others answer 200 with a body that is no feed
+- **Telegram** did not answer twice (a time-out); both sends were made again and delivered
+- **Memory:** the runner 204 MB of 512, Redis 15 MB of its container. No line of turns that are not shared
+- **Left:** Redis a day after
+
+### 2026-12-30 20:42 — step 10r ended: partial
+- **Unit:** I-239
+- **Status:** done, #887 (e94229df) merged at 20:40, 21 checks green, the trees equal: a run reads the feeds that a bot's runs found, with no source of feeds in its settings; one that its user switched off stays off. No migration, nothing is written into the settings
+- **For the note of the release:** two active bots begin to read found feeds at once (two and one), and the paused one with nineteen when it is resumed; at most 30 candidates a run come from them; going back to `0.2.15` is safe. The select for before and after is in the log of the issue
+
+### 2026-12-30 20:42 — decision D3: production moves to Google Cloud and not to a new Oracle account (16.12)
+- **By the owner, on 2026-12-30:** "I found a problem on creating a second Oracle account. Can we migrate our main backend to VM from different provider, for example, Google Cloud. I want to create new account in Google Cloud to get 3 month free credits to maintain simple VM with about 4-6 GB ram"
+- **Choice:** one e2-medium (2 shared processors, 4 GB) in Frankfurt, as code, in a Terraform folder of its own; it can be made larger with a stop of a few minutes, and production uses 1.4 GB in all today. The files and the backups stay in Oracle's storage (34 MB), so only the server's address and its key change. The date stays, before 2027-01-01; the credit's end, three months after the account is made, brings the same question back · **Decided by:** owner (the provider, the size), orchestrator (the type, the region, the storage left where it is)
+- **The worker's turn was stopped,** since three messages of the orchestrator waited behind a long wait for checks; its pull request (#890) was held as a draft and is reshaped
+
+### 2026-12-30 21:06 — decision D3: production moves to AWS (16.12), prepared now and made only with the owner's yes to the plan
+- **By the owner, on 2026-12-30:** Google Cloud is dropped, since it asks for a prepayment; they asked for the price of a machine of 4 GB at AWS and for its free credit, and signed in for the look. The account that holds the sign-in is on the paid plan with 120 USD of credit left (read only, by its own command)
+- **Choice:** one `t4g.medium` in Frankfurt (arm64, 2 processors, 4 GB), about 35.5 USD a month with its disk and address by AWS's price list, on the credit first. Lightsail is 24 USD, but nothing says that the credit pays it. The files and the backups stay in Oracle's storage. The way out if it is late: the upgrade of the Oracle account · **Decided by:** owner (the provider), orchestrator (the type, the preparation; the making waits for their yes)
+
+### 2026-12-30 21:19 — decision D3: the AWS machine is never paid for, and ends with the credit (16.12)
+- **By the owner, on 2026-12-30:** "we won't be charged for anything. I just want to continue using Oracle storage + free AWS vm (on free credits), and when free credits run off, it just stops. And we should have approximate date on when it occurs"
+- **Choice:** the paid plan has no hard limit, so the end is made by us, before the credit's: a date on which AWS stops the machine and one a week later on which it deletes it with its disk and address, since a stopped one still costs about 7.5 USD a month; and a budget that counts what is used before credits and stops the machine at an amount. With 120 USD the stop is about 2027-04-01, with 160 about 2027-05-05. The site and the service's bots end with it unless the owner chooses a new place first: a reminder a month before · **Decided by:** owner (no charge, the end), orchestrator (the two dates and the guard)
+
+### 2026-12-30 21:19 — decision D0: the dates of the AWS machine wait for the day its credit expires (16.12)
+- **Found:** the account was opened on 2026-09-18, not in December as the entry before took it. AWS's pages say both 6 and 12 months for the credit: 2027-03-18 or 2027-09-18. If it is the first, the credit ends before it is used up, and the stop is about 2027-03-08 with the deletion a week later; else the dates above stand
+- **Next:** the owner reads the day on the page of the credits; the dates are given with "Go:" · **Decided by:** orchestrator
+
+### 2026-12-30 21:35 — decision D1: the machine is Amazon Lightsail and not EC2, and it deletes itself (16.12)
+- **Read in the account, nothing changed:** 120 USD of credit are left, valid until 2027-09-18, and the list of what they pay names Lightsail beside EC2. This settles the two entries before
+- **Choice:** the bundle of 4 GB at 24 USD a month in all, against about 35.5 for EC2: 120 USD last about five months in place of three and a half, so to the end of May 2027. A stopped machine of Lightsail costs its whole price, so there is one date, on which AWS deletes the machine and releases its address, and a reminder a month before it. The owner said to go to AWS for what it gives free, with no search for an Ampere machine · **Decided by:** orchestrator (the same provider, the same account and a longer free time; the owner sees the plan before anything is made)
+
+### 2026-12-30 21:35 — decision D0: the Mac was restarted at about 21:29, and the three workers go on
+- **Choice:** 28.6, I-241 and 16.12 were cut in their turns; every one had its work committed, so each goes on from its last commit with a message. No other session was at work · **Decided by:** orchestrator
+
+### 2026-12-30 21:40 — decision D2: the move is made the safest way for the bots that work (16.12)
+- **By the owner, on 2026-12-30:** "we want to migrate our server the most safe way for currently working bots on our production"
+- **Read on production:** four active bots run at 18:06, 19:06, 20:09 and 21:09; no run at work; the queue holds the repeating schedules alone
+- **Choice:** the switch is in the morning, with the whole day before the first run; one runner at any moment; before it, a few real reads from the new address, since an address of AWS may be refused where Oracle's is not, and no switch when they are; after it, the four schedules compared, a test run, and the evening's runs watched; the old server stays stopped and whole through them and a night's backup · **Decided by:** owner (the aim), orchestrator (the gates)
+
+### 2026-12-30 21:51 — decision D1: the move leaves the bot 0.1.1 as it is (16.12)
+- **By the owner, on 2026-12-30:** the bot 0.1.1 is kept where it works now, as it is
+- **Found:** the takeover by `deploy.yml` on `main` would restart it on its own VM; a run on a release branch skips that job, and `release/0.2.15` has the same tree as `main`
+- **Choice:** the standby and the takeover run on `release/0.2.15`, and the start time of its container is compared before and after. Its VM is an Always Free shape (`VM.Standard.E2.1.Micro`) and no part of the move · **Decided by:** owner (kept as it is), orchestrator (the branch)
+
+### 2026-12-30 21:53 — decision D0: what was said about the move and stood nowhere (16.12, 16.13)
+- **The plan is made and not applied:** `13 to add, 0 to change, 0 to destroy`, the machine in `eu-central-1a`, deleted on **2027-05-24 at 12:00 UTC** at about 116 of the 120 USD, the reminder on 2027-04-24. It waits for the owner's yes, and nothing exists in AWS yet. Its values are in `production.tfvars` of the main checkout, which git ignores
+- **When:** the evening's four runs of 2026-12-30 were published by 21:12, so the switch may be made the same night; else on 2026-12-31, by 16:00 at the latest, two hours before the run at 18:06. The machine at Oracle may be taken from 2027-01-01
+- **If it cannot be made in time,** the way out offered to the owner is to put the present Oracle account on paying by use, about 31 USD a month; they have not chosen it. No search for a free Ampere machine goes on, by their word
+- **The maintenance mode** is on around the switch: the owner starts it at once, just before the old service stops, and ends it after the checks that need no change by a user; then one test run to their private chat. It does not stop scheduled runs, and a visitor sees an error while no server answers
+- **The storage** of files and backups stays at Oracle, about 34 MB of 20 GB free
+- **The CI/CD stays as it is:** GitHub Actions deploys by the address and the key in the secrets, and Terraform is run by hand alone, after the owner's yes
+- **The bot 0.1.1 and releases:** a merge into `main` restarts it, as before. The owner was asked whether that is to end and has not answered; `0.2.16` is merged away from its runs of 07:00 and 19:00
+- **The domain:** `quaerentor.com` is bought by the owner after `0.2.16` and before the acceptance (16.13) · **Decided by:** owner (AWS, the storage, no Ampere search, the bot kept, the domain), orchestrator (the rest)
+
+### 2026-12-30 21:53 — decision D0: points found on the way that have no issue yet
+- The address of a fetching server is not checked again after it was added; the run's page reads `searchesLeftOut` with no guard; the worker of a queue is not closed when the process stops
+- Tests that fail by chance: `fetching-servers-door.test.ts`, `bots-library-auto-update.test.ts`, `failed-sign-ins.test.ts`, `reader-invitation.spec.ts`, `admin.test.tsx`
+- Redis is looked at again a day after `0.2.15`: 10.5 MB of 128 before it
+- **Next:** each is put to the owner with the summary of `0.2.16`, to be an issue or not
+
+### 2026-12-30 22:50 — decision D3: production runs on the server in AWS (16.12)
+- **By the owner, on 2026-12-30:** "Yes, create and switch", and "Allow release/0.2.15" for the branches that GitHub lets deploy
+- **Made:** the 13 items of the plan, in two applies: the first made six and was refused for the machine and the address, since Lightsail wants one name for one thing whatever its kind and the key pair held it. They are `…-server` and `…-address` now
+- **Before the switch,** from the new address: five of five searches of Google News, Telegram, Gemini and Tavily reached, five of the six feeds of the active bots; `sud.ua` answers 403 there and 200 to the old server. One bot reads that feed. The four schedules were the same on both
+- **The switch:** maintenance on from 22:13 (the owner); the records changed by the owner, then the old service stopped at 22:43 with none of its containers running and its timers off; the takeover on `release/0.2.15` (run 52836333088) green at 22:49, the job of 0.1.1 skipped. The order was changed on purpose, the records before the stop, so that the site was away for about five minutes once
+- **After it:** the site, `www`, `/api/ready` and the sign-in page answer from the new address with new certificates to 2027-03-30; 3 users, 10 bots, 149 runs and 226 versions as before; the four runs of 2026-12-31 at their times; a backup made by the new server; the container of 0.1.1 was not restarted. The branch is off GitHub's list again
+- **Open:** the end of the maintenance and a test run (the owner), the runs of 2026-12-31 from 18:06, the night's backup, then the removal of the old machine by a plan that the owner reads. The way back until then: the records to the old address, the new service stopped, the old one started · **Decided by:** owner
+
+### 2026-12-30 22:50 — step 10r ended: partial
+- **Unit:** 28.6
+- **Status:** done. #885, squash 882304f1, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** Bing News is a source that a bot's user may switch on, off in every bot. **Before going back to `0.2.15`** the owner runs `docs/operations/going-back-bing-news.sql`: a bot that ever had Bing News on is not read by `0.2.15`
+- **For I-242:** what is sent to Bing is the words of one query, the market and the time, with no key, cookie or name, from the address of the machine that reads
+
+### 2026-12-30 23:33 — step 10r ended: partial
+- **Unit:** I-241
+- **Status:** done. #886, squash fe3dad91, 21 checks green, the tree of the merge equal to the head of the pull request; one review by Opus of the permissions, two small faults mended
+- **For the note of the release:** the limits of the free tests and the making of presets are on the page Defaults. Going back to `0.2.15` is safe for it
+
+### 2026-12-30 23:33 — decision D0: the first run on the server in AWS is looked at (16.12)
+- The owner ended the maintenance, made a test run to a channel and confirmed the emails of AWS. The run of 23:29 was published in 105 seconds: 12 searches of Google News, none refused; the feed of `sud.ua` answered 403; Tavily answered 432, the limit of the key's plan, after the scheduled runs of the evening had used it on the old server, so not a matter of the move. No other warning
+- **Next:** the runs of 2026-12-31 from 18:06, and the night's backup · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — decision D0: wave 64 done; wave 66 started: 28.7, 28.8, I-242
+- **Units:** 28.7, 28.8, I-242. Row 65 (16.12) runs beside them and waits for the evening's runs; it changes no file of theirs
+- **Gate:** 5-hour 17% (resets 02:40), weekly 84% (resets 2027-01-03 23:00), the stop at 98%: the row and 28.9 with the cut are expected to fit
+- **Merges of documents** into `develop` wait for the end of the row, since each starts the checks of the open pull requests again
+
+### 2026-12-30 23:33 — decision D1: I-242 names the new place of the servers too
+- **Choice:** the policy says that the servers are at Oracle Cloud, which stopped being true with 16.12. The same new version says Amazon Web Services in Frankfurt for the servers, and Oracle Cloud for the files and the backups, so that users are asked once · **Decided by:** orchestrator
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.7
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** 28.8
+
+### 2026-12-30 23:33 — step 10r started
+- **Unit:** I-242
+
+### 2026-12-30 23:36 — decision D3: `quaerentor.com` is bought and connected now, before `0.2.16` (16.13)
+- **By the owner, on 2026-12-30:** "Let's now buy and connect new domain quaerentor.com". This changes the order of step 10u, which stood after the cut 10s: the server's move is made, so the name gets its final address
+- **Found:** the registry holds no such name, so it is free. The way: the owner buys it at Cloudflare, where the old name's DNS is; the two `A` records; `SITE_DOMAIN` and a deployment of `0.2.15`; the callback address of the user pool, the old one kept beside it; the old name redirected for a year by a rule at Cloudflare, with no code · **Decided by:** owner (now), orchestrator (the way)
+
+### 2026-12-31 00:08 — step 10u started
+- **Unit:** 16.13
+- **Made, with the owner's word:** `quaerentor.com` is bought by the owner at Cloudflare (to 2027-12-30) and answers since 2026-12-31 00:07: `SITE_DOMAIN` changed and `0.2.15` deployed again from `release/0.2.15` (run 52849043944, the job of 0.1.1 skipped, its container not restarted; the branch allowed for it and taken off the list again)
+- **Checked from outside:** the domain, `www` with its path and query kept, `/api/ready`, the pages, certificates to 2027-03-30, the sign-in with Google up to Google's page. The callback address was added to the client of production's user pool by AWS's API, the old one kept, no other field changed. The watch from outside asks the new name (`SITE_WATCH_URL`), and the server's watch has the new day of the domain
+- **Open:** the redirect of the old name, a rule at Cloudflare that the owner makes, until which the old address shows an error; a sign-in by the owner; the old name in the README, the guides, `site-watch.yml` and the pool's Terraform values; what BotFather and the service's Telegram bot hold of it; HSTS after a week; the old callback address taken out after that
+
+### 2026-12-31 01:24 — decision D0: the old name leads to the new one (16.13)
+- The owner made the redirect at Cloudflare: a rule for every request of `quaerentor.dpdns.org`, 301 to the same path of `quaerentor.com` with the query kept, both `A` records of the old name proxied. Checked from outside: the domain and `www`, http and https, a path, a query. No code and no release were needed. The records of the new name stay unproxied
+- **It holds** as long as the old name is registered and at Cloudflare: for a year, by the task · **Decided by:** owner
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** I-242
+- **Status:** done. #899, squash bedfa98b, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** every user is asked to accept the privacy policy of 2026-12-31 at the next visit, and once more after a way back and forth. The cut moves the version if the day is another: the log of the issue lists the seven places
+
+### 2026-12-31 01:24 — step 10r ended: partial
+- **Unit:** 28.7
+- **Status:** done. #900, squash 5f841014, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** the page Defaults has the search services of a new bot. One migration, `20270107120000_new_bot_search`. **The way back is heavier than by 28.6 alone:** every bot made on `0.2.16` holds a source of Bing News, off, which `0.2.15` cannot read, so `docs/operations/going-back-bing-news.sql` is needed for each of them
+- **Usage:** 5-hour 49% (resets 02:40), weekly 88%
+
+### 2026-12-31 01:24 — decision D0: 28.9 starts before row 66 ends
+- **Choice:** it needs 28.7 alone, which is merged, and shares no area with 28.8, the last of row 66 · **Decided by:** orchestrator
+
+### 2026-12-31 01:24 — step 10r started
+- **Unit:** 28.9
+
+### 2026-12-31 01:41 — decision D3: the release `0.2.17` is added: I-243, I-244, I-245
+- **By the owner, on 2026-12-31:** a channel made visible on the public page of a bot, with a link to join and a count of the clicks; the repeated "DEPLOYED" in the alarm chat; every kind of message of that chat switched on and off by an admin with a special permission
+- **Found:** "DEPLOYED" is sent by a deployment and by a way back alone, never by a restart. The three of the night were three deployments of the same version by the orchestrator: standing by, the takeover, the new address
+- **Choice:** steps 10v and 10w, after the cut of `0.2.16` and the domain and before the acceptance, which looks at `0.2.17` too. I-245 comes after I-244, since both change the messages of the server's scripts. The defaults are in the issues: a channel is hidden until its owner shows it, a private one needs a link that the owner gives, the count is of presses with nothing kept of a person, every kind of alarm is on at first
+- **When:** nothing is started. The week's usage is at 88% of the 98% that the flow may use, and `0.2.16` takes the rest, so it is built after the window resets on 2027-01-03 at 23:00 · **Decided by:** owner (the content), orchestrator (the place and the defaults)
+
+### 2026-12-31 01:44 — decision D3: `0.2.17` starts only at the owner's word
+- **By the owner, on 2026-12-31:** "Do not start 0.2.17 yet, I will ask you myself in the right moment"
+- **Choice:** step 10v is ⏸ until they say so; the reset of the week's window starts nothing. This takes the place of "when" in the entry before. `0.2.16` goes on as approved · **Decided by:** owner
+
+### 2026-12-31 01:47 — decision D0: the old server does not start by itself any more (16.12)
+- **Found** when the owner asked whether it is off: its service was stopped at 22:43 and nothing ran, but the unit `quaerentor.service` was still enabled, so a restart of the machine would have started the old runner beside the new one. Step 10 of the guide disables it; the switch was made before the guide had that line, and the orchestrator did not go back to it
+- **Done:** the unit is disabled, like the two timers. The machine itself runs, empty, until its removal. The way back takes `systemctl --user enable quaerentor.service` too · **Decided by:** orchestrator (the step of the guide)
+
+### 2026-12-31 02:10 — decision D3: the old Oracle server is deleted, before the scheduled runs (16.12)
+- **By the owner, on 2026-12-31,** after they were told what may go wrong with the runs and that it was the quick way back: "I suggest not to wait for, and destroy Oracle e5 VM right now"
+- **Done:** `0 to add, 0 to change, 2 to destroy`, the E5 with its disk and its reserved address, by the targeted plan of the guide with `-var capacity=e5`: the values of the main checkout still say `e5-and-ampere`, with which the plan stops on an error. Before it the machine held nothing of its own: the code, the old queue, the old certificates. The VM of 0.1.1 is in no state of Terraform and was not touched; the buckets stay
+- **The way back is gone.** What goes wrong in a run is mended on the server in AWS. A new paid machine at Oracle can be made only while the trial lasts, to 2027-01-01, or after the account pays by use
+- **Take care:** a whole plan of `deploy/terraform/hosting` would now make the E5 again. It is not applied; the capacity of the values is the owner's file
+- **Open in 16.12:** the runs of 2026-12-31 from 18:06, the night's backup and its restore · **Decided by:** owner
+
+### 2026-12-31 02:21 — decision D0: what was said after midnight and stood nowhere (16.12, 16.13)
+- **Asked by the owner** whether every decision is written: the decisions were in this log; the handoff file, the text of 16.12 and the guides still told of the old server, and are brought up to date
+- **The old callback address** of the sign-in is taken out now and not after a week: the owner asked why it waits, and the way back that it was kept for is gone. HSTS waits for a week, to 2027-01-07 at the soonest, since browsers keep it and it cannot be taken back
+- **If Google News refuses the address of AWS** in the runs: the owner said that a new paid machine at Oracle could be made then. That holds only while the trial lasts, or once that account pays by use, which they have not chosen; Bing News of `0.2.16` and the limits of the reads come first
+- **A small language model on our own server** was talked over on 2026-12-30 and nothing was decided: it is no task
+- **The merge of #903** waits for #898, so that the checks of 28.8 do not start again · **Decided by:** orchestrator
+
+### 2026-12-31 02:27 — decision D3: the search in the header is added to `0.2.17`: I-246
+- **By the owner, on 2026-12-31:** a search of settings and pages in the header of the admin area and of the cabinet, by the permissions of the user, for each area apart, with suggestions while typing that are links with anchors
+- **Found:** nothing of it was planned; few cards of the pages have an anchor, so the task gives them theirs
+- **Choice:** in step 10v, beside I-243 and I-244. The defaults are in the issue: it finds pages and settings and no data, but for the user's own bots by name; the list is cut on the server; what is typed is not sent. `0.2.17` still starts only at the owner's word · **Decided by:** owner (the content), orchestrator (the place and the defaults)
+
+### 2026-12-31 02:30 — decision D3: `0.2.17` is built and cut after `0.2.16`, without asking
+- **By the owner, on 2026-12-31:** "let's add 0.2.17 into this row. So after 0.2.16 completed and cut off, start and cut off 0.2.17 without asking me". It has the terms of their first word of 2026-12-30 for `0.2.15` and `0.2.16`: complete as planned, with the merge into `main` and the deployment
+- **Choice:** step 10v is ⬜ and no longer ⏸, and this is the word that the cut 10w waits for. It takes the place of the entry of 01:44. It needs the cut 10s alone and no longer the domain (10u), whose HSTS waits for 2027-01-07 and which none of its tasks needs; the acceptance needs both. The usage stops hold: what does not fit in this week goes on after the reset of 2027-01-03 at 23:00. The flow then stops for the acceptance · **Decided by:** owner

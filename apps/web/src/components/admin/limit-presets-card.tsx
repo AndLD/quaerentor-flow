@@ -1,45 +1,19 @@
 'use client'
 
-import {
-  type AdminUserDetail,
-  type Limit,
-  type LimitPreset,
-  saveLimitPresetSchema,
-  UNLIMITED
-} from '@quaerentor/contracts'
+import { type AdminUserDetail, type Limit, type LimitPreset, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
-import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
-import { bodyOf, fieldsOf, LIMIT_NAMES, LimitFields, type LimitFieldsValue } from './limit-fields'
+import { LIMIT_NAMES } from './limit-fields'
+import { Named, usePresetList } from './limit-presets/preset-parts'
 
 const NOTHING = z.object({})
-
-const NO_FIELDS = fieldsOf({})
-
-/** What a preset names, each limit by its words. */
-function Named({ preset }: { preset: LimitPreset }): JSX.Element {
-  const t = useTranslations('AdminUsers')
-  const named = LIMIT_NAMES.flatMap((name) => {
-    const limit = preset.limits[name]
-    return limit === null ? [] : [{ name, limit }]
-  })
-  return (
-    <ul className="grid gap-0.5 text-sm text-muted-foreground">
-      {named.map(({ name, limit }) => (
-        <li key={name}>
-          {t('presets.names', { limit: t(`limit.${name}`), value: limit === UNLIMITED ? t('unlimited') : limit })}
-        </li>
-      ))}
-    </ul>
-  )
-}
 
 /** What applying a preset to the user will change: each limit it names, as it holds now and as the preset gives it. */
 function Change({ preset, now }: { preset: LimitPreset; now: Readonly<Record<string, Limit>> }): JSX.Element {
@@ -65,23 +39,19 @@ function Change({ preset, now }: { preset: LimitPreset; now: Readonly<Record<str
   )
 }
 
-/** One preset of the list: apply it to the user after the change is shown, edit it, or delete it after a second press. */
+/** One preset of the list: apply it to the user after the change is shown. Making, changing and deleting presets is on the page Defaults (I-241). */
 function PresetRow({
   preset,
   detail,
-  onApplied,
-  onEdit,
-  onDeleted
+  onApplied
 }: {
   preset: LimitPreset
   detail: AdminUserDetail
   onApplied: (limits: AdminUserDetail['limits']) => void
-  onEdit: () => void
-  onDeleted: () => void
 }): JSX.Element {
   const t = useTranslations('AdminUsers')
   const [api] = useState(() => createApiClient())
-  const [confirming, setConfirming] = useState<'apply' | 'delete' | null>(null)
+  const [confirming, setConfirming] = useState(false)
   const [applied, setApplied] = useState(false)
   const apply = useApiForm({
     schema: NOTHING,
@@ -91,65 +61,43 @@ function PresetRow({
         body: { presetId: preset.id }
       }),
     onSuccess: (_body, limits) => {
-      setConfirming(null)
+      setConfirming(false)
       setApplied(true)
       onApplied(limits)
     }
-  })
-  const remove = useApiForm({
-    schema: NOTHING,
-    send: () => api.DELETE('/admin/limit-presets/{presetId}', { params: { path: { presetId: preset.id } } }),
-    onSuccess: onDeleted
   })
   return (
     <li className="grid gap-2 rounded-md border p-3">
       <h3 className="font-medium">{preset.name}</h3>
       <Named preset={preset} />
-      {confirming === 'apply' && <Change preset={preset} now={detail.limits.usage.limits} />}
+      {confirming && <Change preset={preset} now={detail.limits.usage.limits} />}
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
-          variant={confirming === 'apply' ? 'default' : 'outline'}
+          variant={confirming ? 'default' : 'outline'}
           disabled={apply.pending}
-          aria-label={t(confirming === 'apply' ? 'presets.confirmApplyOf' : 'presets.applyOf', { name: preset.name })}
+          aria-label={t(confirming ? 'presets.confirmApplyOf' : 'presets.applyOf', { name: preset.name })}
           onClick={() => {
             setApplied(false)
-            if (confirming === 'apply') void apply.run({})
-            else setConfirming('apply')
+            if (confirming) void apply.run({})
+            else setConfirming(true)
           }}
         >
-          {t(confirming === 'apply' ? 'presets.confirmApply' : 'presets.apply')}
+          {t(confirming ? 'presets.confirmApply' : 'presets.apply')}
         </Button>
-        <Button size="sm" variant="outline" aria-label={t('presets.editOf', { name: preset.name })} onClick={onEdit}>
-          {t('presets.edit')}
-        </Button>
-        <Button
-          size="sm"
-          variant={confirming === 'delete' ? 'destructive' : 'outline'}
-          disabled={remove.pending}
-          aria-label={t(confirming === 'delete' ? 'presets.confirmDeleteOf' : 'presets.deleteOf', {
-            name: preset.name
-          })}
-          onClick={() => {
-            if (confirming === 'delete') void remove.run({})
-            else setConfirming('delete')
-          }}
-        >
-          {t(confirming === 'delete' ? 'presets.confirmDelete' : 'presets.delete')}
-        </Button>
-        {confirming !== null && (
+        {confirming && (
           <Button
             size="sm"
             variant="ghost"
             onClick={() => {
-              setConfirming(null)
+              setConfirming(false)
             }}
           >
             {t('cancel')}
           </Button>
         )}
       </div>
-      <FormFailure failure={apply.failure ?? remove.failure} />
+      <FormFailure failure={apply.failure} />
       {applied && (
         <p role="status" className="text-sm text-muted-foreground">
           {t('presets.applied', { name: preset.name })}
@@ -159,67 +107,10 @@ function PresetRow({
   )
 }
 
-/** The form of a preset: a name and the limits it names, a field left empty naming none. */
-function PresetForm({
-  editing,
-  onSaved,
-  onCancel
-}: {
-  editing: LimitPreset | null
-  onSaved: () => void
-  onCancel: () => void
-}): JSX.Element {
-  const t = useTranslations('AdminUsers')
-  const [api] = useState(() => createApiClient())
-  const [name, setName] = useState(editing?.name ?? '')
-  const [fields, setFields] = useState<LimitFieldsValue>(() =>
-    editing === null ? NO_FIELDS : fieldsOf(editing.limits)
-  )
-  const form = useApiForm({
-    schema: saveLimitPresetSchema,
-    send: (body) =>
-      editing === null
-        ? api.POST('/admin/limit-presets', { body })
-        : api.PUT('/admin/limit-presets/{presetId}', { params: { path: { presetId: editing.id } }, body }),
-    onSuccess: onSaved
-  })
-  return (
-    <form
-      noValidate
-      className="grid gap-4 rounded-md border p-3"
-      aria-label={t(editing === null ? 'presets.newForm' : 'presets.editForm')}
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.run({ name, limits: bodyOf(fields) })
-      }}
-    >
-      <TextField
-        name="presetName"
-        label={t('presets.name')}
-        value={name}
-        error={form.invalid.includes('name') ? t('presets.nameError') : undefined}
-        onChange={(event) => {
-          setName(event.target.value)
-        }}
-      />
-      <LimitFields value={fields} onChange={setFields} invalid={form.invalid} idPrefix="preset-" />
-      {form.invalid.includes('limits') && <p className="text-sm text-destructive">{t('presets.limitsError')}</p>}
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton
-          pending={form.pending}
-          label={t(editing === null ? 'presets.make' : 'presets.save')}
-          pendingLabel={t('saving')}
-        />
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
-      </div>
-      <FormFailure failure={form.failure} />
-    </form>
-  )
-}
-
-/** The presets of limits (task 13.19): kept by the admins, and applied to this user after the page says what will change. */
+/**
+ * The presets of limits on a user's page (task 13.19): applied to this user after the page says what will change. The presets are made, changed and
+ * deleted on the page Defaults, which the link leads to; an admin who holds `users.limits` opens it (I-241).
+ */
 export function LimitPresetsCard({
   detail,
   onApplied
@@ -228,71 +119,23 @@ export function LimitPresetsCard({
   onApplied: (limits: AdminUserDetail['limits']) => void
 }): JSX.Element {
   const t = useTranslations('AdminUsers')
-  const [api] = useState(() => createApiClient())
-  const [presets, setPresets] = useState<LimitPreset[] | null>(null)
-  const [form, setForm] = useState<{ editing: LimitPreset | null } | null>(null)
-  // Counts the reads that the page asked for: a save or a deletion asks the list again
-  const [reads, setReads] = useState(0)
-  const load = (): void => {
-    setReads((count) => count + 1)
-  }
-  useEffect(() => {
-    let current = true
-    api.GET('/admin/limit-presets').then(
-      ({ data }) => {
-        if (current && data !== undefined) setPresets(data.presets)
-      },
-      () => {
-        if (current) setPresets((held) => held ?? [])
-      }
-    )
-    return () => {
-      current = false
-    }
-  }, [api, reads])
+  const { presets } = usePresetList(null)
   return (
     <SettingsCard title={t('presets.title')} lead={t('presets.lead')}>
-      {presets !== null && presets.length === 0 && form === null && (
-        <p className="text-sm text-muted-foreground">{t('presets.none')}</p>
-      )}
+      {presets !== null && presets.length === 0 && <p className="text-sm text-muted-foreground">{t('presets.none')}</p>}
       {presets !== null && presets.length > 0 && (
         <ul className="grid gap-3" aria-label={t('presets.list')}>
           {presets.map((preset) => (
-            <PresetRow
-              key={preset.id}
-              preset={preset}
-              detail={detail}
-              onApplied={onApplied}
-              onEdit={() => {
-                setForm({ editing: preset })
-              }}
-              onDeleted={load}
-            />
+            <PresetRow key={preset.id} preset={preset} detail={detail} onApplied={onApplied} />
           ))}
         </ul>
       )}
-      {form === null ? (
-        <Button
-          variant="outline"
-          onClick={() => {
-            setForm({ editing: null })
-          }}
-        >
-          {t('presets.new')}
-        </Button>
-      ) : (
-        <PresetForm
-          key={form.editing?.id ?? 'new'}
-          editing={form.editing}
-          onSaved={() => {
-            setForm(null)
-            load()
-          }}
-          onCancel={() => {
-            setForm(null)
-          }}
-        />
-      )}
+      <p className="text-sm">
+        {t('presets.managedOn')}{' '}
+        <Link href="/admin/defaults#presets" className="font-medium underline underline-offset-4">
+          {t('presets.managedLink')}
+        </Link>
+      </p>
     </SettingsCard>
   )
 }

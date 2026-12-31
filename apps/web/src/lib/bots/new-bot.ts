@@ -5,7 +5,6 @@ import {
   type CreateBot,
   DEFAULT_REVIEW_RULES
 } from '@quaerentor/contracts'
-import { googleNewsSourceOf } from './default-sources'
 
 /** The default period of a retention that is off: the Free plan's. */
 const RETENTION_DAYS = 14
@@ -26,11 +25,10 @@ export const NOT_BLOCKING: Blocking = { leaveOutRussia: false, blocked: [] }
 
 /**
  * What a new bot gets beside its subject: a setup that the owner changes in the bot's own pages and that the Free plan allows (no fixed item,
- * no retention, no review before publishing, the keyless source of Google News in the posts' language, no destination). The time zone is the user's and the schedule the service's default, which
- * the API gives a bot that names none.
+ * no retention, no review before publishing, no destination). The time zone is the user's and the schedule the service's default, which
+ * the API gives a bot that names none; so are its search services (28.7): it names no source, and the server gives it the ones that an admin chose, in the language of its posts.
  */
 const setupOf = (
-  language: BotLanguage,
   blocking: Blocking
 ): Pick<
   CreateBot['configuration'],
@@ -46,10 +44,10 @@ const setupOf = (
   tags: [],
   languageNotes: [],
   sources: {
-    sources: [googleNewsSourceOf(language)],
+    sources: [],
     blocked: [...blocking.blocked],
     leaveOutRussia: blocking.leaveOutRussia,
-    outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
+    outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, addByItself: true, neverAdd: [] }
   },
   itemLimit: 30,
   retention: { enabled: false, days: RETENTION_DAYS },
@@ -58,17 +56,16 @@ const setupOf = (
   destinations: []
 })
 
-/** The body that makes a bot from a name and one topic. */
+/** The body that makes a bot from a name and one topic: its language is its user's, and the server gives it its sources in that language. */
 export function newBotOf(
   { name, topic }: { name: string; topic: string },
-  language: string,
   blocking: Blocking = NOT_BLOCKING
 ): CreateBot {
   const id = 'topic'
   return {
     name,
     configuration: {
-      ...setupOf(botLanguageOf(language), blocking),
+      ...setupOf(blocking),
       description: topic,
       topics: [{ id, name: topic, parts: [], fixedItems: [] }],
       include: [{ topicId: id, words: [topic], queries: [topic] }],
@@ -87,7 +84,7 @@ export function botOfProposal(
   return {
     name,
     configuration: {
-      ...setupOf(language, blocking),
+      ...setupOf(blocking),
       language,
       description,
       topics: placed.map(({ id, name: title, icon }) => ({

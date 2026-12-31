@@ -2,6 +2,7 @@ import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { LibraryPanel } from '@/components/admin/library-panel'
+import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readLibrary } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
@@ -17,6 +18,20 @@ function LibraryTitle(): JSX.Element {
   )
 }
 
+/** The line that leads to the starter sets of sources on the page Defaults (28.9), for who may change them. */
+function StarterSetsLink(): JSX.Element {
+  const t = useTranslations('Admin.libraryPage')
+  return (
+    <p className="text-sm">
+      {t('starterBefore')}{' '}
+      <Link href="/admin/defaults#starter-sets" className="font-medium underline underline-offset-4">
+        {t('starterLink')}
+      </Link>
+      .
+    </p>
+  )
+}
+
 /** The library of sources (task 13.13): the sources, the feeds and the outlets, with those that wait for approval and the feeds that stopped answering. */
 export default async function LibraryPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
@@ -26,6 +41,7 @@ export default async function LibraryPage({ params }: { params: Promise<{ locale
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <LibraryTitle />
+      {access.permissions.includes(PERMISSION.DefaultsManage) && <StarterSetsLink />}
       <LibraryPanel
         first={first}
         timeZone={timeZone}

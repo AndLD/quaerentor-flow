@@ -35,7 +35,7 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 
 ## Presets and unlimited limits
 
-- A **preset** is a named set of limits that the admins create, change and delete. Applying one to a user sets, for each limit the preset names,
+- A **preset** is a named set of limits that the admins create, change and delete on the page Defaults of the admin area (a user's page applies one, and links to it). Applying one to a user sets, for each limit the preset names,
   that user's raised limit; the limits it does not name stay as they were. The preset is **copied**: a later change or deletion of it changes no
   user. As a limit raised by hand, one of a preset never lowers what the plan gives.
 - A limit of one user may be **unlimited** (all but the [longest sentence](#the-plans), which is a number up to 4000), set by hand or by a preset: its count is not checked for that user. No plan of the four is made
@@ -67,7 +67,7 @@ own keys, and its post is shown on the page and sent to the user's private chat 
   switch is off. How many test runs a user has does not change.
 - **A part of every key's cap is kept for the test runs** of new users, so that the bots of users on the service's keys never use it up: 30 % by
   default (120 of a free key's 400 requests of a day, which serve the 15 runs kept for newcomers at 4 to 8 requests each, and a little over). It is
-  a value beside the limits of the test mode, which an admin changes on the dashboard, and the test runs may use the whole cap.
+  a value beside the limits of the test mode, which an admin changes on the page Defaults, and the test runs may use the whole cap.
 - **Topics that are not served:** sexual content; the sale of drugs or weapons; hatred of people for what they are; violence called for; the
   following of a private person; fraud. News about such a subject is served: "news of the war" is a topic, "where to buy a weapon" is not.
   The judgement is made before a test run searches, and again when the bot's settings change; what the model's provider refuses counts as

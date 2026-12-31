@@ -30,6 +30,7 @@ import type {
   PendingDeletionList,
   ReaderBotOptionList,
   ReaderLinkList,
+  OutletSettings,
   ReaderSettings,
   LandingState,
   ReviewSettings,
@@ -37,7 +38,9 @@ import type {
   LegalAdmin,
   RunDetail,
   RunList,
+  LimitPreset,
   ServiceDefaults,
+  StarterSets,
   ServiceResources,
   SignUpSettings,
   SiteContent,
@@ -272,6 +275,18 @@ export async function readServiceDefaults(): Promise<ServiceDefaults> {
   return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
 }
 
+/** The starter set of sources of each language, asked of the API on the server (28.9), for the page Defaults. */
+export async function readStarterSets(): Promise<StarterSets> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/defaults/starter-sets'), 'the starter sets of sources')
+}
+
+/** The presets of limits, asked of the API on the server (task 13.19), for the page Defaults (I-241). */
+export async function readLimitPresets(): Promise<LimitPreset[]> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/limit-presets'), 'the presets of limits')).presets
+}
+
 /** The words of the website as an admin set them, asked of the API on the server (task 14.10). */
 export async function readSiteContent(): Promise<SiteContent> {
   const api = await createServerApi()
@@ -359,4 +374,10 @@ export async function readReaderSettings(): Promise<ReaderSettings> {
 export async function readReaderBots(): Promise<ReaderBotOptionList> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/readers/bots'), 'the bots to give readers to')
+}
+
+/** The service's switch of the bots' taking of new sources (28.8), asked of the API on the server. */
+export async function readOutletSettings(): Promise<OutletSettings> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/outlet-settings'), "the service's taking of new sources")
 }

@@ -19,6 +19,7 @@ import {
 } from '@quaerentor/contracts'
 import { failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import type { UsesChange } from '../../bot-versions/index.js'
+import { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from '../../search/index.js'
 import {
   BOT_FAILURE,
   type BotDrafts,
@@ -47,9 +48,6 @@ export const BOT_LIBRARY_FAILURE = {
   SiteTaken: 'site-taken'
 } as const
 export type BotLibraryFailure = BotFailure | LibraryFailure | 'no-source' | 'bad-address' | 'site-taken' | LimitBreach
-
-/** What a budget of a new source of feeds is: the first run of the bot's Google News source. */
-const FEED_CANDIDATES = 30
 
 type RssSource = Extract<Source, { kind: typeof SOURCE_KIND.Rss }>
 
@@ -167,7 +165,9 @@ export class BotLibrary {
       : (await this.repository.usesOf(botId))
           .filter(({ entry }) => entry.kind === kind && entry.address === address)
           .map(({ entry }) => entry.id)
-    const uses: FullUses = { ...NO_USES, remove: taken }
+    // A site that the user takes off is never added again by the runs (28.8); a feed is no site
+    const dismiss = kind === LIBRARY_KIND.Feed || taken.length === 0 ? [] : [outletDomainOf(address)]
+    const uses: FullUses = { ...NO_USES, remove: taken, dismiss }
     let together = false
     if (kind === LIBRARY_KIND.Feed) {
       const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft, uses)
@@ -312,7 +312,7 @@ export class BotLibrary {
         id: freeId(bot),
         kind: SOURCE_KIND.Rss,
         enabled: true,
-        maxCandidates: FEED_CANDIDATES,
+        maxCandidates: FEED_SOURCE_CANDIDATES,
         feeds: []
       }
     const changed: RssSource = {
@@ -393,7 +393,7 @@ export class BotLibrary {
 
 /** A change of the bot's uses that changes nothing. */
 type FullUses = Required<UsesChange>
-const NO_USES: FullUses = { add: [], setPrivate: [], makePrivate: [], remove: [] }
+const NO_USES: FullUses = { add: [], setPrivate: [], makePrivate: [], remove: [], dismiss: [] }
 
 /** The bot's source of feeds that has a feed. */
 const holderOf = (bot: StoredBot, address: string): RssSource | undefined =>
@@ -406,10 +406,7 @@ const isSiteTaken = (bot: StoredBot, address: string): boolean =>
 
 /** An id for a new source of feeds that no source of the bot has. */
 function freeId(bot: StoredBot): string {
-  const taken = new Set(bot.configuration.sources.sources.map((source) => source.id))
-  let id = 'rss'
-  for (let n = 2; taken.has(id); n += 1) id = `rss-${String(n)}`
-  return id
+  return freeFeedSourceId(bot.configuration.sources.sources.map((source) => source.id))
 }
 
 /**
@@ -421,12 +418,17 @@ function markOf(
   entry: LibraryEntry | undefined,
   uses: readonly BotEntry[],
   feedAddress?: string
-): Pick<BotSource, 'private' | 'shared'> {
+): Pick<BotSource, 'private' | 'shared' | 'starter'> {
   if (entry === undefined) return { private: false, shared: false }
   const kept = keptOf(uses)
   const use = uses.find((each) => each.entry.id === entry.id)
   const hidden = use !== undefined ? isHidden(use, kept) : feedAddress !== undefined && kept.feeds.has(feedAddress)
-  return { private: hidden, shared: entry.visibility !== LIBRARY_VISIBILITY.Private }
+  return {
+    private: hidden,
+    shared: entry.visibility !== LIBRARY_VISIBILITY.Private,
+    // Given at the start by the starter set of the bot's language (28.9)
+    ...(use?.starter === true && { starter: true })
+  }
 }
 
 /** The sites of a bot's set, those its runs found marked. */

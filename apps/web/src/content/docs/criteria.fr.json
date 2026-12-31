@@ -35,6 +35,7 @@
       ],
       "items": [
         "Google News cherche dans les actualités par titres et n’a besoin d’aucune clé.",
+        "Bing News fait de même en complément de Google News, n’a besoin d’aucune clé et trouve moins d’actualités. Il reste désactivé tant que vous ne l’activez pas.",
         "Recherche sur le web (Tavily) cherche sur tout le web et exige votre propre clé Tavily dans « Clés d’API ». Sans elle, la page dit que la clé est nécessaire.",
         "Les flux de médias lisent les flux du bot et gardent ce qui correspond à ses requêtes."
       ]

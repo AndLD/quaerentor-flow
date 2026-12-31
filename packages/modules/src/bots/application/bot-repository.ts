@@ -8,9 +8,10 @@ import type { AutomaticVersion, BotFailure, ListedBot, StoredBot } from './store
 export interface BotRepository {
   /**
    * Saves a new bot and its first version together, unless the user has `allowed` bots already (any number of them where it is unlimited) (the count and the save are one transaction
-   * that holds the user's row, so that two requests at once cannot both pass); false when it was not saved.
+   * that holds the user's row, so that two requests at once cannot both pass); false when it was not saved. `given` are the entries of the library that the
+   * service gives the bot at its start (28.9, its language's starter set): they stand in its set of the library, marked so, and in its first version.
    */
-  create(bot: StoredBot, allowed: Limit): Promise<boolean>
+  create(bot: StoredBot, allowed: Limit, given?: readonly string[]): Promise<boolean>
   list(userId: string): Promise<ListedBot[]>
   find(userId: string, botId: string): Promise<StoredBot | null>
   /**

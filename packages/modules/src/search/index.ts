@@ -30,7 +30,7 @@ export {
 export { OutsideTally } from './application/outside-tally.js'
 export { OUTSIDE_REQUESTS, OutsideRequests } from './application/outside-requests.js'
 export { OUTSIDE_DOOR, OutsideDoor, OutsideNoTurn, type OutsideRequest } from './application/outside-door.js'
-export { GOOGLE_NEWS_SOURCE } from './domain/outside-limit.js'
+export { BING_NEWS_SOURCE, GOOGLE_NEWS_SOURCE } from './domain/outside-limit.js'
 export { fetchingServersCommand, type FetchingAdmin } from './application/fetching-command.js'
 export {
   FetchingChanged,
@@ -69,3 +69,4 @@ export {
 } from './domain/fetching-servers.js'
 export type { FetchingStore } from './application/fetching-choice.js'
 export { LIMITS_KEPT_MS } from './application/outside-limits.js'
+export { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from './domain/source-settings.js'

@@ -1,13 +1,13 @@
 // The fetching servers of the outside reads (record 0015, task 28.4): who may read which source, and what may leave the main server at all.
 import { isIP } from 'node:net'
 import type { SecretPlace } from '@quaerentor/kernel'
-import { GOOGLE_NEWS_SOURCE, sourceOfAddress } from './outside-limit.js'
+import { BING_NEWS_SOURCE, GOOGLE_NEWS_SOURCE, sourceOfAddress } from './outside-limit.js'
 
 /** The name of the main server, the first entry of the list: it fetches built in, is always there, and is no row of the table of servers. */
 export const MAIN_SERVER = 'main'
 
-/** The sources that have a name of their own, to be named in what a server reads; the Bing News of 0.2.16 and the Telegram of 0.4.0 are added when they are built. */
-export const NAMED_SOURCES: readonly string[] = [GOOGLE_NEWS_SOURCE]
+/** The sources that have a name of their own, to be named in what a server reads; the Telegram of 0.4.0 is added when it is built. */
+export const NAMED_SOURCES: readonly string[] = [GOOGLE_NEWS_SOURCE, BING_NEWS_SOURCE]
 
 /** The one name that stands for every other source: the feeds and the sites of any address. */
 export const FEEDS_SOURCE = 'feeds'
@@ -141,7 +141,7 @@ export function addressMayHoldKey(address: string): boolean {
   return url.pathname.split('/').some((piece) => TOKEN_LIKE.test(piece))
 }
 
-/** Whether an address is asked of a source that has a name of its own (Google News): its address is the service's, and holds no key of a user. */
+/** Whether an address is asked of a source that has a name of its own (Google News, Bing News): its address is the service's, and holds no key of a user. */
 const isNamedAddress = (address: string): boolean => readingNameOf(sourceOfAddress(address)) !== FEEDS_SOURCE
 
 const NAME = /^[a-z][a-z0-9-]{0,39}$/

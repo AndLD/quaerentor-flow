@@ -36,10 +36,14 @@ export class MemoryBots implements BotRepository {
   /** The changes of the sources that were made, with their authors. */
   readonly changes: { botId: string; author: VersionAuthor; uses: UsesChange }[] = []
 
-  create(bot: StoredBot, allowed: number): Promise<boolean> {
+  /** The entries of the library that each bot was given at its start (28.9), by the bot's id. */
+  readonly given = new Map<string, readonly string[]>()
+
+  create(bot: StoredBot, allowed: number, given: readonly string[] = []): Promise<boolean> {
     const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
     if (used >= allowed) return Promise.resolve(false)
     this.bots.set(bot.id, bot)
+    this.given.set(bot.id, given)
     return Promise.resolve(true)
   }
 

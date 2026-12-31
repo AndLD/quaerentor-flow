@@ -52,6 +52,13 @@ describe("the choice of a bot's sources from the library", () => {
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
     const bot = await bots.create(user, { name: 'News', configuration })
     if (!bot.ok) throw new Error('no bot was made')
+    // A new bot that names no source is given the search services (28.7); these tests start from the sources they name, none included
+    if (configuration.sources.sources.length === 0) {
+      store.bots.set(bot.value.id, {
+        ...bot.value,
+        configuration: { ...bot.value.configuration, sources: configuration.sources }
+      })
+    }
     repository.owners.set(bot.value.id, user.id)
     return bot.value.id
   }
@@ -157,8 +164,18 @@ describe("the choice of a bot's sources from the library", () => {
           .filter(([, steps]) => steps.length > 0)
           .map(([step]) => step)
       )
-    ).toEqual([['add'], ['setPrivate', 'makePrivate'], ['add', 'setPrivate', 'remove'], ['remove']])
+    ).toEqual([['add'], ['setPrivate', 'makePrivate'], ['add', 'setPrivate', 'remove'], ['remove', 'dismiss']])
+    // A site that its user took off is kept apart by its domain, so that no run adds it again (28.8); a feed is no site, and takes none
+    expect(store.changes.at(-1)?.uses.dismiss).toEqual(['one.example'])
     expect(repository.uses).toEqual([])
+  })
+
+  it('keeps no site apart for a feed that is taken away, nor for a site that the bot never had (28.8)', async () => {
+    const botId = await botOf(ANN)
+    await controller.add(ANN, botId, feed('https://grid.example/rss'))
+    await controller.remove(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
+    await controller.remove(ANN, botId, { kind: 'outlet', address: 'never.example' })
+    expect(store.changes.flatMap(({ uses }) => uses.dismiss ?? [])).toEqual([])
   })
 
   it('writes the use of a feed with the save of its settings, as one change, and none of its own; a feed that is refused writes nothing', async () => {

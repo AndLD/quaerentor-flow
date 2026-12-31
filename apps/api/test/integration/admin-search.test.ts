@@ -7,6 +7,7 @@ import {
   apiErrorSchema,
   feedSearchQueuedSchema,
   libraryQueue,
+  outletSettingsSchema,
   PERMISSION,
   roleSchema
 } from '@quaerentor/contracts'
@@ -140,6 +141,35 @@ describe("the API's search in the admin area", () => {
     )
     expect(none.outlets).toEqual([])
     expect((await call(OWNER, 'POST', '/admin/outlets/search', { feed: 'some' })).status).toBe(400)
+  })
+
+  it("switches the bots' taking of new sources off and on for the whole service, audited, and tells every signed-in user which it is (28.8)", async () => {
+    expect(outletSettingsSchema.parse((await call(OWNER, 'GET', '/admin/outlet-settings')).body)).toEqual({
+      botsTakeSources: true
+    })
+    expect(code(await call(VIEWER, 'GET', '/admin/outlet-settings'))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'PUT', '/admin/outlet-settings', { botsTakeSources: false }))).toBe(
+      'permission_missing'
+    )
+    expect((await call(ANN, 'PUT', '/admin/outlet-settings', { botsTakeSources: false })).status).toBe(403)
+    expect((await call(null, 'GET', '/outlet-settings')).status).toBe(401)
+    expect((await call(OWNER, 'PUT', '/admin/outlet-settings', { botsTakeSources: 'no' })).status).toBe(400)
+    expect((await call(OWNER, 'PUT', '/admin/outlet-settings', {})).status).toBe(400)
+
+    expect(
+      outletSettingsSchema.parse((await call(OWNER, 'PUT', '/admin/outlet-settings', { botsTakeSources: false })).body)
+    ).toEqual({ botsTakeSources: false })
+    expect(outletSettingsSchema.parse((await call(ANN, 'GET', '/outlet-settings')).body)).toEqual({
+      botsTakeSources: false
+    })
+    await call(OWNER, 'PUT', '/admin/outlet-settings', { botsTakeSources: true })
+    expect(outletSettingsSchema.parse((await call(ANN, 'GET', '/outlet-settings')).body)).toEqual({
+      botsTakeSources: true
+    })
+    expect(await audited('outlets.take_sources')).toEqual([
+      { targetId: null, change: { botsTakeSources: false } },
+      { targetId: null, change: { botsTakeSources: true } }
+    ])
   })
 
   it('switches an outlet off and on, audited', async () => {

@@ -29,6 +29,7 @@ const server = {
 describe('what the fetching servers read', () => {
   it('names a source by its own name when it has one, and every other as the feeds and sites of any address', () => {
     expect(readingNameOf('google-news')).toBe('google-news')
+    expect(readingNameOf('bing-news')).toBe('bing-news')
     expect(readingNameOf('news.example')).toBe(FEEDS_SOURCE)
     expect(readingNameOf('tavily')).toBe(FEEDS_SOURCE)
   })
@@ -152,13 +153,14 @@ describe('what 28.10 adds to the rules of the servers', () => {
       rules
     })
     expect(unreadOf(snapshot({}))).toEqual([])
-    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] } }))).toEqual(['google-news', 'feeds'])
+    expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] } }))).toEqual(['google-news', 'bing-news', 'feeds'])
     expect(
       unreadOf(snapshot({ main: { kind: 'only', sources: [] }, second: { kind: 'only', sources: ['feeds'] } }))
-    ).toEqual(['google-news'])
+    ).toEqual(['google-news', 'bing-news'])
     // A paused server reads nothing, and so leaves the sources it alone reads with no server
     expect(unreadOf(snapshot({ main: { kind: 'only', sources: [] }, second: { kind: 'all' } }, true))).toEqual([
       'google-news',
+      'bing-news',
       'feeds'
     ])
   })

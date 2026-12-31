@@ -41,7 +41,9 @@ export const botSourceSchema = z.object({
   /** The bot's user keeps it from the public: it is not on the bot's public page, not copied, and not counted there (I-197). The bot reads it as before. */
   private: z.boolean(),
   /** The entry is in the library for others to use, so that making it private hides only that this bot uses it (I-197). */
-  shared: z.boolean()
+  shared: z.boolean(),
+  /** The service gave it to the bot at its start, from the starter set of the bot's language (28.9); the user may take it off like any other. Absent for a source the user chose. */
+  starter: z.boolean().optional()
 })
 export type BotSource = z.infer<typeof botSourceSchema>
 

@@ -179,7 +179,7 @@ describe('the fetching servers in the store', () => {
       await store.replaceRules({ main: { kind: 'all' }, second: { kind: 'only', sources: ['feeds'] } })
       const before = await store.read()
 
-      // Two servers change at once, and the main server leaves Google News and the feeds to servers that read neither
+      // Two servers change at once, and the main server leaves Google News, Bing News and the feeds to servers that read neither
       const refused = store.replaceRules(
         {
           main: { kind: 'only', sources: [] },
@@ -190,7 +190,7 @@ describe('the fetching servers in the store', () => {
         leaveNoSourceUnread
       )
       await expect(refused).rejects.toThrow(FetchingUnread)
-      await expect(refused).rejects.toMatchObject({ sources: ['google-news'] })
+      await expect(refused).rejects.toMatchObject({ sources: ['google-news', 'bing-news'] })
 
       expect(await store.read()).toEqual(before)
     })

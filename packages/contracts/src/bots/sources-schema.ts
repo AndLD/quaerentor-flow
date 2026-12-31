@@ -49,6 +49,20 @@ const googleNewsRssSourceSchema = z.strictObject({
   requestSpacingMs: nonNegativeWhole.default(2000)
 })
 
+/** Where Bing News answers the searches of its RSS feed (28.6): the address asked with `format=rss`, and a market and a query. */
+export const BING_NEWS_RSS_URL = 'https://www.bing.com/news/search'
+
+const bingNewsRssSourceSchema = z.strictObject({
+  id,
+  kind: z.literal(SOURCE_KIND.BingNewsRss),
+  enabled: z.boolean(),
+  maxCandidates: positiveWhole,
+  searchesPerRun: positiveWhole,
+  /** The market of Bing (`setmkt`): a language and a country, such as `uk-UA`; it follows the language of the posts. */
+  market: z.string().regex(/^[a-z]{2}-[A-Z]{2}$/, 'must be a language and a country such as uk-UA'),
+  url: z.url({ protocol: /^https?$/ }).default(BING_NEWS_RSS_URL)
+})
+
 const rssSourceSchema = z.strictObject({
   id,
   kind: z.literal(SOURCE_KIND.Rss),
@@ -70,6 +84,7 @@ const rssSourceSchema = z.strictObject({
 export const sourceSchema = z.discriminatedUnion('kind', [
   tavilySourceSchema,
   googleNewsRssSourceSchema,
+  bingNewsRssSourceSchema,
   rssSourceSchema
 ])
 
@@ -85,6 +100,8 @@ export const botSourcesSchema = z
         minKeptRuns: positiveWhole.default(3),
         maxAdded: nonNegativeWhole.default(30),
         findFeeds: z.boolean().default(true),
+        /** Whether the bot's runs take new sources by themselves (28.8): on for every bot that exists; the service's own switch wins over it. */
+        addByItself: z.boolean().default(true),
         neverAdd: z.array(domain).default([])
       })
       .prefault({})
@@ -103,13 +120,13 @@ export type Source = z.infer<typeof sourceSchema>
 const INSECURE_ADDRESS = /^http:/i
 
 /**
- * The addresses of a bot's feeds that are not HTTPS, which no run reads (I-49): the feeds of its RSS sources and the address of Google News.
+ * The addresses of a bot's feeds that are not HTTPS, which no run reads (I-49): the feeds of its RSS sources and the addresses of Google News and of Bing News.
  * The schema still takes them, so that a bot saved before the rule loads; the API refuses one that a save adds.
  */
 export function insecureFeedsOf({ sources }: BotSources): string[] {
   const addresses = sources.flatMap((source) => {
     if (source.kind === SOURCE_KIND.Rss) return source.feeds.map((feed) => feed.url)
-    return source.kind === SOURCE_KIND.GoogleNewsRss ? [source.url] : []
+    return source.kind === SOURCE_KIND.GoogleNewsRss || source.kind === SOURCE_KIND.BingNewsRss ? [source.url] : []
   })
   return addresses.filter((address) => INSECURE_ADDRESS.test(address))
 }

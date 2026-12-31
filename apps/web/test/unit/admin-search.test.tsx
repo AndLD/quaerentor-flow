@@ -79,6 +79,7 @@ beforeEach(() => {
   mockSession.mockResolvedValue(ann)
   mockAccess.mockResolvedValue(access(both))
   readsAre(list([outlet(ID, 'news.example')]))
+  mockGet.mockResolvedValue({ data: { botsTakeSources: true }, response: { status: 200 } })
 })
 
 describe('the search page', () => {
@@ -113,6 +114,20 @@ describe('the search page', () => {
     expect(screen.getByText(/Searched Dec 2, 2026/)).toBeInTheDocument()
     expect(screen.getByText('The site refused the search')).toBeInTheDocument()
     expect(screen.getByText('Off')).toBeInTheDocument()
+  })
+
+  it("shows the service's switch of the bots' taking of new sources to both admins, and lets only an admin of the outlets change it (28.8)", async () => {
+    mockGet.mockResolvedValue({ data: { botsTakeSources: false }, response: { status: 200 } })
+    mockAccess.mockResolvedValue(access([PERMISSION.OutletsManage]))
+    const first = renderIn('en', await SearchPage({ params: page() }))
+    expect(screen.getByTestId('take-state')).toHaveTextContent('Off: no bot adds a new source')
+    expect(screen.getByLabelText('Let the bots take new sources by themselves')).not.toBeChecked()
+    first.unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.LibraryManage]))
+    renderIn('en', await SearchPage({ params: page() }))
+    expect(screen.getByTestId('take-state')).toHaveTextContent('Off: no bot adds a new source')
+    expect(screen.queryByLabelText('Let the bots take new sources by themselves')).not.toBeInTheDocument()
   })
 
   it('shows an admin of the outlets the switch only, and one of the library the feed buttons only', async () => {

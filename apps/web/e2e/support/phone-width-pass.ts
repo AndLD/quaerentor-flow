@@ -134,7 +134,15 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/content': [at('admin', '/admin/content')],
   'admin/data-requests': [at('admin', '/admin/data-requests')],
   'admin/dashboard': [at('admin', '/admin/dashboard')],
-  'admin/defaults': [at('admin', '/admin/defaults')],
+  'admin/defaults': [
+    at('admin', '/admin/defaults'),
+    // The starter sets of sources (28.9) with a search of the library asked: the sources that may be given, each with a box for every language of the website
+    at('admin', '/admin/defaults', async (page, language) => {
+      const words = messages[language].AdminDefaults.starterSets
+      await page.getByRole('button', { name: words.search, exact: true }).click()
+      await page.getByRole('list', { name: words.candidates }).or(page.getByText(words.noCandidates)).first().waitFor()
+    })
+  ],
   'admin/deletions': [at('admin', '/admin/deletions')],
   'admin/emails': [at('admin', '/admin/emails')],
   'admin/maintenance': [at('admin', '/admin/maintenance')],

@@ -174,7 +174,7 @@ for (const language of ['uk', 'en'] as const) {
 
     test('has no template while the bot has no channel', async ({ page }) => {
       const response = await page.request.post('/api/bots', {
-        data: newBotOf({ name: 'Energy news', topic: 'Energy' }, language)
+        data: newBotOf({ name: 'Energy news', topic: 'Energy' })
       })
       const { id } = (await response.json()) as { id: string }
 

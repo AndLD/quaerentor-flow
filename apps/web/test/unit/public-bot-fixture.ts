@@ -33,7 +33,7 @@ export const publicBot = (change: Partial<PublicBot> = {}): PublicBot => ({
       sources: [],
       blocked: [],
       leaveOutRussia: false,
-      outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
+      outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, addByItself: true, neverAdd: [] }
     },
     secrets: [],
     sources: []

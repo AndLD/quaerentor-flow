@@ -337,14 +337,14 @@
     "library": "Quellenbibliothek",
     "libraryPage": {
       "title": "Quellenbibliothek",
-      "lead": "Die Quellen, die Feeds und die Medien, die die Bots nutzen, jeweils mit ihren Tags. Geben Sie frei, was ein Nutzer hinzugefügt hat, damit es jedem Bot vorgeschlagen wird, oder lehnen Sie es ab; korrigieren Sie einen Namen, eine Adresse und die Tags; und sehen Sie die Feeds, die nicht mehr antworten."
+      "lead": "Die Quellen, die Feeds und die Medien, die die Bots nutzen, jeweils mit ihren Tags. Geben Sie frei, was ein Nutzer hinzugefügt hat, damit es jedem Bot vorgeschlagen wird, oder lehnen Sie es ab; korrigieren Sie einen Namen, eine Adresse und die Tags; und sehen Sie die Feeds, die nicht mehr antworten.",
+      "starterBefore": "Quellen, die ein Admin freigegeben hat, können je nach Sprache neuen Bots gegeben werden. Die Sets stehen auf der Seite",
+      "starterLink": "Standardwerte"
     },
     "defaults": "Standardwerte",
     "defaultsPage": {
       "title": "Standardwerte des Dienstes",
-      "lead": "Womit ein neuer Bot beginnt und was jeder Tarif gibt, ohne Deployment änderbar. Eine Änderung gilt für Bots, die ab jetzt erstellt, und für Limits, die ab jetzt gezählt werden, und ändert keinen bestehenden Bot.",
-      "reviewBefore": "Ob ein Bot geprüft wird, bevor er in der Bot-Bibliothek erscheint, wird nicht hier festgelegt, sondern neben der Liste, die er füllt:",
-      "reviewLink": "die Prüfung der Bot-Bibliothek"
+      "lead": "Womit ein neuer Bot beginnt und was jeder Tarif gibt, ohne Deployment änderbar. Eine Änderung gilt für Bots, die ab jetzt erstellt, und für Limits, die ab jetzt gezählt werden, und ändert keinen bestehenden Bot."
     },
     "website": "Texte der Website",
     "websitePage": {
@@ -750,7 +750,10 @@
       "willChange": "Das Anwenden von {name} ändert:",
       "change": "{limit}: jetzt {now}, mit dem Preset {next}",
       "noLower": "Eine Zahl unter dem Wert des Tarifs ändert nichts.",
-      "applied": "{name} ist angewendet. Der Nutzer wird informiert."
+      "applied": "{name} ist angewendet. Der Nutzer wird informiert.",
+      "leadManage": "Benannte Sätze von Limits. Ein Preset wird auf der Seite des Nutzers auf diesen angewendet. Ein Preset zu ändern oder zu löschen ändert keinen Nutzer.",
+      "managedOn": "Presets anlegen, ändern und löschen geht auf der Seite Standardwerte:",
+      "managedLink": "Presets"
     },
     "filterTags": "Tags",
     "filterTagsHint": "Zeigt die Nutzer, die alle gewählten Tags haben.",
@@ -1449,7 +1452,7 @@
     "limit": "Ihr Tarif erlaubt höchstens {limit, plural, one {# Bot} other {# Bots}}. Löschen Sie einen Bot, um einen neuen zu erstellen.",
     "new": {
       "title": "Neuer Bot",
-      "lead": "Er beginnt mit einer einfachen Einrichtung: ein Thema, ein Lauf am Tag um 09:00 Uhr und Google News als Quelle.",
+      "lead": "Er beginnt mit einer einfachen Einrichtung: ein Thema, ein Lauf am Tag um 09:00 Uhr und eine Nachrichtensuche als Quelle.",
       "name": "Name",
       "topic": "Was soll er verfolgen?",
       "topicHint": "Ein Gegenstand, eine Person oder ein Ort, in wenigen Worten.",
@@ -1552,11 +1555,13 @@
       "source": {
         "tavily": "Websuche (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Feeds von Medien"
       },
       "sourceHint": {
         "tavily": "Durchsucht das ganze Web mit Ihrem eigenen Tavily-Schlüssel.",
         "google-news-rss": "Durchsucht Google News nach Titeln. Braucht keinen Schlüssel.",
+        "bing-news-rss": "Durchsucht Bing News nach Titeln, als Ergänzung zu Google News: findet weniger Nachrichten. Braucht keinen Schlüssel.",
         "rss": "Liest die Feeds des Bots und behält, was zu seinen Suchanfragen passt."
       },
       "noTavilyKey": "Braucht einen Tavily-Schlüssel, und weder dieser Bot noch Ihr Konto hat einen.",
@@ -2058,6 +2063,7 @@
       },
       "found": "von den Läufen gefunden",
       "dead": "antwortet nicht",
+      "starter": "zum Start gegeben",
       "own": {
         "private": "privat",
         "pending": "Ihre, geteilt",
@@ -2205,6 +2211,7 @@
       "sourceKind": {
         "tavily": "Websuche",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Feeds"
       },
       "change": {
@@ -2250,6 +2257,12 @@
       "added": "{count, plural, one {Hinzugefügte Seite} other {Hinzugefügte Seiten}}: {sites}",
       "removed": "{count, plural, one {Entfernte Seite} other {Entfernte Seiten}}: {sites}",
       "run": "Der Lauf, der sie gefunden hat"
+    },
+    "addByItself": {
+      "cardTitle": "Neue Quellen",
+      "label": "Neue Quellen selbst hinzufügen",
+      "reason": "Eine Seite, deren Nachrichten der Bot in mehreren seiner Läufe behält, wird eine seiner Quellen, und ihr Feed wird gesucht. Schalten Sie das aus, damit es nicht geschieht: Die Quellen, die der Bot hat, bleiben und werden gelesen, und eigene Quellen fügen Sie weiterhin von Hand hinzu.",
+      "serviceOff": "Der Dienst hat das selbstständige Hinzufügen neuer Quellen für alle Bots gestoppt, daher lässt sich dieses Kästchen jetzt nicht ändern. Ihre Wahl bleibt gespeichert und gilt wieder, sobald der Dienst es erlaubt."
     },
     "russia": {
       "label": "Medien aus Russland auslassen",
@@ -2691,6 +2704,8 @@
       "outletsMaxAdded": "Es werden höchstens {value} Medien hinzugefügt",
       "outletsFindFeedsOn": "Sucht nach den Feeds der Medien",
       "outletsFindFeedsOff": "Sucht nicht nach den Feeds der Medien",
+      "outletsAddOn": "Fügt neue Quellen selbst hinzu",
+      "outletsAddOff": "Fügt keine neuen Quellen selbst hinzu",
       "neverAdd": "Wird nie als Medium hinzugefügt: {value}",
       "channelLive": "Kanal {value}, live",
       "channelTest": "Kanal {value}, Test",
@@ -3307,9 +3322,13 @@
       "outlet_feed_set": "Feed eines Mediums gewählt",
       "outlet_feed_remove": "Feed eines Mediums entfernt",
       "outlet_feed_search": "Feed eines Mediums gesucht",
+      "outlets_take_sources": "Selbstständiges Hinzufügen neuer Quellen durch die Bots geändert",
       "library_review": "Eintrag der Bibliothek freigegeben oder abgelehnt",
       "library_entry_edit": "Eintrag der Bibliothek bearbeitet",
       "defaults_schedule": "Standardzeitplan eines neuen Bots festgelegt",
+      "defaults_new_bot_search": "Suchdienste eines neuen Bots festgelegt",
+      "defaults_starter_set": "Startset von Quellen geändert",
+      "defaults_starter_source": "Sets, in denen eine Quelle steht, geändert",
       "defaults_plan_limits": "Limits eines Tarifs festgelegt",
       "user_tag_create": "Tag für Nutzer erstellt",
       "user_tag_update": "Tag für Nutzer geändert",
@@ -3606,7 +3625,9 @@
           "widerPerUser": "Läufe mit Websuche eines Nutzers insgesamt",
           "widerADay": "Läufe mit Websuche pro Tag",
           "keptForTestsPercent": "Anteil jedes Schlüssels, der für Testläufe zurückgehalten wird, in Prozent (Bots mit den Schlüsseln des Dienstes nutzen ihn nie)"
-        }
+        },
+        "movedBefore": "Die Limits der kostenlosen Tests werden auf der Seite Standardwerte gesetzt, im Abschnitt:",
+        "movedLink": "Kostenlose Tests"
       }
     }
   },
@@ -4323,6 +4344,7 @@
     "firstOf": "Die ersten {shown} von {total} Hosts.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Feeds und Seiten"
     },
     "setByAdmin": "Von einem Admin gesetzt.",
@@ -4621,6 +4643,17 @@
     "suggestedNote": "Ein freigegebener Eintrag wird jedem Bot vorgeschlagen; einer, der wartet, wird vorgeschlagen, sobald drei verschiedene Nutzer ihn gewählt haben (jeder zählt einmal, egal wie viele Bots er hat, und die Kopie eines öffentlichen Bots ist keine Wahl); bis ein Admin ihn freigibt, sehen andere Nutzer die Seite seiner Adresse und nicht den Namen, den sein Nutzer eingegeben hat. Ein Feed, der nicht antwortet, wird keinem vorgeschlagen. Der Nutzer, der einen Eintrag hinzugefügt hat, erfährt von seiner Freigabe oder Ablehnung."
   },
   "AdminSearch": {
+    "take": {
+      "title": "Neue Quellen hinzufügen",
+      "lead": "Ob die Bots die Seiten, deren Nachrichten ihre Läufe behalten, zu ihren Quellen hinzufügen und die Feeds dieser Seiten suchen. Zunächst eingeschaltet.",
+      "isOn": "An: Die Bots fügen neue Quellen selbst hinzu, jeder nach seinem eigenen Kästchen.",
+      "isOff": "Aus: Kein Bot fügt neue Quellen hinzu, was auch sein Kästchen sagt.",
+      "label": "Bots dürfen neue Quellen selbst hinzufügen",
+      "offReason": "Ausschalten nimmt nichts weg: Die Quellen, die Bots haben, bleiben und werden gelesen, Nutzer fügen weiterhin Quellen von Hand hinzu, und die Wahl jedes Bots bleibt für das nächste Einschalten erhalten.",
+      "save": "Speichern",
+      "saving": "Speichern …",
+      "saved": "Gespeichert."
+    },
     "search": "Suchen",
     "searching": "Suche läuft …",
     "searchLabel": "Teil einer Domain",
@@ -4682,6 +4715,7 @@
     "kinds": {
       "tavily": "Websuche (Tavily)",
       "google-news-rss": "Google-News-Feed",
+      "bing-news-rss": "Bing-News-Feed",
       "rss": "Feeds von Medien"
     },
     "feeds": "{count, plural, one {# Feed} other {# Feeds}}",
@@ -4705,6 +4739,54 @@
       "saved": "Gespeichert. Der nächste erstellte Bot beginnt mit diesem Zeitplan.",
       "invalid": "Geben Sie mindestens eine Uhrzeit an, keine doppelt, jede mindestens {hours} Stunden von der nächsten entfernt, Mitternacht eingeschlossen."
     },
+    "search": {
+      "title": "Suchdienste eines neuen Bots",
+      "lead": "Welche der Suchdienste, die keinen Schlüssel brauchen, ein Bot eingeschaltet hat, wenn er ab jetzt angelegt wird. Ein ausgeschalteter Dienst steht trotzdem unter den Quellen des Bots, ausgeschaltet, und sein Nutzer schaltet ihn ein oder aus, ganz gleich, was hier gewählt ist. Ein Bot, der schon besteht, und die Kopie eines öffentlichen Bots behalten ihre eigenen Quellen.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "Die Hauptsuche: findet die meisten Nachrichten."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "Eine Ergänzung zu Google News: findet weniger Nachrichten."
+      },
+      "save": "Suchdienste speichern",
+      "working": "Wird gespeichert …",
+      "saved": "Gespeichert. Der nächste angelegte Bot startet mit diesen Diensten.",
+      "lastOn": "Ein Suchdienst bleibt eingeschaltet, sonst hätte ein neuer Bot nichts zu suchen."
+    },
+    "starterSets": {
+      "title": "Startsets von Quellen",
+      "lead": "Für jede Sprache der Beiträge: die Quellen der Bibliothek, die ein neuer Bot dieser Sprache zusammen mit seinen Suchdiensten bekommt. Jedes Set ist leer, bis Sie es füllen, ein neuer Bot beginnt also wie bisher. Ein Bot, den es schon gibt, behält, was er hat; die Kopie eines öffentlichen Bots bekommt, was sie heute bekommt; und eine so gegebene Quelle ist keine Wahl des Nutzers des Bots, sie zählt also nicht zu den Nutzern, durch die eine Quelle anderen vorgeschlagen wird. Gegeben wird nur eine Quelle, die ein Admin freigegeben hat: eine abgelehnte oder ein Feed, der nicht antwortet, wird ausgelassen, bis sie freigegeben wird oder er wieder antwortet.",
+      "find": "Quelle hinzufügen",
+      "findHint": "Durchsuchen Sie die Bibliothek nach einem Teil der Adresse oder des Namens. Gefunden werden nur Quellen, die ein Admin freigegeben hat, und Feeds, die antworten.",
+      "search": "Suchen",
+      "searching": "Suche…",
+      "noCandidates": "Es wurde keine Quelle gefunden, die gegeben werden kann.",
+      "candidates": "Gefundene Quellen",
+      "languagesOf": "Sets, in denen {name} steht",
+      "saveSource": "Sets von {name} speichern",
+      "saveSourceShort": "Speichern",
+      "saved": "Gespeichert. Der nächste neue Bot beginnt damit.",
+      "setTitle": "{language}: {count} von {max}",
+      "setList": "Quellen des Sets: {language}",
+      "empty": "Leer: Ein neuer Bot dieser Sprache bekommt von hier nichts.",
+      "notGiven": "Derzeit nicht gegeben: nicht freigegeben, oder der Feed antwortet nicht.",
+      "up": "{name} nach oben",
+      "upShort": "Hoch",
+      "down": "{name} nach unten",
+      "downShort": "Runter",
+      "remove": "{name} aus dem Set nehmen",
+      "removeShort": "Entfernen",
+      "languages": {
+        "uk": "Ukrainisch",
+        "en": "Englisch",
+        "ru": "Russisch",
+        "fr": "Französisch",
+        "de": "Deutsch",
+        "pl": "Polnisch"
+      }
+    },
     "plans": {
       "title": "Limits der Tarife",
       "lead": "Was ein Tarif seinen Nutzern gibt, ganze Zahlen ab 0. Eine Änderung gilt sofort für jeden Nutzer des Tarifs; ein für einen Nutzer erhöhtes Limit senkt nie, was der Tarif gibt. Die Tarife selbst und ihre Preise werden mit den Zahlungen festgelegt.",
@@ -4724,6 +4806,49 @@
         "guestsPerBot": "Personen, mit denen ein Bot geteilt wird"
       },
       "boundedError": "Eine ganze Zahl von {min} bis {max}."
+    },
+    "newBots": {
+      "title": "Neue Bots",
+      "lead": "Womit ein Bot beginnt, wenn er angelegt wird. Ein Bot, der schon besteht, behält, was er hat."
+    },
+    "plansAndPresets": {
+      "title": "Tarife und Presets"
+    },
+    "freeTests": {
+      "title": "Kostenlose Tests",
+      "lead": "Wie viel vom Dienst eine Person mit den eigenen Schlüsseln des Dienstes ausprobieren darf, bevor sie ihre eigenen mitbringt. Eine Änderung gilt ab dem nächsten Lauf und der nächsten Anfrage.",
+      "usedBefore": "Was die Tests bisher verbraucht haben, steht im",
+      "usedLink": "Dashboard"
+    },
+    "elsewhere": {
+      "title": "Einstellungen auf anderen Seiten",
+      "lead": "Diese Einstellungen gehören zu einem Teil des Dienstes und werden daher auf dessen eigener Seite gesetzt.",
+      "items": {
+        "signup": {
+          "link": "Registrierung",
+          "what": "wer sich registrieren darf, und die Warteliste"
+        },
+        "review": {
+          "link": "Prüfung der Bot-Bibliothek",
+          "what": "ob ein Bot auf eine Prüfung wartet, bevor er in der Bibliothek erscheint"
+        },
+        "landingLists": {
+          "link": "Bot-Listen der Startseite",
+          "what": "die Bots, die jede Sprache der Website zeigt, und wie viele"
+        },
+        "readerCleanup": {
+          "link": "Bereinigung der Leser",
+          "what": "wann die Einträge der Personen gelöscht werden, die aufgehört haben oder entfernt wurden"
+        },
+        "outsideSources": {
+          "link": "Externe Quellen",
+          "what": "die Limits jeder Quelle, die der Dienst von außen liest, und die Abrufserver"
+        },
+        "takeSources": {
+          "link": "Neue Quellen hinzufügen",
+          "what": "ob die Bots neue Quellen selbst hinzufügen"
+        }
+      }
     }
   },
   "AdminWebsite": {
@@ -5071,6 +5196,7 @@
         "kind": {
           "tavily": "Websuche (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Feeds"
         },
         "on": "an",
@@ -5080,6 +5206,7 @@
         "language": "Sprache: {code}",
         "languageStrict": "Nur die Sprache {code}",
         "edition": "Ausgabe: {edition}",
+        "market": "Markt: {market}",
         "blocked": "Gesperrte Seiten: {sites}",
         "leaveOutRussia": "Lässt die Medien Russlands aus",
         "outlets": "Von seinen Läufen gefundene Medien: behalten nach {kept, plural, one {# Lauf} other {# Läufen}}, bis zu {added} hinzugefügt.",

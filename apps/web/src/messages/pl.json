@@ -337,14 +337,14 @@
     "library": "Biblioteka źródeł",
     "libraryPage": {
       "title": "Biblioteka źródeł",
-      "lead": "Źródła, kanały RSS i wydawcy, których używają boty, każdy z tagami. Zatwierdź to, co dodał użytkownik, aby było proponowane każdemu botowi, albo to odrzuć; popraw nazwę, adres i tagi; oraz zobacz kanały RSS, które przestały odpowiadać."
+      "lead": "Źródła, kanały RSS i wydawcy, których używają boty, każdy z tagami. Zatwierdź to, co dodał użytkownik, aby było proponowane każdemu botowi, albo to odrzuć; popraw nazwę, adres i tagi; oraz zobacz kanały RSS, które przestały odpowiadać.",
+      "starterBefore": "Źródła zatwierdzone przez admina można nadawać nowym botom według języka. Zestawy są na stronie",
+      "starterLink": "Wartości domyślne"
     },
     "defaults": "Wartości domyślne",
     "defaultsPage": {
       "title": "Wartości domyślne usługi",
-      "lead": "Z czym zaczyna nowy bot i co daje każdy plan, zmieniane bez wdrożenia. Zmiana dotyczy botów tworzonych i limitów liczonych od tej chwili i nie zmienia żadnego istniejącego bota.",
-      "reviewBefore": "To, czy bot jest sprawdzany, zanim pojawi się w bibliotece botów, nie jest ustawiane tutaj, lecz obok listy, którą wypełnia:",
-      "reviewLink": "sprawdzanie biblioteki botów"
+      "lead": "Z czym zaczyna nowy bot i co daje każdy plan, zmieniane bez wdrożenia. Zmiana dotyczy botów tworzonych i limitów liczonych od tej chwili i nie zmienia żadnego istniejącego bota."
     },
     "website": "Teksty strony",
     "websitePage": {
@@ -750,7 +750,10 @@
       "willChange": "Zastosowanie zestawu {name} zmienia:",
       "change": "{limit}: teraz {now}, z zestawem {next}",
       "noLower": "Liczba niższa niż w planie niczego nie zmienia.",
-      "applied": "Zestaw {name} został zastosowany. Użytkownik dostaje informację."
+      "applied": "Zestaw {name} został zastosowany. Użytkownik dostaje informację.",
+      "leadManage": "Nazwane zestawy limitów. Zastosowanie zestawu do użytkownika odbywa się na stronie tego użytkownika. Zmiana lub usunięcie zestawu nie zmienia żadnego użytkownika.",
+      "managedOn": "Tworzenie, zmiana i usuwanie zestawów jest na stronie Wartości domyślne:",
+      "managedLink": "Zestawy"
     },
     "filterTags": "Tagi",
     "filterTagsHint": "Pokazuje użytkowników, którzy mają każdy z wybranych tagów.",
@@ -1449,7 +1452,7 @@
     "limit": "Twój plan pozwala na co najwyżej {limit, plural, one {# bota} few {# boty} many {# botów} other {# bota}}. Usuń bota, aby stworzyć nowego.",
     "new": {
       "title": "Nowy bot",
-      "lead": "Zaczyna od prostej konfiguracji: jeden temat, jedno uruchomienie dziennie o 09:00 i Google News jako źródło.",
+      "lead": "Zaczyna od prostej konfiguracji: jeden temat, jedno uruchomienie dziennie o 09:00 i wyszukiwanie wiadomości jako źródło.",
       "name": "Nazwa",
       "topic": "Co ma śledzić?",
       "topicHint": "Temat, osoba lub miejsce, w kilku słowach.",
@@ -1552,11 +1555,13 @@
       "source": {
         "tavily": "Wyszukiwanie w internecie (Tavily)",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "Kanały RSS wydawców"
       },
       "sourceHint": {
         "tavily": "Przeszukuje cały internet za pomocą Twojego własnego klucza Tavily.",
         "google-news-rss": "Przeszukuje Google News według tytułów. Nie wymaga klucza.",
+        "bing-news-rss": "Przeszukuje Bing News według tytułów, jako dodatek do Google News: znajduje mniej wiadomości. Nie wymaga klucza.",
         "rss": "Czyta kanały RSS bota i zostawia to, co pasuje do jego zapytań."
       },
       "noTavilyKey": "Wymaga klucza Tavily, a ani ten bot, ani Twoje konto go nie ma.",
@@ -2056,6 +2061,7 @@
       },
       "found": "znalezione przez uruchomienia",
       "dead": "nie odpowiada",
+      "starter": "nadane na starcie",
       "own": {
         "private": "prywatne",
         "pending": "Twoje, udostępnione",
@@ -2205,6 +2211,7 @@
       "sourceKind": {
         "tavily": "wyszukiwanie w internecie",
         "google-news-rss": "Google News",
+        "bing-news-rss": "Bing News",
         "rss": "kanały RSS"
       },
       "change": {
@@ -2250,6 +2257,12 @@
       "added": "{count, plural, one {Dodano stronę} few {Dodano strony} many {Dodano stron} other {Dodano strony}}: {sites}",
       "removed": "{count, plural, one {Usunięto stronę} few {Usunięto strony} many {Usunięto stron} other {Usunięto strony}}: {sites}",
       "run": "Uruchomienie, które je znalazło"
+    },
+    "addByItself": {
+      "cardTitle": "Nowe źródła",
+      "label": "Dodawaj nowe źródła samodzielnie",
+      "reason": "Strona, której wiadomości bot zachowuje w kilku swoich uruchomieniach, staje się jednym z jego źródeł, a jej kanał jest wyszukiwany. Wyłącz to, aby tak się nie działo: źródła, które bot już ma, zostają i są czytane, a własne źródła nadal dodajesz ręcznie.",
+      "serviceOff": "Usługa zatrzymała samodzielne dodawanie nowych źródeł przez wszystkie boty, więc tego pola nie można teraz zmienić. Twój wybór jest zachowany i znów zadziała, gdy usługa na to pozwoli."
     },
     "russia": {
       "label": "Pomijaj media z Rosji",
@@ -2691,6 +2704,8 @@
       "outletsMaxAdded": "Najwyżej dodawanych wydawców: {value}",
       "outletsFindFeedsOn": "Szuka kanałów RSS wydawców",
       "outletsFindFeedsOff": "Nie szuka kanałów RSS wydawców",
+      "outletsAddOn": "Dodaje nowe źródła samodzielnie",
+      "outletsAddOff": "Nie dodaje nowych źródeł samodzielnie",
       "neverAdd": "Nigdy nie jest dodawany jako wydawca: {value}",
       "channelLive": "Kanał {value}, aktywny",
       "channelTest": "Kanał {value}, testowy",
@@ -3307,9 +3322,13 @@
       "outlet_feed_set": "Wybrano kanał RSS wydawcy",
       "outlet_feed_remove": "Usunięto kanał RSS wydawcy",
       "outlet_feed_search": "Wyszukano kanał RSS wydawcy",
+      "outlets_take_sources": "Zmieniono dodawanie nowych źródeł przez boty",
       "library_review": "Zatwierdzono lub odrzucono wpis biblioteki",
       "library_entry_edit": "Edytowano wpis biblioteki",
       "defaults_schedule": "Ustawiono domyślny harmonogram nowego bota",
+      "defaults_new_bot_search": "Ustawiono usługi wyszukiwania nowego bota",
+      "defaults_starter_set": "Zmieniono startowy zestaw źródeł",
+      "defaults_starter_source": "Zmieniono zestawy, w których jest źródło",
       "defaults_plan_limits": "Ustawiono limity planu",
       "user_tag_create": "Utworzono tag użytkowników",
       "user_tag_update": "Zmieniono tag użytkowników",
@@ -3606,7 +3625,9 @@
           "widerPerUser": "Uruchomienia z wyszukiwaniem w internecie użytkownika w ogóle",
           "widerADay": "Uruchomienia z wyszukiwaniem w internecie dziennie",
           "keptForTestsPercent": "Część każdego klucza zachowana dla uruchomień próbnych, w procentach (boty na kluczach usługi nigdy jej nie używają)"
-        }
+        },
+        "movedBefore": "Limity darmowych testów ustawia się na stronie Wartości domyślne, w sekcji:",
+        "movedLink": "Darmowe testy"
       }
     }
   },
@@ -4323,6 +4344,7 @@
     "firstOf": "Pierwsze {shown} z {total} hostów.",
     "names": {
       "google-news": "Google News",
+      "bing-news": "Bing News",
       "feeds": "Kanały i strony"
     },
     "setByAdmin": "Ustawił admin.",
@@ -4621,6 +4643,17 @@
     "suggestedNote": "Zatwierdzony wpis jest proponowany każdemu botowi; ten, który czeka, jest proponowany, gdy wybierze go trzech różnych użytkowników (każdy liczy się raz, bez względu na liczbę jego botów, a kopia publicznego bota nie jest wyborem); dopóki administrator go nie zatwierdzi, inni użytkownicy widzą stronę z jego adresu, a nie nazwę wpisaną przez jego użytkownika. Kanał RSS, który nie odpowiada, nie jest proponowany nikomu. Użytkownik, który dodał wpis, dostaje informację o jego zatwierdzeniu lub odrzuceniu."
   },
   "AdminSearch": {
+    "take": {
+      "title": "Dodawanie nowych źródeł",
+      "lead": "Czy boty dodają do swoich źródeł strony, których wiadomości zachowują ich uruchomienia, i czy szukają kanałów tych stron. Na początku włączone.",
+      "isOn": "Włączone: boty dodają nowe źródła samodzielnie, każdy według własnego pola.",
+      "isOff": "Wyłączone: żaden bot nie dodaje nowych źródeł, cokolwiek mówi jego pole.",
+      "label": "Pozwól botom dodawać nowe źródła samodzielnie",
+      "offReason": "Wyłączenie niczego nie odbiera: źródła, które boty już mają, zostają i są czytane, użytkownicy nadal dodają źródła ręcznie, a wybór każdego bota jest zachowany do ponownego włączenia.",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano."
+    },
     "search": "Szukaj",
     "searching": "Wyszukiwanie…",
     "searchLabel": "Część domeny",
@@ -4682,6 +4715,7 @@
     "kinds": {
       "tavily": "Wyszukiwanie w internecie (Tavily)",
       "google-news-rss": "Kanał Google News",
+      "bing-news-rss": "Kanał Bing News",
       "rss": "Kanały RSS wydawców"
     },
     "feeds": "{count, plural, one {# kanał RSS} few {# kanały RSS} many {# kanałów RSS} other {# kanału RSS}}",
@@ -4705,6 +4739,54 @@
       "saved": "Zapisano. Następny utworzony bot zaczyna według tego harmonogramu.",
       "invalid": "Podaj co najmniej jedną godzinę, żadnej dwa razy, każdą co najmniej {hours} godz. od następnej, także przez północ."
     },
+    "search": {
+      "title": "Usługi wyszukiwania nowego bota",
+      "lead": "Które z usług wyszukiwania, które nie potrzebują klucza, są włączone w bocie, gdy tworzymy go od teraz. Wyłączona usługa i tak jest wśród źródeł bota, wyłączona, a jego użytkownik włącza ją lub wyłącza, jak chce, cokolwiek tu wybrano. Bot, który już istnieje, i kopia publicznego bota zachowują własne źródła.",
+      "googleNews": {
+        "name": "Google News",
+        "hint": "Główne wyszukiwanie: znajduje najwięcej wiadomości."
+      },
+      "bingNews": {
+        "name": "Bing News",
+        "hint": "Uzupełnienie Google News: znajduje mniej wiadomości."
+      },
+      "save": "Zapisz usługi wyszukiwania",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Następny utworzony bot zacznie z tymi usługami.",
+      "lastOn": "Jedna usługa wyszukiwania zostaje włączona, inaczej nowy bot nie miałby czego szukać."
+    },
+    "starterSets": {
+      "title": "Startowe zestawy źródeł",
+      "lead": "Dla każdego języka wpisów — źródła biblioteki, które nowy bot tego języka dostaje razem ze swoimi usługami wyszukiwania. Każdy zestaw jest pusty, dopóki go nie wypełnisz, więc nowy bot zaczyna jak dotąd. Bot, który już istnieje, zachowuje to, co ma; kopia publicznego bota dostaje to, co dostaje dziś; a źródło nadane w ten sposób nie jest wyborem użytkownika bota, więc nie liczy się wśród użytkowników, przez których źródło jest proponowane innym. Nadawane jest tylko źródło zatwierdzone przez admina: odrzucone albo kanał, który nie odpowiada, jest pomijany, dopóki nie zostanie zatwierdzone albo nie odpowie ponownie.",
+      "find": "Dodaj źródło",
+      "findHint": "Szukaj w bibliotece po części adresu lub nazwy. Znajdują się tylko źródła zatwierdzone przez admina i kanały, które odpowiadają.",
+      "search": "Szukaj",
+      "searching": "Szukam…",
+      "noCandidates": "Nie znaleziono źródła, które można nadać.",
+      "candidates": "Znalezione źródła",
+      "languagesOf": "Zestawy, w których jest {name}",
+      "saveSource": "Zapisz zestawy dla {name}",
+      "saveSourceShort": "Zapisz",
+      "saved": "Zapisano. Następny utworzony bot zacznie od tego.",
+      "setTitle": "{language}: {count} z {max}",
+      "setList": "Źródła zestawu: {language}",
+      "empty": "Pusto: nowy bot tego języka nic stąd nie dostaje.",
+      "notGiven": "Teraz nienadawane: niezatwierdzone albo kanał nie odpowiada.",
+      "up": "Przesuń {name} w górę",
+      "upShort": "W górę",
+      "down": "Przesuń {name} w dół",
+      "downShort": "W dół",
+      "remove": "Usuń {name} z zestawu",
+      "removeShort": "Usuń",
+      "languages": {
+        "uk": "Ukraiński",
+        "en": "Angielski",
+        "ru": "Rosyjski",
+        "fr": "Francuski",
+        "de": "Niemiecki",
+        "pl": "Polski"
+      }
+    },
     "plans": {
       "title": "Limity planów",
       "lead": "Co plan daje swoim użytkownikom, liczby całkowite od 0. Zmiana obowiązuje od razu dla każdego użytkownika planu; limit podniesiony dla jednego użytkownika nigdy nie obniża tego, co daje plan. Same plany i ich ceny ustala się razem z płatnościami.",
@@ -4724,6 +4806,49 @@
         "guestsPerBot": "Osoby, którym udostępniono bota"
       },
       "boundedError": "Liczba całkowita od {min} do {max}."
+    },
+    "newBots": {
+      "title": "Nowe boty",
+      "lead": "Z czym zaczyna bot, gdy go tworzymy. Bot, który już istnieje, zachowuje to, co ma."
+    },
+    "plansAndPresets": {
+      "title": "Plany i zestawy"
+    },
+    "freeTests": {
+      "title": "Darmowe testy",
+      "lead": "Ile usługi osoba może wypróbować na własnych kluczach usługi, zanim przyniesie swoje. Zmiana działa od następnego uruchomienia i żądania.",
+      "usedBefore": "To, ile zużyły dotąd testy, widać na",
+      "usedLink": "pulpicie"
+    },
+    "elsewhere": {
+      "title": "Ustawienia na innych stronach",
+      "lead": "Te ustawienia należą do jednej części usługi, więc każde ustawia się na jej własnej stronie.",
+      "items": {
+        "signup": {
+          "link": "Rejestracja",
+          "what": "kto może się zarejestrować, i lista oczekujących"
+        },
+        "review": {
+          "link": "Przegląd biblioteki botów",
+          "what": "czy bot czeka na przegląd, zanim trafi do biblioteki"
+        },
+        "landingLists": {
+          "link": "Listy botów strony głównej",
+          "what": "boty, które pokazuje każdy język strony, i ile ich"
+        },
+        "readerCleanup": {
+          "link": "Czyszczenie czytelników",
+          "what": "kiedy usuwa się zapisy osób, które się zatrzymały lub zostały usunięte"
+        },
+        "outsideSources": {
+          "link": "Źródła zewnętrzne",
+          "what": "limity każdego źródła, które usługa czyta z zewnątrz, i serwery pobierania"
+        },
+        "takeSources": {
+          "link": "Dodawanie nowych źródeł",
+          "what": "czy boty same dodają nowe źródła"
+        }
+      }
     }
   },
   "AdminWebsite": {
@@ -5071,6 +5196,7 @@
         "kind": {
           "tavily": "Wyszukiwanie w internecie (Tavily)",
           "google-news-rss": "Google News",
+          "bing-news-rss": "Bing News",
           "rss": "Kanały RSS"
         },
         "on": "włączone",
@@ -5080,6 +5206,7 @@
         "language": "Język: {code}",
         "languageStrict": "Tylko język {code}",
         "edition": "Wydanie: {edition}",
+        "market": "Rynek: {market}",
         "blocked": "Zablokowane strony: {sites}",
         "leaveOutRussia": "Pomija media z Rosji",
         "outlets": "Wydawcy znalezieni przez jego uruchomienia: zachowywani po {kept, plural, one {# uruchomieniu} few {# uruchomieniach} many {# uruchomieniach} other {# uruchomienia}}, dodawanych do {added}.",

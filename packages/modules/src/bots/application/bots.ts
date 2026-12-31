@@ -3,12 +3,15 @@ import {
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
+  DEFAULT_NEW_BOT_SEARCH,
   DEFAULT_SCHEDULE_TIMES,
   hasOffDigest,
   insecureFeedsOf,
+  type NewBotSearch,
   noneLive,
   PAUSE_REASON,
   type PauseReason,
+  startingSearchSourcesOf,
   type UpdateBot,
   VERSION_AUTHOR,
   type VersionAuthor
@@ -25,6 +28,7 @@ import {
 import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit, NETWORK } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
+import { type StarterEntry, withStarterSet } from './starter-sources.js'
 import { actorOf, BOT_ACCESS, type BotActing } from '../../bot-access/index.js'
 import { channelsChanged, FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { UsesChange } from '../../bot-versions/index.js'
@@ -57,6 +61,15 @@ export interface BotLimits {
 /** The schedule a new bot starts with when its request names none: the one an admin set (task 13.14), read at each use; nothing before a first change. */
 export type NewBotSchedule = () => Promise<BotConfiguration['schedule'] | undefined>
 
+/** The search services a new bot starts with: the pair an admin chose, read at each use, so that a change works from the next new bot (28.7). */
+export type NewBotSearchOf = () => Promise<NewBotSearch>
+
+/**
+ * The starter set of a language: the sources of the library that a new bot in that language is given, as an admin ordered them, read at each use so that a change
+ * works from the next new bot (28.9). Only entries that are given now come: approved, and a feed that answers. Empty until an admin fills it.
+ */
+export type StarterSetOf = (language: BotLanguage) => Promise<readonly StarterEntry[]>
+
 /** The token of `Bots` among the providers. */
 export const BOTS = Symbol('Bots')
 
@@ -83,7 +96,9 @@ export class Bots {
     private readonly newId: () => string,
     private readonly limits: BotLimits,
     private readonly newBotSchedule: NewBotSchedule = () => Promise.resolve(undefined),
-    private readonly readers: ReaderFeed = NO_READERS
+    private readonly readers: ReaderFeed = NO_READERS,
+    private readonly newBotSearch: NewBotSearchOf = () => Promise.resolve(DEFAULT_NEW_BOT_SEARCH),
+    private readonly starterSet: StarterSetOf = () => Promise.resolve([])
   ) {}
 
   /**
@@ -164,7 +179,7 @@ export class Bots {
     request: CreateBot
   ): Promise<Result<StoredBot, typeof BOT_FAILURE.InsecureFeed | LimitBreach>> {
     if (insecureFeedsOf(request.configuration.sources).length > 0) return failed(BOT_FAILURE.InsecureFeed)
-    return this.add(owner, request)
+    return this.add(owner, request, { starting: true })
   }
 
   /**
@@ -183,14 +198,20 @@ export class Bots {
   private async add(
     owner: BotOwner,
     request: CreateBot,
-    own: { readonly id?: string; readonly state?: StoredBot['state'] } = {}
+    own: { readonly id?: string; readonly state?: StoredBot['state']; readonly starting?: boolean } = {}
   ): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
     const defaulted = withOwnerDefaults(request.configuration, owner)
+    // An account whose language is no longer offered makes its bot in English, which every bot may be written in
+    const language = offeredOrEnglish(defaulted.language)
+    const starting =
+      own.starting === true
+        ? await this.withStartingSources(defaulted.sources, language)
+        : { sources: defaulted.sources, entries: [] }
     const configuration = {
       ...defaulted,
-      // An account whose language is no longer offered makes its bot in English, which every bot may be written in
-      language: offeredOrEnglish(defaulted.language),
+      language,
+      sources: starting.sources,
       schedule: request.configuration.schedule ??
         (await this.newBotSchedule()) ?? { times: [...DEFAULT_SCHEDULE_TIMES] }
     }
@@ -210,9 +231,24 @@ export class Bots {
       createdAt: at,
       updatedAt: at
     }
-    if (!(await this.repository.create(bot, limits.bots))) return failed({ limit: LIMIT.Bots })
+    if (!(await this.repository.create(bot, limits.bots, starting.entries))) return failed({ limit: LIMIT.Bots })
     await this.schedules.sync(bot.runnerGroup, bot.id, scheduleOf(bot))
     return succeeded(bot)
+  }
+
+  /**
+   * The sources of a bot that is new, by the server and not by the page (28.7): a request that names none gets the search services that an admin chose, each as
+   * the source of the bot's language, on or off (one that is off stands in the bot's card, switched off), read now, so a change works from the next bot, and then
+   * the starter set of the bot's language (28.9), which is empty until an admin fills it: its feeds in the bot's configuration, its sites in the bot's set of the
+   * library, each given at the start. A request that names sources keeps them, and so does a copy of a public bot, which never comes here.
+   */
+  private async withStartingSources(
+    sources: BotConfiguration['sources'],
+    language: BotLanguage
+  ): Promise<{ readonly sources: BotConfiguration['sources']; readonly entries: readonly string[] }> {
+    if (sources.sources.length > 0) return { sources, entries: [] }
+    const services = { ...sources, sources: startingSearchSourcesOf(language, await this.newBotSearch()) }
+    return withStarterSet(services, await this.starterSet(language))
   }
 
   /**

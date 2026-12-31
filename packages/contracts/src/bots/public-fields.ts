@@ -92,11 +92,15 @@ export const PUBLIC_FIELDS = {
   footerLine: { shown: ['text', 'style', 'upperCase', 'prompt', 'fallback', 'maxLength'], hidden: [] },
   media: { shown: ['kind', 'url'], hidden: [] },
   botSources: { shown: ['sources', 'blocked', 'leaveOutRussia', 'outlets'], hidden: [] },
-  outlets: { shown: ['minKeptRuns', 'maxAdded', 'findFeeds', 'neverAdd'], hidden: [] },
+  outlets: { shown: ['minKeptRuns', 'maxAdded', 'findFeeds', 'addByItself', 'neverAdd'], hidden: [] },
   tavily: { shown: ['id', 'kind', 'enabled', 'maxCandidates', 'searchesPerRun', 'domains', 'language'], hidden: [] },
   tavilyLanguage: { shown: ['code', 'strict'], hidden: [] },
   googleNews: {
     shown: ['id', 'kind', 'enabled', 'maxCandidates', 'searchesPerRun', 'edition', 'url', 'requestSpacingMs'],
+    hidden: []
+  },
+  bingNews: {
+    shown: ['id', 'kind', 'enabled', 'maxCandidates', 'searchesPerRun', 'market', 'url'],
     hidden: []
   },
   edition: { shown: ['hl', 'gl', 'ceid'], hidden: [] },

@@ -282,14 +282,37 @@ export {
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
 export {
+  DEFAULT_NEW_BOT_SEARCH,
   defaultsChangedSchema,
+  LAST_SEARCH_SERVICE,
   MOST_PLAN_LIMIT,
+  newBotSearchSchema,
   planLimitsSchema,
   serviceDefaultsSchema,
   type DefaultsChanged,
+  type NewBotSearch,
   type PlanLimits,
   type ServiceDefaults
 } from './admin/defaults.js'
+export {
+  STARTER_CANDIDATES_SHOWN,
+  STARTER_REFUSAL,
+  STARTER_SET_MAX,
+  starterCandidatesSchema,
+  starterLanguagesSchema,
+  starterOrderSchema,
+  starterSearchSchema,
+  starterSetsSchema,
+  type StarterCandidate,
+  type StarterCandidates,
+  type StarterEntry,
+  type StarterLanguages,
+  type StarterOrder,
+  type StarterRefusal,
+  type StarterSearch,
+  type StarterSet,
+  type StarterSets
+} from './admin/starter-sets.js'
 export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from './routes.js'
 export {
   botConfigurationSchema,
@@ -409,6 +432,7 @@ export {
   type TrySettingsChoice,
   type SaveDraft
 } from './bots/bot-draft.js'
+export * from './admin/outlet-settings.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
 export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
@@ -944,6 +968,7 @@ export {
 } from './bots/fixed-item-editor.js'
 export {
   blockedSiteSchema,
+  BING_NEWS_RSS_URL,
   botSourcesSchema,
   GOOGLE_NEWS_RSS_URL,
   insecureFeedsOf,
@@ -1279,7 +1304,14 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
-export { FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
+export {
+  bingMarketOf,
+  bingNewsSourceOf,
+  FIRST_SEARCH_BUDGET,
+  googleNewsSourceOf,
+  startingSearchSourcesOf,
+  type StartingSearch
+} from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,

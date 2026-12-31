@@ -18,6 +18,8 @@ export interface BotEntry {
   readonly found: boolean
   /** The bot's user keeps its use of the entry from the public (I-197); an entry that is private itself is kept so as well. */
   readonly private: boolean
+  /** The service gave it to the bot at its start (28.9): no choice of its user, so it is not counted among the users who chose the entry. */
+  readonly starter?: boolean
 }
 
 /** The store of the library. */

@@ -196,4 +196,120 @@ describe("a bot's sources for a run", () => {
       ])
     })
   })
+
+  describe('with the feeds of the sites its runs found (I-239)', () => {
+    const WINDOW = { from: new Date('2026-12-01T05:00:00Z'), to: new Date('2026-12-02T05:00:00Z') }
+    const found: OutletsOfBots = {
+      activeOf: () =>
+        Promise.resolve([
+          { domain: 'news.example', feedUrl: 'https://news.example/rss' },
+          { domain: 'city.example', feedUrl: 'https://city.example/rss' },
+          { domain: 'nofeed.example' }
+        ])
+    }
+    const google: BotConfiguration['sources']['sources'][number] = {
+      id: 'google',
+      kind: 'google-news-rss',
+      enabled: true,
+      maxCandidates: 40,
+      searchesPerRun: 4,
+      edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+      url: 'https://news.google.com/rss/search',
+      requestSpacingMs: 0
+    }
+    const feeds = (enabled: boolean): BotConfiguration['sources']['sources'][number] => ({
+      id: 'rss',
+      kind: 'rss',
+      enabled,
+      maxCandidates: 12,
+      feeds: [{ domain: 'own.example', url: 'https://own.example/rss' }]
+    })
+    const made: { id: string; maxCandidates: number }[] = []
+    /** Google News refuses, a source of feeds answers with an item of each feed that it is to read. */
+    const factory = {
+      searcherOf: (
+        settings: { id: string; kind: string; maxCandidates: number; feeds?: { domain: string; url: string }[] },
+        _key: string | null,
+        outlets: { feeds(own: readonly { domain: string; url: string }[]): Promise<{ domain: string; url: string }[]> }
+      ): ItemSearcher => {
+        made.push({ id: settings.id, maxCandidates: settings.maxCandidates })
+        if (settings.kind !== 'rss') return { search: () => Promise.reject(new SearchFailed('Google News refused')) }
+        return {
+          search: async () =>
+            (await outlets.feeds(settings.feeds ?? [])).map(({ domain }) => ({
+              title: domain,
+              link: `https://${domain}/1`,
+              source: domain,
+              summary: domain,
+              publishedAt: new Date('2026-12-01T09:00:00Z')
+            }))
+        }
+      }
+    }
+    const configured = (...settings: BotConfiguration['sources']['sources']): BotConfiguration['sources'] => ({
+      ...withoutTavily,
+      sources: settings
+    })
+    const sourcesOf = (outlets: OutletsOfBots): BotSources =>
+      new BotSources(
+        runKeysOf(new UserKeys(new MemoryKeys(), new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
+        factory as never,
+        outlets,
+        log
+      )
+    const linksOf = async (sources: BotConfiguration['sources'], outlets: OutletsOfBots): Promise<string[]> => {
+      const run = await sourcesOf(outlets).forRun(BOT, sources, 1)
+      return (await run.sources.search('q', WINDOW)).map(({ link }) => link)
+    }
+
+    beforeEach(() => {
+      made.length = 0
+    })
+
+    it('reads them with a source of feeds that the run makes, by the numbers of a new one, and goes on when the other sources failed', async () => {
+      expect(await linksOf(configured(google), found)).toEqual(['https://news.example/1', 'https://city.example/1'])
+      expect(made).toEqual([
+        { id: 'google', maxCandidates: 40 },
+        { id: 'rss', maxCandidates: 30 }
+      ])
+    })
+
+    it('names the source that it makes with an id that the bot has not, and writes nothing into its settings', async () => {
+      const sources = configured({ ...google, id: 'rss' })
+      const before = JSON.stringify(sources)
+
+      await linksOf(sources, found)
+
+      expect(made.map(({ id }) => id)).toEqual(['rss', 'rss-2'])
+      expect(JSON.stringify(sources)).toBe(before)
+    })
+
+    it('reads nothing of them while the source of feeds is switched off, as the user left it, and reads as before when it is on', async () => {
+      expect(await linksOf(configured(google, feeds(false)), found)).toEqual([])
+      expect(made.map(({ id }) => id)).toEqual(['google'])
+
+      expect(await linksOf(configured(google, feeds(true)), found)).toEqual([
+        'https://own.example/1',
+        'https://news.example/1',
+        'https://city.example/1'
+      ])
+      expect(made.at(-1)).toEqual({ id: 'rss', maxCandidates: 12 })
+    })
+
+    it('makes no source when no site has a feed, as before', async () => {
+      const none: OutletsOfBots = { activeOf: () => Promise.resolve([{ domain: 'nofeed.example' }]) }
+
+      expect(await linksOf(configured(google), none)).toEqual([])
+      expect(await linksOf(configured(google), NO_OUTLETS)).toEqual([])
+      expect(made.map(({ id }) => id)).toEqual(['google', 'google'])
+    })
+
+    it('spares the feeds of the media of Russia when the option is on, as the sites are', async () => {
+      const russian: OutletsOfBots = {
+        activeOf: () => Promise.resolve([{ domain: 'lenta.ru', feedUrl: 'https://lenta.ru/rss' }])
+      }
+
+      expect(await linksOf({ ...configured(google), leaveOutRussia: true }, russian)).toEqual([])
+    })
+  })
 })

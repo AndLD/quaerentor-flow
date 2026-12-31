@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { botConfigurationSchema, legacySecretName, readStoredConfiguration } from '../../src/index.js'
+import { z } from 'zod'
+import { botConfigurationSchema, legacySecretName, readStoredConfiguration, sourceSchema } from '../../src/index.js'
 
 type Json = Record<string, unknown>
 
@@ -122,5 +123,35 @@ describe('reading the requests that an older version stored with secret headers 
     })
     expect(JSON.stringify(reading)).not.toContain('secretHeaders')
     expect(legacySecretName('x-api-key')).toBe('X_API_KEY')
+  })
+})
+
+describe('settings that hold Bing News, read by a version that does not know it (28.6, the way back to 0.2.15)', () => {
+  const withBing = stored((configuration) => {
+    const sources = configuration['sources'] as { sources: Json[] }
+    sources.sources.push({
+      id: 'bing-news',
+      kind: 'bing-news-rss',
+      enabled: true,
+      maxCandidates: 30,
+      searchesPerRun: 1,
+      market: 'uk-UA',
+      url: 'https://www.bing.com/news/search'
+    })
+  })
+
+  it('reads them here, with nothing left out', () => {
+    expect(readStoredConfiguration(withBing)).toMatchObject({ readable: true, ignored: [] })
+  })
+
+  it('leaves a version that has no such kind of source unable to read them, which the way back must take out first', () => {
+    // 0.2.15's union of the kinds of sources, which a stored `bing-news-rss` is not one of: the row is unreadable, and nothing is guessed
+    const olderKinds = sourceSchema.options.filter((option) => option.shape.kind.value !== 'bing-news-rss')
+    const olderSources = z.object({ sources: z.array(z.discriminatedUnion('kind', olderKinds as never)) })
+
+    expect(olderSources.safeParse(withBing['sources']).success).toBe(false)
+    const without = structuredClone(withBing)
+    ;(without['sources'] as { sources: Json[] }).sources.pop()
+    expect(olderSources.safeParse(without['sources']).success).toBe(true)
   })
 })

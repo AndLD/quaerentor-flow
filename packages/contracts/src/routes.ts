@@ -28,6 +28,7 @@ import {
   openInvitationSchema,
   myInvitationSchema
 } from './bots/bot-invitation.js'
+import { outletSettingsSchema } from './admin/outlet-settings.js'
 import { automaticSourcesSchema } from './bots/bot-version.js'
 import { botVersionDetailSchema, botVersionPageSchema, botVersionSearchSchema } from './bots/bot-history.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
@@ -269,7 +270,14 @@ import {
   readerSettingsSchema,
   shownReaderLinkSchema
 } from './admin/readers.js'
-import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
+import {
+  starterCandidatesSchema,
+  starterLanguagesSchema,
+  starterOrderSchema,
+  starterSearchSchema,
+  starterSetsSchema
+} from './admin/starter-sets.js'
+import { defaultsChangedSchema, newBotSearchSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import {
@@ -2311,6 +2319,31 @@ export const API_ROUTES = {
     body: adminOutletSearchSchema,
     response: adminOutletListSchema
   },
+  readBotsTakeSources: {
+    method: 'get',
+    path: '/outlet-settings',
+    operationId: 'readBotsTakeSources',
+    summary:
+      "Whether the service lets the bots take new sources by themselves (28.8); when it does not, a bot's own checkbox cannot be changed and has no effect; any signed-in user",
+    response: outletSettingsSchema
+  },
+  readOutletSettings: {
+    method: 'get',
+    path: '/admin/outlet-settings',
+    operationId: 'readOutletSettings',
+    summary:
+      "Whether the bots take new sources by themselves, the service's one switch (on at first); library.manage or outlets.manage",
+    response: outletSettingsSchema
+  },
+  saveOutletSettings: {
+    method: 'put',
+    path: '/admin/outlet-settings',
+    operationId: 'saveOutletSettings',
+    summary:
+      "Switches the taking of new sources by the bots on or off for the whole service: off, no run adds a site and none searches the feed of a site, whatever a bot's own checkbox says, and what a bot has stays and is read; outlets.manage, audited",
+    body: outletSettingsSchema,
+    response: outletSettingsSchema
+  },
   setAdminOutlet: {
     method: 'put',
     path: '/admin/outlets/{outletId}',
@@ -2700,7 +2733,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/admin/defaults',
     operationId: 'readServiceDefaults',
-    summary: 'The schedule a new bot starts with and the limits of the plans, as they hold now; defaults.manage',
+    summary:
+      'The schedule a new bot starts with, the search services it starts with and the limits of the plans, as they hold now; defaults.manage',
     response: serviceDefaultsSchema
   },
   changeDefaultSchedule: {
@@ -2709,6 +2743,50 @@ export const API_ROUTES = {
     operationId: 'changeDefaultSchedule',
     summary: 'Sets the schedule a new bot starts with; no bot that exists is changed; defaults.manage',
     body: scheduleSchema,
+    response: defaultsChangedSchema
+  },
+  changeNewBotSearch: {
+    method: 'put',
+    path: '/admin/defaults/new-bot-search',
+    operationId: 'changeNewBotSearch',
+    summary:
+      'Sets which of the search services that need no key, Google News and Bing News, a new bot starts with, on or off; no bot that exists is changed, and a copy of a public bot keeps its own; one stays on, or the change is refused with the reason; defaults.manage',
+    body: newBotSearchSchema,
+    response: defaultsChangedSchema
+  },
+  readStarterSets: {
+    method: 'get',
+    path: '/admin/defaults/starter-sets',
+    operationId: 'readStarterSets',
+    summary:
+      'The starter set of sources of each language, in the order a new bot in that language is given them, and the most a set holds; every set is empty until an admin fills it; defaults.manage',
+    response: starterSetsSchema
+  },
+  searchStarterSources: {
+    method: 'post',
+    path: '/admin/defaults/starter-sets/search',
+    operationId: 'searchStarterSources',
+    summary:
+      'Searches the sources of the library that may be put in a set, those an admin approved and, for a feed, that answer, with the languages whose sets each stands in; defaults.manage',
+    body: starterSearchSchema,
+    response: starterCandidatesSchema
+  },
+  changeStarterSource: {
+    method: 'put',
+    path: '/admin/defaults/starter-sets/sources/{sourceId}',
+    operationId: 'changeStarterSource',
+    summary:
+      'Sets the languages whose starter sets one source stands in: it joins the end of each set it is new to and leaves the others; one that is not approved, or a feed that does not answer, is refused with the reason, and so is a set that would hold more than the most (409); no bot that exists is changed; defaults.manage; 404',
+    body: starterLanguagesSchema,
+    response: defaultsChangedSchema
+  },
+  changeStarterSet: {
+    method: 'put',
+    path: '/admin/defaults/starter-sets/{language}',
+    operationId: 'changeStarterSet',
+    summary:
+      'Puts the sources of one language in a new order and takes out those left out; it adds none (409 when the set changed meanwhile); no bot that exists is changed; defaults.manage; 404',
+    body: starterOrderSchema,
     response: defaultsChangedSchema
   },
   changePlanLimits: {

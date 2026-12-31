@@ -96,7 +96,7 @@ export function LandingListsCard({ first, canManage }: { first: LandingState; ca
   const [view, setView] = useState<View>(VIEW.Language)
   const panelId = useId()
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard title={t('title')} lead={t('lead')} id="landing-lists">
       <NumbersForm
         key={`${String(lists.state.settings.shown)}-${String(lists.state.settings.reserve)}`}
         lists={lists}

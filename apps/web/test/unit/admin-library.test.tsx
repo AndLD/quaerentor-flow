@@ -1,6 +1,6 @@
 import type { AdminLibraryEntry, AdminLibraryList, Account, OwnAccess, Permission } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import LibraryPage from '../../src/app/[locale]/admin/library/page'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -71,6 +71,18 @@ describe('the library page', () => {
   it('does not exist without library.manage or library.review', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.OutletsManage]))
     await expect(LibraryPage({ params: page() })).rejects.toThrow('NOT_FOUND')
+  })
+
+  it('leads an admin who may change the defaults to the starter sets of sources, and shows the line to none else (28.9)', async () => {
+    mockAccess.mockResolvedValue(access([...both, PERMISSION.DefaultsManage]))
+    renderIn('en', await LibraryPage({ params: page() }))
+
+    expect(screen.getByRole('link', { name: 'Defaults' })).toHaveAttribute('href', '/en/admin/defaults#starter-sets')
+    cleanup()
+
+    mockAccess.mockResolvedValue(access(both))
+    renderIn('en', await LibraryPage({ params: page() }))
+    expect(screen.queryByRole('link', { name: 'Defaults' })).not.toBeInTheDocument()
   })
 
   it('asks for the entries that wait for the review first', async () => {
