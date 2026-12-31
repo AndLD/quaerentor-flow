@@ -4455,3 +4455,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 22:12 — decision D0: I-249 has the turn; the orchestrator stays in its session
 - **Usage:** 5-hour 77% (resets 23:10), weekly 11%
 - **The orchestrator's context** is at 57%, above the limit of 50%: it stays, since the notes of the workers come to the session that started them; what it knows is in this log, for a compaction or a new session · **Decided by:** orchestrator
+
+### 2026-12-31 22:14 — decision D0: I-249's push waits for the owner; I-245 starts before row 70 ends
+- **Found:** auto mode refused the push in I-249's session, since its turn had been stopped a while before and the word of another session does not count there as the owner's. The orchestrator does not push it in the worker's place. I-243, I-246 and I-247 were stopped the same way, so the same is to be expected; the owner is asked to say it in each of the four sessions
+- **Meanwhile:** I-245 (`local_7b706297-80a7-475e-a029-cc3552b6f044`) writes its code up to the push, with no whole test run: it needs I-244 alone, which is merged. Usage 5-hour 77% (resets 23:10), weekly 11% · **Decided by:** orchestrator
+
+### 2026-12-31 22:14 — step 10v started
+- **Unit:** I-245
+- **Executor:** session · **Worker:** `local_7b706297-80a7-475e-a029-cc3552b6f044` (f6-r71-i-245) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
