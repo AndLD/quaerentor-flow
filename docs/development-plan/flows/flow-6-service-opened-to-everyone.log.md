@@ -4446,3 +4446,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** "Can you pause some workers until others complete, because now all of them running tests concurrently and mac too loaded"
 - **Found:** the five pushes had begun before the word on the lock was read: load 68, 12.4 GB of swap in use, 24% of the memory free. I-243, I-246, I-247 and I-249 were stopped with their test runs, nothing of theirs is lost (all committed); then 74% free
 - **Choice:** the lock is dropped, since auto mode refused its script to the workers. The orchestrator gives each its turn by a message when the one before is merged: I-248, I-249, I-247, I-246, I-243. Row 71 the same way: one worker at its tests at a time · **Decided by:** owner (the pause), orchestrator (the order)
+
+### 2026-12-31 22:12 — step 10v ended: partial
+- **Unit:** I-248
+- **Status:** done. #927, squash f610e2c5 at 22:10, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** the page of a run opens before an older API, a list that the answer lacks is read as empty; seen by unit tests alone, not against a real older API
+
+### 2026-12-31 22:12 — decision D0: I-249 has the turn; the orchestrator stays in its session
+- **Usage:** 5-hour 77% (resets 23:10), weekly 11%
+- **The orchestrator's context** is at 57%, above the limit of 50%: it stays, since the notes of the workers come to the session that started them; what it knows is in this log, for a compaction or a new session · **Decided by:** orchestrator
