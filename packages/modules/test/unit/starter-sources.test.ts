@@ -5,7 +5,7 @@ import {
   googleNewsSourceOf,
   LIBRARY_KIND
 } from '@quaerentor/contracts'
-import { type StarterEntry, withStarterSet } from '../../src/bots/domain/starter-sources.js'
+import { type StarterEntry, withStarterSet } from '../../src/bots/application/starter-sources.js'
 
 const services = (): BotSources =>
   botSourcesSchema.parse({ sources: [googleNewsSourceOf('uk'), { ...bingNewsSourceOf('uk'), enabled: false }] })

@@ -1,3 +1,7 @@
+import { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from '@quaerentor/kernel'
+
+export { FEED_SOURCE_CANDIDATES, freeFeedSourceId }
+
 /** The kinds of the sources of the search (task 8.1): Tavily, Google News' RSS feed (8.2), Bing News' RSS feed (28.6) and the outlets' own RSS feeds (8.3). */
 export const SourceKind = {
   Tavily: 'tavily',
@@ -84,17 +88,6 @@ export interface RssSourceSettings extends SourceSettingsBase {
   readonly kind: typeof SourceKind.Rss
   /** The feeds the owner lists; 8.5 adds the feeds of the outlets the runs find. */
   readonly feeds: readonly RssFeed[]
-}
-
-/** What a new source of feeds may give a run: the first run of the bot's Google News source (the bot's own, and the one a run makes of the found feeds, I-239). */
-export const FEED_SOURCE_CANDIDATES = 30
-
-/** The id of a source of feeds that no source of the bot has (`rss`, then `rss-2`...); the page of a run names the source by it. */
-export function freeFeedSourceId(taken: Iterable<string>): string {
-  const ids = new Set(taken)
-  let id = 'rss'
-  for (let n = 2; ids.has(id); n += 1) id = `rss-${String(n)}`
-  return id
 }
 
 /**

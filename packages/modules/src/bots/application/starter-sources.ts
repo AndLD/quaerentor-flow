@@ -1,6 +1,5 @@
 import { botSourcesSchema, type BotSources, SOURCE_KIND, type Source } from '@quaerentor/contracts'
-import { LIBRARY_KIND, type LibraryKind } from '@quaerentor/kernel'
-import { FEED_SOURCE_CANDIDATES, freeFeedSourceId } from '../../search/domain/source-settings.js'
+import { FEED_SOURCE_CANDIDATES, freeFeedSourceId, LIBRARY_KIND, type LibraryKind } from '@quaerentor/kernel'
 
 /** An entry of a starter set that a new bot may be given (28.9). */
 export interface StarterEntry {
