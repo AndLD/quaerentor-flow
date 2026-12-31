@@ -4332,3 +4332,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 09:47 — decision D0: `0.2.16` is merged after the run of 11:00, and not of 21:09 (10s)
 - **Why:** the run of 11:00 is on a schedule from AWS, which is what the evening was waited for; after it seven hours are left before the next run at 18:06 to see and mend a fault, and the day of the policy's version is not at risk. If the run of 11:00 is not published, or Google News refuses more than one search in five, the merge waits for the evening as before
 - **Told to the owner** before it is made · **Decided by:** orchestrator
+
+### 2026-12-31 10:01 — decision D3: `0.2.16` is merged and released, by the owner's word
+- **By the owner:** their first word of 2026-12-30 for the cut, and "Release now" on 2026-12-31, so it did not wait for the run of 11:00
+- **Made:** #905 into `main` by a merge commit, 3249ea37, at 09:49, with no run at work; Deploy 52926329565 green at 09:54; the tag `v0.2.16`; `main` back into `develop` by a pull request of its own. The log of 0.1.1 is kept on its VM as `news-bot-0.2.15.log`
+
+### 2026-12-31 10:01 — decision D0: production is looked over on `0.2.16`, and it stays
+- The server runs 3249ea37, the five services healthy, no error in the logs; the three migrations applied, the five counts of the note 0, and the six counts of `going-back-check.sql` 0; 3 users, 11 bots, 152 runs and 259 versions as before; the five schedules as before (11:12, 18:06, 19:06, 20:09, 21:09)
+- From outside: the pages, `/api/ready`, the policy of 2026-12-31 with Bing News and Amazon Web Services. 0.1.1 runs under the label `0.2.16` since 09:50 and polls
+- Before I-239 took hold no active bot had a candidate from a feed in 21 days (0 of 815, 125, 155 and 185): the figure to compare with after some runs
+- **Not looked at:** the admin pages, which need the owner's sign-in
+
+### 2026-12-31 10:01 — step 10s ended: done
+- **Unit:** 10s
+
+### 2026-12-31 10:01 — decision D3: `0.2.17` is held again
+- **By the owner, on 2026-12-31:** "Do not start 0.2.17 after 0.2.16 completed, I will ask you later to do it"
+- **Choice:** step 10v is ⏸, and the word to start it at once is withdrawn. Its five sessions stay open and held, and the flow stops here · **Decided by:** owner

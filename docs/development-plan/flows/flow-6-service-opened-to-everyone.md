@@ -80,16 +80,16 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10p | tasks | `28.1`, `28.2`, `28.3`, `28.4`, `28.5`, `28.10`, `I-240` | 10o | — | 26 | 6.6% | Sonnet 5.5 at high effort, reviews by Opus 5.5 of 28.1, 28.4 and 28.10 | ✅ |
 | 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10r | tasks | `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-241`, `I-242` | 10q | — | 17 | 4.3% | Sonnet 5.5 at high effort | ✅ |
-| 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | 🟡 |
+| 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | 🟡 |
 | 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | 🟡 |
-| 10v | tasks | `I-243`, `I-244`, `I-245`, `I-246` | 10s | — | 16 | 4.1% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 and of the permissions of I-246 | ⬜ |
+| 10v | tasks | `I-243`, `I-244`, `I-245`, `I-246` | 10s | — | 16 | 4.1% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 and of the permissions of I-246 | ⏸ |
 | 10w | cut | `0.2.17` | 10v | the owner's word that `0.2.17` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 12 | tasks | `21.17`, `16.9` | 10u, 10w | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-**Steps 10v and 10w have the owner's word** (theirs of 2026-12-31, which takes the place of the one of that night to wait): after the cut of `0.2.16` the release `0.2.17` is built and cut without asking them, with its merge into `main` and its deployment. Then the flow stops for the acceptance.
+**Step 10v starts only at the owner's word** (their last one, of 2026-12-31 after the release of `0.2.16`: they ask for `0.2.17` themselves, later). It stays ⏸ until then: no session starts it, and none asks about it.
 
 **Step 10t comes before the cut 10s**, though its number is later: the machine that production runs on is taken away with its trial on 2027-01-01, so `0.2.16` is merged only when the new server runs (16.12). The map of the waves holds this order. Step 10u, the domain, was planned after the cut and was made before it, at the owner's word of 2026-12-30; the acceptance is made at the new address.
 
