@@ -92,3 +92,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31,** answering each question: a report is a conversation with pictures; the critical and high incidents and each new report go to the alarm chat, switched in the admin area; many users are 3 or more within an hour; the clean-up of the incidents is on, after 90 days, and can be changed or switched off; a fourth kind of report for a question; each scope of work brings its own version of the texts
 - **Not planned, by the owner:** a translation of the messages and a public status page; a summary by a model is put off to the backlog
 - **Follows:** 18.9 is new, 18.2 is 5 SP; phase 18 has 23 SP. Nothing is started · **Decided by:** owner (the rules), orchestrator (the design under them)
+
+### 2026-12-31 14:25 — decision D2: the trial begins only once buying is open for the user
+- **By the owner, on 2026-12-31:** "once buying opens", so that nobody spends the one trial of their account while nothing can be bought
+- **Choice:** the switch of buying decides it, by the user's tag too; accounts made before the opening have the trial as well; a trial that runs is not cut short. The text of the request to AWS (16.7) was brought up to date with it · **Decided by:** owner (the rule), orchestrator (its edges)
