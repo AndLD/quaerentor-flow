@@ -4486,3 +4486,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 23:58 — step 10v started
 - **Unit:** I-250
 - **Executor:** session · **Worker:** `local_9cf186c6-a1a5-4733-8741-6c542f8ad179` (f6-r71-i-250) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 01:45 — decision D0: I-250 goes on after a network error
+- Its turn ended with "connection refused" of the model's address; resumed in its own session at the owner's word. Nothing was changed in its worktree yet · **Decided by:** owner
