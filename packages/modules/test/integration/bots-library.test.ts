@@ -294,7 +294,9 @@ describe('the store of the bots library (task 25.1)', () => {
         likes: 0,
         promoted: false
       })
-      expect(JSON.stringify(view)).not.toMatch(/ann@example|channel|owner_channel|"userId"/)
+      // No channel of the bot is public unless its owner chose it (I-243): the list is there, empty
+      expect(view?.channels).toEqual([])
+      expect(JSON.stringify(view)).not.toMatch(/ann@example|"channel"|owner_channel|"userId"/)
     })
 
     it('is taken out by its owner at once, and is not seen while it is out', async () => {
@@ -448,8 +450,8 @@ describe('the store of the bots library (task 25.1)', () => {
 
       expect(await counts().of([SOURCE, unknown])).toEqual(
         new Map([
-          [SOURCE, { likes: 0, copies: 0, copiers: 0 }],
-          [unknown, { likes: 0, copies: 0, copiers: 0 }]
+          [SOURCE, { likes: 0, copies: 0, copiers: 0, presses: 0 }],
+          [unknown, { likes: 0, copies: 0, copiers: 0, presses: 0 }]
         ])
       )
       expect((await counts().of([])).size).toBe(0)
@@ -466,8 +468,8 @@ describe('the store of the bots library (task 25.1)', () => {
         await database.botCopy.create({ data: { copyBotId, sourceBotId: SOURCE, userId, createdAt: at } })
       }
 
-      expect((await counts().of([SOURCE, OTHER])).get(SOURCE)).toEqual({ likes: 2, copies: 3, copiers: 2 })
-      expect((await counts().of([SOURCE, OTHER])).get(OTHER)).toEqual({ likes: 0, copies: 0, copiers: 0 })
+      expect((await counts().of([SOURCE, OTHER])).get(SOURCE)).toEqual({ likes: 2, copies: 3, copiers: 2, presses: 0 })
+      expect((await counts().of([SOURCE, OTHER])).get(OTHER)).toEqual({ likes: 0, copies: 0, copiers: 0, presses: 0 })
     })
 
     it("count the owner's own like and own copy of their bot in none", async () => {
@@ -476,7 +478,7 @@ describe('the store of the bots library (task 25.1)', () => {
       await database.botLike.create({ data: { botId: SOURCE, userId: ANN, createdAt: at } })
       await database.botCopy.create({ data: { copyBotId, sourceBotId: SOURCE, userId: ANN, createdAt: at } })
 
-      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0 })
+      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0, presses: 0 })
     })
 
     it('do not break when a user is erased, nor when a bot is deleted or erased', async () => {
@@ -489,14 +491,14 @@ describe('the store of the bots library (task 25.1)', () => {
       // The copier's bots go before the copier (the owner of a bot is never deleted while it has one)
       await database.bot.delete({ where: { id: copyBotId } })
       await database.user.delete({ where: { id: BOB } })
-      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 1, copies: 0, copiers: 0 })
+      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 1, copies: 0, copiers: 0, presses: 0 })
 
       await bots.delete(ANN, SOURCE, at)
-      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0 })
+      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0, presses: 0 })
       await database.botVersion.deleteMany({ where: { botId: SOURCE } })
       await database.bot.delete({ where: { id: SOURCE } })
       expect(await database.botLike.count({ where: { botId: SOURCE } })).toBe(0)
-      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0 })
+      expect((await counts().of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 0, copiers: 0, presses: 0 })
     })
 
     it('are kept for the copy when its source is erased: the copy stays, and names no source', async () => {
