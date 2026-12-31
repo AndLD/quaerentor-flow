@@ -154,12 +154,16 @@ export class BullMqJobQueue implements JobQueue {
     handle: (delivery: Delivery<Payload>) => Promise<void>,
     { concurrency = 1, atStop = AT_STOP.GiveBack }: ConsumeOptions = {}
   ): Promise<void> {
-    const worker = new Worker(definition.name, (job, token) => this.work(definition, handle, job, token ?? '', atStop), {
-      connection: this.connection,
-      prefix: this.prefix,
-      concurrency,
-      settings: { backoffStrategy: waitBeforeRetry }
-    })
+    const worker = new Worker(
+      definition.name,
+      (job, token) => this.work(definition, handle, job, token ?? '', atStop),
+      {
+        connection: this.connection,
+        prefix: this.prefix,
+        concurrency,
+        settings: { backoffStrategy: waitBeforeRetry }
+      }
+    )
     this.workers.push(worker)
     await worker.waitUntilReady()
   }
@@ -258,7 +262,13 @@ export class BullMqJobQueue implements JobQueue {
     atStop: AtStop
   ): Promise<void> {
     let end = (): void => undefined
-    const entry: AtWork = { job, token, atStop, handedBack: false, ended: new Promise<void>((resolve) => (end = resolve)) }
+    const entry: AtWork = {
+      job,
+      token,
+      atStop,
+      handedBack: false,
+      ended: new Promise<void>((resolve) => (end = resolve))
+    }
     this.atWork.add(entry)
     try {
       // A job that a worker took as the stop began is not started
@@ -301,15 +311,9 @@ export class BullMqJobQueue implements JobQueue {
   /** Lets the jobs at work end for the wait of the stop, then gives back those whose handler has not ended. */
   private async settle(): Promise<void> {
     await within(Promise.all([...this.atWork].map(({ ended }) => ended)), this.stopWaitMs)
-    await Promise.all(
-      [...this.atWork].map((entry) => {
-        if (entry.atStop === AT_STOP.Hold) {
-          this.held += 1
-          return undefined
-        }
-        return this.giveBack(entry)
-      })
-    )
+    const unended = [...this.atWork]
+    this.held += unended.filter(({ atStop }) => atStop === AT_STOP.Hold).length
+    await Promise.all(unended.filter(({ atStop }) => atStop !== AT_STOP.Hold).map((entry) => this.giveBack(entry)))
   }
 
   private async failedJob(definition: QueueDefinition<unknown>, id: string): Promise<Job | undefined> {

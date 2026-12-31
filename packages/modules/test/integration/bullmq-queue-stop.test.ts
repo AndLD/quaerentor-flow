@@ -39,7 +39,7 @@ function holding(): {
   return {
     handle: async ({ payload }) => {
       seen.push(payload.text)
-      arrivals.splice(0).forEach((arrived) => arrived())
+      for (const arrived of arrivals.splice(0)) arrived()
       await gate
     },
     came: async () => {
@@ -159,7 +159,14 @@ describe('the stop of a queue on Redis', () => {
       jobs,
       ({ payload }) =>
         new Promise<void>((resolve, reject) => {
-          gates.set(payload.text, payload.text === 'fails' ? () => reject(new Error('the key was refused')) : resolve)
+          gates.set(
+            payload.text,
+            payload.text === 'fails'
+              ? () => {
+                  reject(new Error('the key was refused'))
+                }
+              : resolve
+          )
         }),
       { concurrency: 2 }
     )
@@ -225,7 +232,7 @@ describe('the stop of a queue on Redis', () => {
     )
     stalls.push(String(done.stalled))
     expect(done).toMatchObject({ state: 'completed', stalled: 0 })
-    hangs.forEach((hang) => hang.release())
+    for (const hang of hangs) hang.release()
   })
 
   it('leaves the job that the late end of a handler would have finished to the process that took it up', async () => {

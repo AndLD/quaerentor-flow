@@ -14,6 +14,8 @@ import {
   PacedPublisher,
   type Pause
 } from '../../../src/publishing/application/paced-publisher.js'
+import { runUntilStop, StopRequested } from '@quaerentor/kernel'
+import { sleepFor } from '../../../src/publishing/application/paced-publisher.js'
 import { MESSAGE_KIND, type DeliveryMessage } from '../../../src/publishing/domain/delivery.js'
 import { TelegramPublisher } from '../../../src/publishing/index.js'
 
@@ -202,5 +204,84 @@ describe('the pace of one bot across chats', () => {
     await paced.send('556:other', '3', text('c'))
 
     expect(waits).toEqual([BOT_GAP_MS])
+  })
+})
+
+describe('the stop of the process while messages are sent (I-249)', () => {
+  const stopped = (): AbortController => {
+    const stopping = new AbortController()
+    stopping.abort()
+    return stopping
+  }
+
+  it('sends no message once the process is stopping, and counts none', async () => {
+    const { clock, pause, waits } = time()
+    const { network, at } = recording(clock)
+    const publisher = new PacedPublisher(network, clock, pause)
+
+    await expect(runUntilStop(stopped().signal, () => publisher.send(TOKEN, '@news', text('one')))).rejects.toThrow(
+      StopRequested
+    )
+
+    expect(at).toEqual([])
+    expect(waits).toEqual([])
+    // Outside a job nothing stops it, and the message that was not counted leaves no wait for the next
+    await publisher.send(TOKEN, '@news', text('two'))
+    expect(waits).toEqual([])
+    expect(at).toHaveLength(1)
+  })
+
+  it('ends the wait between two messages when the process stops, and sends the second no more', async () => {
+    const { clock } = time()
+    const { network, at } = recording(clock)
+    const waiting = new AbortController()
+    // A pause that lasts until its signal aborts, as `sleepFor` does after its time
+    const pause: Pause = (_ms, signal) =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => {
+          reject(new Error('aborted'))
+        })
+      })
+    const publisher = new PacedPublisher(network, clock, pause)
+    await publisher.send(TOKEN, '@news', text('one'))
+
+    const second = runUntilStop(waiting.signal, () => publisher.send(TOKEN, '@news', text('two')))
+    waiting.abort()
+
+    await expect(second).rejects.toThrow(StopRequested)
+    expect(at).toHaveLength(1)
+  })
+
+  it('ends a wait that Telegram asked for when the process stops', async () => {
+    const stub = await telegram({ 1: 30 })
+    const { clock } = time()
+    const waiting = new AbortController()
+    const pause: Pause = (_ms, signal) =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => {
+          reject(new Error('aborted'))
+        })
+      })
+    const publisher = new PacedPublisher(new TelegramPublisher(stub.url), clock, pause)
+
+    const sending = runUntilStop(waiting.signal, () => publisher.send(TOKEN, '@news', text('one')))
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    waiting.abort()
+
+    await expect(sending).rejects.toThrow(StopRequested)
+    expect(stub.taken).toEqual([])
+    await new Promise((resolve) => stub.server.close(resolve))
+  })
+
+  it('has a real wait that its signal ends at once', async () => {
+    const stopping = new AbortController()
+    const began = Date.now()
+
+    const waiting = sleepFor(10_000, stopping.signal)
+    stopping.abort()
+
+    await expect(waiting).rejects.toThrow()
+    expect(Date.now() - began).toBeLessThan(1000)
+    await expect(sleepFor(0)).resolves.toBeUndefined()
   })
 })

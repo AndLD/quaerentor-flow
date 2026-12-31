@@ -5,6 +5,7 @@ import {
   type DeadLetter,
   type Delivery,
   type JobQueue,
+  type ConsumeOptions,
   type QueueCounts,
   type QueueMemory,
   type QueueStop,
@@ -42,6 +43,8 @@ const USER_ID = '00000000-0000-4000-8000-00000000000a'
 /** A queue that keeps what was scheduled and sent, as the tests read it, and runs the rest in memory. */
 export class RecordingQueue implements JobQueue {
   readonly schedules = new Map<string, { queue: string; schedule: Schedule; payload: unknown }>()
+  /** The queues that were consumed, in order, and the options each was consumed with. */
+  readonly consumed: { queue: string; options: ConsumeOptions | undefined }[] = []
   readonly sent: { queue: string; payload: unknown; id: string; delayMs?: number }[] = []
   private readonly inner = new InMemoryJobQueue()
 
@@ -71,8 +74,10 @@ export class RecordingQueue implements JobQueue {
 
   consume<Payload>(
     queue: QueueDefinition<Payload>,
-    handle: (delivery: Delivery<Payload>) => Promise<void>
+    handle: (delivery: Delivery<Payload>) => Promise<void>,
+    options?: ConsumeOptions
   ): Promise<void> {
+    this.consumed.push({ queue: queue.name, options })
     return this.inner.consume(queue, handle)
   }
 
