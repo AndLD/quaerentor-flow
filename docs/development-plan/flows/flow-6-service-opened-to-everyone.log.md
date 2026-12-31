@@ -4349,3 +4349,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 10:01 — decision D3: `0.2.17` is held again
 - **By the owner, on 2026-12-31:** "Do not start 0.2.17 after 0.2.16 completed, I will ask you later to do it"
 - **Choice:** step 10v is ⏸, and the word to start it at once is withdrawn. Its five sessions stay open and held, and the flow stops here · **Decided by:** owner
+
+### 2026-12-31 10:34 — decision D3: the four points with no issue go into `0.2.17`: I-247 to I-250
+- **By the owner, on 2026-12-31:** "Add all four to release 0.2.17"
+- **Read in the code and the logs:** the address of a fetching server is judged only when it is added (I-247); the page of a run reads a list that an older API does not send (I-248); nothing closes the queue's workers at a stop, so a run is taken up after a minute and a second stop loses it (I-249); five tests fail by chance, and three more were noted (I-250). The size of Redis, the fifth point of that list, is settled: 5.3 MB of 128 after the release
+- **Choice:** step 10v, 25 SP now: I-247, I-248 and I-249 in the first row, I-250 in the second beside I-245, when the tests that the others touch are merged. Nothing is started: `0.2.17` stays held until the owner asks · **Decided by:** owner (the content), orchestrator (the rows)

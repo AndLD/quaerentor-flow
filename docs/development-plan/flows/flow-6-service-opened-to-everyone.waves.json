@@ -72,8 +72,8 @@
     ["28.9"],
     ["10s"],
     ["16.13"],
-    ["I-243", "I-244", "I-246"],
-    ["I-245"],
+    ["I-243", "I-244", "I-246", "I-247", "I-248", "I-249"],
+    ["I-245", "I-250"],
     ["10w"],
     ["12"]
   ],
@@ -266,6 +266,10 @@
     "I-243": ["modules: public profile", "web: public page of a bot"],
     "I-244": ["deploy: server messages"],
     "I-245": ["modules: alarm chat", "web: admin alarm chat", "deploy: server messages"],
-    "I-246": ["web: header search"]
+    "I-246": ["web: header search"],
+    "I-247": ["modules: fetching servers"],
+    "I-248": ["web: page of a run"],
+    "I-249": ["modules: queue"],
+    "I-250": ["tests: by chance"]
   }
 }
