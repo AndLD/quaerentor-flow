@@ -4270,3 +4270,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-31 01:44 — decision D3: `0.2.17` starts only at the owner's word
 - **By the owner, on 2026-12-31:** "Do not start 0.2.17 yet, I will ask you myself in the right moment"
 - **Choice:** step 10v is ⏸ until they say so; the reset of the week's window starts nothing. This takes the place of "when" in the entry before. `0.2.16` goes on as approved · **Decided by:** owner
+
+### 2026-12-31 01:47 — decision D0: the old server does not start by itself any more (16.12)
+- **Found** when the owner asked whether it is off: its service was stopped at 22:43 and nothing ran, but the unit `quaerentor.service` was still enabled, so a restart of the machine would have started the old runner beside the new one. Step 10 of the guide disables it; the switch was made before the guide had that line, and the orchestrator did not go back to it
+- **Done:** the unit is disabled, like the two timers. The machine itself runs, empty, until its removal. The way back takes `systemctl --user enable quaerentor.service` too · **Decided by:** orchestrator (the step of the guide)
+
+### 2026-12-31 02:10 — decision D3: the old Oracle server is deleted, before the scheduled runs (16.12)
+- **By the owner, on 2026-12-31,** after they were told what may go wrong with the runs and that it was the quick way back: "I suggest not to wait for, and destroy Oracle e5 VM right now"
+- **Done:** `0 to add, 0 to change, 2 to destroy`, the E5 with its disk and its reserved address, by the targeted plan of the guide with `-var capacity=e5`: the values of the main checkout still say `e5-and-ampere`, with which the plan stops on an error. Before it the machine held nothing of its own: the code, the old queue, the old certificates. The VM of 0.1.1 is in no state of Terraform and was not touched; the buckets stay
+- **The way back is gone.** What goes wrong in a run is mended on the server in AWS. A new paid machine at Oracle can be made only while the trial lasts, to 2027-01-01, or after the account pays by use
+- **Take care:** a whole plan of `deploy/terraform/hosting` would now make the E5 again. It is not applied; the capacity of the values is the owner's file
+- **Open in 16.12:** the runs of 2026-12-31 from 18:06, the night's backup and its restore · **Decided by:** owner
+
+### 2026-12-31 02:21 — decision D0: what was said after midnight and stood nowhere (16.12, 16.13)
+- **Asked by the owner** whether every decision is written: the decisions were in this log; the handoff file, the text of 16.12 and the guides still told of the old server, and are brought up to date
+- **The old callback address** of the sign-in is taken out now and not after a week: the owner asked why it waits, and the way back that it was kept for is gone. HSTS waits for a week, to 2027-01-07 at the soonest, since browsers keep it and it cannot be taken back
+- **If Google News refuses the address of AWS** in the runs: the owner said that a new paid machine at Oracle could be made then. That holds only while the trial lasts, or once that account pays by use, which they have not chosen; Bing News of `0.2.16` and the limits of the reads come first
+- **A small language model on our own server** was talked over on 2026-12-30 and nothing was decided: it is no task
+- **The merge of #903** waits for #898, so that the checks of 28.8 do not start again · **Decided by:** orchestrator
+
+### 2026-12-31 02:27 — decision D3: the search in the header is added to `0.2.17`: I-246
+- **By the owner, on 2026-12-31:** a search of settings and pages in the header of the admin area and of the cabinet, by the permissions of the user, for each area apart, with suggestions while typing that are links with anchors
+- **Found:** nothing of it was planned; few cards of the pages have an anchor, so the task gives them theirs
+- **Choice:** in step 10v, beside I-243 and I-244. The defaults are in the issue: it finds pages and settings and no data, but for the user's own bots by name; the list is cut on the server; what is typed is not sent. `0.2.17` still starts only at the owner's word · **Decided by:** owner (the content), orchestrator (the place and the defaults)
+
+### 2026-12-31 02:30 — decision D3: `0.2.17` is built and cut after `0.2.16`, without asking
+- **By the owner, on 2026-12-31:** "let's add 0.2.17 into this row. So after 0.2.16 completed and cut off, start and cut off 0.2.17 without asking me". It has the terms of their first word of 2026-12-30 for `0.2.15` and `0.2.16`: complete as planned, with the merge into `main` and the deployment
+- **Choice:** step 10v is ⬜ and no longer ⏸, and this is the word that the cut 10w waits for. It takes the place of the entry of 01:44. It needs the cut 10s alone and no longer the domain (10u), whose HSTS waits for 2027-01-07 and which none of its tasks needs; the acceptance needs both. The usage stops hold: what does not fit in this week goes on after the reset of 2027-01-03 at 23:00. The flow then stops for the acceptance · **Decided by:** owner

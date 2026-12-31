@@ -34,4 +34,5 @@ the `Reported:` line of the issue that holds it.
 | [I-243](./I-243.md) | The public page of a bot shows the Telegram channels that its owner chose, with a button to join each, and the presses are counted | Unclassified | C2 | 5 | ⬜ | — |
 | [I-244](./I-244.md) | The alarm chat is told "DEPLOYED" once for a version, and not again when the same version is deployed again | Unclassified | C1 | 1 | ⬜ | — |
 | [I-245](./I-245.md) | An admin with a permission of its own switches each kind of message of the alarm chat on and off | Unclassified | C3 | 5 | ⬜ | — |
+| [I-246](./I-246.md) | A search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

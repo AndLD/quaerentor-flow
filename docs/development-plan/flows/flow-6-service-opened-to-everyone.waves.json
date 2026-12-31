@@ -72,7 +72,7 @@
     ["28.9"],
     ["10s"],
     ["16.13"],
-    ["I-243", "I-244"],
+    ["I-243", "I-244", "I-246"],
     ["I-245"],
     ["10w"],
     ["12"]
@@ -265,6 +265,7 @@
     "I-242": ["web: privacy policy"],
     "I-243": ["modules: public profile", "web: public page of a bot"],
     "I-244": ["deploy: server messages"],
-    "I-245": ["modules: alarm chat", "web: admin alarm chat", "deploy: server messages"]
+    "I-245": ["modules: alarm chat", "web: admin alarm chat", "deploy: server messages"],
+    "I-246": ["web: header search"]
   }
 }

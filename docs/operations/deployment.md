@@ -361,7 +361,7 @@ outside the repository, readable by you alone, and you delete it at the end.
 **2. The dry run.** It writes nothing. The first time it builds the script, which takes a minute or two, and reads the address of the database and the public key of the secrets from the server.
 
 ```bash
-cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.dpdns.org
+cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.com
 ```
 
 A right output:
@@ -383,7 +383,7 @@ When `0.1.1` takes more items a post than the service allows (`NEWS_LIMIT` above
 **3. Copy it**, the same command with `--apply`:
 
 ```bash
-cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.dpdns.org --apply
+cd ~/Documents/PetProjects/quaerentor-flow && sh deploy/service/copy-bot.sh copy --server ubuntu@quaerentor.com --apply
 ```
 
 The first line of a right output ends with `(applied)`, with as many rows `written` as were `missing`. Run again, it writes nothing. Then delete the export:
