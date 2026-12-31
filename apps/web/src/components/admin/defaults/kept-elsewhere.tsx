@@ -22,7 +22,8 @@ export const KEPT_ELSEWHERE: readonly KeptElsewhere[] = [
   { key: 'review', path: '/bots-library', anchor: 'review-settings' },
   { key: 'landingLists', path: '/bots-library', anchor: 'landing-lists' },
   { key: 'readerCleanup', path: '/readers', anchor: 'reader-cleanup' },
-  { key: 'outsideSources', path: '/outside-sources' }
+  { key: 'outsideSources', path: '/outside-sources' },
+  { key: 'takeSources', path: '/search', anchor: 'take-sources' }
 ]
 
 /** The settings that are kept elsewhere, each with a link to the page that holds it, shown to an admin who may open that page only. */

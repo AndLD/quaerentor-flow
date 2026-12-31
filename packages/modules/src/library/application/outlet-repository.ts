@@ -30,6 +30,8 @@ export interface OutletToSearch {
 /** The store of the outlets of the library: the bots that use them, and their feeds. */
 export interface OutletRepository {
   ofBot(botId: string): Promise<BotOutlet[]>
+  /** The sites that the bot's user took off the bot, which no run adds again (28.8). */
+  dismissedBy(botId: string): Promise<string[]>
   /** Writes how often an outlet of the bot was kept now. */
   updateFound(botId: string, entryId: string, found: FoundOutlet): Promise<void>
   /** The outlets whose feed some bot wants. */

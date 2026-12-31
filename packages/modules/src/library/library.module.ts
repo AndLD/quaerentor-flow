@@ -21,17 +21,19 @@ import { LibraryOutlets } from './application/library-outlets.js'
 import { COPIED_SOURCES, CopiedSources } from './application/copied-sources.js'
 import { PUBLIC_SOURCES, PublicSources } from './application/public-sources.js'
 import { ProposeTags } from './application/propose-tags.js'
-import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
+import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, OUTLET_SETTINGS, PROPOSE_TAGS } from './application/tokens.js'
 import { GuardedFeedProbe } from './infrastructure/guarded-feed-probe.js'
 import { HomepageFeedFinder } from './infrastructure/homepage-feed-finder.js'
 import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryRepository } from './infrastructure/prisma-library-repository.js'
 import { PrismaLibraryReviewStore } from './infrastructure/prisma-library-review-store.js'
 import { PrismaOutletRepository } from './infrastructure/prisma-outlet-repository.js'
+import { PrismaOutletSettingsStore } from './infrastructure/prisma-outlet-settings-store.js'
 import { LibraryConsumer } from './interfaces/library.consumer.js'
 import { LibraryAdminController } from './interfaces/library-admin.controller.js'
 import { LibraryController } from './interfaces/library.controller.js'
 import { LibraryReviewController } from './interfaces/library-review.controller.js'
+import { OutletSettingsController, OutletSettingsReadController } from './interfaces/outlet-settings.controller.js'
 
 const libraryProvider = {
   provide: LIBRARY,
@@ -61,9 +63,20 @@ class LibraryCopiesModule {}
  */
 @Module({
   imports: [AccountsModule, BotsModule, LibraryCopiesModule],
-  controllers: [LibraryController, LibraryAdminController, LibraryReviewController],
+  controllers: [
+    LibraryController,
+    LibraryAdminController,
+    LibraryReviewController,
+    OutletSettingsController,
+    OutletSettingsReadController
+  ],
   providers: [
     libraryProvider,
+    {
+      provide: OUTLET_SETTINGS,
+      useFactory: (database: Database) => new PrismaOutletSettingsStore(database),
+      inject: [DATABASE]
+    },
     {
       provide: PUBLIC_SOURCES,
       useFactory: (database: Database) => new PublicSources(new PrismaLibraryRepository(database)),
@@ -162,7 +175,8 @@ export class LibraryOutletsModule {}
           new HomepageFeedFinder(requests),
           clock,
           randomUUID,
-          log
+          log,
+          new PrismaOutletSettingsStore(database)
         ),
       inject: [DATABASE, OUTSIDE_REQUESTS, CLOCK, LOGGER]
     },
@@ -176,7 +190,17 @@ export class LibraryOutletsModule {}
         feeds: FindFeeds,
         log: Logger,
         follower: SnapshotFollower
-      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, follower, log),
+      ) =>
+        new FindOutlets(
+          runs,
+          bots,
+          library,
+          new PrismaOutletRepository(database),
+          feeds,
+          follower,
+          log,
+          new PrismaOutletSettingsStore(database)
+        ),
       inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, SNAPSHOT_FOLLOWER, LOGGER]
     },
     LibraryConsumer

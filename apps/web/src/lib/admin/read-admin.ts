@@ -30,6 +30,7 @@ import type {
   PendingDeletionList,
   ReaderBotOptionList,
   ReaderLinkList,
+  OutletSettings,
   ReaderSettings,
   LandingState,
   ReviewSettings,
@@ -366,4 +367,10 @@ export async function readReaderSettings(): Promise<ReaderSettings> {
 export async function readReaderBots(): Promise<ReaderBotOptionList> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/readers/bots'), 'the bots to give readers to')
+}
+
+/** The service's switch of the bots' taking of new sources (28.8), asked of the API on the server. */
+export async function readOutletSettings(): Promise<OutletSettings> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/outlet-settings'), "the service's taking of new sources")
 }

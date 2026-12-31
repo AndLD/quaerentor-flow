@@ -2255,6 +2255,12 @@
       "removed": "{count, plural, one {Entfernte Seite} other {Entfernte Seiten}}: {sites}",
       "run": "Der Lauf, der sie gefunden hat"
     },
+    "addByItself": {
+      "cardTitle": "Neue Quellen",
+      "label": "Neue Quellen selbst hinzufügen",
+      "reason": "Eine Seite, deren Nachrichten der Bot in mehreren seiner Läufe behält, wird eine seiner Quellen, und ihr Feed wird gesucht. Schalten Sie das aus, damit es nicht geschieht: Die Quellen, die der Bot hat, bleiben und werden gelesen, und eigene Quellen fügen Sie weiterhin von Hand hinzu.",
+      "serviceOff": "Der Dienst hat das selbstständige Hinzufügen neuer Quellen für alle Bots gestoppt, daher lässt sich dieses Kästchen jetzt nicht ändern. Ihre Wahl bleibt gespeichert und gilt wieder, sobald der Dienst es erlaubt."
+    },
     "russia": {
       "label": "Medien aus Russland auslassen",
       "reason": "Google News auf Russisch zeigt auch Medien aus Russland. Wegen des Krieges sperrt die Ukraine den Zugang zu vielen von ihnen. Schalten Sie dies ein, um alle Medien aus Russland aus Ihren Beiträgen herauszuhalten.",
@@ -2695,6 +2701,8 @@
       "outletsMaxAdded": "Es werden höchstens {value} Medien hinzugefügt",
       "outletsFindFeedsOn": "Sucht nach den Feeds der Medien",
       "outletsFindFeedsOff": "Sucht nicht nach den Feeds der Medien",
+      "outletsAddOn": "Fügt neue Quellen selbst hinzu",
+      "outletsAddOff": "Fügt keine neuen Quellen selbst hinzu",
       "neverAdd": "Wird nie als Medium hinzugefügt: {value}",
       "channelLive": "Kanal {value}, live",
       "channelTest": "Kanal {value}, Test",
@@ -3311,6 +3319,7 @@
       "outlet_feed_set": "Feed eines Mediums gewählt",
       "outlet_feed_remove": "Feed eines Mediums entfernt",
       "outlet_feed_search": "Feed eines Mediums gesucht",
+      "outlets_take_sources": "Selbstständiges Hinzufügen neuer Quellen durch die Bots geändert",
       "library_review": "Eintrag der Bibliothek freigegeben oder abgelehnt",
       "library_entry_edit": "Eintrag der Bibliothek bearbeitet",
       "defaults_schedule": "Standardzeitplan eines neuen Bots festgelegt",
@@ -4629,6 +4638,17 @@
     "suggestedNote": "Ein freigegebener Eintrag wird jedem Bot vorgeschlagen; einer, der wartet, wird vorgeschlagen, sobald drei verschiedene Nutzer ihn gewählt haben (jeder zählt einmal, egal wie viele Bots er hat, und die Kopie eines öffentlichen Bots ist keine Wahl); bis ein Admin ihn freigibt, sehen andere Nutzer die Seite seiner Adresse und nicht den Namen, den sein Nutzer eingegeben hat. Ein Feed, der nicht antwortet, wird keinem vorgeschlagen. Der Nutzer, der einen Eintrag hinzugefügt hat, erfährt von seiner Freigabe oder Ablehnung."
   },
   "AdminSearch": {
+    "take": {
+      "title": "Neue Quellen hinzufügen",
+      "lead": "Ob die Bots die Seiten, deren Nachrichten ihre Läufe behalten, zu ihren Quellen hinzufügen und die Feeds dieser Seiten suchen. Zunächst eingeschaltet.",
+      "isOn": "An: Die Bots fügen neue Quellen selbst hinzu, jeder nach seinem eigenen Kästchen.",
+      "isOff": "Aus: Kein Bot fügt neue Quellen hinzu, was auch sein Kästchen sagt.",
+      "label": "Bots dürfen neue Quellen selbst hinzufügen",
+      "offReason": "Ausschalten nimmt nichts weg: Die Quellen, die Bots haben, bleiben und werden gelesen, Nutzer fügen weiterhin Quellen von Hand hinzu, und die Wahl jedes Bots bleibt für das nächste Einschalten erhalten.",
+      "save": "Speichern",
+      "saving": "Speichern …",
+      "saved": "Gespeichert."
+    },
     "search": "Suchen",
     "searching": "Suche läuft …",
     "searchLabel": "Teil einer Domain",
@@ -4786,6 +4806,10 @@
         "outsideSources": {
           "link": "Externe Quellen",
           "what": "die Limits jeder Quelle, die der Dienst von außen liest, und die Abrufserver"
+        },
+        "takeSources": {
+          "link": "Neue Quellen hinzufügen",
+          "what": "ob die Bots neue Quellen selbst hinzufügen"
         }
       }
     }

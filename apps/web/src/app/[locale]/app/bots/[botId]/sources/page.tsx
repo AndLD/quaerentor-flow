@@ -5,12 +5,13 @@ import { EditorTitle } from '@/components/bots/editor-title'
 import { GuestFrame } from '@/components/bots/sharing/guest-frame'
 import { mayEdit, mayManage } from '@/lib/bots/read-standing'
 import { SourcesLibraryNote } from '@/components/bots/library/sources-library-note'
+import { AddByItselfCard } from '@/components/bots/sources/add-by-itself-card'
 import { AutomaticSourcesCard } from '@/components/bots/sources/automatic-sources-card'
 import { RussiaCard } from '@/components/bots/sources/russia-card'
 import { SourcesEditor } from '@/components/bots/sources/sources-editor'
 import { readEditedBot } from '@/lib/bots/edited-bot'
 import { readBotProfile } from '@/lib/bots/library/read-profile'
-import { readAutomaticSources, readBotSources, readLibrary } from '@/lib/bots/read-library'
+import { readAutomaticSources, readBotSources, readBotsTakeSources, readLibrary } from '@/lib/bots/read-library'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 
@@ -28,11 +29,12 @@ export default async function SourcesPage({
   const edited = await readEditedBot(botId, live !== undefined)
   if (edited === null) notFound()
   const { bot, scope, standing } = edited
-  const [sources, library, profile, automatic] = await Promise.all([
+  const [sources, library, profile, automatic, serviceAllows] = await Promise.all([
     readBotSources(botId, scope.view === 'draft'),
     readLibrary(),
     mayManage(standing) ? readBotProfile(botId) : null,
-    readAutomaticSources(botId)
+    readAutomaticSources(botId),
+    readBotsTakeSources()
   ])
   if (sources === null) notFound()
   return (
@@ -41,6 +43,7 @@ export default async function SourcesPage({
       <GuestFrame botId={bot.id} standing={standing} />
       <DraftEditor botId={bot.id} scope={scope} readOnly={!mayEdit(standing)} sitesNote>
         <RussiaCard bot={bot} />
+        <AddByItselfCard bot={bot} serviceAllows={serviceAllows} />
         <SourcesEditor
           botId={botId}
           leavesOut={bot.configuration.sources.leaveOutRussia}

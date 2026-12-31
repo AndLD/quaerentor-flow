@@ -16,6 +16,7 @@ import { Library } from '../../src/library/index.js'
 import { HomepageFeedFinder } from '../../src/library/infrastructure/homepage-feed-finder.js'
 import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
 import { PrismaOutletRepository } from '../../src/library/infrastructure/prisma-outlet-repository.js'
+import { PrismaOutletSettingsStore } from '../../src/library/infrastructure/prisma-outlet-settings-store.js'
 import { createLogger } from '../../src/logging/index.js'
 import { CANDIDATE_FATE, type CandidateRecord, Runs } from '../../src/runs/index.js'
 import { PrismaRunRepository } from '../../src/runs/infrastructure/prisma-run-repository.js'
@@ -60,6 +61,7 @@ describe("the outlets that a bot's runs find", () => {
   let bots: Bots
   let library: Library
   let feeds: FindFeeds
+  let settings: PrismaOutletSettingsStore
   let outlets: FindOutlets
   let search: SearchStage
   let botId: string
@@ -74,7 +76,7 @@ describe("the outlets that a bot's runs find", () => {
       sources: [{ id: 'rss', kind: 'rss', enabled: true, maxCandidates: 100, feeds: [] }],
       blocked: [],
       leaveOutRussia: false,
-      outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: true, neverAdd: [] },
+      outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: true, addByItself: true, neverAdd: [] },
       ...changes
     }
   })
@@ -141,6 +143,7 @@ describe("the outlets that a bot's runs find", () => {
   beforeEach(async () => {
     await database.libraryEntry.deleteMany()
     await database.run.deleteMany()
+    await database.outletSettings.deleteMany()
     now = start
     web = new FakeWeb()
     queue = new RecordingQueue()
@@ -159,7 +162,8 @@ describe("the outlets that a bot's runs find", () => {
     const store = new PrismaOutletRepository(database)
     const entries = new PrismaLibraryRepository(database)
     library = new Library(entries, queue, clock, randomUUID)
-    feeds = new FindFeeds(store, entries, new HomepageFeedFinder(web.requests), clock, randomUUID, log)
+    settings = new PrismaOutletSettingsStore(database)
+    feeds = new FindFeeds(store, entries, new HomepageFeedFinder(web.requests), clock, randomUUID, log, settings)
     followed = []
     outlets = new FindOutlets(
       runs,
@@ -173,7 +177,8 @@ describe("the outlets that a bot's runs find", () => {
           return Promise.resolve()
         }
       },
-      log
+      log,
+      settings
     )
     search = new SearchStage(
       runs,
@@ -298,7 +303,7 @@ describe("the outlets that a bot's runs find", () => {
   it('are only those kept in enough runs, up to the cap, never a blocked or a rejected one', async () => {
     await createBot({
       blocked: ['blocked.example'],
-      outlets: { minKeptRuns: 2, maxAdded: 1, findFeeds: false, neverAdd: ['never.example'] }
+      outlets: { minKeptRuns: 2, maxAdded: 1, findFeeds: false, addByItself: true, neverAdd: ['never.example'] }
     })
     const rejected = await library.add(ANN.id, {
       kind: 'outlet',
@@ -393,7 +398,7 @@ describe("the outlets that a bot's runs find", () => {
   })
 
   it('make one version of the bot by the service for the sites that one run found, naming the run, and none when a run finds none (I-202)', async () => {
-    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, addByItself: true, neverAdd: [] } })
     const first = await runThatKept(['b.example', 'a.example'])
     await outlets.update(first)
 
@@ -437,7 +442,7 @@ describe("the outlets that a bot's runs find", () => {
   })
 
   it('make a version for each of two runs that end at once, and leave the sites of both in the newest one (I-202)', async () => {
-    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, addByItself: true, neverAdd: [] } })
     const first = await runThatKept(['one.example'])
     const second = await runThatKept(['two.example'])
 
@@ -457,7 +462,7 @@ describe("the outlets that a bot's runs find", () => {
   })
 
   it('ask the bots library, after the sites are recorded, to let the public snapshot follow, and a refusal of it never fails the finding (I-203)', async () => {
-    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, addByItself: true, neverAdd: [] } })
     const first = await runThatKept(['a.example'])
     await outlets.update(first)
     // Asked on every update, with nothing new as well: a site written by an update that failed before is followed by the next one
@@ -474,12 +479,119 @@ describe("the outlets that a bot's runs find", () => {
       { follow: () => Promise.reject(new Error('the library is down')) },
       Object.assign(Object.create(log) as typeof log, {
         warn: (details: Record<string, unknown>) => warned.push(details)
-      })
+      }),
+      settings
     )
     await failing.update(await runThatKept(['b.example']))
 
     expect(await database.botVersion.count({ where: { botId, author: 'service' } })).toBe(2)
     expect(warned).toEqual([expect.objectContaining({ botId, error: 'Error: the library is down' })])
+  })
+
+  describe('and the two settings that stop the bots from taking new ones (28.8)', () => {
+    const botOff = { minKeptRuns: 1, maxAdded: 30, findFeeds: true, addByItself: false, neverAdd: [] }
+
+    it("add no site while the bot's own checkbox is off, and add it once the checkbox is on again", async () => {
+      await createBot({ outlets: botOff })
+      await outlets.update(await runThatKept(['news.example']))
+      expect(await outletsOfBot()).toEqual([])
+      expect(await database.botVersion.count({ where: { botId, author: 'service' } })).toBe(0)
+      expect(web.asked).toEqual([])
+
+      const bot = await bots.read(ANN, botId)
+      if (!bot.ok) throw new Error('no bot was read')
+      const { configuration } = bot.value
+      await bots.update(ANN, botId, {
+        version: bot.value.version,
+        configuration: {
+          ...configuration,
+          sources: { ...configuration.sources, outlets: { ...configuration.sources.outlets, addByItself: true } }
+        }
+      })
+      await outlets.update(await runThatKept(['news.example']))
+      expect((await outletsOfBot()).map(({ entry }) => entry.address)).toEqual(['news.example'])
+    })
+
+    it("add no site while the service's switch is off, whatever the bot's checkbox says, and the bot's choice works again when it is on", async () => {
+      await createBot()
+      await settings.save(false, now)
+      await outlets.update(await runThatKept(['news.example']))
+      expect(await outletsOfBot()).toEqual([])
+      expect(await database.botVersion.count({ where: { botId, author: 'service' } })).toBe(0)
+
+      await settings.save(true, now)
+      await outlets.update(await runThatKept(['news.example']))
+      expect((await outletsOfBot()).map(({ entry }) => entry.address)).toEqual(['news.example'])
+    })
+
+    it("add nothing with both off, and with the service's switch off a bot whose checkbox is off stays off when it is on again", async () => {
+      await createBot({ outlets: botOff })
+      await settings.save(false, now)
+      await outlets.update(await runThatKept(['news.example']))
+      await settings.save(true, now)
+      await outlets.update(await runThatKept(['news.example']))
+      expect(await outletsOfBot()).toEqual([])
+    })
+
+    it('take nothing away: the sites that the bot has stay, are counted and are read, and no feed is searched for them while either is off', async () => {
+      web.pages.set('https://news.example/', '<a href="/rss/all">RSS</a>')
+      web.pages.set('https://news.example/rss/all', rssOf('news.example', ['Курс: НБУ підвищив ставку'], start))
+      await createBot()
+      await outlets.update(await runThatKept(['news.example']))
+      const [before] = await outletsOfBot()
+      expect(before).toMatchObject({ found: true, keptRuns: 1, feedLanguage: 'uk' })
+      expect(before?.entry.feed?.address).toBe('https://news.example/rss/all')
+
+      await settings.save(false, now)
+      await outlets.update(await runThatKept(['news.example', 'other.example']))
+      const [after, ...others] = await outletsOfBot()
+      expect(others).toEqual([])
+      // It is still the bot's, counted again and with its feed, which the next run reads; only the search for feeds is stopped for it
+      expect(after).toMatchObject({ entryId: before?.entryId, found: true, keptRuns: 2, feedLanguage: null })
+      expect(after?.entry.feed?.address).toBe('https://news.example/rss/all')
+      const asked = web.asked.length
+      await feeds.searchDue()
+      expect(web.asked).toHaveLength(asked)
+    })
+
+    it('read the feeds that a bot found while both are off, as it did', async () => {
+      web.pages.set('https://news.example/', '<a href="/rss/all">RSS</a>')
+      web.pages.set('https://news.example/rss/all', rssOf('news.example', ['Курс: НБУ підвищив ставку'], start))
+      await createBot()
+      await outlets.update(await runThatKept(['news.example']))
+      await settings.save(false, now)
+      const item = new Date(now.getTime() + 3_600_000)
+      web.pages.set('https://news.example/rss/all', rssOf('news.example', ['Курс: НБУ підвищив ставку'], item))
+      now = new Date(now.getTime() + DAY)
+      const run = await runs.runNow(ANN, botId)
+      const runId = run.ok ? run.value.id : ''
+      await search.handle(runId, true)
+      expect(new Set((await runs.candidatesOf(runId)).flatMap(({ foundBy }) => foundBy))).toEqual(
+        new Set(['rss:news.example'])
+      )
+    })
+
+    it('never add again a site that its user took off the bot, with both settings on', async () => {
+      await createBot()
+      await outlets.update(await runThatKept(['news.example']))
+      const [use] = await outletsOfBot()
+      if (use === undefined) throw new Error('the site was not added')
+      await bots.changeSources(botId, 'user', { remove: [use.entryId], dismiss: ['news.example'] }, ANN.id)
+      expect(await outletsOfBot()).toEqual([])
+
+      await outlets.update(await runThatKept(['news.example', 'kept.example']))
+      expect((await outletsOfBot()).map(({ entry }) => entry.address)).toEqual(['kept.example'])
+    })
+
+    it('add again a site that was lost with an erased run, which no user took off', async () => {
+      await createBot()
+      await outlets.update(await runThatKept(['news.example']))
+      const [use] = await outletsOfBot()
+      if (use === undefined) throw new Error('the site was not added')
+      await bots.changeSources(botId, 'service', { remove: [use.entryId] })
+      await outlets.update(await runThatKept(['news.example']))
+      expect((await outletsOfBot()).map(({ entry }) => entry.address)).toEqual(['news.example'])
+    })
   })
 
   it('are none of a run that is not there', async () => {
