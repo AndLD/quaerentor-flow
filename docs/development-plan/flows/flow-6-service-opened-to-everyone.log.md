@@ -4367,3 +4367,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-31 13:06 — decision D3: the acceptance is no more the end of this flow
 - **By the owner, on 2026-12-31:** the acceptance of `0.2.0` to `0.2.17` (step 12: 21.17 and 16.9) moves to the end of flow 3, before the sign-up opens to everyone. The flow ends with the cut of `0.2.17`, which still starts only at their word. The map of the waves lost its last row · **Decided by:** owner
+
+### 2026-12-31 18:16 — decision D3: 0.2.17 starts, in a session of the second account
+- **By the owner, on 2026-12-31:** "In the new session I want to do the checks you prevented to launch and to continue flow 6, start and cut of 0.2.17 without asking me." It takes back the hold of the morning, and covers the eight tasks, the cut, the merge into `main` and the deployment of `0.2.17`, as for the two releases before it, and nothing after it
+- **Why another account:** the week of account 1 stands at 99%. The two timers for the runs of the evening were stopped at the owner's word; the run of 18:06 was seen published
+- **Left for the new session:** the [handoff](./flow-6-service-opened-to-everyone.handoff.md), rewritten for it · **Decided by:** owner
