@@ -270,3 +270,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 19:12 — decision D0: the work goes on, and where it stood
 - **Without their workers,** the pushes of 17.7 (f99e03c9) and 17.4 (0116be1d) passed the whole hook; 17.5's did not arrive. 17.4 and 17.7 had been stopped too, at 16:40 with the usage at 97%
 - **Now:** 17.7 opens its new pull request and 17.4 makes #946 ready; 17.12 and 17.5 have the two places for whole test runs; 17.8 adds the lists and totals of 15:22; 17.9 ends its writing and has its review. Usage: 5-hour 0%, weekly 46% · **Decided by:** orchestrator
+
+### 2027-01-01 19:22 — decision D1: a trial says beforehand what its end brings, and 17.4 may be merged
+- **By the owner:** "Yes, merge it", for #946, which auto mode had kept from its worker after the stop for the usage
+- **17.9 is built and reviewed:** the release itself pauses nobody; a plan that shrinks keeps the oldest bot with its first topics until the user chooses. An account on the Free plan that is over its limits today is held to them when its trial ends, so the card of the trial says it before the start. It goes into 17.9
+- **Decided by:** owner (the merge), orchestrator (the card)
