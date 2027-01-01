@@ -851,14 +851,37 @@
     "guestsUsed": "People a bot may be shared with: {limit}",
     "readerLink": "Readers: this account in the service's bot",
     "givePlan": {
-      "title": "Plan",
-      "lead": "Gives this user a plan by hand: the custom plan of a customer of Contact sales, or a paid plan for nothing.",
-      "form": "The plan of the user",
+      "title": "Plan given for nothing",
+      "lead": "Gives this user a plan for nothing, with an end or without: a free subscription. It is no payment and no subscription at the payment gateway. It can be the custom plan of a customer of Contact sales.",
+      "now": "The plan of the user now: {plan}.",
+      "loading": "Reading the plans given…",
+      "unavailable": "The plans given could not be read.",
+      "none": "No plan is given to this user now.",
+      "inForceNoEnd": "{plan}, given on {from}, with no end: it stays until you take it back.",
+      "inForceEnds": "{plan}, given on {from}, until {end}.",
+      "takeBack": "Take the plan back",
+      "takingBack": "Taking back…",
+      "form": "Give a plan for nothing",
       "plan": "Plan",
-      "note": "The limits raised for this user stay as they are and are set in the card of the limits.",
+      "endsLegend": "How long",
+      "endsNever": "Until I take it back",
+      "endsAt": "Until a time",
+      "endsAtLabel": "Ends on",
+      "zone": "In your time zone: {zone}.",
+      "endsAtError": "Write the time as a date and an hour.",
+      "note": "A plan given now takes the place of the one in force. What the user pays the gateway is not touched, and the limits raised for this user stay as they are.",
       "give": "Give the plan",
       "giving": "Giving…",
-      "given": "Done. The user has the plan now."
+      "history": "Plans given before",
+      "historyLine": "{plan}: from {from}, {end}, {how}.",
+      "noEnd": "no end",
+      "inForce": "in force",
+      "ended": {
+        "expired": "ended by itself",
+        "taken-back": "taken back",
+        "replaced": "replaced by another"
+      },
+      "until": "until {end}"
     }
   },
   "AdminBots": {
@@ -1437,7 +1460,11 @@
     "buyingClosed": "Buying is not open for your account yet.",
     "subscriptionExists": "You have a subscription already: change its plan instead.",
     "subscriptionBusy": "The subscription cannot be changed now: it is ending, or a renewal of it is being tried again.",
-    "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later."
+    "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later.",
+    "planGiven": "You have been given a plan as big as this one for nothing, so it is not bought.",
+    "planGrantFreePlan": "The Free plan is what every user has: giving it gives nothing.",
+    "planGrantEndPast": "The end must be later than now.",
+    "planGrantAlreadyPaying": "The user pays for a plan as big as this one already, or would lose what they pay for by the custom plan. End what they pay first."
   },
   "SignIn": {
     "title": "Sign in",
@@ -3548,7 +3575,8 @@
       "plan_order": "Order of the plans changed",
       "plan_prices": "Prices of a plan changed",
       "sales_request_delete": "A request of Contact sales deleted",
-      "user_plan_give": "A user given a plan by hand"
+      "user_plan_give": "A user given a plan for nothing",
+      "user_plan_take_back": "The plan given to a user taken back"
     }
   },
   "AdminPosts": {

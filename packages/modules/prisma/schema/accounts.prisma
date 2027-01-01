@@ -72,6 +72,8 @@ model User {
   subscriptions        Subscription[]
   trials               Trial[]
   trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
+  planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
+  planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]

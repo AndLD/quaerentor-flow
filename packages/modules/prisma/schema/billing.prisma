@@ -176,4 +176,22 @@ model TrialSetting {
   admin     User?    @relation("TrialSettingAdmin", fields: [changedBy], references: [id], onDelete: SetNull)
 
   @@map("trial_settings")
+/// A plan an admin gave a user for nothing, with an end or without (task 17.6): the free subscription. It is no subscription at the gateway and counts as no payment. At most one is in force for a user (a partial unique index on `user_id` where `ended_at` is empty, in the migration); it ends when it is taken back, replaced, or its end comes
+model PlanGrant {
+  id        String    @id @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation("PlanGrantOfUser", fields: [userId], references: [id], onDelete: Cascade)
+  planId    String    @map("plan_id")
+  startsAt  DateTime  @map("starts_at") @db.Timestamptz(3)
+  /// None: it lasts until an admin takes it back
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(3)
+  givenBy   String?   @map("given_by") @db.Uuid
+  admin     User?     @relation("PlanGrantGivenBy", fields: [givenBy], references: [id], onDelete: SetNull)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
+  /// `expired`, `taken-back` or `replaced`
+  endReason String?   @map("end_reason")
+
+  @@index([userId, endedAt])
+  @@index([endedAt, endsAt])
+  @@map("plan_grants")
 }

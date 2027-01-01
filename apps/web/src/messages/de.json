@@ -851,14 +851,37 @@
     "guestsUsed": "Personen, mit denen ein Bot geteilt werden darf: {limit}",
     "readerLink": "Leser: dieses Konto im Bot des Dienstes",
     "givePlan": {
-      "title": "Tarif",
-      "lead": "Gibt diesem Nutzer von Hand einen Tarif: den individuellen Tarif eines Vertriebskunden oder einen kostenpflichtigen Tarif ohne Kosten.",
-      "form": "Der Tarif des Nutzers",
+      "title": "Kostenlos gegebener Tarif",
+      "lead": "Gibt diesem Nutzer einen Tarif kostenlos, mit Ende oder ohne: ein kostenloses Abonnement. Es ist keine Zahlung und kein Abonnement beim Zahlungsdienst. Es kann auch der individuelle Tarif eines Kunden sein.",
+      "now": "Der Tarif des Nutzers jetzt: {plan}.",
+      "loading": "Die gegebenen Tarife werden gelesen…",
+      "unavailable": "Die gegebenen Tarife konnten nicht gelesen werden.",
+      "none": "Diesem Nutzer ist jetzt kein Tarif gegeben.",
+      "inForceNoEnd": "{plan}, gegeben am {from}, ohne Ende: er bleibt, bis Sie ihn zurücknehmen.",
+      "inForceEnds": "{plan}, gegeben am {from}, bis {end}.",
+      "takeBack": "Tarif zurücknehmen",
+      "takingBack": "Wird zurückgenommen…",
+      "form": "Einen Tarif kostenlos geben",
       "plan": "Tarif",
-      "note": "Die für diesen Nutzer erhöhten Limits bleiben, wie sie sind, und werden in der Karte der Limits gesetzt.",
+      "endsLegend": "Wie lange",
+      "endsNever": "Bis ich ihn zurücknehme",
+      "endsAt": "Bis zu einem Zeitpunkt",
+      "endsAtLabel": "Endet am",
+      "zone": "In Ihrer Zeitzone: {zone}.",
+      "endsAtError": "Schreiben Sie die Zeit als Datum und Uhrzeit.",
+      "note": "Ein jetzt gegebener Tarif tritt an die Stelle des geltenden. Was der Nutzer dem Zahlungsdienst zahlt, bleibt unberührt, und die für ihn erhöhten Limits bleiben, wie sie sind.",
       "give": "Tarif geben",
-      "giving": "Wird gesetzt…",
-      "given": "Erledigt. Der Nutzer hat jetzt diesen Tarif."
+      "giving": "Wird gegeben…",
+      "history": "Früher gegebene Tarife",
+      "historyLine": "{plan}: von {from}, {end}, {how}.",
+      "noEnd": "ohne Ende",
+      "inForce": "gilt",
+      "ended": {
+        "expired": "von selbst beendet",
+        "taken-back": "zurückgenommen",
+        "replaced": "durch einen anderen ersetzt"
+      },
+      "until": "bis {end}"
     }
   },
   "AdminBots": {
@@ -1437,7 +1460,11 @@
     "buyingClosed": "Der Kauf ist für Ihr Konto noch nicht offen.",
     "subscriptionExists": "Sie haben schon ein Abonnement: Ändern Sie stattdessen seinen Plan.",
     "subscriptionBusy": "Das Abonnement kann jetzt nicht geändert werden: Es endet, oder seine Verlängerung wird erneut versucht.",
-    "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut."
+    "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut.",
+    "planGiven": "Ihnen wurde ein mindestens ebenso großer Tarif kostenlos gegeben, daher wird er nicht gekauft.",
+    "planGrantFreePlan": "Der kostenlose Tarif hat jeder Nutzer: ihn zu geben, gibt nichts.",
+    "planGrantEndPast": "Das Ende muss nach dem jetzigen Zeitpunkt liegen.",
+    "planGrantAlreadyPaying": "Der Nutzer zahlt schon für einen mindestens ebenso großen Tarif, oder der individuelle Tarif nähme ihm, wofür er zahlt. Beenden Sie zuerst seine Zahlung."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -3548,7 +3575,8 @@
       "plan_order": "Reihenfolge der Tarife geändert",
       "plan_prices": "Preise eines Tarifs geändert",
       "sales_request_delete": "Anfrage an den Vertrieb gelöscht",
-      "user_plan_give": "Einem Nutzer von Hand einen Tarif gegeben"
+      "user_plan_give": "Einem Nutzer einen Tarif kostenlos gegeben",
+      "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen"
     }
   },
   "AdminPosts": {
