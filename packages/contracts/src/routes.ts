@@ -150,13 +150,8 @@ import {
   startCheckoutSchema,
   webhookReceivedSchema
 } from './billing/subscriptions.js'
-import {
-  contactSalesSchema,
-  contactSalesSentSchema,
-  giveUserPlanSchema,
-  salesRequestsSchema,
-  userPlanGivenSchema
-} from './plans/sales.js'
+import { givePlanGrantSchema, userPlanGrantsSchema } from './plans/grants.js'
+import { contactSalesSchema, contactSalesSentSchema, salesRequestsSchema } from './plans/sales.js'
 import {
   adminPlansSchema,
   changePlanSchema,
@@ -2995,14 +2990,30 @@ export const API_ROUTES = {
       "Deletes a request once it is answered, so that no visitor's name, email or message is kept longer than needed; plans.manage, audited; 404",
     response: salesRequestsSchema
   },
-  giveUserPlan: {
-    method: 'put',
-    path: '/admin/users/{userId}/plan',
-    operationId: 'giveUserPlan',
+  getUserPlanGrants: {
+    method: 'get',
+    path: '/admin/users/{userId}/plan-grants',
+    operationId: 'getUserPlanGrants',
     summary:
-      'Gives a user a plan of the catalog by hand, the custom plan of a customer of "Contact sales" or a paid one for free; the user\'s raised limits stay as they are and are set apart; plans.manage, audited; 404 for a user or a plan that is not there',
-    body: giveUserPlanSchema,
-    response: userPlanGivenSchema
+      "A user's plan now, the plan given to them that is in force and the plans given before it, the newest first; plans.manage; 404 for a user who is not there (task 17.6)",
+    response: userPlanGrantsSchema
+  },
+  giveUserPlanGrant: {
+    method: 'post',
+    path: '/admin/users/{userId}/plan-grants',
+    operationId: 'giveUserPlanGrant',
+    summary:
+      'Gives a user a plan of the catalog for nothing, with an end in the future or with none: the free subscription, which is no subscription at the gateway and counts as no payment; it takes the place of the one in force; the limits raised for the user stay as they are; plans.manage, audited; 404 for a user or a plan that is not there, 409 for the Free plan, for an end that is not in the future, and for a user who pays for a plan as big already or who would be given the custom plan while they pay (task 17.6)',
+    body: givePlanGrantSchema,
+    response: userPlanGrantsSchema
+  },
+  takeBackUserPlanGrant: {
+    method: 'delete',
+    path: '/admin/users/{userId}/plan-grants/{grantId}',
+    operationId: 'takeBackUserPlanGrant',
+    summary:
+      "Takes back the plan given to a user that is in force, and the user's plan follows what else they hold (a subscription, else Free); plans.manage, audited; 404 when that gift is not the one in force (task 17.6)",
+    response: userPlanGrantsSchema
   },
   retryDeadLetter: {
     method: 'post',

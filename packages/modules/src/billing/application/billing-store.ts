@@ -65,8 +65,11 @@ export interface BillingUnit {
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
   /** Whether an account is there and not being deleted. */
   accountOpen(userId: string): Promise<boolean>
-  /** Sets the plan of a user, whose limits follow it; nothing for a user who is not there any more. */
-  setUserPlan(userId: string, planId: string): Promise<void>
+  /**
+   * Sets the plan of a user to the biggest of what they hold, else Free (`planToHold`), at a time; nothing for a user who is not there any more.
+   * The only way a plan is written: a subscription, a gift of an admin and the trial all go through it.
+   */
+  followPlan(userId: string, at: Date): Promise<void>
 }
 
 /** The store of the billing: the checkouts, the events of the gateway, the subscriptions and the switch of buying. */
@@ -78,6 +81,8 @@ export interface BillingStore {
   unhandledEvents(receivedBefore: Date, most: number): Promise<readonly EventKey[]>
   /** The subscriptions of a user that hold a plan, newest first. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
+  /** The plan an admin gave a user, while it is in force at a time (17.6), or nothing. */
+  givenPlanOf(userId: string, at: Date): Promise<string | null>
   /** The active subscriptions with a smaller plan waiting whose paid period ends between two times, at most a number of them. */
   withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]>
   /** Runs a piece of work in one transaction. */

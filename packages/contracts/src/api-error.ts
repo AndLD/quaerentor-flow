@@ -271,6 +271,14 @@ export const API_ERROR_CODE = {
   SubscriptionBusy: 'subscription_busy',
   /** The payment gateway refused, or could not be reached; nothing was changed (task 17.3). */
   GatewayRefused: 'gateway_refused',
+  /** The user holds a plan for nothing as big as the one asked for: paying for it would be paying for what is free (task 17.6). */
+  PlanGiven: 'plan_given',
+  /** A plan cannot be given for nothing: it is the Free plan (task 17.6). */
+  PlanGrantFreePlan: 'plan_grant_free_plan',
+  /** The end of a gift is not in the future (task 17.6). */
+  PlanGrantEndPast: 'plan_grant_end_past',
+  /** The user pays for a plan as big as the gift, or would be given the custom plan while they pay (task 17.6). */
+  PlanGrantAlreadyPaying: 'plan_grant_already_paying',
   Internal: 'internal'
 } as const
 
