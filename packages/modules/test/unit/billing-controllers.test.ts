@@ -240,6 +240,7 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
       id: ANN.id,
       change: {}
     })
+    expect(audited?.of({ params: {}, body: undefined, answer: undefined, note: {} })).toMatchObject({ id: null })
   })
 
   it('is 503 while no gateway is set, and 409 while a pass runs', async () => {
