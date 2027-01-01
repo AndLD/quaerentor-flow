@@ -28,7 +28,7 @@ Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 open
 | [17.12](./17.12.md) | Compare the subscriptions with the gateway once a day, and repair what a lost webhook left behind | C2 | 2 | ✅ |
 | [17.13](./17.13.md) | Pass the gateway's review and open buying on production: the live store, one real payment, its refund, and the switch | C2 | 2 | ⬜ |
 | [17.14](./17.14.md) | Put the payments on production with buying closed: the deployment knows the gateway's settings, works with none of them, and the live site shows the prices and sells nothing | C2 | 2 | ⬜ |
-| [17.15](./17.15.md) | Give the admins a page of test payments: the plans bought, changed and cancelled in the gateway's test mode on production, beside the live one | C3 | 3 | 🟡 |
+| [17.15](./17.15.md) | Give the admins a page of test payments: the plans bought, changed and cancelled in the gateway's test mode on production, beside the live one | C3 | 3 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

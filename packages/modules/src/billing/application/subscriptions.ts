@@ -61,6 +61,20 @@ type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' 
 /** The token of `Subscriptions` among the providers: those of the live store, which the users buy through. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
 
+/**
+ * The end of an account's subscriptions in both stores when the account is deleted (17.15): the live store first, whose refusal refuses the deletion;
+ * then the test store, whose refusal never holds the deletion back.
+ */
+export const endingInBothStores = (
+  live: Pick<Subscriptions, 'endForDeletion'>,
+  test: Pick<Subscriptions, 'endForDeletion'>
+): Pick<Subscriptions, 'endForDeletion'> => ({
+  endForDeletion: async (userId) => {
+    await live.endForDeletion(userId)
+    await test.endForDeletion(userId)
+  }
+})
+
 /** The token of the subscriptions of the gateway's test store (17.15), which the page of test payments alone reaches. */
 export const TEST_SUBSCRIPTIONS = Symbol('TestSubscriptions')
 

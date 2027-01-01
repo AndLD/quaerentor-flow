@@ -58,6 +58,7 @@ export {
   type BillingWarnings,
   type Buyer,
   type StoreSettings,
+  endingInBothStores,
   SUBSCRIPTIONS,
   Subscriptions,
   TEST_SUBSCRIPTIONS

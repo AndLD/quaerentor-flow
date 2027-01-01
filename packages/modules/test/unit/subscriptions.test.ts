@@ -12,7 +12,7 @@ import { EVENT_OUTCOME, type EventOutcome } from '../../src/billing/application/
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
-import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
+import { BILLING_REFUSAL, endingInBothStores, Subscriptions } from '../../src/billing/application/subscriptions.js'
 import { END_REASON, isBigger, SMALLER_PLAN_LEAD_MS } from '../../src/billing/application/subscription-rules.js'
 import { type FakeDelivery, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
@@ -1047,5 +1047,25 @@ describe('the billing page of the cabinet (task 17.7)', () => {
     expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: { planId: 'pro' } })
     store.grants.set('g1', { ...gift, endedAt: START, endReason: 'taken-back' })
     expect((await subscriptions.mine(BOB.id)).given).toBeNull()
+  })
+})
+
+describe('the deletion of an account in both stores (task 17.15)', () => {
+  it('ends the live store’s subscriptions first, whose refusal refuses the deletion, then the test store’s', async () => {
+    const ended: string[] = []
+    const store = (name: string, refuse = false): Pick<Subscriptions, 'endForDeletion'> => ({
+      endForDeletion: (userId) => {
+        ended.push(`${name} ${userId}`)
+        return refuse ? Promise.reject(new GatewayRefused('down')) : Promise.resolve()
+      }
+    })
+
+    await endingInBothStores(store('live'), store('test')).endForDeletion(ANN.id)
+    expect(ended).toEqual([`live ${ANN.id}`, `test ${ANN.id}`])
+
+    await expect(endingInBothStores(store('live', true), store('test')).endForDeletion(BOB.id)).rejects.toBeInstanceOf(
+      GatewayRefused
+    )
+    expect(ended).toEqual([`live ${ANN.id}`, `test ${ANN.id}`, `live ${BOB.id}`])
   })
 })
