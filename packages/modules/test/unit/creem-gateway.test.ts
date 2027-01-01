@@ -66,7 +66,7 @@ describe("Creem's adapter (task 17.3)", () => {
     expect(CREEM_API_URL.live).toBe('https://api.creem.io')
   })
 
-  it('lists the subscriptions that its transactions name, over every page, and never a part of the list', async () => {
+  it('lists the subscriptions of the store over every page, and never a part of the list', async () => {
     const { gateway, stub } = creem()
     for (const id of ['sub_a', 'sub_b', 'sub_c']) {
       stub.subscriptions.set(id, { id, object: 'subscription' } as never)
@@ -74,9 +74,9 @@ describe("Creem's adapter (task 17.3)", () => {
     stub.transactionsPerPage = 2
 
     expect((await gateway.subscriptionIds()).toSorted()).toEqual(['sub_a', 'sub_b', 'sub_c'])
-    expect(stub.calls.filter(({ path }) => path.startsWith('/v1/transactions/search'))).toHaveLength(2)
+    expect(stub.calls.filter(({ path }) => path.startsWith('/v1/subscriptions/search'))).toHaveLength(2)
 
-    stub.failTransactionsPage = 2
+    stub.failListPage = 2
     await expect(gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
   })
 
@@ -86,8 +86,31 @@ describe("Creem's adapter (task 17.3)", () => {
         Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
       )
 
-    await expect(answer({ items: [] }).subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
-    await expect(answer({ items: [], pagination: { next_page: 2 } }).subscriptionIds()).rejects.toThrow('longer')
+    for (const read of ['subscriptionIds', 'paymentLosses'] as const) {
+      await expect(answer({ items: [] })[read]()).rejects.toBeInstanceOf(GatewayRefused)
+      await expect(answer({ items: [], pagination: { next_page: 2 } })[read]()).rejects.toThrow('longer')
+    }
+  })
+
+  it('finds the subscriptions whose payment was refunded or charged back in its transactions, a dispute over a refund, and no partial refund', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c', 'sub_d']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionStatus.set('sub_a', 'refunded')
+    stub.transactionStatus.set('sub_b', 'chargedBack')
+    stub.transactionStatus.set('sub_c', 'partialRefund')
+    stub.transactionsPerPage = 2
+
+    expect(await gateway.paymentLosses()).toEqual(
+      new Map([
+        ['sub_a', 'refunded'],
+        ['sub_b', 'disputed']
+      ])
+    )
+
+    stub.failListPage = 2
+    await expect(gateway.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
   })
 
   it('says the store it speaks to by its environment', () => {

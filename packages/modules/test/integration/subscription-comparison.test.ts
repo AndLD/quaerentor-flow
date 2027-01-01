@@ -218,6 +218,29 @@ describe('the daily comparison with the gateway, in the store (task 17.12)', () 
     expect(await planOfUser(userId)).toBe('free')
   })
 
+  it('ends a subscription whose refund webhook never came, cancels it at the gateway, and a second pass changes nothing', async () => {
+    const { userId, gatewayId } = await payer('pro')
+    later(1000)
+    fake.happen(gatewayId, GATEWAY_EVENT.Refunded)
+
+    const report = await comparison.compareAll()
+
+    expect(report?.repaired).toBe(1)
+    expect(await database.subscription.findFirstOrThrow({ where: { userId } })).toMatchObject({
+      state: SUBSCRIPTION_STATE.Ended,
+      endReason: 'refund'
+    })
+    expect(await planOfUser(userId)).toBe('free')
+    expect((await fake.readSubscription(gatewayId))?.state).toBe(SUBSCRIPTION_STATE.Ended)
+    const kept = await database.subscription.findFirstOrThrow({ where: { userId } })
+    const events = await database.billingEvent.count()
+    later(1000)
+
+    expect((await comparison.compareAll())?.repaired).toBe(0)
+    expect(await database.subscription.findFirstOrThrow({ where: { userId } })).toEqual(kept)
+    expect(await database.billingEvent.count()).toBe(events)
+  })
+
   it('reads the subscriptions of a gateway in a mode page by page, in the order of their ids', async () => {
     const all = await store.heldAt('fake', 'test', null, 1000)
     const first = await store.heldAt('fake', 'test', null, 2)

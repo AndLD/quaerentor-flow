@@ -8,7 +8,8 @@ import {
   type GatewayEvent,
   type GatewayEventKind,
   type GatewaySubscription,
-  type PaymentGateway
+  type PaymentGateway,
+  type PaymentLoss
 } from './payment-gateway.js'
 import type { StoredSubscription } from './subscription-rules.js'
 import type { BillingWarnings, Subscriptions } from './subscriptions.js'
@@ -61,10 +62,16 @@ function differs(held: StoredSubscription, there: GatewaySubscription): boolean 
  * its time is the moment the gateway was asked, so that a webhook made after the reading and handled after it is not undone by it, and a late
  * webhook made before it finds the subscription already as told.
  */
-function eventOfReading(held: StoredSubscription, there: GatewaySubscription, readAt: Date): GatewayEvent {
+function eventOfReading(
+  held: StoredSubscription,
+  there: GatewaySubscription,
+  readAt: Date,
+  loss: PaymentLoss | undefined
+): GatewayEvent {
   return {
     id: `${COMPARISON_KIND}:${held.gatewaySubscriptionId}:${readAt.toISOString()}`,
-    kind: kindOfReading(held, there),
+    // A payment given back or taken back ends the plan at once, as its webhook does, whatever state the subscription is in at the gateway
+    kind: loss ?? kindOfReading(held, there),
     gatewayKind: COMPARISON_KIND,
     occurredAt: readAt,
     mode: there.mode,
@@ -110,10 +117,11 @@ export class SubscriptionComparison {
     if (mode === null) return NOTHING
     return this.exclusive(async () => {
       const report = none()
+      const losses = await this.readLosses()
       let after: string | null = null
       for (;;) {
         const page = await this.store.heldAt(this.gateway.name, mode, after, PAGE_SIZE)
-        for (const held of page) await this.compareOne(held, report)
+        for (const held of page) await this.compareOne(held, report, losses)
         const last = page.at(-1)
         if (last === undefined || page.length < PAGE_SIZE) break
         after = last.id
@@ -130,8 +138,9 @@ export class SubscriptionComparison {
     if (mode === null) return NOTHING
     return this.exclusive(async () => {
       const report = none()
+      const losses = await this.readLosses()
       for (const held of await this.store.heldBy(userId)) {
-        if (held.gateway === this.gateway.name && held.mode === mode) await this.compareOne(held, report)
+        if (held.gateway === this.gateway.name && held.mode === mode) await this.compareOne(held, report, losses)
       }
       await this.tellAdmins({ ...report, serviceOnly: 0 })
       return report
@@ -149,7 +158,22 @@ export class SubscriptionComparison {
     }
   }
 
-  private async compareOne(held: StoredSubscription, report: ComparisonReport): Promise<void> {
+  /** The payments given back or taken back, by subscription; none when the gateway cannot tell them whole (the refunds are then seen at the next pass). */
+  private async readLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
+    try {
+      return await this.gateway.paymentLosses()
+    } catch (error) {
+      if (!(error instanceof GatewayRefused)) throw error
+      this.warnings.warn(`The refunds and disputes of the gateway were not read: ${describeError(error)}`)
+      return new Map()
+    }
+  }
+
+  private async compareOne(
+    held: StoredSubscription,
+    report: ComparisonReport,
+    losses: ReadonlyMap<string, PaymentLoss>
+  ): Promise<void> {
     const readAt = this.clock.now()
     let there: GatewaySubscription | null
     try {
@@ -168,14 +192,15 @@ export class SubscriptionComparison {
       this.warnings.warn(`The subscription ${held.id} is known to the service only: the gateway does not know it`)
       return
     }
-    if (there.mode !== held.mode || !differs(held, there)) return
-    const event = eventOfReading(held, there, readAt)
+    const loss = losses.get(held.gatewaySubscriptionId)
+    if (there.mode !== held.mode || (loss === undefined && !differs(held, there))) return
+    const event = eventOfReading(held, there, readAt, loss)
     const key = { gateway: this.gateway.name, id: event.id }
     await this.store.keepEvent({ gateway: key.gateway, event, rawBody: JSON.stringify(event), receivedAt: readAt })
     if ((await this.subscriptions.handle(key)) !== EVENT_OUTCOME.Applied) return
     report.repaired += 1
     this.warnings.warn(
-      `The subscription ${held.id} was ${held.state}, and the gateway reads it ${there.state}: it was brought to the gateway's state`
+      `The subscription ${held.id} was ${held.state}, and the gateway reads it ${there.state}${loss === undefined ? '' : ` with a payment ${loss}`}: it was brought to the gateway's state`
     )
   }
 

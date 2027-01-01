@@ -9,12 +9,14 @@ import {
   type ChangeCharge,
   type CheckoutToMake,
   EventRefused,
+  GATEWAY_EVENT,
   GatewayRefused,
   type GatewayEvent,
   type GatewaySubscription,
   type MadeCheckout,
   type MadePrice,
   type PaymentGateway,
+  type PaymentLoss,
   type PlanAndPeriod,
   type PricedPlan,
   type PriceToMake
@@ -68,18 +70,36 @@ const CANCEL_MODE: Readonly<Record<CancelWhen, { mode: string; onExecute?: strin
   [CANCEL_WHEN.PeriodEnd]: { mode: 'scheduled', onExecute: 'cancel' }
 }
 
-/** How many transactions one page of the list asks for, and how many pages are read at most: a list longer than both is refused, never cut. */
-const TRANSACTIONS_PAGE_SIZE = 100
-const TRANSACTIONS_MOST_PAGES = 500
+/** How many items one page of a list asks for, and how many pages are read at most: a list longer than both is refused, never cut. */
+const LIST_PAGE_SIZE = 100
+const LIST_MOST_PAGES = 500
+
+const paginationSchema = z.looseObject({ next_page: z.number().nullable() })
+
+/**
+ * NOT RECORDED: a page of Creem's list of subscriptions (`GET /v1/subscriptions/search`, found in Creem's own SDK and command line, 2027-01-01; the
+ * REST reference has no page for it) holds the subscriptions, each with its id, and says which page comes next.
+ */
+const subscriptionsPageSchema = z.looseObject({
+  items: z.array(z.looseObject({ id: z.string() })),
+  pagination: paginationSchema
+})
 
 /**
  * NOT RECORDED: a page of Creem's list of transactions as its documentation shows it (docs.creem.io, "List all transactions", read on 2027-01-01):
- * each transaction names its subscription by id, or none for a one-time payment, and the page says which page comes next.
+ * each transaction names its subscription by id, or none for a one-time payment, and has a status (`refunded`, `partialRefund`, `chargedBack`).
  */
-const transactionsSchema = z.looseObject({
-  items: z.array(z.looseObject({ subscription: z.string().nullable().optional() })),
-  pagination: z.looseObject({ next_page: z.number().nullable() })
+const transactionsPageSchema = z.looseObject({
+  items: z.array(z.looseObject({ subscription: z.string().nullable().optional(), status: z.string().optional() })),
+  pagination: paginationSchema
 })
+
+/** The statuses of a transaction that mean its payment is gone: the documentation's enum says `chargedBack`, and its dispute sample `chargeback`. */
+const TRANSACTION_LOSS: Readonly<Record<string, PaymentLoss>> = {
+  refunded: GATEWAY_EVENT.Refunded,
+  chargedBack: GATEWAY_EVENT.Disputed,
+  chargeback: GATEWAY_EVENT.Disputed
+}
 
 const productsSchema = z.looseObject({ items: z.array(creemProductSchema) })
 const checkoutAnswerSchema = z.looseObject({ checkout_url: z.url(), mode: z.string().optional() })
@@ -160,29 +180,48 @@ export class CreemGateway implements PaymentGateway {
     return answer === null ? null : this.subscriptionAnswer(answer)
   }
 
-  /**
-   * Creem has no list of subscriptions: its transactions name theirs, so the subscriptions of the store are those its transactions name. A page that
-   * cannot be read, or a list that goes on past the pages this reads, is refused, so that a part is never taken for the whole.
-   */
+  /** The ids of the subscriptions of the store, from its list of subscriptions, every page; a page that cannot be read refuses the whole. */
   async subscriptionIds(): Promise<readonly string[]> {
-    const ids = new Set<string>()
+    const ids: string[] = []
+    await this.eachPage('/v1/subscriptions/search', subscriptionsPageSchema, ({ items }) => {
+      for (const { id } of items) ids.push(id)
+    })
+    return ids
+  }
+
+  /**
+   * The subscriptions with a payment refunded or charged back, from the list of transactions: Creem's documentation does not say that a refund or a
+   * dispute changes the subscription itself, so its transactions are where a lost webhook of either shows. A partial refund is no loss.
+   */
+  async paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
+    const losses = new Map<string, PaymentLoss>()
+    await this.eachPage('/v1/transactions/search', transactionsPageSchema, ({ items }) => {
+      for (const { subscription, status } of items) {
+        const loss = TRANSACTION_LOSS[status ?? '']
+        if (typeof subscription !== 'string' || subscription === '' || loss === undefined) continue
+        // A dispute wins over a refund of the same subscription
+        if (losses.get(subscription) !== GATEWAY_EVENT.Disputed) losses.set(subscription, loss)
+      }
+    })
+    return losses
+  }
+
+  /** Reads a list page after page, whole: a page that cannot be read, is not a page, or a list longer than what is read is a `GatewayRefused`. */
+  private async eachPage<Page extends { pagination: { next_page: number | null } }>(
+    path: string,
+    schema: z.ZodType<Page>,
+    take: (page: Page) => void
+  ): Promise<void> {
     let page: number | null = 1
     for (let read = 0; page !== null; read++) {
-      if (read === TRANSACTIONS_MOST_PAGES)
-        throw new GatewayRefused('the list of transactions is longer than what is read')
-      const answer = transactionsSchema.safeParse(
-        await this.call(
-          'GET',
-          `/v1/transactions/search?page_number=${String(page)}&page_size=${String(TRANSACTIONS_PAGE_SIZE)}`
-        )
+      if (read === LIST_MOST_PAGES) throw new GatewayRefused(`the list ${path} is longer than what is read`)
+      const answer = schema.safeParse(
+        await this.call('GET', `${path}?page_number=${String(page)}&page_size=${String(LIST_PAGE_SIZE)}`)
       )
-      if (!answer.success) throw new GatewayRefused('the answer is not a page of transactions')
-      for (const { subscription } of answer.data.items) {
-        if (typeof subscription === 'string' && subscription !== '') ids.add(subscription)
-      }
+      if (!answer.success) throw new GatewayRefused(`the answer of ${path} is not a page`)
+      take(answer.data)
       page = answer.data.pagination.next_page
     }
-    return [...ids]
   }
 
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {

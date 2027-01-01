@@ -1,7 +1,7 @@
 import { BUYING, PAYMENT_MODE, PLAN_PERIOD, type PlanPeriod, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
 import { type Notice, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
-import { GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
+import { CANCEL_WHEN, GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
 import { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { Subscriptions } from '../../src/billing/application/subscriptions.js'
@@ -155,6 +155,51 @@ describe('the daily comparison with the gateway (task 17.12)', () => {
 
     expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Gateway })
     expect(store.plans.get(ANN.id)).toBe('free')
+  })
+
+  it('ends a subscription whose refund or dispute webhook never came, cancels it at the gateway, and a second pass changes nothing', async () => {
+    const { comparison, store, fake, buy, later, told } = setup()
+    const id = await buy('pro')
+    later(1000)
+    fake.happen(id, GATEWAY_EVENT.Refunded)
+
+    expect(await comparison.compareAll()).toMatchObject({ checked: 1, repaired: 1 })
+
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Refund })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    expect(fake.calls).toContain(`cancel ${CANCEL_WHEN.Now}`)
+    expect(told).toHaveLength(1)
+    const kept = store.only(ANN.id)
+    later(1000)
+    expect(await comparison.compareAll()).toMatchObject({ checked: 0, repaired: 0 })
+    expect(store.only(ANN.id)).toEqual(kept)
+
+    const second = await buy('plus')
+    later(1000)
+    fake.happen(second, GATEWAY_EVENT.Disputed)
+    await comparison.compareAll()
+    expect(store.subscriptions.size).toBe(2)
+    expect([...store.subscriptions.values()].map((each) => each.endReason).toSorted()).toEqual([
+      END_REASON.Dispute,
+      END_REASON.Refund
+    ])
+  })
+
+  it('leaves a subscription as it was when the refunds cannot be read whole, and ends it at the next pass', async () => {
+    const { comparison, store, fake, buy, later } = setup()
+    const id = await buy()
+    later(1000)
+    fake.happen(id, GATEWAY_EVENT.Refunded)
+    const paymentLosses = fake.paymentLosses.bind(fake)
+    fake.paymentLosses = () => Promise.reject(new GatewayRefused('the transactions stopped at the second page'))
+
+    expect(await comparison.compareAll()).toMatchObject({ repaired: 0 })
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+
+    fake.paymentLosses = paymentLosses
+    later(1000)
+    await comparison.compareAll()
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Ended)
   })
 
   it('takes a cancellation and a failed renewal that no webhook told', async () => {

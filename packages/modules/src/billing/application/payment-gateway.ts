@@ -109,6 +109,12 @@ export interface GatewayEvent {
   readonly subscription: GatewaySubscription | null
 }
 
+/**
+ * What a payment of a subscription became at the gateway, when it was not kept: given back (`refunded`) or taken back by the buyer's bank
+ * (`disputed`). Both end the paid plan at once, as their webhooks do.
+ */
+export type PaymentLoss = typeof GATEWAY_EVENT.Refunded | typeof GATEWAY_EVENT.Disputed
+
 /** The gateway refused, or could not be reached: nothing was made or changed there, and the caller changes nothing. */
 export class GatewayRefused extends Error {
   constructor(reason: string, options?: { cause: unknown }) {
@@ -159,6 +165,12 @@ export interface PaymentGateway {
    * read whole, so that an answer in part is never taken for the whole.
    */
   subscriptionIds(): Promise<readonly string[]>
+  /**
+   * The subscriptions that have a payment given back or taken back at the gateway, by the gateway's id of each, for the daily comparison (17.12): a
+   * refund or a dispute whose webhook was lost. A dispute wins over a refund of the same subscription. Throws `GatewayRefused` when it cannot be read
+   * whole.
+   */
+  paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>>
   /**
    * Reads a call of the gateway: checks its signature on the raw body with the headers it came with, and turns it into an event. Throws
    * `EventRefused` when the signature does not hold or the body is not an event.

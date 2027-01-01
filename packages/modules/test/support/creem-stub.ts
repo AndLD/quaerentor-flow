@@ -74,7 +74,9 @@ export class CreemStub {
   failNext: { status: number; message: string } | null = null
   /** How many transactions a page of the list holds, whatever a call asks for; and the page whose call is answered 503, for a list read in part. */
   transactionsPerPage = 100
-  failTransactionsPage: number | null = null
+  failListPage: number | null = null
+  /** The status of the transaction of a subscription when it is not `paid`: a refund and a dispute leave it here, whatever of them is delivered. */
+  readonly transactionStatus = new Map<string, string>()
 
   constructor(
     readonly secret: string,
@@ -143,6 +145,7 @@ export class CreemStub {
       return answer(200, subscription)
     }
     if (method === 'GET' && url.pathname === '/v1/transactions/search') return this.transactions(url)
+    if (method === 'GET' && url.pathname === '/v1/subscriptions/search') return this.subscriptionList(url)
     if (method === 'GET' && url.pathname === '/v1/subscriptions') {
       const subscription = this.subscriptions.get(url.searchParams.get('subscription_id') ?? '')
       return subscription === undefined ? answer(404, { message: 'Subscription not found' }) : answer(200, subscription)
@@ -156,7 +159,7 @@ export class CreemStub {
    */
   private transactions(url: URL): Response {
     const page = Number(url.searchParams.get('page_number') ?? '1')
-    if (page === this.failTransactionsPage) return answer(503, { message: 'down' })
+    if (page === this.failListPage) return answer(503, { message: 'down' })
     const all = [
       ...[...this.subscriptions.keys()].map((id) => ({
         id: `tran_${id}`,
@@ -171,7 +174,30 @@ export class CreemStub {
     return answer(200, {
       items: all
         .slice(from, from + this.transactionsPerPage)
-        .map((each) => ({ ...each, mode: 'test', status: 'paid' })),
+        .map((each) => ({
+          ...each,
+          mode: 'test',
+          status: this.transactionStatus.get(String(each.subscription)) ?? 'paid'
+        })),
+      pagination: {
+        total_records: all.length,
+        total_pages: pages,
+        current_page: page,
+        next_page: page < pages ? page + 1 : null,
+        prev_page: page > 1 ? page - 1 : null
+      }
+    })
+  }
+
+  /** A page of Creem's list of subscriptions (NOT RECORDED: the path is the one of Creem's SDK, the items are its subscriptions). */
+  private subscriptionList(url: URL): Response {
+    const page = Number(url.searchParams.get('page_number') ?? '1')
+    if (page === this.failListPage) return answer(503, { message: 'down' })
+    const all = [...this.subscriptions.values()]
+    const pages = Math.ceil(all.length / this.transactionsPerPage)
+    const from = (page - 1) * this.transactionsPerPage
+    return answer(200, {
+      items: all.slice(from, from + this.transactionsPerPage),
       pagination: {
         total_records: all.length,
         total_pages: pages,
@@ -246,6 +272,7 @@ export class CreemStub {
       ).toISOString()
     }
     if (eventType === 'refund.created' || eventType === 'dispute.created') {
+      this.transactionStatus.set(subscription.id, eventType === 'refund.created' ? 'refunded' : 'chargedBack')
       const transaction = { id: `tran_${randomUUID()}`, object: 'transaction', subscription: subscription.id }
       return this.deliver(
         eventType,
