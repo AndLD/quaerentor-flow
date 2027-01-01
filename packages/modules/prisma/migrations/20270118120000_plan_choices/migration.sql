@@ -12,6 +12,7 @@ CREATE TABLE "plan_choices" (
     "applied_at" TIMESTAMPTZ(3),
     "chosen_at" TIMESTAMPTZ(3),
     "chosen" JSONB,
+    "chosen_limits" JSONB,
 
     CONSTRAINT "plan_choices_pkey" PRIMARY KEY ("user_id"),
     CONSTRAINT "plan_choices_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE

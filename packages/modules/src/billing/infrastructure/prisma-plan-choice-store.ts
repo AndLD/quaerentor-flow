@@ -1,13 +1,28 @@
-import { BOT_STATE, PAUSE_REASON, savePlanChoiceSchema } from '@quaerentor/contracts'
+import {
+  BOT_STATE,
+  PAUSE_REASON,
+  planChoiceLimitsSchema,
+  type SavePlanChoice,
+  savePlanChoiceSchema
+} from '@quaerentor/contracts'
+import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { maskEmail } from '../../bot-invitations/application/mask-email.js'
 import type { PlanChoiceChange, PlanChoiceStore, StoredPlanChoice } from '../application/plan-choices.js'
-import type { BotStanding, ChoiceBot, ChoiceTopic } from '../application/plan-choice-rules.js'
+import type { BotStanding, ChoiceBot, ChoiceLimits, ChoiceTopic } from '../application/plan-choice-rules.js'
 
 const REST_KIND = { Topic: 'topic', Item: 'fixed_item' } as const
 
+/** Whose bots the service puts in or out of order: a blocked account, or one that is being deleted, is left as it is until it is back. */
+const ACTIVE_USER = { access: USER_ACCESS.Active, deletion: null } as const
+
 type ChoiceRow = Prisma.PlanChoiceGetPayload<object>
+
+const choiceLimitsOf = (value: unknown): ChoiceLimits | null => {
+  const parsed = planChoiceLimitsSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
 
 const storedOf = (row: ChoiceRow): StoredPlanChoice => {
   const chosen = savePlanChoiceSchema.safeParse(row.chosen)
@@ -18,7 +33,8 @@ const storedOf = (row: ChoiceRow): StoredPlanChoice => {
     shrunkAt: row.shrunkAt,
     appliedAt: row.appliedAt,
     chosenAt: row.chosenAt,
-    chosen: chosen.success ? chosen.data : null
+    chosen: chosen.success ? chosen.data : null,
+    chosenLimits: choiceLimitsOf(row.chosenLimits)
   }
 }
 
@@ -62,7 +78,7 @@ export class PrismaPlanChoiceStore implements PlanChoiceStore {
 
   async unapplied(most: number): Promise<readonly StoredPlanChoice[]> {
     const rows = await this.database.planChoice.findMany({
-      where: { appliedAt: null },
+      where: { appliedAt: null, user: ACTIVE_USER },
       orderBy: [{ shrunkAt: 'asc' }, { userId: 'asc' }],
       take: most
     })
@@ -71,7 +87,7 @@ export class PrismaPlanChoiceStore implements PlanChoiceStore {
 
   async applied(after: string | null, most: number): Promise<readonly StoredPlanChoice[]> {
     const rows = await this.database.planChoice.findMany({
-      where: { appliedAt: { not: null }, ...(after !== null && { userId: { gt: after } }) },
+      where: { appliedAt: { not: null }, user: ACTIVE_USER, ...(after !== null && { userId: { gt: after } }) },
       orderBy: { userId: 'asc' },
       take: most
     })
@@ -166,17 +182,26 @@ export class PrismaPlanChoiceStore implements PlanChoiceStore {
     })
   }
 
-  async markApplied(userId: string, at: Date): Promise<void> {
-    await this.database.planChoice.updateMany({ where: { userId }, data: { appliedAt: at } })
+  async markApplied(userId: string, shrunkAt: Date, at: Date): Promise<void> {
+    await this.database.planChoice.updateMany({ where: { userId, shrunkAt }, data: { appliedAt: at } })
   }
 
-  async saveChoice(userId: string, chosen: StoredChoiceJson, at: Date): Promise<void> {
-    await this.database.planChoice.updateMany({ where: { userId }, data: { chosen, chosenAt: at } })
+  async saveChoice(userId: string, chosen: SavePlanChoice, limits: ChoiceLimits, at: Date): Promise<void> {
+    await this.database.planChoice.updateMany({
+      where: { userId },
+      data: { chosen, chosenLimits: { ...limits }, chosenAt: at }
+    })
   }
 
-  async close(userId: string): Promise<void> {
-    await this.database.planChoice.deleteMany({ where: { userId } })
+  async close(userId: string, shrunkAt: Date): Promise<void> {
+    await this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.planChoice.deleteMany({ where: { userId, shrunkAt } })
+      // What the owner chose of the guests is the choice's: the next shrink starts from the oldest again
+      if (count > 0)
+        await transaction.botGuest.updateMany({
+          where: { bot: { userId }, keepFirst: true },
+          data: { keepFirst: false }
+        })
+    })
   }
 }
-
-type StoredChoiceJson = Prisma.InputJsonValue

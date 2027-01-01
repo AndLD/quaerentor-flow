@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, Notifier } from '@quaerentor/kernel'
+import { type Clock, describeError, type Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import { BotInvitationsModule, GUEST_ROOM, type GuestRoom } from '../bot-invitations/index.js'
@@ -133,7 +133,17 @@ export const createSubscriptions = (
         notifier: Notifier,
         clock: Clock
       ): PlanChoices =>
-        new PlanChoices(new PrismaPlanChoiceStore(database), { limits, schedules: bots, guests }, notifier, clock),
+        new PlanChoices(
+          new PrismaPlanChoiceStore(database),
+          { limits, schedules: bots, guests },
+          notifier,
+          clock,
+          (error, userId) => {
+            new Logger(PlanChoices.name).error(
+              `what stays active was not applied for ${userId}: ${describeError(error)}`
+            )
+          }
+        ),
       inject: [DATABASE, USER_LIMITS, BOTS, GUEST_ROOM, NOTIFIER, CLOCK]
     },
     {

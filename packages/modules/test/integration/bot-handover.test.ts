@@ -375,11 +375,14 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       await stock()
       await addRun('00000000-0000-4000-8000-000000000a01', ANN)
       await database.item.deleteMany()
+      // A topic that the former owner's plan left out (17.9) goes back to the bot with the new owner, whose plan the bot has to fit
+      await database.planRest.create({ data: { botId: BOT, kind: 'topic', ref: 't2', since: new Date() } })
       const id = await offer('bea@example.com', 'editor')
 
       const accepted = await service.accept(BEA, id)
 
       expect(accepted).toEqual({ botId: BOT, access: 'owner' })
+      expect(await database.planRest.count({ where: { botId: BOT } })).toBe(0)
       const stored = await database.bot.findUniqueOrThrow({ where: { id: BOT } })
       expect(stored).toMatchObject({ userId: BEA, state: 'paused', pauseReason: PAUSE_REASON.Handover })
       // No secret is left: the tokens of the channels, the keys of the data requests with their origins, the bot's own keys, the connection and the draft

@@ -108,6 +108,9 @@ export class PrismaHandoverStore implements HandoverStore {
     await transaction.ongoingAlarm.deleteMany({
       where: { name: { startsWith: ongoingOfUser(formerOwnerId), contains: botId } }
     })
+    // What the former owner's plan left out of the bot is the plan's of that owner, so the new owner's bot starts whole (the plan fits the bot, the offer says)
+    await transaction.planRest.deleteMany({ where: { botId } })
+    await transaction.botGuest.updateMany({ where: { botId }, data: { keepFirst: false } })
     await transaction.bot.update({
       where: { id: botId },
       data: { userId: newOwnerId, state: BOT_STATE.Paused, pauseReason: PAUSE_REASON.Handover, updatedAt: at }

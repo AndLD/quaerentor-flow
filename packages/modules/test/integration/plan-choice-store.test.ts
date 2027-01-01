@@ -165,7 +165,7 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
       'paused:user',
       'paused:failures'
     ])
-    expect(synced.toSorted()).toEqual([b, c].toSorted())
+    expect([...new Set(synced)].toSorted()).toEqual([a, b, c].toSorted())
     expect(
       (await database.planRest.findMany({ where: { botId: a }, orderBy: { ref: 'asc' } })).map(
         ({ kind, ref }) => `${kind}:${ref}`

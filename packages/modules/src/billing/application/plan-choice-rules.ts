@@ -51,8 +51,8 @@ export interface ChoiceLimits {
   readonly guestsPerBot: number
 }
 
-/** What the user chose, or nothing before they did. */
-export type Preference = SavePlanChoice | null
+/** What the user chose, with the limits that held when they chose it (so that a plan that grows later gives back more than they named), or nothing before they did. */
+export type Preference = { readonly save: SavePlanChoice; readonly limits: ChoiceLimits } | null
 
 /** What stays active: the bots, for each the topics and the fixed items, and for a bot the user named guests for, those guests in the order that holds. */
 export interface Decision {
@@ -67,6 +67,17 @@ const leastTopics = (limit: Limit): Limit => (limit === UNLIMITED ? limit : Math
 
 const take = <Item>(ordered: readonly Item[], limit: Limit): readonly Item[] =>
   limit === UNLIMITED ? ordered : ordered.slice(0, limit)
+
+/**
+ * How many the plan keeps of something the user named `named` of, when it allowed `then` at the time: exactly what they named, and what the plan allows
+ * beyond what it allowed then (a user who kept one of two places keeps one, and a plan that grows gives back the places it adds). Where they named nothing, the limit.
+ */
+function allowance(limit: Limit, named: number | undefined, then: Limit | undefined): Limit {
+  if (named === undefined || then === undefined) return limit
+  if (limit === UNLIMITED) return UNLIMITED
+  if (then === UNLIMITED) return Math.min(limit, named)
+  return Math.min(limit, named + Math.max(0, limit - then))
+}
 
 /** The ones the user named that are among `ordered`, in the user's order, then the rest in their own. */
 function preferring<Item>(
@@ -96,29 +107,37 @@ export const itemRef = (topicId: string, itemId: string): string => `${topicId}/
 export function decide(bots: readonly ChoiceBot[], limits: ChoiceLimits, preference: Preference): Decision {
   const candidates = candidatesOf(bots)
   const kept = take(
-    preferring(candidates, ({ id }) => id, preference?.bots),
-    limits.bots
+    preferring(candidates, ({ id }) => id, preference?.save.bots),
+    allowance(limits.bots, preference?.save.bots.length, preference?.limits.bots)
   )
   const topics = new Map<string, ReadonlySet<string>>()
   const items = new Map<string, ReadonlySet<string>>()
   const guests = new Map<string, readonly string[]>()
-  for (const bot of kept) {
+  const others = bots.filter(({ standing }) => standing !== 'active' && standing !== 'resting')
+  for (const bot of [...kept, ...others]) {
+    const namedTopics = preference?.save.topics[bot.id]
     const keptTopics = take(
-      preferring(bot.topics, ({ id }) => id, preference?.topics[bot.id]),
-      leastTopics(limits.topicsPerBot)
+      preferring(bot.topics, ({ id }) => id, namedTopics),
+      leastTopics(allowance(limits.topicsPerBot, namedTopics?.length, preference?.limits.topicsPerBot))
     )
     const keptIds = new Set(keptTopics.map(({ id }) => id))
     topics.set(bot.id, keptIds)
     const natural = bot.topics
       .filter(({ id }) => keptIds.has(id))
       .flatMap((topic) => topic.items.map((item) => itemRef(topic.id, item.id)))
+    const namedItems = preference?.save.fixedItems[bot.id]
     const keptItems = take(
-      preferring(natural, (ref) => ref, preference?.fixedItems[bot.id]),
-      limits.fixedItemsPerBot
+      preferring(natural, (ref) => ref, namedItems),
+      allowance(limits.fixedItemsPerBot, namedItems?.length, preference?.limits.fixedItemsPerBot)
     )
     items.set(bot.id, new Set(keptItems))
-    const named = preference?.guests[bot.id]
-    if (named !== undefined) guests.set(bot.id, named.slice(0, limits.guestsPerBot))
+    const named = preference?.save.guests[bot.id]
+    if (named !== undefined) {
+      guests.set(
+        bot.id,
+        named.slice(0, Number(allowance(limits.guestsPerBot, named.length, preference?.limits.guestsPerBot)))
+      )
+    }
   }
   return { bots: new Set(kept.map(({ id }) => id)), topics, items, guests }
 }

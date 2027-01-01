@@ -1,5 +1,13 @@
 import { PLAN_CHOICE_BOT_STATE, type PlanChoice, type PlanChoiceBot, type SavePlanChoice } from '@quaerentor/contracts'
-import { type Clock, failed, NOTIFICATION_KIND, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
+import {
+  type Clock,
+  failed,
+  NOTIFICATION_KIND,
+  type Notifier,
+  type Result,
+  succeeded,
+  UNLIMITED
+} from '@quaerentor/kernel'
 import type { Limits } from '../../plans/index.js'
 import {
   type ChoiceBot,
@@ -8,6 +16,7 @@ import {
   type Decision,
   decide,
   itemRef,
+  type Preference,
   refusalOf,
   restsOf
 } from './plan-choice-rules.js'
@@ -28,6 +37,8 @@ export interface StoredPlanChoice {
   readonly appliedAt: Date | null
   readonly chosenAt: Date | null
   readonly chosen: SavePlanChoice | null
+  /** The limits that held when the user chose, so that a plan that grows later gives back the places it adds. */
+  readonly chosenLimits: ChoiceLimits | null
 }
 
 /** What one pass puts right in the store: each list is what to change, and the store changes only what is still as it was read. */
@@ -56,10 +67,11 @@ export interface PlanChoiceStore {
   /** The user's bots (not deleted) with their newest topics, guests and what is left out now. */
   bots(userId: string): Promise<readonly ChoiceBot[]>
   change(userId: string, change: PlanChoiceChange): Promise<void>
-  markApplied(userId: string, at: Date): Promise<void>
-  saveChoice(userId: string, chosen: SavePlanChoice, at: Date): Promise<void>
-  /** Takes the row away: nothing is paused by the plan any more. */
-  close(userId: string): Promise<void>
+  /** Marks the shrink noted at `shrunkAt` as applied; nothing when a later shrink was noted since. */
+  markApplied(userId: string, shrunkAt: Date, at: Date): Promise<void>
+  saveChoice(userId: string, chosen: SavePlanChoice, limits: ChoiceLimits, at: Date): Promise<void>
+  /** Takes the row noted at `shrunkAt` away, and the owner's choice of guests with it: nothing is paused by the plan any more. Nothing when a later shrink was noted since. */
+  close(userId: string, shrunkAt: Date): Promise<void>
 }
 
 /** What this needs of the rest of the service: the user's limits, the schedule of a bot after its state changed, and the room of the guests. */
@@ -78,6 +90,10 @@ interface LeftOut {
 
 /** How far one pass may go: the first two also pause and rest what the plan does not allow, the last only gives back. */
 type Pass = 'shrink' | 'choose' | 'restore'
+
+/** What the user chose, with the limits that held then; nothing before they chose. */
+const preferenceOf = ({ chosen, chosenLimits }: StoredPlanChoice): Preference =>
+  chosen === null || chosenLimits === null ? null : { save: chosen, limits: chosenLimits }
 
 const limitsOf = ({ bots, topicsPerBot, fixedItemsPerBot, guestsPerBot }: Limits): ChoiceLimits => ({
   bots,
@@ -100,16 +116,26 @@ export class PlanChoices {
     private readonly store: PlanChoiceStore,
     private readonly around: PlanChoiceEnvironment,
     private readonly notifier: Notifier,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly failed: (error: unknown, userId: string) => void = () => undefined
   ) {}
+
+  /** One account's pass; a failure is reported and leaves the others to their own, and the next pass tries it again. */
+  private async applyQuietly(stored: StoredPlanChoice, pass: Pass): Promise<void> {
+    try {
+      await this.apply(stored, pass)
+    } catch (error) {
+      this.failed(error, stored.userId)
+    }
+  }
 
   /** The job of the billing: the shrinks not applied yet are, and what the plan rested comes back where the plan allows it. */
   async settle(): Promise<void> {
-    for (const stored of await this.store.unapplied(PASS_SIZE)) await this.apply(stored, 'shrink')
+    for (const stored of await this.store.unapplied(PASS_SIZE)) await this.applyQuietly(stored, 'shrink')
     let after: string | null = null
     for (;;) {
       const page = await this.store.applied(after, PASS_SIZE)
-      for (const stored of page) await this.apply(stored, 'restore')
+      for (const stored of page) await this.applyQuietly(stored, 'restore')
       const last = page.at(-1)
       if (last === undefined || page.length < PASS_SIZE) break
       after = last.userId
@@ -119,7 +145,7 @@ export class PlanChoices {
   /** Applies the shrink of one account now, as the job would: the end of a trial calls it, so that the user need not wait for the job. */
   async settleFor(userId: string): Promise<void> {
     const stored = await this.store.find(userId)
-    if (stored !== null && stored.appliedAt === null) await this.apply(stored, 'shrink')
+    if (stored !== null && stored.appliedAt === null) await this.applyQuietly(stored, 'shrink')
   }
 
   /** The choice of the user as the page shows it. An account whose plan did not shrink, or that has nothing paused by the plan, gets `open: false`. */
@@ -139,7 +165,7 @@ export class PlanChoices {
     const limits = limitsOf(await this.around.limits.limitsOf(userId))
     const reason = refusalOf(await this.store.bots(userId), limits, save)
     if (reason !== null) return failed(reason)
-    await this.store.saveChoice(userId, save, this.clock.now())
+    await this.store.saveChoice(userId, save, limits, this.clock.now())
     const choice = await this.store.find(userId)
     if (choice !== null) await this.apply(choice, 'choose')
     return succeeded(await this.describe(userId, await this.store.find(userId)))
@@ -149,30 +175,40 @@ export class PlanChoices {
     const { userId } = stored
     const bots = await this.store.bots(userId)
     const limits = limitsOf(await this.around.limits.limitsOf(userId))
-    const decision = decide(bots, limits, stored.chosen)
-    const change = this.changeOf(bots, decision, pass)
+    const decision = decide(bots, limits, preferenceOf(stored))
+    const change = this.changeOf(bots, decision, limits, pass)
     await this.store.change(userId, change)
-    for (const botId of [...change.pause, ...change.resume]) await this.around.schedules.syncSchedule(userId, botId)
+    // Every bot of the plan's places has its schedule mirrored again, so that a queue that failed after the state changed is put right by the next pass
+    for (const { id } of candidatesOf(bots)) await this.around.schedules.syncSchedule(userId, id)
     if (pass !== 'restore') await this.around.guests.applyTo(userId)
     if (pass === 'shrink') {
-      await this.store.markApplied(userId, this.clock.now())
+      await this.store.markApplied(userId, stored.shrunkAt, this.clock.now())
       const news = this.newlyLeftOut(bots, change)
       if (news.bots + news.topics + news.fixedItems > 0) await this.tell(stored, news)
     }
-    if (await this.nothingLeft(userId)) await this.store.close(userId)
+    if (await this.nothingLeft(userId)) await this.store.close(userId, stored.shrunkAt)
   }
 
-  private changeOf(bots: readonly ChoiceBot[], decision: Decision, pass: Pass): PlanChoiceChange {
+  private changeOf(bots: readonly ChoiceBot[], decision: Decision, limits: ChoiceLimits, pass: Pass): PlanChoiceChange {
     const candidates = candidatesOf(bots)
     const downwards = pass !== 'restore'
     const pause = downwards
       ? candidates.filter(({ id, standing }) => standing === 'active' && !decision.bots.has(id)).map(({ id }) => id)
       : []
-    const resume = candidates
-      .filter(({ id, standing }) => standing === 'resting' && decision.bots.has(id))
-      .map(({ id }) => id)
-    const rests = candidates
-      .filter(({ id }) => decision.bots.has(id))
+    const resting = candidates.filter(({ id, standing }) => standing === 'resting' && decision.bots.has(id))
+    // Coming back takes only the room that is free: every bot that is not at rest by the plan holds its place, the user's own pause too, so that pausing
+    // one never sets another going
+    const holding = bots.filter(({ standing }) => standing !== 'resting').length
+    const room = limits.bots === UNLIMITED ? resting.length : Math.max(0, limits.bots - holding)
+    const resume = (downwards ? resting : resting.slice(0, room)).map(({ id }) => id)
+    const resumed = new Set(resume)
+    const rests = bots
+      .filter(
+        ({ id, standing }) =>
+          (standing === 'active' && decision.bots.has(id)) ||
+          resumed.has(id) ||
+          (standing !== 'active' && standing !== 'resting')
+      )
       .map((bot) => {
         const wanted = restsOf(bot, decision)
         // Coming back only gives: what is rested now and is not wanted rested goes; nothing new is rested
@@ -223,7 +259,7 @@ export class PlanChoices {
     const limits = limitsOf(await this.around.limits.limitsOf(userId))
     if (stored === null) return { open: false, chosen: false, shrunkAt: null, limits, bots: [] }
     const bots = await this.store.bots(userId)
-    const decision = decide(bots, limits, stored.chosen)
+    const decision = decide(bots, limits, preferenceOf(stored))
     return {
       open: true,
       chosen: stored.chosenAt !== null,

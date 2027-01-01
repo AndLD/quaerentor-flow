@@ -1,6 +1,6 @@
 import type { SavePlanChoice } from '@quaerentor/contracts'
 import type { PlanChoiceChange, PlanChoiceStore, StoredPlanChoice } from '../../src/billing/application/plan-choices.js'
-import type { BotStanding, ChoiceBot } from '../../src/billing/application/plan-choice-rules.js'
+import type { BotStanding, ChoiceBot, ChoiceLimits } from '../../src/billing/application/plan-choice-rules.js'
 
 /** A bot of a test: what the store keeps of it, which the changes of the choice move. */
 export interface MemoryChoiceBot extends Omit<ChoiceBot, 'standing' | 'guests' | 'topics'> {
@@ -27,7 +27,8 @@ export class MemoryPlanChoices implements PlanChoiceStore {
       shrunkAt: at,
       appliedAt: null,
       chosenAt: before?.chosenAt ?? null,
-      chosen: before?.chosen ?? null
+      chosen: before?.chosen ?? null,
+      chosenLimits: before?.chosenLimits ?? null
     })
   }
 
@@ -73,20 +74,21 @@ export class MemoryPlanChoices implements PlanChoiceStore {
     return Promise.resolve()
   }
 
-  markApplied(userId: string, at: Date): Promise<void> {
+  markApplied(userId: string, shrunkAt: Date, at: Date): Promise<void> {
     const row = this.rows.get(userId)
-    if (row !== undefined) this.rows.set(userId, { ...row, appliedAt: at })
+    if (row !== undefined && row.shrunkAt.getTime() === shrunkAt.getTime())
+      this.rows.set(userId, { ...row, appliedAt: at })
     return Promise.resolve()
   }
 
-  saveChoice(userId: string, chosen: SavePlanChoice, at: Date): Promise<void> {
+  saveChoice(userId: string, chosen: SavePlanChoice, limits: ChoiceLimits, at: Date): Promise<void> {
     const row = this.rows.get(userId)
-    if (row !== undefined) this.rows.set(userId, { ...row, chosen, chosenAt: at })
+    if (row !== undefined) this.rows.set(userId, { ...row, chosen, chosenLimits: limits, chosenAt: at })
     return Promise.resolve()
   }
 
-  close(userId: string): Promise<void> {
-    this.rows.delete(userId)
+  close(userId: string, shrunkAt: Date): Promise<void> {
+    if (this.rows.get(userId)?.shrunkAt.getTime() === shrunkAt.getTime()) this.rows.delete(userId)
     return Promise.resolve()
   }
 }

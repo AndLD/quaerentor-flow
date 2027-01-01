@@ -220,7 +220,7 @@ export class MemoryBots implements BotRepository {
   /** The rests a test sets for a bot with `rest` (task 17.9); none by default. */
   readonly rests = new Map<string, PlanRests>()
 
-  restsOf(botId: string): Promise<PlanRests> {
+  restsOf(botId: string, _at: Date): Promise<PlanRests> {
     return Promise.resolve(this.rests.get(botId) ?? NO_RESTS)
   }
 }

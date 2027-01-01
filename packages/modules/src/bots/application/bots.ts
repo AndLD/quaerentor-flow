@@ -362,7 +362,10 @@ export class Bots {
   }
 
   /** Pauses a bot of the user: its schedule stops. */
-  pause(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+  async pause(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+    // A bot the plan paused stays as it is: its pause is the plan's, and it comes back by the choice (task 17.9)
+    const bot = UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
+    if (bot?.state === BOT_STATE.Paused && bot.pauseReason === PAUSE_REASON.Plan) return succeeded(bot)
     return this.setState(owner.id, botId, BOT_STATE.Paused, PAUSE_REASON.User)
   }
 
@@ -376,7 +379,8 @@ export class Bots {
     byAdmin = false
   ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | typeof BOT_FAILURE.PausedByPlan>> {
     const bot = !byAdmin && UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
-    if (bot?.pauseReason === PAUSE_REASON.Plan && bot.state === BOT_STATE.Paused) return failed(BOT_FAILURE.PausedByPlan)
+    if (bot?.pauseReason === PAUSE_REASON.Plan && bot.state === BOT_STATE.Paused)
+      return failed(BOT_FAILURE.PausedByPlan)
     return this.setState(owner.id, botId, BOT_STATE.Active, null)
   }
 
@@ -475,9 +479,9 @@ export class Bots {
    * The configuration a run searches and writes by: the version it took, without the topics and the fixed items that the user's plan leaves out for now
    * (task 17.9). The settings keep them, so they run again when the plan allows it.
    */
-  async configurationToRun(botId: string, version: number): Promise<BotConfiguration | null> {
+  async configurationToRun(botId: string, version: number, runBeganAt: Date): Promise<BotConfiguration | null> {
     const configuration = await this.repository.configurationOf(botId, version)
-    return configuration && withoutRests(configuration, await this.repository.restsOf(botId))
+    return configuration && withoutRests(configuration, await this.repository.restsOf(botId, runBeganAt))
   }
 
   private async setState(

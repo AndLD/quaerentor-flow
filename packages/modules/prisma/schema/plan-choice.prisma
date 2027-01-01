@@ -13,6 +13,8 @@ model PlanChoice {
   chosenAt  DateTime? @map("chosen_at") @db.Timestamptz(3)
   /// What the user chose, as `savePlanChoiceSchema` says; read again at each later shrink, so that a later smaller plan keeps what they preferred
   chosen    Json?
+  /// The limits that held when the user chose, so that a plan that grows later gives back the places it adds beyond what they named
+  chosenLimits Json? @map("chosen_limits")
 
   @@map("plan_choices")
 }

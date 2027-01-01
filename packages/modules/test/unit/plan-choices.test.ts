@@ -72,11 +72,13 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
     expect(['a', 'b', 'c', 'p'].map(standing)).toEqual(['active', 'resting', 'resting', 'paused'])
     expect(store.owned.get(ada)?.[0]?.restedTopics).toEqual(['a-t3'])
     expect(store.owned.get(ada)?.[0]?.restedItems).toEqual(['a-t1/i1'])
-    expect(synced.toSorted()).toEqual(['b', 'c'])
+    // What the user paused themself keeps the plan's limits of topics and fixed items too, for when they resume it
+    expect(store.owned.get(ada)?.[3]?.restedTopics).toEqual(['p-t3'])
+    expect([...new Set(synced)].toSorted()).toEqual(['a', 'b', 'c'])
     expect(told).toHaveLength(1)
     expect(told[0]).toMatchObject({
       userId: ada,
-      notice: { kind: NOTIFICATION_KIND.PlanChoice, params: { toPlan: 'free', bots: 2, topics: 1, fixedItems: 1 } }
+      notice: { kind: NOTIFICATION_KIND.PlanChoice, params: { toPlan: 'free', bots: 2, topics: 2, fixedItems: 2 } }
     })
     expect(rooms).toBeGreaterThan(0)
   })
@@ -110,7 +112,8 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
   it('gives back only as much as the plan allows, the oldest first, and never pauses on the way back', async () => {
     store.shrink(ada, 'pro', 'free', now)
     await choices.settle()
-    limits = { ...FREE, bots: 2 } as Limits
+    // The bot the user paused themself holds its place, so a plan of three gives back one
+    limits = { ...FREE, bots: 3 } as Limits
 
     await choices.settle()
 
@@ -128,9 +131,11 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
 
     expect(saved.ok).toBe(true)
     expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
-    expect(store.owned.get(ada)?.[2]?.restedTopics).toEqual(['c-t2'])
+    expect(store.owned.get(ada)?.[2]?.restedTopics).toEqual(['c-t1', 'c-t2'])
     expect(told).toHaveLength(1)
     const mine = await choices.mine(ada)
+    // Asking again tops up nothing: the user kept fewer than the plan allows, and that is their choice
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
     expect(mine).toMatchObject({ open: true, chosen: true })
     expect(mine.bots.map(({ id, state }) => [id, state])).toEqual([
       ['a', PLAN_CHOICE_BOT_STATE.Resting],
@@ -144,6 +149,17 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
     await choices.settle()
     expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
     expect(told).toHaveLength(1)
+  })
+
+  it('does not set a bot the plan paused going when the user pauses the one kept, and never resumes what the user or the service paused', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+    store.owned.get(ada)![0]!.standing = 'paused'
+
+    await choices.settle()
+    await choices.settle()
+
+    expect(['a', 'b', 'c', 'p'].map(standing)).toEqual(['paused', 'resting', 'resting', 'paused'])
   })
 
   it('refuses a choice of more than the plan allows and one for an account whose plan did not shrink, and changes nothing', async () => {

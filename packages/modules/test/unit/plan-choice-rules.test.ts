@@ -114,18 +114,27 @@ describe('what the user chose (task 17.9)', () => {
       guests: { c: [] }
     })
 
-    const decision = decide(bots, FREE, choice)
+    const decision = decide(bots, FREE, { save: choice, limits: FREE })
 
     expect([...decision.bots]).toEqual(['c'])
     expect([...(decision.topics.get('c') ?? [])]).toEqual(['c-t3', 'c-t1'])
     expect(decision.guests.get('c')).toEqual([])
   })
 
-  it('fills a bot the user names no topics for with the first ones, and the rest of the places with the oldest', () => {
-    const decision = decide(bots, PLUS, save({ bots: ['c'] }))
+  it('keeps exactly what the user named while the plan is the one they chose within, and gives back the places a bigger plan adds', () => {
+    const named = save({ bots: ['c'] })
 
-    expect([...decision.bots]).toEqual(['c', 'a'])
-    expect([...(decision.topics.get('c') ?? [])]).toEqual(['c-t1', 'c-t2', 'c-t3'])
+    expect([...decide(bots, FREE, { save: named, limits: FREE }).bots]).toEqual(['c'])
+    expect([...decide(bots, PLUS, { save: named, limits: PLUS }).bots]).toEqual(['c'])
+    const bigger = decide(bots, PLUS, { save: named, limits: FREE })
+    expect([...bigger.bots]).toEqual(['c', 'a'])
+    expect([...(bigger.topics.get('c') ?? [])]).toEqual(['c-t1', 'c-t2', 'c-t3'])
+  })
+
+  it('leaves the topics of a bot the user paused within the limits too, so that they are not left out for good', () => {
+    const paused = [bot('p', 1, { standing: 'paused' })]
+
+    expect(decide(paused, FREE, null).topics.get('p')?.size).toBe(2)
   })
 
   it('refuses more than the plan allows, and what the account does not hold', () => {

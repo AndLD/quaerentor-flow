@@ -1,5 +1,6 @@
 import { TRIAL_PLAN } from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
+import { PLAN } from '../../plans/index.js'
 import { planSize, planToHold } from '../application/plan-rule.js'
 
 type Transaction = Prisma.TransactionClient
@@ -50,7 +51,7 @@ export async function followPlan(transaction: Transaction, userId: string, at: D
   for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
   const plan = planToHold(held)
   await transaction.user.updateMany({ where: { id: userId }, data: { plan } })
-  if (before !== undefined && planSize(plan) < planSize(before.plan))
+  if (before !== undefined && before.plan !== PLAN.Custom && planSize(plan) < planSize(before.plan))
     await markShrink(transaction, userId, before.plan, plan, at)
   return plan
 }
