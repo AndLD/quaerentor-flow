@@ -45,7 +45,8 @@ const CLOSED: AdminBuying = {
   tag: null,
   tags: [EARLY, REVIEWERS],
   changedAt: null,
-  changedBy: null
+  changedBy: null,
+  liveStore: true
 }
 const ADMIN = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null, timeZone: ZONE } as Account
 
@@ -106,6 +107,15 @@ describe('the page of the switch of buying (task 17.3)', () => {
       expect(screen.getByTestId('buying-now')).toHaveTextContent('Buying is open to everyone now.')
     })
     expect(asked[0]?.body).toEqual({ position: BUYING.Everyone, tagId: null })
+  })
+
+  it('says that buying stays closed while no live store of the gateway is set, and says nothing of it while one is (17.15)', () => {
+    const { unmount } = renderIn('en', <BuyingPanel initial={{ ...CLOSED, liveStore: false }} timeZone={ZONE} />)
+    expect(screen.getByTestId('no-live-store')).toHaveTextContent('buying stays closed whatever the switch says')
+    unmount()
+
+    renderIn('en', <BuyingPanel initial={CLOSED} timeZone={ZONE} />)
+    expect(screen.queryByTestId('no-live-store')).not.toBeInTheDocument()
   })
 
   it('says that nobody can buy when the tag it was open for was deleted', () => {

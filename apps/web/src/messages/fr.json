@@ -371,6 +371,11 @@
     "buyingPage": {
       "title": "Achat",
       "lead": "Qui peut payer un plan. Tant que l’achat est fermé, les prix sont affichés et personne ne peut payer, par l’API non plus ; le changement vaut aussitôt, sans déploiement."
+    },
+    "testPayments": "Paiements de test",
+    "testPaymentsPage": {
+      "title": "Paiements de test",
+      "lead": "Achetez, changez et terminez des plans dans la boutique de test de la passerelle, sans argent réel et quoi que dise l’interrupteur des achats. Un plan de test vaut pour votre propre compte jusqu’à ce que vous y mettiez fin."
     }
   },
   "AdminBotsLibrary": {
@@ -3584,7 +3589,13 @@
       "sales_request_delete": "Demande de l’équipe commerciale supprimée",
       "user_plan_give": "Formule donnée gratuitement à un utilisateur",
       "user_plan_take_back": "Formule donnée à un utilisateur reprise",
-      "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement"
+      "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement",
+      "test_payment_checkout": "Paiement de test créé",
+      "test_payment_change": "Plan de test changé",
+      "test_payment_cancel": "Abonnement de test résilié à la fin de la période",
+      "test_payment_end": "Test terminé",
+      "test_payment_event": "Événement de test envoyé",
+      "test_payment_trial": "Essai de test commencé"
     }
   },
   "AdminPosts": {
@@ -6107,6 +6118,11 @@
         "text": "L’interrupteur de l’achat : fermé, ouvert à une étiquette ou à tous",
         "words": "achat paiement payer interrupteur ouvert fermé étiquette passerelle vente abonnements"
       },
+      "admin-test-payments": {
+        "name": "Paiements de test",
+        "text": "Plans achetés et terminés dans la boutique de test de la passerelle, sans argent réel",
+        "words": "paiements test bac à sable passerelle carte renouvellement remboursement litige essai abonnement"
+      },
       "admin-notices": {
         "name": "Avis",
         "text": "Envoyer un avis à tous les utilisateurs",
@@ -6470,6 +6486,97 @@
     "changed": "Changé par {who} le {when}.",
     "someone": "un administrateur dont le compte n’existe plus",
     "save": "Enregistrer",
-    "saving": "Enregistrement…"
+    "saving": "Enregistrement…",
+    "noLiveStore": "Aucune boutique réelle de la passerelle n’est configurée : les achats restent fermés, quoi que dise l’interrupteur."
+  },
+  "AdminTestPayments": {
+    "testMode": "Mode test : aucun argent réel n’est pris et aucune carte n’est débitée.",
+    "cards": "Sur la page de la boutique de test, saisissez une carte de test : {succeeds} est payée, {declined} est refusée, {noFunds} n’a pas de fonds. N’importe quelle date future et n’importe quel CVC.",
+    "returned": "Vous êtes de retour de la boutique de test. Le plan commence dès que la boutique signale le paiement.",
+    "refresh": "Relire",
+    "noStore": "Aucune boutique de test n’est configurée : rien ne peut être acheté ici.",
+    "planTitle": "Votre plan",
+    "planLead": "Un plan de test vaut pour votre compte seul, selon la même règle que le plan d’un utilisateur.",
+    "planNow": "Votre plan maintenant : {plan}",
+    "planAfter": "À la fin du test, vous revenez à : {plan}",
+    "lowerAfter": "Plus bas là qu’à présent : {limits}. La fin d’un test ne met rien des vôtres en pause.",
+    "end": "Terminer le test maintenant",
+    "working": "En cours…",
+    "buyTitle": "Acheter un plan de test",
+    "buyLead": "Les mêmes plans et prix que pour un utilisateur, et les produits quotidiens de la boutique de test, qui se renouvellent en un jour.",
+    "offer": {
+      "month": "{plan}, mensuel",
+      "year": "{plan}, annuel",
+      "daily": "{plan}, quotidien (boutique de test seulement)",
+      "dailyAfterTrial": "{plan}, quotidien après un jour d’essai (boutique de test seulement)"
+    },
+    "price": {
+      "month": "{price} par mois",
+      "year": "{price} par an",
+      "day": "{price} par jour",
+      "dayAfterTrial": "{price} par jour, après {days, plural, one {# jour} other {# jours}} d’essai"
+    },
+    "lower": "Plus bas que votre plan actuel : {limits}",
+    "buy": "Acheter : {offer}",
+    "subscriptionTitle": "Votre abonnement de test",
+    "subscriptionLead": "Changez-le, résiliez-le à la fin de sa période ou envoyez ce qu’une carte de test ne peut pas produire.",
+    "field": {
+      "plan": "Plan",
+      "state": "État",
+      "periodEnd": "Payé jusqu’au",
+      "next": "Ensuite"
+    },
+    "state": {
+      "active": "Actif",
+      "pastDue": "Un renouvellement a échoué ; nouvel essai",
+      "ending": "Se termine à la fin de la période",
+      "ended": "Terminé"
+    },
+    "unknown": "non indiqué",
+    "changeTo": "Passer à",
+    "change": "Changer de plan",
+    "cancel": "Résilier à la fin de la période",
+    "sendTitle": "Envoyer ce qu’une carte de test ne peut pas produire",
+    "send": {
+      "renewal": "Un renouvellement",
+      "failed": "Un renouvellement échoué",
+      "triesEnded": "La fin des essais",
+      "refund": "Un remboursement",
+      "dispute": "Un litige"
+    },
+    "trialTitle": "Essai de test",
+    "trialLead": "Un essai de Pro pour votre compte, quoi que dise l’interrupteur ; il n’épuise rien et n’est annoncé à personne.",
+    "startTrial": "Commencer un essai de test",
+    "trialRunning": "Un essai de test dure jusqu’au {when}.",
+    "eventsTitle": "Événements de vos abonnements de test",
+    "eventsLead": "Ce que la boutique de test a envoyé et ce que le service en a fait, les plus récents d’abord ; rien de personnel n’est montré.",
+    "noEvents": "Aucun événement pour l’instant.",
+    "eventKind": "lu comme : {kind}",
+    "madeHere": "créé ici",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "appliqué",
+      "older": "plus ancien que ce qui était connu",
+      "no-buyer": "aucun acheteur connu",
+      "nothing": "rien à faire",
+      "waiting": "pas encore traité"
+    },
+    "payload": "Ce que la boutique a envoyé",
+    "plans": {
+      "free": "Free",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Sur mesure"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Sujets par bot",
+      "runsPer24Hours": "Exécutions en 24 heures",
+      "fixedItemsPerBot": "Éléments fixes par bot",
+      "retentionDays": "Conservation, jours",
+      "dataRequestTestsPerDay": "Tests de requêtes de données en 24 heures",
+      "sentenceLength": "Phrase la plus longue d’un bot",
+      "guestsPerBot": "Personnes avec qui un bot est partagé"
+    }
   }
 }
