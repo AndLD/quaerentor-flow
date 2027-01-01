@@ -266,3 +266,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-01 16:35 — decision D0: the stopped workers may push after 19:10
 - **By the owner:** "Yes, go on and push", to the question whether 17.5, 17.8, 17.9 and 17.12 may go on and push their branches after 19:10 · **Decided by:** owner
+
+### 2027-01-01 19:12 — decision D0: the work goes on, and where it stood
+- **Without their workers,** the pushes of 17.7 (f99e03c9) and 17.4 (0116be1d) passed the whole hook; 17.5's did not arrive. 17.4 and 17.7 had been stopped too, at 16:40 with the usage at 97%
+- **Now:** 17.7 opens its new pull request and 17.4 makes #946 ready; 17.12 and 17.5 have the two places for whole test runs; 17.8 adds the lists and totals of 15:22; 17.9 ends its writing and has its review. Usage: 5-hour 0%, weekly 46% · **Decided by:** orchestrator
