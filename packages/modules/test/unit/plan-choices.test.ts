@@ -84,11 +84,8 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
   })
 
   it('pauses nothing and tells nobody when the smaller plan still holds everything, and closes the row', async () => {
-    store.owned.set(ada, [bot('a', 1)])
-    store.owned.get(ada)![0]!.topics = store.owned
-      .get(ada)![0]!
-      .topics.slice(0, 1)
-      .map((topic) => ({ ...topic, items: [] }))
+    const small = bot('a', 1)
+    store.owned.set(ada, [{ ...small, topics: small.topics.slice(0, 1).map((topic) => ({ ...topic, items: [] })) }])
     store.shrink(ada, 'pro', 'free', now)
 
     await choices.settle()
@@ -113,7 +110,7 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
     store.shrink(ada, 'pro', 'free', now)
     await choices.settle()
     // The bot the user paused themself holds its place, so a plan of three gives back one
-    limits = { ...FREE, bots: 3 } as Limits
+    limits = { ...FREE, bots: 3 }
 
     await choices.settle()
 
@@ -154,7 +151,8 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
   it('does not set a bot the plan paused going when the user pauses the one kept, and never resumes what the user or the service paused', async () => {
     store.shrink(ada, 'pro', 'free', now)
     await choices.settle()
-    store.owned.get(ada)![0]!.standing = 'paused'
+    const kept = store.owned.get(ada)?.[0]
+    if (kept !== undefined) kept.standing = 'paused'
 
     await choices.settle()
     await choices.settle()

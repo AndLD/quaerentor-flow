@@ -17,7 +17,7 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
   let drop: () => Promise<void>
   let choices: PlanChoices
   let store: PrismaPlanChoiceStore
-  let now = new Date('2027-01-20T12:00:00Z')
+  const now = new Date('2027-01-20T12:00:00Z')
   const told: { userId: string; notice: Notice }[] = []
   const synced: string[] = []
   const limitsOf = async (userId: string): Promise<Limits> => {
@@ -39,7 +39,7 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
     day: number,
     state: 'active' | 'paused' = 'active',
     reason: string | null = null
-  ) => {
+  ): Promise<string> => {
     const id = randomUUID()
     const created = new Date(Date.UTC(2026, 11, day))
     await database.bot.create({
