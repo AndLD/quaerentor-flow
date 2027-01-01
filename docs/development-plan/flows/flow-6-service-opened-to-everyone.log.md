@@ -4524,3 +4524,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-01 05:08 — decision D0: I-246 and I-243 have their turns beside I-250
 - **Why:** three at once, since 85% of the memory is free and the swap holds 0.3 GB. I-246 adds the page "Alarm chat" to its search; I-243 gives its migration the stamp `20270108130000` · **Decided by:** orchestrator
+
+### 2027-01-01 05:25 — decision D0: the night backup of 2027-01-01 is stored
+- **Result:** the timer ran at 03:16 UTC with success; the stored file has the size that was written (3,331,584 bytes; the night before 2,892,034). This one was not restored; the backup of 2026-12-31 was · **Decided by:** orchestrator
