@@ -105,18 +105,20 @@ describe('the legal pages', () => {
   it('ask a user who accepted an earlier privacy policy for the policy alone, and record the acceptance of the policy alone (I-232)', async () => {
     const acceptances = new MemoryAcceptances()
     const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW })
-    // What a user accepted under the policy of 2026-12-25: the terms are those still in force, the policy is not
-    for (const document of [LEGAL_DOCUMENT.Terms, LEGAL_DOCUMENT.Privacy]) {
+    // What a user accepted: the terms in force, and a policy of an earlier day, which is not the one in force
+    for (const [document, version] of [
+      [LEGAL_DOCUMENT.Terms, LEGAL_VERSIONS.terms],
+      [LEGAL_DOCUMENT.Privacy, '2026-12-25']
+    ] as const) {
       acceptances.rows.push({
         id: `old-${document}`,
         email: 'ann@example.com',
         userId: ann.id,
         document,
-        version: '2026-12-25',
+        version,
         acceptedAt: new Date('2026-12-26T10:00:00Z')
       })
     }
-    expect(LEGAL_VERSIONS.terms).toBe('2026-12-25')
     expect(LEGAL_VERSIONS.privacy).not.toBe('2026-12-25')
 
     expect(await legal.acceptanceOf(ann)).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
