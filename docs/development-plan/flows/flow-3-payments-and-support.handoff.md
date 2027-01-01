@@ -10,7 +10,7 @@ The owner's machine (32 GB, 12 of them for Docker) stopped by itself twice in fl
 
 1. A worker claims its task, writes it with its tests, runs lint, typecheck and single test files, has it reviewed where its brief asks for it, and commits. It runs **no** whole test run, no chain of end-to-end specs and no push with the full hook before its turn; the claim's empty commit may be pushed.
 2. With only those left it ends its turn with "Ready to push" and what is left to verify.
-3. The orchestrator gives the turn by a message, to one worker at a time. That worker merges `origin/develop`, runs what is left, pushes with the hook, turns on the auto-merge and sees its pull request merged. The message of the turn is a plain word to go on: nobody had stopped the work.
+3. The orchestrator gives the turn by a message, to one worker at a time. That worker merges `origin/develop`, runs what is left, pushes with the hook, turns on the auto-merge and sees its pull request merged. The message of the turn is a plain word to go on: nobody had stopped the work. The next turn is given as soon as one is free, without waiting for the owner (their word of 2027-01-01). The app does not wake the orchestrator while another worker still runs, so with each turn it starts a background wait of its own, which ends when that pull request is merged or that worker's turn has ended.
 
 ## Notes that every worker's brief carries, beside `harness flow prompt`
 

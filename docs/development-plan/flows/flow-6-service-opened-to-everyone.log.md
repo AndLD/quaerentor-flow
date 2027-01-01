@@ -4507,3 +4507,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-01 04:22 — decision D0: I-247 has the turn beside I-250
 - **Why:** I-249 is merged, and the place beside I-250 stood empty for about 40 minutes. The owner's words of 02:31 are passed on to its session. A question of the owner that reached I-250 by accident ("Why only I-250 worker is active?") changes nothing in its task, and it was told so · **Decided by:** orchestrator
+
+### 2027-01-01 04:26 — decision D0: the next worker starts without the owner's word
+- **By the owner, on 2027-01-01:** "start each next parallel running without waiting for my 'go on'"
+- **Choice:** one background wait for each running worker, since the app wakes the orchestrator only when none of its sessions works. Order as before: I-246, then I-243 · **Decided by:** owner
