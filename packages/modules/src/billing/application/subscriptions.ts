@@ -7,6 +7,7 @@ import {
   PLAN_PERIOD,
   type Subscription,
   SUBSCRIPTION_STATE,
+  TEST_EVENT,
   type TestEventKind,
   type TestOffer,
   UNPAID_REGIONS
@@ -298,12 +299,16 @@ export class Subscriptions {
   async sendTestEvent(userId: string, kind: TestEventKind): Promise<Result<EventOutcome | null, BillingRefusal>> {
     const [held] = await this.store.heldBy(userId)
     if (this.mode !== PAYMENT_MODE.Test || held === undefined) return failed(BILLING_REFUSAL.NotFound)
+    let outcome: EventOutcome | null
     try {
       const call = await this.gateway.testEvent(held.gatewaySubscriptionId, kind, this.clock.now())
-      return succeeded(await this.handle(await this.receive(call.body, call.headers)))
+      outcome = await this.handle(await this.receive(call.body, call.headers))
     } catch (error) {
       return this.refusedBy(error)
     }
+    // An end made here (the end of the tries) is not the test store's: the store is told, so that it renews nothing after it
+    if (kind === TEST_EVENT.TriesEnded) await this.cancelAtGateway(held)
+    return succeeded(outcome)
   }
 
   /** Whether a gateway is set, whose calls the webhook's route takes. */
@@ -584,6 +589,8 @@ export class Subscriptions {
   private async end(held: StoredSubscription, reason: EndReason): Promise<void> {
     await this.store.transaction(async (unit) => {
       const current = await unit.current(held)
+      // An event handled meanwhile that ended it keeps its own reason
+      if (!holdsPlan(current.state)) return
       await unit.saveSubscription({
         ...current,
         state: SUBSCRIPTION_STATE.Ended,

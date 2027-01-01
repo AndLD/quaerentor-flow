@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
 import type { Clock, Notifier } from '@quaerentor/kernel'
+import { ACCESS_CONTROL, type AccessControl, AccessModule } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
@@ -8,7 +9,7 @@ import { PLAN, PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plan
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
-import { PAYMENT_MODE } from '@quaerentor/contracts'
+import { PAYMENT_MODE, PERMISSION } from '@quaerentor/contracts'
 import {
   NO_GATEWAY,
   PAYMENT_GATEWAY,
@@ -39,7 +40,7 @@ import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
-import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
+import { BILLING_JOB_WARNINGS, BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
@@ -137,7 +138,7 @@ export const createSubscriptionComparison = (
  * (`PAYMENT_GATEWAY`), and a deployment that has none set gets `NoPaymentGateway`, which sells nothing (record 0009).
  */
 @Module({
-  imports: [AccountsModule, PlansModule, UserTagsModule],
+  imports: [AccessModule, AccountsModule, PlansModule, UserTagsModule],
   controllers: [
     PublicPlansController,
     AdminPlansController,
@@ -209,7 +210,8 @@ export const createSubscriptionComparison = (
         subscriptions: Subscriptions,
         trials: Trials,
         catalog: PlanCatalog,
-        limits: UserLimits
+        limits: UserLimits,
+        access: Pick<AccessControl, 'permissionsOf'>
       ): TestPayments =>
         new TestPayments(
           subscriptions,
@@ -224,9 +226,24 @@ export const createSubscriptionComparison = (
             limitsOfPlan: (planId) => limits.limitsOfPlan(planOf(planId)),
             listPublic: () => catalog.listPublic()
           },
-          test.name !== NO_GATEWAY
+          test.name !== NO_GATEWAY,
+          {
+            holding: async () => {
+              const [subscriptions, trials] = await Promise.all([
+                database.subscription.findMany({
+                  where: { mode: PAYMENT_MODE.Test, state: { not: 'ended' }, userId: { not: null } },
+                  select: { userId: true }
+                }),
+                database.trial.findMany({ where: { kind: 'test', endedAt: null }, select: { userId: true } })
+              ])
+              return [
+                ...new Set([...subscriptions, ...trials].flatMap(({ userId }) => (userId === null ? [] : [userId])))
+              ]
+            },
+            mayTest: async (userId) => (await access.permissionsOf(userId)).includes(PERMISSION.BillingTest)
+          }
         ),
-      inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, TRIALS, PLAN_CATALOG, USER_LIMITS]
+      inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, TRIALS, PLAN_CATALOG, USER_LIMITS, ACCESS_CONTROL]
     },
     {
       provide: SUBSCRIPTION_COMPARISON,
@@ -241,6 +258,7 @@ export const createSubscriptionComparison = (
       inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, CLOCK]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
+    { provide: BILLING_JOB_WARNINGS, useFactory: () => new Logger(BillingJobs.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
     {
       provide: SALES_REQUESTS,

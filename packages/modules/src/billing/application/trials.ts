@@ -178,7 +178,8 @@ export class Trials {
     const now = this.clock.now()
     for (const due of await this.store.overdue(now, PASS_SIZE)) {
       const ended = await this.store.end(due.id, now)
-      if (ended !== null) await this.afterEnd(ended, now)
+      // A test trial's end asks for nothing: a test pauses nothing of the admin's (17.15)
+      if (ended?.kind === 'real') await this.afterEnd(ended, now)
     }
     for (const trial of await this.store.running(now, PASS_SIZE)) await this.notify(trial, now)
   }

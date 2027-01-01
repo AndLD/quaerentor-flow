@@ -31,6 +31,11 @@ import { MemoryTrials } from '../support/memory-trials.js'
 
 // The page of test payments (task 17.15) over the stores in memory: what it shows, what it hides, and the one press that ends a test.
 
+/** An admin whose billing.test was taken away. */
+const LOST = '00000000-0000-4000-8000-0000000000ee'
+/** Who holds a test, as the store would tell. */
+const holders = new Set<string>()
+
 const ADA = { id: '00000000-0000-4000-8000-0000000000ad', email: 'ada@example.com' }
 const NOW = new Date('2027-01-19T12:00:00Z')
 
@@ -97,7 +102,8 @@ function setup(options: { store?: boolean } = {}): Setup {
           })
         })
     },
-    options.store ?? true
+    options.store ?? true,
+    { holding: () => Promise.resolve([...holders]), mayTest: (userId) => Promise.resolve(userId !== LOST) }
   )
   /** Ada pays the newest checkout at the fake test store. */
   const pay = async (): Promise<void> => {
@@ -182,6 +188,34 @@ describe('the page of test payments (task 17.15)', () => {
     expect(trialStore.plans.get(ADA.id)).toBe('free')
   })
 
+  it('ends the tests of an admin who may test no more, and leaves the others’', async () => {
+    const { payments, pay, planOf } = setup()
+    await payments.checkout(
+      { id: LOST, email: 'lost@example.com' },
+      { planId: 'pro', period: PLAN_PERIOD.Month, offer: null }
+    )
+    await pay()
+    await payments.checkout(ADA, { planId: 'pro', period: PLAN_PERIOD.Month, offer: null })
+    await pay()
+    holders.add(LOST).add(ADA.id)
+
+    expect(await payments.endWithoutPermission()).toBe(1)
+
+    expect(planOf(LOST)).toBe('free')
+    expect(planOf(ADA.id)).toBe('pro')
+    holders.clear()
+  })
+
+  it('tells the test store of an end of the tries made here, so that it renews nothing after it', async () => {
+    const { payments, pay, fake } = setup()
+    await payments.checkout(ADA, { planId: 'plus', period: PLAN_PERIOD.Month, offer: null })
+    await pay()
+
+    await payments.sendEvent(ADA.id, TEST_EVENT.TriesEnded)
+
+    expect(fake.calls).toContain('cancel now')
+  })
+
   it('says when no test store is set, and takes only the test store', () => {
     expect((): unknown =>
       Reflect.construct(TestPayments, [{ mode: PAYMENT_MODE.Live }, new MemoryBilling(), {}, {}, true])
@@ -199,6 +233,10 @@ describe('what the page hides of an event (task 17.15)', () => {
         customer: { object: 'customer', id: 'cust_1', email: 'ada@example.com', name: 'Ada L', country: 'UA' },
         billing_address: { line1: 'Main 1', city: 'Kyiv' },
         note: 'paid by ada@example.com for sure',
+        first_name: 'Ada',
+        phone_number: '+380',
+        vat_id: 'UA1',
+        custom_fields: [{ text: { value: 'Ada Lovelace' } }],
         last_four: '4242',
         api_key: 'creem_test_x',
         items: [{ phone: '+380', ok: true }],
@@ -214,6 +252,10 @@ describe('what the page hides of an event (task 17.15)', () => {
         customer: { object: 'customer', id: 'cust_1', email: HIDDEN, name: HIDDEN, country: 'UA' },
         billing_address: HIDDEN,
         note: `paid by ${HIDDEN} for sure`,
+        first_name: HIDDEN,
+        phone_number: HIDDEN,
+        vat_id: HIDDEN,
+        custom_fields: HIDDEN,
         last_four: HIDDEN,
         api_key: HIDDEN,
         items: [{ phone: HIDDEN, ok: true }],

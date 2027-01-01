@@ -43,6 +43,8 @@ describe('the test store beside the live one (task 17.15)', () => {
   let liveFake: FakePaymentGateway
   let testFake: FakePaymentGateway
   let catalog: PlanCatalog
+  /** What Ada's roles give her. */
+  let mayTest: string[] = [PERMISSION.BillingTest]
   let now = new Date('2027-01-19T12:00:00Z')
   const clock = { now: (): Date => now }
   const ada = randomUUID()
@@ -118,7 +120,8 @@ describe('the test store beside the live one (task 17.15)', () => {
       randomUUID
     )
     const limits = { limitsOfPlan: (id: string) => Promise.resolve(PLANS[planOf(id)]) } as unknown as UserLimits
-    page = factory(TEST_PAYMENTS)(database, testFake, test, trials, catalog, limits) as TestPayments
+    const access = { permissionsOf: (userId: string) => Promise.resolve(userId === ada ? mayTest : []) }
+    page = factory(TEST_PAYMENTS)(database, testFake, test, trials, catalog, limits, access) as TestPayments
   })
 
   afterAll(async () => {
@@ -269,5 +272,20 @@ describe('the test store beside the live one (task 17.15)', () => {
     expect((await test.mine(ada)).subscription).toBeNull()
     expect((await live.mine(ada)).subscription).toBeNull()
     expect(await plan(ada)).toBe('free')
+  })
+
+  it('ends, by the job, the test subscription and test trial of an admin whose billing.test was taken away', async () => {
+    await page.checkout(ADA, { planId: 'pro', period: PLAN_PERIOD.Month, offer: null })
+    await pay(test, testFake)
+    expect((await page.startTrial(ada)).ok).toBe(true)
+    expect(await page.endWithoutPermission()).toBe(0)
+
+    mayTest = []
+    expect(await page.endWithoutPermission()).toBe(1)
+
+    expect((await test.mine(ada)).subscription).toBeNull()
+    expect(await database.trial.count({ where: { userId: ada, kind: 'test', endedAt: null } })).toBe(0)
+    expect(await plan(ada)).toBe('free')
+    expect(await page.endWithoutPermission()).toBe(0)
   })
 })

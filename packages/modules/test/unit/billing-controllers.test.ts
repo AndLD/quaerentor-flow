@@ -34,6 +34,12 @@ const ANN = { id: '00000000-0000-4000-8000-00000000000a', email: 'ann@example.co
 const refused = (error: BillingRefusal): Promise<{ ok: false; error: BillingRefusal }> =>
   Promise.resolve({ ok: false as const, error })
 
+/** The ending of the tests of the admins who may test no more, which finds none. */
+const TESTS_ENDED = { endWithoutPermission: (): Promise<number> => Promise.resolve(0) }
+
+/** What the job only noted. */
+const warned: string[] = []
+
 /** Subscriptions whose every answer a test sets. */
 function subscriptionsThat(answers: Partial<Record<keyof Subscriptions, unknown>>): Subscriptions {
   return answers as unknown as Subscriptions
@@ -221,7 +227,9 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
           done.push('compare test')
           return Promise.resolve(null)
         }
-      } as unknown as SubscriptionComparison
+      } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
     )
 
     await jobs.schedule()
@@ -234,11 +242,43 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       [billingQueue, 'compare', { cron: '47 2 * * *', timeZone: 'UTC' }, { task: 'compare' }]
     ])
     // The live store and the test store, each in its turn (17.15)
-    expect(done).toEqual(['settle live', 'settle test', 'compare live', 'compare test'])
+    expect(done).toEqual(['settle live', 'settle test', 'compare test', 'compare live'])
   })
 })
 
 describe('the daily comparison of both stores (tasks 17.12, 17.15)', () => {
+  it('notes a failure of the test store’s comparison and still compares the live store, so that a retry never compares it twice', async () => {
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
+    const queue = {
+      consume: (_queue: unknown, handler: typeof run) => {
+        run = handler
+        return Promise.resolve()
+      }
+    } as unknown as JobQueue
+    const compared: string[] = []
+    const jobs = new BillingJobs(
+      queue,
+      subscriptionsThat({}),
+      subscriptionsThat({}),
+      {} as unknown as PlanGrants,
+      {} as unknown as Trials,
+      {
+        compareAll: () => {
+          compared.push('live')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison,
+      { compareAll: () => Promise.reject(new Error('the test store is away')) } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
+    )
+    await jobs.onApplicationBootstrap()
+
+    await run?.({ payload: { task: 'compare' } })
+    expect(compared).toEqual(['live'])
+    expect(warned).toContain('The test store was not compared: the test store is away')
+  })
+
   it('compares the test store even when the live store’s comparison failed, and fails the run after', async () => {
     let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
     const queue = {
@@ -260,7 +300,9 @@ describe('the daily comparison of both stores (tasks 17.12, 17.15)', () => {
           compared.push('test')
           return Promise.resolve(null)
         }
-      } as unknown as SubscriptionComparison
+      } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
     )
     await jobs.onApplicationBootstrap()
 
@@ -334,7 +376,9 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
         }
       } as unknown as Trials,
       {} as unknown as SubscriptionComparison,
-      {} as unknown as SubscriptionComparison
+      {} as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
     )
 
     await jobs.onApplicationBootstrap()

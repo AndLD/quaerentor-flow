@@ -31,9 +31,12 @@ const MOST_EVENTS = 50
 /** What a value of an event's body that may name a person, or be a secret, is shown as. */
 export const HIDDEN = '[hidden]'
 
-/** The keys of an event's body whose values may name a person or be a secret, in any object, whatever the case. */
+/**
+ * The parts of a key of an event's body whose value may name a person or be a secret, in any object, whatever the case: `first_name`,
+ * `phone_number`, `billing_address`, `vat_id` and `custom_fields` (what a buyer typed on the checkout) are hidden whole.
+ */
 const HIDDEN_KEYS =
-  /^(e-?mail|phone|.*address.*|line[12]|city|postal_code|zip|ip|ip_address|last_?four|last4|card.*|fingerprint|tax_id|.*secret.*|.*token.*|signature|api_key)$/i
+  /e-?mail|name|phone|address|line[12]|city|postal|zip|^ip$|ip_?addr|last_?four|last4|card|fingerprint|tax|vat|secret|token|signature|api_?key|custom_?field|birth/i
 
 /** The kinds of object whose `name` names a thing the service sells, not a person. */
 const NAMED_THINGS = new Set(['product', 'discount', 'feature'])
@@ -54,7 +57,7 @@ export function hidePersonal(value: unknown): unknown {
   return Object.fromEntries(
     Object.entries(object).map(([key, inner]) => [
       key,
-      HIDDEN_KEYS.test(key) || (key === 'name' && !named) ? HIDDEN : hidePersonal(inner)
+      HIDDEN_KEYS.test(key) && !(named && key === 'name') ? HIDDEN : hidePersonal(inner)
     ])
   )
 }
@@ -96,6 +99,12 @@ export interface TestPlans {
   listPublic(): Promise<Plans>
 }
 
+/** Who holds a test, and who may test: the accounts with a test subscription or a test trial, and whether one holds `billing.test`. */
+export interface Testers {
+  holding(): Promise<readonly string[]>
+  mayTest(userId: string): Promise<boolean>
+}
+
 /**
  * The page of test payments (task 17.15): an admin with `billing.test` buys, changes, cancels and ends plans in the gateway's test store, by the
  * same code as a user's (the test store's own `Subscriptions`), whatever the switch of buying says. A test plan holds for the admin's own account,
@@ -105,11 +114,12 @@ export interface TestPlans {
 export class TestPayments {
   constructor(
     private readonly subscriptions: Subscriptions,
-    private readonly store: Pick<BillingStore, 'eventsOf'>,
+    private readonly store: Pick<BillingStore, 'eventsOf' | 'heldBy'>,
     private readonly trials: Pick<Trials, 'startTest' | 'endTest' | 'testEndsAt'>,
     private readonly plans: TestPlans,
     /** Whether a test store is set: with none, nothing can be bought on the page. */
-    private readonly hasStore: boolean
+    private readonly hasStore: boolean,
+    private readonly testers: Testers
   ) {
     if (subscriptions.mode !== PAYMENT_MODE.Test)
       throw new Error('The page of test payments takes the test store alone')
@@ -117,18 +127,22 @@ export class TestPayments {
 
   /** The page for the signed-in admin. */
   async view(userId: string): Promise<AdminTestPayments> {
-    const [{ plan, planWithoutTests: planAfterTest }, { subscription }, trialEndsAt, stored] = await Promise.all([
-      this.plans.plansOf(userId),
-      this.subscriptions.mine(userId),
-      this.trials.testEndsAt(userId),
-      this.store.eventsOf(userId, MOST_EVENTS)
-    ])
+    const [{ plan, planWithoutTests: planAfterTest }, [held], { subscription }, trialEndsAt, stored] =
+      await Promise.all([
+        this.plans.plansOf(userId),
+        this.store.heldBy(userId),
+        this.subscriptions.mine(userId),
+        this.trials.testEndsAt(userId),
+        this.store.eventsOf(userId, MOST_EVENTS)
+      ])
     const limitsNow = await this.plans.limitsOfPlan(plan)
     const lowerThanNow = async (planId: string): Promise<LimitName[]> =>
       lowerLimits(limitsNow, await this.plans.limitsOfPlan(planId))
     const events = stored.map(eventOf)
-    // The daily product a subscription pays for is told by the newest event that names a subscription: the events come newest first
-    const testOffer = stored.find(({ event }) => event.subscription !== null)?.event.subscription?.testOffer ?? null
+    // The daily product the subscription held pays for is told by its newest event: the events come newest first
+    const testOffer =
+      stored.find(({ event }) => event.subscription?.subscriptionId === held?.gatewaySubscriptionId)?.event.subscription
+        ?.testOffer ?? null
     return {
       store: this.hasStore,
       plan,
@@ -202,6 +216,20 @@ export class TestPayments {
   async sendEvent(userId: string, kind: TestEventKind): Promise<Result<AdminTestPayments, BillingRefusal>> {
     const sent = await this.subscriptions.sendTestEvent(userId, kind)
     return sent.ok ? { ok: true, value: await this.view(userId) } : sent
+  }
+
+  /**
+   * Ends the tests of every account that holds one and may test no more (17.15): an admin whose `billing.test` was taken away reaches the page no
+   * more, so the job of the billing ends their test subscription and test trial, and the test store renews nothing for them. Answers how many.
+   */
+  async endWithoutPermission(): Promise<number> {
+    let ended = 0
+    for (const userId of await this.testers.holding()) {
+      if (await this.testers.mayTest(userId)) continue
+      await this.end(userId)
+      ended++
+    }
+    return ended
   }
 
   /** The admin's try of the trial, whatever the switch says; it holds Pro while it runs and uses up nothing. */
