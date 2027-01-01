@@ -4497,3 +4497,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 02:31 — decision D3: one other worker goes on beside I-250
 - **By the owner, on 2027-01-01:** "While I-250 run tests, run also one other worker, as other tasks tests maybe will work faster, so i-250 should not lock others"
 - **Choice:** I-249 first, then I-247, I-246 and I-243, one at a time beside I-250. The owner's words are passed on to its session as they stand, since auto mode did not take the orchestrator's; if it is refused again, it waits for the owner there · **Decided by:** owner (two at once), orchestrator (the order)
+
+### 2027-01-01 04:22 — step 10v ended: partial
+- **Unit:** I-249
+- **Status:** done. #930, squash 219e34c9, merged at 03:38 Kyiv, 21 checks green, the tree of the merge equal to the head of the pull request; the review by Opus found one blocker (a job just given back was taken again), which is mended
+- **Left open, in the log of the issue:** a test post given back is dropped by `claimSend`; `OutsideDoorModule.onModuleDestroy` can add time before the 5 s of the stop
+- **For the note of the release:** the deployment that brings this stops the containers of `0.2.16`, which give no job back, so it is made between two scheduled runs
+- **Usage:** 5-hour 2% (resets 09:10), weekly 16%
+
+### 2027-01-01 04:22 — decision D0: I-247 has the turn beside I-250
+- **Why:** I-249 is merged, and the place beside I-250 stood empty for about 40 minutes. The owner's words of 02:31 are passed on to its session. A question of the owner that reached I-250 by accident ("Why only I-250 worker is active?") changes nothing in its task, and it was told so · **Decided by:** orchestrator
