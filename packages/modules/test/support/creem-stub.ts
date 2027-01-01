@@ -91,11 +91,16 @@ export class CreemStub {
   /** The status of the transaction of a subscription when it is not `paid`: a refund and a dispute leave it here, whatever of them is delivered. */
   readonly transactionStatus = new Map<string, string>()
 
-  constructor(
-    readonly secret: string,
-    private readonly now: () => Date = () => new Date(),
-    readonly mode: Mode = 'test'
-  ) {}
+  readonly secret: string
+  private readonly now: () => Date
+  /** The mode it answers in; field by field, so that Node runs the file by type stripping in the end-to-end backend (17.15). */
+  readonly mode: Mode
+
+  constructor(secret: string, now: () => Date = () => new Date(), mode: Mode = 'test') {
+    this.secret = secret
+    this.now = now
+    this.mode = mode
+  }
 
   /** The products this store sells: a live store has no daily product. */
   private get products(): Product[] {

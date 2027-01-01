@@ -247,6 +247,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   ],
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
+  'admin/test-payments': [at('admin', '/admin/test-payments')],
   'admin/users': [
     at('admin', '/admin/users'),
     // With tags in the filter, and the form of a new tag open, its colours and all
