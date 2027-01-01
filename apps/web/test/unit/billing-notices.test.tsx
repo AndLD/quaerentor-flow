@@ -12,7 +12,7 @@ const SEARCH = 'POST /api/notifications/search'
 const LOCALES = ['en', 'uk', 'ru', 'fr', 'de', 'pl'] as const satisfies readonly Locale[]
 
 let made = 0
-const notification = (kind: string, params: Notification['params']): Notification => ({
+const notification = (kind: Notification['kind'], params: Notification['params']): Notification => ({
   id: `018f0000-0000-7000-8000-${String(++made).padStart(12, '0')}`,
   kind,
   params,
