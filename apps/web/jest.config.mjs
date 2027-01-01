@@ -17,6 +17,9 @@ const config = createConfig({
     '^(\\.{1,2}/.*)\\.js$': '$1'
   },
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
+  // The same ceiling of a test as the service's workspaces have (jest.service.mjs): a test that renders a page of the admin area and works it step by step
+  // takes several seconds when the machine is busy, and is no fault for that (I-250)
+  testTimeout: 30000,
   clearMocks: true,
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
   coverageReporters: ['json', 'json-summary', 'text-summary'],

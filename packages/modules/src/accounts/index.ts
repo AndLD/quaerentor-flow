@@ -23,6 +23,7 @@ export { BOT_API_KEYS, BotApiKeys, type BotWithOwnKeys } from './application/bot
 export { chooseKey, KEY_SOURCE, type HeldKeys, type KeySource } from './application/choose-key.js'
 export { avatarBytesOf, ImageRefused } from './application/avatar.js'
 export { FILE_STORAGE, type ByteRange, type FileStorage, FileStorageUnavailable } from './application/file-storage.js'
+export { FAILED_SIGN_INS, type FailedSignIns } from './application/failed-sign-ins.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
 export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './application/server-admission.js'
 export {

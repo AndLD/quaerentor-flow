@@ -6,6 +6,7 @@ import type { OutsideTransport } from '../../../../src/search/application/outsid
 import type { Turns, TurnAnswer, TurnAsk, TurnTicket } from '@quaerentor/kernel'
 import { NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { InMemoryTurns, RedisTurns } from '../../../../src/queue/index.js'
+import { type Grant, GrantingTurns } from '../../../support/search/granting-turns.js'
 
 const SPEC = { method: 'GET', url: 'https://news.example/rss', headers: {}, feed: true } as const
 const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
@@ -47,6 +48,8 @@ describe('the door of the outside sources on a real Redis', () => {
   const closers: (() => Promise<void>)[] = []
   /** The moments at which each address was asked, in order. */
   let starts: { address: string; at: number; order: number }[]
+  /** The turns that were granted, with the moment each was asked for. */
+  let granted: Grant[]
   let limit: SourceLimit
 
   const transportAt = (address: string, stay = 0): OutsideTransport => ({
@@ -68,7 +71,7 @@ describe('the door of the outside sources on a real Redis', () => {
     closers.push(() => shared.close())
     return new OutsideDoor({
       limits: { limitOf: () => Promise.resolve(limit) },
-      turns: turns ?? shared,
+      turns: new GrantingTurns(turns ?? shared, granted),
       choice: { candidatesOf: () => transports },
       observer: UNOBSERVED
     })
@@ -77,6 +80,7 @@ describe('the door of the outside sources on a real Redis', () => {
   beforeEach(() => {
     prefix = `test-${process.env['JEST_WORKER_ID'] ?? '1'}-door-${randomUUID()}`
     starts = []
+    granted = []
     limit = NO_LIMIT
   })
 
@@ -101,7 +105,9 @@ describe('the door of the outside sources on a real Redis', () => {
     expect(answers).toHaveLength(6)
     expect(starts).toHaveLength(6)
     const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(100)
+    const grants = granted.slice(1).map(({ at }, index) => at - (granted[index]?.at ?? 0))
+    expect(granted).toHaveLength(6)
+    expect(Math.min(...grants)).toBeGreaterThanOrEqual(150)
     expect(Math.max(...gaps)).toBeLessThan(1000)
   })
 
@@ -133,9 +139,11 @@ describe('the door of the outside sources on a real Redis', () => {
         .slice(0, 2)
         .sort()
     ).toEqual(['first', 'second'])
-    const [one, two, three] = starts.map(({ at }) => at) as [number, number, number]
+    // Asked at the moments that the door took: the two addresses go together, and the third waits for the pause of the first of them
+    expect(granted).toHaveLength(3)
+    const [one, two, three] = granted.map(({ at }) => at) as [number, number, number]
     expect(two - one).toBeLessThan(250)
-    expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(280)
+    expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(300)
   })
 
   it('holds back requests at once: no more are on their way than the limit says', async () => {
@@ -185,8 +193,9 @@ describe('the door of the outside sources on a real Redis', () => {
       await Promise.all(Array.from({ length: 3 }, () => door.requestsOf('google-news', 30_000).fetch(SPEC)))
 
       expect(starts).toHaveLength(3)
-      const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
-      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(80)
+      const gaps = granted.slice(1).map(({ at }, index) => at - (granted[index]?.at ?? 0))
+      expect(gaps).toHaveLength(2)
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(100)
       expect(log.warn).toHaveBeenCalledTimes(1)
     })
 

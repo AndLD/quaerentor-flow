@@ -11,6 +11,10 @@ async function waiting(database: Database): Promise<number> {
 /**
  * Starts the operations in this order while another transaction holds the bot's row, and lets them go once all of them wait for it: they take the row one
  * after the other, in the order given, as two changes made at the same moment do in some order (I-207).
+ *
+ * The order holds for the first and the second; a third that waits behind a change of the row (every version is one) is let go with the second by the
+ * database, which wakes both and lets the machine run them, so that two of three may swap now and then under load (I-250). Read the order from what the
+ * operations wrote when three are started.
  */
 export async function inOrder<T extends readonly (() => Promise<unknown>)[]>(
   database: Database,
