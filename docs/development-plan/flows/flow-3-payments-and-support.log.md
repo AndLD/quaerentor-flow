@@ -297,3 +297,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 20:12 — decision D0: after a pause for the usage the pushes and merges of `0.3.0` go on without a question
 - **By the owner:** "Yes, finish them", to the question "If I pause workers at 95%, may I finish their pushes and merges for 0.3.0 after the reset without asking again?"
 - **How:** a worker that auto mode still refuses ends its turn, and the orchestrator, to whom the word was given, makes that push or merge itself. The checks stay as they are: the whole hook, the 21 checks green, no administrator's bypass · **Decided by:** owner
+
+### 2027-01-01 20:44 — decision D0: where the rows stand before the limit of the usage
+- **Usage:** 5-hour 88% (new at 00:10), weekly 57%. 17.15 was paused at 20:33 (#953, files not committed in its worktree); the rest is paused at 95%
+- **In their checks or pushes, with auto-merge on:** 17.7 (#952, 18 checks green and 2 running), 17.5 (#949, mended, its push runs). 17.9 (#951, a draft) pushes its code for the first time
+- **17.8** (#950) is built and not pushed: last of its row, after 17.5, 17.7 and 17.9; then the discount and the button of the comparison
+- **After 00:10,** by the owner's word of 20:12 with no new question: 17.15 goes on, 17.8 gets its turn, then 17.14 and the cut of `0.3.0` · **Decided by:** orchestrator
