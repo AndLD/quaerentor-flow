@@ -287,3 +287,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** `local_759238b8-0997-4c6d-8b14-6d26d90df72b` (f3-r5-17-15) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
 - It begins with what `develop` has (the two modes, the settings, the permission, the page), and takes the promo codes and the billing of the cabinet in when 17.5 and 17.7 are merged
 - **17.8 is built** with the lists and totals of 15:22 and waits to be the last of its row: the discount and the button of the comparison need 17.5 and 17.12. Usage: 5-hour 33%, weekly 50%
+
+### 2027-01-01 20:05 — step 3 ended: partial
+- **Unit:** 17.12
+- **Result:** merged by #947 as 8ffbb7d3; the 21 checks green. Once a day the subscriptions are compared with the gateway's and repaired by the webhook's own handler, a lost refund and a lost dispute too
+- **Not verified:** the gateway's real list of subscriptions and the states of its transactions; the French, German and Polish texts by a native reader
+- **For the next units:** 17.15 records both shapes from a real payment; the button for one user goes to the page of 17.8
