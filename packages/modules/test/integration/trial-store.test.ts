@@ -194,7 +194,9 @@ describe('the trial in the store (task 17.4)', () => {
     expect(await trials.forAdmin()).toMatchObject({ days: 10, changedBy: { id: admin } })
     expect((await trials.start(ada)).ok).toBe(true)
     await expect(database.trialSetting.count()).resolves.toBe(1)
-    await expect(database.$executeRawUnsafe('insert into trial_settings (id, days, changed_at) values (2, 5, now())')).rejects.toThrow()
+    await expect(
+      database.$executeRawUnsafe('insert into trial_settings (id, days, changed_at) values (2, 5, now())')
+    ).rejects.toThrow()
     await expect(trials.setDays(0, admin)).rejects.toThrow()
 
     await database.user.delete({ where: { id: ada } })

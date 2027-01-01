@@ -70,7 +70,9 @@ describe("the API's trial (task 17.4)", () => {
   const buying = (position: string, tagId: string | null = null): Promise<unknown> =>
     call(SELLER, 'PUT', '/admin/billing/buying', { position, tagId })
   const told = async (user: SignedInUser): Promise<string[]> =>
-    notificationListSchema.parse((await call(user, 'POST', '/notifications/search', {})).body).items.map(({ kind }) => kind)
+    notificationListSchema
+      .parse((await call(user, 'POST', '/notifications/search', {})).body)
+      .items.map(({ kind }) => kind)
   /** The clock of the service is the real one: a trial's time is moved in the store, as the job reads it. */
   const moveTrial = (user: SignedInUser, endsInMs: number): Promise<unknown> =>
     database.trial.updateMany({
@@ -97,7 +99,9 @@ describe("the API's trial (task 17.4)", () => {
     BOB = await signedIn(url, cognito, 'bob@example.com')
     CARL = await signedIn(url, cognito, 'carl@example.com')
     DORA = await signedIn(url, cognito, 'dora@example.com')
-    EARLY_TAG = ((await call(OWNER, 'POST', '/admin/user-tags', { title: 'Early', colour: 'blue' })).body as { id: string }).id
+    EARLY_TAG = (
+      (await call(OWNER, 'POST', '/admin/user-tags', { title: 'Early', colour: 'blue' })).body as { id: string }
+    ).id
     expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/tags/${EARLY_TAG}`)).status).toBe(200)
   })
 

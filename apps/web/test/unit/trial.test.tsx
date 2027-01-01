@@ -8,11 +8,8 @@ import { messages } from '../../src/i18n/messages'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
-const refresh = jest.fn()
-jest.mock('next/navigation', () => ({
-  usePathname: () => '/en/plans',
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: () => refresh(), prefetch: jest.fn() })
-}))
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/plans', useRouter: () => mockRouter }))
 jest.mock('next-intl/server', () => ({ getTranslations: () => Promise.resolve((key: string) => key) }))
 jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => ({ value: 'secret' }) }) }))
 
@@ -20,7 +17,7 @@ const PLANS: Plans = { plans: [] }
 const trial = (state: MyTrial['state'], endsAt: string | null = null): MyTrial => ({ state, days: 7, endsAt })
 
 beforeEach(() => {
-  refresh.mockClear()
+  mockRouter.refresh.mockClear()
 })
 
 describe('the trial on the plans page (task 17.4)', () => {
@@ -31,19 +28,23 @@ describe('the trial on the plans page (task 17.4)', () => {
 
     renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Closed)} />)
 
-    expect(screen.getByTestId('trial-closed')).toHaveTextContent('A trial of Pro for 7 days, with no card, comes with the opening of buying.')
+    expect(screen.getByTestId('trial-closed')).toHaveTextContent(
+      'A trial of Pro for 7 days, with no card, comes with the opening of buying.'
+    )
     expect(screen.queryByRole('button', { name: 'Start the trial' })).not.toBeInTheDocument()
   })
 
   it('starts the trial by a press where buying is open, and asks the page to read again', async () => {
-    const asked = stubApi({ 'POST /api/billing/trial': () => json(trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z')) })
+    const asked = stubApi({
+      'POST /api/billing/trial': () => json(trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z'))
+    })
     renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Available)} />)
 
     expect(screen.getByRole('heading', { name: 'Try Pro for 7 days' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
 
     await waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(1)
+      expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
     })
     expect(asked.map(({ method, path }) => `${method} ${path}`)).toEqual(['POST /api/billing/trial'])
   })
@@ -55,7 +56,7 @@ describe('the trial on the plans page (task 17.4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
 
     expect(await screen.findByText('This account had its trial already.')).toBeInTheDocument()
-    expect(refresh).not.toHaveBeenCalled()
+    expect(mockRouter.refresh).not.toHaveBeenCalled()
   })
 
   it('says until when a running trial lasts in the time zone of the account, that one was had, and nothing for Pro held', () => {

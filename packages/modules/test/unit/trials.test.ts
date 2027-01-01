@@ -231,7 +231,10 @@ describe('the trial (task 17.4)', () => {
       expect(kinds()).toEqual([NOTIFICATION_KIND.TrialEnding, NOTIFICATION_KIND.TrialLastDay])
       expect(told[0]).toMatchObject({
         userId: ada,
-        notice: { params: { endsAt: '2027-01-17T12:00:00.000Z' }, key: expect.stringContaining('trial-ending-') as string }
+        notice: {
+          params: { endsAt: '2027-01-17T12:00:00.000Z' },
+          key: expect.stringContaining('trial-ending-') as string
+        }
       })
     })
 

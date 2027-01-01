@@ -77,7 +77,10 @@ export class MemoryTrials implements TrialStore {
   noticed(trialId: string, notice: 'ending' | 'lastDay', at: Date): Promise<void> {
     const trial = this.trials.get(trialId)
     if (trial !== undefined) {
-      this.trials.set(trialId, notice === 'ending' ? { ...trial, noticedEndingAt: at } : { ...trial, noticedLastDayAt: at })
+      this.trials.set(
+        trialId,
+        notice === 'ending' ? { ...trial, noticedEndingAt: at } : { ...trial, noticedLastDayAt: at }
+      )
     }
     return Promise.resolve()
   }

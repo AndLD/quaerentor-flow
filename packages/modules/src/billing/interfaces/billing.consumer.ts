@@ -37,7 +37,11 @@ export class BillingJobs implements OnApplicationBootstrap {
    */
   async run(): Promise<void> {
     const failures: unknown[] = []
-    for (const work of [() => this.grants.endOverdue(), () => this.trials.settle(), () => this.subscriptions.settle()]) {
+    for (const work of [
+      () => this.grants.endOverdue(),
+      () => this.trials.settle(),
+      () => this.subscriptions.settle()
+    ]) {
       await work().catch((error: unknown) => failures.push(error))
     }
     if (failures.length > 0) throw failures[0]

@@ -65,7 +65,11 @@ export function TrialPanel({ initial, timeZone }: { initial: AdminTrial; timeZon
         <p data-testid="trial-changed" className="text-xs text-muted-foreground wrap-anywhere">
           {saved.changedAt === null
             ? t('neverChanged', { days: saved.days })
-            : t('changed', { days: saved.days, who: saved.changedBy?.email ?? t('someone'), when: time(saved.changedAt) })}
+            : t('changed', {
+                days: saved.days,
+                who: saved.changedBy?.email ?? t('someone'),
+                when: time(saved.changedAt)
+              })}
         </p>
         <FormFailure failure={form.failure} />
         <div>

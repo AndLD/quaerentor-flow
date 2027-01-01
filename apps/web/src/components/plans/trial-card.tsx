@@ -32,11 +32,20 @@ export function TrialCard({ trial, timeZone }: { trial: MyTrial | null; timeZone
       router.refresh()
     }
   })
-  if (trial === null) return <p data-testid="trial-visitor" className="text-sm text-muted-foreground">{t('visitor')}</p>
+  if (trial === null)
+    return (
+      <p data-testid="trial-visitor" className="text-sm text-muted-foreground">
+        {t('visitor')}
+      </p>
+    )
   const length = days('days', { count: trial.days })
   switch (trial.state) {
     case TRIAL_STATE.Closed:
-      return <p data-testid="trial-closed" className="text-sm text-muted-foreground">{t('closed', { length })}</p>
+      return (
+        <p data-testid="trial-closed" className="text-sm text-muted-foreground">
+          {t('closed', { length })}
+        </p>
+      )
     case TRIAL_STATE.Available:
       return (
         <section data-testid="trial-available" className="grid gap-3 rounded-lg border p-4">
@@ -62,7 +71,11 @@ export function TrialCard({ trial, timeZone }: { trial: MyTrial | null; timeZone
         </p>
       )
     case TRIAL_STATE.Used:
-      return <p data-testid="trial-used" className="text-sm text-muted-foreground">{t('used')}</p>
+      return (
+        <p data-testid="trial-used" className="text-sm text-muted-foreground">
+          {t('used')}
+        </p>
+      )
     case TRIAL_STATE.Covered:
       return null
   }

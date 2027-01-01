@@ -1,10 +1,4 @@
-import {
-  type AdminTrial,
-  type MyTrial,
-  TRIAL_DAYS,
-  TRIAL_STATE,
-  type TrialState
-} from '@quaerentor/contracts'
+import { type AdminTrial, type MyTrial, TRIAL_DAYS, TRIAL_STATE, type TrialState } from '@quaerentor/contracts'
 import { type Clock, failed, NOTIFICATION_KIND, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import type { BuyingSwitch } from './buying-switch.js'
 
@@ -107,7 +101,10 @@ export class Trials {
     const own = await this.store.of(userId)
     const running = own.find(({ endsAt, endedAt }) => endedAt === null && endsAt > now)
     if (running !== undefined) return { state: TRIAL_STATE.Running, days, endsAt: running.endsAt.toISOString() }
-    const state = await this.stateWithoutOne(userId, own.some(({ kind }) => kind === 'real'))
+    const state = await this.stateWithoutOne(
+      userId,
+      own.some(({ kind }) => kind === 'real')
+    )
     return { state, days, endsAt: null }
   }
 

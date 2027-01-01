@@ -25,16 +25,17 @@ describe('the routes of the trial (task 17.4)', () => {
     [TRIAL_REFUSAL.Used, ConflictException, API_ERROR_CODE.TrialUsed],
     [TRIAL_REFUSAL.Running, ConflictException, API_ERROR_CODE.TrialRunning],
     [TRIAL_REFUSAL.Covered, ConflictException, API_ERROR_CODE.TrialCovered]
-  ] as [TrialRefusal, typeof ForbiddenException, string][])('tells %s as its status and code', async (refusal, type, code) => {
-    const controller = new TrialController({
-      start: () => Promise.resolve({ ok: false, error: refusal })
-    } as unknown as Trials)
+  ] as [TrialRefusal, typeof ForbiddenException, string][])(
+    'tells %s as its status and code',
+    async (refusal, type, code) => {
+      const controller = new TrialController({
+        start: () => Promise.resolve({ ok: false, error: refusal })
+      } as unknown as Trials)
 
-    const failure: unknown = await controller.start(ANN).catch((error: unknown) => error)
-
-    expect(failure).toBeInstanceOf(type)
-    expect((failure as InstanceType<typeof type>).getResponse()).toMatchObject({ code })
-  })
+      await expect(controller.start(ANN)).rejects.toBeInstanceOf(type)
+      await expect(controller.start(ANN)).rejects.toMatchObject({ response: { code } })
+    }
+  )
 
   it('reads and sets the length in the admin area, and audits each setting with the days', async () => {
     const setting = { days: 14, changedAt: '2027-01-10T12:00:00.000Z', changedBy: { id: ANN.id, email: ANN.email } }
