@@ -6,6 +6,7 @@ import type { OutsideTransport } from '../../../../src/search/application/outsid
 import type { Turns, TurnAnswer, TurnAsk, TurnTicket } from '@quaerentor/kernel'
 import { NO_LIMIT, type SourceLimit } from '../../../../src/search/domain/outside-limit.js'
 import { InMemoryTurns, RedisTurns } from '../../../../src/queue/index.js'
+import { type Grant, GrantingTurns } from '../../../support/search/granting-turns.js'
 
 const SPEC = { method: 'GET', url: 'https://news.example/rss', headers: {}, feed: true } as const
 const redisUrl = process.env['TEST_REDIS_URL'] ?? ''
@@ -41,40 +42,6 @@ class Counting implements Turns {
   }
 }
 
-/**
- * Keeps the moment of each ask that was granted, as the door took it before it asked: the turns keep a pause from this moment, so that the asks of two grants are
- * apart by the pause at least. The moments at which the transports were started are later, each by the time that the answer took to come back, which a
- * loaded machine makes long and unlike from one request to the next (a pause of 100 ms was measured as 94 between two starts).
- */
-class Granting implements Turns {
-  constructor(
-    private readonly turns: Turns,
-    private readonly granted: { address: string; at: number }[]
-  ) {}
-
-  async take(ask: TurnAsk): Promise<TurnAnswer> {
-    const answer = await this.turns.take(ask)
-    if (answer.granted) this.granted.push({ address: answer.address, at: ask.now })
-    return answer
-  }
-
-  release(ticket: TurnTicket, address: string): Promise<void> {
-    return this.turns.release(ticket, address)
-  }
-
-  leave(ticket: TurnTicket): Promise<void> {
-    return this.turns.leave(ticket)
-  }
-
-  pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
-    return this.turns.pause(ticket, address, untilMs)
-  }
-
-  pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
-    return this.turns.pausedUntil(ticket, address, now)
-  }
-}
-
 describe('the door of the outside sources on a real Redis', () => {
   const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
   let prefix: string
@@ -82,7 +49,7 @@ describe('the door of the outside sources on a real Redis', () => {
   /** The moments at which each address was asked, in order. */
   let starts: { address: string; at: number; order: number }[]
   /** The turns that were granted, with the moment each was asked for. */
-  let granted: { address: string; at: number }[]
+  let granted: Grant[]
   let limit: SourceLimit
 
   const transportAt = (address: string, stay = 0): OutsideTransport => ({
@@ -104,7 +71,7 @@ describe('the door of the outside sources on a real Redis', () => {
     closers.push(() => shared.close())
     return new OutsideDoor({
       limits: { limitOf: () => Promise.resolve(limit) },
-      turns: new Granting(turns ?? shared, granted),
+      turns: new GrantingTurns(turns ?? shared, granted),
       choice: { candidatesOf: () => transports },
       observer: UNOBSERVED
     })
