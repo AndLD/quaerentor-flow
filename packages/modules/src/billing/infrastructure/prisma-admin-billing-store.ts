@@ -42,6 +42,12 @@ const subscriptionIdOf = (event: Prisma.JsonValue): string => {
   return typeof told?.subscriptionId === 'string' ? told.subscriptionId : ''
 }
 
+/**
+ * A part of an email as a pattern of `ILIKE` that means just those letters: the database's `contains` takes `%` and `_` for wildcards, so that a
+ * search for `%%%` would list everyone, and the search asks for at least three letters so that it never does.
+ */
+const lettersOf = (part: string): string => part.replace(/[\\%_]/g, (letter) => `\\${letter}`)
+
 /** The billing as the admins' page reads it, from the tables of the subscriptions, the users and the events. */
 export class PrismaAdminBillingStore implements AdminBillingStore {
   constructor(private readonly database: Database) {}
@@ -52,7 +58,7 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
       where: {
         mode,
         ...(state !== undefined && { state }),
-        ...(email !== undefined && { user: { email: { contains: email, mode: 'insensitive' } } }),
+        ...(email !== undefined && { user: { email: { contains: lettersOf(email), mode: 'insensitive' } } }),
         ...(after !== undefined && {
           OR: [{ startedAt: { lt: after.startedAt } }, { startedAt: after.startedAt, id: { lt: after.id } }]
         })
