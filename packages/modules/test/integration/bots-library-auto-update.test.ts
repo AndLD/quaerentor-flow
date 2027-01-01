@@ -592,14 +592,21 @@ describe('a bot in the library that follows the sources its runs find', () => {
       else if (order === 'b') await inOrder(database, BOT, unmark(hidden), foundBy(run, site.id), following())
       else await inOrder(database, BOT, foundBy(run, site.id), unmark(hidden), following())
 
-      // The site that a run found is public when the update came before the user's change, and waits with it otherwise; the one the user unmarked never
-      // reaches the public until the press
-      expect(await publicSites()).toEqual(order === 'a' ? ['found.example'] : [])
+      // The order that the three took at the row is read from what they wrote, and not taken from the order they were started in: the database lets the
+      // first of them take the row first, but two that wait behind one that changes it take it in the order that the machine runs them (I-250). Whatever the
+      // order was, the site that a run found is public when the update came after it and before the user's change, and waits with that change otherwise; the
+      // one the user unmarked never reaches the public until the press
+      const versions = await database.botVersion.findMany({ where: { botId: BOT }, orderBy: { version: 'asc' } })
+      expect(versions.map(({ author }) => author).slice(0, 2)).toEqual(['user', 'user'])
+      const found = versions.find(({ author }) => author === 'service')?.version ?? 0
+      const marked = versions.filter(({ author }) => author === 'user').at(-1)?.version ?? 0
+      expect(found).toBeGreaterThan(2)
+      expect(marked).toBeGreaterThan(2)
+      const shown = (await snapshots()).find(({ status }) => status === 'public')?.botVersion
+      const followed = found < marked && shown === found
+      expect(followed || shown === 2).toBe(true)
+      expect(await publicSites()).toEqual(followed ? ['found.example'] : [])
       expect(await publicSites()).not.toContain('hidden.example')
-      const authors = (await database.botVersion.findMany({ where: { botId: BOT }, orderBy: { version: 'asc' } })).map(
-        ({ author }) => author
-      )
-      expect(authors).toEqual(order === 'b' ? ['user', 'user', 'user', 'service'] : ['user', 'user', 'service', 'user'])
 
       await library.updateSnapshot(ANN, BOT)
 

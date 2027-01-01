@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import { apiErrorSchema } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import { SUPER_ADMIN_ROLE_ID } from '@quaerentor/modules/access'
+import { FAILED_SIGN_INS, type FailedSignIns } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { createApp } from '../../src/create-app.js'
@@ -23,6 +24,8 @@ describe('the refused sign-ins through the API', () => {
   let database: Database
   let url: string
   let drop: () => Promise<void>
+  // The countings that the answers did not wait for, each kept from its start until it is done
+  const counting: Array<Promise<void>> = []
   let annId = ''
   let adminId = ''
 
@@ -43,9 +46,9 @@ describe('the refused sign-ins through the API', () => {
     return answers
   }
 
-  // The counting is not waited for by the answer: it is read when it has settled
+  // The counting is not waited for by the answer: it is read when every counting that was started is done, and not after a time that a loaded machine may pass
   const told = async (): Promise<Array<{ params: unknown; key: string }>> => {
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    await Promise.all(counting.splice(0))
     return database.notification.findMany({
       where: { userId: adminId, kind: KIND },
       select: { params: true, key: true },
@@ -60,6 +63,13 @@ describe('the refused sign-ins through the API', () => {
     drop = test.drop
     app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), clock }))
     await app.listen(0)
+    const failures = app.get<FailedSignIns>(FAILED_SIGN_INS)
+    const refused = failures.refused.bind(failures)
+    failures.refused = (email) => {
+      const started = refused(email)
+      counting.push(started)
+      return started
+    }
     url = await app.getUrl()
     annId = (await signedIn(url, cognito, 'ann@example.com')).id
     adminId = (await signedIn(url, cognito, 'boss@example.com')).id
