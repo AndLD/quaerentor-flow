@@ -322,6 +322,10 @@ describe('the routes of the page of test payments (task 17.15)', () => {
       change: { planId: 'pro', period: 'month', offer: 'daily' }
     })
     expect(audited('end', {})).toEqual({ type: AUDIT_TARGET.TestPayments, id: null })
+    expect(audited('change', { planId: 'plus', period: 'year' })).toMatchObject({
+      change: { planId: 'plus', period: 'year' }
+    })
+    expect(audited('sendEvent', { kind: TEST_EVENT.Refund })).toMatchObject({ change: { kind: TEST_EVENT.Refund } })
   })
 
   it('hands each call to the page, and refuses as the routes of a user do', async () => {

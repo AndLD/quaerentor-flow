@@ -45,7 +45,7 @@ export class BillingJobs implements OnApplicationBootstrap {
     @Inject(PLAN_CHOICES) private readonly choices: PlanChoices,
     @Inject(SUBSCRIPTION_COMPARISON) private readonly comparison: SubscriptionComparison,
     @Inject(TEST_SUBSCRIPTION_COMPARISON) private readonly testComparison: SubscriptionComparison,
-    @Inject(TEST_PAYMENTS) private readonly testPayments: Pick<TestPayments, 'endWithoutPermission'>,
+    @Inject(TEST_PAYMENTS) private readonly testPayments: TestPayments,
     @Inject(BILLING_JOB_WARNINGS) private readonly warnings: BillingWarnings
   ) {}
 

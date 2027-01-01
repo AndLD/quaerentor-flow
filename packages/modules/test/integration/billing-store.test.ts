@@ -105,6 +105,15 @@ describe('the subscriptions in the store (task 17.3)', () => {
     await store.saveBuying(BUYING.Everyone, null, admin, now)
   })
 
+  it('confirms no use of a promo code for a checkout that is not the service’s, or that held none', async () => {
+    await store.transaction(async (unit) => {
+      await unit.confirmPromoUse('not-a-checkout', randomUUID(), PAYMENT_MODE.Live, now)
+      await unit.confirmPromoUse(randomUUID(), randomUUID(), PAYMENT_MODE.Live, now)
+    })
+
+    expect(await database.promoUse.count()).toBe(0)
+  })
+
   it('takes a checkout, its payment and a renewal, and the user’s plan follows; the mode is kept on each', async () => {
     expect(
       (await subscriptions.startCheckout({ id: ann, email: 'ann@example.com' }, { planId: 'plus', period: 'month' })).ok

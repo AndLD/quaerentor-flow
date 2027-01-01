@@ -7,7 +7,7 @@ import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import { GuestRoom, PrismaInvitationStore } from '../bot-invitations/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
-import { PLAN, PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
+import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
@@ -241,11 +241,12 @@ export const createSubscriptionComparison = (
           new PrismaBillingStore(database, scopeOf(test, PAYMENT_MODE.Test)),
           trials,
           {
-            plansOf: async (userId) =>
-              (await database.user.findUnique({
+            // The admin is signed in: their record is there
+            plansOf: (userId) =>
+              database.user.findUniqueOrThrow({
                 where: { id: userId },
                 select: { plan: true, planWithoutTests: true }
-              })) ?? { plan: PLAN.Free, planWithoutTests: PLAN.Free },
+              }),
             limitsOfPlan: (planId) => limits.limitsOfPlan(planOf(planId)),
             listPublic: () => catalog.listPublic()
           },
@@ -259,9 +260,8 @@ export const createSubscriptionComparison = (
                 }),
                 database.trial.findMany({ where: { kind: 'test', endedAt: null }, select: { userId: true } })
               ])
-              return [
-                ...new Set([...subscriptions, ...trials].flatMap(({ userId }) => (userId === null ? [] : [userId])))
-              ]
+              const ids = [...subscriptions, ...trials].map(({ userId }) => userId)
+              return [...new Set(ids.filter((id): id is string => id !== null))]
             },
             mayTest: async (userId) => (await access.permissionsOf(userId)).includes(PERMISSION.BillingTest)
           }

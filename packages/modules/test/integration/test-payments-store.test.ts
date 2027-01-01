@@ -138,6 +138,13 @@ describe('the test store beside the live one (task 17.15)', () => {
     expect(permissions.indexOf(PERMISSION.BillingTest)).toBe(permissions.indexOf(PERMISSION.PromosManage) + 1)
   })
 
+  it('shows an admin with no test yet no event, and counts none of theirs among those who hold a test', async () => {
+    const view = await page.view(ada)
+
+    expect(view).toMatchObject({ events: [], subscription: null, trialEndsAt: null, plan: 'free' })
+    expect(await page.endWithoutPermission()).toBe(0)
+  })
+
   it('keeps a test subscription and a live one apart: each store sees its own, and the plan is the bigger of both', async () => {
     expect((await page.checkout(ADA, { planId: 'pro', period: PLAN_PERIOD.Month, offer: null })).ok).toBe(true)
     await pay(test, testFake)
