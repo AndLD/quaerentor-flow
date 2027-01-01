@@ -3616,7 +3616,8 @@
       "test_payment_cancel": "Тестову підписку скасовано на кінець періоду",
       "test_payment_end": "Тест завершено",
       "test_payment_event": "Надіслано тестову подію",
-      "test_payment_trial": "Почато тестовий пробний період"
+      "test_payment_trial": "Почато тестовий пробний період",
+      "test_payment_customer_page": "Відкрито сторінку покупця тестового магазину"
     }
   },
   "AdminPosts": {

@@ -146,7 +146,9 @@ export const AUDIT_ACTION = {
   TestCancel: 'test_payment.cancel',
   TestEnd: 'test_payment.end',
   TestEvent: 'test_payment.event',
-  TestTrial: 'test_payment.trial'
+  TestTrial: 'test_payment.trial',
+  /** The test store's customer page opened for the admin's own test subscription (task 17.15). */
+  TestCustomerPage: 'test_payment.customer_page'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]

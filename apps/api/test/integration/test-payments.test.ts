@@ -217,6 +217,7 @@ describe('the page of test payments and the test store’s webhook (task 17.15)'
     const log = auditListSchema.parse((await call(OWNER, 'POST', '/admin/audit/search', { admin: TESTER.id })).body)
     expect(log.entries.map(({ action }) => action).reverse()).toEqual([
       AUDIT_ACTION.TestCheckout,
+      AUDIT_ACTION.TestCustomerPage,
       AUDIT_ACTION.TestChange,
       AUDIT_ACTION.TestEvent,
       AUDIT_ACTION.TestEnd

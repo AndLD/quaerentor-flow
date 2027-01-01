@@ -115,6 +115,7 @@ export class TestPaymentsController {
 
   @Post('customer-page')
   @HttpCode(200)
+  @Audited(AUDIT_ACTION.TestCustomerPage, ownTest())
   @Header('Cache-Control', 'no-store')
   customerPage(@CurrentUser() admin: User): Answer<CustomerPage> {
     return this.payments.customerPage(admin.id).then(answerOf)

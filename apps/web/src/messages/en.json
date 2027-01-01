@@ -3616,7 +3616,8 @@
       "test_payment_cancel": "Test subscription cancelled at the end of its period",
       "test_payment_end": "Test ended",
       "test_payment_event": "Test event sent",
-      "test_payment_trial": "Test trial begun"
+      "test_payment_trial": "Test trial begun",
+      "test_payment_customer_page": "Test store’s customer page opened"
     }
   },
   "AdminPosts": {

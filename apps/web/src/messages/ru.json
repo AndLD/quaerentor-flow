@@ -3616,7 +3616,8 @@
       "test_payment_cancel": "Тестовая подписка отменена на конец периода",
       "test_payment_end": "Тест завершён",
       "test_payment_event": "Отправлено тестовое событие",
-      "test_payment_trial": "Начат тестовый пробный период"
+      "test_payment_trial": "Начат тестовый пробный период",
+      "test_payment_customer_page": "Открыта страница покупателя тестового магазина"
     }
   },
   "AdminPosts": {

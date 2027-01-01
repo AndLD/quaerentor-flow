@@ -3616,7 +3616,8 @@
       "test_payment_cancel": "Testabo zum Ende des Zeitraums gekündigt",
       "test_payment_end": "Test beendet",
       "test_payment_event": "Testereignis gesendet",
-      "test_payment_trial": "Testphase begonnen"
+      "test_payment_trial": "Testphase begonnen",
+      "test_payment_customer_page": "Kundenseite des Testshops geöffnet"
     }
   },
   "AdminPosts": {

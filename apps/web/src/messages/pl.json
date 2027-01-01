@@ -3616,7 +3616,8 @@
       "test_payment_cancel": "Anulowano subskrypcję testową na koniec okresu",
       "test_payment_end": "Zakończono test",
       "test_payment_event": "Wysłano zdarzenie testowe",
-      "test_payment_trial": "Rozpoczęto testowy okres próbny"
+      "test_payment_trial": "Rozpoczęto testowy okres próbny",
+      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego"
     }
   },
   "AdminPosts": {

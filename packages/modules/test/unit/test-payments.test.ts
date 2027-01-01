@@ -307,13 +307,14 @@ describe('the routes of the page of test payments (task 17.15)', () => {
     const actionOf = (name: string): string | undefined =>
       auditedOf(Reflect.get(TestPaymentsController.prototype, name) as object)?.action
 
-    expect(['checkout', 'change', 'cancel', 'end', 'sendEvent', 'startTrial'].map(actionOf)).toEqual([
+    expect(['checkout', 'change', 'cancel', 'end', 'sendEvent', 'startTrial', 'customerPage'].map(actionOf)).toEqual([
       AUDIT_ACTION.TestCheckout,
       AUDIT_ACTION.TestChange,
       AUDIT_ACTION.TestCancel,
       AUDIT_ACTION.TestEnd,
       AUDIT_ACTION.TestEvent,
-      AUDIT_ACTION.TestTrial
+      AUDIT_ACTION.TestTrial,
+      AUDIT_ACTION.TestCustomerPage
     ])
     expect(audited('checkout', { planId: 'pro', period: 'month', offer: 'daily' })).toEqual({
       type: AUDIT_TARGET.TestPayments,
