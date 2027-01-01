@@ -5,27 +5,14 @@
 Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26 and on 2026-12-31, when it was written for another account again. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-31, evening)
+## The flow has ended (2027-01-01)
 
-The flow goes on in a **new session on the owner's second account**, since the week of account 1 stands at 99%. Nothing is half done: no worker runs, and nothing of 0.2.17 is built.
+`0.2.17` is on production since 2027-01-01 09:31, and 16.9 and 21.17 are closed by the owner's word. The work goes on in [flow 3](./flow-3-payments-and-support.handoff.md), up to `0.3.0`. This file stays, since the open points below stand nowhere else: the next orchestrator reads "The orchestrator's own ways" and "The cut of a release" here, and takes a point out when it becomes an issue or is settled.
 
-- **The owner's word, of 2026-12-31 18:16:** "to do the checks you prevented to launch and to continue flow 6, start and cut of 0.2.17 without asking me". It ends the hold of 0.2.17: its eight tasks (I-243 to I-250, step 10v), then its cut (10w) with the merge into `main` and the deployment, on the terms of `0.2.15` and `0.2.16`: every required check green, no bypass, away from the runs of the bots, the look at production after it. It covers nothing else. The flow stops after it; **flow 3 (`0.3.0`) starts only when the owner asks**.
-- **Where it stands:** `0.2.16` is on production since 2026-12-31 09:54 (the tag `v0.2.16`), on one Lightsail machine in AWS at `https://quaerentor.com`. The old Oracle server is deleted, so there is no way back to it.
+- **New with `0.2.17`, no issue yet:** a way back tells the alarm chat the bare word `deployment_taken_back` ([note](../../migrations/0.2.17.md)); a test post that a stop gives back is dropped by `claimSend` (I-249); the route of the button that joins a channel has only the shared limit of an open route (I-243); every browser gets the whole `Admin` namespace of the messages (I-246).
+- **Do not run Deploy again on `main`** while a way back to `0.2.16` may be wanted: it makes `0.2.17` the "previous" release too.
 
-**First, the checks that were left:**
-
-1. **The runs of the evening of 2026-12-31,** from 18:06 (published, seen; `sud.ua` answers 403 to AWS, which is known): 19:06, 20:09 and 21:09, the last with the most searches of Google News, then 11:12 of each day. By the read-only access to production (the owner's leave: SSH, selects, the runners' logs; never an email, a token or a channel printed): each run published on its minute, the searches left out by source and reason, the memory of the runner. More than one search in five refused by Google News goes to the owner with a proposal.
-2. **The night's backups** of 2027-01-01 and later, by themselves at 03:15 UTC.
-3. **A restore of one backup,** by the owner, since it needs their login at Oracle and their `age` key: [section 7, step 7](../../operations/service-deployment.md#7-backups-and-the-watch) of the guide, into a scratch Postgres on their machine, never the real database. Give them the exact commands; the date goes into the log.
-4. Then the facts of the move are filled in the guide and **16.12 is closed**. 16.13 has only HSTS left (not before 2027-01-07): move it to a small task and close 16.13.
-
-**Then `0.2.17`,** by waves:
-
-- **The checks do not hold it up:** step 10v needs 10s alone, which is done. The command shows row 65 as the current one until 16.12 is closed, and that waits for the owner's restore: start row 70 (I-243, I-244, I-246 to I-249) all the same, then row 71 (I-245, I-250), and log it as a D0 decision. Read I-243 to I-250 themselves; the owner's answers are in them.
-- **Start new sessions for all of them.** The five held ones (I-243 to I-246 and the cut) belong to account 1, have built nothing and cannot be reached from another account; their worktrees (`i-243-…`, `i-244-…`, `i-245-…`, `i-246-…`, `cut-0-2-17-…`) are cleared by `worktrees-clear`, which looks before it removes, once the owner has archived those sessions. The brief of the cut names all eight ids.
-- The gate of account 2 is read anew: its stops are 95% of 5 hours and 98% of a week.
-
-**Waits for others, and holds up nothing of `0.2.17`:**
+**Waits for others:**
 
 - **AWS on the emails (16.7):** it asked for more on 2026-12-31, and the owner answered in the support case; they paste its answer. A grant: the plan of step 11 of [the guide](../../operations/identity.md) is shown to the owner before it is applied. A refusal: Resend, about 3 SP. No second request while the case is open.
 - **The preparation of flow 3** is done but for that; its state is in [flow 3](./flow-3-payments-and-support.md). The connectors of Cloudflare and Sentry belong to account 1: connect them anew only when a step needs them, and every change of DNS is shown to the owner first.
