@@ -3,10 +3,19 @@ import { messages } from '../src/i18n/messages'
 import { type AccountLanguage } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
+import { ADMIN_URL } from './support/ports'
 
 // The plans of the admin area (task 17.2), in Ukrainian and English, on the desktop and on the phone: the plans with their prices and limits, a changed price
 // that the website shows at once, a plan that is hidden or moved, the limits saved from this page, and who may open it. The plans are the service's one state,
 // which the plans page and the landing page read, so this spec runs alone, one test after another, and each test puts back what it changed.
+
+/**
+ * The store of the stand-in of Creem's API (`apps/api/test/e2e/support/backend.mjs`) is changed before the service is told of a new price, as the store's file
+ * says: it sells the Plus month at these cents, or at the catalog's price again with none.
+ */
+async function sellsAtCreem(page: Page, cents: number): Promise<void> {
+  expect((await page.request.post(`${ADMIN_URL}/?creemSells=plus-monthly&cents=${String(cents)}`)).status()).toBe(204)
+}
 
 test.describe.configure({ mode: 'serial' })
 
@@ -63,6 +72,7 @@ for (const language of LANGUAGES) {
       expect(before).toBe(true)
 
       try {
+        await sellsAtCreem(page, 400)
         await plus.getByRole('textbox', { name: words.AdminPlans.prices.month }).fill('4')
         await plus.getByRole('button', { name: words.AdminPlans.prices.save }).click()
         await expect(page.getByTestId('plan-plus-now')).toContainText('$4')
@@ -75,7 +85,9 @@ for (const language of LANGUAGES) {
         })
         expect(((await log.json()) as { entries: unknown[] }).entries.length).toBeGreaterThanOrEqual(1)
       } finally {
+        await sellsAtCreem(page, 300)
         await page.request.put('/api/admin/plans/plus/prices', { data: { monthCents: 300, yearCents: 1800 } })
+        await sellsAtCreem(page, 0)
       }
       await page.goto(`/${language}/plans`)
       await expect(page.getByText(priceLine(language, '$3', '$18'))).toBeVisible()
