@@ -271,6 +271,12 @@ export const API_ERROR_CODE = {
   SubscriptionBusy: 'subscription_busy',
   /** The payment gateway refused, or could not be reached; nothing was changed (task 17.3). */
   GatewayRefused: 'gateway_refused',
+  /** The account had its trial already: an account has one (task 17.4). */
+  TrialUsed: 'trial_used',
+  /** A trial of the account is running already (task 17.4). */
+  TrialRunning: 'trial_running',
+  /** The account holds the plan of the trial or a bigger one, so a trial would give nothing (task 17.4). */
+  TrialCovered: 'trial_covered',
   Internal: 'internal'
 } as const
 

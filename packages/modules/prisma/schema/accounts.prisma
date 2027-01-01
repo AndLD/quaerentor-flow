@@ -70,6 +70,8 @@ model User {
   planPrices           PlanPrice[]
   billingCheckouts     BillingCheckout[]
   subscriptions        Subscription[]
+  trials               Trial[]
+  trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]

@@ -3957,7 +3957,9 @@
         "terms_changed": "Les conditions, la politique de confidentialité ou l’information sur les cookies ont changé",
         "terms_change_cancelled": "Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé",
         "problem_replied": "Il y a une réponse à votre problème",
-        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration"
+        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
+        "trial_ending": "Votre essai de Pro se termine dans 3 jours",
+        "trial_last_day": "Votre essai de Pro se termine aujourd’hui"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",

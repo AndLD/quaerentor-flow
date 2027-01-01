@@ -3957,7 +3957,9 @@
         "terms_changed": "Die Nutzungsbedingungen, die Datenschutzerklärung oder der Cookie-Hinweis haben sich geändert",
         "terms_change_cancelled": "Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt",
         "problem_replied": "Es gibt eine Antwort auf Ihr Problem",
-        "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen"
+        "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen",
+        "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
+        "trial_last_day": "Ihre Testphase von Pro endet heute"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",

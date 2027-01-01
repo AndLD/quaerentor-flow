@@ -88,5 +88,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ServiceKeyNearCap]: 'Une clé du service approche de son plafond',
   [K.ServiceKeySpent]: 'Une clé du service a atteint son plafond',
   [K.AlarmEnded]: 'Une alarme du service est terminée',
+  [K.TrialEnding]: 'Votre essai de Pro se termine dans 3 jours',
+  [K.TrialLastDay]: 'Votre essai de Pro se termine aujourd’hui',
   [K.DeletionCancelled]: 'La suppression de votre compte est annulée'
 }

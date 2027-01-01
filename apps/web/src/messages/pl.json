@@ -3957,7 +3957,9 @@
         "terms_changed": "Warunki korzystania, polityka prywatności lub informacja o plikach cookie uległy zmianie",
         "terms_change_cancelled": "Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana",
         "problem_replied": "Jest odpowiedź na Twój problem",
-        "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji"
+        "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji",
+        "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
+        "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
