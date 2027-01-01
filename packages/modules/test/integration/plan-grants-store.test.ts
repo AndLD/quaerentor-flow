@@ -249,6 +249,15 @@ describe('the free subscription in the store (task 17.6)', () => {
     expect(await grants.endOverdue()).toBe(1)
   })
 
+  it('tells a user that is not there and a gift that is not in force, whatever is asked', async () => {
+    const ann = await user()
+
+    expect(await grants.of(randomUUID())).toEqual({ ok: false, error: GRANT_FAILURE.NoSuchUser })
+    expect(await grants.takeBack(randomUUID(), randomUUID())).toEqual({ ok: false, error: GRANT_FAILURE.NoSuchUser })
+    expect(await grants.takeBack(ann.id, randomUUID())).toEqual({ ok: false, error: GRANT_FAILURE.NoGrant })
+    expect(await grants.of(ann.id)).toEqual({ ok: true, value: { plan: 'free', inForce: null, history: [] } })
+  })
+
   it('turns a plan written by hand before it into a gift with no end, for a user who holds no subscription only', async () => {
     const byHand = await user()
     const paying = await user()

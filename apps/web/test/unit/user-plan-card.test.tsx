@@ -141,6 +141,50 @@ describe('the free subscription on the page of a user (task 17.6)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('pays for a plan as big as this one already')
   })
 
+  it('tells what the API refused when a plan is taken back, and a network that failed', async () => {
+    stubApi({
+      [`GET ${GRANTS_PATH}`]: () => json({ plan: 'pro', inForce: IN_FORCE, history: [IN_FORCE] }),
+      [`DELETE ${GRANTS_PATH}/${GRANT}`]: () => refusal(API_ERROR_CODE.Internal, 500)
+    })
+    const changed = render()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Take the plan back' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(changed).not.toHaveBeenCalled()
+  })
+
+  it('tells a network that failed on taking back and on giving, and says nothing after it is gone', async () => {
+    const first = stubApi({ [`GET ${GRANTS_PATH}`]: () => json({ plan: 'pro', inForce: IN_FORCE, history: [] }) })
+    const view = renderIn(
+      'en',
+      <UserPlanCard userId={USER} plan="free" plans={PLANS} timeZone="Europe/Kyiv" onChanged={jest.fn()} />
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Take the plan back' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(first.at(-1)?.method).toBe('DELETE')
+    fireEvent.click(screen.getByRole('button', { name: 'Give the plan' }))
+    await waitFor(() => {
+      expect(first.at(-1)?.method).toBe('POST')
+    })
+    view.unmount()
+  })
+
+  it('does not set what it reads after it is gone, and says so when the network fails', async () => {
+    let answer: (response: Response) => void = () => undefined
+    stubApi({ [`GET ${GRANTS_PATH}`]: () => new Promise<Response>((resolve) => (answer = resolve)) })
+    const view = renderIn(
+      'en',
+      <UserPlanCard userId={USER} plan="free" plans={PLANS} timeZone="Europe/Kyiv" onChanged={jest.fn()} />
+    )
+    view.unmount()
+    answer(json(NONE))
+    await Promise.resolve()
+
+    stubApi({})
+    render()
+    expect(await screen.findByText('The plans given could not be read.')).toBeInTheDocument()
+  })
+
   it('says so when the plans given cannot be read', async () => {
     stubApi({ [`GET ${GRANTS_PATH}`]: () => refusal(API_ERROR_CODE.Internal, 500) })
     render()
