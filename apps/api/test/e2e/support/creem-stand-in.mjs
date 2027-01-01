@@ -16,9 +16,16 @@ const escape = (text) => text.replace(/[&<>"']/g, (character) => `&#${character.
 
 /**
  * Starts a stand-in of a store: `mode` is `test` or `live`, `secret` the secret its events are signed with, `webhookUrl` the API's route of that
- * store. Answers its address and how to stop it.
+ * store, and `answerOf` what may change an answer of the API before it is sent (the prices of the catalog, task 17.7). Answers its address, its stub
+ * and how to stop it.
  */
-export async function startCreemStandIn({ port, mode, secret, webhookUrl }) {
+export async function startCreemStandIn({
+  port,
+  mode,
+  secret,
+  webhookUrl,
+  answerOf = (_path, text) => Promise.resolve(text)
+}) {
   const stub = new CreemStub(secret, () => new Date(), mode)
   const origin = `http://127.0.0.1:${String(port)}`
   /** Where the buyer of each checkout goes back to, by the stub's id of the checkout. */
@@ -62,7 +69,7 @@ export async function startCreemStandIn({ port, mode, secret, webhookUrl }) {
           headers: { 'x-api-key': String(request.headers['x-api-key'] ?? '') },
           ...(text !== '' && { body: text })
         })
-        let body = await answer.text()
+        let body = await answerOf(`${url.pathname}${url.search}`, await answer.text())
         // The checkout's page is the stand-in's own, and the buyer goes back where the checkout said
         if (request.method === 'POST' && url.pathname === '/v1/checkouts' && answer.ok) {
           const made = JSON.parse(body)
@@ -78,5 +85,5 @@ export async function startCreemStandIn({ port, mode, secret, webhookUrl }) {
       })
   })
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
-  return { url: origin, stop: () => new Promise((resolve) => server.close(resolve)) }
+  return { url: origin, stub, stop: () => new Promise((resolve) => server.close(resolve)) }
 }

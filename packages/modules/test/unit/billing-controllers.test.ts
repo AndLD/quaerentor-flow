@@ -14,6 +14,7 @@ import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import type { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
+import type { PlanChoices } from '../../src/billing/application/plan-choices.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
 import type { Trials } from '../../src/billing/application/trials.js'
 import {
@@ -83,7 +84,8 @@ describe('the routes of the subscriptions (task 17.3)', () => {
         return Promise.resolve({ open: userId !== null, unpaidRegions: [] })
       },
       startCheckout: () => Promise.resolve({ ok: true, value: { url: 'https://pay.test/1' } }),
-      mine: () => Promise.resolve({ subscription: null })
+      mine: () => Promise.resolve({ subscription: null, given: null }),
+      customerPage: () => Promise.resolve({ ok: true, value: { url: 'https://pay.test/customer' } })
     })
 
     expect(await new BillingController(subscriptions, sessionOf(ANN)).buying({ headers: {} })).toMatchObject({
@@ -97,7 +99,8 @@ describe('the routes of the subscriptions (task 17.3)', () => {
     expect(asked).toEqual([ANN.id, null, null])
     const controller = new BillingController(subscriptions, sessionOf(ANN))
     expect(await controller.checkout(ANN, { planId: 'plus', period: 'month' })).toEqual({ url: 'https://pay.test/1' })
-    expect(await controller.mine(ANN)).toEqual({ subscription: null })
+    expect(await controller.mine(ANN)).toEqual({ subscription: null, given: null })
+    expect(await controller.customerPage(ANN)).toEqual({ url: 'https://pay.test/customer' })
   })
 })
 
@@ -216,6 +219,7 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       settling('test'),
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
       { settle: () => Promise.resolve() } as unknown as Trials,
+      { settle: () => Promise.resolve() } as unknown as PlanChoices,
       {
         compareAll: () => {
           done.push('compare live')
@@ -262,6 +266,7 @@ describe('the daily comparison of both stores (tasks 17.12, 17.15)', () => {
       subscriptionsThat({}),
       {} as unknown as PlanGrants,
       {} as unknown as Trials,
+      {} as unknown as PlanChoices,
       {
         compareAll: () => {
           compared.push('live')
@@ -294,6 +299,7 @@ describe('the daily comparison of both stores (tasks 17.12, 17.15)', () => {
       subscriptionsThat({}),
       {} as unknown as PlanGrants,
       {} as unknown as Trials,
+      {} as unknown as PlanChoices,
       { compareAll: () => Promise.reject(new Error('the live store is away')) } as unknown as SubscriptionComparison,
       {
         compareAll: () => {
@@ -375,6 +381,12 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
           return Promise.resolve()
         }
       } as unknown as Trials,
+      {
+        settle: () => {
+          steps.push('choices')
+          return Promise.resolve()
+        }
+      } as unknown as PlanChoices,
       {} as unknown as SubscriptionComparison,
       {} as unknown as SubscriptionComparison,
       TESTS_ENDED,
@@ -384,6 +396,6 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
     await jobs.onApplicationBootstrap()
 
     await expect(run?.({ payload: { task: 'settle' } })).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'trials', 'settle', 'settle the test store'])
+    expect(steps).toEqual(['grants', 'trials', 'settle', 'settle the test store', 'choices'])
   })
 })

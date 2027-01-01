@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { BILLING_TASK, billingQueue } from '@quaerentor/contracts'
 import { describeError, type JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
+import { PLAN_CHOICES, type PlanChoices } from '../application/plan-choices.js'
 import { PLAN_GRANTS, type PlanGrants } from '../application/plan-grants.js'
 import { TRIALS, type Trials } from '../application/trials.js'
 import {
@@ -41,6 +42,7 @@ export class BillingJobs implements OnApplicationBootstrap {
     @Inject(TEST_SUBSCRIPTIONS) private readonly testSubscriptions: Subscriptions,
     @Inject(PLAN_GRANTS) private readonly grants: PlanGrants,
     @Inject(TRIALS) private readonly trials: Trials,
+    @Inject(PLAN_CHOICES) private readonly choices: PlanChoices,
     @Inject(SUBSCRIPTION_COMPARISON) private readonly comparison: SubscriptionComparison,
     @Inject(TEST_SUBSCRIPTION_COMPARISON) private readonly testComparison: SubscriptionComparison,
     @Inject(TEST_PAYMENTS) private readonly testPayments: Pick<TestPayments, 'endWithoutPermission'>,
@@ -84,7 +86,9 @@ export class BillingJobs implements OnApplicationBootstrap {
       // The tests of the admins who may test no more are ended, so that the test store renews nothing for them (17.15)
       () => this.testPayments.endWithoutPermission(),
       // The test store's events and waiting plans are settled apart, so that one store failing never holds the other back (17.15)
-      () => this.testSubscriptions.settle()
+      () => this.testSubscriptions.settle(),
+      // Last: what the three before lowered is applied, and what the plan allows again is given back (17.9)
+      () => this.choices.settle()
     ]) {
       await work().catch((error: unknown) => failures.push(error))
     }

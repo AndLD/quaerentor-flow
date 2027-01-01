@@ -601,7 +601,10 @@ export {
 } from './plans/grants.js'
 export {
   amountCents,
+  isBigger,
   LOWEST_PRICE_CENTS,
+  MONTHS_OF_A_YEAR,
+  monthCentsOf,
   MOST_PRICE_CENTS,
   PLAN_PERIOD,
   planPeriodSchema,
@@ -609,7 +612,8 @@ export {
   publicPriceSchema,
   publicPricesSchema,
   type PlanPeriod,
-  type PublicPrice
+  type PublicPrice,
+  type SizedPlan
 } from './plans/prices.js'
 export { type ComparisonReport, comparisonReportSchema } from './billing/comparison.js'
 export {
@@ -621,6 +625,7 @@ export {
   buyingStatusSchema,
   changeSubscriptionSchema,
   checkoutSchema,
+  customerPageSchema,
   mySubscriptionSchema,
   PAYMENT_MODE,
   paymentModeSchema,
@@ -638,6 +643,7 @@ export {
   type BuyingStatus,
   type ChangeSubscription,
   type Checkout,
+  type CustomerPage,
   type MySubscription,
   type PaymentMode,
   type SetBuying,
@@ -647,6 +653,19 @@ export {
   type UnpaidRegion,
   type WebhookReceived
 } from './billing/subscriptions.js'
+export {
+  PLAN_CHOICE_BOT_STATE,
+  planChoiceBotSchema,
+  planChoiceGuestSchema,
+  planChoiceItemSchema,
+  planChoiceLimitsSchema,
+  planChoiceSchema,
+  planChoiceTopicSchema,
+  savePlanChoiceSchema,
+  type PlanChoice,
+  type PlanChoiceBot,
+  type SavePlanChoice
+} from './billing/plan-choice.js'
 export {
   adminTrialSchema,
   myTrialSchema,

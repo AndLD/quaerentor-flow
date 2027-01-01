@@ -1,7 +1,8 @@
 import {
-  PLAN_PERIOD,
+  isBigger,
   type PaymentMode,
   type PlanPeriod,
+  type SizedPlan,
   SUBSCRIPTION_STATE,
   type SubscriptionState
 } from '@quaerentor/contracts'
@@ -60,20 +61,7 @@ export const holdsPlan = (state: SubscriptionState): boolean => state !== SUBSCR
 export const eventApplies = (subscription: StoredSubscription, occurredAt: Date): boolean =>
   holdsPlan(subscription.state) && occurredAt.getTime() >= subscription.lastEventAt.getTime()
 
-/** A plan of a period with the price of a month of that plan, which orders the plans by size. */
-export interface SizedPlan {
-  readonly monthCents: number
-  readonly period: PlanPeriod
-}
-
-/**
- * Whether a change goes to a bigger plan, which begins at once with the difference paid (billing, Payments): a plan whose month costs more, or
- * the same plan for a year instead of a month. Anything else is smaller and waits for the end of the paid period.
- */
-export function isBigger(from: SizedPlan, to: SizedPlan): boolean {
-  if (to.monthCents !== from.monthCents) return to.monthCents > from.monthCents
-  return from.period === PLAN_PERIOD.Month && to.period === PLAN_PERIOD.Year
-}
+export { isBigger, type SizedPlan }
 
 /**
  * How long before the end of the paid period a waiting smaller plan is asked of the gateway, which changes a plan at once with no charge. The

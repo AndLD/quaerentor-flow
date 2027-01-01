@@ -11,13 +11,16 @@ import {
   type TestOfferItem
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useId, useState } from 'react'
+import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
 import { SettingsCard } from '@/components/settings/settings-card'
+import { CancelCard } from '@/components/billing/cancel-card'
+import { ChangePlanCard } from '@/components/billing/change-plan-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
+import { choicesAmong } from '@/lib/billing/change-terms'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { formatUsd } from '@/lib/plans/money'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
@@ -33,8 +36,6 @@ export const browser = {
 type Action =
   | { readonly kind: 'read' }
   | { readonly kind: 'checkout'; readonly offer: TestOfferItem }
-  | { readonly kind: 'change'; readonly planId: string; readonly period: TestOfferItem['period'] }
-  | { readonly kind: 'cancel' }
   | { readonly kind: 'end' }
   | { readonly kind: 'event'; readonly event: TestEventKind }
   | { readonly kind: 'trial' }
@@ -72,12 +73,15 @@ export function TestPaymentsPanel({
   returned: boolean
 }): JSX.Element {
   const t = useTranslations('AdminTestPayments')
-  const { time } = useZonedTime(timeZone)
-  const choiceId = useId()
+  const { time, day } = useZonedTime(timeZone)
   const [view, setView] = useState(initial)
+  // The cards of the change and the cancellation (17.7) read the page again when they are done: what the server read then is shown
+  const [read, setRead] = useState(initial)
+  if (read !== initial) {
+    setRead(initial)
+    setView(initial)
+  }
   const [api] = useState(() => createApiClient())
-  const choices = view.offers.filter(({ offer }) => offer === null)
-  const [choice, setChoice] = useState(choices[0] === undefined ? '' : choiceOf(choices[0]))
   const form = useApiForm({
     schema: ACTION,
     send: (action: Action): Promise<{ data?: AdminTestPayments | Checkout; error?: unknown }> => {
@@ -88,10 +92,6 @@ export function TestPaymentsPanel({
           return api.POST('/admin/billing/test/checkout', {
             body: { planId: action.offer.planId, period: action.offer.period, offer: action.offer.offer }
           })
-        case 'change':
-          return api.PUT('/admin/billing/test/subscription', { body: { planId: action.planId, period: action.period } })
-        case 'cancel':
-          return api.DELETE('/admin/billing/test/subscription')
         case 'end':
           return api.POST('/admin/billing/test/end')
         case 'event':
@@ -112,7 +112,10 @@ export function TestPaymentsPanel({
       ? t(`offer.${offer.period}`, { plan: planName(offer.planId) })
       : t(`offer.${offer.offer}`, { plan: planName(offer.planId) })
   const held = view.subscription
-  const chosen = choices.find((each) => choiceOf(each) === choice)
+  // The plans and periods of the catalog, among which the test subscription changes by the rules of a user's (17.7)
+  const prices = view.offers.filter(({ offer }) => offer === null)
+  const names = Object.fromEntries(prices.map(({ planId }) => [planId, planName(planId)]))
+  const when = held?.periodEnd === null || held === null ? null : day(held.periodEnd)
   return (
     <div className="grid gap-6">
       <div
@@ -230,50 +233,6 @@ export function TestPaymentsPanel({
               </>
             )}
           </dl>
-          {held.state !== SUBSCRIPTION_STATE.Ending && (
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="grid w-full min-w-0 gap-1 sm:w-auto">
-                <label htmlFor={choiceId} className="text-sm font-medium">
-                  {t('changeTo')}
-                </label>
-                <select
-                  id={choiceId}
-                  value={choice}
-                  onChange={(event) => {
-                    setChoice(event.target.value)
-                  }}
-                  className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm"
-                >
-                  {choices.map((each) => (
-                    <option key={choiceOf(each)} value={choiceOf(each)}>
-                      {offerName(each)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <Button
-                className={WRAPS}
-                variant="outline"
-                disabled={form.pending || chosen === undefined}
-                onClick={() => {
-                  if (chosen !== undefined)
-                    void form.run({ kind: 'change', planId: chosen.planId, period: chosen.period })
-                }}
-              >
-                {t('change')}
-              </Button>
-              <Button
-                className={WRAPS}
-                variant="outline"
-                disabled={form.pending}
-                onClick={() => {
-                  void form.run({ kind: 'cancel' })
-                }}
-              >
-                {t('cancel')}
-              </Button>
-            </div>
-          )}
           <div className="grid gap-2">
             <p className="text-sm font-medium">{t('sendTitle')}</p>
             <div className="flex flex-wrap gap-2">
@@ -294,6 +253,19 @@ export function TestPaymentsPanel({
             </div>
           </div>
         </SettingsCard>
+      )}
+      {held !== null && held.state === SUBSCRIPTION_STATE.Active && (
+        <ChangePlanCard
+          store="test"
+          choices={choicesAmong(prices, held, true)}
+          names={names}
+          held={{ planId: held.planId, period: held.period }}
+          when={when}
+          waiting={held.next === null ? null : { ...held.next, amountCents: held.next.price.amountCents }}
+        />
+      )}
+      {held !== null && held.state !== SUBSCRIPTION_STATE.Ending && (
+        <CancelCard store="test" plan={planName(held.planId)} when={when} />
       )}
       <SettingsCard title={t('trialTitle')} lead={t('trialLead')}>
         {view.trialEndsAt === null ? (

@@ -142,3 +142,12 @@ export { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 export { coversPlan, planSize, planToHold } from './application/plan-rule.js'
 export { followPlan, type HeldPlan, PLAN_SOURCES, type PlanSource } from './infrastructure/plan-sources.js'
 export { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
+export {
+  PLAN_CHOICES,
+  PlanChoices,
+  type PlanChoiceChange,
+  type PlanChoiceEnvironment,
+  type PlanChoiceStore,
+  type StoredPlanChoice
+} from './application/plan-choices.js'
+export { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store.js'

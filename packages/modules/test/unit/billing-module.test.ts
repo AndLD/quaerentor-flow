@@ -12,7 +12,11 @@ import {
   PlanCatalog,
   SALES_REQUESTS,
   PLAN_GRANTS,
-  PlanGrants
+  PlanGrants,
+  PLAN_CHOICES,
+  PlanChoices,
+  TRIALS,
+  Trials
 } from '../../src/billing/index.js'
 import { WEBHOOK_WARNINGS as WEBHOOK_WARNINGS_TOKEN } from '../../src/billing/interfaces/webhook.controller.js'
 import type { Database } from '../../src/database/index.js'
@@ -132,5 +136,18 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
     expect((await requests.send({ name: 'Dana', email: 'dana@example.org', message: 'Hi' })).ok).toBe(true)
     expect(created).toHaveLength(1)
     expect(grants).toBeInstanceOf(PlanGrants)
+  })
+
+  it('makes what stays active when a plan shrinks, and the trials that ask for it at their end (task 17.9)', () => {
+    const limits = Object.create(UserLimits.prototype) as UserLimits
+    const notifier = { tell: () => Promise.resolve() }
+    const clock = { now: () => NOW }
+    const log = { error: () => undefined }
+
+    const choices = factory(PLAN_CHOICES)({}, limits, {}, notifier, clock, log)
+    const trials = factory(TRIALS)({}, {}, notifier, choices, clock)
+
+    expect(choices).toBeInstanceOf(PlanChoices)
+    expect(trials).toBeInstanceOf(Trials)
   })
 })

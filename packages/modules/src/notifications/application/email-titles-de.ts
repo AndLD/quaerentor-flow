@@ -88,5 +88,6 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.AlarmEnded]: 'Ein Alarm des Dienstes ist beendet',
   [K.TrialEnding]: 'Ihre Testphase von Pro endet in 3 Tagen',
   [K.TrialLastDay]: 'Ihre Testphase von Pro endet heute',
+  [K.PlanChoice]: 'Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt',
   [K.DeletionCancelled]: 'Die Löschung Ihres Kontos ist abgebrochen'
 }

@@ -20,9 +20,9 @@ Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 open
 | [17.4](./17.4.md) | Give every new user a trial: a week by default, configurable, once per person | C2 | 2 | ✅ |
 | [17.5](./17.5.md) | Add promo codes: a discount or free months, their validity and number of uses, created in the admin area and entered at the checkout | C2 | 3 | ⬜ |
 | [17.6](./17.6.md) | Let an admin give a user a free subscription, with or without an end, and take it back | C2 | 2 | ✅ |
-| [17.7](./17.7.md) | Show billing in the cabinet: the plan, the next payment, the receipts, the change of plan and the cancellation, replacing the stub pages | C2 | 3 | ⬜ |
+| [17.7](./17.7.md) | Show billing in the cabinet: the plan, the next payment, the receipts, the change of plan and the cancellation, replacing the stub pages | C2 | 3 | ✅ |
 | [17.8](./17.8.md) | Notify and report billing: the trial's end, a failed payment and a renewal told to the user; the subscriptions and payments seen by admins | C2 | 3 | ⬜ |
-| [17.9](./17.9.md) | Let a user choose what stays active when their plan shrinks (the trial's end, a smaller plan, a payment failed): the bots, the topics and every other limited setting within the new plan, the rest paused and never deleted | C2 | 3 | ⬜ |
+| [17.9](./17.9.md) | Let a user choose what stays active when their plan shrinks (the trial's end, a smaller plan, a payment failed): the bots, the topics and every other limited setting within the new plan, the rest paused and never deleted | C2 | 3 | ✅ |
 | [17.10](./17.10.md) | Add the "Contact sales" plan: its card hidden by default and shown by an admin switch, a contact form, and a custom plan an admin gives the customer | C2 | 2 | ✅ |
 | [17.11](./17.11.md) | Make the website ready for the gateway's review: the real prices, the refund policy, the terms of payment, the address of support, and a way in for the reviewer | C2 | 3 | ⬜ |
 | [17.12](./17.12.md) | Compare the subscriptions with the gateway once a day, and repair what a lost webhook left behind | C2 | 2 | ✅ |

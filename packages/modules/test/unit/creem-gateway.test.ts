@@ -171,6 +171,7 @@ describe("Creem's adapter (task 17.3)", () => {
       Promise.resolve(new Response('{"what":1}', { status: 200 }))
     )
     await expect(odd.cancel('x', 'now')).rejects.toThrow('not a subscription')
+    await expect(odd.customerPage('cus_1', 'sub_1')).rejects.toThrow("not the customer's page")
   })
 
   it('asks for the changes and the cancellations in Creem’s words', async () => {
@@ -320,6 +321,7 @@ describe('the gateways of a deployment (tasks 17.3, 17.15)', () => {
     await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.testEvent()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.customerPage()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
     expect(() => none.readEvent()).toThrow(EventRefused)

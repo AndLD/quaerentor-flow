@@ -54,9 +54,14 @@ for (const language of LANGUAGES) {
       await expect(page.getByTestId('test-events')).toContainText('checkout.completed')
       expect(await fitsDevice(page)).toBe(true)
 
-      // A bigger period begins at once
-      await page.getByLabel(words.changeTo).selectOption({ label: yearly })
-      await page.getByRole('button', { name: words.change }).click()
+      // A bigger period begins at once, by the card of the cabinet (17.7), which says what is charged before the press
+      const change = messages[language].Billing.change
+      await page
+        .getByRole('radio', { name: new RegExp(`^${pro}: `) })
+        .last()
+        .check()
+      await expect(page.getByTestId('change-terms')).toBeVisible()
+      await page.getByRole('button', { name: change.submit }).click()
       await expect(page.getByTestId('test-subscription')).toContainText(yearly)
 
       // What a test card cannot bring: a failed renewal, through the handling of a webhook, marked as made here

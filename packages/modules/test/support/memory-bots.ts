@@ -1,3 +1,4 @@
+import { NO_RESTS, type PlanRests } from '../../src/bots/domain/plan-rests.js'
 import {
   type BotConfiguration,
   type BotState,
@@ -214,5 +215,12 @@ export class MemoryBots implements BotRepository {
     const bot = this.bots.get(botId)
     if (bot?.version === version) return Promise.resolve(bot.configuration)
     return Promise.resolve(this.passed.get(`${botId}/${String(version)}`) ?? null)
+  }
+
+  /** The rests a test sets for a bot with `rest` (task 17.9); none by default. */
+  readonly rests = new Map<string, PlanRests>()
+
+  restsOf(botId: string): Promise<PlanRests> {
+    return Promise.resolve(this.rests.get(botId) ?? NO_RESTS)
   }
 }

@@ -132,7 +132,7 @@ export class WritingStage {
     let named: (reason: string) => string = (reason) => reason
     let configuration: BotConfiguration | null = null
     try {
-      configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+      configuration = await this.bots.configurationToRun(run.botId, run.botVersion, run.createdAt)
       if (configuration === null || run.timeWindow === undefined)
         throw new WritingFailed('the run has no configuration or window')
       const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)

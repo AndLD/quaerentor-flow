@@ -21,6 +21,7 @@ import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
 import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+import { CREEM_PRODUCTS } from '../../../../../packages/modules/test/support/creem-stub.ts'
 import { RunServices } from './run-services.mjs'
 import { startCreemStandIn } from './creem-stand-in.mjs'
 import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
@@ -31,11 +32,11 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 // The address the browser opens the site at, which a sign-in with Google comes back to
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
-const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
-const CREEM_LIVE_PORT = Number(process.env.E2E_CREEM_LIVE_PORT ?? '3108')
+// The stand-ins of Creem's live store (task 17.7) and of its test store (task 17.15), each with the secret of its own webhook
+const CREEM_PORT = Number(process.env.E2E_CREEM_PORT ?? '3107')
 const CREEM_TEST_PORT = Number(process.env.E2E_CREEM_TEST_PORT ?? '3109')
-/** The secrets of the stand-ins' webhooks (task 17.15): each store signs with its own, as in a deployment. */
 const CREEM_SECRETS = { live: 'whsec_e2e_live', test: 'whsec_e2e_test' }
+const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
 /** The service's own Telegram bot of the stubs. */
 const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
 /** The runner group that the specs' runner takes; a bot is in the default one until a spec moves it. */
@@ -111,21 +112,6 @@ try {
   stoppers.push(() => files.stop())
   const services = await new RunServices().start()
   stoppers.push(() => services.stop())
-  // Creem's two stores, each a stand-in of its own with its own secret, whose pay page sends the event to the API's route of that store (17.15)
-  const creemLive = await startCreemStandIn({
-    port: CREEM_LIVE_PORT,
-    mode: 'live',
-    secret: CREEM_SECRETS.live,
-    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook`
-  })
-  stoppers.push(() => creemLive.stop())
-  const creemTest = await startCreemStandIn({
-    port: CREEM_TEST_PORT,
-    mode: 'test',
-    secret: CREEM_SECRETS.test,
-    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook/test`
-  })
-  stoppers.push(() => creemTest.stop())
   const secrets = generateSecretKeyPair('web-e2e')
   const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
   stoppers.push(() => postgres.stop())
@@ -141,6 +127,92 @@ try {
   stoppers.push(() => db.$disconnect())
   const queue = new BullMqJobQueue(redis.getConnectionUrl())
   stoppers.push(() => queue.close())
+  // Creem's two stores as the documentation shows them, in memory (tasks 17.7, 17.15), each a stand-in of its own with its own secret: a spec brings a
+  // subscription in by a signed event, as Creem would, and changes and cancels it on the page; the page of a checkout pays it with no field of a card and
+  // sends the event to the API's route of that store. Nothing of it is a real store's
+  /**
+   * The store of the stand-in sells each product at the price the service's catalog has now, as a store kept in step with the catalog would (the file
+   * `deploy/creem` says how it is kept): the specs of the plans change a price and put it back, and the adapter refuses a price that its store does not
+   * sell, which its own tests check.
+   */
+  const creemSells = new Map()
+  const withCatalogPrices = async (path, text) => {
+    if (!(path ?? '').startsWith('/v1/products/search')) return text
+    const found = JSON.parse(text)
+    for (const item of found.items) {
+      const [planId, period] = String(item.external_id).split('-')
+      const price = await db.planPrice.findFirst({
+        where: { planId, period: period === 'yearly' ? 'year' : 'month', retiredAt: null }
+      })
+      if (price !== null) item.price = price.amountCents
+      // A price that a spec is about to set: the store is changed first, as its file says, then the service is told
+      const set = creemSells.get(item.external_id)
+      if (set !== undefined) item.price = set
+    }
+    return JSON.stringify(found)
+  }
+  const creemLive = await startCreemStandIn({
+    port: CREEM_PORT,
+    mode: 'live',
+    secret: CREEM_SECRETS.live,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook`,
+    answerOf: withCatalogPrices
+  })
+  stoppers.push(() => creemLive.stop())
+  const creemTest = await startCreemStandIn({
+    port: CREEM_TEST_PORT,
+    mode: 'test',
+    secret: CREEM_SECRETS.test,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook/test`,
+    answerOf: withCatalogPrices
+  })
+  stoppers.push(() => creemTest.stop())
+  const creem = creemLive.stub
+  /**
+   * An account buys a plan at Creem as a buyer would: a checkout of the service, paid there, and the signed event that Creem sends, posted to the API's
+   * webhook; the answer is the subscription's id at Creem, once the API has made the subscription.
+   */
+  const subscribeAtCreem = async (email, planId, period) => {
+    const user = await db.user.findFirstOrThrow({ where: { email } })
+    const price = await db.planPrice.findFirstOrThrow({ where: { planId, period, retiredAt: null } })
+    const key = `${planId}-${period === 'month' ? 'monthly' : 'yearly'}`
+    const product = CREEM_PRODUCTS.find(({ external_id: each }) => each === key)
+    const checkoutId = randomUUID()
+    await creem.send('http://creem.stub/v1/checkouts', {
+      method: 'POST',
+      headers: { 'x-api-key': 'of-the-specs' },
+      body: JSON.stringify({
+        request_id: checkoutId,
+        product_id: product.id,
+        customer: { email },
+        success_url: `${SITE_URL}/plans?checkout=done`,
+        metadata: { checkoutId }
+      })
+    })
+    await db.billingCheckout.create({
+      data: {
+        id: checkoutId,
+        userId: user.id,
+        priceId: price.id,
+        gateway: 'creem',
+        mode: 'live',
+        createdAt: new Date()
+      }
+    })
+    const { body, headers } = creem.pay(checkoutId)
+    const sent = await fetch(`http://127.0.0.1:${API_PORT}/api/billing/webhook`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body
+    })
+    if (!sent.ok) throw new Error(`The webhook answered ${String(sent.status)}`)
+    for (let tries = 0; tries < 100; tries += 1) {
+      const made = await db.subscription.findFirst({ where: { userId: user.id } })
+      if (made !== null) return made.gatewaySubscriptionId
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    throw new Error('The API made no subscription of the event')
+  }
   const admin = createServer((request, response) => {
     const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const token = query.get('sentBy')
@@ -219,6 +291,23 @@ try {
           () => response.writeHead(204).end(),
           (error) => response.writeHead(500).end(String(error))
         )
+      return
+    }
+    // The store of the stand-in sells a product at another price than the catalog's, or (with no `cents`) at the catalog's again (task 17.7)
+    const sells = query.get('creemSells')
+    if (sells !== null) {
+      const cents = Number(query.get('cents') ?? '0')
+      if (cents > 0) creemSells.set(sells, cents)
+      else creemSells.delete(sells)
+      response.writeHead(204).end()
+      return
+    }
+    const subscriber = query.get('creemSubscribe')
+    if (subscriber !== null) {
+      subscribeAtCreem(subscriber, query.get('plan') ?? 'plus', query.get('period') ?? 'month').then(
+        (id) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id })),
+        (error) => response.writeHead(500).end(String(error))
+      )
       return
     }
     const raise = async () => {

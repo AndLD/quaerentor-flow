@@ -8,6 +8,7 @@ import {
   TEST_EVENT
 } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
 import TestPaymentsPage from '../../src/app/[locale]/admin/test-payments/page'
 import { browser, TestPaymentsPanel } from '../../src/components/admin/test-payments-panel'
 import { LOCALES } from '../../src/i18n/locales'
@@ -80,8 +81,9 @@ const HOLDING: AdminTestPayments = {
     period: 'month',
     state: 'active',
     mode: 'test',
+    price: { amountCents: 200, currency: 'USD' },
     periodEnd: '2027-02-19T12:00:00.000Z',
-    next: { planId: 'plus', period: 'month' },
+    next: { planId: 'plus', period: 'month', price: { amountCents: 300, currency: 'USD' } },
     testOffer: 'daily'
   },
   events: [
@@ -139,7 +141,7 @@ describe('the page of test payments (task 17.15)', () => {
     goTo.mockRestore()
   })
 
-  it('shows the test subscription, changes it, sends a failed renewal and ends the test at one press', async () => {
+  it('shows the test subscription, changes it with the cabinet’s card, sends a failed renewal and ends the test at one press', async () => {
     const asked = stubApi({
       'PUT /api/admin/billing/test/subscription': () =>
         json({ ...HOLDING, subscription: { ...HOLDING.subscription, planId: 'plus' } }),
@@ -147,30 +149,42 @@ describe('the page of test payments (task 17.15)', () => {
         json({ ...HOLDING, subscription: { ...HOLDING.subscription, state: 'pastDue' } }),
       'POST /api/admin/billing/test/end': () => json(NOTHING_YET)
     })
-    renderIn('en', <TestPaymentsPanel initial={HOLDING} timeZone={ZONE} returned={false} />)
+    const { rerender } = renderIn('en', <TestPaymentsPanel initial={HOLDING} timeZone={ZONE} returned={false} />)
 
     expect(screen.getByTestId('test-subscription')).toHaveTextContent('Pro, daily (test store only)')
     expect(screen.getByTestId('test-lower-after')).toHaveTextContent('Bots, Topics in a bot')
     const events = within(screen.getByTestId('test-events'))
     expect(events.getByText('made here')).toBeInTheDocument()
     expect(events.getByText(/not handled yet/)).toBeInTheDocument()
+    // The change of the cabinet (17.7), which says what is charged before the press and acts on the test subscription
+    expect(screen.getByTestId('waiting-change')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Change to' }), { target: { value: 'plus/month' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Change the plan' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Pro: $42 a year' }))
+    expect(screen.getByTestId('change-terms')).toHaveTextContent('It begins at once')
+    fireEvent.click(screen.getByRole('button', { name: 'Change my plan' }))
     await waitFor(() => {
-      expect(screen.getByTestId('test-subscription')).toHaveTextContent('Plus, daily')
+      expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year' })
     })
-    expect(asked[0]?.body).toEqual({ planId: 'plus', period: 'month' })
+    // The page is read again, and the panel shows what the server read
+    const yearly: AdminTestPayments = {
+      ...HOLDING,
+      subscription: { ...HOLDING.subscription, period: 'year' } as AdminTestPayments['subscription']
+    }
+    rerender(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <TestPaymentsPanel initial={yearly} timeZone={ZONE} returned={false} />
+      </NextIntlClientProvider>
+    )
+    await waitFor(() => {
+      expect(screen.getByTestId('test-subscription')).toHaveTextContent('Pro, daily')
+    })
 
-    // The press waits until the one before it has ended
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'A failed renewal' })).toBeEnabled()
-    })
     fireEvent.click(screen.getByRole('button', { name: 'A failed renewal' }))
     await waitFor(() => {
       expect(screen.getByTestId('test-subscription-state')).toHaveTextContent('A renewal failed')
     })
     expect(asked[1]?.body).toEqual({ kind: TEST_EVENT.Failed })
+    expect(screen.queryByRole('button', { name: 'Change my plan' })).not.toBeInTheDocument()
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'End the test now' })).toBeEnabled()
@@ -181,8 +195,8 @@ describe('the page of test payments (task 17.15)', () => {
     })
   })
 
-  it('cancels at the end of the period, begins a test trial, reads again after the store and says a refusal', async () => {
-    stubApi({
+  it('cancels the test subscription in two presses, begins a test trial, reads again after the store and says a refusal', async () => {
+    const asked = stubApi({
       'DELETE /api/admin/billing/test/subscription': () =>
         json({ ...HOLDING, subscription: { ...HOLDING.subscription, state: 'ending', next: null } }),
       'POST /api/admin/billing/test/trial': () => refusal(API_ERROR_CODE.TrialRunning, 409),
@@ -190,21 +204,19 @@ describe('the page of test payments (task 17.15)', () => {
     })
     renderIn('en', <TestPaymentsPanel initial={HOLDING} timeZone={ZONE} returned />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel at the end of the period' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel my plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel the plan' }))
     await waitFor(() => {
-      expect(screen.getByTestId('test-subscription-state')).toHaveTextContent('Ends at the end of the period')
+      expect(
+        asked.some(({ method, path }) => method === 'DELETE' && path.endsWith('/admin/billing/test/subscription'))
+      ).toBe(true)
     })
-    expect(screen.queryByRole('button', { name: 'Change the plan' })).not.toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Begin a test trial' })).toBeEnabled()
-    })
     fireEvent.click(screen.getByRole('button', { name: 'Begin a test trial' }))
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument()
     })
 
-    expect(screen.getByRole('status')).toHaveTextContent('You are back from the test store')
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Read again' })).toBeEnabled()
     })
@@ -212,6 +224,7 @@ describe('the page of test payments (task 17.15)', () => {
     await waitFor(() => {
       expect(screen.getByTestId('test-trial')).toHaveTextContent('A test trial runs until')
     })
+    expect(screen.getByRole('status')).toHaveTextContent('You are back from the test store')
   })
 
   it('says when no test store is set, and buys nothing then', () => {

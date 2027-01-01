@@ -1,6 +1,7 @@
 import { PAYMENT_MODE, TRIAL_PLAN } from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { planToHold } from '../application/plan-rule.js'
+import { PLAN } from '../../plans/index.js'
+import { planSize, planToHold } from '../application/plan-rule.js'
 
 type Transaction = Prisma.TransactionClient
 
@@ -55,12 +56,18 @@ export const PLAN_SOURCES: readonly PlanSource[] = [subscriptionPlans, givenPlan
  * wrote. The user's record is locked first, so that two such changes at once read each other's sources and the later write is the right one.
  */
 export async function followPlan(transaction: Transaction, userId: string, at: Date): Promise<string> {
-  await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+  const [before] = await transaction.$queryRaw<
+    { plan_without_tests: string }[]
+  >`select plan_without_tests from users where id = ${userId}::uuid for update`
   const held = await heldPlans(transaction, userId, at)
   const plan = planToHold(held.map(({ planId }) => planId))
-  // The plan without the tests is kept beside it: the page of test payments shows it, and a shrink (17.9) is judged on it, so a test's end pauses nothing
+  // The plan without the tests is kept beside it: the page of test payments shows it, and a shrink is judged on it, so that a test's start, change
+  // or end pauses nothing (17.15); what is paused follows the limits the account holds, the test's included
   const planWithoutTests = planToHold(held.filter(({ test }) => !test).map(({ planId }) => planId))
   await transaction.user.updateMany({ where: { id: userId }, data: { plan, planWithoutTests } })
+  const from = before?.plan_without_tests
+  if (from !== undefined && from !== PLAN.Custom && planSize(planWithoutTests) < planSize(from))
+    await markShrink(transaction, userId, from, planWithoutTests, at)
   return plan
 }
 
@@ -68,4 +75,24 @@ async function heldPlans(transaction: Transaction, userId: string, at: Date): Pr
   const held: HeldPlan[] = []
   for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
   return held
+}
+
+/**
+ * **The one place every way a plan shrinks leads to** (task 17.9): a trial's end, a subscription that ended or went to a smaller plan, a given plan taken back
+ * or ended, a refund all lower the plan here, so this notes it, in the same transaction, and `PlanChoices` turns the note into what is paused. A plan that
+ * stays or grows writes nothing, so an account whose plan did not shrink is never touched, also not by the first start after a deployment.
+ */
+async function markShrink(
+  transaction: Transaction,
+  userId: string,
+  fromPlan: string,
+  toPlan: string,
+  at: Date
+): Promise<void> {
+  await transaction.planChoice.upsert({
+    where: { userId },
+    create: { userId, fromPlan, toPlan, shrunkAt: at },
+    // A later shrink over an earlier one that is still open applies again; what the user chose before stays
+    update: { toPlan, shrunkAt: at, appliedAt: null }
+  })
 }

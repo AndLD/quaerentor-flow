@@ -91,6 +91,7 @@ export class CreemStub {
   /** The status of the transaction of a subscription when it is not `paid`: a refund and a dispute leave it here, whatever of them is delivered. */
   readonly transactionStatus = new Map<string, string>()
 
+  // No parameter property: the end-to-end backend loads this file as Node strips its types, which takes none
   readonly secret: string
   private readonly now: () => Date
   /** The mode it answers in; field by field, so that Node runs the file by type stripping in the end-to-end backend (17.15). */
@@ -133,7 +134,13 @@ export class CreemStub {
       const key = url.searchParams.get('external_id')
       return answer(200, {
         items: this.products.filter((product) => key === null || product.external_id === key),
-        pagination: { total_records: 4, total_pages: 1, current_page: 1, next_page: null, prev_page: null }
+        pagination: {
+          total_records: this.products.length,
+          total_pages: 1,
+          current_page: 1,
+          next_page: null,
+          prev_page: null
+        }
       })
     }
     if (method === 'POST' && url.pathname === '/v1/checkouts') {
@@ -155,7 +162,7 @@ export class CreemStub {
         status: 'pending',
         request_id: body['request_id'],
         product,
-        checkout_url: `https://creem.io/test/checkout/${product.id}/${id}`,
+        checkout_url: `https://creem.io/${this.mode === 'test' ? 'test/' : ''}checkout/${product.id}/${id}`,
         success_url: body['success_url'],
         metadata: body['metadata']
       })
@@ -173,6 +180,18 @@ export class CreemStub {
         subscription.canceled_at = this.now().toISOString()
       }
       return answer(200, subscription)
+    }
+    if (method === 'POST' && url.pathname === '/v1/customers/billing') {
+      const subscription = this.subscriptions.get(
+        typeof body['subscription_id'] === 'string' ? body['subscription_id'] : ''
+      )
+      if (subscription === undefined || subscription.customer.id !== body['customer_id']) {
+        return answer(404, { message: 'Customer not found' })
+      }
+      return answer(200, {
+        customer_portal_link: `https://creem.io/${this.mode === 'test' ? 'test/' : ''}my-orders/login/${subscription.customer.id}`,
+        expires_at: new Date(this.now().getTime() + 60 * 60 * 1000).toISOString()
+      })
     }
     if (method === 'GET' && url.pathname === '/v1/transactions/search') return this.transactions(url)
     if (method === 'GET' && url.pathname === '/v1/subscriptions/search') return this.subscriptionList(url)
@@ -204,7 +223,7 @@ export class CreemStub {
     return answer(200, {
       items: all.slice(from, from + this.transactionsPerPage).map((each) => ({
         ...each,
-        mode: 'test',
+        mode: this.mode,
         status: this.transactionStatus.get(String(each.subscription)) ?? 'paid'
       })),
       pagination: {
