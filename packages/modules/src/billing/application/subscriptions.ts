@@ -2,9 +2,13 @@ import {
   type BuyingStatus,
   type Checkout,
   type MySubscription,
+  PAYMENT_MODE,
+  type PaymentMode,
   PLAN_PERIOD,
   type Subscription,
   SUBSCRIPTION_STATE,
+  type TestEventKind,
+  type TestOffer,
   UNPAID_REGIONS
 } from '@quaerentor/contracts'
 import { type Clock, describeError, failed, type Result, succeeded } from '@quaerentor/kernel'
@@ -54,8 +58,11 @@ type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' 
 /** The months of a year, by which a yearly price is sized against a monthly one. */
 const MONTHS_OF_A_YEAR = 12
 
-/** The token of `Subscriptions` among the providers. */
+/** The token of `Subscriptions` among the providers: those of the live store, which the users buy through. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
+
+/** The token of the subscriptions of the gateway's test store (17.15), which the page of test payments alone reaches. */
+export const TEST_SUBSCRIPTIONS = Symbol('TestSubscriptions')
 
 /** Why a user's request about a subscription was refused. */
 export const BILLING_REFUSAL = {
@@ -81,6 +88,17 @@ export interface Buyer {
 export interface BillingSettings {
   /** Where the buyer comes back to after paying: the website's address and the path of the plans page. */
   readonly returnUrl: string
+  /** Where an admin comes back to after a test payment: the page of test payments (17.15). */
+  readonly testReturnUrl: string
+}
+
+/**
+ * The settings of the subscriptions of one store: its mode, which every subscription, checkout and event of it records (17.15), and where the
+ * buyer comes back to.
+ */
+export interface StoreSettings {
+  readonly mode: PaymentMode
+  readonly returnUrl: string
 }
 
 /** What a warning is written to. */
@@ -104,7 +122,7 @@ export class Subscriptions {
     private readonly gateway: PaymentGateway,
     private readonly catalog: Pick<PlanCatalog, 'currentPrice' | 'priceById'>,
     private readonly buying: Pick<BuyingSwitch, 'isOpenFor'>,
-    private readonly settings: BillingSettings,
+    private readonly settings: StoreSettings,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly warnings: BillingWarnings
@@ -124,15 +142,27 @@ export class Subscriptions {
     return { subscription: held === undefined ? null : await this.answerOf(held) }
   }
 
+  /** The mode of the store these subscriptions are taken through. */
+  get mode(): PaymentMode {
+    return this.settings.mode
+  }
+
   /**
    * Makes the gateway's checkout of a plan for a period at its current price: refused while buying is not open for the user, when they hold a
-   * plan already (it is changed instead), and for a plan or a period with no current price.
+   * plan already (it is changed instead), and for a plan or a period with no current price. A daily product of the test store (`testOffer`, a
+   * monthly plan's) is sold by the test store alone.
    */
-  async startCheckout(buyer: Buyer, plan: PlanAndPeriod): Promise<Result<Checkout, BillingRefusal>> {
+  async startCheckout(
+    buyer: Buyer,
+    plan: PlanAndPeriod,
+    testOffer: TestOffer | null = null
+  ): Promise<Result<Checkout, BillingRefusal>> {
     if (!(await this.buying.isOpenFor(buyer.id))) return failed(BILLING_REFUSAL.BuyingClosed)
     if ((await this.store.heldBy(buyer.id)).length > 0) return failed(BILLING_REFUSAL.SubscriptionExists)
     if (await this.coveredByGift(buyer.id, plan.planId)) return failed(BILLING_REFUSAL.PlanGiven)
-    const price = await this.catalog.currentPrice(plan.planId, plan.period)
+    // A daily product is of the test store alone, and gives a monthly plan; its checkout records the plan's price of a month
+    const offerRefused = testOffer !== null && (this.mode !== PAYMENT_MODE.Test || plan.period !== PLAN_PERIOD.Month)
+    const price = offerRefused ? null : await this.catalog.currentPrice(plan.planId, plan.period)
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     const checkoutId = this.newId()
     try {
@@ -143,7 +173,8 @@ export class Subscriptions {
         amountCents: price.amountCents,
         currency: price.currency,
         email: buyer.email,
-        returnUrl: this.settings.returnUrl
+        returnUrl: this.settings.returnUrl,
+        testOffer
       })
       await this.store.keepCheckout({
         id: checkoutId,
@@ -227,9 +258,51 @@ export class Subscriptions {
       } catch (error) {
         // A subscription that the gateway ended already (a lost event) is refused a second cancellation: it is ended here too
         const there = await this.gateway.readSubscription(held.gatewaySubscriptionId).catch(() => undefined)
-        if (there === undefined || (there !== null && holdsPlan(there.state))) throw error
+        const gone = there === null || (there !== undefined && !holdsPlan(there.state))
+        // A test subscription charges no real money: a refusal of the test store never holds a deletion back
+        if (!gone && this.mode !== PAYMENT_MODE.Test) throw error
+        if (!gone)
+          this.warnings.warn(
+            `The test subscription ${held.id} was not cancelled at the test store: ${describeError(error)}`
+          )
       }
       await this.end(held, END_REASON.Deletion)
+    }
+  }
+
+  /**
+   * Ends the admin's test subscriptions at once, at the test store and here, so that the account is back on the plan it held without them (17.15);
+   * a refusal of the test store is only written, since no real money is charged there. Refused outside the test store.
+   */
+  async endTest(userId: string): Promise<Result<MySubscription, BillingRefusal>> {
+    if (this.mode !== PAYMENT_MODE.Test) return failed(BILLING_REFUSAL.NotFound)
+    for (const found of await this.store.heldBy(userId)) {
+      await this.exclusive(found, async (held) => {
+        if (held === null) return
+        await this.gateway.cancel(held.gatewaySubscriptionId, CANCEL_WHEN.Now).catch((error: unknown) => {
+          this.warnings.warn(
+            `The test subscription ${held.id} was not cancelled at the test store: ${describeError(error)}`
+          )
+        })
+        await this.end(held, END_REASON.TestEnded)
+      })
+    }
+    return succeeded(await this.mine(userId))
+  }
+
+  /**
+   * Sends, for the admin's own test subscription, an event that a test card cannot bring about (17.15), made by the gateway's adapter in the
+   * gateway's shape and signed as the gateway signs: it is taken by `receive` and `handle`, as a webhook is. Refused outside the test store and
+   * for an admin with no test subscription.
+   */
+  async sendTestEvent(userId: string, kind: TestEventKind): Promise<Result<EventOutcome | null, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (this.mode !== PAYMENT_MODE.Test || held === undefined) return failed(BILLING_REFUSAL.NotFound)
+    try {
+      const call = await this.gateway.testEvent(held.gatewaySubscriptionId, kind, this.clock.now())
+      return succeeded(await this.handle(await this.receive(call.body, call.headers)))
+    } catch (error) {
+      return this.refusedBy(error)
     }
   }
 

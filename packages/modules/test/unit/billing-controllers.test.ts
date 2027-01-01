@@ -119,7 +119,9 @@ describe('the route of the webhook (task 17.3)', () => {
       }
     })
     const webhook = (answers: object): WebhookController =>
-      new WebhookController(subscriptionsThat(answers), { warn: (message) => void warnings.push(message) })
+      new WebhookController(subscriptionsThat(answers), subscriptionsThat({ hasGateway: false }), {
+        warn: (message: string) => void warnings.push(message)
+      })
     const request = (rawBody: Buffer | undefined, headers: Record<string, string | string[]> = {}): never =>
       ({ rawBody, headers }) as never
 
@@ -160,7 +162,7 @@ describe('the admin route of the switch of buying (task 17.3)', () => {
 
   it('sets the switch, refuses a tag that is not there with 404, and is audited with the setting', async () => {
     const controller = new AdminBuyingController(
-      new BuyingSwitch(new MemoryBilling(), tags, { now: () => new Date(0) })
+      new BuyingSwitch(new MemoryBilling(), tags, { now: () => new Date(0) }, true)
     )
 
     expect((await controller.read()).position).toBe(BUYING.Closed)
@@ -192,14 +194,16 @@ describe('the job of the billing (task 17.3)', () => {
       }
     } as unknown as JobQueue
     let settled = 0
+    const settling = subscriptionsThat({
+      settle: () => {
+        settled++
+        return Promise.resolve()
+      }
+    })
     const jobs = new BillingJobs(
       queue,
-      subscriptionsThat({
-        settle: () => {
-          settled++
-          return Promise.resolve()
-        }
-      }),
+      settling,
+      settling,
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
       { settle: () => Promise.resolve() } as unknown as Trials
     )
@@ -209,7 +213,8 @@ describe('the job of the billing (task 17.3)', () => {
     await run?.()
 
     expect(scheduled).toEqual([[billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }]])
-    expect(settled).toBe(1)
+    // The live store and the test store, each in its turn (17.15)
+    expect(settled).toBe(2)
   })
 
   it('ends the plans given and the trials whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
@@ -229,6 +234,12 @@ describe('the job of the billing (task 17.3)', () => {
           return Promise.resolve()
         }
       }),
+      subscriptionsThat({
+        settle: () => {
+          steps.push('settle the test store')
+          return Promise.reject(new Error('the test store is away'))
+        }
+      }),
       {
         endOverdue: () => {
           steps.push('grants')
@@ -246,6 +257,6 @@ describe('the job of the billing (task 17.3)', () => {
     await jobs.onApplicationBootstrap()
 
     await expect(run?.()).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'trials', 'settle'])
+    expect(steps).toEqual(['grants', 'trials', 'settle', 'settle the test store'])
   })
 })

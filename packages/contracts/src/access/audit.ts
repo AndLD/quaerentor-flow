@@ -131,7 +131,17 @@ export const AUDIT_ACTION = {
   /** A user was given a plan for nothing, with an end or without: the free subscription (tasks 17.10, 17.6). */
   UserPlanGive: 'user.plan_give',
   /** The plan given to a user was taken back (task 17.6). */
-  UserPlanTakeBack: 'user.plan_take_back'
+  UserPlanTakeBack: 'user.plan_take_back',
+  /**
+   * On the page of test payments, for the admin's own account and in the gateway's test store (task 17.15): a checkout made, the plan changed, a
+   * cancellation at the end of the period, the test ended at once, an event sent that a test card cannot bring, and a test trial begun.
+   */
+  TestCheckout: 'test_payment.checkout',
+  TestChange: 'test_payment.change',
+  TestCancel: 'test_payment.cancel',
+  TestEnd: 'test_payment.end',
+  TestEvent: 'test_payment.event',
+  TestTrial: 'test_payment.trial'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -178,7 +188,9 @@ export const AUDIT_TARGET = {
   /** The switch of buying, one for the service (task 17.3). */
   Buying: 'buying',
   /** A request of the form "Contact sales", by its id (task 17.10). */
-  SalesRequest: 'sales_request'
+  SalesRequest: 'sales_request',
+  /** The admin's own test payments, by the admin's id (task 17.15). */
+  TestPayments: 'test_payments'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

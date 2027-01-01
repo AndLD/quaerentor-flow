@@ -1,4 +1,4 @@
-import { PLAN_PERIOD } from '@quaerentor/contracts'
+import { PAYMENT_MODE, PLAN_PERIOD } from '@quaerentor/contracts'
 import {
   BillingModule,
   BUYING_SWITCH,
@@ -12,8 +12,7 @@ import {
   PlanCatalog,
   SALES_REQUESTS,
   PLAN_GRANTS,
-  PlanGrants,
-  SUBSCRIPTIONS
+  PlanGrants
 } from '../../src/billing/index.js'
 import { WEBHOOK_WARNINGS as WEBHOOK_WARNINGS_TOKEN } from '../../src/billing/interfaces/webhook.controller.js'
 import type { Database } from '../../src/database/index.js'
@@ -35,19 +34,19 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
   it('takes the gateway from the composition root, and makes the switch and the subscriptions over the store (task 17.3)', () => {
     expect(providers.some(({ provide }) => provide === PAYMENT_GATEWAY)).toBe(false)
     expect(factory(BUYING_SWITCH)).toBe(createBuyingSwitch)
-    expect(factory(SUBSCRIPTIONS)).toBe(createSubscriptions)
     const clock = { now: () => NOW }
     const buying = createBuyingSwitch(
       {} as Database,
       { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) },
-      clock
+      clock,
+      new NoPaymentGateway()
     )
     const subscriptions = createSubscriptions(
       {} as Database,
       new NoPaymentGateway(),
       Object.create(PlanCatalog.prototype) as PlanCatalog,
       buying,
-      { returnUrl: 'https://quaerentor.test/plans' },
+      { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
       clock
     )
     expect(buying).toBeInstanceOf(BuyingSwitch)

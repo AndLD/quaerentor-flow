@@ -6,7 +6,8 @@ import {
   type GatewaySubscription,
   type MadeCheckout,
   type MadePrice,
-  type PaymentGateway
+  type PaymentGateway,
+  type SignedCall
 } from '../application/payment-gateway.js'
 
 const NOT_SET = 'no payment gateway is set'
@@ -40,5 +41,9 @@ export class NoPaymentGateway implements PaymentGateway {
 
   readEvent(): GatewayEvent {
     throw new EventRefused(NOT_SET)
+  }
+
+  testEvent(): Promise<SignedCall> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
   }
 }

@@ -96,6 +96,20 @@ export class PrismaTrialStore implements TrialStore {
     )
   }
 
+  endTests(userId: string, at: Date): Promise<number> {
+    return this.database.$transaction(
+      async (transaction) => {
+        const { count } = await transaction.trial.updateMany({
+          where: { userId, kind: 'test', endedAt: null, endsAt: { gt: at } },
+          data: { endedAt: at }
+        })
+        if (count > 0) await followPlan(transaction, userId, at)
+        return count
+      },
+      { timeout: TRANSACTION_MS }
+    )
+  }
+
   async running(at: Date, most: number): Promise<readonly StoredTrial[]> {
     const rows = await this.database.trial.findMany({
       where: { kind: 'real', endedAt: null, endsAt: { gt: at } },

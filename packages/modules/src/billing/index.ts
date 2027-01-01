@@ -20,10 +20,13 @@ export {
   type GatewaySubscription,
   type MadeCheckout,
   type MadePrice,
+  MADE_HERE,
   PAYMENT_GATEWAY,
   type PaymentGateway,
   type PlanAndPeriod,
-  type PriceToMake
+  type PriceToMake,
+  type SignedCall,
+  TEST_PAYMENT_GATEWAY
 } from './application/payment-gateway.js'
 export {
   CATALOG_FAILURE,
@@ -41,9 +44,11 @@ export {
   EVENT_OUTCOME,
   type EventKey,
   type EventOutcome,
+  type BillingScope,
   type EventToKeep,
   type StoredBuying,
-  type StoredCheckout
+  type StoredCheckout,
+  type StoredEvent
 } from './application/billing-store.js'
 export { BUYING_REFUSAL, BUYING_SWITCH, BuyingSwitch, type BuyingRefusal } from './application/buying-switch.js'
 export {
@@ -52,9 +57,19 @@ export {
   type BillingSettings,
   type BillingWarnings,
   type Buyer,
+  type StoreSettings,
   SUBSCRIPTIONS,
-  Subscriptions
+  Subscriptions,
+  TEST_SUBSCRIPTIONS
 } from './application/subscriptions.js'
+export {
+  hidePersonal,
+  HIDDEN,
+  lowerLimits,
+  TEST_PAYMENTS,
+  TestPayments,
+  type TestPlans
+} from './application/test-payments.js'
 export {
   END_REASON,
   type EndReason,
@@ -64,11 +79,20 @@ export {
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
 } from './application/subscription-rules.js'
-export { CREEM, CREEM_SIGNATURE_HEADER, productKeyOf, planOfProductKey } from './infrastructure/creem-words.js'
+export {
+  CREEM,
+  CREEM_GATEWAY,
+  CREEM_SIGNATURE_HEADER,
+  productKeyOf,
+  planOfProductKey,
+  TEST_DAILY_KEY
+} from './infrastructure/creem-words.js'
 export { CREEM_API_URL, CreemGateway, type CreemSettings } from './infrastructure/creem-gateway.js'
 export {
-  createPaymentGateway,
+  CREEM_TEST_KEY_PREFIX,
+  createPaymentGateways,
   paymentGatewayEnvironment,
+  type PaymentGateways,
   type PaymentGatewayValues
 } from './infrastructure/create-payment-gateway.js'
 export {
@@ -116,5 +140,11 @@ export {
 } from './application/trials.js'
 export { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 export { coversPlan, planSize, planToHold } from './application/plan-rule.js'
-export { followPlan, PLAN_SOURCES, type PlanSource } from './infrastructure/plan-sources.js'
+export {
+  followPlan,
+  type HeldPlan,
+  PLAN_SOURCES,
+  type PlanSource,
+  planWithoutTests
+} from './infrastructure/plan-sources.js'
 export { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'

@@ -58,7 +58,10 @@ export const environmentSchema = z.object({
   EMAIL_EVENTS_SECRET: z.string().default(''),
   /** The ARN of the SNS topic that those events are published to (an output of deploy/terraform/identity); set with the secret, and only its messages are taken. */
   EMAIL_EVENTS_TOPIC_ARN: z.string().default(''),
-  /** The payment gateway (record 0009): Creem's key and the secret of its webhook, both or none, and `test` or `live`; with none nothing is sold. */
+  /**
+   * The payment gateway (record 0009): for Creem's live store and its test store each, the key and the secret of its webhook, both or none (17.15);
+   * with no live store nothing is sold, and with no test store the page of test payments buys nothing.
+   */
   ...paymentGatewayEnvironment,
   LOG_LEVEL: logLevelSchema
 })

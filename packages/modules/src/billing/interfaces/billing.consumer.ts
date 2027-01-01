@@ -4,7 +4,7 @@ import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
 import { PLAN_GRANTS, type PlanGrants } from '../application/plan-grants.js'
 import { TRIALS, type Trials } from '../application/trials.js'
-import { SUBSCRIPTIONS, type Subscriptions } from '../application/subscriptions.js'
+import { SUBSCRIPTIONS, type Subscriptions, TEST_SUBSCRIPTIONS } from '../application/subscriptions.js'
 
 /** How often the job of the billing runs: every five minutes, so that a smaller plan is asked of the gateway well within its lead. */
 const SETTLE_SCHEDULE = { cron: '*/5 * * * *', timeZone: 'UTC' }
@@ -18,6 +18,7 @@ export class BillingJobs implements OnApplicationBootstrap {
   constructor(
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(SUBSCRIPTIONS) private readonly subscriptions: Subscriptions,
+    @Inject(TEST_SUBSCRIPTIONS) private readonly testSubscriptions: Subscriptions,
     @Inject(PLAN_GRANTS) private readonly grants: PlanGrants,
     @Inject(TRIALS) private readonly trials: Trials
   ) {}
@@ -40,7 +41,9 @@ export class BillingJobs implements OnApplicationBootstrap {
     for (const work of [
       () => this.grants.endOverdue(),
       () => this.trials.settle(),
-      () => this.subscriptions.settle()
+      () => this.subscriptions.settle(),
+      // The test store's events and waiting plans are settled apart, so that one store failing never holds the other back (17.15)
+      () => this.testSubscriptions.settle()
     ]) {
       await work().catch((error: unknown) => failures.push(error))
     }

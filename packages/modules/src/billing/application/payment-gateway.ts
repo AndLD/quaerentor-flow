@@ -1,7 +1,10 @@
-import type { PaymentMode, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
+import type { PaymentMode, PlanPeriod, SubscriptionState, TestEventKind, TestOffer } from '@quaerentor/contracts'
 
-/** The token of the `PaymentGateway` port among the providers. */
+/** The token of the `PaymentGateway` port among the providers: the gateway's live store, which the users buy through. */
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway')
+
+/** The token of the gateway's test store (17.15), a gateway of its own that the page of test payments alone buys through. */
+export const TEST_PAYMENT_GATEWAY = Symbol('TestPaymentGateway')
 
 /** The name a deployment with no gateway gives: no subscription records it, and no call of a gateway is taken. */
 export const NO_GATEWAY = 'none'
@@ -45,6 +48,11 @@ export interface CheckoutToMake extends PricedPlan {
   readonly email: string | null
   /** Where the buyer comes back to after paying. */
   readonly returnUrl: string
+  /**
+   * A product of the test store alone that renews every day, in place of the plan's own product (17.15): refused by a live gateway. Its price is the
+   * store's, checked against `TEST_OFFERS`; nothing when the plan's own product is sold.
+   */
+  readonly testOffer: TestOffer | null
 }
 
 /** A checkout the gateway made: the address of its page and the mode it takes payments in. */
@@ -74,6 +82,8 @@ export interface GatewaySubscription {
   /** The service's id of the checkout that made it, when the gateway handed it back. */
   readonly checkoutId: string | null
   readonly mode: PaymentMode
+  /** The product of the test store alone that it pays for, which renews every day (17.15); nothing for a plan's own product. */
+  readonly testOffer: TestOffer | null
 }
 
 /**
@@ -108,6 +118,18 @@ export interface GatewayEvent {
   /** The subscription as the event tells it; nothing for an event that concerns none. */
   readonly subscription: GatewaySubscription | null
 }
+
+/** A call as the gateway would make it to the service's route of webhooks: the raw body and the headers that sign it. */
+export interface SignedCall {
+  readonly body: Buffer
+  readonly headers: Readonly<Record<string, string>>
+}
+
+/**
+ * The start of the id of every event that the service made itself for a test subscription (17.15), so that an event of the gateway and one made
+ * here are never taken for each other when the payloads are compared with the gateway's documentation.
+ */
+export const MADE_HERE = 'made-here-'
 
 /** The gateway refused, or could not be reached: nothing was made or changed there, and the caller changes nothing. */
 export class GatewayRefused extends Error {
@@ -154,4 +176,11 @@ export interface PaymentGateway {
    * `EventRefused` when the signature does not hold or the body is not an event.
    */
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent
+  /**
+   * Makes, in the gateway's own shape and signed as the gateway signs, an event that a test card cannot bring about (17.15): a renewal, a failed one,
+   * the end of its tries, a refund or a dispute of a subscription of the test store, whose id starts with `MADE_HERE`. It goes to the service
+   * through the same route as the gateway's own. Throws `GatewayRefused` for a live gateway, one with no gateway, or a subscription it does not
+   * know.
+   */
+  testEvent(subscriptionId: string, kind: TestEventKind, at: Date): Promise<SignedCall>
 }

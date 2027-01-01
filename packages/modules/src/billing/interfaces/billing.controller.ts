@@ -46,7 +46,7 @@ import {
 } from '../application/subscriptions.js'
 
 /** The refusal as the routes tell it. */
-function refusalOf(refusal: BillingRefusal): HttpException {
+export function refusalOf(refusal: BillingRefusal): HttpException {
   switch (refusal) {
     case BILLING_REFUSAL.BuyingClosed:
       return new ForbiddenException({
@@ -78,7 +78,7 @@ function refusalOf(refusal: BillingRefusal): HttpException {
   }
 }
 
-function answerOf<T>(result: Result<T, BillingRefusal>): T {
+export function answerOf<T>(result: Result<T, BillingRefusal>): T {
   if (!result.ok) throw refusalOf(result.error)
   return result.value
 }
