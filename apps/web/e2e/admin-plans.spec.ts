@@ -161,7 +161,7 @@ for (const language of LANGUAGES) {
         await expect(visit.getByRole('heading', { level: 2, name: names.custom.title, exact: true })).toBeVisible()
         await visit.getByRole('textbox', { name: form.name }).fill(sender)
         await visit.getByRole('textbox', { name: form.email }).fill(email)
-        await visit.getByRole('textbox', { name: form.message }).fill('Forty bots for a newsroom <b>please</b>')
+        await visit.getByRole('textbox', { name: form.message }).fill(`Forty bots ${sender} <b>please</b>`)
         expect(await fitsDevice(visit)).toBe(true)
         await visit.getByRole('button', { name: form.send }).click()
         await expect(visit.getByRole('status')).toHaveText(form.sent)
@@ -169,8 +169,8 @@ for (const language of LANGUAGES) {
         // The admin reads the request as text, answers it outside the service, and deletes it
         await page.goto(`/${language}/admin/plans`)
         const requests = page.getByRole('region', { name: words.AdminPlans.requests.title })
-        await expect(requests.getByText(sender, { exact: false })).toBeVisible()
-        await expect(requests.getByText('<b>please</b>', { exact: false })).toBeVisible()
+        await expect(requests.getByText(sender, { exact: false }).first()).toBeVisible()
+        await expect(requests.getByText(`${sender} <b>please</b>`, { exact: false })).toBeVisible()
         await requests
           .getByRole('button', { name: words.AdminPlans.requests.deleteFor.replace('{name}', sender) })
           .click()
