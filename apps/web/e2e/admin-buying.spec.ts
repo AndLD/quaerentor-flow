@@ -60,7 +60,7 @@ for (const language of LANGUAGES) {
           await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\//)
         } else {
           // No gateway is set for these tests: the refusal is said, and nothing changed
-          await expect(page.getByRole('alert')).toHaveText(words.Errors.gatewayRefused)
+          await expect(page.getByRole('alert').filter({ hasText: words.Errors.gatewayRefused })).toBeVisible()
         }
         if (!TEST_STORE) expect(await fitsDevice(page)).toBe(true)
       } finally {
