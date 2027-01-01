@@ -258,3 +258,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 16:05 — decision D0: two whole test runs at once, and the orchestrator gives each turn
 - **What happened:** the workers looked for themselves whether there was room, and four pushes ran at 15:52 (34% of the memory free, 7 GB of swap, a load of 58). 17.4's was paused before its tests and went on at 16:02. The pushes of 17.5, 17.7 and 17.12 all failed by timeouts of the database tests, among them `bot-invitations.test.ts` and "Unable to start a transaction in the given time": the error of [I-255](../issues/I-255.md), so its cause is the load of the machine, or the tests' small margin for it
 - **Choice:** two at most. First 17.4 and 17.7, then 17.12, then 17.5; the others end their turns and wait for the word. 17.8 and 17.9 finish writing and then wait too, since the 5-hour usage is at 79% (new at 19:10) · **Decided by:** orchestrator
+
+### 2027-01-01 16:30 — decision D0: the 5-hour usage is at 95%, and four workers stand until 19:10
+- **Stopped by the orchestrator:** 17.5 and 17.12 (built, before their turn), 17.8 (built without the lists and totals of 15:22, which it had not read yet), 17.9 (written, 4 files not committed). Their commits and files are in their worktrees
+- **Going on:** the pushes of 17.4 and 17.7, whose workers only wait for them
+- **After 19:10:** 17.12 and 17.5 push by turns; 17.8 adds the lists and totals; 17.9 ends its review; 17.15 starts once 17.5 and 17.7 are merged · **Decided by:** orchestrator, by the owner's stop of 95%
