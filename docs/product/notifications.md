@@ -45,7 +45,8 @@ Grouped as the settings group them:
 - the stored settings of a bot that the service cannot read ([bots](./bots.md#the-configuration)): told once for each bot, with its id and no word of its user, and the bot is left out of the schedules and of the retention;
 - a service down.
 
-The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
+The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)). **Each kind of message of the chat has a switch** that an admin with `alarms.manage` sets (I-245): a kind that is off is not told in the chat, neither its beginning nor its reminder nor its end, and the bell and the emails of the admins are told all the same, by their own settings. What is on is told as before; an alarm that goes on when its kind is switched on again is told at the next look.
+The chat is also told of a **deployment**: once when what runs changes (another commit, other images, or a server that passes from standing by to serving), and when a deployment fails or goes back; a deployment of what already runs, which only brings settings, is not told ([the deployment guide](../operations/service-deployment.md#7-backups-and-the-watch)).
 Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;

@@ -105,6 +105,7 @@ cat >"$work/bin/curl" <<CURL
 #!/bin/sh
 case "\$*" in
   *--config*) cat >/dev/null; printf '%s\n' "\$*" >>"$work/alarms" ;;
+  *alarm-switches*) exit 22 ;;
   *) exec "$(command -v curl)" "\$@" ;;
 esac
 CURL
@@ -118,6 +119,14 @@ told() {
     exit 1
   fi
   : >"$work/alarms"
+}
+# The chat was told nothing since the last look: a deployment of the commit and images that already run brings settings alone (I-244)
+untold() {
+  if [ -s "$work/alarms" ]; then
+    echo 'rehearsal: the alarm chat was told, though what runs did not change' >&2
+    cat "$work/alarms" >&2
+    exit 1
+  fi
 }
 service() { PATH="$work/bin:$PATH" sh "$work/clone/deploy/service/server/service.sh" "$@"; }
 deploy() {
@@ -194,6 +203,7 @@ psql "insert into users (id, email, language, time_zone, access, created_at) val
 service account admit tester@example.com --runs-per-day 24 --fixed-items 3 | grep 'was let in.*runsPer24Hours 24, fixedItemsPerBot 3'
 step 'a second release, and back'
 deploy "$good"
+untold
 service rollback
 told 'text=🟢 🚀 DEPLOYED .*: went back to '
 answers
@@ -215,9 +225,12 @@ fi
 service stop
 rm -f "$SERVICE_ROOT/state/current" "$SERVICE_ROOT/state/previous"
 deploy "$good" --standby
+told 'text=🟢 🚀 DEPLOYED .*, standing by'
 curl -fsS http://127.0.0.1/api/ready >/dev/null
 service status | grep -v '^.*runner.*Up'
 deploy "$good"
+# The server passes from standing by to serving: what runs changed, though the commit did not (I-244)
+told 'text=🟢 🚀 DEPLOYED .*: [0-9].* ('
 answers
 if service rollback; then
   echo 'rehearsal: the rollback went back to a release that stood by' >&2

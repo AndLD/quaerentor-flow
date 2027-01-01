@@ -113,7 +113,9 @@ export const AUDIT_ACTION = {
   FetcherPause: 'fetcher.pause',
   FetcherSecret: 'fetcher.secret',
   FetcherRemove: 'fetcher.remove',
-  FetcherReads: 'fetcher.reads'
+  FetcherReads: 'fetcher.reads',
+  /** A kind of message of the alarm chat was switched on or off (I-245). */
+  AlarmSwitchSet: 'alarm_switch.set'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -152,7 +154,9 @@ export const AUDIT_TARGET = {
   /** An outside source, by its name or its host and never an address (task 28.5). */
   OutsideSource: 'outside_source',
   /** A fetching server, by its name, and the list of them as a whole for what they read (task 28.10). */
-  FetchingServer: 'fetching_server'
+  FetchingServer: 'fetching_server',
+  /** A kind of message of the alarm chat, by its name (I-245). */
+  AlarmSwitch: 'alarm_switch'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

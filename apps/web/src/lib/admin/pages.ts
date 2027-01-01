@@ -1,6 +1,7 @@
 import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import {
   ActivityIcon,
+  BellRingIcon,
   BotIcon,
   LibraryBigIcon,
   ChartColumnIcon,
@@ -173,6 +174,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Service,
     permissions: [PERMISSION.MaintenanceManage],
     icon: WrenchIcon
+  },
+  {
+    path: '/alarm-chat',
+    label: 'alarmChat',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.AlarmsManage],
+    icon: BellRingIcon
   },
   {
     path: '/defaults',

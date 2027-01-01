@@ -19,8 +19,10 @@
 #                                            private key to SECRETS_PRIVATE_KEYS, the second setting SECRETS_PUBLIC_KEY to the new pair's
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
 # one before are kept. One change at a time (a lock).
-# The alarm chat (monitoring.sh configure) is told of a new release, of a rollback by hand, and of a release that was not taken; a message
-# that cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so a change of these messages
+# The alarm chat (monitoring.sh configure) is told of a release when what runs changes (another commit or other images, other services such as a
+# server passing from standing by to serving, or a service that was stopped), of a rollback by hand, and of a release that was not taken; a
+# deployment of what already runs, which only brings settings, is written into its output and not into the chat (I-244). A message that
+# cannot be sent fails nothing. The script that runs a deployment is the one of the release before it, so a change of these messages
 # is first told by the deployment after the one that brings it.
 set -eu
 root="${SERVICE_ROOT:-/opt/quaerentor}"
@@ -129,13 +131,26 @@ release_name() {
 }
 
 # Never fails, and keeps what the sending prints to itself: the log of a deployment is public
+#   notify <kind> <text>: the kind is one of the list of the alarm chat (monitoring.sh), which an admin may have switched off
 notify() {
-  sh "$clone/deploy/service/server/monitoring.sh" alarm "$1" >/dev/null 2>&1 || echo 'service: the alarm chat was not told' >&2 || true
+  sh "$clone/deploy/service/server/monitoring.sh" alarm "$1" "$2" >/dev/null 2>&1 || echo 'service: the alarm chat was not told' >&2 || true
+}
+
+# Whether the release in the folder $2 runs something other than the one in the folder $1: another commit, other services, other images.
+# A pointer or a file that is missing counts as a change, so that an unknown state is told.
+runs_the_same() {
+  [ -n "$1" ] && [ -n "$2" ] || return 1
+  for file in commit services stack.env; do
+    [ -f "$1/$file" ] && [ -f "$2/$file" ] || return 1
+  done
+  [ "$(cat "$1/commit")" = "$(cat "$2/commit")" ] || return 1
+  [ "$(cat "$1/services")" = "$(cat "$2/services")" ] || return 1
+  [ "$(grep '_IMAGE=' "$1/stack.env" | sort)" = "$(grep '_IMAGE=' "$2/stack.env" | sort)" ]
 }
 
 # A release that was not taken: $1 says what happened, $2 what runs now
 not_taken() {
-  notify "🔴 ↩️ DEPLOYMENT FAILED $(hostname): $1; $2"
+  notify deployment_failed "🔴 ↩️ DEPLOYMENT FAILED $(hostname): $1; $2"
 }
 
 prune() {
@@ -286,12 +301,19 @@ deploy() {
     not_taken "$unhealthy" "running now: $(release_name "$current")"
     fail "the release did not become healthy: the one before ($(cat "$current/commit")) is back; its log: $state/failed-deployment.log"
   fi
+  # What runs has changed unless the release before, which was running, has the same commit, services and images (I-244)
+  same=''
+  if [ -n "$current" ] && [ ! -e "$state/stopped" ] && runs_the_same "$current" "$folder"; then same=1; fi
   [ -z "$current" ] || basename "$current" >"$state/previous"
   echo "$id" >"$state/current"
   rm -f "$state/stopped"
   aside=''
   [ "$standby" != --standby ] || aside=', standing by'
-  notify "🟢 🚀 DEPLOYED $(hostname): $(release_name "$folder")$aside"
+  if [ -n "$same" ]; then
+    echo "service: the alarm chat was not told: $(release_name "$folder") already ran, with the same services and images; only the settings are new"
+  else
+    notify deployed "🟢 🚀 DEPLOYED $(hostname): $(release_name "$folder")$aside"
+  fi
   prune
   echo "deployed $commit"
   compose "$folder" ps
@@ -317,7 +339,7 @@ rollback() {
   fi
   basename "$previous" >"$state/current"
   basename "$current" >"$state/previous"
-  notify "🟢 🚀 DEPLOYED $(hostname): went back to $(release_name "$previous")"
+  notify deployment_taken_back "🟢 🚀 DEPLOYED $(hostname): went back to $(release_name "$previous")"
   echo "rolled back to $(cat "$previous/commit")"
   compose "$previous" ps
 }
