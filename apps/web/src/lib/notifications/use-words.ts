@@ -122,6 +122,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       resource,
       percent,
       failed,
+      repaired,
+      serviceOnly,
+      gatewayOnly,
       source,
       service,
       channel,
@@ -194,6 +197,12 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
+      kind === 'admin.subscriptions_repaired' &&
+        t('subscriptionsRepaired', {
+          repaired: Number(repaired ?? 0),
+          serviceOnly: Number(serviceOnly ?? 0),
+          gatewayOnly: Number(gatewayOnly ?? 0)
+        }),
       kind === 'post.awaits_review' && reminder === 'true' && t('stillWaits'),
       kind === 'post.awaits_review' &&
         reminder !== 'true' &&

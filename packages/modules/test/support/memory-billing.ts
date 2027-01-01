@@ -85,6 +85,34 @@ export class MemoryBilling implements BillingStore {
     )
   }
 
+  heldAt(
+    gateway: string,
+    mode: PaymentMode,
+    afterId: string | null,
+    most: number
+  ): Promise<readonly StoredSubscription[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter(
+          (each) =>
+            each.gateway === gateway &&
+            each.mode === mode &&
+            holdsPlan(each.state) &&
+            (afterId === null || each.id > afterId)
+        )
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .slice(0, most)
+    )
+  }
+
+  gatewayIdsOf(gateway: string, mode: PaymentMode): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter((each) => each.gateway === gateway && each.mode === mode)
+        .map((each) => each.gatewaySubscriptionId)
+    )
+  }
+
   async transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
     const events = new Map([...this.events].map(([key, event]) => [key, { ...event }]))
     const subscriptions = new Map(this.subscriptions)

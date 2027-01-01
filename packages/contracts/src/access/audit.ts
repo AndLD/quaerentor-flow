@@ -129,6 +129,8 @@ export const AUDIT_ACTION = {
   PromoCodeChange: 'promo_code.change',
   /** The length of the trial was set (task 17.4). */
   TrialSet: 'trial.set',
+  /** An admin had a user's subscriptions compared with the gateway's at once (task 17.12). */
+  BillingCompare: 'billing.compare',
   /** A request of the form "Contact sales" was deleted: the entry names no word of it (task 17.10). */
   SalesRequestDelete: 'sales_request.delete',
   /** A user was given a plan for nothing, with an end or without: the free subscription (tasks 17.10, 17.6). */

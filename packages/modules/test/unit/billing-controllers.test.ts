@@ -6,11 +6,13 @@ import {
   ServiceUnavailableException,
   UnauthorizedException
 } from '@nestjs/common'
-import { API_ERROR_CODE, AUDIT_ACTION, AUDIT_TARGET, BUYING, billingQueue } from '@quaerentor/contracts'
+import { API_ERROR_CODE, AUDIT_ACTION, AUDIT_TARGET, BUYING, billingQueue, PERMISSION } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
+import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
+import type { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
 import type { Trials } from '../../src/billing/application/trials.js'
@@ -23,6 +25,7 @@ import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gatewa
 import { BillingJobs } from '../../src/billing/interfaces/billing.consumer.js'
 import { BillingController } from '../../src/billing/interfaces/billing.controller.js'
 import { AdminBuyingController } from '../../src/billing/interfaces/buying-admin.controller.js'
+import { AdminComparisonController } from '../../src/billing/interfaces/comparison-admin.controller.js'
 import { WebhookController } from '../../src/billing/interfaces/webhook.controller.js'
 import { isMaintenanceExempt } from '../../src/nest/index.js'
 import { MemoryBilling } from '../support/memory-billing.js'
@@ -180,42 +183,82 @@ describe('the admin route of the switch of buying (task 17.3)', () => {
   })
 })
 
-describe('the job of the billing (task 17.3)', () => {
-  it('is scheduled every five minutes, and its runs settle the subscriptions', async () => {
+describe('the job of the billing (tasks 17.3 and 17.12)', () => {
+  it('is scheduled every five minutes and once a day, and each task runs its own work', async () => {
     const scheduled: unknown[] = []
-    let run: (() => Promise<void>) | undefined
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
     const queue = {
       schedule: (...args: unknown[]) => Promise.resolve(void scheduled.push(args)),
-      consume: (_queue: unknown, handler: () => Promise<void>) => {
+      consume: (_queue: unknown, handler: typeof run) => {
         run = handler
         return Promise.resolve()
       }
     } as unknown as JobQueue
-    let settled = 0
+    const done: string[] = []
     const jobs = new BillingJobs(
       queue,
       subscriptionsThat({
         settle: () => {
-          settled++
+          done.push('settle')
           return Promise.resolve()
         }
       }),
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
-      { settle: () => Promise.resolve() } as unknown as Trials
+      { settle: () => Promise.resolve() } as unknown as Trials,
+      {
+        compareAll: () => {
+          done.push('compare')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison
     )
 
     await jobs.schedule()
     await jobs.onApplicationBootstrap()
-    await run?.()
+    await run?.({ payload: { task: 'settle' } })
+    await run?.({ payload: { task: 'compare' } })
 
-    expect(scheduled).toEqual([[billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }]])
-    expect(settled).toBe(1)
+    expect(scheduled).toEqual([
+      [billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }],
+      [billingQueue, 'compare', { cron: '47 2 * * *', timeZone: 'UTC' }, { task: 'compare' }]
+    ])
+    expect(done).toEqual(['settle', 'compare'])
+  })
+})
+
+describe('the comparison of one user’s subscriptions for an admin (task 17.12)', () => {
+  const report = { checked: 1, repaired: 1, serviceOnly: 0, gatewayOnly: 0, unreached: 0 }
+  const controllerOf = (comparison: Partial<Record<'available' | 'compareUser', unknown>>): AdminComparisonController =>
+    new AdminComparisonController(comparison as unknown as SubscriptionComparison)
+
+  it('needs the permission to manage buying, is a line of the audit log, and answers the report', async () => {
+    const controller = controllerOf({ available: true, compareUser: () => Promise.resolve(report) })
+
+    expect(requiredOf(AdminComparisonController, Reflect.get(AdminComparisonController.prototype, 'compare'))).toEqual([
+      PERMISSION.BuyingManage
+    ])
+    expect(await controller.compare(ANN.id)).toEqual(report)
+    const audited = auditedOf(Reflect.get(AdminComparisonController.prototype, 'compare'))
+    expect(audited?.action).toBe(AUDIT_ACTION.BillingCompare)
+    expect(audited?.of({ params: { userId: ANN.id }, body: undefined, answer: undefined, note: {} })).toEqual({
+      type: AUDIT_TARGET.User,
+      id: ANN.id,
+      change: {}
+    })
+    expect(audited?.of({ params: {}, body: undefined, answer: undefined, note: {} })).toMatchObject({ id: null })
+  })
+
+  it('is 503 while no gateway is set, and 409 while a pass runs', async () => {
+    await expect(controllerOf({ available: false }).compare(ANN.id)).rejects.toBeInstanceOf(ServiceUnavailableException)
+    await expect(
+      controllerOf({ available: true, compareUser: () => Promise.resolve(null) }).compare(ANN.id)
+    ).rejects.toBeInstanceOf(ConflictException)
   })
 
   it('ends the plans given and the trials whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
-    let run: (() => Promise<void>) | undefined
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
     const queue = {
-      consume: (_queue: unknown, handler: () => Promise<void>) => {
+      consume: (_queue: unknown, handler: typeof run) => {
         run = handler
         return Promise.resolve()
       }
@@ -240,12 +283,13 @@ describe('the job of the billing (task 17.3)', () => {
           steps.push('trials')
           return Promise.resolve()
         }
-      } as unknown as Trials
+      } as unknown as Trials,
+      {} as unknown as SubscriptionComparison
     )
 
     await jobs.onApplicationBootstrap()
 
-    await expect(run?.()).rejects.toThrow('the store is away')
+    await expect(run?.({ payload: { task: 'settle' } })).rejects.toThrow('the store is away')
     expect(steps).toEqual(['grants', 'trials', 'settle'])
   })
 })
