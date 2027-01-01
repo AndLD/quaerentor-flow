@@ -116,6 +116,8 @@ describe('the migrations', () => {
     rmSync(join(copy, 'prisma/migrations', later), { recursive: true })
     // The migration of sharing across the service (22.5) alters the table of the guests, which waits for it
     rmSync(join(copy, 'prisma/migrations', '20270103120000_guests_across_service'), { recursive: true })
+    // So does the migration of the choice of what stays active (17.9), which adds a column to it
+    rmSync(join(copy, 'prisma/migrations', '20270118120000_plan_choices'), { recursive: true })
     await migrateDatabase(test.url, copy)
     const database = createDatabase(test.url)
     const user = '00000000-0000-4000-8000-00000000000a'
@@ -216,6 +218,8 @@ describe('the migrations', () => {
     rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
     // The migration of sharing across the service (22.5) alters the table of the guests, which waits for it
     rmSync(join(copy, 'prisma/migrations', '20270103120000_guests_across_service'), { recursive: true })
+    // So does the migration of the choice of what stays active (17.9), which adds a column to it
+    rmSync(join(copy, 'prisma/migrations', '20270118120000_plan_choices'), { recursive: true })
     await migrateDatabase(test.url, copy)
     const database = createDatabase(test.url)
     const owner = '00000000-0000-4000-8000-00000000000a'
