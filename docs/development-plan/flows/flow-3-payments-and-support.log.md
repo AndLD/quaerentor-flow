@@ -275,3 +275,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner:** "Yes, merge it", for #946, which auto mode had kept from its worker after the stop for the usage
 - **17.9 is built and reviewed:** the release itself pauses nobody; a plan that shrinks keeps the oldest bot with its first topics until the user chooses. An account on the Free plan that is over its limits today is held to them when its trial ends, so the card of the trial says it before the start. It goes into 17.9
 - **Decided by:** owner (the merge), orchestrator (the card)
+
+### 2027-01-01 19:33 — step 3 ended: partial
+- **Unit:** 17.4
+- **Result:** merged by #946 as 5196b280; the 21 checks green, the trees the same. A week of Pro with no card, once for each account, only where buying is open; an admin sets its length
+- **The merge** was made by the orchestrator, by the owner's "Yes, merge it" to them: auto mode takes no relayed word from a worker that had been stopped
+- **Not verified:** the French, German, Polish and Russian texts by a native reader
