@@ -121,7 +121,9 @@ export const AUDIT_ACTION = {
   /** The order of the plans was changed (task 17.2). */
   PlanOrder: 'plan.order',
   /** The prices of a plan were changed: a new price for each period that changed (task 17.2). */
-  PlanPrices: 'plan.prices'
+  PlanPrices: 'plan.prices',
+  /** The switch of buying was set: closed, open for a tag, or open to everyone (task 17.3). */
+  BuyingSet: 'buying.set'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -164,7 +166,9 @@ export const AUDIT_TARGET = {
   /** A kind of message of the alarm chat, by its name (I-245). */
   AlarmSwitch: 'alarm_switch',
   /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
-  Plan: 'plan'
+  Plan: 'plan',
+  /** The switch of buying, one for the service (task 17.3). */
+  Buying: 'buying'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

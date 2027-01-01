@@ -1,7 +1,10 @@
-import type { PlanPeriod } from '@quaerentor/contracts'
+import type { PaymentMode, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
 
 /** The token of the `PaymentGateway` port among the providers. */
 export const PAYMENT_GATEWAY = Symbol('PaymentGateway')
+
+/** The name a deployment with no gateway gives: no subscription records it, and no call of a gateway is taken. */
+export const NO_GATEWAY = 'none'
 
 /** A price to be made at the gateway, in the service's own words: the service's id of the price is the key that makes the call safe to repeat. */
 export interface PriceToMake {
@@ -19,23 +22,126 @@ export interface MadePrice {
   readonly gatewayPriceId: string
 }
 
-/** The gateway refused, or could not be reached: no price was made, and the caller changes nothing. */
+/** A plan paid for a period: what the gateway sells, named in the service's words. */
+export interface PlanAndPeriod {
+  readonly planId: string
+  readonly period: PlanPeriod
+}
+
+/** A checkout to be made: the service's id of it, which the gateway hands back with every event of the subscription it makes, and the price asked. */
+export interface CheckoutToMake extends PlanAndPeriod {
+  /** The service's id of the checkout: the gateway keeps it with the subscription, and the service finds its buyer by it. */
+  readonly checkoutId: string
+  /** The amount the service shows, in cents: the gateway refuses a checkout whose own price differs, so the buyer is never charged more than told. */
+  readonly amountCents: number
+  readonly currency: string
+  readonly email: string
+  /** Where the buyer comes back to after paying. */
+  readonly returnUrl: string
+}
+
+/** A checkout the gateway made: the address of its page and the mode it takes payments in. */
+export interface MadeCheckout {
+  readonly url: string
+  readonly mode: PaymentMode
+}
+
+/** How a change of plan is paid: the difference for what is left of the period charged at once, or nothing (the change at the end of a period). */
+export const CHANGE_CHARGE = { Difference: 'difference', None: 'none' } as const
+export type ChangeCharge = (typeof CHANGE_CHARGE)[keyof typeof CHANGE_CHARGE]
+
+/** When a cancellation takes effect: at once (a deletion of the account, a refund) or at the end of the paid period (the user's own). */
+export const CANCEL_WHEN = { Now: 'now', PeriodEnd: 'periodEnd' } as const
+export type CancelWhen = (typeof CANCEL_WHEN)[keyof typeof CANCEL_WHEN]
+
+/** A subscription as the gateway tells it, in the service's words. */
+export interface GatewaySubscription {
+  /** The gateway's own id of the subscription and of its customer. */
+  readonly subscriptionId: string
+  readonly customerId: string | null
+  /** The plan and the period it pays for; nothing when the gateway named a product the service does not sell. */
+  readonly plan: PlanAndPeriod | null
+  readonly state: SubscriptionState
+  /** The end of the paid period, when the gateway told it. */
+  readonly periodEnd: Date | null
+  /** The service's id of the checkout that made it, when the gateway handed it back. */
+  readonly checkoutId: string | null
+  readonly mode: PaymentMode
+}
+
+/**
+ * What happened at the gateway, in the service's words. The adapter alone turns the gateway's kinds of event into these:
+ * - `paid`: a first payment or a renewal was taken; `paymentFailed`: a renewal failed, and the gateway tries again;
+ * - `cancelled`: the subscription ends at the end of the paid period; `ended`: it ended now (a cancellation ran out, the tries ended);
+ * - `refunded` and `disputed`: a payment was given back or disputed, which ends the paid plan at once;
+ * - `updated`: the subscription changed otherwise (a plan, a period, a resumed cancellation); `other`: nothing the service acts on.
+ */
+export const GATEWAY_EVENT = {
+  Paid: 'paid',
+  PaymentFailed: 'paymentFailed',
+  Cancelled: 'cancelled',
+  Ended: 'ended',
+  Refunded: 'refunded',
+  Disputed: 'disputed',
+  Updated: 'updated',
+  Other: 'other'
+} as const
+export type GatewayEventKind = (typeof GATEWAY_EVENT)[keyof typeof GATEWAY_EVENT]
+
+/** An event of the gateway whose signature held, in the service's words. */
+export interface GatewayEvent {
+  /** The gateway's id of the event: a delivery that comes again carries the same one. */
+  readonly id: string
+  readonly kind: GatewayEventKind
+  /** The gateway's own name of the kind, kept with the event for the admins and the comparisons (17.12). */
+  readonly gatewayKind: string
+  /** When the gateway made the event: events are taken in any order, and an older one never undoes a newer one. */
+  readonly occurredAt: Date
+  readonly mode: PaymentMode
+  /** The subscription as the event tells it; nothing for an event that concerns none. */
+  readonly subscription: GatewaySubscription | null
+}
+
+/** The gateway refused, or could not be reached: nothing was made or changed there, and the caller changes nothing. */
 export class GatewayRefused extends Error {
   constructor(reason: string, options?: { cause: unknown }) {
-    super(`The payment gateway did not make the price: ${reason}`, options)
+    super(`The payment gateway refused: ${reason}`, options)
     this.name = 'GatewayRefused'
   }
 }
 
+/** A call that claims to be the gateway's but whose signature does not hold, or that cannot be read: it is refused and never stored. */
+export class EventRefused extends Error {
+  constructor(reason: string) {
+    super(`The event is not the gateway's: ${reason}`)
+    this.name = 'EventRefused'
+  }
+}
+
 /**
- * The payment gateway, the seller of record (record 0009), as the service speaks of it: its words only, and nothing of the gateway's SDK, names, states
- * or ids (its adapter alone knows them). Task 17.2 needs the making of a price; the checkout, the changes of a plan, the customer's page, the refunds
- * and the webhooks come with the subscriptions (17.3) and are added to this port there.
+ * The payment gateway, the seller of record (record 0009), as the service speaks of it: its words only, and nothing of the gateway's SDK, names,
+ * states or ids of products (its adapter alone knows them). What the gateway does not do in the service's way (a smaller plan at the end of the
+ * period, the trial, the promo codes) the service does itself.
  */
 export interface PaymentGateway {
+  /** The gateway's name, which a subscription records, so that two gateways may serve at once. */
+  readonly name: string
   /**
    * Makes the price of a plan for a period and answers how the gateway knows it; nothing when no gateway is set, and the price then waits for one
    * (the service runs with no gateway, and a price made so is marked as not known there). It throws `GatewayRefused` when the gateway says no.
    */
   makePrice(price: PriceToMake): Promise<MadePrice | null>
+  /** Makes the page where the buyer pays for a plan; throws `GatewayRefused`, also when the gateway's price is not the one asked. */
+  startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout>
+  /** Changes the plan or the period of a subscription at once, charging the difference or nothing; throws `GatewayRefused`. */
+  changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription>
+  /** Cancels a subscription at once or at the end of the paid period; asking again is harmless. Throws `GatewayRefused`. */
+  cancel(subscriptionId: string, when: CancelWhen): Promise<GatewaySubscription>
+  /** Reads a subscription as the gateway has it now; nothing when it does not know it. Throws `GatewayRefused`. */
+  readSubscription(subscriptionId: string): Promise<GatewaySubscription | null>
+  /**
+   * Reads a call of the gateway: checks its signature on the raw body with the headers it came with, and turns it into an event. Throws
+   * `EventRefused` when the signature does not hold or the body is not an event.
+   */
+  readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent
 }

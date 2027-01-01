@@ -1,0 +1,193 @@
+import type {
+  BuyingPosition,
+  PaymentMode,
+  PlanPeriod,
+  SubscriptionState
+} from '@quaerentor/contracts'
+import { BUYING } from '@quaerentor/contracts'
+import type { Database } from '../../database/index.js'
+import { Prisma } from '../../generated/prisma/client.js'
+import type {
+  BillingStore,
+  BillingUnit,
+  EventKey,
+  EventOutcome,
+  EventToKeep,
+  StoredBuying,
+  StoredCheckout
+} from '../application/billing-store.js'
+import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
+import type { EndReason, StoredSubscription } from '../domain/subscription.js'
+
+type Transaction = Prisma.TransactionClient
+
+/** The states that hold a plan: every one but the ended one. */
+const HOLDING = { not: 'ended' } as const
+
+/** The one row of the switch of buying. */
+const SWITCH_ID = 1
+
+interface SubscriptionRow {
+  readonly id: string
+  readonly userId: string | null
+  readonly gateway: string
+  readonly gatewaySubscriptionId: string
+  readonly gatewayCustomerId: string | null
+  readonly mode: string
+  readonly priceId: string
+  readonly planId: string
+  readonly period: string
+  readonly state: string
+  readonly periodEnd: Date | null
+  readonly nextPriceId: string | null
+  readonly lastEventAt: Date
+  readonly startedAt: Date
+  readonly endedAt: Date | null
+  readonly endReason: string | null
+}
+
+// The columns of mode, period and state are held to their values by checks of the table; the end's reason is written only from `END_REASON`
+const subscriptionOf = (row: SubscriptionRow): StoredSubscription => ({
+  ...row,
+  mode: row.mode as PaymentMode,
+  period: row.period as PlanPeriod,
+  state: row.state as SubscriptionState,
+  endReason: row.endReason as EndReason | null
+})
+
+/** An event as the store keeps it in JSON: the dates as text. */
+function eventOf(json: Prisma.JsonValue): GatewayEvent {
+  const stored = json as unknown as Omit<GatewayEvent, 'occurredAt' | 'subscription'> & {
+    occurredAt: string
+    subscription: (Omit<GatewaySubscription, 'periodEnd'> & { periodEnd: string | null }) | null
+  }
+  return {
+    ...stored,
+    occurredAt: new Date(stored.occurredAt),
+    subscription: stored.subscription && {
+      ...stored.subscription,
+      periodEnd: stored.subscription.periodEnd === null ? null : new Date(stored.subscription.periodEnd)
+    }
+  }
+}
+
+/** One handling of an event, in a transaction of PostgreSQL. */
+class PrismaBillingUnit implements BillingUnit {
+  constructor(private readonly transaction: Transaction) {}
+
+  async lockSubscription(gateway: string, gatewaySubscriptionId: string): Promise<void> {
+    await this.transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${gateway}:${gatewaySubscriptionId}`}))`
+  }
+
+  async claimEvent({ gateway, id }: EventKey, at: Date): Promise<GatewayEvent | null> {
+    const [row] = await this.transaction.$queryRaw<{ event: Prisma.JsonValue }[]>`
+      update billing_events set handled_at = ${at} where gateway = ${gateway} and id = ${id} and handled_at is null returning event`
+    return row === undefined ? null : eventOf(row.event)
+  }
+
+  async noteOutcome({ gateway, id }: EventKey, outcome: EventOutcome): Promise<void> {
+    await this.transaction.billingEvent.update({ where: { gateway_id: { gateway, id } }, data: { outcome } })
+  }
+
+  async checkout(id: string): Promise<StoredCheckout | null> {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return null
+    const row = await this.transaction.billingCheckout.findUnique({ where: { id } })
+    return row && { ...row, mode: row.mode as PaymentMode }
+  }
+
+  async subscription(gateway: string, gatewaySubscriptionId: string): Promise<StoredSubscription | null> {
+    const row = await this.transaction.subscription.findUnique({
+      where: { gateway_gatewaySubscriptionId: { gateway, gatewaySubscriptionId } }
+    })
+    return row && subscriptionOf(row)
+  }
+
+  async saveSubscription(subscription: StoredSubscription): Promise<void> {
+    const { id, ...data } = subscription
+    await this.transaction.subscription.upsert({ where: { id }, create: subscription, update: data })
+  }
+
+  async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
+    const rows = await this.transaction.subscription.findMany({
+      where: { userId, state: HOLDING },
+      orderBy: { startedAt: 'desc' }
+    })
+    return rows.map(subscriptionOf)
+  }
+
+  async setUserPlan(userId: string, planId: string): Promise<void> {
+    await this.transaction.user.updateMany({ where: { id: userId }, data: { plan: planId } })
+  }
+}
+
+/** The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `subscriptions` and `buying_switch`. */
+export class PrismaBillingStore implements BillingStore {
+  constructor(private readonly database: Database) {}
+
+  async keepCheckout(checkout: StoredCheckout): Promise<void> {
+    await this.database.billingCheckout.create({ data: checkout })
+  }
+
+  async keepEvent({ gateway, event, rawBody, receivedAt }: EventToKeep): Promise<boolean> {
+    const { count } = await this.database.billingEvent.createMany({
+      data: {
+        gateway,
+        id: event.id,
+        gatewayKind: event.gatewayKind,
+        kind: event.kind,
+        mode: event.mode,
+        occurredAt: event.occurredAt,
+        event: JSON.parse(JSON.stringify(event)) as Prisma.InputJsonValue,
+        rawBody,
+        receivedAt
+      },
+      skipDuplicates: true
+    })
+    return count === 1
+  }
+
+  async unhandledEvents(receivedBefore: Date, most: number): Promise<readonly EventKey[]> {
+    return this.database.billingEvent.findMany({
+      where: { handledAt: null, receivedAt: { lt: receivedBefore } },
+      orderBy: { occurredAt: 'asc' },
+      take: most,
+      select: { gateway: true, id: true }
+    })
+  }
+
+  async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
+    const rows = await this.database.subscription.findMany({
+      where: { userId, state: HOLDING },
+      orderBy: { startedAt: 'desc' }
+    })
+    return rows.map(subscriptionOf)
+  }
+
+  async withNextDue(periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
+    const rows = await this.database.subscription.findMany({
+      where: { state: HOLDING, nextPriceId: { not: null }, periodEnd: { lt: periodEndBefore } },
+      orderBy: { periodEnd: 'asc' },
+      take: most
+    })
+    return rows.map(subscriptionOf)
+  }
+
+  transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
+    return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction)))
+  }
+
+  async buying(): Promise<StoredBuying> {
+    const row = await this.database.buyingSwitch.findUnique({
+      where: { id: SWITCH_ID },
+      include: { admin: { select: { id: true, email: true } } }
+    })
+    if (row === null) return { position: BUYING.Closed, tagId: null, changedAt: null, changedBy: null }
+    // The column is held to the three positions by a check of the table
+    return { position: row.position as BuyingPosition, tagId: row.tagId, changedAt: row.changedAt, changedBy: row.admin }
+  }
+
+  async saveBuying(position: BuyingPosition, tagId: string | null, adminId: string, at: Date): Promise<void> {
+    const data = { position, tagId, changedAt: at, changedBy: adminId }
+    await this.database.buyingSwitch.upsert({ where: { id: SWITCH_ID }, create: { id: SWITCH_ID, ...data }, update: data })
+  }
+}

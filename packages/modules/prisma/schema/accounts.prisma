@@ -68,6 +68,9 @@ model User {
   notifications        Notification[]
   alarmSwitches        AlarmSwitch[]
   planPrices           PlanPrice[]
+  billingCheckouts     BillingCheckout[]
+  subscriptions        Subscription[]
+  buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]
   legalAcceptances     LegalAcceptance[]

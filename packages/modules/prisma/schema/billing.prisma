@@ -16,24 +16,121 @@ model Plan {
 
 /// The price of a plan for a month or a year. A price is never edited: a change retires it and makes a new one, so that a subscription that points at one keeps it (Q29). Exactly one price of a period is current, the one not retired
 model PlanPrice {
-  id             String    @id @db.Uuid
-  planId         String    @map("plan_id")
-  plan           Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  id             String            @id @db.Uuid
+  planId         String            @map("plan_id")
+  plan           Plan              @relation(fields: [planId], references: [id], onDelete: Restrict)
   /// `month` or `year`
   period         String
   /// In the smallest unit of the currency, the tax included
-  amountCents    Int       @map("amount_cents")
-  currency       String    @default("USD")
+  amountCents    Int               @map("amount_cents")
+  currency       String            @default("USD")
   /// The gateway that made this price and the price's id there; both empty while no gateway knows it
   gateway        String?
-  gatewayPriceId String?   @map("gateway_price_id")
-  createdAt      DateTime  @map("created_at") @db.Timestamptz(3)
+  gatewayPriceId String?           @map("gateway_price_id")
+  createdAt      DateTime          @map("created_at") @db.Timestamptz(3)
   /// The admin who set it; none for the prices the migration made, and none once their account is erased
-  createdBy      String?   @map("created_by") @db.Uuid
-  user           User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  createdBy      String?           @map("created_by") @db.Uuid
+  user           User?             @relation(fields: [createdBy], references: [id], onDelete: SetNull)
   /// When a newer price took its place; empty for the current one
-  retiredAt      DateTime? @map("retired_at") @db.Timestamptz(3)
+  retiredAt      DateTime?         @map("retired_at") @db.Timestamptz(3)
+  checkouts      BillingCheckout[]
+  subscriptions  Subscription[]    @relation("SubscriptionPrice")
+  waitingIn      Subscription[]    @relation("SubscriptionNextPrice")
 
   @@index([planId, period])
   @@map("plan_prices")
+}
+
+/// A checkout the service asked the gateway for (task 17.3): its id goes to the gateway and comes back with the subscription, which is how the buyer is known
+model BillingCheckout {
+  id        String    @id @db.Uuid
+  /// None once the buyer's account is erased
+  userId    String?   @map("user_id") @db.Uuid
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The price the buyer was shown
+  priceId   String    @map("price_id") @db.Uuid
+  price     PlanPrice @relation(fields: [priceId], references: [id], onDelete: Restrict)
+  gateway   String
+  /// `test` or `live`, as the gateway answered
+  mode      String
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("billing_checkouts")
+}
+
+/// An event of the gateway whose signature held, stored before it is answered and handled once by its id (task 17.3)
+model BillingEvent {
+  gateway     String
+  /// The gateway's id of the event: a delivery that comes again carries the same one
+  id          String
+  /// The gateway's own name of the kind, and the service's
+  gatewayKind String    @map("gateway_kind")
+  kind        String
+  /// `test` or `live`
+  mode        String
+  /// When the gateway made it
+  occurredAt  DateTime  @map("occurred_at") @db.Timestamptz(3)
+  /// What it says in the service's words, which the handling reads
+  event       Json
+  /// The body as it came, for the comparisons (17.12) and the admins
+  rawBody     String    @map("raw_body")
+  receivedAt  DateTime  @map("received_at") @db.Timestamptz(3)
+  /// When a handling took it; empty while none has
+  handledAt   DateTime? @map("handled_at") @db.Timestamptz(3)
+  /// What became of it: applied, older, no-buyer or nothing
+  outcome     String?
+
+  @@id([gateway, id])
+  @@index([receivedAt])
+  @@map("billing_events")
+}
+
+/// A subscription at a gateway (task 17.3, record 0009): the price it pays, its state, and the ids at its gateway, so that two gateways may serve at once
+model Subscription {
+  id                    String     @id @db.Uuid
+  /// None once the account is erased: the record stays for the accounts
+  userId                String?    @map("user_id") @db.Uuid
+  user                  User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  gateway               String
+  gatewaySubscriptionId String     @map("gateway_subscription_id")
+  gatewayCustomerId     String?    @map("gateway_customer_id")
+  /// `test` or `live`, from its first event (17.15)
+  mode                  String
+  /// The price it pays, which a later change of the catalog never reaches
+  priceId               String     @map("price_id") @db.Uuid
+  price                 PlanPrice  @relation("SubscriptionPrice", fields: [priceId], references: [id], onDelete: Restrict)
+  planId                String     @map("plan_id")
+  /// `month` or `year`
+  period                String
+  /// `active`, `pastDue`, `ending` or `ended`
+  state                 String
+  periodEnd             DateTime?  @map("period_end") @db.Timestamptz(3)
+  /// A smaller plan that begins at the end of the paid period
+  nextPriceId           String?    @map("next_price_id") @db.Uuid
+  nextPrice             PlanPrice? @relation("SubscriptionNextPrice", fields: [nextPriceId], references: [id], onDelete: Restrict)
+  /// When the gateway made the newest event applied to it
+  lastEventAt           DateTime   @map("last_event_at") @db.Timestamptz(3)
+  startedAt             DateTime   @map("started_at") @db.Timestamptz(3)
+  endedAt               DateTime?  @map("ended_at") @db.Timestamptz(3)
+  /// `gateway`, `refund`, `dispute` or `deletion`
+  endReason             String?    @map("end_reason")
+
+  @@unique([gateway, gatewaySubscriptionId])
+  @@index([userId, state])
+  @@map("subscriptions")
+}
+
+/// The switch of buying, one row (task 17.3): no row is the switch closed, as it is before an admin sets it
+model BuyingSwitch {
+  id        Int      @id @default(1)
+  /// `closed`, `tagged` or `everyone`
+  position  String
+  tagId     String?  @map("tag_id") @db.Uuid
+  tag       UserTag? @relation(fields: [tagId], references: [id], onDelete: SetNull)
+  changedAt DateTime @map("changed_at") @db.Timestamptz(3)
+  changedBy String?  @map("changed_by") @db.Uuid
+  admin     User?    @relation("BuyingSwitchAdmin", fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@map("buying_switch")
 }

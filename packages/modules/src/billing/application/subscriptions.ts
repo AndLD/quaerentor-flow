@@ -1,0 +1,428 @@
+import {
+  type BuyingStatus,
+  type Checkout,
+  type MySubscription,
+  PLAN_PERIOD,
+  type Subscription,
+  SUBSCRIPTION_STATE,
+  UNPAID_REGIONS
+} from '@quaerentor/contracts'
+import { type Clock, describeError, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { DEFAULT_PLAN } from '../../plans/index.js'
+import {
+  END_REASON,
+  type EndReason,
+  eventApplies,
+  holdsPlan,
+  isBigger,
+  SMALLER_PLAN_LEAD_MS,
+  type StoredSubscription
+} from '../domain/subscription.js'
+import { type BillingStore, type BillingUnit, EVENT_OUTCOME, type EventKey, type EventOutcome } from './billing-store.js'
+import type { BuyingSwitch } from './buying-switch.js'
+import {
+  CANCEL_WHEN,
+  CHANGE_CHARGE,
+  GATEWAY_EVENT,
+  GatewayRefused,
+  NO_GATEWAY,
+  type GatewayEvent,
+  type GatewaySubscription,
+  type PaymentGateway,
+  type PlanAndPeriod
+} from './payment-gateway.js'
+import type { PlanCatalog, StoredPrice } from './plan-catalog.js'
+
+/** The token of `Subscriptions` among the providers. */
+export const SUBSCRIPTIONS = Symbol('Subscriptions')
+
+/** Why a user's request about a subscription was refused. */
+export const BILLING_REFUSAL = {
+  BuyingClosed: 'buying-closed',
+  SubscriptionExists: 'subscription-exists',
+  /** No subscription, or no current price of that plan and period. */
+  NotFound: 'not-found',
+  /** The subscription is ending, or a renewal of it is tried again. */
+  Busy: 'busy',
+  GatewayRefused: 'gateway-refused'
+} as const
+export type BillingRefusal = (typeof BILLING_REFUSAL)[keyof typeof BILLING_REFUSAL]
+
+/** The buyer of a checkout: the signed-in user. */
+export interface Buyer {
+  readonly id: string
+  readonly email: string | null
+}
+
+/** What the service tells of itself that the subscriptions need. */
+export interface BillingSettings {
+  /** Where the buyer comes back to after paying: the website's address and the path of the plans page. */
+  readonly returnUrl: string
+}
+
+/** What a warning is written to. */
+export interface BillingWarnings {
+  warn(message: string): void
+}
+
+/** How long after it was received a stored event that no handling took is taken by the job: the route hands it on itself first. */
+const UNHANDLED_AFTER_MS = 60_000
+
+/** The most events or waiting plans one run of the job takes; the rest wait for the next run. */
+const MOST_PER_RUN = 100
+
+/**
+ * The subscriptions taken through the payment gateway (task 17.3, record 0009): the checkout, the changes of a plan and the cancellation a user
+ * asks for, the gateway's events, stored and then handled once each and in any order, and the plan of the user, whose limits follow it.
+ */
+export class Subscriptions {
+  constructor(
+    private readonly store: BillingStore,
+    private readonly gateway: PaymentGateway,
+    private readonly catalog: Pick<PlanCatalog, 'currentPrice' | 'priceById'>,
+    private readonly buying: Pick<BuyingSwitch, 'isOpenFor'>,
+    private readonly settings: BillingSettings,
+    private readonly clock: Clock,
+    private readonly newId: () => string,
+    private readonly warnings: BillingWarnings
+  ) {}
+
+  /** Whether a person may buy now, and where no payment is taken. */
+  async buyingStatus(userId: string | null): Promise<BuyingStatus> {
+    return { open: await this.buying.isOpenFor(userId), unpaidRegions: [...UNPAID_REGIONS] }
+  }
+
+  /** The user's subscription that holds a plan, or nothing. */
+  async mine(userId: string): Promise<MySubscription> {
+    const [held] = await this.store.heldBy(userId)
+    return { subscription: held === undefined ? null : await this.answerOf(held) }
+  }
+
+  /**
+   * Makes the gateway's checkout of a plan for a period at its current price: refused while buying is not open for the user, when they hold a
+   * plan already (it is changed instead), and for a plan or a period with no current price.
+   */
+  async startCheckout(buyer: Buyer, plan: PlanAndPeriod): Promise<Result<Checkout, BillingRefusal>> {
+    if (!(await this.buying.isOpenFor(buyer.id))) return failed(BILLING_REFUSAL.BuyingClosed)
+    if ((await this.store.heldBy(buyer.id)).length > 0) return failed(BILLING_REFUSAL.SubscriptionExists)
+    const price = await this.catalog.currentPrice(plan.planId, plan.period)
+    if (price === null) return failed(BILLING_REFUSAL.NotFound)
+    const checkoutId = this.newId()
+    try {
+      const made = await this.gateway.startCheckout({
+        checkoutId,
+        planId: price.planId,
+        period: price.period,
+        amountCents: price.amountCents,
+        currency: price.currency,
+        email: buyer.email ?? '',
+        returnUrl: this.settings.returnUrl
+      })
+      await this.store.keepCheckout({
+        id: checkoutId,
+        userId: buyer.id,
+        priceId: price.id,
+        gateway: this.gateway.name,
+        mode: made.mode,
+        createdAt: this.clock.now()
+      })
+      return succeeded({ url: made.url })
+    } catch (error) {
+      return this.refusedBy(error)
+    }
+  }
+
+  /**
+   * Changes the plan or the period of the user's subscription: a bigger one at once, the difference paid (only while buying is open for them);
+   * a smaller one waits for the end of the paid period; the current one takes a waiting change back.
+   */
+  async change(userId: string, plan: PlanAndPeriod): Promise<Result<MySubscription, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (held === undefined) return failed(BILLING_REFUSAL.NotFound)
+    if (held.state !== SUBSCRIPTION_STATE.Active) return failed(BILLING_REFUSAL.Busy)
+    const price = await this.catalog.currentPrice(plan.planId, plan.period)
+    if (price === null) return failed(BILLING_REFUSAL.NotFound)
+    if (price.planId === held.planId && price.period === held.period) {
+      return this.saved(held, { nextPriceId: null })
+    }
+    if (!(await this.bigger(held, price))) return this.saved(held, { nextPriceId: price.id })
+    if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
+    try {
+      await this.gateway.changePlan(held.gatewaySubscriptionId, price, CHANGE_CHARGE.Difference)
+    } catch (error) {
+      return this.refusedBy(error)
+    }
+    return this.saved(held, { priceId: price.id, planId: price.planId, period: price.period, nextPriceId: null })
+  }
+
+  /** Cancels the user's subscription at the end of the paid period; a waiting smaller plan goes with it. Asking again changes nothing. */
+  async cancel(userId: string): Promise<Result<MySubscription, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (held === undefined) return failed(BILLING_REFUSAL.NotFound)
+    if (held.state === SUBSCRIPTION_STATE.Ending) return succeeded(await this.mine(userId))
+    try {
+      await this.gateway.cancel(held.gatewaySubscriptionId, CANCEL_WHEN.PeriodEnd)
+    } catch (error) {
+      return this.refusedBy(error)
+    }
+    return this.saved(held, { state: SUBSCRIPTION_STATE.Ending, nextPriceId: null })
+  }
+
+  /**
+   * Cancels every subscription of a user at once, when they ask to delete the account (billing, Payments): the gateway first, so that no renewal
+   * is charged after, and the account is on the Free plan. Throws `GatewayRefused`, and the deletion is then not asked.
+   */
+  async endForDeletion(userId: string): Promise<void> {
+    for (const held of await this.store.heldBy(userId)) {
+      await this.gateway.cancel(held.gatewaySubscriptionId, CANCEL_WHEN.Now)
+      await this.end(held, END_REASON.Deletion)
+    }
+  }
+
+  /** Whether a gateway is set, whose calls the webhook's route takes. */
+  get hasGateway(): boolean {
+    return this.gateway.name !== NO_GATEWAY
+  }
+
+  /**
+   * Takes a call of the gateway: its signature is checked on the raw body (`EventRefused` when it does not hold), and the event is stored, once
+   * by its id, before the call is answered. What it says is handled after (`handle`), so that the gateway's call is answered within its time
+   * whatever the handling does; a delivery that came again is stored once, and its handling finds it taken.
+   */
+  async receive(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): Promise<EventKey> {
+    const event = this.gateway.readEvent(rawBody, headers)
+    await this.store.keepEvent({
+      gateway: this.gateway.name,
+      event,
+      rawBody: rawBody.toString('utf8'),
+      receivedAt: this.clock.now()
+    })
+    return { gateway: this.gateway.name, id: event.id }
+  }
+
+  /**
+   * Handles a stored event once: a second handling of the same id, a replayed delivery or the job that takes what the route left, finds it taken
+   * and changes nothing. What could not be handled stays untaken, for the job's next run.
+   */
+  async handle(key: EventKey): Promise<EventOutcome | null> {
+    const ended: StoredSubscription[] = []
+    const outcome = await this.store.transaction(async (unit) => {
+      const event = await unit.claimEvent(key, this.clock.now())
+      if (event === null) return null
+      const result = await this.apply(unit, event, ended)
+      await unit.noteOutcome(key, result)
+      return result
+    })
+    for (const subscription of ended) await this.cancelAtGateway(subscription)
+    return outcome
+  }
+
+  /**
+   * The job of the billing, every few minutes: the stored events that no handling took (the route's own handing on failed, or the API stopped),
+   * then the smaller plans whose paid period ends within the lead, asked of the gateway with no charge.
+   */
+  async settle(): Promise<void> {
+    const now = this.clock.now().getTime()
+    for (const key of await this.store.unhandledEvents(new Date(now - UNHANDLED_AFTER_MS), MOST_PER_RUN)) {
+      await this.handle(key).catch((error: unknown) => {
+        this.warnings.warn(`The event ${key.id} of ${key.gateway} was not handled: ${describeError(error)}`)
+      })
+    }
+    for (const held of await this.store.withNextDue(new Date(now + SMALLER_PLAN_LEAD_MS), MOST_PER_RUN)) {
+      await this.startNext(held)
+    }
+  }
+
+  /** Asks the gateway for the smaller plan that waits, with no charge, and makes it the subscription's price. A refusal waits for the next run. */
+  private async startNext(held: StoredSubscription): Promise<void> {
+    if (held.nextPriceId === null || held.state !== SUBSCRIPTION_STATE.Active) return
+    const next = await this.catalog.priceById(held.nextPriceId)
+    if (next === null) return
+    try {
+      await this.gateway.changePlan(held.gatewaySubscriptionId, next, CHANGE_CHARGE.None)
+    } catch (error) {
+      this.warnings.warn(`The smaller plan of the subscription ${held.id} was not started: ${describeError(error)}`)
+      return
+    }
+    await this.saved(held, { priceId: next.id, planId: next.planId, period: next.period, nextPriceId: null })
+  }
+
+  private async apply(unit: BillingUnit, event: GatewayEvent, ended: StoredSubscription[]): Promise<EventOutcome> {
+    const told = event.subscription
+    if (told === null || event.kind === GATEWAY_EVENT.Other) return EVENT_OUTCOME.Nothing
+    await unit.lockSubscription(this.gateway.name, told.subscriptionId)
+    const known = await unit.subscription(this.gateway.name, told.subscriptionId)
+    const current = known ?? (await this.started(unit, event, told))
+    if (current === null) {
+      this.warnings.warn(`The subscription ${told.subscriptionId} of ${this.gateway.name} has no buyer the service knows`)
+      return EVENT_OUTCOME.NoBuyer
+    }
+    if (known !== null && !eventApplies(known, event.occurredAt)) return EVENT_OUTCOME.Older
+    const next = await this.after(current, event, told)
+    await unit.saveSubscription(next)
+    if (next.userId !== null) await this.followPlan(unit, next.userId)
+    // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
+    if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
+      ended.push(next)
+    }
+    return EVENT_OUTCOME.Applied
+  }
+
+  /** A subscription the service does not know yet: made from the checkout whose id the gateway handed back, or nothing without one. */
+  private async started(
+    unit: BillingUnit,
+    event: GatewayEvent,
+    told: GatewaySubscription
+  ): Promise<StoredSubscription | null> {
+    const checkout = told.checkoutId === null ? null : await unit.checkout(told.checkoutId)
+    if (checkout === null) return null
+    const shown = await this.catalog.priceById(checkout.priceId)
+    if (shown === null) return null
+    return {
+      id: this.newId(),
+      userId: checkout.userId,
+      gateway: this.gateway.name,
+      gatewaySubscriptionId: told.subscriptionId,
+      gatewayCustomerId: told.customerId,
+      mode: event.mode,
+      priceId: shown.id,
+      planId: shown.planId,
+      period: shown.period,
+      state: told.state,
+      periodEnd: told.periodEnd,
+      nextPriceId: null,
+      // Older than any event, so that the first one is applied whatever its time
+      lastEventAt: new Date(0),
+      startedAt: event.occurredAt,
+      endedAt: null,
+      endReason: null
+    }
+  }
+
+  /** The subscription after an event: its state, its period, and its plan when the gateway tells another one. */
+  private async after(
+    current: StoredSubscription,
+    event: GatewayEvent,
+    told: GatewaySubscription
+  ): Promise<StoredSubscription> {
+    const endsNow = event.kind === GATEWAY_EVENT.Refunded || event.kind === GATEWAY_EVENT.Disputed
+    const state = endsNow ? SUBSCRIPTION_STATE.Ended : told.state
+    const price = await this.priceTold(current, told.plan)
+    const ended = !holdsPlan(state)
+    return {
+      ...current,
+      gatewayCustomerId: told.customerId ?? current.gatewayCustomerId,
+      state,
+      periodEnd: told.periodEnd ?? current.periodEnd,
+      ...(price !== null && {
+        priceId: price.id,
+        planId: price.planId,
+        period: price.period,
+        nextPriceId: price.id === current.nextPriceId ? null : current.nextPriceId
+      }),
+      ...(ended && { nextPriceId: null }),
+      lastEventAt: event.occurredAt,
+      endedAt: ended ? (current.endedAt ?? this.clock.now()) : null,
+      endReason: ended
+        ? (current.endReason ??
+          (event.kind === GATEWAY_EVENT.Refunded
+            ? END_REASON.Refund
+            : event.kind === GATEWAY_EVENT.Disputed
+              ? END_REASON.Dispute
+              : END_REASON.Gateway))
+        : null
+    }
+  }
+
+  /**
+   * The price of a plan the gateway tells, when it is not the one the subscription pays: the waiting smaller plan when it is that one, else the
+   * current price of the plan. Nothing when the gateway tells the same plan, or none the service sells.
+   */
+  private async priceTold(current: StoredSubscription, plan: PlanAndPeriod | null): Promise<StoredPrice | null> {
+    if (plan === null || (plan.planId === current.planId && plan.period === current.period)) return null
+    const waiting = current.nextPriceId === null ? null : await this.catalog.priceById(current.nextPriceId)
+    if (waiting !== null && waiting.planId === plan.planId && waiting.period === plan.period) return waiting
+    return this.catalog.currentPrice(plan.planId, plan.period)
+  }
+
+  /** The user's plan follows the biggest subscription they hold, else the Free plan. */
+  private async followPlan(unit: BillingUnit, userId: string): Promise<void> {
+    const held = await unit.heldBy(userId)
+    if (held.length > 1) this.warnings.warn(`The user ${userId} holds ${String(held.length)} subscriptions at once`)
+    let biggest: StoredSubscription | null = null
+    for (const subscription of held) {
+      if (biggest === null || (await this.bigger(biggest, subscription))) biggest = subscription
+    }
+    await unit.setUserPlan(userId, biggest?.planId ?? DEFAULT_PLAN)
+  }
+
+  private async bigger(from: Pick<StoredSubscription, 'planId' | 'period'>, to: PlanAndPeriod): Promise<boolean> {
+    return isBigger(
+      { monthCents: await this.monthCents(from.planId), period: from.period },
+      { monthCents: await this.monthCents(to.planId), period: to.period }
+    )
+  }
+
+  private async monthCents(planId: string): Promise<number> {
+    return (await this.catalog.currentPrice(planId, PLAN_PERIOD.Month))?.amountCents ?? 0
+  }
+
+  /** Ends a subscription in the service, and the user's plan follows. */
+  private async end(held: StoredSubscription, reason: EndReason): Promise<void> {
+    await this.store.transaction(async (unit) => {
+      await unit.lockSubscription(held.gateway, held.gatewaySubscriptionId)
+      const current = (await unit.subscription(held.gateway, held.gatewaySubscriptionId)) ?? held
+      await unit.saveSubscription({
+        ...current,
+        state: SUBSCRIPTION_STATE.Ended,
+        nextPriceId: null,
+        endedAt: this.clock.now(),
+        endReason: reason
+      })
+      if (current.userId !== null) await this.followPlan(unit, current.userId)
+    })
+  }
+
+  /**
+   * Writes a change the user asked for (or the job made) over the subscription as it is now, and the plan follows it. An event handled meanwhile
+   * that ended it wins: nothing is written over the end.
+   */
+  private async saved(
+    held: StoredSubscription,
+    change: Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
+  ): Promise<Result<MySubscription, BillingRefusal>> {
+    await this.store.transaction(async (unit) => {
+      await unit.lockSubscription(held.gateway, held.gatewaySubscriptionId)
+      const current = (await unit.subscription(held.gateway, held.gatewaySubscriptionId)) ?? held
+      if (!holdsPlan(current.state)) return
+      await unit.saveSubscription({ ...current, ...change })
+      if (current.userId !== null) await this.followPlan(unit, current.userId)
+    })
+    return succeeded(held.userId === null ? { subscription: null } : await this.mine(held.userId))
+  }
+
+  /** Tells the gateway to end at once a subscription that a refund or a dispute ended; a refusal is only written, and 17.12 compares later. */
+  private async cancelAtGateway(subscription: StoredSubscription): Promise<void> {
+    await this.gateway.cancel(subscription.gatewaySubscriptionId, CANCEL_WHEN.Now).catch((error: unknown) => {
+      this.warnings.warn(`The ended subscription ${subscription.id} was not cancelled at the gateway: ${describeError(error)}`)
+    })
+  }
+
+  private refusedBy<T>(error: unknown): Result<T, BillingRefusal> {
+    if (!(error instanceof GatewayRefused)) throw error
+    this.warnings.warn(error.message)
+    return failed(BILLING_REFUSAL.GatewayRefused)
+  }
+
+  private async answerOf(held: StoredSubscription): Promise<Subscription> {
+    const next = held.nextPriceId === null ? null : await this.catalog.priceById(held.nextPriceId)
+    return {
+      planId: held.planId,
+      period: held.period,
+      state: held.state,
+      mode: held.mode,
+      periodEnd: held.periodEnd?.toISOString() ?? null,
+      next: next === null ? null : { planId: next.planId, period: next.period }
+    }
+  }
+}

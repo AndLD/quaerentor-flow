@@ -140,6 +140,16 @@ import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftS
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
 import {
+  adminBuyingSchema,
+  buyingStatusSchema,
+  changeSubscriptionSchema,
+  checkoutSchema,
+  mySubscriptionSchema,
+  setBuyingSchema,
+  startCheckoutSchema,
+  webhookReceivedSchema
+} from './billing/subscriptions.js'
+import {
   adminPlansSchema,
   changePlanSchema,
   planChangedSchema,
@@ -2877,6 +2887,73 @@ export const API_ROUTES = {
       'Sets the limits of a plan as the page Plans does, the same store as the page Defaults: they hold for the next use of them; plans.manage, audited; 404',
     body: planLimitsSchema,
     response: defaultsChangedSchema
+  },
+  getBuyingStatus: {
+    method: 'get',
+    path: '/billing/buying',
+    operationId: 'getBuyingStatus',
+    summary:
+      'Whether the caller may buy a plan now, by the switch of buying (closed, open for a tag, open to everyone), and the regions where the gateway takes no payment, said before the checkout; open to everyone, and a caller who is not signed in may buy only when buying is open to everyone (task 17.3)',
+    response: buyingStatusSchema
+  },
+  startCheckout: {
+    method: 'post',
+    path: '/billing/checkout',
+    operationId: 'startCheckout',
+    summary:
+      "Makes the gateway's checkout of a paid plan for a period at its current price, and answers the address the buyer is sent to; 403 buying_closed while buying is not open for the user; 409 subscription_exists when the user already has a subscription that holds a plan (its plan is changed instead); 404 for a plan or a period with no current price; 502 when the gateway refuses (task 17.3)",
+    body: startCheckoutSchema,
+    response: checkoutSchema
+  },
+  getMySubscription: {
+    method: 'get',
+    path: '/billing/subscription',
+    operationId: 'getMySubscription',
+    summary:
+      "The signed-in user's subscription that holds a plan, with its state, the end of the paid period and a smaller plan that waits for it; nothing when there is none (task 17.3)",
+    response: mySubscriptionSchema
+  },
+  changeSubscription: {
+    method: 'put',
+    path: '/billing/subscription',
+    operationId: 'changeSubscription',
+    summary:
+      "Changes the plan or the period of the user's subscription: a bigger one (a dearer price) begins at once and the difference for what is left of the period is paid; a smaller one waits for the end of the paid period, and asking for the current plan takes a waiting change back; 404 with no subscription, 409 while it is ending or a renewal is tried again, 403 buying_closed for a bigger one while buying is not open for the user, 502 when the gateway refuses (task 17.3)",
+    body: changeSubscriptionSchema,
+    response: mySubscriptionSchema
+  },
+  cancelSubscription: {
+    method: 'delete',
+    path: '/billing/subscription',
+    operationId: 'cancelSubscription',
+    summary:
+      "Cancels the user's subscription at the end of the paid period: the plan stays until then, then the account is on the Free plan; asking again changes nothing; 404 with no subscription, 502 when the gateway refuses (task 17.3)",
+    response: mySubscriptionSchema
+  },
+  receiveGatewayEvent: {
+    method: 'post',
+    path: '/billing/webhook',
+    operationId: 'receiveGatewayEvent',
+    summary:
+      "The payment gateway's events: the signature is checked on the raw body, the event is stored and answered, then handled once by its id and in any order; reached during the maintenance mode; 401 for a missing or wrong signature, 503 when no gateway is set (task 17.3)",
+    response: webhookReceivedSchema
+  },
+  getBuying: {
+    method: 'get',
+    path: '/admin/billing/buying',
+    operationId: 'getBuying',
+    summary:
+      'The switch of buying: closed (the default), open for the people with a chosen tag, or open to everyone, with who changed it last and when; buying.manage (task 17.3)',
+    response: adminBuyingSchema
+  },
+  setBuying: {
+    method: 'put',
+    path: '/admin/billing/buying',
+    operationId: 'setBuying',
+    summary:
+      'Sets the switch of buying; it holds at once, with no deployment; a tag is named exactly for the position `tagged` (404 when it does not exist); buying.manage, audited (task 17.3)',
+    body: setBuyingSchema,
+    response: adminBuyingSchema
   },
   retryDeadLetter: {
     method: 'post',

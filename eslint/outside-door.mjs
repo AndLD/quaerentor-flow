@@ -66,6 +66,11 @@ export const AROUND_THE_DOOR = [
     file: 'packages/modules/src/notifications/infrastructure/sns-certificates.ts',
     reason: 'the emails: the certificate that signs the notices of the email sender'
   },
+  {
+    file: 'packages/modules/src/billing/infrastructure/creem-gateway.ts',
+    reason:
+      'the payments: the checkouts, the changes of a plan and the cancellations at the payment gateway (record 0009), which a user or an admin asks for and waits on; nothing is read of a source'
+  },
   { file: 'packages/modules/src/bots/infrastructure/telegram-channel-check.ts', reason: TELEGRAM },
   { file: 'packages/modules/src/publishing/infrastructure/telegram-publisher.ts', reason: TELEGRAM },
   { file: 'packages/modules/src/telegram-bots/infrastructure/http-telegram-bots-api.ts', reason: TELEGRAM },

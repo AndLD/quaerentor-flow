@@ -1,0 +1,171 @@
+import type { QueueDefinition } from '@quaerentor/kernel/terms'
+import { z } from 'zod'
+import { planPeriodSchema } from '../plans/prices.js'
+
+// The subscriptions taken through the payment gateway (task 17.3, record 0009): the switch of buying, the checkout, the states of a subscription and
+// the regions where no payment is taken. The gateway's own names never appear here; its adapter turns them into these.
+
+/** The three positions of the switch of buying (billing, Payments): closed by default, open for the people with a chosen tag, or open to everyone. */
+export const BUYING = { Closed: 'closed', Tagged: 'tagged', Everyone: 'everyone' } as const
+
+export const buyingPositionSchema = z.enum([BUYING.Closed, BUYING.Tagged, BUYING.Everyone])
+
+export type BuyingPosition = z.infer<typeof buyingPositionSchema>
+
+/** The switch as an admin sets it: a tag is named exactly when the position is `tagged`. */
+export const setBuyingSchema = z
+  .strictObject({ position: buyingPositionSchema, tagId: z.uuid().nullable() })
+  .refine(({ position, tagId }) => (position === BUYING.Tagged) === (tagId !== null), {
+    message: 'a tag is named when, and only when, buying is open for a tag',
+    path: ['tagId']
+  })
+
+export type SetBuying = z.infer<typeof setBuyingSchema>
+
+/** The switch as the admin area shows it: its position, the tag with its title, and who changed it last and when (nothing before the first change). */
+export const adminBuyingSchema = z.strictObject({
+  position: buyingPositionSchema,
+  tag: z.strictObject({ id: z.uuid(), title: z.string() }).nullable(),
+  changedAt: z.iso.datetime().nullable(),
+  changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable()
+})
+
+export type AdminBuying = z.infer<typeof adminBuyingSchema>
+
+/**
+ * Where the gateway takes no payment, as it lists them (docs.creem.io, "Supported countries", read on 2027-01-01): countries by their ISO code,
+ * and the regions of Ukraine by a name of their own, since they have no code. Kept as configuration here; a change of the gateway's list is made
+ * here and nowhere else, and the pricing page and the checkout say it before the payment.
+ */
+export const UNPAID_REGIONS = [
+  'AF',
+  'AQ',
+  'BY',
+  'MM',
+  'BI',
+  'CF',
+  'TD',
+  'CU',
+  'UA-43',
+  'CD',
+  'CG',
+  'UA-14',
+  'ER',
+  'HT',
+  'IR',
+  'IQ',
+  'UA-65',
+  'LY',
+  'UA-09',
+  'ML',
+  'AN',
+  'NI',
+  'KP',
+  'RU',
+  'SO',
+  'SS',
+  'SD',
+  'SY',
+  'VE',
+  'YE',
+  'UA-23',
+  'ZW'
+] as const
+
+export const unpaidRegionSchema = z.enum(UNPAID_REGIONS)
+
+export type UnpaidRegion = z.infer<typeof unpaidRegionSchema>
+
+/**
+ * Whether the person may buy now, and where no payment is taken: the website and the cabinet ask it before they offer a checkout. `open` is false
+ * for everyone while buying is closed, and for a person without the chosen tag (or not signed in) while it is open for a tag.
+ */
+export const buyingStatusSchema = z.strictObject({
+  open: z.boolean(),
+  unpaidRegions: z.array(unpaidRegionSchema)
+})
+
+export type BuyingStatus = z.infer<typeof buyingStatusSchema>
+
+/** The paid plan and the period a checkout is asked for: a plan of the catalog with a current price for that period. */
+export const startCheckoutSchema = z.strictObject({
+  planId: z.string().trim().min(1).max(40),
+  period: planPeriodSchema
+})
+
+export type StartCheckout = z.infer<typeof startCheckoutSchema>
+
+/** The address of the gateway's page where the buyer pays; the web app sends the buyer there. */
+export const checkoutSchema = z.strictObject({ url: z.url() })
+
+export type Checkout = z.infer<typeof checkoutSchema>
+
+/**
+ * The states of a subscription in the service's words (billing, Payments):
+ * - `active`: paid for the period; `pastDue`: a renewal failed and the gateway tries again, the plan is kept;
+ * - `ending`: cancelled, the plan stays to the end of the paid period;
+ * - `ended`: no plan any more (the period ran out after a cancellation, the tries of a renewal ended, a refund, a dispute, the deletion of the
+ *   account).
+ */
+export const SUBSCRIPTION_STATE = {
+  Active: 'active',
+  PastDue: 'pastDue',
+  Ending: 'ending',
+  Ended: 'ended'
+} as const
+
+export const subscriptionStateSchema = z.enum([
+  SUBSCRIPTION_STATE.Active,
+  SUBSCRIPTION_STATE.PastDue,
+  SUBSCRIPTION_STATE.Ending,
+  SUBSCRIPTION_STATE.Ended
+])
+
+export type SubscriptionState = z.infer<typeof subscriptionStateSchema>
+
+/** Whether the gateway took the payments of a subscription with real money or in its test mode; recorded from the first event (task 17.15). */
+export const PAYMENT_MODE = { Test: 'test', Live: 'live' } as const
+
+export const paymentModeSchema = z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
+
+export type PaymentMode = z.infer<typeof paymentModeSchema>
+
+/** The user's subscription: the plan and the period it pays for, its state, the end of the paid period and a smaller plan that waits for it. */
+export const subscriptionSchema = z.strictObject({
+  planId: z.string(),
+  period: planPeriodSchema,
+  state: subscriptionStateSchema,
+  mode: paymentModeSchema,
+  periodEnd: z.iso.datetime().nullable(),
+  /** A smaller plan or a shorter period that begins at the end of the paid period; nothing when none waits. */
+  next: z.strictObject({ planId: z.string(), period: planPeriodSchema }).nullable()
+})
+
+export type Subscription = z.infer<typeof subscriptionSchema>
+
+/** The signed-in user's subscription, or nothing when they have none that holds a plan. */
+export const mySubscriptionSchema = z.strictObject({ subscription: subscriptionSchema.nullable() })
+
+export type MySubscription = z.infer<typeof mySubscriptionSchema>
+
+/** A change of the plan or of the period of the user's subscription: a bigger one begins at once, a smaller one at the end of the paid period. */
+export const changeSubscriptionSchema = startCheckoutSchema
+
+export type ChangeSubscription = z.infer<typeof changeSubscriptionSchema>
+
+/** What the gateway's call to the service is answered with, once the event is stored. */
+export const webhookReceivedSchema = z.strictObject({ received: z.literal(true) })
+
+export type WebhookReceived = z.infer<typeof webhookReceivedSchema>
+
+/** The job of the billing, every few minutes: the stored events that no handling took, and the smaller plans whose paid period is ending. */
+export const BILLING_TASK = { Settle: 'settle' } as const
+
+export const billingJobSchema = z.object({ task: z.enum(BILLING_TASK) })
+export type BillingJob = z.infer<typeof billingJobSchema>
+
+/** The queue of that job, which the API consumes: only it holds the gateway's key. */
+export const billingQueue: QueueDefinition<BillingJob> = {
+  name: 'billing',
+  parse: (value) => billingJobSchema.parse(value)
+}

@@ -1,0 +1,268 @@
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
+import {
+  PAYMENT_MODE,
+  PLAN_PERIOD,
+  type PaymentMode,
+  SUBSCRIPTION_STATE,
+  type SubscriptionState
+} from '@quaerentor/contracts'
+import type { Clock } from '@quaerentor/kernel'
+import { z } from 'zod'
+import {
+  CANCEL_WHEN,
+  type CancelWhen,
+  type ChangeCharge,
+  type CheckoutToMake,
+  EventRefused,
+  GATEWAY_EVENT,
+  GatewayRefused,
+  type GatewayEvent,
+  type GatewayEventKind,
+  type GatewaySubscription,
+  type MadeCheckout,
+  type MadePrice,
+  type PaymentGateway,
+  type PlanAndPeriod,
+  type PriceToMake
+} from '../application/payment-gateway.js'
+
+/** The name of the fake gateway, which a subscription made through it records. */
+export const FAKE_GATEWAY = 'fake'
+
+/** The header of the fake's signature: an HMAC-SHA256 of the raw body with its secret, in hex, as a real gateway signs. */
+export const FAKE_SIGNATURE_HEADER = 'fake-signature'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const PERIOD_DAYS = { [PLAN_PERIOD.Month]: 30, [PLAN_PERIOD.Year]: 365 } as const
+
+/** A call of the fake to the service: the raw body and its headers, as the webhook's route takes them. */
+export interface FakeDelivery {
+  readonly body: Buffer
+  readonly headers: Readonly<Record<string, string>>
+  /** The id of the event, to send it again. */
+  readonly eventId: string
+}
+
+/** What the fake tells of a subscription in an event, in its own shape (no real gateway's). */
+const subscriptionSchema = z.strictObject({
+  subscriptionId: z.string(),
+  customerId: z.string().nullable(),
+  plan: z.strictObject({ planId: z.string(), period: z.enum([PLAN_PERIOD.Month, PLAN_PERIOD.Year]) }).nullable(),
+  state: z.enum([
+    SUBSCRIPTION_STATE.Active,
+    SUBSCRIPTION_STATE.PastDue,
+    SUBSCRIPTION_STATE.Ending,
+    SUBSCRIPTION_STATE.Ended
+  ]),
+  periodEnd: z.iso.datetime().nullable(),
+  checkoutId: z.string().nullable(),
+  mode: z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
+})
+
+const eventSchema = z.strictObject({
+  id: z.string().min(1),
+  kind: z.enum(Object.values(GATEWAY_EVENT) as [GatewayEventKind, ...GatewayEventKind[]]),
+  occurredAt: z.iso.datetime(),
+  mode: z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live]),
+  subscription: subscriptionSchema.nullable()
+})
+
+/** The state an event of a kind leaves a subscription in at the fake. */
+const STATE_AFTER: Partial<Record<GatewayEventKind, SubscriptionState>> = {
+  [GATEWAY_EVENT.Paid]: SUBSCRIPTION_STATE.Active,
+  [GATEWAY_EVENT.PaymentFailed]: SUBSCRIPTION_STATE.PastDue,
+  [GATEWAY_EVENT.Cancelled]: SUBSCRIPTION_STATE.Ending,
+  [GATEWAY_EVENT.Ended]: SUBSCRIPTION_STATE.Ended,
+  [GATEWAY_EVENT.Refunded]: SUBSCRIPTION_STATE.Ended,
+  [GATEWAY_EVENT.Disputed]: SUBSCRIPTION_STATE.Ended
+}
+
+interface FakeCheckout extends CheckoutToMake {
+  readonly mode: PaymentMode
+}
+
+/**
+ * A second adapter of the `PaymentGateway` port, a whole gateway in memory (task 17.3): it passes the same contract tests as Creem's adapter, and
+ * serves the tests and a development environment with no gateway's key. It sells what its products say (by plan and period), signs its events as
+ * a real gateway does, and lets a test pay a checkout, renew, fail and refund, each as a signed delivery to the service's route.
+ */
+export class FakePaymentGateway implements PaymentGateway {
+  readonly name = FAKE_GATEWAY
+  readonly calls: string[] = []
+  private readonly prices = new Map<string, number>()
+  private readonly checkouts = new Map<string, FakeCheckout>()
+  private readonly subscriptions = new Map<string, GatewaySubscription>()
+  private refusal: string | null = null
+
+  constructor(
+    private readonly clock: Clock,
+    private readonly secret: string,
+    private readonly mode: PaymentMode = PAYMENT_MODE.Test,
+    private readonly pageUrl = 'https://pay.fake.test/checkout'
+  ) {}
+
+  /** Puts a product in the fake's store: the plan of a period at a price in cents. */
+  sell(plan: PlanAndPeriod, amountCents: number): this {
+    this.prices.set(keyOf(plan), amountCents)
+    return this
+  }
+
+  /** Makes every next call refused with a reason, as a gateway that is down or says no; nothing refuses again. */
+  refuseWith(reason: string | null): void {
+    this.refusal = reason
+  }
+
+  makePrice(price: PriceToMake): Promise<MadePrice> {
+    return this.guarded('makePrice', () => {
+      this.prices.set(keyOf(price), price.amountCents)
+      return { gateway: FAKE_GATEWAY, gatewayPriceId: `price_${price.priceId}` }
+    })
+  }
+
+  startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout> {
+    return this.guarded('startCheckout', () => {
+      if (this.prices.get(keyOf(checkout)) !== checkout.amountCents) {
+        throw new GatewayRefused(`the price of ${keyOf(checkout)} is not the one the service shows`)
+      }
+      this.checkouts.set(checkout.checkoutId, { ...checkout, mode: this.mode })
+      return { url: `${this.pageUrl}/${checkout.checkoutId}`, mode: this.mode }
+    })
+  }
+
+  changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription> {
+    return this.guarded(`changePlan ${plan.planId} ${plan.period} ${charge}`, () => {
+      if (!this.prices.has(keyOf(plan))) throw new GatewayRefused(`no product ${keyOf(plan)}`)
+      return this.put({ ...this.known(subscriptionId), plan })
+    })
+  }
+
+  cancel(subscriptionId: string, when: CancelWhen): Promise<GatewaySubscription> {
+    return this.guarded(`cancel ${when}`, () => {
+      const subscription = this.known(subscriptionId)
+      if (subscription.state === SUBSCRIPTION_STATE.Ended) return subscription
+      return this.put({
+        ...subscription,
+        state: when === CANCEL_WHEN.Now ? SUBSCRIPTION_STATE.Ended : SUBSCRIPTION_STATE.Ending
+      })
+    })
+  }
+
+  readSubscription(subscriptionId: string): Promise<GatewaySubscription | null> {
+    return this.guarded('readSubscription', () => this.subscriptions.get(subscriptionId) ?? null)
+  }
+
+  readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {
+    const signature = headers[FAKE_SIGNATURE_HEADER] ?? ''
+    const given = /^[0-9a-f]{64}$/i.test(signature) ? Buffer.from(signature, 'hex') : Buffer.alloc(0)
+    const expected = createHmac('sha256', this.secret).update(rawBody).digest()
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      throw new EventRefused('the signature does not hold')
+    }
+    const parsed = eventSchema.safeParse(safeJson(rawBody))
+    if (!parsed.success) throw new EventRefused('the body is not an event')
+    const { subscription, occurredAt, ...event } = parsed.data
+    return {
+      ...event,
+      gatewayKind: event.kind,
+      occurredAt: new Date(occurredAt),
+      subscription: subscription && {
+        ...subscription,
+        periodEnd: subscription.periodEnd === null ? null : new Date(subscription.periodEnd)
+      }
+    }
+  }
+
+  /** The buyer pays a checkout: the fake makes its subscription, active for a period, and answers the signed delivery of the payment. */
+  pay(checkoutId: string): FakeDelivery {
+    const checkout = this.checkouts.get(checkoutId)
+    if (checkout === undefined) throw new Error(`No checkout ${checkoutId}`)
+    const subscription = this.put({
+      subscriptionId: `sub_${randomUUID()}`,
+      customerId: `cus_${checkout.email}`,
+      plan: { planId: checkout.planId, period: checkout.period },
+      state: SUBSCRIPTION_STATE.Active,
+      periodEnd: new Date(this.clock.now().getTime() + PERIOD_DAYS[checkout.period] * DAY_MS),
+      checkoutId,
+      mode: checkout.mode
+    })
+    return this.deliver(GATEWAY_EVENT.Paid, subscription)
+  }
+
+  /**
+   * What happens next to a subscription, as a signed delivery: `paid` renews it for a period from the end of the last one, and the other kinds
+   * leave it in their state. `at` backdates the event, for the tests of the order.
+   */
+  happen(subscriptionId: string, kind: GatewayEventKind, at?: Date): FakeDelivery {
+    const subscription = this.known(subscriptionId)
+    const period = subscription.plan?.period ?? PLAN_PERIOD.Month
+    const renewed =
+      kind === GATEWAY_EVENT.Paid
+        ? new Date((subscription.periodEnd ?? this.clock.now()).getTime() + PERIOD_DAYS[period] * DAY_MS)
+        : subscription.periodEnd
+    return this.deliver(
+      kind,
+      this.put({ ...subscription, state: STATE_AFTER[kind] ?? subscription.state, periodEnd: renewed }),
+      at
+    )
+  }
+
+  /** The id of the subscription a checkout made, once it is paid. */
+  subscriptionOfCheckout(checkoutId: string): GatewaySubscription | undefined {
+    return [...this.subscriptions.values()].find((subscription) => subscription.checkoutId === checkoutId)
+  }
+
+  /** The checkouts made, newest last. */
+  checkoutIds(): string[] {
+    return [...this.checkouts.keys()]
+  }
+
+  private deliver(kind: GatewayEventKind, subscription: GatewaySubscription, at?: Date): FakeDelivery {
+    const eventId = `evt_${randomUUID()}`
+    const body = Buffer.from(
+      JSON.stringify({
+        id: eventId,
+        kind,
+        occurredAt: (at ?? this.clock.now()).toISOString(),
+        mode: subscription.mode,
+        subscription: { ...subscription, periodEnd: subscription.periodEnd?.toISOString() ?? null }
+      })
+    )
+    return { body, headers: { [FAKE_SIGNATURE_HEADER]: this.sign(body) }, eventId }
+  }
+
+  /** The signature of a body with the fake's secret, for a test that sends a body of its own. */
+  sign(body: Buffer): string {
+    return createHmac('sha256', this.secret).update(body).digest('hex')
+  }
+
+  private known(subscriptionId: string): GatewaySubscription {
+    const subscription = this.subscriptions.get(subscriptionId)
+    if (subscription === undefined) throw new GatewayRefused(`no subscription ${subscriptionId}`)
+    return subscription
+  }
+
+  private put(subscription: GatewaySubscription): GatewaySubscription {
+    this.subscriptions.set(subscription.subscriptionId, subscription)
+    return subscription
+  }
+
+  private guarded<T>(call: string, work: () => T): Promise<T> {
+    this.calls.push(call)
+    if (this.refusal !== null) return Promise.reject(new GatewayRefused(this.refusal))
+    try {
+      return Promise.resolve(work())
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)))
+    }
+  }
+}
+
+const keyOf = ({ planId, period }: PlanAndPeriod): string => `${planId}/${period}`
+
+function safeJson(body: Buffer): unknown {
+  try {
+    return JSON.parse(body.toString('utf8'))
+  } catch {
+    return null
+  }
+}
