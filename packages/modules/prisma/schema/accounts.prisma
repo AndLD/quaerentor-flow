@@ -70,6 +70,8 @@ model User {
   planPrices           PlanPrice[]
   billingCheckouts     BillingCheckout[]
   subscriptions        Subscription[]
+  planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
+  planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
   promoCodes           PromoCode[]            @relation("PromoCodeAdmin")
   promoUses            PromoUse[]             @relation("PromoUseUser")

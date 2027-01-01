@@ -13,18 +13,19 @@ import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { PROMO_CODES, PromoCodes } from './application/promo-codes.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
-import { USER_PLANS, UserPlans } from './application/user-plans.js'
+import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaPromoStore } from './infrastructure/prisma-promo-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
-import { PrismaUserPlanStore } from './infrastructure/prisma-user-plan-store.js'
+import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { AdminPromoCodesController } from './interfaces/promo-admin.controller.js'
 import { PromoController } from './interfaces/promo.controller.js'
+import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
 import { SalesAdminController } from './interfaces/sales-admin.controller.js'
 import { WEBHOOK_WARNINGS, WebhookController } from './interfaces/webhook.controller.js'
@@ -89,6 +90,7 @@ export const createSubscriptions = (
     PublicPlansController,
     AdminPlansController,
     SalesAdminController,
+    PlanGrantsController,
     BillingController,
     WebhookController,
     AdminBuyingController,
@@ -117,12 +119,12 @@ export const createSubscriptions = (
       inject: [DATABASE, CLOCK]
     },
     {
-      provide: USER_PLANS,
-      useFactory: (database: Database, catalog: PlanCatalog): UserPlans =>
-        new UserPlans(new PrismaUserPlanStore(database), catalog),
-      inject: [DATABASE, PLAN_CATALOG]
+      provide: PLAN_GRANTS,
+      useFactory: (database: Database, catalog: PlanCatalog, clock: Clock): PlanGrants =>
+        new PlanGrants(new PrismaPlanGrantStore(database), catalog, clock, randomUUID),
+      inject: [DATABASE, PLAN_CATALOG, CLOCK]
     }
   ],
-  exports: [PLAN_CATALOG, PROMO_CODES, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, USER_PLANS]
+  exports: [PLAN_CATALOG, PROMO_CODES, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS]
 })
 export class BillingModule {}

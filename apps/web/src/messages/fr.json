@@ -856,14 +856,37 @@
     "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}",
     "readerLink": "Lecteurs : ce compte dans le bot du service",
     "givePlan": {
-      "title": "Formule",
-      "lead": "Donne une formule à cet utilisateur à la main : la formule sur mesure d’un client, ou une formule payante gratuitement.",
-      "form": "La formule de l’utilisateur",
+      "title": "Formule donnée gratuitement",
+      "lead": "Donne à cet utilisateur une formule gratuitement, avec une fin ou sans : un abonnement gratuit. Ce n’est ni un paiement ni un abonnement chez la passerelle de paiement. Ce peut être la formule sur mesure d’un client.",
+      "now": "La formule de l’utilisateur maintenant : {plan}.",
+      "loading": "Lecture des formules données…",
+      "unavailable": "Les formules données n’ont pas pu être lues.",
+      "none": "Aucune formule n’est donnée à cet utilisateur maintenant.",
+      "inForceNoEnd": "{plan}, donnée le {from}, sans fin : elle reste jusqu’à ce que vous la repreniez.",
+      "inForceEnds": "{plan}, donnée le {from}, jusqu’au {end}.",
+      "takeBack": "Reprendre la formule",
+      "takingBack": "Reprise…",
+      "form": "Donner une formule gratuitement",
       "plan": "Formule",
-      "note": "Les limites relevées pour cet utilisateur restent telles quelles et se règlent dans la carte des limites.",
+      "endsLegend": "Pour combien de temps",
+      "endsNever": "Jusqu’à ce que je la reprenne",
+      "endsAt": "Jusqu’à une date",
+      "endsAtLabel": "Se termine le",
+      "zone": "Dans votre fuseau horaire : {zone}.",
+      "endsAtError": "Écrivez l’heure comme une date et une heure.",
+      "note": "Une formule donnée maintenant prend la place de celle qui est en vigueur. Ce que l’utilisateur paie à la passerelle n’est pas touché, et les limites relevées pour lui restent telles quelles.",
       "give": "Donner la formule",
-      "giving": "Envoi…",
-      "given": "C’est fait. L’utilisateur a maintenant cette formule."
+      "giving": "Don en cours…",
+      "history": "Formules données avant",
+      "historyLine": "{plan} : du {from}, {end}, {how}.",
+      "noEnd": "sans fin",
+      "inForce": "en vigueur",
+      "ended": {
+        "expired": "terminée d’elle-même",
+        "taken-back": "reprise",
+        "replaced": "remplacée par une autre"
+      },
+      "until": "jusqu’au {end}"
     }
   },
   "AdminBots": {
@@ -1445,7 +1468,11 @@
     "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard.",
     "promoCodeInvalid": "Ce code promo ne fonctionne pas.",
     "promoCodeUsed": "Vous avez déjà utilisé ce code promo.",
-    "discountActive": "Le plan ne peut pas être changé tant que la remise du code promo dure. Annulez à la fin de la période et rachetez, ou attendez la fin de la remise."
+    "discountActive": "Le plan ne peut pas être changé tant que la remise du code promo dure. Annulez à la fin de la période et rachetez, ou attendez la fin de la remise.",
+    "planGiven": "On vous a donné gratuitement une formule aussi grande que celle-ci : elle ne s’achète pas.",
+    "planGrantFreePlan": "La formule gratuite est celle de tous les utilisateurs : la donner ne donne rien.",
+    "planGrantEndPast": "La fin doit être après maintenant.",
+    "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -3556,7 +3583,8 @@
       "plan_order": "Ordre des formules modifié",
       "plan_prices": "Prix d’une formule modifiés",
       "sales_request_delete": "Demande de l’équipe commerciale supprimée",
-      "user_plan_give": "Formule donnée à un utilisateur à la main",
+      "user_plan_give": "Formule donnée gratuitement à un utilisateur",
+      "user_plan_take_back": "Formule donnée à un utilisateur reprise",
       "promo_code_create": "Code promo créé",
       "promo_code_change": "Code promo modifié"
     }

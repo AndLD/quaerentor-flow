@@ -67,6 +67,11 @@ function refusalOf(refusal: BillingRefusal): HttpException {
         code: API_ERROR_CODE.SubscriptionBusy,
         message: 'The subscription is ending, or a renewal of it is tried again'
       })
+    case BILLING_REFUSAL.PlanGiven:
+      return new ConflictException({
+        code: API_ERROR_CODE.PlanGiven,
+        message: 'The account has been given a plan as big as this one for nothing: it is not bought'
+      })
     case BILLING_REFUSAL.GatewayRefused:
       return new BadGatewayException({
         code: API_ERROR_CODE.GatewayRefused,
