@@ -4669,6 +4669,7 @@
           "not-fetcher": "It answers, but it is no fetching server.",
           "certificate-changed": "Its certificate is not the one it proved at its first check.",
           "certificate-unproven": "It could not prove its certificate with the secret, so none is trusted.",
+          "address-refused": "It was reached at this machine itself or at a service of the main server, whatever its name says: nothing was sent.",
           "no-runner": "No runner took the check in time: nothing was asked of the server."
         }
       },

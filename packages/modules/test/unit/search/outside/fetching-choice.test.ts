@@ -6,7 +6,11 @@ import {
   FETCHING_KEPT_MS,
   FetchingChoice
 } from '../../../../src/search/application/fetching-choice.js'
-import { type OutsideTransport, TransportUnavailable } from '../../../../src/search/application/outside-transport.js'
+import {
+  type OutsideTransport,
+  TransportUnavailable,
+  UNAVAILABLE
+} from '../../../../src/search/application/outside-transport.js'
 import type { FetchingServer, FetchingSnapshot, ReadsRule } from '../../../../src/search/domain/fetching-servers.js'
 
 const silent = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
@@ -150,6 +154,22 @@ describe('the choice of a fetching server', () => {
     expect(names(one, 'news.example')).toEqual(['main'])
     now += 1
     expect(names(one, 'news.example')).toEqual(['main', 'second'])
+  })
+
+  it('leaves out a server whose connection reached the machine itself as one that did not answer, and tells the page that it did not', async () => {
+    snapshot = { ...snapshot, rules: rules({ second: { kind: 'all' } }) }
+    const states = new InMemoryFetcherStates(() => now)
+    const one = choice({ states })
+    await one.refresh()
+    transports.set('second', {
+      ...(transports.get('second') as OutsideTransport),
+      fail: new TransportUnavailable('second', 'reached this machine', false, UNAVAILABLE.Address)
+    })
+
+    await expect(at(one, 'second').fetch(SPEC)).rejects.toMatchObject({ kind: UNAVAILABLE.Address })
+
+    expect(names(one, 'news.example')).toEqual(['main'])
+    expect((await states.all()).get('second')?.answers).toBe(false)
   })
 
   it('does not leave out a server for a request that failed after it was sent', async () => {
