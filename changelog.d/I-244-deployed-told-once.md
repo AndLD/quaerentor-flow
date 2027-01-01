@@ -1,1 +1,0 @@
-Fixed: the alarm chat of the service is told "deployed" once for what runs, and no more when the same commit with the same images and services is deployed again; a changed commit, a server that passes from standing by to serving, a failure and a way back are always told.

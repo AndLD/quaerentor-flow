@@ -1,1 +1,0 @@
-Fixed: the page of a run opens when the service's API is replaced a little after the web or the web before the API, or a way back is made: a list that the answer of an older API does not hold is read as empty, so the page leaves out its line and no longer fails whole.
