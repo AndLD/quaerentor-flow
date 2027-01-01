@@ -221,3 +221,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 14:12 — step 3 started
 - **Unit:** 17.12
 - **Executor:** session · **Worker:** `local_19a16eca-ed0e-464f-808a-c8b4abd2e119` (f3-r4-17-12) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2027-01-01 14:35 — decision D0: the turns of row 4
+- **Built and waiting or in their tests:** 17.6 (the first turn), 17.12 (the second, with the lost refund added, which its task names), 17.4 (third: it holds the branch of 17.6, so it goes after its merge). 17.5 and 17.7 are still written
+- **Usage:** 5-hour 34% after 23 minutes of five workers, weekly 37% · **Decided by:** orchestrator
