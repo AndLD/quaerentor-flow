@@ -146,3 +146,25 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 09:44 — step 3 started
 - **Unit:** 17.2
 - **Executor:** session · **Worker:** `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a` (f3-r2-17-2) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2027-01-01 11:04 — step 3 ended: partial
+- **Unit:** 17.2
+- **Result:** merged by #939 as 53673c0d; the 21 checks green, the tree on `develop` the same as the branch's. The plans and their prices are configuration, with a page of the admin area and the public list
+- **Not verified:** a price made at the gateway (the adapter of 17.3), and the French, German and Polish texts by a native reader
+- **Left by the worker, with no issue yet:** the name of a plan an admin types shows only in the admin area and the billing pages; the notice of 30 days before a change of price is the admin's to send
+
+### 2027-01-01 11:04 — decision D1: 17.2 is merged before 17.1, and 17.3 starts on what is proved
+- **Changes** the choice of 09:44. 17.2 took no file of 17.1's branch, and what is left to prove there touches no price, so it waits for nothing
+- **17.3** needs 17.2 by its file. It builds the port, the tables, the webhooks, the switch of buying, the countries and the checkout now; what rests on the owner's test payments stays behind the adapter, is listed in its log, and it is not merged before 17.1's answers · **Decided by:** orchestrator
+
+### 2027-01-01 11:05 — step 3 started
+- **Unit:** 17.10
+- **Executor:** session · **Worker:** `local_1a06a328-8df5-413d-8b3d-9ceed63e2b53` (f3-r3-17-10) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2027-01-01 11:06 — step 3 started
+- **Unit:** 17.3
+- **Executor:** session · **Worker:** `local_96293605-7335-4a1c-9275-99275907befe` (f3-r3-17-3) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2027-01-01 11:22 — decision D0: the first scheduled run on `0.2.17` is good
+- **Seen on production:** the run of 11:12 published at 11:14; five services healthy for two hours; no error line of the runner; both legal texts of 2027-01-01 accepted once
+- **Not seen yet:** a site watch on `0.2.17`, whose step reads the copy of the alarm switches. GitHub starts the watch every four to eight hours, though its schedule says every five minutes; the last was at 05:06, before the release · **Decided by:** orchestrator
