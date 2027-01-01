@@ -7,9 +7,9 @@ export class MemoryCatalog implements CatalogStore {
   readonly retired = new Set<string>()
   readonly rows: { id: string; name: string; position: number; visible: boolean }[] = []
 
-  constructor(plans: readonly { id: string; name: string; prices?: readonly [number, number] }[]) {
-    plans.forEach(({ id, name, prices }, index) => {
-      this.rows.push({ id, name, position: index + 1, visible: true })
+  constructor(plans: readonly { id: string; name: string; prices?: readonly [number, number]; visible?: boolean }[]) {
+    plans.forEach(({ id, name, prices, visible }, index) => {
+      this.rows.push({ id, name, position: index + 1, visible: visible ?? true })
       if (prices !== undefined) {
         this.add(id, PLAN_PERIOD.Month, prices[0], `${id}-month`)
         this.add(id, PLAN_PERIOD.Year, prices[1], `${id}-year`)

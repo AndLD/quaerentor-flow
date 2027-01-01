@@ -12,7 +12,7 @@ import {
   type SetPlanPrices
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { isPaidPlan, type Limits } from '../../plans/index.js'
+import { isPricedPlan, type Limits } from '../../plans/index.js'
 import { GatewayRefused, type PaymentGateway } from './payment-gateway.js'
 
 /** The token of `PlanCatalog` among the providers. */
@@ -65,7 +65,7 @@ export interface CatalogStore {
 /** Why a change of the catalog was refused. */
 export const CATALOG_FAILURE = {
   NotFound: 'not-found',
-  /** The free plan has no price to set. */
+  /** The free plan, and the custom plan that is agreed with each customer, have no price to set. */
   FreePlan: 'free-plan',
   /** The list of the order does not name each plan once. */
   WrongOrder: 'wrong-order',
@@ -153,7 +153,7 @@ export class PlanCatalog {
   async setPrices(planId: string, prices: SetPlanPrices, adminId: string): Promise<Result<AdminPlan, CatalogFailure>> {
     const plan = (await this.store.plans()).find((each) => each.id === planId)
     if (plan === undefined) return failed(CATALOG_FAILURE.NotFound)
-    if (!isPaidPlan(planId)) return failed(CATALOG_FAILURE.FreePlan)
+    if (!isPricedPlan(planId)) return failed(CATALOG_FAILURE.FreePlan)
     const wanted: Record<PlanPeriod, number> = {
       [PLAN_PERIOD.Month]: prices.monthCents,
       [PLAN_PERIOD.Year]: prices.yearCents
@@ -194,6 +194,16 @@ export class PlanCatalog {
     return this.planOf(planId)
   }
 
+  /** Whether a plan is one of the catalog, hidden or not. */
+  async has(planId: string): Promise<boolean> {
+    return (await this.store.plans()).some((plan) => plan.id === planId)
+  }
+
+  /** Whether the website shows a plan now: the plan of the catalog that an admin has not hidden. */
+  async isShown(planId: string): Promise<boolean> {
+    return (await this.store.plans()).some((plan) => plan.id === planId && plan.visible)
+  }
+
   /** A price by its id, the retired ones too: the amount a subscription made at it pays, whatever the plan costs now. */
   priceById(id: string): Promise<StoredPrice | null> {
     return this.store.priceById(id)
@@ -215,7 +225,7 @@ export class PlanCatalog {
       name: plan.name,
       position: plan.position,
       visible: plan.visible,
-      paid: isPaidPlan(plan.id),
+      paid: isPricedPlan(plan.id),
       limits: await this.limits.limitsOfPlan(plan.id),
       prices: { month: adminPriceOf(plan.prices.month), year: adminPriceOf(plan.prices.year) }
     }
