@@ -92,6 +92,8 @@ export const NOTIFICATION_KIND = {
   DataRequestBlocked: 'admin.data_request_blocked',
   FailedSignIns: 'admin.failed_sign_ins',
   RolesChanged: 'admin.roles_changed',
+  /** The daily comparison of the subscriptions with the gateway's brought some to its state, or found one that only one side knows (task 17.12). */
+  SubscriptionsRepaired: 'admin.subscriptions_repaired',
   EmailBouncesRising: 'admin.email_bounces',
   BackupFailed: 'admin.backup_failed',
   DomainEnding: 'admin.domain_ending',
@@ -206,6 +208,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DataRequestBlocked]: G.Admin,
   [K.FailedSignIns]: G.Admin,
   [K.RolesChanged]: G.Admin,
+  [K.SubscriptionsRepaired]: G.Admin,
   [K.EmailBouncesRising]: G.Admin,
   [K.BackupFailed]: G.Admin,
   [K.DomainEnding]: G.Admin,

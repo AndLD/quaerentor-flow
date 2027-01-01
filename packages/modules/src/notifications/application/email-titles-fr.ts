@@ -74,6 +74,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ResourceNearLimit]: 'Une ressource approche de sa limite',
   [K.DataRequestBlocked]: 'Une demande de données a été bloquée',
   [K.FailedSignIns]: 'Beaucoup de connexions échouées sur un même compte',
+  [K.SubscriptionsRepaired]: 'Les abonnements ont été comparés à la passerelle de paiement',
   [K.RolesChanged]: 'Un rôle de l’espace d’administration a été donné ou retiré',
   [K.EmailBouncesRising]: 'Les rebonds d’e-mails augmentent',
   [K.BackupFailed]: 'Une sauvegarde a échoué',

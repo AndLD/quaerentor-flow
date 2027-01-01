@@ -1113,6 +1113,10 @@
         "name": "Rola admina nadana lub odebrana",
         "tells": "Rola panelu admina została nadana lub odebrana."
       },
+      "subscriptions_repaired": {
+        "name": "Subskrypcje doprowadzone do stanu bramki",
+        "tells": "Codzienne porównanie z bramką płatności naprawiło subskrypcje, których webhook zginął, albo znalazło subskrypcję znaną tylko jednej ze stron."
+      },
       "runs_failing": {
         "name": "Uruchomienia kończą się porażką z rzędu",
         "tells": "Zaplanowane uruchomienia bota zakończyły się porażką z rzędu, a bot jest wstrzymany."
@@ -3585,7 +3589,8 @@
       "plan_prices": "Zmieniono ceny planu",
       "sales_request_delete": "Zapytanie z formularza kontaktowego usunięte",
       "user_plan_give": "Użytkownikowi nadano plan za darmo",
-      "user_plan_take_back": "Użytkownikowi odebrano nadany plan"
+      "user_plan_take_back": "Użytkownikowi odebrano nadany plan",
+      "billing_compare": "Subskrypcje użytkownika porównane z bramką płatności"
     }
   },
   "AdminPosts": {
@@ -3929,6 +3934,7 @@
     "sentParts": "Wysłano wiadomości: {sent} z {total}",
     "openToResend": "Otwórz uruchomienie, aby wysłać resztę",
     "failedJobs": "{count, plural, one {# nieudane zadanie} few {# nieudane zadania} many {# nieudanych zadań} other {# nieudanego zadania}}",
+    "subscriptionsRepaired": "Naprawione: {repaired} · znane tylko usłudze: {serviceOnly} · znane tylko bramce: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {Zablokowano # kolejną domenę} few {Zablokowano # kolejne domeny} many {Zablokowano # kolejnych domen} other {Zablokowano # kolejnej domeny}} dnia {day}",
     "dataRequestReasons": {
       "not_https": "adres nie jest HTTPS",
@@ -4036,6 +4042,7 @@
         "data_request_blocked": "Żądanie danych zostało zablokowane",
         "failed_sign_ins": "Wiele nieudanych logowań na jednym koncie",
         "roles_changed": "Rola w panelu administratora została nadana lub odebrana",
+        "subscriptions_repaired": "Subskrypcje porównano z bramką płatności",
         "email_bounces": "Rośnie liczba odrzuconych e-maili",
         "backup_failed": "Kopia zapasowa się nie udała",
         "domain_ending": "Domena zbliża się do końca ważności",

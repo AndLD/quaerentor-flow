@@ -14,6 +14,7 @@ import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
+import { SUBSCRIPTION_COMPARISON, SubscriptionComparison } from './application/subscription-comparison.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
 import { afterTrialEnd, PLAN_CHOICES, PlanChoices, reportedTo } from './application/plan-choices.js'
@@ -26,6 +27,7 @@ import { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store
 import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
+import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
 import { AdminTrialController } from './interfaces/trial-admin.controller.js'
@@ -79,6 +81,23 @@ export const createSubscriptions = (
     new Logger(Subscriptions.name)
   )
 
+/** The daily comparison of the subscriptions with the gateway's over the store, the gateway and the handlers of the webhook (task 17.12). */
+export const createSubscriptionComparison = (
+  database: Database,
+  gateway: PaymentGateway,
+  subscriptions: Subscriptions,
+  notifier: Notifier,
+  clock: Clock
+): SubscriptionComparison =>
+  new SubscriptionComparison(
+    new PrismaBillingStore(database),
+    gateway,
+    subscriptions,
+    notifier,
+    clock,
+    new Logger(SubscriptionComparison.name)
+  )
+
 /**
  * Billing (phase 17): the catalog of the plans and their prices, the website's list of them, the admin area's pages, and the subscriptions taken
  * through the gateway with its webhook and the switch of buying. The gateway is the one port of the module; the composition root gives it
@@ -96,7 +115,8 @@ export const createSubscriptions = (
     AdminBuyingController,
     TrialController,
     AdminTrialController,
-    PlanChoiceController
+    PlanChoiceController,
+    AdminComparisonController
   ],
   providers: [
     {
@@ -109,6 +129,11 @@ export const createSubscriptions = (
       provide: SUBSCRIPTIONS,
       useFactory: createSubscriptions,
       inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK]
+    },
+    {
+      provide: SUBSCRIPTION_COMPARISON,
+      useFactory: createSubscriptionComparison,
+      inject: [DATABASE, PAYMENT_GATEWAY, SUBSCRIPTIONS, NOTIFIER, CLOCK]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },

@@ -75,6 +75,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ResourceNearLimit]: 'Zasób zbliża się do limitu',
   [K.DataRequestBlocked]: 'Żądanie danych zostało zablokowane',
   [K.FailedSignIns]: 'Wiele nieudanych logowań na jednym koncie',
+  [K.SubscriptionsRepaired]: 'Subskrypcje porównano z bramką płatności',
   [K.RolesChanged]: 'Rola w panelu administratora została nadana lub odebrana',
   [K.EmailBouncesRising]: 'Rośnie liczba odrzuconych e-maili',
   [K.BackupFailed]: 'Kopia zapasowa się nie udała',

@@ -1113,6 +1113,10 @@
         "name": "An admin role given or taken",
         "tells": "A role of the admin area was given or taken."
       },
+      "subscriptions_repaired": {
+        "name": "Subscriptions brought to the gateway’s state",
+        "tells": "The daily comparison with the payment gateway repaired subscriptions whose webhook was lost, or found one that only one side knows."
+      },
       "runs_failing": {
         "name": "Runs failing in a row",
         "tells": "The scheduled runs of a bot failed in a row, and the bot is paused."
@@ -3585,7 +3589,8 @@
       "plan_prices": "Prices of a plan changed",
       "sales_request_delete": "A request of Contact sales deleted",
       "user_plan_give": "A user given a plan for nothing",
-      "user_plan_take_back": "The plan given to a user taken back"
+      "user_plan_take_back": "The plan given to a user taken back",
+      "billing_compare": "A user’s subscriptions compared with the gateway’s"
     }
   },
   "AdminPosts": {
@@ -3929,6 +3934,7 @@
     "sentParts": "{sent} of {total} messages sent",
     "openToResend": "Open the run to send the rest",
     "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
+    "subscriptionsRepaired": "Repaired: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# more domain was} other {# more domains were}} blocked on {day}",
     "dataRequestReasons": {
       "not_https": "the address is not HTTPS",
@@ -4036,6 +4042,7 @@
         "data_request_blocked": "A data request was blocked",
         "failed_sign_ins": "Many failed sign-ins on one account",
         "roles_changed": "A role of the admin area was given or taken",
+        "subscriptions_repaired": "Subscriptions were compared with the payment gateway",
         "email_bounces": "Email bounces are rising",
         "backup_failed": "A backup failed",
         "domain_ending": "The domain is near its end",

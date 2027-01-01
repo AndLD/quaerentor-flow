@@ -41,6 +41,13 @@ const ALARMS: Partial<Record<NotificationKind, Alarm>> = {
     subject: '🔑',
     words: () => 'A role of the admin area was given or taken.'
   },
+  [NOTIFICATION_KIND.SubscriptionsRepaired]: {
+    kind: 'subscriptions_repaired',
+    circle: CIRCLE.yellow,
+    subject: '💳',
+    words: ({ repaired, serviceOnly, gatewayOnly }) =>
+      `The daily comparison with the payment gateway: ${String(repaired)} subscriptions brought to its state, ${String(serviceOnly)} known to the service only, ${String(gatewayOnly)} known to the gateway only.`
+  },
   [NOTIFICATION_KIND.FreeTierNearLimit]: {
     kind: 'free_tier_near_limit',
     circle: CIRCLE.yellow,
