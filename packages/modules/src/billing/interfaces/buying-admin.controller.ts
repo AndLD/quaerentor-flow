@@ -34,12 +34,13 @@ export class AdminBuyingController {
     id: null,
     change: { ...(body as SetBuying) }
   }))
-  async set(
+  set(
     @Body(new ZodValidationPipe(setBuyingSchema)) setting: SetBuying,
     @CurrentUser() admin: User
-  ): Promise<AdminBuying> {
-    const result = await this.buying.set(setting, admin.id)
-    if (!result.ok) throw new NotFoundException('No such tag')
-    return result.value
+  ): Answer<AdminBuying> {
+    return this.buying.set(setting, admin.id).then((result) => {
+      if (!result.ok) throw new NotFoundException('No such tag')
+      return result.value
+    })
   }
 }

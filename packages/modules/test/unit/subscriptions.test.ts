@@ -654,3 +654,194 @@ describe('the cancellation (task 17.3)', () => {
     expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
   })
 })
+
+describe('the edges of the subscriptions (task 17.3)', () => {
+  /** A call of the fake gateway with a body of the test's own, signed as the fake signs. */
+  const crafted = (fake: FakePaymentGateway, event: object): FakeDelivery => {
+    const body = Buffer.from(JSON.stringify(event))
+    return { body, headers: { 'fake-signature': fake.sign(body) }, eventId: 'crafted' }
+  }
+  const told = {
+    subscriptionId: 'sub_crafted',
+    customerId: null,
+    plan: null,
+    state: 'active',
+    periodEnd: null,
+    checkoutId: null,
+    mode: 'test'
+  }
+
+  it('acts on nothing for an event of no subscription, of another kind, or of no checkout the service made', async () => {
+    const { fake, open, deliver } = setup()
+    await open()
+    const at = START.toISOString()
+
+    expect(
+      await deliver(crafted(fake, { id: 'e1', kind: 'paid', occurredAt: at, mode: 'test', subscription: null }))
+    ).toBe(EVENT_OUTCOME.Nothing)
+    expect(
+      await deliver(crafted(fake, { id: 'e2', kind: 'other', occurredAt: at, mode: 'test', subscription: told }))
+    ).toBe(EVENT_OUTCOME.Nothing)
+    expect(
+      await deliver(crafted(fake, { id: 'e3', kind: 'paid', occurredAt: at, mode: 'test', subscription: told }))
+    ).toBe(EVENT_OUTCOME.NoBuyer)
+  })
+
+  it('keeps what an event does not tell, and a subscription whose account is erased changes no plan', async () => {
+    const { fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy()
+    const kept = store.only(ANN.id)
+    store.subscriptions.set(kept.id, { ...kept, userId: null })
+    store.plans.delete(ANN.id)
+    later(1000)
+
+    await deliver(
+      crafted(fake, {
+        id: 'e4',
+        kind: 'paymentFailed',
+        occurredAt: new Date(START.getTime() + 1000).toISOString(),
+        mode: 'test',
+        subscription: { ...told, subscriptionId: id, state: 'pastDue' }
+      })
+    )
+
+    const after = store.subscriptions.get(kept.id)
+    expect(after).toMatchObject({
+      state: 'pastDue',
+      gatewayCustomerId: kept.gatewayCustomerId,
+      periodEnd: kept.periodEnd
+    })
+    expect(store.plans.has(ANN.id)).toBe(false)
+  })
+
+  it('takes the waiting smaller plan when the gateway tells it, and another plan at its current price', async () => {
+    const { subscriptions, fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const sell = (planId: string, period: PlanPeriod, amountCents: number): Promise<unknown> =>
+      fake.changePlan(id, { planId, period, amountCents, currency: 'USD' }, 'none')
+
+    await sell('plus', PLAN_PERIOD.Year, 1800)
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
+    expect(store.only(ANN.id)).toMatchObject({ priceId: 'plus-year', nextPriceId: 'plus-month' })
+    await sell('pro', PLAN_PERIOD.Year, 4200)
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
+    expect(store.only(ANN.id)).toMatchObject({ priceId: 'pro-year', nextPriceId: 'plus-month' })
+    await sell('plus', PLAN_PERIOD.Month, 300)
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
+    expect(store.only(ANN.id)).toMatchObject({ priceId: 'plus-month', nextPriceId: null })
+  })
+
+  it('makes no subscription of a checkout whose price is gone, and answers no subscription to a user with none', async () => {
+    const { subscriptions, fake, open, deliver, store } = setup()
+    await open()
+    await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const checkoutId = fake.checkoutIds()[0] ?? ''
+    const kept = store.checkouts.get(checkoutId)
+    if (kept !== undefined) store.checkouts.set(checkoutId, { ...kept, priceId: 'gone' })
+
+    expect(await deliver(fake.pay(checkoutId))).toBe(EVENT_OUTCOME.NoBuyer)
+    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null })
+    expect(await subscriptions.change(ANN.id, { planId: 'gold', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+  })
+
+  it('refuses a change to a plan with no price, and answers a subscription with no end of period', async () => {
+    const { subscriptions, open, buy, store } = setup()
+    await open()
+    await buy()
+    const kept = store.only(ANN.id)
+    store.subscriptions.set(kept.id, { ...kept, periodEnd: null })
+
+    expect(await subscriptions.change(ANN.id, { planId: 'gold', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+    expect((await subscriptions.mine(ANN.id)).subscription?.periodEnd).toBeNull()
+  })
+
+  it('finds a subscription gone when its turn comes, for a change, a cancellation and the job', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const heldBy = store.heldBy.bind(store)
+    const withNextDue = store.withNextDue.bind(store)
+    const endAfterReading = <T>(read: Promise<readonly T[]>): Promise<readonly T[]> =>
+      read.then((found) => {
+        const kept = store.only(ANN.id)
+        store.subscriptions.set(kept.id, { ...kept, state: 'ended' })
+        return found
+      })
+    store.heldBy = (userId) => endAfterReading(heldBy(userId))
+    store.withNextDue = (_from, until, most) => endAfterReading(withNextDue(new Date(0), until, most))
+
+    expect(await subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Year })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+    expect(await subscriptions.cancel(ANN.id)).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+    await subscriptions.settle()
+    expect(fake.calls.filter((call) => call.startsWith('changePlan') || call.startsWith('cancel'))).toEqual([])
+  })
+
+  it('asks the job nothing for a smaller plan taken back, ended or gone from the catalog, or a period already ended', async () => {
+    const { subscriptions, fake, open, buy, store, later, catalog } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const withNextDue = store.withNextDue.bind(store)
+    store.withNextDue = (_from, until, most) => withNextDue(new Date(0), until, most)
+    const kept = store.only(ANN.id)
+
+    store.subscriptions.set(kept.id, { ...kept, nextPriceId: 'nowhere' })
+    later(30 * DAY_MS - 60_000)
+    await subscriptions.settle()
+    catalog.retired.add('plus-month')
+    store.subscriptions.set(kept.id, kept)
+    await subscriptions.settle()
+    catalog.retired.delete('plus-month')
+    later(120_000)
+    await subscriptions.settle()
+
+    expect(fake.calls.filter((call) => call.startsWith('changePlan'))).toEqual([])
+  })
+
+  it('sizes a plan sold by the year alone by a twelfth of it, and a plan with no price as the smallest', async () => {
+    const { subscriptions, fake, open, buy, store, catalog } = setup()
+    await open()
+    await buy('plus', PLAN_PERIOD.Month)
+    catalog.retired.add('pro-month')
+
+    expect((await subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Year })).ok).toBe(true)
+    expect(fake.calls.at(-1)).toBe('changePlan pro year difference')
+    catalog.retired.add('pro-year')
+    catalog.retired.add('plus-month')
+    expect((await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Year })).ok).toBe(true)
+    expect(fake.calls.at(-1)).toBe('changePlan plus year difference')
+    expect(store.only(ANN.id).planId).toBe('plus')
+  })
+
+  it('keeps the time of a newer event over the user’s change, and lets any other failure than the gateway’s through', async () => {
+    const { subscriptions, fake, open, buy, deliver, store } = setup()
+    await open()
+    const id = await buy()
+    const ahead = new Date(START.getTime() + 60 * 60_000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Paid, ahead))
+
+    await subscriptions.cancel(ANN.id)
+    expect(store.only(ANN.id).lastEventAt).toEqual(ahead)
+
+    store.keepCheckout = () => Promise.reject(new Error('the store is down'))
+    await expect(subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Month })).rejects.toThrow(
+      'the store is down'
+    )
+  })
+})

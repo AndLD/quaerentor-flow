@@ -56,7 +56,7 @@ describe('the routes of the subscriptions (task 17.3)', () => {
       controller.change(ANN, { planId: 'plus', period: 'month' }),
       controller.cancel(ANN)
     ]) {
-      const error: unknown = await call.catch((thrown: unknown) => thrown)
+      const error: unknown = await Promise.resolve(call).catch((thrown: unknown) => thrown)
       expect(error).toBeInstanceOf(type)
       if (code !== undefined) expect((error as { getResponse: () => unknown }).getResponse()).toMatchObject({ code })
     }
@@ -106,7 +106,8 @@ describe('the route of the webhook (task 17.3)', () => {
       hasGateway: true,
       receive: (body: Buffer, headers: Record<string, string | undefined>) => {
         // The signature alone is checked here: the body of this test is no event
-        if (headers['fake-signature'] !== fake.sign(body)) throw new EventRefused('the signature does not hold')
+        if (headers['fake-signature'] !== fake.sign(body))
+          return Promise.reject(new EventRefused('the signature does not hold'))
         return Promise.resolve(key)
       },
       handle: ({ id }: { id: string }) => {
@@ -119,10 +120,10 @@ describe('the route of the webhook (task 17.3)', () => {
     const request = (rawBody: Buffer | undefined, headers: Record<string, string | string[]> = {}): never =>
       ({ rawBody, headers }) as never
 
-    await expect(webhook({ hasGateway: false }).receive(request(Buffer.from('{}')))).rejects.toBeInstanceOf(
+    expect(() => webhook({ hasGateway: false }).receive(request(Buffer.from('{}')))).toThrow(
       ServiceUnavailableException
     )
-    await expect(webhook(receive()).receive(request(undefined))).rejects.toBeInstanceOf(UnauthorizedException)
+    expect(() => webhook(receive()).receive(request(undefined))).toThrow(UnauthorizedException)
     await expect(
       webhook(receive()).receive(request(Buffer.from('{}'), { 'fake-signature': ['a', 'b'] }))
     ).rejects.toBeInstanceOf(UnauthorizedException)

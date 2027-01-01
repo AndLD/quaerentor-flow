@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common'
 import type { WebhookReceived } from '@quaerentor/contracts'
 import { describeError } from '@quaerentor/kernel'
-import { MaintenanceExempt } from '../../nest/index.js'
+import { type Answer, MaintenanceExempt } from '../../nest/index.js'
 import { EventRefused } from '../application/payment-gateway.js'
 import { type BillingWarnings, SUBSCRIPTIONS, type Subscriptions } from '../application/subscriptions.js'
 
@@ -41,22 +41,23 @@ export class WebhookController {
   @Post('webhook')
   @MaintenanceExempt()
   @HttpCode(200)
-  async receive(@Req() request: RawBodyRequest<IncomingMessage>): Promise<WebhookReceived> {
+  receive(@Req() request: RawBodyRequest<IncomingMessage>): Answer<WebhookReceived> {
     if (!this.subscriptions.hasGateway) throw new ServiceUnavailableException('No payment gateway is set')
     if (request.rawBody === undefined) throw new UnauthorizedException('No body to check the signature on')
-    let key
-    try {
-      key = await this.subscriptions.receive(request.rawBody, headersOf(request))
-    } catch (error) {
-      if (error instanceof EventRefused) throw new UnauthorizedException(error.message)
-      throw error
-    }
-    // Handled after the answer: the gateway waits only for the event to be stored
-    setImmediate(() => {
-      this.subscriptions.handle(key).catch((error: unknown) => {
-        this.warnings.warn(`The event ${key.id} of ${key.gateway} was not handled: ${describeError(error)}`)
-      })
-    })
-    return RECEIVED
+    return this.subscriptions.receive(request.rawBody, headersOf(request)).then(
+      (key) => {
+        // Handled after the answer: the gateway waits only for the event to be stored
+        setImmediate(() => {
+          this.subscriptions.handle(key).catch((error: unknown) => {
+            this.warnings.warn(`The event ${key.id} of ${key.gateway} was not handled: ${describeError(error)}`)
+          })
+        })
+        return RECEIVED
+      },
+      (error: unknown) => {
+        if (error instanceof EventRefused) throw new UnauthorizedException(error.message)
+        throw error
+      }
+    )
   }
 }

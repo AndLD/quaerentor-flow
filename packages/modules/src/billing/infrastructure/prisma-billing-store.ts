@@ -78,6 +78,11 @@ class PrismaBillingUnit implements BillingUnit {
       .$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${gateway}:${gatewaySubscriptionId}`}))`
   }
 
+  async current(subscription: StoredSubscription): Promise<StoredSubscription> {
+    await this.lockSubscription(subscription.gateway, subscription.gatewaySubscriptionId)
+    return subscriptionOf(await this.transaction.subscription.findUniqueOrThrow({ where: { id: subscription.id } }))
+  }
+
   async claimEvent({ gateway, id }: EventKey, at: Date): Promise<GatewayEvent | null> {
     const [row] = await this.transaction.$queryRaw<{ event: Prisma.JsonValue }[]>`
       update billing_events set handled_at = ${at} where gateway = ${gateway} and id = ${id} and handled_at is null returning event`

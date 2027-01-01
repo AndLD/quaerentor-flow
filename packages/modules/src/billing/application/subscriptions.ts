@@ -48,6 +48,9 @@ const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): Price
   currency
 })
 
+/** What a change of the user or of the job may write over a subscription. */
+type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
+
 /** The months of a year, by which a yearly price is sized against a monthly one. */
 const MONTHS_OF_A_YEAR = 12
 
@@ -176,16 +179,21 @@ export class Subscriptions {
     const price = await this.catalog.currentPrice(plan.planId, plan.period)
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     if (price.planId === held.planId && price.period === held.period) {
-      return this.saved(held, { nextPriceId: null })
+      return this.savedAnswer(userId, held, { nextPriceId: null })
     }
-    if (!(await this.bigger(held, price))) return this.saved(held, { nextPriceId: price.id })
+    if (!(await this.bigger(held, price))) return this.savedAnswer(userId, held, { nextPriceId: price.id })
     if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
     try {
       await this.gateway.changePlan(held.gatewaySubscriptionId, pricedOf(price), CHANGE_CHARGE.Difference)
     } catch (error) {
       return this.refusedBy(error)
     }
-    return this.saved(held, { priceId: price.id, planId: price.planId, period: price.period, nextPriceId: null })
+    return this.savedAnswer(userId, held, {
+      priceId: price.id,
+      planId: price.planId,
+      period: price.period,
+      nextPriceId: null
+    })
   }
 
   /** Cancels the user's subscription at the end of the paid period; a waiting smaller plan goes with it. Asking again changes nothing. */
@@ -200,7 +208,7 @@ export class Subscriptions {
       } catch (error) {
         return this.refusedBy(error)
       }
-      return this.saved(held, { state: SUBSCRIPTION_STATE.Ending, nextPriceId: null })
+      return this.savedAnswer(userId, held, { state: SUBSCRIPTION_STATE.Ending, nextPriceId: null })
     })
   }
 
@@ -282,10 +290,9 @@ export class Subscriptions {
    * smaller one waits for the end of the next. A waiting price retired since gives way to the current price of the same plan and period.
    */
   private async startNext(held: StoredSubscription | null): Promise<void> {
-    if (held?.nextPriceId == null || held.state !== SUBSCRIPTION_STATE.Active) return
-    if (held.periodEnd === null || held.periodEnd.getTime() <= this.clock.now().getTime()) return
-    const waiting = await this.catalog.priceById(held.nextPriceId)
-    const next = waiting === null ? null : await this.catalog.currentPrice(waiting.planId, waiting.period)
+    if (held?.state !== SUBSCRIPTION_STATE.Active || held.nextPriceId === null) return
+    if (Number(held.periodEnd) <= this.clock.now().getTime()) return
+    const next = await this.currentOf(held.nextPriceId)
     if (next === null) return
     try {
       await this.gateway.changePlan(held.gatewaySubscriptionId, pricedOf(next), CHANGE_CHARGE.None)
@@ -294,6 +301,12 @@ export class Subscriptions {
       return
     }
     await this.saved(held, { priceId: next.id, planId: next.planId, period: next.period, nextPriceId: null })
+  }
+
+  /** The current price of the plan and the period of a price, which may have been retired since; nothing when it has none now. */
+  private async currentOf(priceId: string): Promise<StoredPrice | null> {
+    const price = await this.catalog.priceById(priceId)
+    return price && (await this.catalog.currentPrice(price.planId, price.period))
   }
 
   /**
@@ -306,8 +319,8 @@ export class Subscriptions {
   ): Promise<T> {
     const before = this.turns.get(found.id) ?? Promise.resolve()
     const turn = before.then(async () => {
-      const held = await this.store.transaction((unit) => unit.subscription(found.gateway, found.gatewaySubscriptionId))
-      return work(held === null || !holdsPlan(held.state) ? null : held)
+      const held = await this.store.transaction((unit) => unit.current(found))
+      return work(holdsPlan(held.state) ? held : null)
     })
     const settled = turn.then(
       () => undefined,
@@ -348,7 +361,7 @@ export class Subscriptions {
       }
     }
     await unit.saveSubscription(next)
-    if (next.userId !== null) await this.followPlan(unit, next.userId)
+    await this.followPlan(unit, next.userId)
     // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
     if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
       ended.push(next)
@@ -446,15 +459,14 @@ export class Subscriptions {
     return this.catalog.currentPrice(plan.planId, plan.period)
   }
 
-  /** The user's plan follows the biggest subscription they hold, else the Free plan. */
-  private async followPlan(unit: BillingUnit, userId: string): Promise<void> {
-    const held = await unit.heldBy(userId)
-    if (held.length > 1) this.warnings.warn(`The user ${userId} holds ${String(held.length)} subscriptions at once`)
-    let biggest: StoredSubscription | null = null
-    for (const subscription of held) {
-      if (biggest === null || (await this.bigger(biggest, subscription))) biggest = subscription
-    }
-    await unit.setUserPlan(userId, biggest?.planId ?? DEFAULT_PLAN)
+  /**
+   * The user's plan follows the subscription they hold, else the Free plan; nothing for a subscription whose account is erased. One subscription
+   * holds a plan at a time (a second one paid is ended at once), so the newest held is the one.
+   */
+  private async followPlan(unit: BillingUnit, userId: string | null): Promise<void> {
+    if (userId === null) return
+    const [held] = await unit.heldBy(userId)
+    await unit.setUserPlan(userId, held?.planId ?? DEFAULT_PLAN)
   }
 
   private async bigger(from: Pick<StoredSubscription, 'planId' | 'period'>, to: PlanAndPeriod): Promise<boolean> {
@@ -475,8 +487,7 @@ export class Subscriptions {
   /** Ends a subscription in the service, and the user's plan follows. */
   private async end(held: StoredSubscription, reason: EndReason): Promise<void> {
     await this.store.transaction(async (unit) => {
-      await unit.lockSubscription(held.gateway, held.gatewaySubscriptionId)
-      const current = (await unit.subscription(held.gateway, held.gatewaySubscriptionId)) ?? held
+      const current = await unit.current(held)
       await unit.saveSubscription({
         ...current,
         state: SUBSCRIPTION_STATE.Ended,
@@ -484,7 +495,7 @@ export class Subscriptions {
         endedAt: this.clock.now(),
         endReason: reason
       })
-      if (current.userId !== null) await this.followPlan(unit, current.userId)
+      await this.followPlan(unit, current.userId)
     })
   }
 
@@ -492,21 +503,25 @@ export class Subscriptions {
    * Writes a change the user asked for (or the job made) over the subscription as it is now, and the plan follows it. An event handled meanwhile
    * that ended it wins: nothing is written over the end.
    */
-  private async saved(
-    held: StoredSubscription,
-    change: Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
-  ): Promise<Result<MySubscription, BillingRefusal>> {
+  private async saved(held: StoredSubscription, change: SubscriptionChange): Promise<void> {
     await this.store.transaction(async (unit) => {
-      await unit.lockSubscription(held.gateway, held.gatewaySubscriptionId)
-      const current = (await unit.subscription(held.gateway, held.gatewaySubscriptionId)) ?? held
+      const current = await unit.current(held)
       if (!holdsPlan(current.state)) return
       // An event the gateway made before this change, and handled after it, does not undo it
-      const now = this.clock.now()
-      const lastEventAt = current.lastEventAt.getTime() > now.getTime() ? current.lastEventAt : now
+      const lastEventAt = new Date(Math.max(current.lastEventAt.getTime(), this.clock.now().getTime()))
       await unit.saveSubscription({ ...current, ...change, lastEventAt })
-      if (current.userId !== null) await this.followPlan(unit, current.userId)
+      await this.followPlan(unit, current.userId)
     })
-    return succeeded(held.userId === null ? { subscription: null } : await this.mine(held.userId))
+  }
+
+  /** Writes a change the user asked for, and answers their subscription as it is then. */
+  private async savedAnswer(
+    userId: string,
+    held: StoredSubscription,
+    change: SubscriptionChange
+  ): Promise<Result<MySubscription, BillingRefusal>> {
+    await this.saved(held, change)
+    return succeeded(await this.mine(userId))
   }
 
   /** Tells the gateway to end at once a subscription that a refund or a dispute ended; a refusal is only written, and 17.12 compares later. */

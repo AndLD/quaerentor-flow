@@ -49,6 +49,8 @@ export interface StoredBuying {
 
 /** What one handling of an event may read and write, in one transaction of the store. */
 export interface BillingUnit {
+  /** Holds a subscription for the rest of the transaction and reads it as it is now; it throws for one that is not there. */
+  current(subscription: StoredSubscription): Promise<StoredSubscription>
   /** Holds the subscription of the gateway for the rest of the transaction, so two events of one subscription are handled one after the other. */
   lockSubscription(gateway: string, gatewaySubscriptionId: string): Promise<void>
   /** Takes an event that no handling took yet, and marks it taken; nothing when it was handled already or is not stored. */

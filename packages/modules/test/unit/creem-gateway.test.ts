@@ -4,6 +4,7 @@ import { EventRefused, GATEWAY_EVENT, GatewayRefused } from '../../src/billing/a
 import { createPaymentGateway } from '../../src/billing/infrastructure/create-payment-gateway.js'
 import { CREEM_API_URL, CreemGateway } from '../../src/billing/infrastructure/creem-gateway.js'
 import { kindOfEvent, modeOf, planOfProductKey, productKeyOf } from '../../src/billing/infrastructure/creem-words.js'
+import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
 import { CreemStub } from '../support/creem-stub.js'
 
@@ -221,5 +222,87 @@ describe('the gateway of a deployment (task 17.3)', () => {
     await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
     expect(() => none.readEvent()).toThrow(EventRefused)
+  })
+})
+
+describe('the edges of Creem’s words (task 17.3)', () => {
+  const read = (object: unknown, eventType: string): ReturnType<CreemGateway['readEvent']> => {
+    const { body, headers } = signed(object, eventType)
+    return creem().gateway.readEvent(body, headers)
+  }
+
+  it('reads a subscription with no customer, no product, no status, no mode and a date that is none', () => {
+    const event = read({ id: 'sub_2', current_period_end_date: 'not a date', customer: null }, 'subscription.update')
+
+    expect(event.mode).toBe(PAYMENT_MODE.Test)
+    expect(event.subscription).toEqual({
+      subscriptionId: 'sub_2',
+      customerId: null,
+      plan: null,
+      state: SUBSCRIPTION_STATE.Active,
+      periodEnd: null,
+      checkoutId: null,
+      mode: PAYMENT_MODE.Test
+    })
+  })
+
+  it('takes the customer, the mode and the metadata of the checkout when the subscription inside a refund has none', () => {
+    const event = read(
+      {
+        id: 'ref_1',
+        mode: 'test',
+        subscription: { id: 'sub_3', status: 'active' },
+        customer: { id: 'cust_3' },
+        checkout: { id: 'ch_3', metadata: { checkoutId: 'c3' } },
+        metadata: 'not metadata'
+      },
+      'refund.created'
+    )
+
+    expect(event.subscription).toMatchObject({
+      subscriptionId: 'sub_3',
+      customerId: 'cust_3',
+      checkoutId: 'c3',
+      mode: 'test'
+    })
+  })
+
+  it('reads a dispute whose customer and checkout are not what Creem sends, with none of them', () => {
+    const event = read(
+      { id: 'disp_1', subscription: { id: 'sub_4', status: 'past_due' }, customer: 7, checkout: 'x' },
+      'dispute.created'
+    )
+
+    expect(event.subscription).toMatchObject({
+      subscriptionId: 'sub_4',
+      customerId: null,
+      checkoutId: null,
+      state: 'pastDue'
+    })
+  })
+
+  it('says what Creem answered with no message, and with several', async () => {
+    const answering = (status: number, body: string): CreemGateway =>
+      new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+        Promise.resolve(new Response(body, { status }))
+      )
+
+    await expect(answering(400, '{}').readSubscription('x')).rejects.toThrow(/answered 400$/)
+    await expect(answering(422, '{"message":["a","b"]}').readSubscription('x')).rejects.toThrow('422: a; b')
+    await expect(answering(500, '{"message":3}').readSubscription('x')).rejects.toThrow(/answered 500$/)
+  })
+})
+
+describe('the edges of the fake gateway (task 17.3)', () => {
+  it('refuses a signed body that is no event, a payment of no checkout, and a subscription it does not know', async () => {
+    const fake = new FakePaymentGateway({ now: () => NOW }, SECRET)
+    const body = Buffer.from('{"not":"an event"}')
+    const garbage = Buffer.from('not json')
+
+    expect(() => fake.readEvent(body, { 'fake-signature': fake.sign(body) })).toThrow('not an event')
+    expect(() => fake.readEvent(garbage, { 'fake-signature': fake.sign(garbage) })).toThrow('not an event')
+    expect(() => fake.pay('nobody')).toThrow('No checkout')
+    await expect(fake.cancel('sub_nobody', 'now')).rejects.toBeInstanceOf(GatewayRefused)
+    expect(fake.subscriptionOfCheckout('nobody')).toBeUndefined()
   })
 })

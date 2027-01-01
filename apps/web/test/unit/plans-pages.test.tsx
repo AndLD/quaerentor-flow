@@ -1,9 +1,9 @@
-import { API_ERROR_CODE, UNLIMITED, UNPAID_REGIONS, type Plans } from '@quaerentor/contracts'
+import { API_ERROR_CODE, UNLIMITED, UNPAID_REGIONS, type Plans, type UnpaidRegion } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import PlansRoute, { generateMetadata as plansMetadata } from '../../src/app/[locale]/(site)/plans/page'
 import CheckoutRoute, { generateMetadata as checkoutMetadata } from '../../src/app/[locale]/(site)/checkout/page'
 import { browser } from '../../src/components/plans/checkout-button'
-import { checkoutPlanOf } from '../../src/components/plans/checkout-page'
+import { CheckoutPage, checkoutPlanOf } from '../../src/components/plans/checkout-page'
 import { UnpaidRegions } from '../../src/components/plans/unpaid-regions'
 import { readBuyingStatus } from '../../src/lib/billing/read-buying'
 import { PlansPage } from '../../src/components/plans/plans-page'
@@ -236,6 +236,37 @@ describe('the checkout', () => {
     expect(list).toHaveTextContent('Нідерландські Антильські острови')
     expect(list).toHaveTextContent('Білорусь')
     expect(list).not.toHaveTextContent('UA-')
+  })
+
+  it('shows a code the language has no name for as it is', () => {
+    renderIn('en', <UnpaidRegions regions={['AA' as UnpaidRegion, 'BY']} />)
+
+    expect(screen.getByTestId('unpaid-regions')).toHaveTextContent('AA, Belarus')
+  })
+
+  it('offers a plan sold by the year alone at the year, and the browser goes to the page given (task 17.3)', async () => {
+    const asked = api(OPEN, true)
+    const goTo = jest.spyOn(browser, 'goTo').mockImplementation(() => undefined)
+    renderIn(
+      'en',
+      <CheckoutPage
+        plan="pro"
+        prices={{ month: null, year: { amountCents: 4200, currency: 'USD' } }}
+        status={OPEN}
+        signedIn
+      />
+    )
+
+    expect(screen.queryByRole('radio', { name: /A month/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /A year, \$42/ })).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to payment' }))
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalled()
+    })
+    expect(asked.find(({ method }) => method === 'POST')?.body).toEqual({ planId: 'pro', period: 'year' })
+    goTo.mockRestore()
+    browser.goTo('#paid')
+    expect(window.location.hash).toBe('#paid')
   })
 
   it('throws for the error page when the API does not say whether buying is open (task 17.3)', async () => {

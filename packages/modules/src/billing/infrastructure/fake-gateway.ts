@@ -76,6 +76,12 @@ const STATE_AFTER: Partial<Record<GatewayEventKind, SubscriptionState>> = {
   [GATEWAY_EVENT.Ended]: SUBSCRIPTION_STATE.Ended
 }
 
+/** A subscription as the fake keeps it: with a plan and the end of its period, always. */
+interface FakeSubscription extends GatewaySubscription {
+  readonly plan: PlanAndPeriod
+  readonly periodEnd: Date
+}
+
 interface FakeCheckout extends CheckoutToMake {
   readonly mode: PaymentMode
 }
@@ -90,7 +96,7 @@ export class FakePaymentGateway implements PaymentGateway {
   readonly calls: string[] = []
   private readonly prices = new Map<string, number>()
   private readonly checkouts = new Map<string, FakeCheckout>()
-  private readonly subscriptions = new Map<string, GatewaySubscription>()
+  private readonly subscriptions = new Map<string, FakeSubscription>()
   private refusal: string | null = null
 
   constructor(
@@ -179,7 +185,7 @@ export class FakePaymentGateway implements PaymentGateway {
     if (checkout === undefined) throw new Error(`No checkout ${checkoutId}`)
     const subscription = this.put({
       subscriptionId: `sub_${randomUUID()}`,
-      customerId: `cus_${checkout.email ?? checkout.checkoutId}`,
+      customerId: `cus_${checkout.checkoutId}`,
       plan: { planId: checkout.planId, period: checkout.period },
       state: SUBSCRIPTION_STATE.Active,
       periodEnd: new Date(this.clock.now().getTime() + PERIOD_DAYS[checkout.period] * DAY_MS),
@@ -195,10 +201,9 @@ export class FakePaymentGateway implements PaymentGateway {
    */
   happen(subscriptionId: string, kind: GatewayEventKind, at?: Date): FakeDelivery {
     const subscription = this.known(subscriptionId)
-    const period = subscription.plan?.period ?? PLAN_PERIOD.Month
     const renewed =
       kind === GATEWAY_EVENT.Paid
-        ? new Date((subscription.periodEnd ?? this.clock.now()).getTime() + PERIOD_DAYS[period] * DAY_MS)
+        ? new Date(subscription.periodEnd.getTime() + PERIOD_DAYS[subscription.plan.period] * DAY_MS)
         : subscription.periodEnd
     return this.deliver(
       kind,
@@ -217,7 +222,7 @@ export class FakePaymentGateway implements PaymentGateway {
     return [...this.checkouts.keys()]
   }
 
-  private deliver(kind: GatewayEventKind, subscription: GatewaySubscription, at?: Date): FakeDelivery {
+  private deliver(kind: GatewayEventKind, subscription: FakeSubscription, at?: Date): FakeDelivery {
     const eventId = `evt_${randomUUID()}`
     const body = Buffer.from(
       JSON.stringify({
@@ -225,7 +230,7 @@ export class FakePaymentGateway implements PaymentGateway {
         kind,
         occurredAt: (at ?? this.clock.now()).toISOString(),
         mode: subscription.mode,
-        subscription: { ...subscription, periodEnd: subscription.periodEnd?.toISOString() ?? null }
+        subscription: { ...subscription, periodEnd: subscription.periodEnd.toISOString() }
       })
     )
     return { body, headers: { [FAKE_SIGNATURE_HEADER]: this.sign(body) }, eventId }
@@ -236,26 +241,25 @@ export class FakePaymentGateway implements PaymentGateway {
     return createHmac('sha256', this.secret).update(body).digest('hex')
   }
 
-  private known(subscriptionId: string): GatewaySubscription {
+  private known(subscriptionId: string): FakeSubscription {
     const subscription = this.subscriptions.get(subscriptionId)
     if (subscription === undefined) throw new GatewayRefused(`no subscription ${subscriptionId}`)
     return subscription
   }
 
-  private put(subscription: GatewaySubscription): GatewaySubscription {
+  private put(subscription: FakeSubscription): FakeSubscription {
     this.subscriptions.set(subscription.subscriptionId, subscription)
     return subscription
   }
 
-  private guarded<T>(call: string, work: () => T): Promise<T> {
+  /** A call of the fake: written down, refused when the fake is set to refuse, and answered a turn later, as a gateway's would be. */
+  private async guarded<T>(call: string, work: () => T): Promise<T> {
     this.calls.push(call)
-    if (this.refusal !== null) return Promise.reject(new GatewayRefused(this.refusal))
-    try {
-      return Promise.resolve(work())
-    } catch (error) {
-      return Promise.reject(error instanceof Error ? error : new Error(String(error)))
-    }
+    await Promise.resolve()
+    if (this.refusal !== null) throw new GatewayRefused(this.refusal)
+    return work()
   }
+
 }
 
 const keyOf = ({ planId, period }: PlanAndPeriod): string => `${planId}/${period}`

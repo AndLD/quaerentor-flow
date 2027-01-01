@@ -1,4 +1,5 @@
 import {
+  billingQueue,
   BUYING,
   buyingStatusSchema,
   checkoutSchema,
@@ -9,6 +10,13 @@ import {
 } from '../../src/index.js'
 
 const TAG = '5f0e8c1e-2b1d-4c61-9d0a-6f7e1c2b3a4d'
+
+describe('the queue of the billing (task 17.3)', () => {
+  it('takes the one task of the job, and nothing else', () => {
+    expect(billingQueue.parse({ task: 'settle' })).toEqual({ task: 'settle' })
+    expect(() => billingQueue.parse({ task: 'anything' })).toThrow()
+  })
+})
 
 describe('the switch of buying (task 17.3)', () => {
   it('names a tag exactly when buying is open for a tag', () => {

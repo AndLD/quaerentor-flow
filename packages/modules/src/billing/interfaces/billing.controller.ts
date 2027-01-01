@@ -91,19 +91,21 @@ export class BillingController {
 
   @Get('buying')
   @Header('Cache-Control', 'no-store')
-  async buying(@Req() request: CookieRequest): Promise<BuyingStatus> {
-    const user = await this.sessions.userOf(sessionSecretOf(request)).catch(() => null)
-    return this.subscriptions.buyingStatus(user?.access === USER_ACCESS.Active ? user.id : null)
+  buying(@Req() request: CookieRequest): Answer<BuyingStatus> {
+    return this.sessions
+      .userOf(sessionSecretOf(request))
+      .catch(() => null)
+      .then((user) => this.subscriptions.buyingStatus(user?.access === USER_ACCESS.Active ? user.id : null))
   }
 
   @Post('checkout')
   @HttpCode(200)
   @UseGuards(SignedIn)
-  async checkout(
+  checkout(
     @CurrentUser() user: User,
     @Body(new ZodValidationPipe(startCheckoutSchema)) plan: StartCheckout
-  ): Promise<Checkout> {
-    return answerOf(await this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan))
+  ): Answer<Checkout> {
+    return this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan).then(answerOf)
   }
 
   @Get('subscription')
@@ -115,16 +117,16 @@ export class BillingController {
 
   @Put('subscription')
   @UseGuards(SignedIn)
-  async change(
+  change(
     @CurrentUser() user: User,
     @Body(new ZodValidationPipe(changeSubscriptionSchema)) plan: ChangeSubscription
-  ): Promise<MySubscription> {
-    return answerOf(await this.subscriptions.change(user.id, plan))
+  ): Answer<MySubscription> {
+    return this.subscriptions.change(user.id, plan).then(answerOf)
   }
 
   @Delete('subscription')
   @UseGuards(SignedIn)
-  async cancel(@CurrentUser() user: User): Promise<MySubscription> {
-    return answerOf(await this.subscriptions.cancel(user.id))
+  cancel(@CurrentUser() user: User): Answer<MySubscription> {
+    return this.subscriptions.cancel(user.id).then(answerOf)
   }
 }

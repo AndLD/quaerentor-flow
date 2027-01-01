@@ -16,7 +16,8 @@ const isOwn = (region: UnpaidRegion): region is OwnName => OWN_NAMES.some((own) 
 export function UnpaidRegions({ regions = UNPAID_REGIONS }: { regions?: readonly UnpaidRegion[] }): JSX.Element {
   const t = useTranslations('Checkout')
   const locale = useLocale()
-  const display = new Intl.DisplayNames([locale], { type: 'region' })
+  // A code the language has no name for is shown as it is
+  const display = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' })
   const names = regions
     .map((region) => (isOwn(region) ? t(`regions.${region}`) : (display.of(region) ?? region)))
     .sort((a, b) => a.localeCompare(b, locale))

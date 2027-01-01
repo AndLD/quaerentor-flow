@@ -191,6 +191,33 @@ describe('the subscriptions in the store (task 17.3)', () => {
     expect(await database.billingCheckout.count({ where: { userId: null } })).toBe(1)
   })
 
+  it('finds no buyer for a checkout id that is no id of the service, and keeps an event with no end of the period', async () => {
+    const event = (id: string, checkoutId: string): { body: Buffer; headers: Record<string, string> } => {
+      const body = Buffer.from(
+        JSON.stringify({
+          id,
+          kind: 'paid',
+          occurredAt: now.toISOString(),
+          mode: 'test',
+          subscription: {
+            subscriptionId: `sub_${id}`,
+            customerId: null,
+            plan: null,
+            state: 'active',
+            periodEnd: null,
+            checkoutId,
+            mode: 'test'
+          }
+        })
+      )
+      return { body, headers: { 'fake-signature': fake.sign(body) } }
+    }
+
+    expect(await deliver(event('odd', 'not-a-uuid'))).toBe(EVENT_OUTCOME.NoBuyer)
+    expect(await deliver(event('unknown', randomUUID()))).toBe(EVENT_OUTCOME.NoBuyer)
+    expect((await database.billingEvent.findFirstOrThrow({ where: { id: 'odd' } })).outcome).toBe('no-buyer')
+  })
+
   it('refuses a state, a mode or a period that is not one of the service’s, by the table', async () => {
     const price = await database.planPrice.findFirstOrThrow({ where: { planId: 'plus', period: 'month' } })
     const row = {

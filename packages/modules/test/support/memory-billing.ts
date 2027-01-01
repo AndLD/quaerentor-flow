@@ -78,6 +78,10 @@ export class MemoryBilling implements BillingStore {
     const plans = new Map(this.plans)
     const unit: BillingUnit = {
       lockSubscription: () => Promise.resolve(),
+      current: ({ id }) => {
+        const found = subscriptions.get(id)
+        return found === undefined ? Promise.reject(new Error(`No subscription ${id}`)) : Promise.resolve(found)
+      },
       claimEvent: (key: EventKey, at: Date): Promise<GatewayEvent | null> => {
         const kept = events.get(keyOf(key))
         if (kept === undefined || kept.handledAt !== null) return Promise.resolve(null)
