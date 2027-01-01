@@ -8,7 +8,7 @@ import {
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { maskEmail } from '../../bot-invitations/application/mask-email.js'
+import { maskEmail } from '../../bot-invitations/index.js'
 import type { PlanChoiceChange, PlanChoiceStore, StoredPlanChoice } from '../application/plan-choices.js'
 import type { BotStanding, ChoiceBot, ChoiceLimits, ChoiceTopic } from '../application/plan-choice-rules.js'
 
