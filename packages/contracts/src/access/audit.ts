@@ -128,8 +128,10 @@ export const AUDIT_ACTION = {
   BillingCompare: 'billing.compare',
   /** A request of the form "Contact sales" was deleted: the entry names no word of it (task 17.10). */
   SalesRequestDelete: 'sales_request.delete',
-  /** A user was given a plan by hand, a custom one or another (task 17.10). */
-  UserPlanGive: 'user.plan_give'
+  /** A user was given a plan for nothing, with an end or without: the free subscription (tasks 17.10, 17.6). */
+  UserPlanGive: 'user.plan_give',
+  /** The plan given to a user was taken back (task 17.6). */
+  UserPlanTakeBack: 'user.plan_take_back'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]

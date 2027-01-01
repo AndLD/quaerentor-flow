@@ -579,19 +579,26 @@ export {
   contactSalesSchema,
   contactSalesSentSchema,
   CUSTOM_PLAN_ID,
-  giveUserPlanSchema,
   MOST_SALES_MESSAGE,
   MOST_SALES_NAME,
   salesRequestSchema,
   salesRequestsSchema,
-  userPlanGivenSchema,
   type ContactSales,
   type ContactSalesSent,
-  type GiveUserPlan,
   type SalesRequest,
-  type SalesRequests,
-  type UserPlanGiven
+  type SalesRequests
 } from './plans/sales.js'
+export {
+  givePlanGrantSchema,
+  PLAN_GRANT_END,
+  planGrantEndSchema,
+  planGrantSchema,
+  userPlanGrantsSchema,
+  type GivePlanGrant,
+  type PlanGrant,
+  type PlanGrantEnd,
+  type UserPlanGrants
+} from './plans/grants.js'
 export {
   amountCents,
   LOWEST_PRICE_CENTS,

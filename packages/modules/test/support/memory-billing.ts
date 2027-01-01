@@ -9,6 +9,8 @@ import type {
   StoredCheckout
 } from '../../src/billing/application/billing-store.js'
 import type { GatewayEvent } from '../../src/billing/application/payment-gateway.js'
+import { inForceAt, type StoredGrant } from '../../src/billing/application/plan-grants.js'
+import { planToHold } from '../../src/billing/application/plan-rule.js'
 import { holdsPlan, type StoredSubscription } from '../../src/billing/application/subscription-rules.js'
 
 interface KeptEvent extends EventToKeep {
@@ -27,6 +29,8 @@ export class MemoryBilling implements BillingStore {
   readonly events = new Map<string, KeptEvent>()
   readonly subscriptions = new Map<string, StoredSubscription>()
   readonly plans = new Map<string, string>()
+  /** The plans given by an admin, by id. */
+  readonly grants = new Map<string, StoredGrant>()
   /** The accounts erased or being deleted. */
   readonly deleting = new Set<string>()
   private switch: StoredBuying = { position: BUYING.Closed, tagId: null, changedAt: null, changedBy: null }
@@ -55,6 +59,10 @@ export class MemoryBilling implements BillingStore {
 
   heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     return Promise.resolve(this.held(userId))
+  }
+
+  givenPlanOf(userId: string, at: Date): Promise<string | null> {
+    return Promise.resolve(this.inForceAt(userId, at)?.planId ?? null)
   }
 
   withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
@@ -134,8 +142,8 @@ export class MemoryBilling implements BillingStore {
       },
       heldBy: (userId) => Promise.resolve(this.held(userId, subscriptions)),
       accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
-      setUserPlan: (userId, planId) => {
-        plans.set(userId, planId)
+      followPlan: (userId, at) => {
+        plans.set(userId, this.planHeld(userId, at, subscriptions))
         return Promise.resolve()
       }
     }
@@ -163,6 +171,22 @@ export class MemoryBilling implements BillingStore {
     const found = [...this.subscriptions.values()].filter((each) => each.userId === userId)
     if (found.length !== 1) throw new Error(`${String(found.length)} subscriptions of ${userId}`)
     return found[0] as StoredSubscription
+  }
+
+  /** The plan a user holds now, by the one rule, from the subscriptions given and the gifts in force. */
+  planHeld(
+    userId: string,
+    at: Date,
+    from: Map<string, StoredSubscription> = this.subscriptions,
+    gifts: Map<string, StoredGrant> = this.grants
+  ): string {
+    const subscriptions = this.held(userId, from).map(({ planId }) => planId)
+    const given = [...gifts.values()].filter((grant) => grant.userId === userId && inForceAt(grant, at))
+    return planToHold([...subscriptions, ...given.map(({ planId }) => planId)])
+  }
+
+  private inForceAt(userId: string, at: Date): StoredGrant | undefined {
+    return [...this.grants.values()].find((grant) => grant.userId === userId && inForceAt(grant, at))
   }
 
   private held(userId: string, from: Map<string, StoredSubscription> = this.subscriptions): StoredSubscription[] {

@@ -14,6 +14,7 @@ import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import type { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
+import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
 import {
   BILLING_REFUSAL,
   type BillingRefusal,
@@ -42,6 +43,7 @@ describe('the routes of the subscriptions (task 17.3)', () => {
     [BILLING_REFUSAL.BuyingClosed, ForbiddenException, API_ERROR_CODE.BuyingClosed],
     [BILLING_REFUSAL.SubscriptionExists, ConflictException, API_ERROR_CODE.SubscriptionExists],
     [BILLING_REFUSAL.Busy, ConflictException, API_ERROR_CODE.SubscriptionBusy],
+    [BILLING_REFUSAL.PlanGiven, ConflictException, API_ERROR_CODE.PlanGiven],
     [BILLING_REFUSAL.GatewayRefused, BadGatewayException, API_ERROR_CODE.GatewayRefused],
     [BILLING_REFUSAL.NotFound, NotFoundException, undefined]
   ])('tell %s as its status and code', async (refusal, type, code) => {
@@ -200,6 +202,7 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
           return Promise.resolve()
         }
       }),
+      { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
       {
         compareAll: () => {
           done.push('compare')
@@ -248,5 +251,37 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
     await expect(
       controllerOf({ available: true, compareUser: () => Promise.resolve(null) }).compare(ANN.id)
     ).rejects.toBeInstanceOf(ConflictException)
+  })
+
+  it('ends the plans given whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
+    const queue = {
+      consume: (_queue: unknown, handler: typeof run) => {
+        run = handler
+        return Promise.resolve()
+      }
+    } as unknown as JobQueue
+    const steps: string[] = []
+    const jobs = new BillingJobs(
+      queue,
+      subscriptionsThat({
+        settle: () => {
+          steps.push('settle')
+          return Promise.resolve()
+        }
+      }),
+      {
+        endOverdue: () => {
+          steps.push('grants')
+          return Promise.reject(new Error('the store is away'))
+        }
+      } as unknown as PlanGrants,
+      {} as unknown as SubscriptionComparison
+    )
+
+    await jobs.onApplicationBootstrap()
+
+    await expect(run?.({ payload: { task: 'settle' } })).rejects.toThrow('the store is away')
+    expect(steps).toEqual(['grants', 'settle'])
   })
 })

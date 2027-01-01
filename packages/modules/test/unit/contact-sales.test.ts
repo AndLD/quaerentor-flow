@@ -9,7 +9,6 @@ import {
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { MOST_WAITING_REQUESTS, SalesRequests } from '../../src/billing/application/sales-requests.js'
-import { UserPlans } from '../../src/billing/application/user-plans.js'
 import { PublicPlansController } from '../../src/billing/interfaces/public-plans.controller.js'
 import { SalesAdminController } from '../../src/billing/interfaces/sales-admin.controller.js'
 import { PLAN, PLANS, isPricedPlan } from '../../src/plans/index.js'
@@ -24,7 +23,6 @@ function setup(shown: boolean): {
   open: PublicPlansController
   admin: SalesAdminController
   store: MemorySalesRequests
-  users: Map<string, string>
   catalog: PlanCatalog
 } {
   const store = new MemorySalesRequests()
@@ -46,16 +44,10 @@ function setup(shown: boolean): {
     { now: () => AT },
     () => `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`
   )
-  const users = new Map([[ID, 'free']])
-  const plans = new UserPlans(
-    { set: (id, plan) => Promise.resolve(users.has(id) && (users.set(id, plan), true)) },
-    catalog
-  )
   return {
     open: new PublicPlansController(catalog, requests),
-    admin: new SalesAdminController(requests, plans),
+    admin: new SalesAdminController(requests),
     store,
-    users,
     catalog
   }
 }
@@ -110,18 +102,6 @@ describe('the plan "Contact sales" (task 17.10)', () => {
     await expect(admin.delete(waiting?.id ?? '')).rejects.toBeInstanceOf(NotFoundException)
   })
 
-  it('gives a user a plan of the catalog, the custom one included, and refuses a plan or a user that is not there', async () => {
-    const { admin, users } = setup(false)
-
-    expect(await admin.give(ID, { plan: 'custom' })).toEqual({ plan: 'custom' })
-    expect(users.get(ID)).toBe('custom')
-    await expect(admin.give(ID, { plan: 'gold' })).rejects.toMatchObject({ status: 404 })
-    await expect(admin.give('00000000-0000-4000-8000-0000000000ee', { plan: 'plus' })).rejects.toMatchObject({
-      status: 404
-    })
-    expect(users.get(ID)).toBe('custom')
-  })
-
   it('refuses a price of the custom plan, which is agreed with each customer', async () => {
     const { catalog } = setup(true)
 
@@ -143,9 +123,9 @@ describe('what the form of "Contact sales" takes (the contract)', () => {
   })
 })
 
-describe('the audit lines of the requests and of a gift of a plan', () => {
+describe('the audit line of the requests', () => {
   const handlers = SalesAdminController.prototype
-  const audit = (handler: 'delete' | 'give'): ReturnType<typeof auditedOf> => auditedOf(Reflect.get(handlers, handler))
+  const audit = (handler: 'delete'): ReturnType<typeof auditedOf> => auditedOf(Reflect.get(handlers, handler))
 
   it('name the request by its id and none of the words that a visitor wrote', () => {
     expect(audit('delete')?.action).toBe(AUDIT_ACTION.SalesRequestDelete)
@@ -158,19 +138,5 @@ describe('the audit lines of the requests and of a gift of a plan', () => {
 
   it('have no target when the call names none', () => {
     expect(audit('delete')?.of({ params: {}, body: {}, answer: undefined, note: {} })).toMatchObject({ id: null })
-    expect(audit('give')?.of({ params: {}, body: { plan: 'custom' }, answer: undefined, note: {} })).toMatchObject({
-      id: null
-    })
-  })
-
-  it('name the user and the plan given', () => {
-    expect(audit('give')?.action).toBe(AUDIT_ACTION.UserPlanGive)
-    expect(
-      audit('give')?.of({ params: { userId: ID }, body: { plan: 'custom' }, answer: undefined, note: {} })
-    ).toEqual({
-      type: AUDIT_TARGET.User,
-      id: ID,
-      change: { plan: 'custom' }
-    })
   })
 })

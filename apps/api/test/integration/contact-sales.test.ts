@@ -7,7 +7,8 @@ import {
   plansSchema,
   roleSchema,
   salesRequestsSchema,
-  usageSchema
+  usageSchema,
+  userPlanGrantsSchema
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
@@ -180,15 +181,20 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
   })
 
   it('gives a customer the custom plan, which an admin then raises for them, and writes it into the audit log', async () => {
-    expect((await call(DEFAULTS_ONLY, 'PUT', `/admin/users/${ANN.id}/plan`, { plan: 'custom' })).status).toBe(403)
+    const path = `/admin/users/${ANN.id}/plan-grants`
+    expect((await call(DEFAULTS_ONLY, 'POST', path, { plan: 'custom', endsAt: null })).status).toBe(403)
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body)).toMatchObject({
       plan: 'free',
       limits: { bots: 1 }
     })
 
-    const given = await call(MANAGER, 'PUT', `/admin/users/${ANN.id}/plan`, { plan: 'custom' })
+    const given = await call(MANAGER, 'POST', path, { plan: 'custom', endsAt: null })
 
-    expect(given.body).toEqual({ plan: 'custom' })
+    expect(given.status).toBe(201)
+    expect(userPlanGrantsSchema.parse(given.body)).toMatchObject({
+      plan: 'custom',
+      inForce: { plan: 'custom', endsAt: null }
+    })
     expect(adminUserDetailSchema.parse((await call(MANAGER, 'GET', `/admin/users/${ANN.id}`)).body).user.plan).toBe(
       'custom'
     )
@@ -199,21 +205,29 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
     const log = auditListSchema.parse(
       (await call(OWNER, 'POST', '/admin/audit/search', { action: AUDIT_ACTION.UserPlanGive })).body
     )
-    expect(log.entries.map(({ change }) => change)).toEqual([{ plan: 'custom' }])
+    expect(log.entries.map(({ change }) => change)).toEqual([{ plan: 'custom', endsAt: null }])
   })
 
   it('refuses a plan that is not in the catalog, a user that is not there and a body with more in it, and the custom plan has no price', async () => {
-    expect((await call(MANAGER, 'PUT', `/admin/users/${ANN.id}/plan`, { plan: 'gold' })).status).toBe(404)
+    const path = `/admin/users/${ANN.id}/plan-grants`
+    expect((await call(MANAGER, 'POST', path, { plan: 'gold', endsAt: null })).status).toBe(404)
     expect(
-      (await call(MANAGER, 'PUT', '/admin/users/00000000-0000-4000-8000-0000000000ff/plan', { plan: 'pro' })).status
+      (
+        await call(MANAGER, 'POST', '/admin/users/00000000-0000-4000-8000-0000000000ff/plan-grants', {
+          plan: 'pro',
+          endsAt: null
+        })
+      ).status
     ).toBe(404)
-    expect((await call(MANAGER, 'PUT', `/admin/users/${ANN.id}/plan`, { plan: 'pro', extra: 1 })).status).toBe(400)
-    expect((await call(MANAGER, 'PUT', '/admin/users/not-an-id/plan', { plan: 'pro' })).status).toBe(400)
+    expect((await call(MANAGER, 'POST', path, { plan: 'pro', endsAt: null, extra: 1 })).status).toBe(400)
+    expect(
+      (await call(MANAGER, 'POST', '/admin/users/not-an-id/plan-grants', { plan: 'pro', endsAt: null })).status
+    ).toBe(400)
     expect(
       (await call(MANAGER, 'PUT', '/admin/plans/custom/prices', { monthCents: 500, yearCents: 3000 })).status
     ).toBe(409)
     // The paid plan for nothing: Ann is on Pro, and nothing was asked of the gateway
-    expect((await call(MANAGER, 'PUT', `/admin/users/${ANN.id}/plan`, { plan: 'pro' })).status).toBe(200)
+    expect((await call(MANAGER, 'POST', path, { plan: 'pro', endsAt: null })).status).toBe(201)
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).plan).toBe('pro')
   })
 
