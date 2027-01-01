@@ -604,6 +604,7 @@ export {
   type PlanPeriod,
   type PublicPrice
 } from './plans/prices.js'
+export { type ComparisonReport, comparisonReportSchema } from './billing/comparison.js'
 export {
   adminBuyingSchema,
   BILLING_TASK,

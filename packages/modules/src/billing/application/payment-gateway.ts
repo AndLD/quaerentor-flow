@@ -134,6 +134,11 @@ export interface PaymentGateway {
   /** The gateway's name, which a subscription records, so that two gateways may serve at once. */
   readonly name: string
   /**
+   * The store this gateway speaks to, test or live (17.15 runs both side by side): what it reads is of that mode only. Nothing for a gateway that is
+   * not set, which reads nothing.
+   */
+  readonly mode: PaymentMode | null
+  /**
    * Makes the price of a plan for a period and answers how the gateway knows it; nothing when no gateway is set, and the price then waits for one
    * (the service runs with no gateway, and a price made so is marked as not known there). It throws `GatewayRefused` when the gateway says no.
    */
@@ -149,6 +154,11 @@ export interface PaymentGateway {
   cancel(subscriptionId: string, when: CancelWhen): Promise<GatewaySubscription>
   /** Reads a subscription as the gateway has it now; nothing when it does not know it. Throws `GatewayRefused`. */
   readSubscription(subscriptionId: string): Promise<GatewaySubscription | null>
+  /**
+   * The gateway's own ids of every subscription its store holds, for the daily comparison (17.12). It throws `GatewayRefused` when the list cannot be
+   * read whole, so that an answer in part is never taken for the whole.
+   */
+  subscriptionIds(): Promise<readonly string[]>
   /**
    * Reads a call of the gateway: checks its signature on the raw body with the headers it came with, and turns it into an event. Throws
    * `EventRefused` when the signature does not hold or the body is not an event.

@@ -17,6 +17,7 @@ const NOT_SET = 'no payment gateway is set'
  */
 export class NoPaymentGateway implements PaymentGateway {
   readonly name = NO_GATEWAY
+  readonly mode = null
 
   makePrice(): Promise<MadePrice | null> {
     return Promise.resolve(null)
@@ -35,6 +36,10 @@ export class NoPaymentGateway implements PaymentGateway {
   }
 
   readSubscription(): Promise<GatewaySubscription | null> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  subscriptionIds(): Promise<readonly string[]> {
     return Promise.reject(new GatewayRefused(NOT_SET))
   }
 

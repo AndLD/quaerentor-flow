@@ -72,6 +72,9 @@ export class CreemStub {
   readonly subscriptions = new Map<string, Subscription>()
   /** A status and a message that the next call is answered with, instead of its answer. */
   failNext: { status: number; message: string } | null = null
+  /** How many transactions a page of the list holds, whatever a call asks for; and the page whose call is answered 503, for a list read in part. */
+  transactionsPerPage = 100
+  failTransactionsPage: number | null = null
 
   constructor(
     readonly secret: string,
@@ -139,11 +142,44 @@ export class CreemStub {
       }
       return answer(200, subscription)
     }
+    if (method === 'GET' && url.pathname === '/v1/transactions/search') return this.transactions(url)
     if (method === 'GET' && url.pathname === '/v1/subscriptions') {
       const subscription = this.subscriptions.get(url.searchParams.get('subscription_id') ?? '')
       return subscription === undefined ? answer(404, { message: 'Subscription not found' }) : answer(200, subscription)
     }
     return answer(404, { message: 'Not found' })
+  }
+
+  /**
+   * A page of Creem's list of transactions as its documentation shows it (NOT RECORDED): one invoice of each subscription, and a payment with no
+   * subscription, which is a one-time purchase.
+   */
+  private transactions(url: URL): Response {
+    const page = Number(url.searchParams.get('page_number') ?? '1')
+    if (page === this.failTransactionsPage) return answer(503, { message: 'down' })
+    const all = [
+      ...[...this.subscriptions.keys()].map((id) => ({
+        id: `tran_${id}`,
+        object: 'transaction',
+        type: 'invoice',
+        subscription: id
+      })),
+      { id: 'tran_once', object: 'transaction', type: 'payment', subscription: null }
+    ]
+    const pages = Math.ceil(all.length / this.transactionsPerPage)
+    const from = (page - 1) * this.transactionsPerPage
+    return answer(200, {
+      items: all
+        .slice(from, from + this.transactionsPerPage)
+        .map((each) => ({ ...each, mode: 'test', status: 'paid' })),
+      pagination: {
+        total_records: all.length,
+        total_pages: pages,
+        current_page: page,
+        next_page: page < pages ? page + 1 : null,
+        prev_page: page > 1 ? page - 1 : null
+      }
+    })
   }
 
   /** The buyer pays a checkout: its subscription is made, and the stub answers `checkout.completed` as the documentation shows it. */

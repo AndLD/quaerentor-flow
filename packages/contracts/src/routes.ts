@@ -156,6 +156,7 @@ import {
   salesRequestsSchema,
   userPlanGivenSchema
 } from './plans/sales.js'
+import { comparisonReportSchema } from './billing/comparison.js'
 import {
   adminPlansSchema,
   changePlanSchema,
@@ -2994,6 +2995,14 @@ export const API_ROUTES = {
       'Gives a user a plan of the catalog by hand, the custom plan of a customer of "Contact sales" or a paid one for free; the user\'s raised limits stay as they are and are set apart; plans.manage, audited; 404 for a user or a plan that is not there',
     body: giveUserPlanSchema,
     response: userPlanGivenSchema
+  },
+  compareUserSubscriptions: {
+    method: 'post',
+    path: '/admin/users/{userId}/subscription-comparison',
+    operationId: 'compareUserSubscriptions',
+    summary:
+      "Compares the user's subscriptions with the gateway's at once, as the daily pass does, and brings them to the gateway's state by the handlers of a webhook; what it could not read is left as it was; buying.manage, audited; 503 when no gateway is set (task 17.12)",
+    response: comparisonReportSchema
   },
   retryDeadLetter: {
     method: 'post',

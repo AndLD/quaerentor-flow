@@ -11,6 +11,7 @@ import type { JobQueue } from '@quaerentor/kernel'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
+import type { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import {
   BILLING_REFUSAL,
@@ -177,33 +178,43 @@ describe('the admin route of the switch of buying (task 17.3)', () => {
   })
 })
 
-describe('the job of the billing (task 17.3)', () => {
-  it('is scheduled every five minutes, and its runs settle the subscriptions', async () => {
+describe('the job of the billing (tasks 17.3 and 17.12)', () => {
+  it('is scheduled every five minutes and once a day, and each task runs its own work', async () => {
     const scheduled: unknown[] = []
-    let run: (() => Promise<void>) | undefined
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
     const queue = {
       schedule: (...args: unknown[]) => Promise.resolve(void scheduled.push(args)),
-      consume: (_queue: unknown, handler: () => Promise<void>) => {
+      consume: (_queue: unknown, handler: typeof run) => {
         run = handler
         return Promise.resolve()
       }
     } as unknown as JobQueue
-    let settled = 0
+    const done: string[] = []
     const jobs = new BillingJobs(
       queue,
       subscriptionsThat({
         settle: () => {
-          settled++
+          done.push('settle')
           return Promise.resolve()
         }
-      })
+      }),
+      {
+        compareAll: () => {
+          done.push('compare')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison
     )
 
     await jobs.schedule()
     await jobs.onApplicationBootstrap()
-    await run?.()
+    await run?.({ payload: { task: 'settle' } })
+    await run?.({ payload: { task: 'compare' } })
 
-    expect(scheduled).toEqual([[billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }]])
-    expect(settled).toBe(1)
+    expect(scheduled).toEqual([
+      [billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }],
+      [billingQueue, 'compare', { cron: '47 2 * * *', timeZone: 'UTC' }, { task: 'compare' }]
+    ])
+    expect(done).toEqual(['settle', 'compare'])
   })
 })

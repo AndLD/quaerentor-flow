@@ -36,6 +36,13 @@ export const ALARM_KINDS = [
   { id: 'waitlist_joined', sender: SENDER.Api, subject: SUBJECT.People, severity: SEVERITY.Blue, ends: false },
   { id: 'user_cap_reached', sender: SENDER.Api, subject: SUBJECT.People, severity: SEVERITY.Blue, ends: true },
   { id: 'roles_changed', sender: SENDER.Api, subject: SUBJECT.People, severity: SEVERITY.Yellow, ends: false },
+  {
+    id: 'subscriptions_repaired',
+    sender: SENDER.Api,
+    subject: SUBJECT.People,
+    severity: SEVERITY.Yellow,
+    ends: false
+  },
   { id: 'runs_failing', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'bot_unreadable', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'service_check_failed', sender: SENDER.Api, subject: SUBJECT.Keys, severity: SEVERITY.Red, ends: true },

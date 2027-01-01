@@ -13,6 +13,7 @@ const PERMISSION_OF: Partial<Record<NotificationKind, Permission>> = {
   [NOTIFICATION_KIND.JobsPilingUp]: PERMISSION.QueuesManage,
   [NOTIFICATION_KIND.DataRequestBlocked]: PERMISSION.RequestsView,
   [NOTIFICATION_KIND.RolesChanged]: PERMISSION.RolesManage,
+  [NOTIFICATION_KIND.SubscriptionsRepaired]: PERMISSION.BuyingManage,
   [NOTIFICATION_KIND.FailedSignIns]: PERMISSION.UsersSecurity,
   [NOTIFICATION_KIND.EmailBouncesRising]: PERMISSION.EmailsView,
   [NOTIFICATION_KIND.RunnerDown]: PERMISSION.RunnersManage,

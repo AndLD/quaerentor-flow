@@ -253,6 +253,15 @@ describe.each([
     expect((await harness.gateway.cancel(subscriptionId, CANCEL_WHEN.Now)).state).toBe(SUBSCRIPTION_STATE.Ended)
   })
 
+  it('says which store it speaks to, and lists the subscriptions of that store whole, or refuses', async () => {
+    const subscriptionId = await paid()
+
+    expect(harness.gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(await harness.gateway.subscriptionIds()).toEqual([subscriptionId])
+    harness.refuseNext()
+    await expect(harness.gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
   it('reads a subscription it knows, and nothing for one it does not', async () => {
     const subscriptionId = await paid()
 

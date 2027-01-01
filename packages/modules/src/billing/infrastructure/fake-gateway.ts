@@ -102,7 +102,7 @@ export class FakePaymentGateway implements PaymentGateway {
   constructor(
     private readonly clock: Clock,
     private readonly secret: string,
-    private readonly mode: PaymentMode = PAYMENT_MODE.Test,
+    readonly mode: PaymentMode = PAYMENT_MODE.Test,
     private readonly pageUrl = 'https://pay.fake.test/checkout'
   ) {}
 
@@ -156,6 +156,10 @@ export class FakePaymentGateway implements PaymentGateway {
 
   readSubscription(subscriptionId: string): Promise<GatewaySubscription | null> {
     return this.guarded('readSubscription', () => this.subscriptions.get(subscriptionId) ?? null)
+  }
+
+  subscriptionIds(): Promise<readonly string[]> {
+    return this.guarded('subscriptionIds', () => [...this.subscriptions.keys()])
   }
 
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {

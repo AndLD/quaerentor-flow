@@ -68,6 +68,19 @@ const CANCEL_MODE: Readonly<Record<CancelWhen, { mode: string; onExecute?: strin
   [CANCEL_WHEN.PeriodEnd]: { mode: 'scheduled', onExecute: 'cancel' }
 }
 
+/** How many transactions one page of the list asks for, and how many pages are read at most: a list longer than both is refused, never cut. */
+const TRANSACTIONS_PAGE_SIZE = 100
+const TRANSACTIONS_MOST_PAGES = 500
+
+/**
+ * NOT RECORDED: a page of Creem's list of transactions as its documentation shows it (docs.creem.io, "List all transactions", read on 2027-01-01):
+ * each transaction names its subscription by id, or none for a one-time payment, and the page says which page comes next.
+ */
+const transactionsSchema = z.looseObject({
+  items: z.array(z.looseObject({ subscription: z.string().nullable().optional() })),
+  pagination: z.looseObject({ next_page: z.number().nullable() })
+})
+
 const productsSchema = z.looseObject({ items: z.array(creemProductSchema) })
 const checkoutAnswerSchema = z.looseObject({ checkout_url: z.url(), mode: z.string().optional() })
 const errorSchema = z.looseObject({ message: z.union([z.string(), z.array(z.string())]).optional() })
@@ -81,6 +94,7 @@ const digestOf = (secret: string, body: Buffer): Buffer => createHmac('sha256', 
  */
 export class CreemGateway implements PaymentGateway {
   readonly name = CREEM
+  readonly mode: PaymentMode
   private readonly apiUrl: string
 
   constructor(
@@ -88,6 +102,7 @@ export class CreemGateway implements PaymentGateway {
     private readonly send: typeof fetch = fetch
   ) {
     this.apiUrl = settings.apiUrl ?? CREEM_API_URL[settings.environment]
+    this.mode = settings.environment
   }
 
   /**
@@ -143,6 +158,31 @@ export class CreemGateway implements PaymentGateway {
       true
     )
     return answer === null ? null : this.subscriptionAnswer(answer)
+  }
+
+  /**
+   * Creem has no list of subscriptions: its transactions name theirs, so the subscriptions of the store are those its transactions name. A page that
+   * cannot be read, or a list that goes on past the pages this reads, is refused, so that a part is never taken for the whole.
+   */
+  async subscriptionIds(): Promise<readonly string[]> {
+    const ids = new Set<string>()
+    let page: number | null = 1
+    for (let read = 0; page !== null; read++) {
+      if (read === TRANSACTIONS_MOST_PAGES)
+        throw new GatewayRefused('the list of transactions is longer than what is read')
+      const answer = transactionsSchema.safeParse(
+        await this.call(
+          'GET',
+          `/v1/transactions/search?page_number=${String(page)}&page_size=${String(TRANSACTIONS_PAGE_SIZE)}`
+        )
+      )
+      if (!answer.success) throw new GatewayRefused('the answer is not a page of transactions')
+      for (const { subscription } of answer.data.items) {
+        if (typeof subscription === 'string' && subscription !== '') ids.add(subscription)
+      }
+      page = answer.data.pagination.next_page
+    }
+    return [...ids]
   }
 
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {

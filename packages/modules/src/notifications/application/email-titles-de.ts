@@ -71,6 +71,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ResourceNearLimit]: 'Eine Ressource nähert sich ihrem Limit',
   [K.DataRequestBlocked]: 'Eine Datenabfrage wurde blockiert',
   [K.FailedSignIns]: 'Viele fehlgeschlagene Anmeldungen bei einem Konto',
+  [K.SubscriptionsRepaired]: 'Abos wurden mit dem Zahlungsanbieter abgeglichen',
   [K.RolesChanged]: 'Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen',
   [K.EmailBouncesRising]: 'Die Zahl der abgewiesenen E-Mails steigt',
   [K.BackupFailed]: 'Eine Sicherung ist fehlgeschlagen',

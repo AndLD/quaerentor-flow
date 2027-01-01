@@ -66,6 +66,35 @@ describe("Creem's adapter (task 17.3)", () => {
     expect(CREEM_API_URL.live).toBe('https://api.creem.io')
   })
 
+  it('lists the subscriptions that its transactions name, over every page, and never a part of the list', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionsPerPage = 2
+
+    expect((await gateway.subscriptionIds()).toSorted()).toEqual(['sub_a', 'sub_b', 'sub_c'])
+    expect(stub.calls.filter(({ path }) => path.startsWith('/v1/transactions/search'))).toHaveLength(2)
+
+    stub.failTransactionsPage = 2
+    await expect(gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('refuses a list that is not a page of transactions, and one that never ends', async () => {
+    const answer = (body: unknown): CreemGateway =>
+      new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+        Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
+      )
+
+    await expect(answer({ items: [] }).subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(answer({ items: [], pagination: { next_page: 2 } }).subscriptionIds()).rejects.toThrow('longer')
+  })
+
+  it('says the store it speaks to by its environment', () => {
+    expect(creem().gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(new NoPaymentGateway().mode).toBeNull()
+  })
+
   it('knows a price when the store sells that product at that amount, and refuses another with what to change first', async () => {
     const { gateway } = creem()
     const price = { priceId: 'p1', planId: 'plus', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' }
