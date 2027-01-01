@@ -60,11 +60,11 @@ export function Landing({
   questions,
   testimonials,
   introVideo = null,
-  contactSalesShown = false
+  contactSalesShown
 }: {
   status: SignUpStatus
   /** Whether an admin shows the card "Contact sales" (task 17.10): while it is hidden, the plans of the page are the other three. */
-  contactSalesShown?: boolean
+  contactSalesShown: boolean
   supportUrl: string | null
   /** The questions and answers that an admin set (task 14.10), in the page's language; none: the shipped ones. */
   questions: readonly QuestionText[] | null

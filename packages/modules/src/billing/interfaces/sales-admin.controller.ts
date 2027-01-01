@@ -39,8 +39,8 @@ export class SalesAdminController {
 
   @Get('sales-requests')
   @Header('Cache-Control', 'no-store')
-  async list(): Promise<SalesRequestsAnswer> {
-    return { requests: [...(await this.requests.waiting())] }
+  list(): Promise<SalesRequestsAnswer> {
+    return this.requests.waiting().then((requests) => ({ requests: [...requests] }))
   }
 
   @Delete('sales-requests/:requestId')
@@ -50,10 +50,11 @@ export class SalesAdminController {
     id: params['requestId'] ?? null,
     change: {}
   }))
-  async delete(@Param('requestId', new ParseUUIDPipe()) requestId: string): Promise<SalesRequestsAnswer> {
-    const result = await this.requests.delete(requestId)
-    if (!result.ok) throw new NotFoundException('No such request')
-    return { requests: [...result.value] }
+  delete(@Param('requestId', new ParseUUIDPipe()) requestId: string): Promise<SalesRequestsAnswer> {
+    return this.requests.delete(requestId).then((result) => {
+      if (!result.ok) throw new NotFoundException('No such request')
+      return { requests: [...result.value] }
+    })
   }
 
   @Put('users/:userId/plan')
