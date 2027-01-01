@@ -278,6 +278,27 @@ describe.each([
     expect((await harness.gateway.cancel(subscriptionId, CANCEL_WHEN.Now)).state).toBe(SUBSCRIPTION_STATE.Ended)
   })
 
+  it('says which store it speaks to, and lists the subscriptions of that store whole, or refuses', async () => {
+    const subscriptionId = await paid()
+
+    expect(harness.gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(await harness.gateway.subscriptionIds()).toEqual([subscriptionId])
+    harness.refuseNext()
+    await expect(harness.gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('tells the subscriptions whose payment was refunded or disputed, whether or not the webhook was delivered, and refuses a list it cannot read', async () => {
+    const refunded = await paid()
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map())
+
+    harness.happen(refunded, GATEWAY_EVENT.Refunded)
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map([[refunded, GATEWAY_EVENT.Refunded]]))
+    harness.happen(refunded, GATEWAY_EVENT.Disputed)
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map([[refunded, GATEWAY_EVENT.Disputed]]))
+    harness.refuseNext()
+    await expect(harness.gateway.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
   it('reads a subscription it knows, and nothing for one it does not', async () => {
     const subscriptionId = await paid()
 

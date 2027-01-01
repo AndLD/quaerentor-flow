@@ -339,6 +339,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Роль адмін-панелі надано або забрано',
     ru: 'Роль админ-панели выдана или отозвана'
   },
+  [K.SubscriptionsRepaired]: {
+    en: 'Subscriptions were compared with the payment gateway',
+    uk: 'Підписки порівняно з платіжним шлюзом',
+    ru: 'Подписки сверены с платёжным шлюзом'
+  },
   [K.EmailBouncesRising]: {
     en: 'Email bounces are rising',
     uk: 'Зростає кількість недоставлених листів',

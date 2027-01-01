@@ -25,7 +25,7 @@ Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 open
 | [17.9](./17.9.md) | Let a user choose what stays active when their plan shrinks (the trial's end, a smaller plan, a payment failed): the bots, the topics and every other limited setting within the new plan, the rest paused and never deleted | C2 | 3 | ⬜ |
 | [17.10](./17.10.md) | Add the "Contact sales" plan: its card hidden by default and shown by an admin switch, a contact form, and a custom plan an admin gives the customer | C2 | 2 | ✅ |
 | [17.11](./17.11.md) | Make the website ready for the gateway's review: the real prices, the refund policy, the terms of payment, the address of support, and a way in for the reviewer | C2 | 3 | ⬜ |
-| [17.12](./17.12.md) | Compare the subscriptions with the gateway once a day, and repair what a lost webhook left behind | C2 | 2 | ⬜ |
+| [17.12](./17.12.md) | Compare the subscriptions with the gateway once a day, and repair what a lost webhook left behind | C2 | 2 | ✅ |
 | [17.13](./17.13.md) | Pass the gateway's review and open buying on production: the live store, one real payment, its refund, and the switch | C2 | 2 | ⬜ |
 | [17.14](./17.14.md) | Put the payments on production with buying closed: the deployment knows the gateway's settings, works with none of them, and the live site shows the prices and sells nothing | C2 | 2 | ⬜ |
 | [17.15](./17.15.md) | Give the admins a page of test payments: the plans bought, changed and cancelled in the gateway's test mode on production, beside the live one | C3 | 3 | ⬜ |

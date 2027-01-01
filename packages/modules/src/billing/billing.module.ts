@@ -18,6 +18,12 @@ import {
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import {
+  type ComparisonTell,
+  SUBSCRIPTION_COMPARISON,
+  SubscriptionComparison,
+  TEST_SUBSCRIPTION_COMPARISON
+} from './application/subscription-comparison.js'
+import {
   type BillingSettings,
   type StoreSettings,
   SUBSCRIPTIONS,
@@ -35,6 +41,7 @@ import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { planWithoutTests } from './infrastructure/plan-sources.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
+import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
 import { AdminTrialController } from './interfaces/trial-admin.controller.js'
@@ -104,6 +111,23 @@ export const createSubscriptions = (
     new Logger(Subscriptions.name)
   )
 
+/** The daily comparison of the subscriptions with the gateway's over the store, the gateway and the handlers of the webhook (task 17.12). */
+export const createSubscriptionComparison = (
+  database: Database,
+  gateway: PaymentGateway,
+  subscriptions: Subscriptions,
+  notifier: ComparisonTell,
+  clock: Clock
+): SubscriptionComparison =>
+  new SubscriptionComparison(
+    new PrismaBillingStore(database, scopeOf(gateway, gateway.mode ?? PAYMENT_MODE.Live)),
+    gateway,
+    subscriptions,
+    notifier,
+    clock,
+    new Logger(SubscriptionComparison.name)
+  )
+
 /**
  * Billing (phase 17): the catalog of the plans and their prices, the website's list of them, the admin area's pages, and the subscriptions taken
  * through the gateway with its webhook and the switch of buying. The gateway is the one port of the module; the composition root gives it
@@ -121,7 +145,8 @@ export const createSubscriptions = (
     TestPaymentsController,
     AdminBuyingController,
     TrialController,
-    AdminTrialController
+    AdminTrialController,
+    AdminComparisonController
   ],
   providers: [
     {
@@ -200,6 +225,18 @@ export const createSubscriptions = (
           clock
         ),
       inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, TRIALS, PLAN_CATALOG, USER_LIMITS, CLOCK]
+    },
+    {
+      provide: SUBSCRIPTION_COMPARISON,
+      useFactory: createSubscriptionComparison,
+      inject: [DATABASE, PAYMENT_GATEWAY, SUBSCRIPTIONS, NOTIFIER, CLOCK]
+    },
+    {
+      // The test store is compared with its own subscriptions alone, and what the comparison repairs there is told to nobody: it is on the page of test payments
+      provide: TEST_SUBSCRIPTION_COMPARISON,
+      useFactory: (database: Database, test: PaymentGateway, subscriptions: Subscriptions, clock: Clock) =>
+        createSubscriptionComparison(database, test, subscriptions, { tellAdmins: () => Promise.resolve() }, clock),
+      inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, CLOCK]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },

@@ -113,6 +113,18 @@ export interface BillingStore {
   givenPlanOf(userId: string, at: Date): Promise<string | null>
   /** The active subscriptions of the store's gateway with a smaller plan waiting whose paid period ends between two times, at most a number of them. */
   withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]>
+  /**
+   * The subscriptions of a gateway in a mode that hold a plan, in the order of their ids and after the given id (from the start for none), at most a
+   * number of them: the daily comparison of 17.12 reads them a page at a time.
+   */
+  heldAt(
+    gateway: string,
+    mode: PaymentMode,
+    afterId: string | null,
+    most: number
+  ): Promise<readonly StoredSubscription[]>
+  /** The gateway's ids of every subscription kept for a gateway in a mode, ended or not. */
+  gatewayIdsOf(gateway: string, mode: PaymentMode): Promise<readonly string[]>
   /** Runs a piece of work in one transaction. */
   transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T>
   buying(): Promise<StoredBuying>

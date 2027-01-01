@@ -7,7 +7,8 @@ import {
   type MadeCheckout,
   type MadePrice,
   type PaymentGateway,
-  type SignedCall
+  type SignedCall,
+  type PaymentLoss
 } from '../application/payment-gateway.js'
 
 const NOT_SET = 'no payment gateway is set'
@@ -18,6 +19,7 @@ const NOT_SET = 'no payment gateway is set'
  */
 export class NoPaymentGateway implements PaymentGateway {
   readonly name = NO_GATEWAY
+  readonly mode = null
 
   makePrice(): Promise<MadePrice | null> {
     return Promise.resolve(null)
@@ -36,6 +38,14 @@ export class NoPaymentGateway implements PaymentGateway {
   }
 
   readSubscription(): Promise<GatewaySubscription | null> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  subscriptionIds(): Promise<readonly string[]> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
     return Promise.reject(new GatewayRefused(NOT_SET))
   }
 

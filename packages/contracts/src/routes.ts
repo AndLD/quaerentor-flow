@@ -153,6 +153,7 @@ import {
 } from './billing/subscriptions.js'
 import { givePlanGrantSchema, userPlanGrantsSchema } from './plans/grants.js'
 import { contactSalesSchema, contactSalesSentSchema, salesRequestsSchema } from './plans/sales.js'
+import { comparisonReportSchema } from './billing/comparison.js'
 import {
   adminPlansSchema,
   changePlanSchema,
@@ -3107,6 +3108,14 @@ export const API_ROUTES = {
     summary:
       "Takes back the plan given to a user that is in force, and the user's plan follows what else they hold (a subscription, else Free); plans.manage, audited; 404 when that gift is not the one in force (task 17.6)",
     response: userPlanGrantsSchema
+  },
+  compareUserSubscriptions: {
+    method: 'post',
+    path: '/admin/users/{userId}/subscription-comparison',
+    operationId: 'compareUserSubscriptions',
+    summary:
+      "Compares the user's subscriptions with the gateway's at once, as the daily pass does, and brings them to the gateway's state by the handlers of a webhook; what it could not read is left as it was; buying.manage, audited; 503 when no gateway is set (task 17.12)",
+    response: comparisonReportSchema
   },
   retryDeadLetter: {
     method: 'post',
