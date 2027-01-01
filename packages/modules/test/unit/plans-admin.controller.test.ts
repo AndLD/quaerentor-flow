@@ -4,9 +4,20 @@ import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { AdminPlansController } from '../../src/billing/interfaces/plans-admin.controller.js'
 import { PublicPlansController } from '../../src/billing/interfaces/public-plans.controller.js'
 import type { User } from '../../src/accounts/index.js'
+import type { PlanLimits } from '@quaerentor/contracts'
 import { PLANS } from '../../src/plans/index.js'
 import { MemoryCatalog } from '../support/memory-catalog.js'
 
+const NUMBERS: PlanLimits = {
+  bots: 2,
+  topicsPerBot: 10,
+  runsPer24Hours: 5,
+  fixedItemsPerBot: 3,
+  retentionDays: 30,
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 3
+}
 const ADMIN = { id: '00000000-0000-4000-8000-0000000000aa' } as User
 
 function controllers(gateway: PaymentGateway = { makePrice: () => Promise.resolve(null) }): {
@@ -45,14 +56,14 @@ describe('the routes of the plans (task 17.2)', () => {
     expect(
       (await admin.setPrices('plus', { monthCents: 350, yearCents: 1800 }, ADMIN)).plan.prices.month?.amountCents
     ).toBe(350)
-    expect(await admin.changeLimits('plus', { ...PLANS.plus, bots: 9 })).toEqual({ changed: true })
+    expect(await admin.changeLimits('plus', { ...NUMBERS, bots: 9 })).toEqual({ changed: true })
   })
 
   it('tell each refusal by its status: 404 for a plan that is not there, 409 for the free plan’s price and for an order that is not whole', async () => {
     const { admin } = controllers()
 
     await expect(admin.change('gone', { name: 'G', visible: true })).rejects.toBeInstanceOf(NotFoundException)
-    await expect(admin.changeLimits('gone', PLANS.free)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(admin.changeLimits('gone', NUMBERS)).rejects.toBeInstanceOf(NotFoundException)
     await expect(admin.setPrices('free', { monthCents: 1, yearCents: 6 }, ADMIN)).rejects.toBeInstanceOf(
       ConflictException
     )

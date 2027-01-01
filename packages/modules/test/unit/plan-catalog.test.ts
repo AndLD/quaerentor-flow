@@ -1,4 +1,4 @@
-import { PLAN_PERIOD } from '@quaerentor/contracts'
+import { PLAN_PERIOD, type PlanLimits } from '@quaerentor/contracts'
 import {
   GatewayRefused,
   type MadePrice,
@@ -7,9 +7,19 @@ import {
 } from '../../src/billing/application/payment-gateway.js'
 import { CATALOG_FAILURE, PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
-import { PLANS, type LimitName } from '../../src/plans/index.js'
+import { PLANS } from '../../src/plans/index.js'
 import { MemoryCatalog } from '../support/memory-catalog.js'
 
+const NUMBERS: PlanLimits = {
+  bots: 2,
+  topicsPerBot: 10,
+  runsPer24Hours: 5,
+  fixedItemsPerBot: 3,
+  retentionDays: 30,
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 3
+}
 const AT = new Date('2027-01-09T10:00:00Z')
 const ADMIN = '00000000-0000-4000-8000-0000000000aa'
 
@@ -199,7 +209,7 @@ describe('the catalog of the plans (task 17.2)', () => {
 
   it('sets the limits of a plan in the store of the defaults, for a plan that is there alone', async () => {
     const { catalog, saved } = setup()
-    const limits = { ...PLANS.plus, bots: 7 } satisfies Record<LimitName, number>
+    const limits: PlanLimits = { ...NUMBERS, bots: 7 }
 
     const set = await catalog.changeLimits('plus', limits)
 
