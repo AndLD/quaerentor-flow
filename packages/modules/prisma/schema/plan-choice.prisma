@@ -1,0 +1,33 @@
+/// What a user keeps when their plan shrinks (task 17.9), one row while the service has paused something by the plan or waits for the user's choice. It is written in the transaction that
+/// lowers the plan (`followPlan`), so an account whose plan did not shrink never has one; it is taken away when nothing is paused by the plan any more
+model PlanChoice {
+  userId    String    @id @map("user_id") @db.Uuid
+  user      User      @relation("PlanChoiceOfUser", fields: [userId], references: [id], onDelete: Cascade)
+  /// The plans the account went from and to when it last shrank
+  fromPlan  String    @map("from_plan")
+  toPlan    String    @map("to_plan")
+  shrunkAt  DateTime  @map("shrunk_at") @db.Timestamptz(3)
+  /// When the service kept the oldest bot and its first topics and paused the rest for that shrink; none while the job has not come to it
+  appliedAt DateTime? @map("applied_at") @db.Timestamptz(3)
+  /// When the user chose what stays; none until then
+  chosenAt  DateTime? @map("chosen_at") @db.Timestamptz(3)
+  /// What the user chose, as `savePlanChoiceSchema` says; read again at each later shrink, so that a later smaller plan keeps what they preferred
+  chosen    Json?
+  /// The limits that held when the user chose, so that a plan that grows later gives back the places it adds beyond what they named
+  chosenLimits Json? @map("chosen_limits")
+
+  @@map("plan_choices")
+}
+
+/// A topic or a fixed item of a bot that the plan's limits leave out for now (task 17.9): the run does not take it, the settings keep it, and it comes back when the plan allows it. `ref` is a topic's id, or `topicId/itemId` for a fixed item
+model PlanRest {
+  botId String   @map("bot_id") @db.Uuid
+  bot   Bot      @relation("PlanRestOfBot", fields: [botId], references: [id], onDelete: Cascade)
+  /// topic or fixed_item
+  kind  String
+  ref   String
+  since DateTime @db.Timestamptz(3)
+
+  @@id([botId, kind, ref])
+  @@map("plan_rests")
+}

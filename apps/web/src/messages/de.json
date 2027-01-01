@@ -631,7 +631,8 @@
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
       "no_chat": "angehalten: sein privater Chat wurde verlassen",
-      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss",
+      "plan": "vom Tarif pausiert, der keinen Platz dafür hat"
     },
     "publishRight": {
       "title": "Recht, in der Bot-Bibliothek zu veröffentlichen",
@@ -904,7 +905,8 @@
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
       "no_chat": "angehalten: sein privater Chat wurde verlassen",
-      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss",
+      "plan": "vom Tarif pausiert, der keinen Platz dafür hat"
     },
     "ownerLine": "Der Eigentümer",
     "runnerGroup": "Runner-Gruppe {group}",
@@ -1471,7 +1473,9 @@
     "planGiven": "Ihnen wurde ein mindestens ebenso großer Tarif kostenlos gegeben, daher wird er nicht gekauft.",
     "planGrantFreePlan": "Der kostenlose Tarif hat jeder Nutzer: ihn zu geben, gibt nichts.",
     "planGrantEndPast": "Das Ende muss nach dem jetzigen Zeitpunkt liegen.",
-    "planGrantAlreadyPaying": "Der Nutzer zahlt schon für einen mindestens ebenso großen Tarif, oder der individuelle Tarif nähme ihm, wofür er zahlt. Beenden Sie zuerst seine Zahlung."
+    "planGrantAlreadyPaying": "Der Nutzer zahlt schon für einen mindestens ebenso großen Tarif, oder der individuelle Tarif nähme ihm, wofür er zahlt. Beenden Sie zuerst seine Zahlung.",
+    "planChoiceRefused": "Das ist mehr, als Ihr Tarif erlaubt, oder es nennt etwas, das Ihr Konto nicht hat. Laden Sie die Seite neu und wählen Sie erneut.",
+    "botPausedByPlan": "Ihr Tarif hat diesen Bot pausiert und hat jetzt keinen Platz für ihn: Wählen Sie, was aktiv bleibt."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -1622,7 +1626,8 @@
       "failures": "Angehalten, nachdem seine geplanten Läufe immer wieder fehlschlugen",
       "blocked": "Angehalten, weil Ihr Konto gesperrt wurde",
       "no_chat": "Angehalten, weil Sie seinen privaten Chat verlassen haben",
-      "handover": "Pausiert, weil er an Sie übergeben wurde: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort"
+      "handover": "Pausiert, weil er an Sie übergeben wurde: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort",
+      "plan": "Von Ihrem Tarif pausiert: Wählen Sie, was aktiv bleibt, oder er kommt zurück, sobald der Tarif es erlaubt"
     },
     "stateLabel": "Zustand",
     "nextRun": "Nächster Lauf",
@@ -1664,7 +1669,8 @@
       "started": "Der Lauf hat begonnen.",
       "preview": "Beitrag in der Vorschau ansehen",
       "pausedHint": "Dieser Bot ist angehalten: Er hat keine geplanten Läufe und läuft nur, wenn Sie ihn starten. Nach einem Lauf bleibt er angehalten.",
-      "previewHint": "Eine Vorschau schreibt den Beitrag und sendet ihn in keinen Kanal. Sie zählt als Lauf."
+      "previewHint": "Eine Vorschau schreibt den Beitrag und sendet ihn in keinen Kanal. Sie zählt als Lauf.",
+      "chooseWhatStays": "Auswählen, was aktiv bleibt"
     },
     "rename": {
       "edit": "Bot umbenennen",
@@ -4001,7 +4007,8 @@
         "problem_replied": "Es gibt eine Antwort auf Ihr Problem",
         "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen",
         "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
-        "trial_last_day": "Ihre Testphase von Pro endet heute"
+        "trial_last_day": "Ihre Testphase von Pro endet heute",
+        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",
@@ -4157,7 +4164,9 @@
       "key_removed": "{who} hat einen eigenen Schlüssel des Bots entfernt",
       "secret_given": "{who} hat einen Schlüssel einer Datenabfrage gesetzt",
       "secret_removed": "{who} hat einen Schlüssel einer Datenabfrage entfernt"
-    }
+    },
+    "planChoiceLine": "Vom Tarif pausiert — Bots: {bots}, Themen: {topics}, feste Funde: {items}",
+    "openPlanChoice": "Auswählen, was aktiv bleibt"
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -4508,7 +4517,8 @@
       "start": "Testphase starten",
       "starting": "Wird gestartet…",
       "running": "Ihre Testphase von Pro läuft bis {time}. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
-      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine."
+      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine.",
+      "availableLimits": "Wenn die Testphase endet, gelten für das Konto die Grenzen des Tarifs Free, auch wenn es sie heute überschreitet. Dann wählen Sie, was aktiv bleibt: Was Sie weglassen, wird pausiert, nie gelöscht."
     },
     "contactForm": {
       "form": "Vertrieb kontaktieren",
@@ -4567,7 +4577,8 @@
       "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "trial": "Ihr Tarif {plan} ist eine Testphase, die bis {when} läuft. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "seePlans": "Tarife ansehen",
-      "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet."
+      "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet.",
+      "chooseWhatStays": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
     },
     "change": {
       "title": "Tarif wechseln",
@@ -6439,6 +6450,11 @@
         "name": "Entwurf",
         "text": "Geänderte, aber noch nicht veröffentlichte Einstellungen",
         "words": "unveröffentlicht änderungen veröffentlichen verwerfen"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Was aktiv bleibt",
+        "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
+        "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
       }
     }
   },
@@ -6529,5 +6545,26 @@
     "someone": "einem Admin, dessen Konto nicht mehr besteht",
     "save": "Speichern",
     "saving": "Wird gespeichert…"
+  },
+  "PlanChoice": {
+    "title": "Was aktiv bleibt",
+    "back": "Zurück zu den Einstellungen",
+    "lead": "Ihr Tarif ist kleiner geworden. Bis Sie wählen, halten wir Ihren ältesten Bot und dessen erste Themen aktiv und pausieren den Rest. Nichts wird gelöscht: Was pausiert ist, kommt zurück, sobald Ihr Tarif es erlaubt.",
+    "none": "Ihr Tarif hat nichts pausiert.",
+    "bots": "Bots",
+    "topics": "Themen",
+    "guests": "Gäste, die den Zugang behalten",
+    "keepBot": "Diesen Bot aktiv lassen",
+    "fixedItem": "Fester Fund: {label}",
+    "counter": "{used} von {limit}",
+    "counterUnlimited": "{used}, ohne Grenze",
+    "state": {
+      "active": "Aktiv",
+      "resting": "Vom Tarif pausiert: kommt zurück, sobald der Tarif es erlaubt",
+      "paused": "Von Ihnen pausiert: bleibt pausiert"
+    },
+    "save": "Auswahl speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert. Was Sie weggelassen haben, ist pausiert und kommt zurück, sobald Ihr Tarif es erlaubt."
   }
 }

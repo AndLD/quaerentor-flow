@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation'
 import { choicesOf } from '@/lib/billing/change-terms'
 import type { BillingView } from '@/lib/billing/read-billing'
 import { formatUsd } from '@/lib/plans/money'
+import { PLAN_CHOICE_PATH } from '@/lib/session/areas'
 import { LANDING_PLANS, SITE_PATH } from '@/lib/site/pages'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { CancelCard } from './cancel-card'
@@ -89,7 +90,8 @@ function PlanWithoutSubscription({
   name,
   given,
   trialUntil,
-  buyingOpen
+  buyingOpen,
+  choiceOpen
 }: {
   plan: string
   name: string
@@ -97,6 +99,8 @@ function PlanWithoutSubscription({
   /** The day a running trial ends; nothing when none runs. */
   trialUntil: string | null
   buyingOpen: boolean
+  /** The plan shrank and something waits for the user's choice (17.9). */
+  choiceOpen: boolean
 }): JSX.Element {
   const t = useTranslations('Billing.plan')
   return (
@@ -116,6 +120,15 @@ function PlanWithoutSubscription({
         </Link>
       ) : (
         <p className="text-muted-foreground">{t('buyingClosed')}</p>
+      )}
+      {choiceOpen && (
+        <Link
+          href={PLAN_CHOICE_PATH}
+          data-testid="choose-what-stays"
+          className="tap-line w-fit font-medium underline underline-offset-4"
+        >
+          {t('chooseWhatStays')}
+        </Link>
       )}
     </div>
   )
@@ -144,6 +157,7 @@ export function BillingPage({ view, timeZone }: { view: BillingView; timeZone: s
             given={given !== null}
             trialUntil={trial.state === 'running' && trial.endsAt !== null ? day(trial.endsAt) : null}
             buyingOpen={buying.open}
+            choiceOpen={view.choiceOpen}
           />
         ) : (
           <SubscriptionSummary subscription={subscription} names={names} day={day} />

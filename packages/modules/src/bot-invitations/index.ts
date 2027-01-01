@@ -4,3 +4,4 @@ export { INVITATION_UPKEEP, type InvitationLeavings } from './application/invita
 export { GUEST_ROOM, GuestRoom } from './application/guest-room.js'
 export { endInvitationsToAddressOf } from './infrastructure/end-invitations.js'
 export { maskEmail } from './application/mask-email.js'
+export { PrismaInvitationStore } from './infrastructure/prisma-invitation-store.js'

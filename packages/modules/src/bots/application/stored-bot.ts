@@ -76,7 +76,9 @@ export const BOT_FAILURE = {
   /** The live settings were saved since the draft was made, and the user has not said to write over them (task 21.15). */
   DraftBehind: 'draft-behind',
   /** The save is an editor's and changes the channels of the bot, their addresses or their modes, or a manager's and changes the digest: the owner's alone (tasks 22.1, I-233). */
-  ChannelsOwnerOnly: 'channels-owner-only'
+  ChannelsOwnerOnly: 'channels-owner-only',
+  /** The bot was paused by the user's plan, which has no room for it now: the user chooses what stays active instead of resuming it (task 17.9). */
+  PausedByPlan: 'paused-by-plan'
 } as const
 export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
 

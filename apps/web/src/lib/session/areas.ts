@@ -32,3 +32,6 @@ export const DELETION_PATH = '/deletion'
 
 /** The page of the onboarding, which makes the first bot in a few steps, without its language (task 12.10). */
 export const WELCOME_PATH = '/app/welcome'
+
+/** What stays active after the plan shrank, without its language (task 17.9): the notice of the service leads to it. */
+export const PLAN_CHOICE_PATH = '/app/settings/plan-choice'

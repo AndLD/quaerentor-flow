@@ -183,6 +183,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Ваш пробний період Pro закінчується сьогодні',
     ru: 'Ваш пробный период Pro заканчивается сегодня'
   },
+  [K.PlanChoice]: {
+    en: 'Your plan became smaller: choose what stays active',
+    uk: 'Ваш тариф став меншим: оберіть, що лишається активним',
+    ru: 'Ваш тариф стал меньше: выберите, что остаётся активным'
+  },
   [K.DataExportReady]: {
     en: 'Your data export is ready',
     uk: 'Експорт ваших даних готовий',
