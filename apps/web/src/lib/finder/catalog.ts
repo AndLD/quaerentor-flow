@@ -172,6 +172,7 @@ export const CABINET_ENTRIES: readonly CabinetEntry[] = [
   cabinet('/settings/security', { anchor: 'sessions', anchorIn: 'components/security/sessions-card.tsx' }),
   cabinet('/settings/notifications'),
   cabinet('/settings/billing'),
+  cabinet('/settings/plan-choice'),
   cabinet('/bots-library', { elsewhere: '/bots-library', opened: CONTENT_KEY.BotsLibrary }),
   ofBot('', { role: Viewer }),
   ofBot('', { anchor: 'test', anchorIn: 'components/bots/test/test-card.tsx', role: Owner }),

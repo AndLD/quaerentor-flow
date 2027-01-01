@@ -54,6 +54,8 @@ export const NOTIFICATION_KIND = {
   /** The trial of Pro ends in three days, and on its last day (task 17.4); the title of each says which. */
   TrialEnding: 'account.trial_ending',
   TrialLastDay: 'account.trial_last_day',
+  /** The plan became smaller and the service paused bots, topics or fixed items: the user is told once what and where to choose what stays active (task 17.9). */
+  PlanChoice: 'account.plan_choice',
   NewDeviceSignIn: 'security.new_device',
   PasswordChanged: 'security.password_changed',
   EmailChanged: 'security.email_changed',
@@ -173,6 +175,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.SetupReminder]: G.Account,
   [K.TrialEnding]: G.Account,
   [K.TrialLastDay]: G.Account,
+  [K.PlanChoice]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
   [K.PasswordChanged]: G.Security,
   [K.EmailChanged]: G.Security,

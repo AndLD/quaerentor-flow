@@ -1,6 +1,7 @@
 import { TRIAL_PLAN } from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { planToHold } from '../application/plan-rule.js'
+import { PLAN } from '../../plans/index.js'
+import { planSize, planToHold } from '../application/plan-rule.js'
 
 type Transaction = Prisma.TransactionClient
 
@@ -43,10 +44,34 @@ export const PLAN_SOURCES: readonly PlanSource[] = [subscriptionPlans, givenPlan
  * wrote. The user's record is locked first, so that two such changes at once read each other's sources and the later write is the right one.
  */
 export async function followPlan(transaction: Transaction, userId: string, at: Date): Promise<string> {
-  await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+  const [before] = await transaction.$queryRaw<
+    { plan: string }[]
+  >`select plan from users where id = ${userId}::uuid for update`
   const held: string[] = []
   for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
   const plan = planToHold(held)
   await transaction.user.updateMany({ where: { id: userId }, data: { plan } })
+  if (before !== undefined && before.plan !== PLAN.Custom && planSize(plan) < planSize(before.plan))
+    await markShrink(transaction, userId, before.plan, plan, at)
   return plan
+}
+
+/**
+ * **The one place every way a plan shrinks leads to** (task 17.9): a trial's end, a subscription that ended or went to a smaller plan, a given plan taken back
+ * or ended, a refund all lower the plan here, so this notes it, in the same transaction, and `PlanChoices` turns the note into what is paused. A plan that
+ * stays or grows writes nothing, so an account whose plan did not shrink is never touched, also not by the first start after a deployment.
+ */
+async function markShrink(
+  transaction: Transaction,
+  userId: string,
+  fromPlan: string,
+  toPlan: string,
+  at: Date
+): Promise<void> {
+  await transaction.planChoice.upsert({
+    where: { userId },
+    create: { userId, fromPlan, toPlan, shrunkAt: at },
+    // A later shrink over an earlier one that is still open applies again; what the user chose before stays
+    update: { toPlan, shrunkAt: at, appliedAt: null }
+  })
 }

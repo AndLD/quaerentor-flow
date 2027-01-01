@@ -73,11 +73,20 @@ function api(
   plan = subscription?.planId ?? 'free',
   calls: Record<string, () => Response> = {},
   given: { planId: string } | null = null,
-  trial: { state: string; days: number; endsAt: string | null } = { state: 'closed', days: 7, endsAt: null }
+  trial: { state: string; days: number; endsAt: string | null } = { state: 'closed', days: 7, endsAt: null },
+  choiceOpen = false
 ): Asked[] {
   return stubApi({
     'GET /api/plans': () => json(listed),
     'GET /api/billing/trial': () => json(trial),
+    'GET /api/billing/plan-choice': () =>
+      json({
+        open: choiceOpen,
+        chosen: false,
+        shrunkAt: null,
+        limits: { bots: 1, topicsPerBot: 2, fixedItemsPerBot: 0, guestsPerBot: 1 },
+        bots: []
+      }),
     'GET /api/billing/buying': () => json(buying),
     'GET /api/billing/subscription': () => json({ subscription, given }),
     'GET /api/account/limits': () => json({ plan, limits: LIMITS, botsUsed: 0, runsUsed: 0, runsLeft: 2 }),
@@ -418,5 +427,22 @@ describe('the billing page of the cabinet (task 17.7)', () => {
     await expect(BillingRoute({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow(
       'REDIRECT /en/sign-in?next=%2Fapp'
     )
+  })
+
+  it('leads a plan that shrank to the page where the user chooses what stays active, and shows no such link when nothing waits (17.9)', async () => {
+    api(null, OPEN, 'free', {}, null, undefined, true)
+    await open()
+
+    expect(screen.getByTestId('choose-what-stays')).toHaveAttribute('href', '/en/app/settings/plan-choice')
+    expect(screen.getByTestId('choose-what-stays')).toHaveTextContent(
+      'Your plan became smaller: choose what stays active'
+    )
+  })
+
+  it('shows no link to the choice for an account whose plan did not shrink (17.9)', async () => {
+    api(null)
+    await open()
+
+    expect(screen.queryByTestId('choose-what-stays')).not.toBeInTheDocument()
   })
 })

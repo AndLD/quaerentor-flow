@@ -139,6 +139,7 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
+import { planChoiceSchema, savePlanChoiceSchema } from './billing/plan-choice.js'
 import { adminTrialSchema, myTrialSchema, setTrialSchema } from './billing/trial.js'
 import {
   adminBuyingSchema,
@@ -3026,6 +3027,23 @@ export const API_ROUTES = {
     summary:
       "Starts the user's trial of Pro, with no card: 403 buying_closed while buying is not open for the user, by the API too; 409 trial_used when the account had its trial, trial_running when one runs, trial_covered when the user holds Pro or a bigger plan already (task 17.4)",
     response: myTrialSchema
+  },
+  getPlanChoice: {
+    method: 'get',
+    path: '/billing/plan-choice',
+    operationId: 'getPlanChoice',
+    summary:
+      "What stays active after the signed-in user's plan shrank (a trial's end, a smaller plan, a subscription or a given plan that ended, a refund): the limits of the plan, each bot with its topics, fixed items and guests and whether it is kept, paused by the plan or paused by the user; `open` is false for an account whose plan did not shrink or that has nothing paused (task 17.9)",
+    response: planChoiceSchema
+  },
+  savePlanChoice: {
+    method: 'put',
+    path: '/billing/plan-choice',
+    operationId: 'savePlanChoice',
+    summary:
+      "Saves what the user keeps active within the plan's limits: the bots, and for each the topics, fixed items and guests; the rest is paused, never deleted, and comes back when the plan allows it; a bot run that is at work is not broken off. 422 plan_choice_refused when it is more than the plan allows or names what the account does not hold (task 17.9)",
+    body: savePlanChoiceSchema,
+    response: planChoiceSchema
   },
   getTrialSetting: {
     method: 'get',

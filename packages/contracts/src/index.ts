@@ -688,6 +688,19 @@ export {
   type PromoState
 } from './billing/promo-codes.js'
 export {
+  PLAN_CHOICE_BOT_STATE,
+  planChoiceBotSchema,
+  planChoiceGuestSchema,
+  planChoiceItemSchema,
+  planChoiceLimitsSchema,
+  planChoiceSchema,
+  planChoiceTopicSchema,
+  savePlanChoiceSchema,
+  type PlanChoice,
+  type PlanChoiceBot,
+  type SavePlanChoice
+} from './billing/plan-choice.js'
+export {
   adminTrialSchema,
   myTrialSchema,
   setTrialSchema,

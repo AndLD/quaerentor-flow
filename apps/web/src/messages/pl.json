@@ -636,7 +636,8 @@
       "failures": "wstrzymany po tym, jak jego uruchomienia wciąż się nie udawały",
       "blocked": "wstrzymany przez blokadę",
       "no_chat": "wstrzymany: opuszczono jego prywatny czat",
-      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze"
+      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze",
+      "plan": "wstrzymany przez plan, który nie ma dla niego miejsca"
     },
     "publishRight": {
       "title": "Prawo do publikowania w bibliotece botów",
@@ -909,7 +910,8 @@
       "failures": "wstrzymany po tym, jak jego uruchomienia wciąż się nie udawały",
       "blocked": "wstrzymany przez blokadę",
       "no_chat": "wstrzymany: opuszczono jego prywatny czat",
-      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze"
+      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze",
+      "plan": "wstrzymany przez plan, który nie ma dla niego miejsca"
     },
     "ownerLine": "Właściciel",
     "runnerGroup": "Grupa runnerów {group}",
@@ -1479,7 +1481,9 @@
     "planGiven": "Nadano Ci za darmo plan nie mniejszy od tego, więc się go nie kupuje.",
     "planGrantFreePlan": "Plan darmowy ma każdy użytkownik: nadanie go nic nie daje.",
     "planGrantEndPast": "Koniec musi być później niż teraz.",
-    "planGrantAlreadyPaying": "Użytkownik już płaci za plan nie mniejszy od tego albo plan indywidualny odebrałby mu to, za co płaci. Najpierw zakończ jego płatność."
+    "planGrantAlreadyPaying": "Użytkownik już płaci za plan nie mniejszy od tego albo plan indywidualny odebrałby mu to, za co płaci. Najpierw zakończ jego płatność.",
+    "planChoiceRefused": "To więcej, niż pozwala Twój plan, albo wskazuje coś, czego nie ma na koncie. Odśwież stronę i wybierz ponownie.",
+    "botPausedByPlan": "Twój plan wstrzymał tego bota i nie ma teraz dla niego miejsca: wybierz, co pozostaje aktywne."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -1630,7 +1634,8 @@
       "failures": "Wstrzymany, ponieważ jego uruchomienia według harmonogramu wciąż się nie udawały",
       "blocked": "Wstrzymany, ponieważ Twoje konto zostało zablokowane",
       "no_chat": "Wstrzymany, ponieważ opuszczono jego prywatny czat",
-      "handover": "Wstrzymany, bo został Ci przekazany: podaj własne tokeny i klucze, a potem go wznów"
+      "handover": "Wstrzymany, bo został Ci przekazany: podaj własne tokeny i klucze, a potem go wznów",
+      "plan": "Wstrzymany przez Twój plan: wybierz, co pozostaje aktywne, albo wróci, gdy plan na to pozwoli"
     },
     "stateLabel": "Stan",
     "nextRun": "Następne uruchomienie",
@@ -1672,7 +1677,8 @@
       "started": "Uruchomienie się rozpoczęło.",
       "preview": "Podgląd posta",
       "pausedHint": "Ten bot jest wstrzymany: nie ma uruchomień według harmonogramu i uruchamia się tylko wtedy, gdy go uruchomisz. Po uruchomieniu pozostaje wstrzymany.",
-      "previewHint": "Podgląd pisze post i nie wysyła go do żadnego kanału. Liczy się jako uruchomienie."
+      "previewHint": "Podgląd pisze post i nie wysyła go do żadnego kanału. Liczy się jako uruchomienie.",
+      "chooseWhatStays": "Wybierz, co pozostaje aktywne"
     },
     "rename": {
       "edit": "Zmień nazwę bota",
@@ -4011,7 +4017,8 @@
         "problem_replied": "Jest odpowiedź na Twój problem",
         "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji",
         "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
-        "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj"
+        "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj",
+        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4167,7 +4174,9 @@
       "key_removed": "{who} usunął(-ęła) własny klucz bota",
       "secret_given": "{who} ustawił(a) klucz zapytania o dane",
       "secret_removed": "{who} usunął(-ęła) klucz zapytania o dane"
-    }
+    },
+    "planChoiceLine": "Wstrzymane przez plan — boty: {bots}, tematy: {topics}, stałe pozycje: {items}",
+    "openPlanChoice": "Wybierz, co pozostaje aktywne"
   },
   "NotificationSettings": {
     "title": "Ustawienia powiadomień",
@@ -4518,7 +4527,8 @@
       "start": "Rozpocznij okres próbny",
       "starting": "Uruchamianie…",
       "running": "Twój okres próbny Pro trwa do {time}. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
-      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden."
+      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden.",
+      "availableLimits": "Gdy okres próbny się skończy, konto zostanie objęte limitami planu Free, także jeśli dziś je przekracza. Wtedy wybierasz, co pozostaje aktywne: to, co pominiesz, zostanie wstrzymane, a nie usunięte."
     },
     "contactForm": {
       "form": "Skontaktuj się z nami",
@@ -4588,7 +4598,8 @@
       "given": "Administrator dał Ci plan {plan}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "trial": "Twój plan {plan} to okres próbny trwający do {when}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "seePlans": "Zobacz plany",
-      "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta."
+      "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta.",
+      "chooseWhatStays": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
     },
     "change": {
       "title": "Zmień plan",
@@ -6465,6 +6476,11 @@
         "name": "Szkic",
         "text": "Ustawienia zmienione, ale jeszcze nieopublikowane",
         "words": "nieopublikowane zmiany opublikuj odrzuć"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Co pozostaje aktywne",
+        "text": "Wybierz, które boty, tematy i goście pozostają aktywni, gdy plan jest mniejszy",
+        "words": "mniejszy plan okres próbny zakończony wstrzymane limity obniżka zachowaj"
       }
     }
   },
@@ -6619,5 +6635,26 @@
     "timeError": "Wpisz datę i godzinę.",
     "amountError": "Wpisz kwotę w dolarach, na przykład 2.50.",
     "freeMonthsNote": "Darmowy miesiąc na razie kosztuje {lowest}: bramka płatnicza nie przyjmuje płatności niższych, więc darmowe miesiące są ucinane na tej cenie, dopóki płatność testowa nie pokaże, że przyjmuje darmową."
+  },
+  "PlanChoice": {
+    "title": "Co pozostaje aktywne",
+    "back": "Wróć do ustawień",
+    "lead": "Twój plan stał się mniejszy. Dopóki nie wybierzesz, zachowujemy aktywnego najstarszego bota i jego pierwsze tematy, a resztę wstrzymujemy. Nic nie jest usuwane: to, co wstrzymane, wraca, gdy plan na to pozwoli.",
+    "none": "Twój plan niczego nie wstrzymał.",
+    "bots": "Boty",
+    "topics": "Tematy",
+    "guests": "Goście, którzy zachowują dostęp",
+    "keepBot": "Zostaw tego bota aktywnego",
+    "fixedItem": "Stała pozycja: {label}",
+    "counter": "{used} z {limit}",
+    "counterUnlimited": "{used}, bez limitu",
+    "state": {
+      "active": "Aktywny",
+      "resting": "Wstrzymany przez plan: wróci, gdy plan na to pozwoli",
+      "paused": "Wstrzymany przez Ciebie: pozostaje wstrzymany"
+    },
+    "save": "Zapisz wybór",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano. To, co pominąłeś, jest wstrzymane i wróci, gdy plan na to pozwoli."
   }
 }

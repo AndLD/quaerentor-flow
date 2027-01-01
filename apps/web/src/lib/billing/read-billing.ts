@@ -12,6 +12,8 @@ export interface BillingView {
   readonly trial: MyTrial
   readonly plans: Plans
   readonly buying: BuyingStatus
+  /** Whether a smaller plan left something paused or waiting for the user's choice (17.9): the page then leads to where they choose. */
+  readonly choiceOpen: boolean
   /** The id of the plan the account has now, whatever it comes from. */
   readonly plan: string
 }
@@ -22,11 +24,12 @@ export interface BillingView {
  */
 export async function readBilling(): Promise<BillingView> {
   const api = await createServerApi()
-  const [mine, buying, usage, trial, plans] = await Promise.all([
+  const [mine, buying, usage, trial, choice, plans] = await Promise.all([
     api.GET('/billing/subscription'),
     api.GET('/billing/buying'),
     api.GET('/account/limits'),
     api.GET('/billing/trial'),
+    api.GET('/billing/plan-choice'),
     readPlans()
   ])
   const { subscription, given } = await answerOf(mine, 'the subscription')
@@ -36,6 +39,7 @@ export async function readBilling(): Promise<BillingView> {
     trial: await answerOf(trial, 'the trial'),
     plans,
     buying: await answerOf(buying, 'whether buying is open'),
+    choiceOpen: (await answerOf(choice, 'what stays active')).open,
     plan: (await answerOf(usage, 'the limits')).plan
   }
 }

@@ -51,7 +51,7 @@ export class SearchStage {
     let asked: RunSources | undefined
     let named: (reason: string, sourceId?: string) => string = (reason) => reason
     try {
-      const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
+      const configuration = await this.bots.configurationToRun(run.botId, run.botVersion, run.createdAt)
       if (configuration === null || run.timeWindow === undefined)
         throw new SearchFailed('the run has no configuration or window')
       // Before anything is spent on a search (record 0013)

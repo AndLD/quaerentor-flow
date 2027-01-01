@@ -151,3 +151,12 @@ export {
   type StoredPromoCode
 } from './application/promo-rules.js'
 export { PrismaPromoStore, USES_COUNTED } from './infrastructure/prisma-promo-store.js'
+export {
+  PLAN_CHOICES,
+  PlanChoices,
+  type PlanChoiceChange,
+  type PlanChoiceEnvironment,
+  type PlanChoiceStore,
+  type StoredPlanChoice
+} from './application/plan-choices.js'
+export { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store.js'

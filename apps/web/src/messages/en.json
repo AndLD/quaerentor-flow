@@ -636,7 +636,8 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left",
-      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys",
+      "plan": "paused by the plan, which has no room for it"
     },
     "publishRight": {
       "title": "Right to publish to the bots library",
@@ -909,7 +910,8 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left",
-      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys",
+      "plan": "paused by the plan, which has no room for it"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -1479,7 +1481,9 @@
     "planGiven": "You have been given a plan as big as this one for nothing, so it is not bought.",
     "planGrantFreePlan": "The Free plan is what every user has: giving it gives nothing.",
     "planGrantEndPast": "The end must be later than now.",
-    "planGrantAlreadyPaying": "The user pays for a plan as big as this one already, or would lose what they pay for by the custom plan. End what they pay first."
+    "planGrantAlreadyPaying": "The user pays for a plan as big as this one already, or would lose what they pay for by the custom plan. End what they pay first.",
+    "planChoiceRefused": "That is more than your plan allows, or names something your account does not have. Reload the page and choose again.",
+    "botPausedByPlan": "Your plan paused this bot and has no room for it now: choose what stays active."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1630,7 +1634,8 @@
       "failures": "Paused after its scheduled runs kept failing",
       "blocked": "Paused because your account was blocked",
       "no_chat": "Paused because you left its private chat",
-      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it"
+      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it",
+      "plan": "Paused by your plan: choose what stays active, or it comes back when the plan allows it"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -1672,7 +1677,8 @@
       "started": "The run has started.",
       "preview": "Preview a post",
       "pausedHint": "This bot is paused: it has no scheduled runs and runs only when you start it. It stays paused after a run.",
-      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
+      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run.",
+      "chooseWhatStays": "Choose what stays active"
     },
     "rename": {
       "edit": "Rename the bot",
@@ -4011,7 +4017,8 @@
         "problem_replied": "There is a reply to your problem",
         "setup_reminder": "A reminder in Telegram to finish your setup",
         "trial_ending": "Your trial of Pro ends in 3 days",
-        "trial_last_day": "Your trial of Pro ends today"
+        "trial_last_day": "Your trial of Pro ends today",
+        "plan_choice": "Your plan became smaller: choose what stays active"
       },
       "security": {
         "new_device": "A sign-in from a new device",
@@ -4167,7 +4174,9 @@
       "key_removed": "{who} took a key of the bot’s own away",
       "secret_given": "{who} gave a key of a data request",
       "secret_removed": "{who} took a key of a data request away"
-    }
+    },
+    "planChoiceLine": "Paused by the plan — bots: {bots}, topics: {topics}, fixed items: {items}",
+    "openPlanChoice": "Choose what stays active"
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -4518,7 +4527,8 @@
       "start": "Start the trial",
       "starting": "Starting…",
       "running": "Your trial of Pro runs until {time}. At its end the account moves to the Free plan, unless you subscribe.",
-      "used": "You have had your trial of Pro: an account has one."
+      "used": "You have had your trial of Pro: an account has one.",
+      "availableLimits": "When the trial ends, the account is held to the limits of the Free plan, also if it is over them today. You then choose what stays active: what you leave out is paused, never deleted."
     },
     "contactForm": {
       "form": "Contact sales",
@@ -4588,7 +4598,8 @@
       "given": "An admin gave you the {plan} plan. It is no subscription, so there is nothing to pay or to cancel here.",
       "trial": "Your {plan} plan is a trial that runs until {when}. It is no subscription, so there is nothing to pay or to cancel here.",
       "seePlans": "See the plans",
-      "buyingClosed": "Payments are not open for your account yet."
+      "buyingClosed": "Payments are not open for your account yet.",
+      "chooseWhatStays": "Your plan became smaller: choose what stays active"
     },
     "change": {
       "title": "Change your plan",
@@ -6465,6 +6476,11 @@
         "name": "Draft",
         "text": "Settings changed but not published yet",
         "words": "unpublished changes publish discard pending"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "What stays active",
+        "text": "Choose which bots, topics and guests stay active when your plan is smaller",
+        "words": "smaller plan trial ended paused limits downgrade keep"
       }
     }
   },
@@ -6619,5 +6635,26 @@
     "timeError": "Enter a date and a time.",
     "amountError": "Enter an amount in dollars, such as 2.50.",
     "freeMonthsNote": "A free month costs {lowest} for now: the payment gateway takes no payment below that, so the free months are cut there until a test payment shows that it takes a free one."
+  },
+  "PlanChoice": {
+    "title": "What stays active",
+    "back": "Back to settings",
+    "lead": "Your plan became smaller. Until you choose, we keep your oldest bot and its first topics active and pause the rest. Nothing is deleted: what is paused comes back when your plan allows it.",
+    "none": "Nothing is paused by your plan.",
+    "bots": "Bots",
+    "topics": "Topics",
+    "guests": "Guests who keep the access",
+    "keepBot": "Keep this bot active",
+    "fixedItem": "Fixed item: {label}",
+    "counter": "{used} of {limit}",
+    "counterUnlimited": "{used}, no limit",
+    "state": {
+      "active": "Active",
+      "resting": "Paused by your plan: it comes back when the plan allows it",
+      "paused": "Paused by you: it stays paused"
+    },
+    "save": "Save the choice",
+    "saving": "Saving…",
+    "saved": "Saved. What you left out is paused and comes back when your plan allows it."
   }
 }
