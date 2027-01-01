@@ -97,10 +97,15 @@ for (const language of LANGUAGES) {
       // The live ones first: the gateway is in its test mode, so none is live
       await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.live)
       await expect(page.getByText(page_.none)).toBeVisible()
+      // The totals of the live mode are at the top, each with what it counts, and an invoice and a refund are said to be made at the gateway
+      await expect(page.getByTestId('total-payingUsers')).toContainText(page_.totals.payingUsers.counts)
+      await expect(page.getByTestId('total-monthlyIncome')).toContainText(page_.totals.monthlyIncome.counts)
+      await expect(page.getByTestId('total-failedOpen')).toContainText(page_.totals.failedOpen.counts)
+      await expect(page.getByText(page_.gatewayNote)).toBeVisible()
 
       await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
       await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.test)
-      await page.getByLabel(page_.emailLabel).fill(person.email)
+      await page.getByLabel(page_.userLabel).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
       const table = page.getByRole('table', { name: page_.table.replace('{mode}', page_.modes.test) })
       await expect(table.getByRole('rowheader', { name: person.email })).toBeVisible()
@@ -116,6 +121,38 @@ for (const language of LANGUAGES) {
       await expect(page.getByTestId('billing-test').getByText(page_.event.kinds.paid)).toBeVisible()
       await expect(user).not.toContainText(/card|secret|whsec/i)
       expect(await fitsDevice(page)).toBe(true)
+
+      // The payments: the first payment of the person, at what the gateway says it charged, in the test mode
+      await page.getByRole('button', { name: page_.tabs.payments, exact: true }).click()
+      await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
+      await page.getByLabel(page_.userLabel).fill(person.email)
+      await page.getByRole('button', { name: page_.search }).click()
+      const payments = page.getByRole('table', { name: page_.payments.table.replace('{mode}', page_.modes.test) })
+      await expect(payments.getByRole('rowheader').first()).toBeVisible()
+      await expect(payments.getByText(page_.payments.reasons.first).first()).toBeVisible()
+      await expect(payments.getByText(page_.payments.results.paid).first()).toBeVisible()
+      await expect(payments.getByText('$3').first()).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await userPage.context().close()
+    })
+
+    test('is reached from the page of a user, filtered to their rows, with the way back', async ({ browser, page }) => {
+      await adminOf(page, language, ['users.view', 'billing.view'])
+      const userPage = await (await browser.newContext()).newPage()
+      const person = await signedInAccount(userPage, language)
+      await subscribe(userPage, person.email)
+      const users = words.AdminUsers
+
+      await page.goto(`/${language}/admin/users`)
+      await page.getByLabel(users.searchLabel).fill(person.email)
+      await page.getByRole('button', { name: users.search }).click()
+      await page.getByRole('link', { name: person.email }).click()
+      await page.getByRole('link', { name: users.billingLink }).click()
+
+      await expect(page).toHaveURL(new RegExp(`/${language}/admin/billing\\?user=`))
+      await expect(page.getByLabel(page_.userLabel)).not.toHaveValue('')
+      await page.getByRole('link', { name: page_.backToUser }).click()
+      await expect(page).toHaveURL(new RegExp(`/${language}/admin/users/`))
       await userPage.context().close()
     })
 
@@ -126,6 +163,10 @@ for (const language of LANGUAGES) {
 
       expect(answer?.status()).toBe(404)
       expect((await page.request.post('/api/admin/billing/search', { data: { mode: 'test' } })).status()).toBe(403)
+      expect((await page.request.post('/api/admin/billing/payments/search', { data: { mode: 'test' } })).status()).toBe(
+        403
+      )
+      expect((await page.request.get('/api/admin/billing/totals')).status()).toBe(403)
     })
   })
 }

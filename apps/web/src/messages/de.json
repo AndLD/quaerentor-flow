@@ -883,7 +883,8 @@
         "replaced": "durch einen anderen ersetzt"
       },
       "until": "bis {end}"
-    }
+    },
+    "billingLink": "Abrechnung dieses Nutzers"
   },
   "AdminBots": {
     "search": "Suchen",
@@ -6526,9 +6527,6 @@
     },
     "stateLabel": "Status",
     "anyState": "Jeder Status",
-    "emailLabel": "E-Mail",
-    "emailHint": "Mindestens {min} Buchstaben der Adresse.",
-    "emailError": "Schreiben Sie mindestens {min} Buchstaben der Adresse.",
     "search": "Suchen",
     "searching": "Suche läuft …",
     "none": "Kein Abonnement passt.",
@@ -6542,11 +6540,12 @@
       "user": "Nutzer",
       "plan": "Tarif",
       "state": "Status",
-      "periodEnd": "Bezahlt bis",
       "startedAt": "Beginn",
       "mode": "Modus",
       "gateway": "Beim Zahlungsanbieter",
-      "open": "Details"
+      "open": "Details",
+      "nextPayment": "Nächste Zahlung",
+      "waiting": "Kleinerer Tarif, der wartet"
     },
     "periods": {
       "month": "Monat",
@@ -6595,6 +6594,62 @@
         "no-buyer": "Kein Käufer bekannt",
         "nothing": "Nichts zu tun"
       }
+    },
+    "gatewayNote": "Eine Rechnung und eine Erstattung gibt es beim Zahlungsanbieter, nicht hier.",
+    "tabsLabel": "Was aufgelistet wird",
+    "tabs": {
+      "subscriptions": "Abonnements",
+      "payments": "Zahlungen"
+    },
+    "backToUser": "Zurück zum Nutzer",
+    "userLabel": "Nutzer",
+    "userHint": "Die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "userError": "Schreiben Sie die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "periodLabel": "Zeitraum",
+    "anyPeriod": "Jeder Zeitraum",
+    "planLabel": "Tarif",
+    "planHint": "Die ID des Tarifs, zum Beispiel plus.",
+    "unknownAmount": "Unbekannt",
+    "endsOn": "Endet am {day}",
+    "totals": {
+      "title": "Summen des Live-Modus",
+      "lead": "Nur Live-Zahlungen: eine Testzahlung, ein von einem Admin gegebener Tarif und eine Testphase zählen nirgends.",
+      "payingUsers": {
+        "name": "Zahlende Nutzer",
+        "counts": "Nutzer, die einen Tarif über ein Live-Abonnement haben, auch eines, das endet, da es bis zum Ende seines Zeitraums bezahlt ist."
+      },
+      "monthlyIncome": {
+        "name": "Erwartetes Einkommen eines Monats",
+        "counts": "Der gehaltene Preis jedes Live-Abonnements, das sich verlängert, ein jährliches durch zwölf, ohne die endenden."
+      },
+      "failedOpen": {
+        "name": "Fehlgeschlagene Zahlungen, noch offen",
+        "counts": "Live-Verlängerungen, die fehlgeschlagen sind und die der Zahlungsanbieter erneut versucht."
+      }
+    },
+    "payments": {
+      "at": "Zeit",
+      "reason": "Wofür",
+      "result": "Ergebnis",
+      "amount": "Abgebuchter Betrag",
+      "reasons": {
+        "first": "Erste Zahlung",
+        "renewal": "Verlängerung",
+        "difference": "Differenz für einen größeren Tarif"
+      },
+      "results": {
+        "paid": "Bezahlt",
+        "failed": "Fehlgeschlagen",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten"
+      },
+      "resultLabel": "Ergebnis",
+      "anyResult": "Jedes Ergebnis",
+      "fromLabel": "Ab Tag",
+      "toLabel": "Bis Tag",
+      "none": "Keine Zahlung passt.",
+      "table": "Zahlungen, {mode}",
+      "atTheGateway": "Der Betrag ist der, den der Zahlungsanbieter als abgebucht nennt. Nennt ein Ereignis ihn nicht, steht in der Liste, dass er unbekannt ist."
     }
   }
 }

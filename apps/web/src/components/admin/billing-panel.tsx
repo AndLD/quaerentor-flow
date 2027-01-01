@@ -1,192 +1,57 @@
 'use client'
 
-import {
-  type AdminSubscription,
-  BILLING_EMAIL_MIN,
-  type BillingList,
-  type BillingSearch,
-  billingSearchSchema,
-  PAYMENT_MODE,
-  type PaymentMode,
-  SUBSCRIPTION_STATE,
-  subscriptionStateSchema,
-  type UserBilling
-} from '@quaerentor/contracts'
+import type { BillingList, BillingTotals } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
-import { z } from 'zod'
-import { FormFailure } from '@/components/account/form-failure'
-import { PendingLabel } from '@/components/account/pending-label'
-import { SearchButton } from '@/components/account/search-button'
-import { SelectField } from '@/components/account/select-field'
-import { TextField } from '@/components/account/text-field'
-import { DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
-import { createApiClient } from '@/lib/api/client'
-import { useApiForm } from '@/lib/forms/use-api-form'
-import { useZonedTime } from '@/lib/time/use-zoned-time'
-import { BillingUserCard } from './billing-user-card'
-import { subscriptionColumns } from './billing-columns'
+import { BillingPayments } from './billing-payments'
+import { BillingSubscriptions } from './billing-subscriptions'
+import { BillingTotalsCard } from './billing-totals'
 
-const MODES = [PAYMENT_MODE.Live, PAYMENT_MODE.Test] as const
-const STATES = Object.values(SUBSCRIPTION_STATE)
-
-/** The call that reads one user's billing: the user is chosen from the list, so the body is their id alone. */
-const openSchema = z.strictObject({ userId: z.uuid() })
+const TABS = ['subscriptions', 'payments'] as const
 
 /**
- * The subscriptions and the payments for the admins who help users (task 17.8): a list of one mode at a time, live or test, each said in words
- * and marked by colour, a filter by state and by a part of the email, and one user's billing under it. No card is shown, since the service holds none.
+ * The subscriptions and the payments for the admins who help users (task 17.8): the totals of the live mode at the top, then the list of the
+ * subscriptions or the list of the payments, each of one mode at a time. An invoice and a refund are made at the gateway, not here, and the page says so.
+ * No card is shown, since the service holds none.
  */
-export function BillingPanel({ first, timeZone }: { first: BillingList; timeZone: string }): JSX.Element {
+export function BillingPanel({
+  first,
+  totals,
+  user,
+  timeZone
+}: {
+  first: BillingList
+  totals: BillingTotals
+  /** The user the page was opened for from their own page: their id. */
+  user: string | null
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminBilling')
-  const zoned = useZonedTime(timeZone)
-  const [api] = useState(() => createApiClient())
-  const [mode, setMode] = useState<PaymentMode>(PAYMENT_MODE.Live)
-  const [state, setState] = useState('')
-  const [email, setEmail] = useState('')
-  // The search that the list answers: "show more" asks for the next page of it, not of what is typed now
-  const [asked, setAsked] = useState<BillingSearch>({ mode: PAYMENT_MODE.Live })
-  const [list, setList] = useState(first)
-  const [user, setUser] = useState<UserBilling | null>(null)
-  const found = useApiForm({
-    schema: billingSearchSchema,
-    send: (body) => api.POST('/admin/billing/search', { body }),
-    onSuccess: (body, answer) => {
-      setAsked(body)
-      setList(answer)
-      setMode(body.mode)
-      setUser(null)
-    }
-  })
-  const more = useApiForm({
-    schema: billingSearchSchema,
-    send: (body) => api.POST('/admin/billing/search', { body }),
-    onSuccess: (_body, answer) => {
-      setList((current) => ({ subscriptions: [...current.subscriptions, ...answer.subscriptions], next: answer.next }))
-    }
-  })
-  const opened = useApiForm({
-    schema: openSchema,
-    send: ({ userId }) => api.GET('/admin/users/{userId}/billing', { params: { path: { userId } } }),
-    onSuccess: (_body, answer) => {
-      setUser(answer)
-    }
-  })
-  const body = (chosen: PaymentMode): unknown => {
-    const known = subscriptionStateSchema.safeParse(state)
-    return {
-      mode: chosen,
-      ...(known.success && { state: known.data }),
-      ...(email.trim() !== '' && { email })
-    }
-  }
-  const open = ({ user: holder }: AdminSubscription): JSX.Element | null =>
-    holder === null ? null : (
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={opened.pending}
-        onClick={() => {
-          void opened.run({ userId: holder.id })
-        }}
-      >
-        <PendingLabel pending={opened.pending} label={t('open')} pendingLabel={t('opening')} />
-      </Button>
-    )
-  const { next } = list
+  const [tab, setTab] = useState<(typeof TABS)[number]>('subscriptions')
   return (
     <div className="grid gap-6">
-      <div role="group" aria-label={t('modeLabel')} className="flex flex-wrap gap-2">
-        {MODES.map((each) => (
+      <BillingTotalsCard totals={totals} />
+      <p className="text-sm text-muted-foreground">{t('gatewayNote')}</p>
+      <div role="group" aria-label={t('tabsLabel')} className="flex flex-wrap gap-2">
+        {TABS.map((each) => (
           <Button
             key={each}
-            variant={asked.mode === each ? 'default' : 'outline'}
-            aria-pressed={asked.mode === each}
-            disabled={found.pending}
+            variant={tab === each ? 'default' : 'outline'}
+            aria-pressed={tab === each}
             onClick={() => {
-              void found.run(body(each))
+              setTab(each)
             }}
           >
-            {t(`modes.${each}`)}
+            {t(`tabs.${each}`)}
           </Button>
         ))}
       </div>
-      <p
-        data-testid="billing-mode-note"
-        role="status"
-        className={
-          asked.mode === PAYMENT_MODE.Test
-            ? 'rounded-md border border-amber-500 bg-amber-50 p-3 text-sm dark:bg-amber-950'
-            : 'text-sm text-muted-foreground'
-        }
-      >
-        {t(`modeNote.${asked.mode}`)}
-      </p>
-      <form
-        noValidate
-        role="search"
-        className="grid gap-3"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void found.run(body(mode))
-        }}
-      >
-        <SelectField
-          name="state"
-          label={t('stateLabel')}
-          value={state}
-          onChange={(event) => {
-            setState(event.target.value)
-          }}
-        >
-          <option value="">{t('anyState')}</option>
-          {STATES.map((known) => (
-            <option key={known} value={known}>
-              {t(`states.${known}`)}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          name="email"
-          type="search"
-          label={t('emailLabel')}
-          hint={t('emailHint', { min: BILLING_EMAIL_MIN })}
-          value={email}
-          error={found.invalid.includes('email') ? t('emailError', { min: BILLING_EMAIL_MIN }) : undefined}
-          onChange={(event) => {
-            setEmail(event.target.value)
-          }}
-          action={<SearchButton pending={found.pending} label={t('search')} pendingLabel={t('searching')} />}
-        />
-        <FormFailure failure={found.failure} />
-      </form>
-      {list.subscriptions.length === 0 ? (
-        <p className="text-muted-foreground">{t('none')}</p>
+      {tab === 'subscriptions' ? (
+        <BillingSubscriptions first={first} user={user} timeZone={timeZone} />
       ) : (
-        <DataTable
-          label={t('table', { mode: t(`modes.${asked.mode}`) })}
-          columns={subscriptionColumns(t, zoned, { withUser: true, open })}
-          rows={list.subscriptions}
-          rowKey={({ id }) => id}
-        />
+        <BillingPayments user={user} timeZone={timeZone} />
       )}
-      {next !== null && (
-        <div className="grid gap-2">
-          <Button
-            variant="outline"
-            disabled={more.pending}
-            onClick={() => {
-              void more.run({ ...asked, after: next })
-            }}
-          >
-            <PendingLabel pending={more.pending} label={t('more')} pendingLabel={t('loading')} />
-          </Button>
-          <FormFailure failure={more.failure} />
-        </div>
-      )}
-      <FormFailure failure={opened.failure} />
-      {user !== null && <BillingUserCard billing={user} timeZone={timeZone} />}
     </div>
   )
 }

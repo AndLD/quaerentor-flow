@@ -883,7 +883,8 @@
         "replaced": "zastąpiony innym"
       },
       "until": "do {end}"
-    }
+    },
+    "billingLink": "Rozliczenia tego użytkownika"
   },
   "AdminBots": {
     "search": "Szukaj",
@@ -6526,9 +6527,6 @@
     },
     "stateLabel": "Stan",
     "anyState": "Dowolny stan",
-    "emailLabel": "E-mail",
-    "emailHint": "Co najmniej {min} litery adresu.",
-    "emailError": "Wpisz co najmniej {min} litery adresu.",
     "search": "Szukaj",
     "searching": "Szukam…",
     "none": "Żadna subskrypcja nie pasuje.",
@@ -6542,11 +6540,12 @@
       "user": "Użytkownik",
       "plan": "Plan",
       "state": "Stan",
-      "periodEnd": "Opłacone do",
       "startedAt": "Początek",
       "mode": "Tryb",
       "gateway": "W bramce",
-      "open": "Szczegóły"
+      "open": "Szczegóły",
+      "nextPayment": "Następna płatność",
+      "waiting": "Mniejszy plan, który czeka"
     },
     "periods": {
       "month": "miesiąc",
@@ -6595,6 +6594,62 @@
         "no-buyer": "Nie znamy kupującego",
         "nothing": "Nic do zrobienia"
       }
+    },
+    "gatewayNote": "Fakturę i zwrot pieniędzy robi się w bramce płatności, nie tutaj.",
+    "tabsLabel": "Co pokazać",
+    "tabs": {
+      "subscriptions": "Subskrypcje",
+      "payments": "Płatności"
+    },
+    "backToUser": "Wróć do użytkownika",
+    "userLabel": "Użytkownik",
+    "userHint": "Identyfikator użytkownika lub co najmniej {min} litery jego e-maila.",
+    "userError": "Wpisz identyfikator użytkownika lub co najmniej {min} litery jego e-maila.",
+    "periodLabel": "Okres",
+    "anyPeriod": "Dowolny okres",
+    "planLabel": "Plan",
+    "planHint": "Identyfikator planu, na przykład plus.",
+    "unknownAmount": "Nieznane",
+    "endsOn": "Kończy się {day}",
+    "totals": {
+      "title": "Sumy trybu na żywo",
+      "lead": "Tylko płatności na żywo: płatność testowa, plan dany przez admina i okres próbny nigdzie się nie liczą.",
+      "payingUsers": {
+        "name": "Płacący użytkownicy",
+        "counts": "Użytkownicy, którzy mają plan z subskrypcji na żywo, także taką, która się kończy, bo jest opłacona do końca okresu."
+      },
+      "monthlyIncome": {
+        "name": "Oczekiwany przychód miesiąca",
+        "counts": "Utrzymana cena każdej subskrypcji na żywo, która się odnowi, roczna przez dwanaście, bez tych, które się kończą."
+      },
+      "failedOpen": {
+        "name": "Nieudane płatności, wciąż otwarte",
+        "counts": "Odnowienia na żywo, które nie przeszły i które bramka próbuje ponownie."
+      }
+    },
+    "payments": {
+      "at": "Czas",
+      "reason": "Za co",
+      "result": "Wynik",
+      "amount": "Pobrana kwota",
+      "reasons": {
+        "first": "Pierwsza płatność",
+        "renewal": "Odnowienie",
+        "difference": "Różnica za większy plan"
+      },
+      "results": {
+        "paid": "Opłacona",
+        "failed": "Nieudana",
+        "refunded": "Zwrócona",
+        "disputed": "Zakwestionowana"
+      },
+      "resultLabel": "Wynik",
+      "anyResult": "Dowolny wynik",
+      "fromLabel": "Od dnia",
+      "toLabel": "Do dnia",
+      "none": "Żadna płatność nie pasuje.",
+      "table": "Płatności, {mode}",
+      "atTheGateway": "Kwota jest tą, którą bramka podaje jako pobraną. Gdy zdarzenie jej nie podaje, lista mówi, że jest nieznana."
     }
   }
 }

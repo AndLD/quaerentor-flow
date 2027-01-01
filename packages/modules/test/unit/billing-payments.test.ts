@@ -101,7 +101,8 @@ describe('the payment an event is about (task 17.8)', () => {
   )
 
   it('is none for an event that names no payment, as the comparison’s repairs do, or no subscription', () => {
-    const { payment: _none, ...repair } = event({ gatewayKind: 'comparison' })
+    const repair: GatewayEvent = { ...event({ gatewayKind: 'comparison' }) }
+    delete (repair as { payment?: unknown }).payment
 
     expect(paymentOf(repair, sub(), sub(), 'fake', 'p')).toBeNull()
     expect(paymentOf(event({ payment: null }), sub(), sub(), 'fake', 'p')).toBeNull()

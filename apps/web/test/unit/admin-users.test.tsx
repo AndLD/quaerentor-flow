@@ -357,6 +357,20 @@ describe("a user's page", () => {
     expect(screen.queryByRole('link', { name: /Readers:/ })).not.toBeInTheDocument()
   })
 
+  it("leads to the user's rows of the billing page for an admin who holds billing.view, and to no one else (task 17.8)", async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.BillingView]))
+    const { unmount } = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('link', { name: 'Billing of this user' })).toHaveAttribute(
+      'href',
+      `/en/admin/billing?user=${OTHER}`
+    )
+    unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.queryByRole('link', { name: 'Billing of this user' })).not.toBeInTheDocument()
+  })
+
   it('blocks after a confirmation, shows the block with its paused bot, and unblocks', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
     const base = detail({ access: 'blocked' })

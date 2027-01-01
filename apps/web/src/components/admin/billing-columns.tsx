@@ -1,4 +1,4 @@
-import { type AdminSubscription, PAYMENT_MODE, type PaymentMode } from '@quaerentor/contracts'
+import { type AdminPayment, type AdminSubscription, PAYMENT_MODE, type PaymentMode } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import type { Column } from '@/components/data/data-table'
@@ -22,7 +22,15 @@ export function ModeBadge({ mode }: { mode: PaymentMode }): JSX.Element {
   )
 }
 
-type Words = ReturnType<typeof useTranslations<'AdminBilling'>>
+export type Words = ReturnType<typeof useTranslations<'AdminBilling'>>
+
+/** An amount of money as the list writes it: dollars and cents, and a word for what the event did not tell. */
+export const amountText = (t: Words, amount: { amountCents: number; currency: string } | null): string =>
+  amount === null
+    ? t('unknownAmount')
+    : amount.currency === 'USD'
+      ? formatUsd(amount.amountCents)
+      : `${(amount.amountCents / 100).toFixed(2)} ${amount.currency}`
 
 /** What the columns of a list of subscriptions need to say: the page's words and the person's time. */
 export function subscriptionColumns(
@@ -39,14 +47,9 @@ export function subscriptionColumns(
     {
       key: 'plan',
       heading: t('columns.plan'),
-      cell: ({ planId, period, price, next }) => (
+      cell: ({ planId, period, price }) => (
         <span>
-          {planId} · {t(`periods.${period}`)} · {formatUsd(price.amountCents)}
-          {next !== null && (
-            <span className="block text-muted-foreground">
-              {t('next', { plan: next.planId, period: t(`periods.${next.period}`) })}
-            </span>
-          )}
+          {planId} · {t(`periods.${period}`)} · {amountText(t, price)}
         </span>
       )
     },
@@ -61,9 +64,31 @@ export function subscriptionColumns(
       )
     },
     {
-      key: 'periodEnd',
-      heading: t('columns.periodEnd'),
-      cell: ({ periodEnd }) => (periodEnd === null ? '—' : zoned.day(periodEnd))
+      key: 'nextPayment',
+      heading: t('columns.nextPayment'),
+      cell: ({ nextPayment, periodEnd, state }) =>
+        nextPayment === null ? (
+          <span>{state === 'ending' && periodEnd !== null ? t('endsOn', { day: zoned.day(periodEnd) }) : '—'}</span>
+        ) : (
+          <span>
+            {amountText(t, nextPayment)}
+            {nextPayment.at !== null && (
+              <span className="block text-muted-foreground">{zoned.day(nextPayment.at)}</span>
+            )}
+          </span>
+        )
+    },
+    {
+      key: 'waiting',
+      heading: t('columns.waiting'),
+      cell: ({ next }) =>
+        next === null ? (
+          '—'
+        ) : (
+          <span>
+            {next.planId} · {t(`periods.${next.period}`)} · {amountText(t, next.price)}
+          </span>
+        )
     },
     { key: 'startedAt', heading: t('columns.startedAt'), cell: ({ startedAt }) => zoned.day(startedAt) },
     { key: 'mode', heading: t('columns.mode'), cell: ({ mode }) => <ModeBadge mode={mode} /> },
@@ -85,5 +110,26 @@ export function subscriptionColumns(
   return [...(options.withUser ? [user] : []), ...rest, ...actions] as [
     Column<AdminSubscription>,
     ...Column<AdminSubscription>[]
+  ]
+}
+
+/** The columns of the list of payments: when, whose, what for, the result, and the amount the gateway says was charged (or that it does not tell it). */
+export function paymentColumns(t: Words, zoned: ZonedTime): [Column<AdminPayment>, ...Column<AdminPayment>[]] {
+  return [
+    { key: 'at', heading: t('payments.at'), cell: ({ at }) => zoned.timeToSecond(at) },
+    { key: 'user', heading: t('columns.user'), cell: ({ user }) => user?.email ?? t('erased') },
+    {
+      key: 'plan',
+      heading: t('columns.plan'),
+      cell: ({ planId, period }) => (planId === null || period === null ? '—' : `${planId} · ${t(`periods.${period}`)}`)
+    },
+    {
+      key: 'reason',
+      heading: t('payments.reason'),
+      cell: ({ reason }) => (reason === null ? '—' : t(`payments.reasons.${reason}`))
+    },
+    { key: 'result', heading: t('payments.result'), cell: ({ result }) => t(`payments.results.${result}`) },
+    { key: 'amount', heading: t('payments.amount'), cell: ({ amount }) => amountText(t, amount) },
+    { key: 'mode', heading: t('columns.mode'), cell: ({ mode }) => <ModeBadge mode={mode} /> }
   ]
 }

@@ -883,7 +883,8 @@
         "replaced": "remplacée par une autre"
       },
       "until": "jusqu’au {end}"
-    }
+    },
+    "billingLink": "Facturation de cet utilisateur"
   },
   "AdminBots": {
     "search": "Recherche",
@@ -6526,9 +6527,6 @@
     },
     "stateLabel": "État",
     "anyState": "Tout état",
-    "emailLabel": "E-mail",
-    "emailHint": "Au moins {min} lettres de l’adresse.",
-    "emailError": "Écrivez au moins {min} lettres de l’adresse.",
     "search": "Rechercher",
     "searching": "Recherche…",
     "none": "Aucun abonnement ne correspond.",
@@ -6542,11 +6540,12 @@
       "user": "Utilisateur",
       "plan": "Formule",
       "state": "État",
-      "periodEnd": "Payé jusqu’au",
       "startedAt": "Début",
       "mode": "Mode",
       "gateway": "Chez la passerelle",
-      "open": "Détails"
+      "open": "Détails",
+      "nextPayment": "Prochain paiement",
+      "waiting": "Formule plus petite qui attend"
     },
     "periods": {
       "month": "mois",
@@ -6595,6 +6594,62 @@
         "no-buyer": "Aucun acheteur connu",
         "nothing": "Rien à faire"
       }
+    },
+    "gatewayNote": "Une facture et un remboursement se font à la passerelle, pas ici.",
+    "tabsLabel": "Quoi lister",
+    "tabs": {
+      "subscriptions": "Abonnements",
+      "payments": "Paiements"
+    },
+    "backToUser": "Retour à l’utilisateur",
+    "userLabel": "Utilisateur",
+    "userHint": "L’identifiant de l’utilisateur, ou au moins {min} lettres de son e-mail.",
+    "userError": "Écrivez l’identifiant de l’utilisateur, ou au moins {min} lettres de son e-mail.",
+    "periodLabel": "Période",
+    "anyPeriod": "Toute période",
+    "planLabel": "Formule",
+    "planHint": "L’identifiant de la formule, par exemple plus.",
+    "unknownAmount": "Inconnu",
+    "endsOn": "Se termine le {day}",
+    "totals": {
+      "title": "Totaux du mode réel",
+      "lead": "Paiements réels seulement : un paiement de test, une formule donnée par un admin et un essai ne comptent nulle part.",
+      "payingUsers": {
+        "name": "Utilisateurs qui paient",
+        "counts": "Utilisateurs qui ont une formule par un abonnement réel, y compris celui qui se termine, puisqu’il est payé jusqu’à la fin de sa période."
+      },
+      "monthlyIncome": {
+        "name": "Revenu attendu d’un mois",
+        "counts": "Le prix retenu de chaque abonnement réel qui va se renouveler, un annuel au douzième, sans ceux qui se terminent."
+      },
+      "failedOpen": {
+        "name": "Paiements échoués encore ouverts",
+        "counts": "Renouvellements réels qui ont échoué et que la passerelle réessaie."
+      }
+    },
+    "payments": {
+      "at": "Heure",
+      "reason": "Pour quoi",
+      "result": "Résultat",
+      "amount": "Montant prélevé",
+      "reasons": {
+        "first": "Premier paiement",
+        "renewal": "Renouvellement",
+        "difference": "Différence d’une formule plus grande"
+      },
+      "results": {
+        "paid": "Payé",
+        "failed": "Échoué",
+        "refunded": "Remboursé",
+        "disputed": "Contesté"
+      },
+      "resultLabel": "Résultat",
+      "anyResult": "Tout résultat",
+      "fromLabel": "Du jour",
+      "toLabel": "Au jour",
+      "none": "Aucun paiement ne correspond.",
+      "table": "Paiements, {mode}",
+      "atTheGateway": "Le montant est celui que la passerelle dit avoir prélevé. Quand un événement ne le dit pas, la liste indique qu’il est inconnu."
     }
   }
 }

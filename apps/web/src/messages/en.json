@@ -883,7 +883,8 @@
         "replaced": "replaced by another"
       },
       "until": "until {end}"
-    }
+    },
+    "billingLink": "Billing of this user"
   },
   "AdminBots": {
     "search": "Search",
@@ -6526,9 +6527,6 @@
     },
     "stateLabel": "State",
     "anyState": "Any state",
-    "emailLabel": "Email",
-    "emailHint": "At least {min} letters of the address.",
-    "emailError": "Write at least {min} letters of the address.",
     "search": "Search",
     "searching": "Searching…",
     "none": "No subscription matches.",
@@ -6542,11 +6540,12 @@
       "user": "User",
       "plan": "Plan",
       "state": "State",
-      "periodEnd": "Paid until",
       "startedAt": "Started",
       "mode": "Mode",
       "gateway": "At the gateway",
-      "open": "Details"
+      "open": "Details",
+      "nextPayment": "Next payment",
+      "waiting": "Smaller plan that waits"
     },
     "periods": {
       "month": "month",
@@ -6595,6 +6594,62 @@
         "no-buyer": "No buyer known",
         "nothing": "Nothing to act on"
       }
+    },
+    "gatewayNote": "An invoice and a refund are made at the gateway, not here.",
+    "tabsLabel": "What to list",
+    "tabs": {
+      "subscriptions": "Subscriptions",
+      "payments": "Payments"
+    },
+    "backToUser": "Back to the user",
+    "userLabel": "User",
+    "userHint": "The user’s id, or at least {min} letters of their email.",
+    "userError": "Write the user’s id, or at least {min} letters of their email.",
+    "periodLabel": "Period",
+    "anyPeriod": "Any period",
+    "planLabel": "Plan",
+    "planHint": "The plan’s id, for example plus.",
+    "unknownAmount": "Not known",
+    "endsOn": "Ends {day}",
+    "totals": {
+      "title": "Totals of the live mode",
+      "lead": "Live payments only: a test payment, a plan an admin gave and a trial count nowhere.",
+      "payingUsers": {
+        "name": "Paying users",
+        "counts": "Users who hold a plan by a live subscription, one that is ending included, since it is paid to the end of its period."
+      },
+      "monthlyIncome": {
+        "name": "Income expected of a month",
+        "counts": "The price held of each live subscription that will renew, a yearly one by a twelfth, the ending ones left out."
+      },
+      "failedOpen": {
+        "name": "Failed payments still open",
+        "counts": "Live renewals that failed and that the gateway tries again."
+      }
+    },
+    "payments": {
+      "at": "Time",
+      "reason": "What for",
+      "result": "Result",
+      "amount": "Amount charged",
+      "reasons": {
+        "first": "First payment",
+        "renewal": "Renewal",
+        "difference": "Difference of a bigger plan"
+      },
+      "results": {
+        "paid": "Paid",
+        "failed": "Failed",
+        "refunded": "Refunded",
+        "disputed": "Disputed"
+      },
+      "resultLabel": "Result",
+      "anyResult": "Any result",
+      "fromLabel": "From day",
+      "toLabel": "To day",
+      "none": "No payment matches.",
+      "table": "Payments, {mode}",
+      "atTheGateway": "The amount is what the gateway says it charged. Where an event does not tell it, the list says it is not known."
     }
   }
 }

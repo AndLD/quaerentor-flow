@@ -3,6 +3,7 @@ import type {
   SalesRequests,
   AdminBuying,
   BillingList,
+  BillingTotals,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -412,8 +413,17 @@ export async function readBuying(): Promise<AdminBuying> {
   return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
 }
 
-/** The first page of the live subscriptions for the admins' page of billing (task 17.8), asked of the API on the server. */
-export async function readBilling(): Promise<BillingList> {
+/** The first page of the live subscriptions for the admins' page of billing (task 17.8), of one user when the page is opened from theirs, asked on the server. */
+export async function readBilling(user: string | null = null): Promise<BillingList> {
   const api = await createServerApi()
-  return answerOf(await api.POST('/admin/billing/search', { body: { mode: 'live' } }), 'the subscriptions')
+  return answerOf(
+    await api.POST('/admin/billing/search', { body: { mode: 'live', ...(user !== null && { user }) } }),
+    'the subscriptions'
+  )
+}
+
+/** The totals of the live mode at the top of the page of billing (task 17.8), asked of the API on the server. */
+export async function readBillingTotals(): Promise<BillingTotals> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/totals'), 'the totals of billing')
 }
