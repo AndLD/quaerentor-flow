@@ -182,3 +182,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-01 12:57 — decision D0: the site watch on GitHub reads the alarm switches
 - **Seen:** its first run on `0.2.17` (12:56, green) found the site answering and has the step "The copy of the switches is -", as [the migration note](../../migrations/0.2.17.md) asks. Nothing is left of the look at `0.2.17` · **Decided by:** orchestrator
+
+### 2027-01-01 13:00 — step 3 ended: partial
+- **Unit:** 17.1
+- **Result:** merged by #938 as be29e8a5; the 21 checks green, the trees the same. The gateway's store is a file that makes itself again with no change; the lowest price, the languages and the field for a discount are proved
+- **Not verified:** everything that needs a subscription, moved to 17.15 and 17.13 by the owner's word. Neither the gateway's command line nor its API makes one without a card
+- **For the next units:** 17.5 binds each code made at the gateway to its product and limits its uses; 17.15 uses the daily products of `creem.test-only.catalog.json` to see a renewal within a day
