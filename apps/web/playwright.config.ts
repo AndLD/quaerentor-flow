@@ -35,6 +35,8 @@ const DEFAULTS = /admin-defaults\.spec\.ts/
 // The plans, their prices, order and visibility are the service's one state, which the plans page and the landing page read: its spec runs alone, one test after another (task 17.2)
 const PLANS = /admin-plans\.spec\.ts/
 const BUYING = /admin-buying\.spec\.ts/
+// The promo codes are made while buying is open, the same one switch: their spec runs alone after the one of the switch (task 17.5)
+const PROMOS = /admin-promo-codes\.spec\.ts/
 // The maintenance mode closes the whole website to every spec that reads it while it is on: its spec runs alone, last but one, before the legal pages (task 14.6)
 const MAINTENANCE = /maintenance\.spec\.ts/
 // A published version of the terms sends every user to accept it, so the spec of the legal pages runs alone, after all the others (task 14.11)
@@ -50,7 +52,7 @@ const FETCHERS = /admin-fetching-servers\.spec\.ts/
 // The bots' taking of new sources by themselves is the service's one switch, which the page of every bot's sources reads: its spec runs alone, last (task 28.8)
 const TAKING = /bot-take-sources\.spec\.ts/
 const BY_THEMSELVES =
-  /bot-take-sources\.spec\.ts|admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|admin-plans\.spec\.ts|admin-buying\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /bot-take-sources\.spec\.ts|admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|admin-plans\.spec\.ts|admin-buying\.spec\.ts|admin-promo-codes\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -114,7 +116,9 @@ const chainProjects: Project[] = [
   { name: 'taking-desktop', testMatch: TAKING, dependencies: ['fetchers-phone'], use: DESKTOP },
   { name: 'taking-phone', testMatch: TAKING, dependencies: ['taking-desktop'], use: PHONE },
   { name: 'buying-desktop', testMatch: BUYING, dependencies: ['taking-phone'], use: DESKTOP },
-  { name: 'buying-phone', testMatch: BUYING, dependencies: ['buying-desktop'], use: PHONE }
+  { name: 'buying-phone', testMatch: BUYING, dependencies: ['buying-desktop'], use: PHONE },
+  { name: 'promos-desktop', testMatch: PROMOS, dependencies: ['buying-phone'], use: DESKTOP },
+  { name: 'promos-phone', testMatch: PROMOS, dependencies: ['promos-desktop'], use: PHONE }
 ]
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({

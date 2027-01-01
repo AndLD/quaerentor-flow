@@ -273,6 +273,8 @@ export const API_ERROR_CODE = {
   GatewayRefused: 'gateway_refused',
   /** The promo code does not work: unknown, off, expired or used up, told alike so that a guess learns nothing (task 17.5). */
   PromoCodeInvalid: 'promo_code_invalid',
+  /** A promo code of that name exists already (task 17.5). */
+  PromoCodeExists: 'promo_code_exists',
   /** The user has used this promo code already: a code is used once per user (task 17.5). */
   PromoCodeUsed: 'promo_code_used',
   /** The plan cannot be changed while a promo discount lasts; cancelling works (task 17.5). */

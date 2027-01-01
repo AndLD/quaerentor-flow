@@ -143,6 +143,10 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.SubscriptionExists]: 'subscriptionExists',
   [API_ERROR_CODE.SubscriptionBusy]: 'subscriptionBusy',
   [API_ERROR_CODE.GatewayRefused]: 'gatewayRefused',
+  [API_ERROR_CODE.PromoCodeExists]: 'validation',
+  [API_ERROR_CODE.PromoCodeInvalid]: 'promoCodeInvalid',
+  [API_ERROR_CODE.PromoCodeUsed]: 'promoCodeUsed',
+  [API_ERROR_CODE.DiscountActive]: 'discountActive',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }

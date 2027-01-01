@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { formatUsd } from '@/lib/plans/money'
+import { type AppliedPromo, PromoCodeField } from './promo-code-field'
 
 /** How the browser goes to the gateway's page: a seam for the tests. */
 export const browser = {
@@ -27,6 +28,8 @@ export function CheckoutButton({ planId, prices }: { planId: string; prices: Pla
   const name = useId()
   // The first period the plan has a price for: a plan sold by the year alone starts at the year
   const [period, setPeriod] = useState<PlanPeriod>(prices.month === null ? 'year' : 'month')
+  // A code checked for one period says nothing of the other, so it is taken off when the period changes
+  const [promo, setPromo] = useState<AppliedPromo | null>(null)
   const api = createApiClient()
   const form = useApiForm({
     schema: startCheckoutSchema,
@@ -40,7 +43,7 @@ export function CheckoutButton({ planId, prices }: { planId: string; prices: Pla
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void form.run({ planId, period })
+        void form.run({ planId, period, ...(promo !== null && { promoCode: promo.code }) })
       }}
     >
       <fieldset className="grid gap-2">
@@ -57,6 +60,7 @@ export function CheckoutButton({ planId, prices }: { planId: string; prices: Pla
                 checked={period === each}
                 onChange={() => {
                   setPeriod(each)
+                  setPromo(null)
                 }}
                 className="size-4 accent-primary"
               />
@@ -65,6 +69,7 @@ export function CheckoutButton({ planId, prices }: { planId: string; prices: Pla
           )
         })}
       </fieldset>
+      <PromoCodeField planId={planId} period={period} applied={promo} onApplied={setPromo} />
       <p className="text-sm text-muted-foreground">{t('gatewayPage')}</p>
       <FormFailure failure={form.failure} />
       <div>

@@ -144,7 +144,9 @@ describe("the API's promo codes (task 17.5)", () => {
     expect(listed.codes).toMatchObject([
       { id, code: 'SPRING', state: 'active', uses: 0, reserved: 0, createdBy: { email: 'promoter@example.com' } }
     ])
-    expect((await call(PROMOTER, 'POST', '/admin/promo-codes', newCode({ code: 'spring' }))).status).toBe(409)
+    const twice = await call(PROMOTER, 'POST', '/admin/promo-codes', newCode({ code: 'spring' }))
+    expect(twice.status).toBe(409)
+    expect(twice.body).toMatchObject({ code: API_ERROR_CODE.PromoCodeExists })
 
     const changed = await call(PROMOTER, 'PUT', `/admin/promo-codes/${id}`, { active: false })
     expect(changed.body).toMatchObject({ code: { active: false, state: 'disabled' } })

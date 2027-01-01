@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common'
 import {
   type AdminPromoCodes,
+  API_ERROR_CODE,
   AUDIT_ACTION,
   AUDIT_TARGET,
   type ChangePromoCode,
@@ -55,7 +56,12 @@ export class AdminPromoCodesController {
     @CurrentUser() admin: User
   ): Answer<PromoCodeChanged> {
     return this.promos.create(input, admin.id).then((result) => {
-      if (!result.ok) throw new ConflictException('A promo code of that name exists')
+      if (!result.ok) {
+        throw new ConflictException({
+          code: API_ERROR_CODE.PromoCodeExists,
+          message: 'A promo code of that name exists'
+        })
+      }
       return { code: result.value }
     })
   }
