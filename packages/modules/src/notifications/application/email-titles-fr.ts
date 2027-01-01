@@ -94,5 +94,6 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.AlarmEnded]: 'Une alarme du service est terminée',
   [K.TrialEnding]: 'Votre essai de Pro se termine dans 3 jours',
   [K.TrialLastDay]: 'Votre essai de Pro se termine aujourd’hui',
+  [K.PlanChoice]: 'Votre offre est devenue plus petite : choisissez ce qui reste actif',
   [K.DeletionCancelled]: 'La suppression de votre compte est annulée'
 }

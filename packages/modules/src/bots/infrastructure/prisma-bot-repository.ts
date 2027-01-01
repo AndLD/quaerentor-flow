@@ -1,3 +1,4 @@
+import type { PlanRests } from '../domain/plan-rests.js'
 import {
   type Limit,
   BOT_STATE,
@@ -276,7 +277,16 @@ export class PrismaBotRepository implements BotRepository {
     change: { readonly state: BotState; readonly pauseReason: PauseReason | null; readonly at: Date }
   ): Promise<StoredBot | null> {
     const { count } = await this.database.bot.updateMany({
-      where: { id: botId, ...(userId !== null && { userId }), deletedAt: null },
+      where: {
+        id: botId,
+        ...(userId !== null && { userId }),
+        deletedAt: null,
+        // A pause by the service for its own reason does not take the place of the plan's, which the plan's choice gives back (task 17.9)
+        ...(userId === null &&
+          change.state === BOT_STATE.Paused && {
+            OR: [{ pauseReason: null }, { pauseReason: { not: PAUSE_REASON.Plan } }]
+          })
+      },
       data: { state: change.state, pauseReason: change.pauseReason, updatedAt: change.at }
     })
     if (count === 0) return null
@@ -420,5 +430,16 @@ export class PrismaBotRepository implements BotRepository {
   async configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
     const row = await this.database.botVersion.findUnique({ where: { botId_version: { botId, version } } })
     return row && readSettings(this.readings, botId, row.configuration)
+  }
+
+  async restsOf(botId: string, at: Date): Promise<PlanRests> {
+    const rows = await this.database.planRest.findMany({
+      where: { botId, since: { lte: at } },
+      select: { kind: true, ref: true }
+    })
+    return {
+      topics: rows.filter(({ kind }) => kind === 'topic').map(({ ref }) => ref),
+      items: rows.filter(({ kind }) => kind === 'fixed_item').map(({ ref }) => ref)
+    }
   }
 }

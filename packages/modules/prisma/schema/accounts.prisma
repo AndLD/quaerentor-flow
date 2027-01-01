@@ -72,6 +72,7 @@ model User {
   subscriptions        Subscription[]
   billingPayments      BillingPayment[]
   trials               Trial[]
+  planChoice           PlanChoice?          @relation("PlanChoiceOfUser")
   trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
   planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
   planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")

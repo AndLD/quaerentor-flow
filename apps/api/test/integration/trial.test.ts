@@ -173,7 +173,7 @@ describe("the API's trial (task 17.4)", () => {
     await call(SELLER, 'PUT', '/admin/billing/trial', { days: 7 })
   })
 
-  it('drops the account to the Free plan at its end and keeps every bot as it was: nothing is paused or deleted here (17.9 asks what stays)', async () => {
+  it('drops the account to the Free plan at its end, keeps the oldest bot active and pauses the rest by the plan: nothing is deleted (17.9)', async () => {
     // Pro holds five bots, and Free one
     expect((await call(CARL, 'POST', '/billing/trial')).status).toBe(200)
     const made = await Promise.all(
@@ -190,9 +190,13 @@ describe("the API's trial (task 17.4)", () => {
 
     expect(await planOf(CARL)).toBe('free')
     expect((await trialOf(CARL)).state).toBe(TRIAL_STATE.Used)
-    const kept = await database.bot.findMany({ where: { userId: CARL.id } })
+    const kept = await database.bot.findMany({
+      where: { userId: CARL.id },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }]
+    })
     expect(kept).toHaveLength(3)
-    expect(kept.map(({ state }) => state)).toEqual([BOT_STATE.Active, BOT_STATE.Active, BOT_STATE.Active])
+    expect(kept.map(({ state }) => state)).toEqual([BOT_STATE.Active, BOT_STATE.Paused, BOT_STATE.Paused])
+    expect(kept.map(({ pauseReason }) => pauseReason)).toEqual([null, 'plan', 'plan'])
     expect((await call(CARL, 'POST', '/billing/trial')).body).toMatchObject({ code: API_ERROR_CODE.TrialUsed })
   })
 

@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import type { Clock, Notifier } from '@quaerentor/kernel'
+import type { Clock, Logger as AppLogger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
+import { BOTS, type Bots, BotsModule } from '../bots/index.js'
+import { GuestRoom, PrismaInvitationStore } from '../bot-invitations/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
+import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
@@ -17,11 +19,13 @@ import { SUBSCRIPTION_COMPARISON, SubscriptionComparison } from './application/s
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
 import { PrismaAdminBillingStore } from './infrastructure/prisma-admin-billing-store.js'
+import { afterTrialEnd, PLAN_CHOICES, PlanChoices, reportedTo } from './application/plan-choices.js'
 import { TRIALS, Trials } from './application/trials.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
+import { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store.js'
 import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
@@ -31,6 +35,7 @@ import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
 import { AdminTrialController } from './interfaces/trial-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
+import { PlanChoiceController } from './interfaces/plan-choice.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
 import { SalesAdminController } from './interfaces/sales-admin.controller.js'
@@ -104,7 +109,7 @@ export const createSubscriptionComparison = (
  * (`PAYMENT_GATEWAY`), and a deployment that has none set gets `NoPaymentGateway`, which sells nothing (record 0009).
  */
 @Module({
-  imports: [AccountsModule, PlansModule, UserTagsModule],
+  imports: [AccountsModule, BotsModule, PlansModule, UserTagsModule],
   controllers: [
     PublicPlansController,
     AdminPlansController,
@@ -116,6 +121,7 @@ export const createSubscriptionComparison = (
     BillingAdminController,
     TrialController,
     AdminTrialController,
+    PlanChoiceController,
     AdminComparisonController
   ],
   providers: [
@@ -155,13 +161,43 @@ export const createSubscriptionComparison = (
       inject: [DATABASE, PLAN_CATALOG, CLOCK]
     },
     {
+      provide: PLAN_CHOICES,
+      useFactory: (
+        database: Database,
+        limits: UserLimits,
+        bots: Bots,
+        notifier: Notifier,
+        clock: Clock,
+        log: AppLogger
+      ): PlanChoices =>
+        new PlanChoices(
+          new PrismaPlanChoiceStore(database),
+          // The room of the guests of a shared bot, as the runner's upkeep builds it: a smaller plan places the guests oldest first, or as the owner chose
+          {
+            limits,
+            schedules: bots,
+            guests: new GuestRoom(new PrismaInvitationStore(database), limits, notifier, clock, log)
+          },
+          notifier,
+          clock,
+          reportedTo(log)
+        ),
+      inject: [DATABASE, USER_LIMITS, BOTS, NOTIFIER, CLOCK, LOGGER]
+    },
+    {
       provide: TRIALS,
-      // The account is on the plan it holds without the trial when this runs; the choice of what stays active (17.9) is asked for here
-      useFactory: (database: Database, buying: BuyingSwitch, notifier: Notifier, clock: Clock): Trials =>
-        new Trials(new PrismaTrialStore(database), buying, notifier, () => Promise.resolve(), clock, randomUUID),
-      inject: [DATABASE, BUYING_SWITCH, NOTIFIER, CLOCK]
+      // The account is on the plan it holds without the trial when this runs; the rule of the plan noted the shrink, and what stays active (17.9) is applied now
+      useFactory: (
+        database: Database,
+        buying: BuyingSwitch,
+        notifier: Notifier,
+        choices: PlanChoices,
+        clock: Clock
+      ): Trials =>
+        new Trials(new PrismaTrialStore(database), buying, notifier, afterTrialEnd(choices), clock, randomUUID),
+      inject: [DATABASE, BUYING_SWITCH, NOTIFIER, PLAN_CHOICES, CLOCK]
     }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS]
+  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS, PLAN_CHOICES]
 })
 export class BillingModule {}

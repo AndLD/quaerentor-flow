@@ -42,6 +42,9 @@ describe('the trial on the plans page (task 17.4)', () => {
     renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Available)} />)
 
     expect(screen.getByRole('heading', { name: 'Try Pro for 7 days' })).toBeInTheDocument()
+    expect(screen.getByTestId('trial-limits')).toHaveTextContent(
+      'held to the limits of the Free plan, also if it is over them today'
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
 
     await waitFor(() => {

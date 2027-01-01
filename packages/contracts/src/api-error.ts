@@ -285,6 +285,10 @@ export const API_ERROR_CODE = {
   PlanGrantEndPast: 'plan_grant_end_past',
   /** The user pays for a plan as big as the gift, or would be given the custom plan while they pay (task 17.6). */
   PlanGrantAlreadyPaying: 'plan_grant_already_paying',
+  /** What a user chose to keep active is more than the plan allows, or names what the account does not hold (task 17.9). */
+  PlanChoiceRefused: 'plan_choice_refused',
+  /** The bot was paused by the user's plan and the plan has no room for it: the user chooses what stays active instead (task 17.9). */
+  BotPausedByPlan: 'bot_paused_by_plan',
   Internal: 'internal'
 } as const
 

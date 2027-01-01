@@ -20,7 +20,9 @@ export const PAUSE_REASON = {
   Failures: 'failures',
   Blocked: 'blocked',
   NoChat: 'no_chat',
-  Handover: 'handover'
+  Handover: 'handover',
+  /** The service paused it when the user's plan shrank and it was not among the bots the plan allows; it comes back when the plan allows it (task 17.9). */
+  Plan: 'plan'
 } as const
 export type PauseReason = (typeof PAUSE_REASON)[keyof typeof PAUSE_REASON]
 

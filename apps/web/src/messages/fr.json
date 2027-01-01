@@ -632,7 +632,8 @@
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
       "no_chat": "mis en pause : son chat privé a été quitté",
-      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés",
+      "plan": "mis en pause par l’offre, qui n’a pas de place pour lui"
     },
     "publishRight": {
       "title": "Droit de publier dans la bibliothèque de bots",
@@ -906,7 +907,8 @@
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
       "no_chat": "mis en pause : son chat privé a été quitté",
-      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés",
+      "plan": "mis en pause par l’offre, qui n’a pas de place pour lui"
     },
     "ownerLine": "Le propriétaire",
     "runnerGroup": "Groupe d’exécuteurs {group}",
@@ -1473,7 +1475,9 @@
     "planGiven": "On vous a donné gratuitement une formule aussi grande que celle-ci : elle ne s’achète pas.",
     "planGrantFreePlan": "La formule gratuite est celle de tous les utilisateurs : la donner ne donne rien.",
     "planGrantEndPast": "La fin doit être après maintenant.",
-    "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement."
+    "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement.",
+    "planChoiceRefused": "C’est plus que ce que votre offre permet, ou cela nomme ce que votre compte n’a pas. Rechargez la page et choisissez à nouveau.",
+    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -1624,7 +1628,8 @@
       "failures": "Mis en pause après des échecs répétés de ses exécutions planifiées",
       "blocked": "Mis en pause parce que votre compte a été bloqué",
       "no_chat": "Mis en pause parce que vous avez quitté son chat privé",
-      "handover": "Mis en pause parce qu’il vous a été cédé : ajoutez vos jetons et vos clés, puis reprenez-le"
+      "handover": "Mis en pause parce qu’il vous a été cédé : ajoutez vos jetons et vos clés, puis reprenez-le",
+      "plan": "Mis en pause par votre offre : choisissez ce qui reste actif, ou il reviendra quand l’offre le permettra"
     },
     "stateLabel": "État",
     "nextRun": "Prochaine exécution",
@@ -1666,7 +1671,8 @@
       "started": "L’exécution a démarré.",
       "preview": "Aperçu d’une publication",
       "pausedHint": "Ce bot est en pause : il n’a aucune exécution planifiée et ne s’exécute que lorsque vous le lancez. Il reste en pause après une exécution.",
-      "previewHint": "Un aperçu rédige la publication sans l’envoyer à aucun canal. Il compte comme une exécution."
+      "previewHint": "Un aperçu rédige la publication sans l’envoyer à aucun canal. Il compte comme une exécution.",
+      "chooseWhatStays": "Choisir ce qui reste actif"
     },
     "rename": {
       "edit": "Renommer le bot",
@@ -4006,7 +4012,8 @@
         "plan_renewed": "Votre formule est renouvelée",
         "plan_ended": "Votre formule payante est terminée",
         "trial_ending": "Votre essai de Pro se termine dans 3 jours",
-        "trial_last_day": "Votre essai de Pro se termine aujourd’hui"
+        "trial_last_day": "Votre essai de Pro se termine aujourd’hui",
+        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4163,6 +4170,8 @@
       "secret_given": "{who} a donné une clé d’une requête de données",
       "secret_removed": "{who} a retiré une clé d’une requête de données"
     },
+    "planChoiceLine": "Mis en pause par l’offre — bots : {bots}, sujets : {topics}, éléments fixes : {items}",
+    "openPlanChoice": "Choisir ce qui reste actif",
     "billing": {
       "paymentFailed": "{plan} : la passerelle de paiement réessaie, et votre formule est conservée en attendant.",
       "renewedUntil": "{plan} est payée jusqu’au {time}.",
@@ -4526,7 +4535,8 @@
       "start": "Commencer l’essai",
       "starting": "Démarrage…",
       "running": "Votre essai de Pro dure jusqu’au {time}. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
-      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un."
+      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un.",
+      "availableLimits": "À la fin de l’essai, le compte est ramené aux limites de l’offre Free, même s’il les dépasse aujourd’hui. Vous choisissez alors ce qui reste actif : ce que vous laissez de côté est mis en pause, jamais supprimé."
     },
     "contactForm": {
       "form": "Contacter l’équipe commerciale",
@@ -4585,7 +4595,8 @@
       "given": "Un administrateur vous a donné la formule {plan}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
       "trial": "Votre formule {plan} est un essai qui dure jusqu’au {when}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
       "seePlans": "Voir les formules",
-      "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte."
+      "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte.",
+      "chooseWhatStays": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
     },
     "change": {
       "title": "Changer de formule",
@@ -6457,6 +6468,11 @@
         "name": "Brouillon",
         "text": "Réglages modifiés mais pas encore publiés",
         "words": "modifications non publiées publier abandonner"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Ce qui reste actif",
+        "text": "Choisissez les bots, sujets et invités qui restent actifs quand votre offre est plus petite",
+        "words": "offre plus petite essai terminé pause limites rétrograder garder"
       }
     }
   },
@@ -6686,5 +6702,26 @@
       "table": "Paiements, {mode}",
       "atTheGateway": "Le montant est celui que la passerelle dit avoir prélevé. Quand un événement ne le dit pas, la liste indique qu’il est inconnu."
     }
+  },
+  "PlanChoice": {
+    "title": "Ce qui reste actif",
+    "back": "Retour aux paramètres",
+    "lead": "Votre offre est devenue plus petite. Tant que vous n’avez pas choisi, nous gardons actifs votre bot le plus ancien et ses premiers sujets, et nous mettons le reste en pause. Rien n’est supprimé : ce qui est en pause revient quand votre offre le permet.",
+    "none": "Votre offre n’a rien mis en pause.",
+    "bots": "Bots",
+    "topics": "Sujets",
+    "guests": "Invités qui gardent l’accès",
+    "keepBot": "Garder ce bot actif",
+    "fixedItem": "Élément fixe : {label}",
+    "counter": "{used} sur {limit}",
+    "counterUnlimited": "{used}, sans limite",
+    "state": {
+      "active": "Actif",
+      "resting": "Mis en pause par votre offre : il revient quand l’offre le permet",
+      "paused": "Mis en pause par vous : il reste en pause"
+    },
+    "save": "Enregistrer le choix",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré. Ce que vous avez laissé de côté est en pause et revient quand votre offre le permet."
   }
 }
