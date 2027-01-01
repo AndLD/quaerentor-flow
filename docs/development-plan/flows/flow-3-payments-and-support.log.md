@@ -179,3 +179,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** 17.1 closes with what is proved; 17.3 is merged when it is ready, by the gateway's documentation and, in doubt, by what is safest for the buyer. The open answers are proved by the owner's payments on the page of test payments ([17.15](../phases/phase-17-payments/17.15.md)) after the deployment, and are a condition of the opening of buying ([17.13](../phases/phase-17-payments/17.13.md))
 - **The risk:** an answer that differs from the documentation is found after `0.3.0` and mended in a later release. No buyer meets it, since buying is closed
 - **Replaces** the waiting in the choices of 09:44 and 11:04 · **Decided by:** owner (the tests on production), orchestrator (the order)
+
+### 2027-01-01 12:57 — decision D0: the site watch on GitHub reads the alarm switches
+- **Seen:** its first run on `0.2.17` (12:56, green) found the site answering and has the step "The copy of the switches is -", as [the migration note](../../migrations/0.2.17.md) asks. Nothing is left of the look at `0.2.17` · **Decided by:** orchestrator
