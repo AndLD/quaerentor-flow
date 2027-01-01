@@ -139,7 +139,14 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
-import { billingListSchema, billingSearchSchema, userBillingSchema } from './billing/admin-billing.js'
+import {
+  billingListSchema,
+  billingSearchSchema,
+  billingTotalsSchema,
+  paymentListSchema,
+  paymentSearchSchema,
+  userBillingSchema
+} from './billing/admin-billing.js'
 import {
   adminBuyingSchema,
   buyingStatusSchema,
@@ -2963,9 +2970,26 @@ export const API_ROUTES = {
     path: '/admin/billing/search',
     operationId: 'searchBilling',
     summary:
-      'The subscriptions of the users, the newest first and a page at a time, of one mode (test or live) at a time, by a state and a part of the email (at least three letters); no card and no secret of the gateway; billing.view (task 17.8)',
+      'The subscriptions of the users, the newest first and a page at a time, of one mode (test or live) at a time, by a state, a plan, a period and a user (their id, or a part of their email of at least three letters), each with its price held, its next payment, the smaller plan that waits and why it ended; no card and no secret of the gateway; billing.view (task 17.8)',
     body: billingSearchSchema,
     response: billingListSchema
+  },
+  searchBillingPayments: {
+    method: 'post',
+    path: '/admin/billing/payments/search',
+    operationId: 'searchBillingPayments',
+    summary:
+      'The payments the gateway told of, the newest first and a page at a time, of one mode at a time, by a result (paid, failed, refunded, disputed), the days from and to, and a user; each with the amount the gateway says it charged (nothing where the event does not tell it, never the price of a plan), what it was for and its result; billing.view (task 17.8)',
+    body: paymentSearchSchema,
+    response: paymentListSchema
+  },
+  getBillingTotals: {
+    method: 'get',
+    path: '/admin/billing/totals',
+    operationId: 'getBillingTotals',
+    summary:
+      'The three totals of the live mode: the paying users, the income expected of a month (a yearly price by a twelfth, the ending subscriptions left out) and the renewals that failed and are tried again; a test payment, a plan an admin gave and a trial count nowhere; billing.view (task 17.8)',
+    response: billingTotalsSchema
   },
   getUserBilling: {
     method: 'get',

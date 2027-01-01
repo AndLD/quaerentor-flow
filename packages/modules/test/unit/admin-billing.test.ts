@@ -5,6 +5,10 @@ import {
   AdminBilling,
   type AdminBillingStore,
   type EventRecord,
+  type HeldRecord,
+  type PaymentQuery,
+  type PaymentRecord,
+  totalsOf,
   type SubscriptionQuery,
   type SubscriptionRecord
 } from '../../src/billing/application/admin-billing.js'
@@ -48,20 +52,35 @@ const eventOf = (id: string, rest: Partial<EventRecord> = {}): EventRecord => ({
 /** A store that answers what it is given and keeps what it was asked. */
 class Store implements AdminBillingStore {
   readonly queries: { query: SubscriptionQuery; most: number }[] = []
+  readonly paymentQueries: { query: PaymentQuery; most: number }[] = []
+  readonly heldAsks: string[] = []
   readonly eventAsks: { of: readonly { gateway: string; gatewaySubscriptionId: string }[]; most: number }[] = []
   constructor(
     private readonly subscriptions: readonly SubscriptionRecord[] = [],
     private readonly events: readonly EventRecord[] = [],
+
     private readonly user_: { id: string; email: string | null; plan: string } | null = {
       id: ANN,
       email: 'ann@example.com',
       plan: 'plus'
-    }
+    },
+    private readonly payments: readonly PaymentRecord[] = [],
+    private readonly held_: readonly HeldRecord[] = []
   ) {}
 
   search(query: SubscriptionQuery, most: number): Promise<readonly SubscriptionRecord[]> {
     this.queries.push({ query, most })
     return Promise.resolve(this.subscriptions.slice(0, most))
+  }
+
+  searchPayments(query: PaymentQuery, most: number): Promise<readonly PaymentRecord[]> {
+    this.paymentQueries.push({ query, most })
+    return Promise.resolve(this.payments.slice(0, most))
+  }
+
+  held(mode: string): Promise<readonly HeldRecord[]> {
+    this.heldAsks.push(mode)
+    return Promise.resolve(this.held_)
   }
 
   user(): ReturnType<AdminBillingStore['user']> {
@@ -108,10 +127,19 @@ describe('what the admins see of the billing (task 17.8)', () => {
     const all = Array.from({ length: BILLING_PAGE_SIZE + 1 }, (_each, index) => record(index + 1))
     const store = new Store(all)
 
-    const list = await new AdminBilling(store).search({ mode: 'live', state: 'pastDue', email: 'ann@' })
+    const list = await new AdminBilling(store).search({
+      mode: 'live',
+      state: 'pastDue',
+      plan: 'plus',
+      period: 'month',
+      user: 'ann@'
+    })
 
     expect(store.queries).toEqual([
-      { query: { mode: 'live', state: 'pastDue', email: 'ann@' }, most: BILLING_PAGE_SIZE + 1 }
+      {
+        query: { mode: 'live', state: 'pastDue', plan: 'plus', period: 'month', user: { email: 'ann@' } },
+        most: BILLING_PAGE_SIZE + 1
+      }
     ])
     expect(list.subscriptions).toHaveLength(BILLING_PAGE_SIZE)
     expect(list.next).toEqual({
@@ -168,19 +196,194 @@ describe('what the admins see of the billing (task 17.8)', () => {
   })
 })
 
+const paymentRecord = (number: number, rest: Partial<PaymentRecord> = {}): PaymentRecord => ({
+  id: `00000000-0000-4000-8000-0000000001${String(number).padStart(2, '0')}`,
+  user: { id: ANN, email: 'ann@example.com' },
+  gatewaySubscriptionId: 'sub_1',
+  planId: 'plus',
+  period: 'month',
+  reason: 'renewal',
+  result: 'paid',
+  amountCents: 300,
+  currency: 'USD',
+  mode: 'live',
+  occurredAt: new Date(START.getTime() - number * 1000),
+  ...rest
+})
+
+describe('the next payment, the user of a search and the payments (task 17.8)', () => {
+  it('gives the next payment of an active subscription with its day, at the waiting plan’s price, and none for the others', async () => {
+    const waiting = { planId: 'plus', period: 'month' as const, price: { amountCents: 100, currency: 'USD' } }
+    const store = new Store([
+      record(1),
+      record(2, { next: waiting, period: 'month', planId: 'pro', price: { amountCents: 700, currency: 'USD' } }),
+      record(3, { state: 'pastDue' }),
+      record(4, { state: 'ending' }),
+      record(5, { state: 'ended' }),
+      record(6, { periodEnd: null })
+    ])
+
+    const { subscriptions } = await new AdminBilling(store).search({ mode: 'test' })
+
+    expect(subscriptions.map(({ nextPayment }) => nextPayment)).toEqual([
+      { amountCents: 300, currency: 'USD', at: '2027-02-10T12:00:00.000Z' },
+      { amountCents: 100, currency: 'USD', at: '2027-02-10T12:00:00.000Z' },
+      null,
+      null,
+      null,
+      { amountCents: 300, currency: 'USD', at: null }
+    ])
+    expect(subscriptions[1]?.next).toEqual(waiting)
+  })
+
+  it('takes a user of a search for an id when it is one, and else for a part of an email', async () => {
+    const store = new Store()
+    const billing = new AdminBilling(store)
+
+    await billing.search({ mode: 'test', user: ANN.toUpperCase() })
+    await billing.search({ mode: 'test', user: 'ann@exa' })
+    await billing.searchPayments({ mode: 'test', user: ANN })
+
+    expect(store.queries.map(({ query }) => query.user)).toEqual([{ id: ANN }, { email: 'ann@exa' }])
+    expect(store.paymentQueries[0]?.query.user).toEqual({ id: ANN })
+  })
+
+  it('lists the payments with what the gateway charged, and says nothing of an amount it did not tell', async () => {
+    const store = new Store([], [], undefined, [
+      paymentRecord(1, { reason: 'first' }),
+      paymentRecord(2, { result: 'failed', reason: null, amountCents: null, currency: null }),
+      paymentRecord(3, { result: 'refunded', reason: null, amountCents: 300 }),
+      paymentRecord(4, { amountCents: 5, currency: null, user: null })
+    ])
+
+    const list = await new AdminBilling(store).searchPayments({ mode: 'live' })
+
+    expect(list.next).toBeNull()
+    expect(list.payments.map(({ reason, result, amount }) => [reason, result, amount])).toEqual([
+      ['first', 'paid', { amountCents: 300, currency: 'USD' }],
+      [null, 'failed', null],
+      [null, 'refunded', { amountCents: 300, currency: 'USD' }],
+      ['renewal', 'paid', null]
+    ])
+    expect(list.payments[0]).toMatchObject({
+      at: new Date(START.getTime() - 1000).toISOString(),
+      mode: 'live',
+      planId: 'plus'
+    })
+    expect(list.payments[3]?.user).toBeNull()
+  })
+
+  it('asks for the days from and to as whole days of UTC, a result, and the place after which a page starts', async () => {
+    const store = new Store(
+      [],
+      [],
+      undefined,
+      Array.from({ length: BILLING_PAGE_SIZE + 1 }, (_each, index) => paymentRecord(index + 1))
+    )
+
+    const list = await new AdminBilling(store).searchPayments({
+      mode: 'live',
+      result: 'failed',
+      from: '2027-01-01',
+      to: '2027-01-31',
+      after: { at: START.toISOString(), id: paymentRecord(1).id }
+    })
+
+    expect(store.paymentQueries[0]).toEqual({
+      query: {
+        mode: 'live',
+        result: 'failed',
+        from: new Date('2027-01-01T00:00:00.000Z'),
+        until: new Date('2027-02-01T00:00:00.000Z'),
+        after: { at: START, id: paymentRecord(1).id }
+      },
+      most: BILLING_PAGE_SIZE + 1
+    })
+    expect(list.payments).toHaveLength(BILLING_PAGE_SIZE)
+    expect(list.next).toEqual({
+      at: paymentRecord(BILLING_PAGE_SIZE).occurredAt.toISOString(),
+      id: paymentRecord(BILLING_PAGE_SIZE).id
+    })
+  })
+})
+
+describe('the totals of the live mode (task 17.8)', () => {
+  const held = (
+    userId: string | null,
+    state: HeldRecord['state'],
+    period: HeldRecord['period'],
+    amountCents: number,
+    currency = 'USD'
+  ): HeldRecord => ({
+    userId,
+    state,
+    period,
+    price: { amountCents, currency }
+  })
+
+  it('counts the users who pay, the income of a month with a yearly price by a twelfth and the ending ones left out, and the failed renewals', () => {
+    const totals = totalsOf([
+      held('a', 'active', 'month', 300),
+      held('b', 'active', 'year', 4200),
+      held('c', 'ending', 'month', 700),
+      held('d', 'pastDue', 'month', 700),
+      held('e', 'ending', 'year', 1200)
+    ])
+
+    expect(totals).toEqual({
+      payingUsers: 5,
+      // 300 + 4200 / 12 + 700 (the renewal that failed is tried again, so it is expected); the two ending ones are not
+      monthlyIncome: { amountCents: 1350, currency: 'USD' },
+      failedOpen: 1
+    })
+  })
+
+  it('rounds the twelfths once, at the end, and adds the prices in the service’s currency alone', () => {
+    const totals = totalsOf([
+      held('a', 'active', 'year', 1000),
+      held('b', 'active', 'year', 1000),
+      held('c', 'active', 'month', 100, 'EUR')
+    ])
+
+    expect(totals.monthlyIncome).toEqual({ amountCents: 167, currency: 'USD' })
+  })
+
+  it('counts a user once, leaves out an erased account’s subscription from the users, and is empty with none', () => {
+    expect(
+      totalsOf([
+        held('a', 'active', 'month', 300),
+        held('a', 'pastDue', 'month', 300),
+        held(null, 'active', 'month', 300)
+      ])
+    ).toMatchObject({ payingUsers: 1, failedOpen: 1 })
+    expect(totalsOf([])).toEqual({ payingUsers: 0, monthlyIncome: { amountCents: 0, currency: 'USD' }, failedOpen: 0 })
+  })
+
+  it('reads the live mode alone, whatever the page asks', async () => {
+    const store = new Store([], [], undefined, [], [held('a', 'active', 'month', 300)])
+
+    const totals = await new AdminBilling(store).totals()
+
+    expect(store.heldAsks).toEqual(['live'])
+    expect(totals.payingUsers).toBe(1)
+  })
+})
+
 describe('the routes of the admins’ billing (task 17.8)', () => {
   const controller = new BillingAdminController(new AdminBilling(new Store([record(1)], [eventOf('evt_1')])))
 
   it('need billing.view and nothing else, for the list and for a user', () => {
-    for (const name of ['search', 'ofUser'] as const) {
+    for (const name of ['search', 'payments', 'totals', 'ofUser'] as const) {
       expect(requiredOf(BillingAdminController, Reflect.get(BillingAdminController.prototype, name))).toEqual([
         PERMISSION.BillingView
       ])
     }
   })
 
-  it('answer the search and a user’s billing', async () => {
+  it('answer the searches, the totals and a user’s billing', async () => {
     expect((await controller.search({ mode: 'test' })).subscriptions).toHaveLength(1)
+    expect((await controller.payments({ mode: 'test' })).payments).toEqual([])
+    expect(await controller.totals()).toMatchObject({ payingUsers: 0 })
     expect((await controller.ofUser(ANN)).events).toHaveLength(1)
   })
 

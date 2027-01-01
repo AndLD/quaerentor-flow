@@ -39,7 +39,7 @@ const COMPARISON = 'comparison'
  * Whether a change of the subscription is a renewal: the same price paid for another period, from a state that holds a plan, the end of the paid
  * period moved by one period, and not by an event that only says the subscription changed (a plan changed), unless the comparison made it.
  */
-const renewed = (
+export const isRenewal = (
   before: StoredSubscription,
   after: StoredSubscription,
   event: Pick<GatewayEvent, 'kind' | 'gatewayKind'>
@@ -88,7 +88,7 @@ export function noticesOf(
       }
     ]
   }
-  if (renewed(before, after, event)) {
+  if (isRenewal(before, after, event)) {
     return [
       {
         userId,

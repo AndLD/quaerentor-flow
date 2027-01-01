@@ -1,18 +1,22 @@
-import type { PaymentMode, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
+import type { PaymentMode, PaymentResult, PaymentReason, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type {
   AdminBillingStore,
   EventRecord,
+  HeldRecord,
+  PaymentQuery,
+  PaymentRecord,
   SubscriptionQuery,
-  SubscriptionRecord
+  SubscriptionRecord,
+  UserFilter
 } from '../application/admin-billing.js'
 
 /** The columns the page reads of a subscription, with what names its holder, its price and the plan it waits for. */
 const SUBSCRIPTION_READ = {
   user: { select: { id: true, email: true } },
   price: { select: { amountCents: true, currency: true } },
-  nextPrice: { select: { planId: true, period: true } }
+  nextPrice: { select: { planId: true, period: true, amountCents: true, currency: true } }
 } as const
 
 type SubscriptionWithNames = Prisma.SubscriptionGetPayload<{ include: typeof SUBSCRIPTION_READ }>
@@ -30,11 +34,19 @@ const recordOf = (row: SubscriptionWithNames): SubscriptionRecord => ({
   state: row.state as SubscriptionState,
   price: row.price,
   periodEnd: row.periodEnd,
-  next: row.nextPrice && { planId: row.nextPrice.planId, period: row.nextPrice.period as PlanPeriod },
+  next: row.nextPrice && {
+    planId: row.nextPrice.planId,
+    period: row.nextPrice.period as PlanPeriod,
+    price: { amountCents: row.nextPrice.amountCents, currency: row.nextPrice.currency }
+  },
   startedAt: row.startedAt,
   endedAt: row.endedAt,
   endReason: row.endReason
 })
+
+/** The rows of a user: by their id, or by a part of their email without regard to the case. */
+const userWhere = (user: UserFilter): Prisma.SubscriptionWhereInput['user'] =>
+  'id' in user ? { id: user.id } : { email: { contains: lettersOf(user.email), mode: 'insensitive' } }
 
 /** The subscription that an event's JSON names, by the gateway's id of it. */
 const subscriptionIdOf = (event: Prisma.JsonValue): string => {
@@ -53,12 +65,14 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
   constructor(private readonly database: Database) {}
 
   async search(query: SubscriptionQuery, most: number): Promise<readonly SubscriptionRecord[]> {
-    const { mode, state, email, after } = query
+    const { mode, state, plan, period, user, after } = query
     const rows = await this.database.subscription.findMany({
       where: {
         mode,
         ...(state !== undefined && { state }),
-        ...(email !== undefined && { user: { email: { contains: lettersOf(email), mode: 'insensitive' } } }),
+        ...(plan !== undefined && { planId: plan }),
+        ...(period !== undefined && { period }),
+        ...(user !== undefined && { user: userWhere(user) }),
         ...(after !== undefined && {
           OR: [{ startedAt: { lt: after.startedAt } }, { startedAt: after.startedAt, id: { lt: after.id } }]
         })
@@ -68,6 +82,53 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
       take: most
     })
     return rows.map(recordOf)
+  }
+
+  async searchPayments(query: PaymentQuery, most: number): Promise<readonly PaymentRecord[]> {
+    const { mode, result, from, until, user, after } = query
+    const rows = await this.database.billingPayment.findMany({
+      where: {
+        mode,
+        ...(result !== undefined && { result }),
+        ...((from !== undefined || until !== undefined) && {
+          occurredAt: { ...(from !== undefined && { gte: from }), ...(until !== undefined && { lt: until }) }
+        }),
+        ...(user !== undefined && { user: userWhere(user) }),
+        ...(after !== undefined && {
+          OR: [{ occurredAt: { lt: after.at } }, { occurredAt: after.at, id: { lt: after.id } }]
+        })
+      },
+      include: { user: { select: { id: true, email: true } } },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      take: most
+    })
+    // The columns of mode, result, reason and period are held to their values by checks of the table
+    return rows.map((row) => ({
+      id: row.id,
+      user: row.user,
+      gatewaySubscriptionId: row.gatewaySubscriptionId,
+      planId: row.planId,
+      period: row.period as PlanPeriod | null,
+      reason: row.reason as PaymentReason | null,
+      result: row.result as PaymentResult,
+      amountCents: row.amountCents,
+      currency: row.currency,
+      mode: row.mode as PaymentMode,
+      occurredAt: row.occurredAt
+    }))
+  }
+
+  async held(mode: PaymentMode): Promise<readonly HeldRecord[]> {
+    const rows = await this.database.subscription.findMany({
+      where: { mode, state: { not: 'ended' } },
+      select: { userId: true, state: true, period: true, price: { select: { amountCents: true, currency: true } } }
+    })
+    return rows.map((row) => ({
+      userId: row.userId,
+      state: row.state as SubscriptionState,
+      period: row.period as PlanPeriod,
+      price: row.price
+    }))
   }
 
   user(userId: string): Promise<{ id: string; email: string | null; plan: string } | null> {

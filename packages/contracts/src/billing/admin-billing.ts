@@ -27,6 +27,8 @@ export const isPlanEndCause = (value: unknown): value is PlanEndCause => causes.
 /** The person a subscription belongs to: nothing once their account is erased (the record stays for the accounts). */
 const subscriberSchema = z.strictObject({ id: z.uuid(), email: z.string().nullable() })
 
+const moneySchema = z.strictObject({ amountCents: z.number().int().nonnegative(), currency: z.string() })
+
 /** What a subscription costs and what it is: the plan, the period and the price it holds (which a later change of the catalog never reaches). */
 export const adminSubscriptionSchema = z.strictObject({
   id: z.uuid(),
@@ -40,10 +42,18 @@ export const adminSubscriptionSchema = z.strictObject({
   planId: z.string(),
   period: planPeriodSchema,
   state: subscriptionStateSchema,
-  price: z.strictObject({ amountCents: z.number().int().nonnegative(), currency: z.string() }),
+  price: moneySchema,
   periodEnd: z.iso.datetime().nullable(),
-  /** The smaller plan that begins at the end of the paid period. */
-  next: z.strictObject({ planId: z.string(), period: planPeriodSchema }).nullable(),
+  /** The smaller plan that begins at the end of the paid period, with the price it will pay. */
+  next: z.strictObject({ planId: z.string(), period: planPeriodSchema, price: moneySchema }).nullable(),
+  /** The next payment with its day and amount (the waiting plan's price when there is one); nothing for a subscription that is not active. */
+  nextPayment: z
+    .strictObject({
+      amountCents: z.number().int().nonnegative(),
+      currency: z.string(),
+      at: z.iso.datetime().nullable()
+    })
+    .nullable(),
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime().nullable(),
   /** Why it ended: `gateway`, `refund`, `dispute`, `deletion` or `duplicate`. */
@@ -80,13 +90,18 @@ const billingCursorSchema = z.strictObject({ startedAt: z.iso.datetime(), id: z.
 export const BILLING_PAGE_SIZE = 50
 
 /** The shortest part of an email that a search takes, so that a letter does not list every account. */
-export const BILLING_EMAIL_MIN = 3
+export const BILLING_USER_MIN = 3
 
-/** A search of the subscriptions: one mode at a time, so that test and live never mix; a state; a part of the email; the next page. */
+/** The user of a search: the user's id, or a part of their email of at least three letters. */
+const billingUserSchema = z.string().trim().min(BILLING_USER_MIN).max(200)
+
+/** A search of the subscriptions: one mode at a time, so that test and live never mix; a state, a plan, a period; a user; the next page. */
 export const billingSearchSchema = z.strictObject({
   mode: paymentModeSchema,
   state: subscriptionStateSchema.optional(),
-  email: z.string().trim().min(BILLING_EMAIL_MIN).max(200).optional(),
+  plan: z.string().trim().min(1).max(40).optional(),
+  period: planPeriodSchema.optional(),
+  user: billingUserSchema.optional(),
   after: billingCursorSchema.optional()
 })
 
@@ -112,3 +127,72 @@ export const userBillingSchema = z.strictObject({
 })
 
 export type UserBilling = z.infer<typeof userBillingSchema>
+
+/** The result of a payment, as the gateway told it, and what a payment that was taken was for (the words of each are the website's). */
+export const PAYMENT_RESULT = { Paid: 'paid', Failed: 'failed', Refunded: 'refunded', Disputed: 'disputed' } as const
+export const PAYMENT_REASON = { First: 'first', Renewal: 'renewal', Difference: 'difference' } as const
+
+export const paymentResultSchema = z.enum([
+  PAYMENT_RESULT.Paid,
+  PAYMENT_RESULT.Failed,
+  PAYMENT_RESULT.Refunded,
+  PAYMENT_RESULT.Disputed
+])
+export const paymentReasonSchema = z.enum([PAYMENT_REASON.First, PAYMENT_REASON.Renewal, PAYMENT_REASON.Difference])
+
+export type PaymentResult = z.infer<typeof paymentResultSchema>
+export type PaymentReason = z.infer<typeof paymentReasonSchema>
+
+/**
+ * A payment the gateway told of: what it charged, gave back or had disputed, and never the price of a plan in its place. An event that does not tell
+ * the amount gives `null`, which the page says is not known. What a payment was for is `null` for a payment that failed and where it cannot be told.
+ */
+export const adminPaymentSchema = z.strictObject({
+  id: z.uuid(),
+  user: subscriberSchema.nullable(),
+  gatewaySubscriptionId: z.string(),
+  planId: z.string().nullable(),
+  period: planPeriodSchema.nullable(),
+  reason: paymentReasonSchema.nullable(),
+  result: paymentResultSchema,
+  amount: moneySchema.nullable(),
+  mode: paymentModeSchema,
+  at: z.iso.datetime()
+})
+
+export type AdminPayment = z.infer<typeof adminPaymentSchema>
+
+/** A search of the payments: one mode at a time; a result; the days from and to (inclusive, as dates); a user; the next page. */
+const paymentCursorSchema = z.strictObject({ at: z.iso.datetime(), id: z.uuid() })
+
+export const paymentSearchSchema = z.strictObject({
+  mode: paymentModeSchema,
+  result: paymentResultSchema.optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  user: billingUserSchema.optional(),
+  after: paymentCursorSchema.optional()
+})
+
+export type PaymentSearch = z.infer<typeof paymentSearchSchema>
+
+export const paymentListSchema = z.strictObject({
+  payments: z.array(adminPaymentSchema),
+  next: paymentCursorSchema.nullable()
+})
+
+export type PaymentList = z.infer<typeof paymentListSchema>
+
+/**
+ * The three totals at the top of the page, of the live mode alone (a test payment, a plan an admin gave and a trial count nowhere): the users who pay
+ * (a subscription that holds a plan, an ending one included, since it is paid to the end of its period), the income expected of a month (the price held
+ * of each subscription that will renew, a yearly one by a twelfth, the ending ones left out; a discount that is running, once promo codes give one, is
+ * taken off), and the renewals that failed and are tried again.
+ */
+export const billingTotalsSchema = z.strictObject({
+  payingUsers: z.number().int().nonnegative(),
+  monthlyIncome: moneySchema,
+  failedOpen: z.number().int().nonnegative()
+})
+
+export type BillingTotals = z.infer<typeof billingTotalsSchema>

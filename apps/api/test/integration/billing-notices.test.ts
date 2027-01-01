@@ -1,6 +1,8 @@
 import type { INestApplication } from '@nestjs/common'
 import {
   billingListSchema,
+  billingTotalsSchema,
+  paymentListSchema,
   BUYING,
   notificationListSchema,
   PAYMENT_MODE,
@@ -166,6 +168,15 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
 
   it('lets only billing.view read the page: not a seller, not a user, not a visitor', async () => {
     const search = { mode: 'test' }
+    for (const [path, method, body] of [
+      ['/admin/billing/payments/search', 'POST', search],
+      ['/admin/billing/totals', 'GET', undefined]
+    ] as const) {
+      expect((await call(VIEWER, method, path, body)).status).toBe(200)
+      expect((await call(SELLER, method, path, body)).status).toBe(403)
+      expect((await call(ANN, method, path, body)).status).toBe(403)
+      expect((await call(null, method, path, body)).status).toBe(401)
+    }
 
     expect((await call(VIEWER, 'POST', '/admin/billing/search', search)).status).toBe(200)
     expect((await call(OWNER, 'POST', '/admin/billing/search', search)).status).toBe(200)
@@ -195,17 +206,69 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     for (const [search, count] of [
       [{ mode: 'test', state: 'ended' }, 1],
       [{ mode: 'test', state: 'active' }, 0],
-      [{ mode: 'test', email: 'ANN@exam' }, 1],
-      [{ mode: 'test', email: 'bob@' }, 0]
+      [{ mode: 'test', user: 'ANN@exam' }, 1],
+      [{ mode: 'test', user: 'bob@' }, 0]
     ] as const) {
       const answer = billingListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/search', search)).body)
       expect(answer.subscriptions).toHaveLength(count)
     }
   })
 
+  it('lists the payments once each, at what the gateway charged, and says when it does not know', async () => {
+    const list = paymentListSchema.parse(
+      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test' })).body
+    )
+
+    // Newest first: the failed try after the renewal, the renewal, the second failed try, the first, and the payment of the checkout
+    expect(list.payments.map(({ result, reason, amount }) => [result, reason, amount])).toEqual([
+      ['failed', null, null],
+      ['paid', 'renewal', { amountCents: 300, currency: 'USD' }],
+      ['failed', null, null],
+      ['failed', null, null],
+      ['paid', 'first', { amountCents: 300, currency: 'USD' }]
+    ])
+    expect(
+      list.payments.every(({ user, planId, mode }) => user?.id === ANN.id && planId === 'plus' && mode === 'test')
+    ).toBe(true)
+    expect(list.next).toBeNull()
+    const failed = paymentListSchema.parse(
+      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test', result: 'failed', user: ANN.id }))
+        .body
+    )
+    expect(failed.payments).toHaveLength(3)
+    const today = new Date().toISOString().slice(0, 10)
+    const none = paymentListSchema.parse(
+      (
+        await call(VIEWER, 'POST', '/admin/billing/payments/search', {
+          mode: 'test',
+          from: '2000-01-01',
+          to: '2000-01-02'
+        })
+      ).body
+    )
+    expect(none.payments).toEqual([])
+    expect(
+      paymentListSchema.parse(
+        (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test', from: today, to: today })).body
+      ).payments
+    ).toHaveLength(5)
+    expect(
+      paymentListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'live' })).body)
+        .payments
+    ).toEqual([])
+  })
+
+  it('counts the totals of the live mode alone, where a test subscription counts nowhere', async () => {
+    expect(billingTotalsSchema.parse((await call(VIEWER, 'GET', '/admin/billing/totals')).body)).toEqual({
+      payingUsers: 0,
+      monthlyIncome: { amountCents: 0, currency: 'USD' },
+      failedOpen: 0
+    })
+  })
+
   it('refuses a search that would list everyone: a mode is named, and a few letters of an email at least', async () => {
     expect((await call(VIEWER, 'POST', '/admin/billing/search', {})).status).toBe(400)
-    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test', email: 'a' })).status).toBe(400)
+    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test', user: 'a' })).status).toBe(400)
     expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test', card: '4242' })).status).toBe(400)
   })
 

@@ -33,6 +33,7 @@ import {
   modeOf,
   productKeyOf,
   subscriptionOf,
+  paymentOfEvent,
   subscriptionOfEvent
 } from './creem-words.js'
 
@@ -179,7 +180,8 @@ export class CreemGateway implements PaymentGateway {
       gatewayKind: eventType,
       occurredAt: new Date(createdAt),
       mode: modeOf(object.mode, this.settings.environment),
-      subscription: subscriptionOfEvent(eventType, object, this.settings.environment, kind)
+      subscription: subscriptionOfEvent(eventType, object, this.settings.environment, kind),
+      payment: paymentOfEvent(eventType, object, kind)
     }
   }
 

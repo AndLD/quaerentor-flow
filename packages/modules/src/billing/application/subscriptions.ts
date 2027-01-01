@@ -27,6 +27,7 @@ import {
   type EventKey,
   type EventOutcome
 } from './billing-store.js'
+import { paymentOf } from './billing-payments.js'
 import { type BillingNotice, NO_NOTICES, noticesOf, type SubscriptionNotices } from './billing-notices.js'
 import type { BuyingSwitch } from './buying-switch.js'
 import {
@@ -402,6 +403,8 @@ export class Subscriptions {
     }
     await unit.saveSubscription(next)
     await this.followPlan(unit, next.userId)
+    const payment = paymentOf(event, known, next, this.gateway.name, this.newId())
+    if (payment !== null) await unit.savePayment(payment)
     // Nobody whose account is being deleted or erased is told of the end of a plan they asked to end
     if (known !== null && next.userId !== null && (await unit.accountOpen(next.userId))) {
       notices.push(...noticesOf(known, next, event))

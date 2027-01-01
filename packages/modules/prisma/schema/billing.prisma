@@ -121,6 +121,37 @@ model Subscription {
   @@map("subscriptions")
 }
 
+/// A payment the gateway told of (task 17.8): one row for each event that is a payment's (a payment taken, a renewal that failed, a refund, a dispute), written by the handler of the events in the transaction that handles the event, so once for each. The amount is what the gateway says, never the price of a plan; empty where the event does not tell it
+model BillingPayment {
+  id                    String    @id @db.Uuid
+  gateway               String
+  /// The gateway's id of the event that told it
+  eventId               String    @map("event_id")
+  gatewaySubscriptionId String    @map("gateway_subscription_id")
+  /// None once the account is erased
+  userId                String?   @map("user_id") @db.Uuid
+  user                  User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// `test` or `live`, as the event said; the totals of the admins' page count the live ones alone
+  mode                  String
+  /// The gateway's id of the payment that the event is about, so that its two events count it once: a unique index of the migration, where it is not empty
+  transactionId         String?   @map("transaction_id")
+  /// `paid`, `failed`, `refunded` or `disputed`
+  result                String
+  /// `first`, `renewal` or `difference` (the difference a bigger plan charges); empty where the service cannot tell
+  reason                String?
+  amountCents           Int?      @map("amount_cents")
+  currency              String?
+  planId                String?   @map("plan_id")
+  /// `month` or `year`
+  period                String?
+  occurredAt            DateTime  @map("occurred_at") @db.Timestamptz(3)
+
+  @@unique([gateway, eventId])
+  @@index([mode, occurredAt(sort: Desc), id(sort: Desc)])
+  @@index([userId])
+  @@map("billing_payments")
+}
+
 /// The switch of buying, one row (task 17.3): no row is the switch closed, as it is before an admin sets it
 model BuyingSwitch {
   id        Int      @id @default(1)

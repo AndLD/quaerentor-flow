@@ -11,6 +11,7 @@ import type {
   StoredBuying,
   StoredCheckout
 } from '../application/billing-store.js'
+import type { StoredPayment } from '../application/billing-payments.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
 import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
 import { followPlan } from './plan-sources.js'
@@ -112,6 +113,11 @@ class PrismaBillingUnit implements BillingUnit {
     await this.transaction.subscription.upsert({ where: { id }, create: subscription, update: data })
   }
 
+  async savePayment(payment: StoredPayment): Promise<void> {
+    // `ON CONFLICT DO NOTHING` with no target: the event's own id and the payment's transaction each keep it to one row
+    await this.transaction.billingPayment.createMany({ data: [payment], skipDuplicates: true })
+  }
+
   async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     const rows = await this.transaction.subscription.findMany({
       where: { userId, state: HOLDING },
@@ -133,7 +139,7 @@ class PrismaBillingUnit implements BillingUnit {
   }
 }
 
-/** The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `subscriptions` and `buying_switch`. */
+/** The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `billing_payments`, `subscriptions` and `buying_switch`. */
 export class PrismaBillingStore implements BillingStore {
   constructor(private readonly database: Database) {}
 

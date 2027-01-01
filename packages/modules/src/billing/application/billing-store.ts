@@ -1,5 +1,6 @@
 import type { BuyingPosition, PaymentMode } from '@quaerentor/contracts'
 import type { StoredSubscription } from './subscription-rules.js'
+import type { StoredPayment } from './billing-payments.js'
 import type { GatewayEvent } from './payment-gateway.js'
 
 /** A checkout the service asked the gateway for: its id, which the gateway hands back with the subscription, the buyer and the price shown. */
@@ -65,6 +66,8 @@ export interface BillingUnit {
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
   /** Whether an account is there and not being deleted. */
   accountOpen(userId: string): Promise<boolean>
+  /** Writes a payment the gateway told of, once: nothing when its event, or its transaction with the same result, was written before. */
+  savePayment(payment: StoredPayment): Promise<void>
   /**
    * Sets the plan of a user to the biggest of what they hold, else Free (`planToHold`), at a time; nothing for a user who is not there any more.
    * The only way a plan is written: a subscription, a gift of an admin and the trial all go through it.

@@ -8,6 +8,7 @@ import type {
   StoredBuying,
   StoredCheckout
 } from '../../src/billing/application/billing-store.js'
+import type { StoredPayment } from '../../src/billing/application/billing-payments.js'
 import type { GatewayEvent } from '../../src/billing/application/payment-gateway.js'
 import { inForceAt, type StoredGrant } from '../../src/billing/application/plan-grants.js'
 import { planToHold } from '../../src/billing/application/plan-rule.js'
@@ -28,6 +29,7 @@ export class MemoryBilling implements BillingStore {
   readonly checkouts = new Map<string, StoredCheckout>()
   readonly events = new Map<string, KeptEvent>()
   readonly subscriptions = new Map<string, StoredSubscription>()
+  readonly payments: StoredPayment[] = []
   readonly plans = new Map<string, string>()
   /** The plans given by an admin, by id. */
   readonly grants = new Map<string, StoredGrant>()
@@ -84,6 +86,7 @@ export class MemoryBilling implements BillingStore {
     const events = new Map([...this.events].map(([key, event]) => [key, { ...event }]))
     const subscriptions = new Map(this.subscriptions)
     const plans = new Map(this.plans)
+    const payments = [...this.payments]
     const unit: BillingUnit = {
       lockSubscription: () => Promise.resolve(),
       current: ({ id }) => {
@@ -113,6 +116,18 @@ export class MemoryBilling implements BillingStore {
         return Promise.resolve()
       },
       heldBy: (userId) => Promise.resolve(this.held(userId, subscriptions)),
+      savePayment: (payment) => {
+        const again = payments.some(
+          (each) =>
+            (each.gateway === payment.gateway && each.eventId === payment.eventId) ||
+            (payment.transactionId !== null &&
+              each.gateway === payment.gateway &&
+              each.result === payment.result &&
+              each.transactionId === payment.transactionId)
+        )
+        if (!again) payments.push(payment)
+        return Promise.resolve()
+      },
       accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
       followPlan: (userId, at) => {
         plans.set(userId, this.planHeld(userId, at, subscriptions))
@@ -124,6 +139,7 @@ export class MemoryBilling implements BillingStore {
     events.forEach((event, key) => this.events.set(key, event))
     this.subscriptions.clear()
     subscriptions.forEach((subscription, key) => this.subscriptions.set(key, subscription))
+    this.payments.splice(0, this.payments.length, ...payments)
     this.plans.clear()
     plans.forEach((plan, key) => this.plans.set(key, plan))
     return result

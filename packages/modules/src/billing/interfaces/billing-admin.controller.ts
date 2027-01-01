@@ -14,6 +14,10 @@ import {
   type BillingList,
   type BillingSearch,
   billingSearchSchema,
+  type BillingTotals,
+  type PaymentList,
+  type PaymentSearch,
+  paymentSearchSchema,
   PERMISSION,
   type UserBilling
 } from '@quaerentor/contracts'
@@ -35,6 +39,19 @@ export class BillingAdminController {
   @Header('Cache-Control', 'no-store')
   search(@Body(new ZodValidationPipe(billingSearchSchema)) search: BillingSearch): Answer<BillingList> {
     return this.billing.search(search)
+  }
+
+  @Post('billing/payments/search')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  payments(@Body(new ZodValidationPipe(paymentSearchSchema)) search: PaymentSearch): Answer<PaymentList> {
+    return this.billing.searchPayments(search)
+  }
+
+  @Get('billing/totals')
+  @Header('Cache-Control', 'no-store')
+  totals(): Answer<BillingTotals> {
+    return this.billing.totals()
   }
 
   @Get('users/:userId/billing')
