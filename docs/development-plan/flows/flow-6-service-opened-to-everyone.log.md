@@ -4493,3 +4493,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 02:23 — decision D3: after `0.2.17` the acceptance is closed and flow 3 begins
 - **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." 16.9 and 21.17, in flow 3 since 2026-12-31, are closed by that word after the deployment of `0.2.17`; what nobody has looked at is listed when they are closed
 - **Follows:** the orchestrator goes on to flow 3 up to the cut of `0.3.0`, and then stops · **Decided by:** owner
+
+### 2027-01-01 02:31 — decision D3: one other worker goes on beside I-250
+- **By the owner, on 2027-01-01:** "While I-250 run tests, run also one other worker, as other tasks tests maybe will work faster, so i-250 should not lock others"
+- **Choice:** I-249 first, then I-247, I-246 and I-243, one at a time beside I-250. The owner's words are passed on to its session as they stand, since auto mode did not take the orchestrator's; if it is refused again, it waits for the owner there · **Decided by:** owner (two at once), orchestrator (the order)
