@@ -81,7 +81,8 @@ for (const language of LANGUAGES) {
       await expect(page.getByRole('contentinfo')).toHaveCount(0)
       await expect(page.getByRole('region')).toHaveCount(0)
       await expect(page.getByRole('combobox')).toHaveCount(0)
-      expect(asked.length).toBeGreaterThan(0)
+      // The page's own opening of Telegram comes when the page has its script, which is after everything above is there: it is asked for, and not looked at
+      await expect.poll(() => asked.length).toBeGreaterThan(0)
     })
 
     test('is large to read and press, and does not scroll sideways', async ({ page }) => {
