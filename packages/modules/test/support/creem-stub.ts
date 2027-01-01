@@ -140,7 +140,9 @@ export class CreemStub {
       return answer(200, subscription)
     }
     if (method === 'POST' && url.pathname === '/v1/customers/billing') {
-      const subscription = this.subscriptions.get(String(body['subscription_id'] ?? ''))
+      const subscription = this.subscriptions.get(
+        typeof body['subscription_id'] === 'string' ? body['subscription_id'] : ''
+      )
       if (subscription === undefined || subscription.customer.id !== body['customer_id']) {
         return answer(404, { message: 'Customer not found' })
       }

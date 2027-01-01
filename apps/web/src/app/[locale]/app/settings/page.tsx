@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { BillingCard } from '@/components/settings/billing-card'
 import { DataCard } from '@/components/settings/data-card'
 import { GuideCard } from '@/components/settings/guide-card'
 import { NotificationsCard } from '@/components/settings/notifications-card'
@@ -30,6 +31,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         timeZone={account.timeZone}
         timeZones={timeZoneChoices(Intl.supportedValuesOf('timeZone'), account.timeZone)}
       />
+      <BillingCard />
       <NotificationsCard />
       <TelegramCard />
       <GuideCard />

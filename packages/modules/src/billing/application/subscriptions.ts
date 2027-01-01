@@ -2,6 +2,8 @@ import {
   type BuyingStatus,
   type Checkout,
   type CustomerPage,
+  isBigger,
+  monthCentsOf,
   type MySubscription,
   PLAN_PERIOD,
   type Subscription,
@@ -15,7 +17,6 @@ import {
   type EndReason,
   eventApplies,
   holdsPlan,
-  isBigger,
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
 } from './subscription-rules.js'
@@ -51,9 +52,6 @@ const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): Price
 
 /** What a change of the user or of the job may write over a subscription. */
 type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
-
-/** The months of a year, by which a yearly price is sized against a monthly one. */
-const MONTHS_OF_A_YEAR = 12
 
 /** The token of `Subscriptions` among the providers. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
@@ -505,9 +503,8 @@ export class Subscriptions {
   /** The price of a month of a plan: its monthly price, else a twelfth of its yearly one; nothing for a plan with neither. */
   private async monthCents(planId: string): Promise<number> {
     const month = await this.catalog.currentPrice(planId, PLAN_PERIOD.Month)
-    if (month !== null) return month.amountCents
-    const year = await this.catalog.currentPrice(planId, PLAN_PERIOD.Year)
-    return year === null ? 0 : year.amountCents / MONTHS_OF_A_YEAR
+    const year = month === null ? await this.catalog.currentPrice(planId, PLAN_PERIOD.Year) : null
+    return monthCentsOf({ month: month?.amountCents ?? null, year: year?.amountCents ?? null })
   }
 
   /** Ends a subscription in the service, and the user's plan follows. */

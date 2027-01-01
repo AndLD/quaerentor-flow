@@ -34,3 +34,28 @@ export const publicPricesSchema = z.strictObject({
   month: publicPriceSchema.nullable(),
   year: publicPriceSchema.nullable()
 })
+
+/** A plan of a period with the price of a month of that plan, which orders the plans by size. */
+export interface SizedPlan {
+  readonly monthCents: number
+  readonly period: PlanPeriod
+}
+
+/**
+ * Whether a change goes to a bigger plan, which begins at once with the difference paid (billing, Payments): a plan whose month costs more, or the
+ * same plan for a year instead of a month. Anything else is smaller and waits for the end of the paid period. The API decides by it, and the
+ * cabinet's page says by it, before the press, what is charged now (task 17.7).
+ */
+export function isBigger(from: SizedPlan, to: SizedPlan): boolean {
+  if (to.monthCents !== from.monthCents) return to.monthCents > from.monthCents
+  return from.period === PLAN_PERIOD.Month && to.period === PLAN_PERIOD.Year
+}
+
+/** The months of a year, by which a yearly price is sized against a monthly one. */
+export const MONTHS_OF_A_YEAR = 12
+
+/** The price of a month of a plan: its monthly price, else a twelfth of its yearly one; nothing for a plan with neither. */
+export function monthCentsOf(prices: { month: number | null; year: number | null }): number {
+  if (prices.month !== null) return prices.month
+  return prices.year === null ? 0 : prices.year / MONTHS_OF_A_YEAR
+}

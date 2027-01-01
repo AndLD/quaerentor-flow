@@ -594,7 +594,10 @@ export {
 } from './plans/sales.js'
 export {
   amountCents,
+  isBigger,
   LOWEST_PRICE_CENTS,
+  MONTHS_OF_A_YEAR,
+  monthCentsOf,
   MOST_PRICE_CENTS,
   PLAN_PERIOD,
   planPeriodSchema,
@@ -602,7 +605,8 @@ export {
   publicPriceSchema,
   publicPricesSchema,
   type PlanPeriod,
-  type PublicPrice
+  type PublicPrice,
+  type SizedPlan
 } from './plans/prices.js'
 export {
   adminBuyingSchema,

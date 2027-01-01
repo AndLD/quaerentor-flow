@@ -1,0 +1,34 @@
+import type { BuyingStatus, MySubscription, Plans } from '@quaerentor/contracts'
+import { answerOf } from '@/lib/api/answer-of'
+import { createServerApi } from '@/lib/api/server-client'
+import { readPlans } from '@/lib/plans/read-plans'
+
+/** What the billing page of the cabinet shows (task 17.7): where the plan comes from, the plans to choose from, and whether buying is open. */
+export interface BillingView {
+  readonly subscription: MySubscription['subscription']
+  readonly plans: Plans
+  readonly buying: BuyingStatus
+  /** The id of the plan the account has now, whatever it comes from. */
+  readonly plan: string
+}
+
+/**
+ * The billing page's reads, asked of the API on the server with the visitor's cookie at every request. An API that does not answer throws, for
+ * the error page: a page of money must never say what it does not know.
+ */
+export async function readBilling(): Promise<BillingView> {
+  const api = await createServerApi()
+  const [mine, buying, usage, plans] = await Promise.all([
+    api.GET('/billing/subscription'),
+    api.GET('/billing/buying'),
+    api.GET('/account/limits'),
+    readPlans()
+  ])
+  const { subscription } = await answerOf(mine, 'the subscription')
+  return {
+    subscription,
+    plans,
+    buying: await answerOf(buying, 'whether buying is open'),
+    plan: (await answerOf(usage, 'the limits')).plan
+  }
+}

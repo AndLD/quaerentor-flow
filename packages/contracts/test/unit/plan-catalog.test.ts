@@ -1,7 +1,9 @@
 import {
   adminPlanSchema,
   changePlanSchema,
+  isBigger,
   LOWEST_PRICE_CENTS,
+  monthCentsOf,
   MOST_PLAN_NAME,
   MOST_PRICE_CENTS,
   planOrderSchema,
@@ -80,5 +82,19 @@ describe('the catalog of the plans (task 17.2)', () => {
     }
     expect(adminPlanSchema.safeParse(plan).success).toBe(true)
     expect(adminPlanSchema.safeParse({ ...plan, position: 0 }).success).toBe(false)
+  })
+})
+
+describe('the size of a plan (task 17.7)', () => {
+  it('sizes a plan by the price of a month, else by a twelfth of its year, and nothing by none', () => {
+    expect(monthCentsOf({ month: 300, year: 1800 })).toBe(300)
+    expect(monthCentsOf({ month: null, year: 1800 })).toBe(150)
+    expect(monthCentsOf({ month: null, year: null })).toBe(0)
+  })
+
+  it('orders the plans by the price of a month, and a year above a month of the same plan', () => {
+    expect(isBigger({ monthCents: 300, period: 'month' }, { monthCents: 700, period: 'month' })).toBe(true)
+    expect(isBigger({ monthCents: 300, period: 'month' }, { monthCents: 300, period: 'year' })).toBe(true)
+    expect(isBigger({ monthCents: 300, period: 'year' }, { monthCents: 300, period: 'month' })).toBe(false)
   })
 })
