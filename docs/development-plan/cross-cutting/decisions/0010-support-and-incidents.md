@@ -22,7 +22,7 @@
 - **A report is a conversation:** messages of the user and of the admins, each with up to three pictures behind the `FileStorage` port, and the context that the user saw before they sent it.
 - **An incident is one row for one failure,** found by a fingerprint (the source, the kind and the place, never an id of a request or a text of a user), with a counter, the first and the last time, and the users and bots it hit. The severity is given by rules and is raised when more users are hit; an admin may change it. No model has a part in it.
 - **What the user's own setup causes is no incident** (a wrong key, a used-up quota, a channel that refuses the bot): it stays the user's notice.
-- **The alarm chat** gets each severity of an incident and each new report as kinds of its own list ([I-245](../../issues/I-245.md)), so an admin switches them there. An event that has a kind of its own already is told once, by that kind.
+- **The alarm chat** gets each severity of an incident and each new report as kinds of its own list ([I-245](../../issues/archived/I-245.md)), so an admin switches them there. An event that has a kind of its own already is told once, by that kind.
 - **Sentry** stands behind the `ErrorReporter` port, on its free plan, in its EU region: an error with the correlation id and with nothing of a person. An incident links to it; without Sentry's settings the port reports nowhere and all else works.
 
 ## Consequences

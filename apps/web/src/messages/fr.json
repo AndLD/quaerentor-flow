@@ -255,6 +255,11 @@
       "title": "Mode maintenance",
       "lead": "Lancez une maintenance tout de suite, ou annoncez-en une pour une date. Tant qu’elle est active, chaque page du site affiche la page de maintenance et l’API refuse les modifications ; l’espace d’administration et la connexion restent ouverts. Les utilisateurs sont prévenus quand elle est annoncée, commence, se termine ou est annulée."
     },
+    "alarmChat": "Chat d’alarme",
+    "alarmChatPage": {
+      "title": "Chat d’alarme",
+      "lead": "Tous les types de messages qui vont au chat d’alarme des admins dans Telegram. Désactivez un type et son début, son rappel et sa fin n’arrivent plus au chat. La cloche et les e-mails des admins gardent leurs propres réglages. Tout est activé au départ."
+    },
     "signupPage": {
       "title": "Inscription",
       "lead": "Qui peut s’inscrire : les trois commutateurs, et les personnes en attente. Une approbation fait entrer une personne au-delà du plafond."
@@ -1015,6 +1020,131 @@
     "making": "Affichage en cours…",
     "cancel": "Annuler",
     "close": "Fermer"
+  },
+  "AdminAlarmChat": {
+    "allOn": "Tout est activé : le chat entend tout.",
+    "someOff": "Types désactivés : {count}.",
+    "subjects": {
+      "people": "Personnes",
+      "bots": "Bots",
+      "keys": "Les clés du service",
+      "capacity": "Capacité et files",
+      "server": "Le serveur",
+      "deployment": "Déploiements",
+      "website": "Le site et son adresse"
+    },
+    "severities": {
+      "red": "Rouge",
+      "yellow": "Jaune",
+      "blue": "Information"
+    },
+    "senders": {
+      "api": "Envoyé par l’API",
+      "server": "Envoyé par les scripts du serveur",
+      "watch": "Envoyé par la veille extérieure (GitHub)"
+    },
+    "hasEnd": "A une fin verte",
+    "noEnd": "Pas de message de fin",
+    "neverChanged": "Jamais modifié : activé depuis le début.",
+    "changed": "Modifié par {who}, {when}.",
+    "someone": "un admin dont le compte a disparu",
+    "on": "Activé",
+    "off": "Désactivé",
+    "confirmTitle": "Désactiver « {name} » ?",
+    "confirmText": "Le chat n’entendra plus ceci : {tells} Personne ne sera prévenu dans le chat, quoi qu’il arrive.",
+    "confirm": "Désactiver",
+    "switching": "Désactivation…",
+    "cancel": "Annuler",
+    "kinds": {
+      "waitlist_joined": {
+        "name": "Une personne s’est inscrite sur la liste d’attente",
+        "tells": "Une personne s’est inscrite sur la liste d’attente."
+      },
+      "user_cap_reached": {
+        "name": "Le plafond d’utilisateurs est atteint",
+        "tells": "Le plafond d’utilisateurs est atteint ; et quand il y a de nouveau de la place."
+      },
+      "roles_changed": {
+        "name": "Un rôle d’admin donné ou retiré",
+        "tells": "Un rôle de l’espace admin a été donné ou retiré."
+      },
+      "runs_failing": {
+        "name": "Des exécutions échouent d’affilée",
+        "tells": "Les exécutions planifiées d’un bot ont échoué d’affilée, et le bot est suspendu."
+      },
+      "bot_unreadable": {
+        "name": "Les réglages d’un bot sont illisibles",
+        "tells": "Cette version du service ne peut pas lire les réglages enregistrés d’un bot, qui n’a donc plus de planning."
+      },
+      "service_check_failed": {
+        "name": "Une clé ou le bot Telegram échoue au contrôle",
+        "tells": "Une clé propre au service ou son bot Telegram a échoué au contrôle ; et quand il le réussit de nouveau."
+      },
+      "service_key_near_cap": {
+        "name": "Une clé près de son plafond",
+        "tells": "Une clé du service a utilisé la plus grande part de son plafond ; et quand elle repasse sous l’avertissement."
+      },
+      "service_key_spent": {
+        "name": "Une clé a atteint son plafond",
+        "tells": "Une clé du service a utilisé tout son plafond ; et quand elle a de nouveau de la marge."
+      },
+      "runner_down": {
+        "name": "Un groupe d’exécuteurs n’a pas d’exécuteur",
+        "tells": "Les exécutions de ses bots attendent un exécuteur ; et quand un exécuteur est de retour."
+      },
+      "jobs_piling_up": {
+        "name": "Des tâches en échec s’accumulent",
+        "tells": "Des tâches en échec attendent dans les files ; et quand elles sont de nouveau peu nombreuses."
+      },
+      "free_tier_near_limit": {
+        "name": "Une offre gratuite près de sa limite",
+        "tells": "Une offre gratuite dont vit le service est presque épuisée ; et quand elle a de nouveau de la marge."
+      },
+      "services_down": {
+        "name": "Un service ou le site ne fonctionne pas",
+        "tells": "Un service du serveur ne tourne pas ou n’est pas sain, ou le site ne répond pas ; de nouveau après six heures, et quand tout refonctionne."
+      },
+      "backup_late": {
+        "name": "La sauvegarde est en retard",
+        "tells": "La dernière sauvegarde date de plus de 36 heures ; et quand une nouvelle est stockée."
+      },
+      "backup_failed": {
+        "name": "Une sauvegarde a échoué",
+        "tells": "Une sauvegarde n’a pas pu être stockée."
+      },
+      "disk_full": {
+        "name": "Le disque est presque plein",
+        "tells": "Le disque du serveur est plein à plus de 80 %, en rouge au-delà de 95 % ; et quand il ne l’est plus."
+      },
+      "certificate_ending": {
+        "name": "Le certificat n’a pas été renouvelé",
+        "tells": "Le certificat du site n’a pas été renouvelé à temps ; et quand il l’est."
+      },
+      "domain_ending": {
+        "name": "Le domaine expire bientôt",
+        "tells": "L’enregistrement du domaine se termine dans moins de 30 jours, en rouge dans moins de 7 ; et quand il est renouvelé."
+      },
+      "restart_wanted": {
+        "name": "Le serveur demande un redémarrage",
+        "tells": "Les mises à jour d’Ubuntu attendent un redémarrage du serveur ; et quand ce n’est plus le cas."
+      },
+      "deployed": {
+        "name": "Un déploiement a eu lieu",
+        "tells": "Une version a été déployée, ou le serveur est passé de l’attente au service. Le même commit redéployé avec de simples réglages nouveaux n’est pas signalé."
+      },
+      "deployment_failed": {
+        "name": "Un déploiement a échoué",
+        "tells": "Une version n’a pas été prise : la migration a échoué ou elle n’est pas devenue saine ; ce qui tourne maintenant est nommé."
+      },
+      "deployment_taken_back": {
+        "name": "Un déploiement a été annulé",
+        "tells": "Le serveur est revenu à la version précédente."
+      },
+      "site_not_answering": {
+        "name": "Le site ne répond pas (contrôle extérieur)",
+        "tells": "Le contrôle de GitHub, qui fonctionne même serveur éteint, constate que le site ne répond pas ; et quand il répond de nouveau."
+      }
+    }
   },
   "AdminMaintenance": {
     "stateTitle": "État",
@@ -3388,7 +3518,8 @@
       "fetcher_pause": "Serveur de récupération mis en pause ou remis au travail",
       "fetcher_secret": "Nouveau secret donné à un serveur de récupération",
       "fetcher_remove": "Serveur de récupération retiré",
-      "fetcher_reads": "Ce que lisent les serveurs de récupération enregistré"
+      "fetcher_reads": "Ce que lisent les serveurs de récupération enregistré",
+      "alarm_switch_set": "Type de message du chat d’alarme activé ou désactivé"
     }
   },
   "AdminPosts": {
@@ -4560,6 +4691,7 @@
           "not-fetcher": "Il répond, mais ce n’est pas un serveur de récupération.",
           "certificate-changed": "Son certificat n’est pas celui qu’il a prouvé lors de sa première vérification.",
           "certificate-unproven": "Il n’a pas pu prouver son certificat avec le secret, donc aucun n’est approuvé.",
+          "address-refused": "La connexion a abouti à cette machine elle-même ou à un service du serveur principal, quoi que dise son nom : rien n’a été envoyé.",
           "no-runner": "Aucun exécuteur n’a pris la vérification à temps : rien n’a été demandé au serveur."
         }
       },

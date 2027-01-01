@@ -4372,3 +4372,124 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** "In the new session I want to do the checks you prevented to launch and to continue flow 6, start and cut of 0.2.17 without asking me." It takes back the hold of the morning, and covers the eight tasks, the cut, the merge into `main` and the deployment of `0.2.17`, as for the two releases before it, and nothing after it
 - **Why another account:** the week of account 1 stands at 99%. The two timers for the runs of the evening were stopped at the owner's word; the run of 18:06 was seen published
 - **Left for the new session:** the [handoff](./flow-6-service-opened-to-everyone.handoff.md), rewritten for it · **Decided by:** owner
+
+### 2026-12-31 18:24 — running
+- **Session:** `local_8906bf5b-4419-412b-a156-cd6b14a233d2`, on account 1 of this Mac as the app names it (its week stands at 0%) · **Mode:** seamless · **Steps:** by waves, from row 70 to row 72, then stop: the flow ends with the cut of `0.2.17`
+- **By the owner, on 2026-12-31:** "Continue flow 6 by waves. [...] Without waiting for my restore, start 0.2.17 (I-243 to I-250), complete it and cut it, without asking me. The release is complete as planned, and I approve its merge into main and the deployment. Start new worker sessions without asking me. Do not start 0.3.0; I will ask for it myself."
+- **Usage before:** 5-hour 1% (resets 2026-12-31T21:10:00Z) · weekly 0% (resets 2027-01-05T07:00:00Z), plan Pro
+
+### 2026-12-31 18:24 — decision D0: the checks that were left are begun (16.12)
+- **The runs of the day so far:** 11:12 published in 3 minutes 37 seconds, 2 of 25 searches of Google News refused and answered at the second try, none left out; 18:06 published in 33 seconds, none refused, `sud.ua` 403 as known. The runner at 162 of 537 MB, the machine with 2.7 GB free, the five services healthy
+- **The backup of 2026-12-31 03:18 UTC is whole in the bucket:** 2,892,034 bytes, the size that the script wrote; so the lines "Failed to write container stdin" of its journal lose nothing
+- **The restore for the owner** was rehearsed on their machine with a key and a database made for it: the script restores with `SERVICE_RUNTIME=docker` and `host.docker.internal`
+- **Next:** 19:06, 20:09 and 21:09, looked at after the last; the night's backup after 05:20
+
+### 2026-12-31 18:24 — decision D0: wave 70 started before 16.12 is closed: I-243, I-244, I-246, I-247, I-248, I-249
+- **Why:** the command holds row 65 as the current one until the owner's restore; step 10v needs 10s alone, and the owner said not to wait
+- **Gate:** 17 SP, by the real cost of the rows before (4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point) about 77% and 11%: the row fits; row 71 (8 SP) is gated anew
+- **Held sessions, each waits for "Go:":** I-245 `local_7b706297-80a7-475e-a029-cc3552b6f044`, I-250 `local_9cf186c6-a1a5-4733-8741-6c542f8ad179`, the cut `local_87ebf16c-f791-4821-b8b4-969efc6b639b`
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-243
+- **Executor:** session · **Worker:** `local_16b15e63-2eda-4a96-b0c0-e149875e2aa4` (f6-r70-i-243) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus of what the public sees · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-244
+- **Executor:** session · **Worker:** `local_9a154a4a-be4f-4aa7-840b-8d242b462e09` (f6-r70-i-244) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-246
+- **Executor:** session · **Worker:** `local_d095a206-8c4d-4feb-83f1-8e6c3463ca69` (f6-r70-i-246) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus of the permissions · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-247
+- **Executor:** session · **Worker:** `local_83f9f0d6-4ee6-4fbb-a4f3-faf49382ab21` (f6-r70-i-247) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-248
+- **Executor:** session · **Worker:** `local_db8e3775-251e-4108-a6d5-01f7ee02c852` (f6-r70-i-248) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+
+### 2026-12-31 18:24 — step 10v started
+- **Unit:** I-249
+- **Executor:** session · **Worker:** `local_95b2b4c3-21c1-4986-bd4d-896d45d1e9a8` (f6-r70-i-249) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2026-12-31 18:27 — decision D0: a backup made by the server in AWS is restored (16.12)
+- **By the owner, on 2026-12-31:** "Can you run the commands yourself then"; so the orchestrator ran them on the owner's machine, with their command line of Oracle and their key of `age`, which was read there alone
+- **Done:** `quaerentor-20261231T031800Z.dump.age` (2,892,034 bytes) restored into a scratch Postgres that only this machine could reach: 3 users, 15 bots, 151 runs, 249 versions, as production had them at that minute, and 93 migrations. The container, its data and the copy of the file are removed
+- **For the guide:** the scratch database of section 7, step 7 is to listen on `127.0.0.1` alone (`-p 127.0.0.1:55432:5432`), since it holds the data of real users, and the check counts `users`, not `"User"`
+- **Left of 16.12:** the runs of 19:06, 20:09 and 21:09
+
+### 2026-12-31 20:17 — step 10v ended: partial
+- **Unit:** I-244
+- **Status:** done. #926, squash b03ba870, 21 checks green
+- **For the note of the release:** the deployment that brings `0.2.17` is run by the script of `0.2.16`, so it is told as before; the next one of the same commit is the first that is not told. No migration, no setting
+- **Deviation:** the checks ran four times, for `bots-library-auto-update.test.ts` alone; it is in I-250, and goes first there
+
+### 2026-12-31 21:32 — decision D0: the owner's machine crashed, and heavy runs go one at a time
+- **Found:** it restarted at 21:17, as on 2026-12-30 at 21:29; both reports name a watchdog timeout with 26 to 29 swap files and little swap space left. Five workers at their pushes, each with the whole tests, and Docker with 12 GB of the 32 are too much for it
+- **Lost:** nothing. The commits of I-243, I-246 to I-249 were in their worktrees; the five go on since 21:30
+- **Choice:** the pushes with the hook, the whole test runs and the end-to-end runs of all workers wait for one lock of the machine. The number of workers stays. Ten worktrees of ended units are cleared, 33.6 GB free before and 47.4 after; `flow-6-record` is kept, it has a change that is not committed
+- **For the procedure:** its six workers at once fit this machine only with such a lock · **Decided by:** orchestrator
+
+### 2026-12-31 21:32 — step 10t ended: done
+- **Unit:** 16.12
+- **Status:** done: the five runs of 2026-12-31 published, 98 searches of Google News with 2 refused and answered again; a backup of the new server restored. 25 data requests, most to one address, were stopped by the guard, as it should be
+
+### 2026-12-31 21:32 — step 10u ended: done
+- **Unit:** 16.13
+- **Status:** done; HSTS is I-254, not before 2027-01-07, outside this flow
+
+### 2026-12-31 21:32 — decision D0: row 71 waits for the reset of 23:10
+- **Gate:** 5-hour 71% (resets 23:10), weekly 10%: I-245 and I-250 (8 SP) do not fit beside the five that finish
+
+### 2026-12-31 21:46 — decision D0: the units of row 70 that are left finish one after another
+- **By the owner, on 2026-12-31:** "Can you pause some workers until others complete, because now all of them running tests concurrently and mac too loaded"
+- **Found:** the five pushes had begun before the word on the lock was read: load 68, 12.4 GB of swap in use, 24% of the memory free. I-243, I-246, I-247 and I-249 were stopped with their test runs, nothing of theirs is lost (all committed); then 74% free
+- **Choice:** the lock is dropped, since auto mode refused its script to the workers. The orchestrator gives each its turn by a message when the one before is merged: I-248, I-249, I-247, I-246, I-243. Row 71 the same way: one worker at its tests at a time · **Decided by:** owner (the pause), orchestrator (the order)
+
+### 2026-12-31 22:12 — step 10v ended: partial
+- **Unit:** I-248
+- **Status:** done. #927, squash f610e2c5 at 22:10, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** the page of a run opens before an older API, a list that the answer lacks is read as empty; seen by unit tests alone, not against a real older API
+
+### 2026-12-31 22:12 — decision D0: I-249 has the turn; the orchestrator stays in its session
+- **Usage:** 5-hour 77% (resets 23:10), weekly 11%
+- **The orchestrator's context** is at 57%, above the limit of 50%: it stays, since the notes of the workers come to the session that started them; what it knows is in this log, for a compaction or a new session · **Decided by:** orchestrator
+
+### 2026-12-31 22:14 — decision D0: I-249's push waits for the owner; I-245 starts before row 70 ends
+- **Found:** auto mode refused the push in I-249's session, since its turn had been stopped a while before and the word of another session does not count there as the owner's. The orchestrator does not push it in the worker's place. I-243, I-246 and I-247 were stopped the same way, so the same is to be expected; the owner is asked to say it in each of the four sessions
+- **Meanwhile:** I-245 (`local_7b706297-80a7-475e-a029-cc3552b6f044`) writes its code up to the push, with no whole test run: it needs I-244 alone, which is merged. Usage 5-hour 77% (resets 23:10), weekly 11% · **Decided by:** orchestrator
+
+### 2026-12-31 22:14 — step 10v started
+- **Unit:** I-245
+- **Executor:** session · **Worker:** `local_7b706297-80a7-475e-a029-cc3552b6f044` (f6-r71-i-245) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort, a review by Opus · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2026-12-31 22:40 — decision D0: I-245 is ready to push and waits for the reset of 23:10
+- **Built** at 6e67d88e, #931, reviewed by Opus with nothing that had to be mended; left: the whole tests, its integration and end-to-end specs, the rehearsal
+- **Gate:** 5-hour 91% of the 95% allowed (resets 23:10), weekly 12%
+- **I-249** still waits for the owner's word in its session · **Decided by:** orchestrator
+
+### 2026-12-31 22:48 — decision D3: I-245 goes on without waiting for the reset
+- **By the owner, on 2026-12-31:** "Do note wait for reset, continue now", at 91% of the 5-hour window, which resets at 23:10. It holds for this window; the stops of the flow stay as they are · **Decided by:** owner
+
+### 2026-12-31 23:58 — step 10v ended: partial
+- **Unit:** I-245
+- **Status:** done. #931, squash d9591667, 21 checks green, the tree of the merge equal to the head of the pull request; the review by Opus found nothing that had to be mended
+- **For the note of the release:** the migration `20270108120000_alarm_switches` (a table, and the permission `alarms.manage` for the super-admin alone); all kinds are on; the first deployment and the watch on GitHub send everything until they know the switches. After the deployment `state/alarm-switches` on the server holds an empty list of what is off, and the watch on GitHub is looked at once, since the name of its step that carries the copy is not proven
+- **Usage:** 5-hour 2% (resets 04:10), weekly 13%
+
+### 2026-12-31 23:58 — decision D0: I-250 has the turn; what I-243 and I-246 have to change
+- **Why:** the four stopped sessions still wait for the owner's word; I-250 needs none. The rest takes its mended tests in
+- **I-243:** its migration `20270108100000_public_channels` is now older than the newest on `develop`; it gets the stamp `20270108130000` before its push
+- **I-246:** adds the page "Alarm chat" and its seven anchors, listed in the log of I-245 · **Decided by:** orchestrator
+
+### 2026-12-31 23:58 — step 10v started
+- **Unit:** I-250
+- **Executor:** session · **Worker:** `local_9cf186c6-a1a5-4733-8741-6c542f8ad179` (f6-r71-i-250) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 01:45 — decision D0: I-250 goes on after a network error
+- Its turn ended with "connection refused" of the model's address; resumed in its own session at the owner's word. Nothing was changed in its worktree yet · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D3: after `0.2.17` the acceptance is closed and flow 3 begins
+- **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." 16.9 and 21.17, in flow 3 since 2026-12-31, are closed by that word after the deployment of `0.2.17`; what nobody has looked at is listed when they are closed
+- **Follows:** the orchestrator goes on to flow 3 up to the cut of `0.3.0`, and then stops · **Decided by:** owner

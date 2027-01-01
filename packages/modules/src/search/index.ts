@@ -42,6 +42,7 @@ export {
   PrismaFetchingServers
 } from './infrastructure/outside/prisma-fetching-servers.js'
 export { checkFetchingServer } from './infrastructure/outside/fetcher-check.js'
+export { ownMachine, resolveAll } from './infrastructure/outside/fetcher-address.js'
 export { serverCounted } from './application/counting-observer.js'
 export { FETCHING_KEPT_MS, FetchingChoice } from './application/fetching-choice.js'
 export { TransportUnavailable } from './application/outside-transport.js'

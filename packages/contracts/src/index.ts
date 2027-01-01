@@ -243,6 +243,28 @@ export {
   type NotificationSettings
 } from './notifications/settings.js'
 export {
+  ALARM_KIND_IDS,
+  ALARM_KINDS,
+  ALARM_SENDER,
+  ALARM_SEVERITY,
+  ALARM_SUBJECT,
+  alarmKindOf,
+  alarmKindSchema,
+  alarmSwitchSchema,
+  alarmSwitchesOffSchema,
+  alarmSwitchesSchema,
+  setAlarmSwitchSchema,
+  type AlarmKind,
+  type AlarmKindEntry,
+  type AlarmSender,
+  type AlarmSeverity,
+  type AlarmSubject,
+  type AlarmSwitch,
+  type AlarmSwitches,
+  type AlarmSwitchesOff,
+  type SetAlarmSwitch
+} from './notifications/alarm-kinds.js'
+export {
   ADMIN_WATCH_TASK,
   adminWatchJobSchema,
   adminWatchQueue,

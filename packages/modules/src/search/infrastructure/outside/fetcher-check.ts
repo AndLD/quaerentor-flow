@@ -8,6 +8,7 @@ import {
 } from '@quaerentor/kernel'
 import { TransportUnavailable, UNAVAILABLE } from '../../application/outside-transport.js'
 import { fetcherSecretPlace, type FetchingSnapshot } from '../../domain/fetching-servers.js'
+import type { ConnectionGuard } from './fetcher-address.js'
 import { proveCertificate } from './fetcher-tls.js'
 import { RemoteGuardedFetcher } from './remote-guarded-fetcher.js'
 
@@ -25,6 +26,8 @@ export interface FetcherCheckParts {
   /** Where what the check saw is kept for the page of the admins, beside what the requests see (28.5). */
   readonly states?: FetcherStates
   readonly log: Pick<Logger, 'warn'>
+  /** Judges the remote address of every connection of the check (I-247): the tests give their own. */
+  readonly guard?: ConnectionGuard
 }
 
 /**
@@ -47,18 +50,19 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
   const { address } = server
   const read = { address, sealedSecret: server.sealedSecret }
   const onTls = new URL(address).protocol === 'https:'
+  const guarded = parts.guard === undefined ? {} : { guard: parts.guard }
   let pinned = server.certificateFingerprint ?? undefined
   let newPin: string | undefined
   try {
     if (onTls && (pinned === undefined || ask.trustNewCertificate)) {
-      const proof = await proveCertificate(address, secret)
+      const proof = await proveCertificate(address, secret, undefined, undefined, parts.guard)
       if (proof.kind === 'wrong-secret') return seen(parts, server.name, FETCHER_CHECK_OUTCOME.WrongSecret)
       if (proof.kind === 'not-fetcher') return seen(parts, server.name, FETCHER_CHECK_OUTCOME.NotFetcher)
       if (proof.kind === 'unproven') {
         // With no pin to keep, a certificate of an authority that Node trusts is still a way: the same check as before 28.10
         if (pinned !== undefined)
           return seen(parts, server.name, FETCHER_CHECK_OUTCOME.CertificateUnproven, proof.detail)
-        await new RemoteGuardedFetcher({ address, secret }).ready().catch((error: unknown) => {
+        await new RemoteGuardedFetcher({ address, secret, ...guarded }).ready().catch((error: unknown) => {
           throw error instanceof TransportUnavailable && error.kind === UNAVAILABLE.Certificate
             ? new TransportUnavailable(address, proof.detail, false, UNAVAILABLE.Certificate)
             : error
@@ -70,7 +74,12 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
       newPin = proof.fingerprint
       pinned = proof.fingerprint
     }
-    await new RemoteGuardedFetcher({ address, secret, ...(pinned !== undefined && { fingerprint: pinned }) }).ready()
+    await new RemoteGuardedFetcher({
+      address,
+      secret,
+      ...guarded,
+      ...(pinned !== undefined && { fingerprint: pinned })
+    }).ready()
   } catch (error) {
     // Whatever else goes wrong is the caller's to say: the door's handler tells that the check failed
     if (!(error instanceof TransportUnavailable)) throw error
@@ -81,6 +90,7 @@ export async function checkFetchingServer(parts: FetcherCheckParts, ask: Fetcher
         pinned !== undefined && newPin === undefined
           ? FETCHER_CHECK_OUTCOME.CertificateChanged
           : FETCHER_CHECK_OUTCOME.CertificateUnproven,
+      [UNAVAILABLE.Address]: FETCHER_CHECK_OUTCOME.AddressRefused,
       [UNAVAILABLE.Full]: FETCHER_CHECK_OUTCOME.Ok,
       [UNAVAILABLE.Connection]: FETCHER_CHECK_OUTCOME.NoAnswer
     }[error.kind]

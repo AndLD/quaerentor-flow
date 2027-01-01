@@ -16,6 +16,7 @@ const WORKFLOW = readFileSync(new URL('../.github/workflows/site-watch.yml', imp
 const CURL = `#!/bin/sh
 case "$*" in
   *--config*) echo "message $*" >>"$FAKE_LOG"; cat >/dev/null; [ -z "\${FAKE_ALARM_FAIL:-}" ] || exit 22 ;;
+  *alarm-switches*) echo "switches $*" >>"$FAKE_LOG"; [ -z "\${FAKE_SWITCHES_DOWN:-}" ] || exit 22; printf '%s' "\${FAKE_SWITCHES:-}" ;;
   *) echo "look $*" >>"$FAKE_LOG"; [ "$(grep -c '^look ' "$FAKE_LOG")" -gt "\${FAKE_LOST:-0}" ] || exit 22 ;;
 esac
 `
@@ -54,7 +55,7 @@ describe('the outside check of the site', () => {
     for (const lost of ['0', '1']) {
       assert.equal(watch({ FAKE_LOST: lost }).status, 0)
       assert.equal(lines('message ').length, 0)
-      assert.equal(output(), 'told=up\nanswers=yes\n')
+      assert.equal(output(), 'told=up\nanswers=yes\nswitches=unknown\n')
     }
   })
 
@@ -67,26 +68,92 @@ describe('the outside check of the site', () => {
       /text=🔴 ALARM outside check: https:\/\/example\.com\/api\/ready does not answer/
     )
     assert.doesNotMatch(lines('message ')[0], /secret-token/)
-    assert.equal(output(), 'told=down\nanswers=no\n')
+    assert.equal(output(), 'told=down\nanswers=no\nswitches=unknown\n')
 
     assert.equal(watch({ FAKE_LOST: '9', WAS: 'down' }).status, 0)
     assert.equal(lines('message ').length, 0)
-    assert.equal(output(), 'told=down\nanswers=no\n')
+    assert.equal(output(), 'told=down\nanswers=no\nswitches=unknown\n')
 
     assert.equal(watch({ WAS: 'down' }).status, 0)
     assert.match(lines('message ')[0], /text=🟢 OK outside check: .* answers again/)
-    assert.equal(output(), 'told=up\nanswers=yes\n')
+    assert.equal(output(), 'told=up\nanswers=yes\nswitches=unknown\n')
   })
 
   it('keeps what the chat was told when a message does not go, so that the next run tells it', () => {
     const red = watch({ FAKE_LOST: '9', FAKE_ALARM_FAIL: '1' })
     assert.equal(red.status, 1)
-    assert.equal(output(), 'told=up\nanswers=no\n')
+    assert.equal(output(), 'told=up\nanswers=no\nswitches=unknown\n')
 
     const green = watch({ WAS: 'down', FAKE_ALARM_FAIL: '1' })
     assert.equal(green.status, 1)
-    assert.equal(output(), 'told=down\nanswers=yes\n')
+    assert.equal(output(), 'told=down\nanswers=yes\nswitches=unknown\n')
     assert.doesNotMatch(red.stderr + green.stderr, /secret-token|100500/)
+  })
+
+  describe('the switches of the alarm chat (I-245)', () => {
+    const OFF = (...kinds) => JSON.stringify({ off: kinds })
+
+    it('asks the site for them only when it answers, and hands on what it read: the names that are off, or a dash', () => {
+      assert.equal(watch({ FAKE_SWITCHES: OFF('disk_full', 'site_not_answering') }).status, 0)
+      assert.match(lines('switches ')[0], /https:\/\/example\.com\/api\/alarm-switches/)
+      assert.match(output(), /switches=disk_full,site_not_answering\n$/)
+
+      watch({ FAKE_SWITCHES: OFF() })
+      assert.match(output(), /switches=-\n$/)
+
+      watch({ FAKE_LOST: '9', FAKE_SWITCHES: OFF('disk_full') })
+      assert.equal(lines('switches ').length, 0)
+    })
+
+    it('keeps the copy it was given when the site does not answer or answers what is not the list', () => {
+      watch({ SWITCHES: 'disk_full', FAKE_SWITCHES_DOWN: '1' })
+      assert.match(output(), /switches=disk_full\n$/)
+      watch({ SWITCHES: 'disk_full', FAKE_SWITCHES: '<html>maintenance</html>' })
+      assert.match(output(), /switches=disk_full\n$/)
+      watch({ SWITCHES: 'disk_full', FAKE_LOST: '9' })
+      assert.match(output(), /switches=disk_full\n$/)
+    })
+
+    it('tells nothing of the site while its kind is off, by what it read or by its copy, and leaves what the chat holds', () => {
+      const down = watch({ FAKE_LOST: '9', FAKE_SWITCHES: OFF() })
+      assert.equal(lines('message ').length, 1)
+      assert.equal(down.status, 0)
+
+      // Off by the copy, the site not answering: no red
+      assert.equal(watch({ FAKE_LOST: '9', SWITCHES: 'site_not_answering' }).status, 0)
+      assert.equal(lines('message ').length, 0)
+      assert.match(output(), /^told=up\nanswers=no\n/)
+
+      // Off by what it reads, the site back: no green, and WAS stays down
+      const back = watch({ WAS: 'down', FAKE_SWITCHES: OFF('site_not_answering') })
+      assert.equal(lines('message ').length, 0)
+      assert.match(output(), /^told=down\nanswers=yes\n/)
+      assert.match(back.stdout, /the kind site_not_answering is switched off/)
+    })
+
+    it('tells at the next run what goes on when the kind is switched on again', () => {
+      watch({ FAKE_LOST: '9', SWITCHES: 'site_not_answering' })
+      assert.equal(lines('message ').length, 0)
+
+      watch({ FAKE_LOST: '9', SWITCHES: '-' })
+
+      assert.equal(lines('message ').length, 1)
+      assert.match(output(), /^told=down\nanswers=no\n/)
+    })
+
+    it('takes no answer of several lines for the list, though one of its lines is one, and writes nothing of it to the output', () => {
+      watch({ FAKE_SWITCHES: `${OFF('disk_full')}\ntold=down` })
+
+      assert.equal(output(), 'told=up\nanswers=yes\nswitches=unknown\n')
+    })
+
+    it('sends when there is no copy, or one that cannot be read', () => {
+      for (const SWITCHES of ['unknown', 'site_not_answering;rm', '{"off":[]}', '']) {
+        watch({ FAKE_LOST: '9', SWITCHES })
+        assert.equal(lines('message ').length, 1, SWITCHES)
+        assert.match(output(), /switches=unknown\n$/)
+      }
+    })
   })
 
   it('fails with the names of the settings that are missing, never their values, and asks nothing', () => {
@@ -114,6 +181,8 @@ describe('the outside check of the site', () => {
     for (const state of ['down', 'up']) {
       assert.ok(WORKFLOW.includes(`- name: The chat holds the site as ${state}\n`), state)
     }
+    // And the one that holds the copy of the switches, whose name is made of it
+    assert.ok(WORKFLOW.includes('- name: The copy of the switches is ${{ steps.ask.outputs.switches }}\n'))
   })
 
   // The workflow's own step, against a stand-in for gh: run ids newest first in RUNS, the steps of run N in the file steps-N
@@ -148,9 +217,15 @@ esac
       return output()
     }
 
-    assert.equal(was(''), 'was=up\n')
-    assert.equal(was('3 2 1'), 'was=down\n')
-    assert.equal(was('1 2'), 'was=up\n')
+    assert.equal(was(''), 'was=up\nswitches=unknown\n')
+    assert.equal(was('3 2 1'), 'was=down\nswitches=unknown\n')
+    assert.equal(was('1 2'), 'was=up\nswitches=unknown\n')
+
+    // The copy of the switches is the newest one that a run kept, whatever run held what the chat was told
+    steps(3, 'failure Ask the site', 'success The copy of the switches is disk_full,site_not_answering')
+    steps(2, 'success The chat holds the site as down', 'success The copy of the switches is -')
+    assert.equal(was('3 2 1'), 'was=down\nswitches=disk_full,site_not_answering\n')
+    assert.equal(was('2 1'), 'was=down\nswitches=-\n')
     assert.match(script, /branch=\$GITHUB_REF_NAME&/)
   })
 })

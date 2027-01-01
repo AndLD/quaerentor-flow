@@ -187,31 +187,35 @@ export interface MachineIdentity {
 
 const bare = (host: string): string => host.replace(/^\[|\]$/g, '').toLowerCase()
 
-/** Whether an address of a host is one that never leaves the machine or names no machine: loopback, unspecified, link-local, or one of the machine's own. */
+/**
+ * An address in one form, whatever the way it is written: no zone, lower case, IPv6 as a URL writes it, and an IPv4 address inside an IPv6 one (mapped `::ffff:127.0.0.1`,
+ * `::ffff:7f00:1`, the old `::127.0.0.1`, or through NAT64 `64:ff9b::7f00:1`) as the plain IPv4 one. A text that is no address is returned as it is, lower case.
+ */
+export function canonicalAddress(address: string): string {
+  const text = address
+    .replace(/%.*$/, '')
+    .replace(/^\[|\]$/g, '')
+    .toLowerCase()
+  if (isIP(text) !== 6) return text
+  const written = URL.parse(`http://[${text}]/`)?.hostname.replace(/^\[|\]$/g, '') ?? text
+  // `::1` has one group and is an IPv6 address of its own; two groups after the prefix are an IPv4 address
+  const inside = /^(?:::(?:ffff:)?|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(written)
+  if (inside?.[1] === undefined || inside[2] === undefined) return written
+  const high = Number.parseInt(inside[1], 16)
+  const low = Number.parseInt(inside[2], 16)
+  return `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`
+}
+
+/** Whether an address of a host is one that never leaves the machine or names no machine: loopback, unspecified, link-local, or one of the machine's own, in whatever way it is written. */
 export function isMachineAddress(address: string, machine: MachineIdentity): boolean {
-  const host = bare(address)
-  if (machine.addresses.has(host)) return true
+  const host = canonicalAddress(bare(address))
+  if (machine.addresses.has(host) || machine.addresses.has(bare(address))) return true
   const version = isIP(host)
   if (version === 4) {
     const [first = 0, second = 0] = host.split('.').map(Number)
     return first === 0 || first === 127 || (first === 169 && second === 254)
   }
-  if (version === 6) {
-    if (host === '::' || host === '::1') return true
-    if (/^fe[89ab]/.test(host)) return true
-    // An IPv4 address written in IPv6: the same machine when the IPv4 one is
-    const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(host)
-    if (dotted?.[1] !== undefined) return isMachineAddress(dotted[1], machine)
-    // The same, as a URL writes it: two groups of hexadecimal
-    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(host)
-    if (hex?.[1] === undefined || hex[2] === undefined) return false
-    const high = Number.parseInt(hex[1], 16)
-    const low = Number.parseInt(hex[2], 16)
-    return isMachineAddress(
-      `${String(high >> 8)}.${String(high & 255)}.${String(low >> 8)}.${String(low & 255)}`,
-      machine
-    )
-  }
+  if (version === 6) return host === '::' || host === '::1' || /^fe[89ab]/.test(host)
   return false
 }
 
