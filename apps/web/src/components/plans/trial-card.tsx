@@ -65,9 +65,9 @@ export function TrialCard({ trial, timeZone }: { trial: MyTrial | null; timeZone
         </section>
       )
     case TRIAL_STATE.Running:
-      return (
+      return trial.endsAt === null ? null : (
         <p role="status" data-testid="trial-running" className="rounded-lg border p-4 text-sm">
-          {t('running', { time: time(trial.endsAt ?? '') })}
+          {t('running', { time: time(trial.endsAt) })}
         </p>
       )
     case TRIAL_STATE.Used:
