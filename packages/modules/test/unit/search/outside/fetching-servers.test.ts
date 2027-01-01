@@ -211,4 +211,12 @@ describe('what 28.10 adds to the rules of the servers', () => {
     expect(isMachineAddress('203.0.113.9', machine)).toBe(false)
     expect(isMachineAddress('2001:db8::1', machine)).toBe(false)
   })
+
+  it('says the same of an IPv4 address of the machine written in IPv6 in any of its forms, which the text of an address may hold', () => {
+    for (const written of ['::ffff:127.0.0.1', '::ffff:7f00:1', '::7f00:1', '64:ff9b::7f00:1', '::ffff:a00:5']) {
+      expect(isMachineAddress(written, machine)).toBe(true)
+      expect(fetcherAddressProblem(`https://[${written}]`, machine)).toBe('address-machine')
+    }
+    expect(isMachineAddress('::ffff:cb00:7109', machine)).toBe(false)
+  })
 })

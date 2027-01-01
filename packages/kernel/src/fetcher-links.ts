@@ -15,6 +15,8 @@ export const FETCHER_CHECK_OUTCOME = {
   CertificateChanged: 'certificate-changed',
   /** It could not prove its certificate with the secret, so none is trusted. */
   CertificateUnproven: 'certificate-unproven',
+  /** The connection reached the machine itself or a service of the main server, whatever the name of the server says (I-247). */
+  AddressRefused: 'address-refused',
   /** No runner took the check in time: nothing was asked of the server. */
   NoRunner: 'no-runner'
 } as const
