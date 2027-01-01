@@ -103,7 +103,7 @@ describe('the legal pages through the API', () => {
     expect((await call(url, 'GET', '/account/legal')).status).toBe(401)
   })
 
-  it('ask a user who accepted the pages of 2026-12-25 for the privacy policy alone, and keep what they accepted (I-232)', async () => {
+  it('ask a user who accepted the pages of 2026-12-25 for both the terms and the privacy policy, and keep what they accepted (I-232, I-243)', async () => {
     const user = await signedIn(url, cognito, 'accepted.before@example.com')
     // What this user accepted when the terms and the policy were both of 2026-12-25
     await database.legalAcceptance.deleteMany({ where: { userId: user.id } })
@@ -117,7 +117,7 @@ describe('the legal pages through the API', () => {
         acceptedAt: new Date('2026-12-26T10:00:00Z')
       }))
     })
-    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2026-12-25', privacy: '2026-12-31' })
+    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2027-01-01', privacy: '2027-01-01' })
 
     const asked = legalAcceptanceSchema.parse(
       await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
@@ -129,8 +129,9 @@ describe('the legal pages through the API', () => {
     const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
     expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
       'privacy:2026-12-25',
-      'privacy:2026-12-31',
-      'terms:2026-12-25'
+      'privacy:2027-01-01',
+      'terms:2026-12-25',
+      'terms:2027-01-01'
     ])
   })
 
