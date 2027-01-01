@@ -1,6 +1,4 @@
 import { randomBytes } from 'node:crypto'
-import { lookup } from 'node:dns/promises'
-import { hostname, networkInterfaces } from 'node:os'
 import {
   type AddedFetchingServer,
   type AddFetchingServer,
@@ -33,6 +31,8 @@ import {
   FetchingUnread,
   isMachineAddress,
   isServerName,
+  ownMachine,
+  resolveAll,
   MAIN_SERVER_HOSTS,
   leaveNoSourceUnread,
   MAIN_SERVER,
@@ -81,27 +81,6 @@ export class ServerIsBusy extends Error {
   constructor(readonly open: number) {
     super(`the server has ${String(open)} requests that it has not finished`)
     this.name = 'ServerIsBusy'
-  }
-}
-
-/** The machine as it knows itself, read when asked: its name and the addresses of its interfaces. */
-export function ownMachine(): MachineIdentity {
-  return {
-    names: new Set([hostname().toLowerCase()]),
-    addresses: new Set(
-      Object.values(networkInterfaces())
-        .flat()
-        .flatMap((entry) => (entry === undefined ? [] : [entry.address.toLowerCase()]))
-    )
-  }
-}
-
-/** The addresses that a name resolves to, none for a name that does not resolve. */
-const resolveAll = async (host: string): Promise<string[]> => {
-  try {
-    return (await lookup(host, { all: true })).map(({ address }) => address)
-  } catch {
-    return []
   }
 }
 

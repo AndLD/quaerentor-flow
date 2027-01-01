@@ -4669,6 +4669,7 @@
           "not-fetcher": "Er antwortet, ist aber kein Abrufserver.",
           "certificate-changed": "Sein Zertifikat ist nicht das, das er bei der ersten Prüfung bewiesen hat.",
           "certificate-unproven": "Er konnte sein Zertifikat nicht mit dem Geheimnis beweisen, daher wird keinem vertraut.",
+          "address-refused": "Die Verbindung erreichte diese Maschine selbst oder einen Dienst des Hauptservers, was auch sein Name sagt: Es wurde nichts gesendet.",
           "no-runner": "Kein Runner hat die Prüfung rechtzeitig übernommen: Der Server wurde nichts gefragt."
         }
       },
