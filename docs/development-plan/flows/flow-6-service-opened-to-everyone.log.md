@@ -4511,3 +4511,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 04:26 — decision D0: the next worker starts without the owner's word
 - **By the owner, on 2027-01-01:** "start each next parallel running without waiting for my 'go on'"
 - **Choice:** one background wait for each running worker, since the app wakes the orchestrator only when none of its sessions works. Order as before: I-246, then I-243 · **Decided by:** owner
+
+### 2027-01-01 04:32 — decision D0: how many workers test at once
+- **By the owner, on 2027-01-01:** a whole row is written at once; while its units test and push, "up to 2-3 active workers in parallel max", and the rest wait
+- **Choice:** two, and a third only with more than 60% of the memory free and the swap under 2 GB; written in the handoff file of flow 3 · **Decided by:** owner (2 to 3), orchestrator (the limits)
