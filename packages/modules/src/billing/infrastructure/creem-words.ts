@@ -145,7 +145,11 @@ export function subscriptionOf(
   kind: GatewayEventKind | null = null,
   parts: CheckoutParts = {}
 ): GatewaySubscription {
-  const product = subscription.product ?? parts.product ?? null
+  // A checkout's subscription names its product by the id alone, and the checkout carries the product whole
+  const product =
+    typeof subscription.product === 'object' && subscription.product !== null
+      ? subscription.product
+      : (parts.product ?? subscription.product ?? null)
   const metadata = subscription.metadata ?? parts.metadata ?? null
   const checkoutId = metadata?.[CHECKOUT_ID_KEY]
   return {

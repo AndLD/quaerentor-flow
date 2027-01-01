@@ -1,0 +1,525 @@
+import { BUYING, PAYMENT_MODE, PLAN_PERIOD, type PlanPeriod, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import { EVENT_OUTCOME, type EventOutcome } from '../../src/billing/application/billing-store.js'
+import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
+import { GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
+import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
+import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
+import { END_REASON, isBigger, SMALLER_PLAN_LEAD_MS } from '../../src/billing/domain/subscription.js'
+import { type FakeDelivery, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
+import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
+import { MemoryBilling } from '../support/memory-billing.js'
+import { MemoryCatalog } from '../support/memory-catalog.js'
+import type { UserTagReader } from '../../src/user-tags/index.js'
+
+const ANN = { id: '00000000-0000-4000-8000-00000000000a', email: 'ann@example.com' }
+const BOB = { id: '00000000-0000-4000-8000-00000000000b', email: 'bob@example.com' }
+const ADMIN = '00000000-0000-4000-8000-0000000000aa'
+const START = new Date('2027-01-10T12:00:00Z')
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** The tags of the users, as the switch reads them. */
+class Tags implements UserTagReader {
+  private readonly tags: { id: string; title: string; colour: 'blue'; createdAt: string; updatedAt: string }[] = []
+  private readonly held = new Map<string, string[]>()
+
+  create(title: string): Promise<{ id: string }> {
+    const id = `00000000-0000-4000-8000-${String(this.tags.length + 1).padStart(12, '7')}`
+    this.tags.push({ id, title, colour: 'blue', createdAt: START.toISOString(), updatedAt: START.toISOString() })
+    return Promise.resolve({ id })
+  }
+
+  assign(userId: string, tagId: string): Promise<void> {
+    this.held.set(userId, [...(this.held.get(userId) ?? []), tagId])
+    return Promise.resolve()
+  }
+
+  tagsOf(userId: string): ReturnType<UserTagReader['tagsOf']> {
+    const ids = this.held.get(userId) ?? []
+    return Promise.resolve(this.tags.filter(({ id }) => ids.includes(id)) as never)
+  }
+
+  all(): ReturnType<UserTagReader['all']> {
+    return Promise.resolve(this.tags as never)
+  }
+}
+
+/** The subscriptions over a store, a fake gateway and a catalog in memory, and what a test drives them by. */
+interface Setup {
+  readonly subscriptions: Subscriptions
+  readonly store: MemoryBilling
+  readonly fake: FakePaymentGateway
+  readonly tags: Tags
+  readonly buying: BuyingSwitch
+  readonly warnings: string[]
+  readonly deliver: (delivery: FakeDelivery) => Promise<EventOutcome | null>
+  readonly open: () => Promise<void>
+  readonly buy: (planId?: string, period?: PlanPeriod) => Promise<string>
+  readonly later: (ms: number) => void
+}
+
+function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
+  let now = START
+  const clock = { now: () => now }
+  const store = new MemoryBilling()
+  const catalog = new MemoryCatalog([
+    { id: 'free', name: 'Free' },
+    { id: 'plus', name: 'Plus', prices: [300, 1800] },
+    { id: 'pro', name: 'Pro', prices: [700, 4200] }
+  ])
+  const prices = {
+    currentPrice: (planId: string, period: PlanPeriod): Promise<StoredPrice | null> =>
+      Promise.resolve(
+        catalog.prices.find((price) => price.planId === planId && price.period === period && !catalog.retired.has(price.id)) ??
+          null
+      ),
+    priceById: (id: string) => catalog.priceById(id)
+  }
+  const fake = new FakePaymentGateway(clock, 'secret')
+  for (const price of catalog.prices) fake.sell(price, price.amountCents)
+  const tags = new Tags()
+  const buying = new BuyingSwitch(store, tags, clock)
+  const warnings: string[] = []
+  let ids = 0
+  const subscriptions = new Subscriptions(
+    store,
+    options.gateway === 'none' ? new NoPaymentGateway() : fake,
+    prices,
+    buying,
+    { returnUrl: 'https://quaerentor.test/plans?checkout=done' },
+    clock,
+    () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
+    { warn: (message) => void warnings.push(message) }
+  )
+  /** The gateway's call reaches the route: stored, then handled. */
+  const deliver = async ({ body, headers }: FakeDelivery): Promise<EventOutcome | null> => {
+    const key = await subscriptions.receive(body, headers)
+    return subscriptions.handle(key)
+  }
+  const open = (): Promise<void> => store.saveBuying(BUYING.Everyone, null, ADMIN, START)
+  /** Ann buys a plan and pays it. */
+  const buy = async (planId = 'plus', period: PlanPeriod = PLAN_PERIOD.Month): Promise<string> => {
+    const checkout = await subscriptions.startCheckout(ANN, { planId, period })
+    if (!checkout.ok) throw new Error(checkout.error)
+    const checkoutId = fake.checkoutIds().at(-1) ?? ''
+    await deliver(fake.pay(checkoutId))
+    return fake.subscriptionOfCheckout(checkoutId)?.subscriptionId ?? ''
+  }
+  return {
+    subscriptions,
+    store,
+    fake,
+    tags,
+    buying,
+    warnings,
+    deliver,
+    open,
+    buy,
+    later: (ms: number): void => {
+      now = new Date(now.getTime() + ms)
+    }
+  }
+}
+
+describe('the switch of buying (task 17.3)', () => {
+  it('is closed before an admin sets it: the prices are shown and no checkout is made', async () => {
+    const { subscriptions, fake } = setup()
+
+    expect(await subscriptions.buyingStatus(ANN.id)).toMatchObject({ open: false })
+    expect(await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.BuyingClosed
+    })
+    expect(fake.calls).toEqual([])
+  })
+
+  it('opens for the people with the chosen tag only, and to no one who is not signed in', async () => {
+    const { subscriptions, tags, buying } = setup()
+    const tag = await tags.create('Early')
+    await tags.assign(ANN.id, tag.id)
+
+    expect(await buying.set({ position: BUYING.Tagged, tagId: tag.id }, ADMIN)).toMatchObject({ ok: true })
+
+    expect((await subscriptions.buyingStatus(ANN.id)).open).toBe(true)
+    expect((await subscriptions.buyingStatus(BOB.id)).open).toBe(false)
+    expect((await subscriptions.buyingStatus(null)).open).toBe(false)
+    expect((await subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Month })).ok).toBe(false)
+    expect((await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })).ok).toBe(true)
+  })
+
+  it('opens to everyone, signed in or not, and says where no payment is taken', async () => {
+    const { subscriptions, buying } = setup()
+
+    await buying.set({ position: BUYING.Everyone, tagId: null }, ADMIN)
+
+    const status = await subscriptions.buyingStatus(null)
+    expect(status.open).toBe(true)
+    expect(status.unpaidRegions).toEqual(expect.arrayContaining(['UA-43', 'UA-14', 'UA-09', 'UA-65', 'UA-23']))
+  })
+
+  it('refuses a tag that is not there, and tells the admin the tag, who set it and when', async () => {
+    const { buying, tags } = setup()
+    const tag = await tags.create('Reviewers')
+
+    expect(await buying.set({ position: BUYING.Tagged, tagId: '00000000-0000-4000-8000-0000000000ff' }, ADMIN)).toEqual({
+      ok: false,
+      error: 'tag-not-found'
+    })
+    await buying.set({ position: BUYING.Tagged, tagId: tag.id }, ADMIN)
+    expect(await buying.forAdmin()).toEqual({
+      position: BUYING.Tagged,
+      tag: { id: tag.id, title: 'Reviewers' },
+      changedAt: START.toISOString(),
+      changedBy: { id: ADMIN, email: null }
+    })
+  })
+})
+
+describe('the checkout (task 17.3)', () => {
+  it('is made at the current price, and its payment makes the subscription whose plan the user then has', async () => {
+    const { subscriptions, store, open, buy } = setup()
+    await open()
+
+    await buy('pro', PLAN_PERIOD.Year)
+
+    expect(store.only(ANN.id)).toMatchObject({
+      planId: 'pro',
+      period: PLAN_PERIOD.Year,
+      priceId: 'pro-year',
+      state: SUBSCRIPTION_STATE.Active,
+      mode: PAYMENT_MODE.Test,
+      gateway: 'fake'
+    })
+    expect(store.plans.get(ANN.id)).toBe('pro')
+    expect((await subscriptions.mine(ANN.id)).subscription).toMatchObject({ planId: 'pro', period: 'year', mode: 'test', next: null })
+  })
+
+  it('is refused to a user who holds a plan, for a plan with no price, and when the gateway refuses', async () => {
+    const { subscriptions, fake, open, buy, warnings } = setup()
+    await open()
+
+    expect((await subscriptions.startCheckout(ANN, { planId: 'free', period: PLAN_PERIOD.Month })).ok).toBe(false)
+    fake.refuseWith('down')
+    expect(await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.GatewayRefused
+    })
+    expect(warnings.join()).toContain('down')
+    fake.refuseWith(null)
+    await buy()
+    expect(await subscriptions.startCheckout(ANN, { planId: 'pro', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.SubscriptionExists
+    })
+  })
+
+  it('is refused with no gateway set, and nothing is sold', async () => {
+    const { subscriptions, open } = setup({ gateway: 'none' })
+    await open()
+
+    expect(await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.GatewayRefused
+    })
+    expect(subscriptions.hasGateway).toBe(false)
+  })
+
+  it('a subscription of no checkout of the service is kept aside, with no buyer', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    const subscriptionId = await buy()
+    store.subscriptions.clear()
+    store.checkouts.clear()
+
+    expect(await subscriptions.handle({ gateway: 'fake', id: 'none' })).toBeNull()
+    const renewal = fake.happen(subscriptionId, GATEWAY_EVENT.Paid)
+    const outcome = await subscriptions.handle(await subscriptions.receive(renewal.body, renewal.headers))
+
+    expect(outcome).toBe(EVENT_OUTCOME.NoBuyer)
+  })
+})
+
+describe('the webhooks (task 17.3)', () => {
+  it('renews a subscription: the period moves on, the plan stays', async () => {
+    const { fake, open, buy, deliver, store } = setup()
+    await open()
+    const id = await buy()
+    const first = store.only(ANN.id).periodEnd?.getTime() ?? 0
+
+    expect(await deliver(fake.happen(id, GATEWAY_EVENT.Paid))).toBe(EVENT_OUTCOME.Applied)
+
+    expect(store.only(ANN.id).periodEnd?.getTime()).toBe(first + 30 * DAY_MS)
+    expect(store.plans.get(ANN.id)).toBe('plus')
+  })
+
+  it('keeps the plan while a failed renewal is tried again, and drops to Free when the tries end', async () => {
+    const { fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy()
+
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.PaymentFailed))
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.PastDue)
+    expect(store.plans.get(ANN.id)).toBe('plus')
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.PaymentFailed))
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Paid))
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.PaymentFailed))
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Ended))
+
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Gateway })
+    expect(store.plans.get(ANN.id)).toBe('free')
+  })
+
+  it('keeps a cancelled plan to the end of the period, then drops to Free', async () => {
+    const { fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy()
+
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Cancelled))
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Ending)
+    expect(store.plans.get(ANN.id)).toBe('plus')
+    later(30 * DAY_MS)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Ended))
+    expect(store.plans.get(ANN.id)).toBe('free')
+  })
+
+  it.each([
+    [GATEWAY_EVENT.Refunded, END_REASON.Refund],
+    [GATEWAY_EVENT.Disputed, END_REASON.Dispute]
+  ] as const)('ends the paid plan at once on %s, and tells the gateway to cancel', async (kind, reason) => {
+    const { fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy()
+
+    later(1000)
+    await deliver(fake.happen(id, kind))
+
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: reason })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    expect(fake.calls.at(-1)).toBe('cancel now')
+  })
+
+  it('handles an event once, however often it comes', async () => {
+    const { fake, open, buy, subscriptions, store, later } = setup()
+    await open()
+    const id = await buy()
+    later(1000)
+    const delivery = fake.happen(id, GATEWAY_EVENT.Paid)
+
+    const key = await subscriptions.receive(delivery.body, delivery.headers)
+    expect(await subscriptions.handle(key)).toBe(EVENT_OUTCOME.Applied)
+    const once = store.only(ANN.id).periodEnd
+
+    expect(await subscriptions.receive(delivery.body, delivery.headers)).toEqual(key)
+    expect(await subscriptions.handle(key)).toBeNull()
+    expect(store.only(ANN.id).periodEnd).toEqual(once)
+    expect(store.events.size).toBe(2)
+  })
+
+  it('takes events in any order: an older one never undoes a newer one', async () => {
+    const { fake, open, buy, deliver, store, later } = setup()
+    await open()
+    const id = await buy()
+    later(60_000)
+    const failedBefore = fake.happen(id, GATEWAY_EVENT.PaymentFailed, new Date(START.getTime() + 30_000))
+    const endedAfter = fake.happen(id, GATEWAY_EVENT.Ended)
+
+    await deliver(endedAfter)
+    expect(await deliver(failedBefore)).toBe(EVENT_OUTCOME.Older)
+
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Ended)
+    expect(store.plans.get(ANN.id)).toBe('free')
+  })
+
+  it('makes the subscription from an event that comes before the checkout’s own', async () => {
+    const { subscriptions, fake, open, deliver, store, later } = setup()
+    await open()
+    await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const checkoutId = fake.checkoutIds()[0] ?? ''
+    const payment = fake.pay(checkoutId)
+    later(1000)
+    const renewal = fake.happen(fake.subscriptionOfCheckout(checkoutId)?.subscriptionId ?? '', GATEWAY_EVENT.Paid)
+
+    await deliver(renewal)
+    expect(await deliver(payment)).toBe(EVENT_OUTCOME.Older)
+
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+    expect(store.plans.get(ANN.id)).toBe('plus')
+  })
+
+  it('refuses a call whose signature does not hold, and stores nothing of it', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    const id = await buy()
+    const { body } = fake.happen(id, GATEWAY_EVENT.Ended)
+
+    await expect(subscriptions.receive(body, { 'fake-signature': 'f'.repeat(64) })).rejects.toThrow('signature')
+    expect(store.events.size).toBe(1)
+  })
+
+  it('leaves an event whose handling failed for the job, which takes it after a minute', async () => {
+    const { subscriptions, fake, open, buy, store, later } = setup()
+    await open()
+    const id = await buy()
+    later(1000)
+    const delivery = fake.happen(id, GATEWAY_EVENT.Cancelled)
+    await subscriptions.receive(delivery.body, delivery.headers)
+
+    await subscriptions.settle()
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+    later(61_000)
+    await subscriptions.settle()
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Ending)
+  })
+})
+
+describe('the changes of a plan (task 17.3)', () => {
+  it('orders the plans by the price of a month, and a year above a month of the same plan', () => {
+    expect(isBigger({ monthCents: 300, period: 'month' }, { monthCents: 700, period: 'month' })).toBe(true)
+    expect(isBigger({ monthCents: 300, period: 'month' }, { monthCents: 300, period: 'year' })).toBe(true)
+    expect(isBigger({ monthCents: 300, period: 'year' }, { monthCents: 700, period: 'month' })).toBe(true)
+    expect(isBigger({ monthCents: 300, period: 'year' }, { monthCents: 300, period: 'month' })).toBe(false)
+    expect(isBigger({ monthCents: 700, period: 'month' }, { monthCents: 300, period: 'year' })).toBe(false)
+  })
+
+  it('begins a bigger plan at once with the difference charged, and the limits follow', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy()
+
+    const changed = await subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Month })
+
+    expect(changed).toMatchObject({ ok: true, value: { subscription: { planId: 'pro', next: null } } })
+    expect(fake.calls.at(-1)).toBe('changePlan pro month difference')
+    expect(store.plans.get(ANN.id)).toBe('pro')
+  })
+
+  it('refuses a bigger plan while buying is closed, and a change while the subscription is ending', async () => {
+    const { subscriptions, store, open, buy } = setup()
+    await open()
+    await buy()
+    await store.saveBuying(BUYING.Closed, null, ADMIN, START)
+
+    expect(await subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Month })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.BuyingClosed
+    })
+    await subscriptions.cancel(ANN.id)
+    expect(await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Year })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.Busy
+    })
+    expect(await subscriptions.change(BOB.id, { planId: 'plus', period: PLAN_PERIOD.Year })).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+  })
+
+  it('waits with a smaller plan for the end of the paid period, asks it of the gateway with no charge just before, and may be taken back', async () => {
+    const { subscriptions, fake, open, buy, store, later, deliver } = setup()
+    await open()
+    const id = await buy('pro', PLAN_PERIOD.Month)
+
+    expect(await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })).toMatchObject({
+      ok: true,
+      value: { subscription: { planId: 'pro', next: { planId: 'plus', period: 'month' } } }
+    })
+    expect(store.plans.get(ANN.id)).toBe('pro')
+    await subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Month })
+    expect(store.only(ANN.id).nextPriceId).toBeNull()
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+
+    await subscriptions.settle()
+    expect(store.only(ANN.id).planId).toBe('pro')
+    later(30 * DAY_MS - SMALLER_PLAN_LEAD_MS + 60_000)
+    await subscriptions.settle()
+
+    expect(fake.calls.at(-1)).toBe('changePlan plus month none')
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'plus', nextPriceId: null })
+    expect(store.plans.get(ANN.id)).toBe('plus')
+    // The gateway's own word of the change that follows changes nothing more
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'plus', priceId: 'plus-month' })
+  })
+
+  it('keeps a waiting smaller plan when the gateway refuses it, for the next run', async () => {
+    const { subscriptions, fake, open, buy, store, later, warnings } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    later(30 * DAY_MS)
+    fake.refuseWith('down')
+
+    await subscriptions.settle()
+
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'pro', nextPriceId: 'plus-month' })
+    expect(warnings.join()).toContain('down')
+  })
+
+  it('a plan the gateway tells that the subscription does not pay becomes its price, the current one of that plan', async () => {
+    const { fake, open, buy, store, later, deliver } = setup()
+    await open()
+    const id = await buy('plus', PLAN_PERIOD.Month)
+    await fake.changePlan(id, { planId: 'pro', period: PLAN_PERIOD.Year }, 'difference')
+
+    later(1000)
+    await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
+
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'pro', period: 'year', priceId: 'pro-year' })
+    expect(store.plans.get(ANN.id)).toBe('pro')
+  })
+})
+
+describe('the cancellation (task 17.3)', () => {
+  it('ends at the end of the paid period, and asking again changes nothing', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy()
+
+    expect(await subscriptions.cancel(ANN.id)).toMatchObject({ ok: true, value: { subscription: { state: 'ending' } } })
+    expect(await subscriptions.cancel(ANN.id)).toMatchObject({ ok: true })
+    expect(fake.calls.filter((call) => call.startsWith('cancel'))).toEqual(['cancel periodEnd'])
+    expect(store.plans.get(ANN.id)).toBe('plus')
+    expect(await subscriptions.cancel(BOB.id)).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+  })
+
+  it('tells a refusal of the gateway and changes nothing', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy()
+    fake.refuseWith('down')
+
+    expect(await subscriptions.cancel(ANN.id)).toEqual({ ok: false, error: BILLING_REFUSAL.GatewayRefused })
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+  })
+
+  it('is at once when the account is deleted, and the account is on the Free plan', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy()
+
+    await subscriptions.endForDeletion(ANN.id)
+
+    expect(fake.calls.at(-1)).toBe('cancel now')
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Deletion })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    await subscriptions.endForDeletion(ANN.id)
+    expect(fake.calls.filter((call) => call === 'cancel now')).toHaveLength(1)
+  })
+
+  it('stops the deletion when the gateway refuses, and the subscription is kept', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy()
+    fake.refuseWith('down')
+
+    await expect(subscriptions.endForDeletion(ANN.id)).rejects.toBeInstanceOf(GatewayRefused)
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+  })
+})

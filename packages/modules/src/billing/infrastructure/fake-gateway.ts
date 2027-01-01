@@ -72,9 +72,7 @@ const STATE_AFTER: Partial<Record<GatewayEventKind, SubscriptionState>> = {
   [GATEWAY_EVENT.Paid]: SUBSCRIPTION_STATE.Active,
   [GATEWAY_EVENT.PaymentFailed]: SUBSCRIPTION_STATE.PastDue,
   [GATEWAY_EVENT.Cancelled]: SUBSCRIPTION_STATE.Ending,
-  [GATEWAY_EVENT.Ended]: SUBSCRIPTION_STATE.Ended,
-  [GATEWAY_EVENT.Refunded]: SUBSCRIPTION_STATE.Ended,
-  [GATEWAY_EVENT.Disputed]: SUBSCRIPTION_STATE.Ended
+  [GATEWAY_EVENT.Ended]: SUBSCRIPTION_STATE.Ended
 }
 
 interface FakeCheckout extends CheckoutToMake {
@@ -132,7 +130,7 @@ export class FakePaymentGateway implements PaymentGateway {
   changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription> {
     return this.guarded(`changePlan ${plan.planId} ${plan.period} ${charge}`, () => {
       if (!this.prices.has(keyOf(plan))) throw new GatewayRefused(`no product ${keyOf(plan)}`)
-      return this.put({ ...this.known(subscriptionId), plan })
+      return this.put({ ...this.known(subscriptionId), plan: { planId: plan.planId, period: plan.period } })
     })
   }
 

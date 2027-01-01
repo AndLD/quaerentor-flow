@@ -1,0 +1,221 @@
+import { PAYMENT_MODE, PLAN_PERIOD, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import { createHmac } from 'node:crypto'
+import { EventRefused, GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
+import { createPaymentGateway } from '../../src/billing/infrastructure/create-payment-gateway.js'
+import { CREEM_API_URL, CreemGateway } from '../../src/billing/infrastructure/creem-gateway.js'
+import { kindOfEvent, modeOf, planOfProductKey, productKeyOf } from '../../src/billing/infrastructure/creem-words.js'
+import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
+import { CreemStub } from '../support/creem-stub.js'
+
+// What is Creem's alone, beside the shared contract (payment-gateway-contract.test.ts). The shapes are those of the documentation, not recorded.
+
+const SECRET = 'whsec_creem'
+const NOW = new Date('2027-01-10T12:00:00Z')
+
+function creem(stub = new CreemStub(SECRET, () => NOW)): { gateway: CreemGateway; stub: CreemStub } {
+  return {
+    gateway: new CreemGateway(
+      { environment: PAYMENT_MODE.Test, apiKey: 'creem_test_key', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+      stub.send
+    ),
+    stub
+  }
+}
+
+const signed = (object: unknown, eventType: string): { body: Buffer; headers: Record<string, string> } => {
+  const body = Buffer.from(JSON.stringify({ id: 'evt_1', eventType, created_at: NOW.getTime(), object }))
+  return { body, headers: { 'creem-signature': createHmac('sha256', SECRET).update(body).digest('hex') } }
+}
+
+describe("Creem's adapter (task 17.3)", () => {
+  it('names a product by the key 17.1 fixed, and reads no plan from a key the service does not sell', () => {
+    expect(productKeyOf({ planId: 'plus', period: PLAN_PERIOD.Month })).toBe('plus-monthly')
+    expect(productKeyOf({ planId: 'pro', period: PLAN_PERIOD.Year })).toBe('pro-yearly')
+    expect(planOfProductKey('pro-yearly')).toEqual({ planId: 'pro', period: PLAN_PERIOD.Year })
+    for (const key of ['test-daily-small', 'plus', '', null, undefined, 'Plus-monthly'])
+      expect(planOfProductKey(key)).toBeNull()
+  })
+
+  it('takes the kinds of event it acts on, and any other as nothing to do', () => {
+    expect(kindOfEvent('subscription.expired')).toBe(GATEWAY_EVENT.PaymentFailed)
+    expect(kindOfEvent('subscription.unpaid')).toBe(GATEWAY_EVENT.Ended)
+    expect(kindOfEvent('subscription.paused')).toBe(GATEWAY_EVENT.Ended)
+    expect(kindOfEvent('subscription.trialing')).toBe(GATEWAY_EVENT.Other)
+    expect(kindOfEvent('credits.granted')).toBe(GATEWAY_EVENT.Other)
+  })
+
+  it('reads the mode of an object, and the environment when it has none', () => {
+    expect(modeOf('test', PAYMENT_MODE.Live)).toBe(PAYMENT_MODE.Test)
+    expect(modeOf('prod', PAYMENT_MODE.Test)).toBe(PAYMENT_MODE.Live)
+    expect(modeOf(undefined, PAYMENT_MODE.Live)).toBe(PAYMENT_MODE.Live)
+  })
+
+  it('answers at the address of its environment, with the key in its header', async () => {
+    const calls: { url: string; key: string | null }[] = []
+    const gateway = new CreemGateway(
+      { environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET },
+      (input, init) => {
+        calls.push({ url: input as string, key: new Headers(init?.headers).get('x-api-key') })
+        return Promise.resolve(new Response('{"message":"nope"}', { status: 404 }))
+      }
+    )
+
+    expect(await gateway.readSubscription('sub_1')).toBeNull()
+    expect(calls).toEqual([{ url: `${CREEM_API_URL.test}/v1/subscriptions?subscription_id=sub_1`, key: 'k' }])
+    expect(CREEM_API_URL.live).toBe('https://api.creem.io')
+  })
+
+  it('knows a price when the store sells that product at that amount, and refuses another with what to change first', async () => {
+    const { gateway } = creem()
+    const price = { priceId: 'p1', planId: 'plus', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' }
+
+    expect(await gateway.makePrice(price)).toEqual({ gateway: 'creem', gatewayPriceId: 'prod_plus_monthly' })
+    await expect(gateway.makePrice({ ...price, amountCents: 400 })).rejects.toThrow('creem.catalog.json')
+    await expect(gateway.makePrice({ ...price, planId: 'gold' })).rejects.toThrow('no product gold-monthly')
+  })
+
+  it('sends the checkout with the service’s id as the request id and in the metadata, and the buyer’s email', async () => {
+    const { gateway, stub } = creem()
+
+    await gateway.startCheckout({
+      checkoutId: 'c1',
+      planId: 'pro',
+      period: PLAN_PERIOD.Year,
+      amountCents: 4200,
+      currency: 'USD',
+      email: 'ann@example.com',
+      returnUrl: 'https://quaerentor.test/plans'
+    })
+
+    expect(stub.calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/checkouts',
+      body: {
+        request_id: 'c1',
+        product_id: 'prod_pro_yearly',
+        customer: { email: 'ann@example.com' },
+        success_url: 'https://quaerentor.test/plans',
+        metadata: { checkoutId: 'c1' }
+      }
+    })
+  })
+
+  it('tells what Creem refused, a failure to reach it, and an answer that is not JSON, as GatewayRefused', async () => {
+    const { gateway, stub } = creem()
+    stub.failNext = { status: 402, message: 'subscription_change_payment_declined' }
+    await expect(gateway.readSubscription('x')).rejects.toThrow('402: subscription_change_payment_declined')
+
+    const unreachable = new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+      Promise.reject(new Error('ECONNREFUSED'))
+    )
+    await expect(unreachable.readSubscription('x')).rejects.toBeInstanceOf(GatewayRefused)
+    const silent = new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+      Promise.resolve(new Response('<html>', { status: 200 }))
+    )
+    await expect(silent.readSubscription('x')).rejects.toThrow('no JSON')
+    const odd = new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+      Promise.resolve(new Response('{"what":1}', { status: 200 }))
+    )
+    await expect(odd.cancel('x', 'now')).rejects.toThrow('not a subscription')
+  })
+
+  it('asks for the changes and the cancellations in Creem’s words', async () => {
+    const { gateway, stub } = creem()
+    await gateway.startCheckout({
+      checkoutId: 'c2',
+      planId: 'plus',
+      period: PLAN_PERIOD.Month,
+      amountCents: 300,
+      currency: 'USD',
+      email: 'ann@example.com',
+      returnUrl: 'https://quaerentor.test/plans'
+    })
+    const { body, headers } = stub.pay('c2')
+    const subscriptionId = gateway.readEvent(body, headers).subscription?.subscriptionId ?? ''
+
+    await gateway.changePlan(subscriptionId, { planId: 'pro', period: PLAN_PERIOD.Month }, 'difference')
+    await gateway.changePlan(subscriptionId, { planId: 'plus', period: PLAN_PERIOD.Month }, 'none')
+    await gateway.cancel(subscriptionId, 'periodEnd')
+
+    expect(
+      stub.calls
+        .filter(({ method }) => method === 'POST')
+        .map(({ body: sent }) => sent)
+        .slice(1)
+    ).toEqual([
+      { product_id: 'prod_pro_monthly', update_behavior: 'proration-charge-immediately' },
+      { product_id: 'prod_plus_monthly', update_behavior: 'proration-none' },
+      { mode: 'scheduled', onExecute: 'cancel' }
+    ])
+  })
+
+  it('refuses a body that is not JSON or not an event even when signed, and any call while no secret is set', () => {
+    const { gateway } = creem()
+    const text = Buffer.from('not json')
+    const sign = (body: Buffer): Record<string, string> => ({
+      'creem-signature': createHmac('sha256', SECRET).update(body).digest('hex')
+    })
+
+    expect(() => gateway.readEvent(text, sign(text))).toThrow('not JSON')
+    const other = Buffer.from('{"hello":"world"}')
+    expect(() => gateway.readEvent(other, sign(other))).toThrow('not an event')
+    const unset = new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: '' })
+    expect(() => unset.readEvent(text, sign(text))).toThrow(EventRefused)
+  })
+
+  it('reads a subscription event whose product is an id alone with no plan, and one that concerns no subscription with none', () => {
+    const { gateway } = creem()
+
+    const bare = gateway.readEvent(
+      ...(Object.values(
+        signed(
+          { id: 'sub_1', status: 'past_due', product: 'prod_x', customer: 'cust_1', mode: 'test' },
+          'subscription.update'
+        )
+      ) as [Buffer, Record<string, string>])
+    )
+    expect(bare.subscription).toMatchObject({
+      subscriptionId: 'sub_1',
+      plan: null,
+      state: SUBSCRIPTION_STATE.PastDue,
+      customerId: 'cust_1',
+      checkoutId: null
+    })
+    const order = gateway.readEvent(
+      ...(Object.values(signed({ id: 'ch_1', object: 'checkout', order: {}, mode: 'test' }, 'checkout.completed')) as [
+        Buffer,
+        Record<string, string>
+      ])
+    )
+    expect(order.subscription).toBeNull()
+    const broken = gateway.readEvent(
+      ...(Object.values(signed({ status: 'active' }, 'subscription.paid')) as [Buffer, Record<string, string>])
+    )
+    expect(broken.subscription).toBeNull()
+  })
+})
+
+describe('the gateway of a deployment (task 17.3)', () => {
+  it('is Creem with both of its values, none with neither, and refused with one alone', () => {
+    expect(
+      createPaymentGateway({ CREEM_API_KEY: '', CREEM_WEBHOOK_SECRET: '', CREEM_ENVIRONMENT: 'test' })
+    ).toBeInstanceOf(NoPaymentGateway)
+    expect(
+      createPaymentGateway({ CREEM_API_KEY: 'k', CREEM_WEBHOOK_SECRET: 's', CREEM_ENVIRONMENT: 'live' })
+    ).toBeInstanceOf(CreemGateway)
+    expect(() =>
+      createPaymentGateway({ CREEM_API_KEY: 'k', CREEM_WEBHOOK_SECRET: '', CREEM_ENVIRONMENT: 'test' })
+    ).toThrow('together')
+  })
+
+  it('with none, makes no price, sells nothing and takes no call', async () => {
+    const none = new NoPaymentGateway()
+
+    expect(await none.makePrice()).toBeNull()
+    await expect(none.startCheckout()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.changePlan()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
+    expect(() => none.readEvent()).toThrow(EventRefused)
+  })
+})

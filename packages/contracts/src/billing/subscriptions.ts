@@ -16,7 +16,7 @@ export type BuyingPosition = z.infer<typeof buyingPositionSchema>
 export const setBuyingSchema = z
   .strictObject({ position: buyingPositionSchema, tagId: z.uuid().nullable() })
   .refine(({ position, tagId }) => (position === BUYING.Tagged) === (tagId !== null), {
-    message: 'a tag is named when, and only when, buying is open for a tag',
+    error: 'a tag is named when, and only when, buying is open for a tag',
     path: ['tagId']
   })
 

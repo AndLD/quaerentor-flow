@@ -33,6 +33,9 @@ import {
 } from './payment-gateway.js'
 import type { PlanCatalog, StoredPrice } from './plan-catalog.js'
 
+/** The plan and the period of a price, and nothing else of it, as the gateway is asked. */
+const planOf = ({ planId, period }: PlanAndPeriod): PlanAndPeriod => ({ planId, period })
+
 /** The token of `Subscriptions` among the providers. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
 
@@ -148,7 +151,7 @@ export class Subscriptions {
     if (!(await this.bigger(held, price))) return this.saved(held, { nextPriceId: price.id })
     if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
     try {
-      await this.gateway.changePlan(held.gatewaySubscriptionId, price, CHANGE_CHARGE.Difference)
+      await this.gateway.changePlan(held.gatewaySubscriptionId, planOf(price), CHANGE_CHARGE.Difference)
     } catch (error) {
       return this.refusedBy(error)
     }
@@ -239,7 +242,7 @@ export class Subscriptions {
     const next = await this.catalog.priceById(held.nextPriceId)
     if (next === null) return
     try {
-      await this.gateway.changePlan(held.gatewaySubscriptionId, next, CHANGE_CHARGE.None)
+      await this.gateway.changePlan(held.gatewaySubscriptionId, planOf(next), CHANGE_CHARGE.None)
     } catch (error) {
       this.warnings.warn(`The smaller plan of the subscription ${held.id} was not started: ${describeError(error)}`)
       return

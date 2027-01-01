@@ -5,6 +5,7 @@ import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@q
 import type { Database } from '@quaerentor/modules/database'
 import type { AddressLimit, ProxyTrust } from '@quaerentor/modules/http'
 import type { AlarmChannel } from '@quaerentor/modules/notifications'
+import type { PaymentGateway } from '@quaerentor/modules/billing'
 import type { Readiness } from './readiness.js'
 
 /** What the API's process makes at its start and its modules share. */
@@ -48,4 +49,6 @@ export interface ApiServices {
   readonly emailEventsSecret: string
   /** The ARN of the SNS topic whose messages the route of the events takes; set with the secret (I-180). */
   readonly emailEventsTopic: string
+  /** The payment gateway where its key is set, else one that sells nothing (record 0009, task 17.3). */
+  readonly gateway: PaymentGateway
 }
