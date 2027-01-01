@@ -117,7 +117,9 @@ describe('the page of test payments (task 17.15)', () => {
   })
 
   it('marks the test mode with the test cards, offers each plan and daily product with what it holds back, and sends the admin to the store', async () => {
-    const asked = stubApi({ 'POST /api/admin/billing/test/checkout': () => json({ url: 'https://creem.io/test/checkout/x' }) })
+    const asked = stubApi({
+      'POST /api/admin/billing/test/checkout': () => json({ url: 'https://creem.io/test/checkout/x' })
+    })
     const goTo = jest.spyOn(browser, 'goTo').mockImplementation(() => undefined)
     renderIn('en', <TestPaymentsPanel initial={NOTHING_YET} timeZone={ZONE} returned={false} />)
 

@@ -34,7 +34,16 @@ import { MemoryTrials } from '../support/memory-trials.js'
 const ADA = { id: '00000000-0000-4000-8000-0000000000ad', email: 'ada@example.com' }
 const NOW = new Date('2027-01-19T12:00:00Z')
 
-function setup(options: { store?: boolean } = {}) {
+interface Setup {
+  readonly payments: TestPayments
+  readonly fake: FakePaymentGateway
+  readonly billing: MemoryBilling
+  readonly trialStore: MemoryTrials
+  readonly pay: () => Promise<void>
+  readonly planOf: (userId: string) => string
+}
+
+function setup(options: { store?: boolean } = {}): Setup {
   const clock = { now: () => NOW }
   const billing = new MemoryBilling()
   const catalog = new MemoryCatalog([
@@ -83,7 +92,7 @@ function setup(options: { store?: boolean } = {}) {
           plans: ['free', 'plus', 'pro'].map((id) => {
             const month = catalog.prices.find((price) => price.planId === id && price.period === PLAN_PERIOD.Month)
             const year = catalog.prices.find((price) => price.planId === id && price.period === PLAN_PERIOD.Year)
-            const shown = (price: StoredPrice | undefined) =>
+            const shown = (price: StoredPrice | undefined): { amountCents: number; currency: 'USD' } | null =>
               price === undefined ? null : { amountCents: price.amountCents, currency: 'USD' as const }
             return { id, name: id, limits: PLANS.free, prices: { month: shown(month), year: shown(year) } }
           })
@@ -176,7 +185,7 @@ describe('the page of test payments (task 17.15)', () => {
   })
 
   it('says when no test store is set, and takes only the test store', () => {
-    expect(() =>
+    expect((): unknown =>
       Reflect.construct(TestPayments, [
         { mode: PAYMENT_MODE.Live },
         new MemoryBilling(),
@@ -255,14 +264,15 @@ describe('the routes of the page of test payments (task 17.15)', () => {
   })
 
   it('writes each action of the admin in the audit log, with what was asked and no target but their own test payments', () => {
-    const audited = (name: string, body: unknown) =>
+    const audited = (name: string, body: unknown): unknown =>
       auditedOf(Reflect.get(TestPaymentsController.prototype, name) as object)?.of({
         params: {},
         body,
         answer: undefined,
         note: {}
       })
-    const actionOf = (name: string) => auditedOf(Reflect.get(TestPaymentsController.prototype, name) as object)?.action
+    const actionOf = (name: string): string | undefined =>
+      auditedOf(Reflect.get(TestPaymentsController.prototype, name) as object)?.action
 
     expect(['checkout', 'change', 'cancel', 'end', 'sendEvent', 'startTrial'].map(actionOf)).toEqual([
       AUDIT_ACTION.TestCheckout,

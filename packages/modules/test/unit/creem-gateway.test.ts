@@ -299,7 +299,7 @@ describe('the gateways of a deployment (tasks 17.3, 17.15)', () => {
     const calls: string[] = []
     const original = globalThis.fetch
     globalThis.fetch = (input) => {
-      calls.push(String(input))
+      calls.push(input instanceof Request ? input.url : input.toString())
       return Promise.resolve(new Response('{}', { status: 404 }))
     }
     try {

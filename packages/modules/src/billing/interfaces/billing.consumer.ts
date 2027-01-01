@@ -51,12 +51,10 @@ export class BillingJobs implements OnApplicationBootstrap {
 
   /** The daily comparison of each store with its own subscriptions (17.12, 17.15): the live one first, and the test one whatever became of it. */
   private async compare(): Promise<void> {
-    const live = await this.comparison.compareAll().then(
-      () => null,
-      (error: unknown) => error
-    )
+    const failures: unknown[] = []
+    await this.comparison.compareAll().catch((error: unknown) => failures.push(error))
     await this.testComparison.compareAll()
-    if (live !== null) throw live
+    if (failures.length > 0) throw failures[0]
   }
 
   /**

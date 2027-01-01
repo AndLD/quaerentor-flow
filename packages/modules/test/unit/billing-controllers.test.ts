@@ -197,7 +197,7 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       }
     } as unknown as JobQueue
     const done: string[] = []
-    const settling = (store: string) =>
+    const settling = (store: string): Subscriptions =>
       subscriptionsThat({
         settle: () => {
           done.push(`settle ${store}`)

@@ -25,7 +25,7 @@ export const CREEM_PRODUCTS = [
   billing_type: 'recurring',
   status: 'active',
   tax_mode: 'inclusive',
-  mode: 'test' as Mode
+  mode: 'test'
 }))
 
 /** The mode a stub answers in: the test store's, or the live store's for the tests of the other mode. */

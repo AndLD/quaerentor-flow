@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import {
   adminBuyingSchema,
+  type AdminTestPayments,
   adminTestPaymentsSchema,
   AUDIT_ACTION,
   auditListSchema,
@@ -76,7 +77,7 @@ describe('the page of test payments and the test store’s webhook (task 17.15)'
     throw new Error('An event was not handled')
   }
 
-  const page = async (user: SignedInUser) =>
+  const page = async (user: SignedInUser): Promise<AdminTestPayments> =>
     adminTestPaymentsSchema.parse((await call(user, 'GET', '/admin/billing/test')).body)
   const planOf = async (user: SignedInUser): Promise<string | undefined> =>
     (await database.user.findUnique({ where: { id: user.id }, select: { plan: true } }))?.plan

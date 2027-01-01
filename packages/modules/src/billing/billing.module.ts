@@ -33,6 +33,7 @@ import {
 import { TEST_PAYMENTS, TestPayments } from './application/test-payments.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
 import { TRIALS, Trials } from './application/trials.js'
+import type { BillingScope } from './application/billing-store.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
@@ -72,7 +73,10 @@ export const createPlanCatalog = (
   )
 
 /** The part of the store that the subscriptions of a gateway's store read: its gateway and its mode (17.15). */
-const scopeOf = (gateway: PaymentGateway, mode: StoreSettings['mode']) => ({ gateway: gateway.name, mode })
+const scopeOf = (gateway: PaymentGateway, mode: StoreSettings['mode']): BillingScope => ({
+  gateway: gateway.name,
+  mode
+})
 
 /** The switch of buying over the store and the tags of the users (task 17.3); closed whatever it says with no live store (17.15). */
 export const createBuyingSwitch = (
