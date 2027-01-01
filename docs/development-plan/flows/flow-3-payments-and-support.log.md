@@ -240,3 +240,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 15:13 — decision D0: the empty claim of 17.7 was merged, its code comes by a new pull request
 - **What happened:** #948 was marked ready with auto-merge at 14:44, before its code was pushed. Its claim commit changes no file, so the tests were skipped, and a skipped check counts as passed; the host merged it at 15:11 as 4ac32285. `develop` is unchanged by it
 - **Choice:** the code goes through the whole hook and a new pull request from the same branch. The other workers keep theirs a draft until the code is pushed, and turn on auto-merge only when its tests have begun · **Decided by:** orchestrator
+
+### 2027-01-01 15:16 — step 3 started
+- **Unit:** 17.8
+- **Executor:** session · **Worker:** `local_cdf348e9-9570-4c48-b24c-2b2b054985ca` (f3-r5-17-8) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree, stacked on the branch of 17.7 · **Estimate:** 3 SP
+
+### 2027-01-01 15:16 — step 3 started
+- **Unit:** 17.9
+- **Executor:** session · **Worker:** `local_cd39224a-1c58-47b7-b0d1-b2a0d4ef8845` (f3-r5-17-9) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree, stacked on the branch of 17.4 · **Estimate:** 3 SP
+- **Before their row,** since what they need is built and only waits for its tests and its merge. 17.15 waits for 17.5 and 17.7. Usage at the start: 5-hour 52% (resets 19:10), weekly 40%
