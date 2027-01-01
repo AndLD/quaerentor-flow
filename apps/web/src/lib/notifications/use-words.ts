@@ -194,7 +194,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         managerDid !== undefined &&
         t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
       kind === 'account.plan_choice' &&
-        t('planChoiceLine', { bots: Number(bots ?? 0), topics: Number(topics ?? 0), items: Number(fixedItems ?? 0) }),
+        t('planChoiceLine', { bots: Number(bots), topics: Number(topics), items: Number(fixedItems) }),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,
