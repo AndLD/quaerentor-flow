@@ -3,7 +3,8 @@ import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/cont
 import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
 import { maskEmail } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
-import type { BotProfile } from '../../generated/prisma/client.js'
+import type { BotChannelPress, BotProfile } from '../../generated/prisma/client.js'
+import { chosenOf } from '../../bots-library/index.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
 
@@ -33,7 +34,8 @@ const ownParams = (kind: string, params: Record<string, string | number>): Recor
 /** A bot's public profile as the export gives it: what the user set and what they were told of; the pictures only as a yes or no, and no rule of the review. */
 const exportedProfile = (
   botId: string,
-  profile: BotProfile & { landing: readonly unknown[] }
+  profile: BotProfile & { landing: readonly unknown[] },
+  presses: readonly BotChannelPress[]
 ): NonNullable<DataExport['botProfiles']>[number] => ({
   botId,
   published: profile.published,
@@ -51,7 +53,17 @@ const exportedProfile = (
   review: profile.review,
   reviewReason: profile.reviewReason,
   reviewAskedAt: isoOrNull(profile.reviewAskedAt),
-  reviewedAt: isoOrNull(profile.reviewedAt)
+  reviewedAt: isoOrNull(profile.reviewedAt),
+  ...(chosenOf(profile.channels).length > 0 && {
+    channels: chosenOf(profile.channels).map(({ destinationId, name, link }) => ({ destinationId, name, link }))
+  }),
+  ...(presses.length > 0 && {
+    channelPresses: presses.map(({ destinationId, day, presses: count }) => ({
+      destinationId,
+      day: day.toISOString().slice(0, 10),
+      presses: count
+    }))
+  })
 })
 
 /**
@@ -117,6 +129,7 @@ export class PrismaDataExportReader implements DataExportReader {
             versions: { orderBy: { version: 'asc' } },
             draft: true,
             profile: { include: { landing: { select: { botId: true } } } },
+            channelPresses: { orderBy: [{ destinationId: 'asc' }, { day: 'asc' }] },
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
             apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } },
@@ -278,7 +291,9 @@ export class PrismaDataExportReader implements DataExportReader {
           }),
           // What the bots library keeps (task 25.9): the profiles, the likes, the copies and the right to publish; no picture, no name of another's bot
           ...(bots.some(({ profile }) => profile !== null) && {
-            botProfiles: bots.flatMap(({ id, profile }) => (profile === null ? [] : [exportedProfile(id, profile)]))
+            botProfiles: bots.flatMap(({ id, profile, channelPresses }) =>
+              profile === null ? [] : [exportedProfile(id, profile, channelPresses)]
+            )
           }),
           ...(user.botLikes.length > 0 && {
             botLikes: user.botLikes.map(({ botId, createdAt }) => ({ botId, likedAt: iso(createdAt) }))

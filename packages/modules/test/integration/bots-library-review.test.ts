@@ -1369,4 +1369,124 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect(await library.updateSnapshot(ANN, 'x')).toEqual({ ok: false, error: PROFILE_FAILURE.NotFound })
     })
   })
+
+  describe('a channel chosen for the public page (I-243)', () => {
+    const channels = [{ destinationId: 'main' }]
+    const shown = async (): Promise<string[]> =>
+      ((await library.publicBot(ANN_BOT))?.channels ?? []).map(({ id }) => id)
+
+    it('reaches the public with an update that nobody reads, where the review holds for the first publishing alone', async () => {
+      await setReview({ unpaid: true, unpaidUpdates: false, paid: true, paidUpdates: false, rules: [] })
+      await publish(ANN, ANN_BOT)
+      await approve(ANN_BOT)
+
+      expect(await library.update(ANN, ANN_BOT, { channels })).toMatchObject({
+        ok: true,
+        value: { snapshot: { differences: ['public-channels'] } }
+      })
+      expect(await shown()).toEqual([])
+      await library.updateSnapshot(ANN, ANN_BOT)
+
+      expect(await shown()).toEqual(['main'])
+    })
+
+    it('waits for the admin where updates are read: the public one stays as it was, the admin reads the channel and what it differs in, and it shows when they approve', async () => {
+      await setReview({ unpaid: false, unpaidUpdates: true, paid: false, paidUpdates: true, rules: [] })
+      await publish(ANN, ANN_BOT)
+      await library.update(ANN, ANN_BOT, { channels })
+
+      await library.updateSnapshot(ANN, ANN_BOT)
+
+      expect(await shown()).toEqual([])
+      const read = await library.reviewOf(ANN_BOT)
+      expect(read?.bot.channels.map(({ id }) => id)).toEqual(['main'])
+      expect(read?.differences).toEqual(['public-channels'])
+      // The admin who decides reads where the button leads, not the address of the service's button, which leads nowhere while the snapshot waits
+      expect(read?.bot.channels.map(({ join }) => join)).toEqual(['https://t.me/owner_channel'])
+
+      later(1)
+      expect(await approve(ANN_BOT)).toMatchObject({ ok: true })
+      expect(await shown()).toEqual(['main'])
+    })
+
+    it('is hidden at once while an update that takes it away waits for the admin, and shows again when the admin rejects that update', async () => {
+      await setReview({ unpaid: false, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
+      await publish(ANN, ANN_BOT)
+      await library.update(ANN, ANN_BOT, { channels })
+      await library.updateSnapshot(ANN, ANN_BOT)
+      expect(await shown()).toEqual(['main'])
+      await setReview({ unpaid: false, unpaidUpdates: true, paid: false, paidUpdates: true, rules: [] })
+
+      await library.update(ANN, ANN_BOT, { channels: [] })
+      expect(await shown()).toEqual([])
+      await library.update(ANN, ANN_BOT, { channels })
+
+      // Switching it on again shows it from the snapshot that stands, since the owner chose it once and nobody has read a change to it
+      expect(await shown()).toEqual(['main'])
+    })
+
+    it('is a change by hand when a channel that was out of live is put back after the snapshot was made, so that no automatic update shows it unread', async () => {
+      const store = new PrismaBotsLibraryStore(database)
+      const destinations = (mode: string): typeof ownerConfiguration.destinations =>
+        ownerConfiguration.destinations.map((destination) => ({ ...destination, mode })) as never
+      await library.update(ANN, ANN_BOT, { channels })
+      await bots.saveVersion(ANN, ANN_BOT, {
+        version: 1,
+        configuration: { ...ownerConfiguration, destinations: destinations('test') },
+        at: later(1)
+      })
+      await publish(ANN, ANN_BOT)
+      await approve(ANN_BOT)
+      const { version } = await database.bot.findUniqueOrThrow({ where: { id: ANN_BOT } })
+      expect(await store.changedByHandSince(ANN_BOT, version)).toBe(false)
+
+      await bots.saveVersion(ANN, ANN_BOT, {
+        version,
+        configuration: { ...ownerConfiguration, destinations: destinations('live') },
+        at: later(1)
+      })
+
+      expect(await store.changedByHandSince(ANN_BOT, version)).toBe(true)
+      expect(await shown()).toEqual([])
+    })
+
+    it('is not the channel that was chosen when its destination was given another address, until the update', async () => {
+      await publish(ANN, ANN_BOT)
+      await library.update(ANN, ANN_BOT, { channels })
+      await library.updateSnapshot(ANN, ANN_BOT)
+      expect(await shown()).toEqual(['main'])
+      await library.update(ANN, ANN_BOT, { channels: [] })
+      await bots.saveVersion(ANN, ANN_BOT, {
+        version: 1,
+        configuration: {
+          ...ownerConfiguration,
+          destinations: ownerConfiguration.destinations.map((destination) => ({
+            ...destination,
+            channel: '@another_channel_7'
+          }))
+        },
+        at: later(1)
+      })
+
+      await library.update(ANN, ANN_BOT, { channels })
+
+      expect(await shown()).toEqual([])
+      await library.updateSnapshot(ANN, ANN_BOT)
+      expect(await shown()).toEqual(['main'])
+    })
+
+    it('leaves a bot differing from its snapshot only when the public would see a change: another channel, another name, another link', async () => {
+      await publish(ANN, ANN_BOT)
+      await library.update(ANN, ANN_BOT, { channels })
+      await library.updateSnapshot(ANN, ANN_BOT)
+      const differences = async (): Promise<string[]> => {
+        const profile = await library.profileOf(ANN, ANN_BOT)
+        return profile.ok ? profile.value.snapshot.differences : []
+      }
+      expect(await differences()).toEqual([])
+
+      await library.update(ANN, ANN_BOT, { channels: [{ destinationId: 'main', name: 'The channel' }] })
+      expect(await differences()).toEqual(['public-channels'])
+    })
+  })
 })

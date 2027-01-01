@@ -7,6 +7,7 @@ import {
   type SnapshotStatus,
   type StoredSnapshot
 } from '../application/bots-library-store.js'
+import { snapshotChannelsOf } from '../application/public-channels.js'
 import { settingsOfStored } from '../application/snapshot-content.js'
 
 export interface SnapshotRow {
@@ -23,6 +24,7 @@ export interface SnapshotRow {
   readonly coverColor: string | null
   readonly settings: unknown
   readonly sources: unknown
+  readonly channels: unknown
 }
 
 export const colorOf = (color: string | null): CoverColor | null =>
@@ -52,7 +54,8 @@ export const EARLIER = {
   coverImageKey: null,
   coverColor: null,
   settings: {},
-  sources: []
+  sources: [],
+  channels: []
 } as const satisfies Prisma.BotSnapshotUpdateInput
 
 /** The columns of a snapshot that a read takes. */
@@ -69,7 +72,8 @@ export const SNAPSHOT_SELECT = {
   coverImageKey: true,
   coverColor: true,
   settings: true,
-  sources: true
+  sources: true,
+  channels: true
 } as const satisfies Prisma.BotSnapshotSelect
 
 export function snapshotOf(row: SnapshotRow): StoredSnapshot {
@@ -92,7 +96,8 @@ export function snapshotOf(row: SnapshotRow): StoredSnapshot {
             coverImageKey: row.coverImageKey,
             coverColor: colorOf(row.coverColor),
             settings,
-            sources: sources.data
+            sources: sources.data,
+            channels: snapshotChannelsOf(row.channels)
           }
   }
 }
