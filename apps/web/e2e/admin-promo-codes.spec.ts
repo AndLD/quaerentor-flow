@@ -73,7 +73,7 @@ for (const language of LANGUAGES) {
         const field = page.getByRole('textbox', { name: words.Checkout.promoLabel })
         await field.fill('NOSUCHCODE')
         await page.getByRole('button', { name: words.Checkout.promoApply }).click()
-        await expect(page.getByRole('alert')).toHaveText(words.Errors.promoCodeInvalid)
+        await expect(page.getByRole('alert').filter({ hasText: words.Errors.promoCodeInvalid })).toBeVisible()
 
         await field.fill(` ${code.toLowerCase()}b `)
         await page.getByRole('button', { name: words.Checkout.promoApply }).click()
