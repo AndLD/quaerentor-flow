@@ -4515,3 +4515,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 04:32 — decision D0: how many workers test at once
 - **By the owner, on 2027-01-01:** a whole row is written at once; while its units test and push, "up to 2-3 active workers in parallel max", and the rest wait
 - **Choice:** two, and a third only with more than 60% of the memory free and the swap under 2 GB; written in the handoff file of flow 3 · **Decided by:** owner (2 to 3), orchestrator (the limits)
+
+### 2027-01-01 05:08 — step 10v ended: partial
+- **Unit:** I-247
+- **Status:** done. #925, squash 0f638c72, merged at 05:07 Kyiv, 21 checks green, the tree of the merge equal to the head of the pull request
+- **Left open:** Caddy is on the host's network, so a name moved to the host's public address is stopped by the pinned certificate and not by this rule; the IPv6 cases of the integration tests pass silently on a machine with no IPv6, and whether CI has it was not looked at
+- **For the note of the release:** the address of a fetching server is judged at every connection, before the secret is sent; a refused one shows "address refused" in its check. No migration, nothing to do on going back
+
+### 2027-01-01 05:08 — decision D0: I-246 and I-243 have their turns beside I-250
+- **Why:** three at once, since 85% of the memory is free and the swap holds 0.3 GB. I-246 adds the page "Alarm chat" to its search; I-243 gives its migration the stamp `20270108130000` · **Decided by:** orchestrator
