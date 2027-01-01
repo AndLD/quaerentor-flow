@@ -94,7 +94,10 @@ for (const language of LANGUAGES) {
         await adminOf(page, language, ['buying.manage'])
         await page.goto(`/${language}/admin/buying`)
         await page.getByRole('radio', { name: words.AdminBuying.positions.closed.name }).check()
-        await page.getByRole('button', { name: words.AdminBuying.save }).click()
+        await page
+          .getByRole('region', { name: words.AdminBuying.title })
+          .getByRole('button', { name: words.AdminBuying.save })
+          .click()
         await expect(page.getByTestId('buying-now')).toHaveText(words.AdminBuying.now.closed)
       }
     })
