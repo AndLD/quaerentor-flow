@@ -4538,3 +4538,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** both say that no channel of a bot is ever shown, which is untrue from I-243 on for a channel that the owner of the bot chose to show
 - **Choice:** the untrue lines are changed in the six languages and both versions move to `2027-01-01`, so each of the three users accepts again, as the owner approved for `0.2.11` (I-232). The worker of I-243 does it. The owner sees the English and Ukrainian lines before the release, which does not wait for them
 - **Other way:** to ship the texts as they are; refused, since a privacy policy must not be false · **Decided by:** orchestrator (seamless), for the digest "review later"
+
+### 2027-01-01 07:09 — step 10v ended: partial
+- **Unit:** I-250
+- **Status:** merged. #932, squash d33461e2, 21 checks green, the tree of the merge equal to the head of the pull request. Its report comes after
+- **Left of the step:** I-246 (#929, its push with I-243 brought in is running) and the legal texts of I-243
