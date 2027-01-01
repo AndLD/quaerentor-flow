@@ -4551,3 +4551,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Left open:** no end-to-end test with a shared bot of each role; every browser gets the whole `Admin` namespace of the messages, also of a user who is no admin; `admin-audit.test.tsx` ("narrows to an action, an admin and an object") failed once under load, `landing-switches.spec.ts` (phone, en) once in a local run
 - **Correction:** `reader-invitation.spec.ts`, named on 2027-01-01 as not in I-250, is in it; its visits are mended by a second pull request, #935
 - **Left of the step:** #934 (the legal texts of I-243) and #935; then the cut
+
+### 2027-01-01 08:12 — step 10v ended: partial
+- **Unit:** I-243, the legal texts
+- **Status:** done. #934, squash ded56c5c, 21 checks green. The terms and the privacy policy stand at `2027-01-01`; the English and Ukrainian lines went to the owner at about 07:55
+- **For the note of the release:** every user accepts both again at the next visit, and once more after a way back and forth; on another day the cut moves the versions in eight places (the logs of I-242 and I-243)
+
+### 2027-01-01 08:12 — step 10w started
+- **Executor:** session · **Worker:** `local_87ebf16c-f791-4821-b8b4-969efc6b639b` (f6-r72-cut-0-2-17) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+- It reads and drafts while #935 (a test of I-250) is in CI, and makes `release/0.2.17` once that is merged
