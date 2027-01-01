@@ -12,7 +12,8 @@ import {
   isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
-import { alarmOf, endedAlarmOf } from './alarms.js'
+import type { AlarmSwitches } from './alarm-switches.js'
+import { alarmKindOfNotice, alarmOf, endedAlarmOf } from './alarms.js'
 import { permissionFor } from './audience.js'
 import type { WhoWants } from './notification-choices.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
@@ -25,6 +26,12 @@ export const NOTIFICATION_PAGE_SIZE = 20
 export const NOTIFICATION_AGE_DAYS = 90
 
 const DAY_MS = 86_400_000
+
+/** The name of the record that the chat has not heard the beginning of an alarm yet, since its kind was switched off while the alarm began (I-245). */
+const heldOf = (name: string): string => `chat-held:${name}`
+
+/** Every kind on: what a `Notifications` that was made with no switches holds. */
+const ALL_ON: Pick<AlarmSwitches, 'isOn'> = { isOn: () => Promise.resolve(true) }
 
 /** The params of an alarm that count something while it goes on. */
 const COUNTED: ReadonlySet<string> = new Set(['percent', 'failed'])
@@ -70,7 +77,9 @@ export class Notifications implements Notifier {
     private readonly newId: () => string,
     private readonly log: Logger,
     private readonly waitMs = NOTIFICATION_WAIT_MS,
-    private readonly troubleListeners: TroubleListeners = () => Promise.resolve([])
+    private readonly troubleListeners: TroubleListeners = () => Promise.resolve([]),
+    /** What an admin switched off in the alarm chat (I-245): the chat is not told of it, the bell and the emails still are. */
+    private readonly switches: Pick<AlarmSwitches, 'isOn'> = ALL_ON
   ) {}
 
   tell(userId: string, notice: Notice): Promise<void> {
@@ -85,10 +94,17 @@ export class Notifications implements Notifier {
     return this.within(
       this.attempt(notice, async () => {
         const at = this.clock.now()
-        if (!(await this.repository.beginAlarm(name, at))) return
+        if (!(await this.repository.beginAlarm(name, at))) return this.tellHeld(name, notice, at)
+        const chatOn = await this.chatIsOn(notice)
+        // The kind is off: the chat hears the alarm at the next look after it is switched on, if the alarm still goes on. The record comes first, so that
+        // a failure after it leaves the alarm held and never going on with nothing to tell the chat
+        const held = !chatOn && alarmOf(notice) !== undefined
+        if (held) await this.repository.beginAlarm(heldOf(name), at)
         // Admins who could not be told are told at the next look: the alarm is not recorded as going on
-        if (!(await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` })))
+        if (!(await this.toAdmins({ ...notice, key: `${name}:${at.toISOString()}` }, chatOn))) {
           await this.repository.endAlarm(name)
+          if (held) await this.repository.endAlarm(heldOf(name))
+        }
       })
     )
   }
@@ -97,15 +113,19 @@ export class Notifications implements Notifier {
     return this.within(
       this.attempt(notice, async () => {
         if (!(await this.repository.endAlarm(name))) return
+        // An alarm whose beginning the chat never heard has no end for it; one whose kind is off says none: the bell says it all the same
+        const held = await this.repository.endAlarm(heldOf(name))
         const text = endedAlarmOf(notice)
         if (text === undefined) return
         const at = this.clock.now()
-        try {
-          await this.post(this.newId(), text)
-        } catch (error) {
-          // Not said yet: it stays recorded, so that the next look says it, in the chat and in the bell alike
-          await this.repository.beginAlarm(name, at)
-          throw error
+        if (!held && (await this.chatIsOn(notice))) {
+          try {
+            await this.post(this.newId(), text)
+          } catch (error) {
+            // Not said yet: it stays recorded, so that the next look says it, in the chat and in the bell alike
+            await this.repository.beginAlarm(name, at)
+            throw error
+          }
         }
         // The bell of the admins who were told of the alarm says it too, once the chat has: a bell that fails does not say it again
         // What it counted (a share, a number of jobs) is not carried over: it was true while the alarm went on
@@ -175,14 +195,35 @@ export class Notifications implements Notifier {
     return this.repository.unread(userId)
   }
 
-  // The list and the chat are tried apart: a failure of one keeps nothing from the other
-  private async toAdmins(notice: Notice): Promise<boolean> {
+  /** Whether the chat is told of the notice's kind: a notice that the chat is never told of, and a kind that cannot be read, count as on. */
+  private async chatIsOn(notice: Notice): Promise<boolean> {
+    const kind = alarmKindOfNotice(notice)
+    return kind === undefined || (await this.switches.isOn(kind))
+  }
+
+  // An alarm that was going on while its kind was off, and whose kind is on now, is told to the chat at the look that finds it so
+  private async tellHeld(name: string, notice: Notice, at: Date): Promise<void> {
     const text = alarmOf(notice)
+    if (text === undefined || !(await this.chatIsOn(notice))) return
+    if (!(await this.repository.endAlarm(heldOf(name)))) return
+    try {
+      await this.post(`${name}:held:${at.toISOString()}`.replaceAll(':', '-'), text)
+    } catch (error) {
+      // Not told: the next look tells it
+      await this.repository.beginAlarm(heldOf(name), at)
+      throw error
+    }
+  }
+
+  // The list and the chat are tried apart: a failure of one keeps nothing from the other
+  private async toAdmins(notice: Notice, chatOn?: boolean): Promise<boolean> {
+    const text = alarmOf(notice)
+    const toChat = chatOn ?? (await this.chatIsOn(notice))
     const id = notice.key ?? this.newId()
     const done = await Promise.all([
       this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
       this.attempt(notice, async () => {
-        if (text !== undefined) await this.post(id, text)
+        if (text !== undefined && toChat) await this.post(id, text)
       })
     ])
     return done.every(Boolean)

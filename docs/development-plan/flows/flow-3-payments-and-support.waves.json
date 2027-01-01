@@ -1,0 +1,32 @@
+{
+  "flow": 3,
+  "waves": "on",
+  "rows": [
+    ["17.1"],
+    ["17.2"],
+    ["17.3", "17.10"],
+    ["17.4", "17.5", "17.6", "17.7", "17.12"],
+    ["17.8", "17.9", "17.15"],
+    ["17.14"],
+    ["4"],
+    ["5"],
+    ["5b"],
+    ["6"],
+    ["7"],
+    ["8"],
+    ["9"],
+    ["10"]
+  ],
+  "areas": {
+    "17.3": ["modules: subscriptions", "api: webhooks of the gateway", "web: checkout"],
+    "17.10": ["web: contact sales", "modules: custom plans"],
+    "17.4": ["modules: trial", "web: start of the trial"],
+    "17.5": ["modules: promo codes", "web: admin promo codes"],
+    "17.6": ["modules: free subscriptions", "web: admin free subscription of a user"],
+    "17.7": ["web: billing in the cabinet"],
+    "17.12": ["modules: comparison with the gateway"],
+    "17.8": ["modules: notices of billing", "web: admin subscriptions"],
+    "17.9": ["modules: a smaller plan", "web: choice of what stays"],
+    "17.15": ["modules: test payments", "web: admin test payments"]
+  }
+}

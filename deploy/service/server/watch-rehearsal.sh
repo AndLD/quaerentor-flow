@@ -25,6 +25,7 @@ cat >"$work/bin/curl" <<CURL
 #!/bin/sh
 case "\$*" in
   *--config*) cat >/dev/null; printf '%s\n' "\$*" >>"$work/alarms" ;;
+  *alarm-switches*) exit 22 ;;
   *) exec "$(command -v curl)" --insecure --resolve "$domain:443:127.0.0.1" "\$@" ;;
 esac
 CURL

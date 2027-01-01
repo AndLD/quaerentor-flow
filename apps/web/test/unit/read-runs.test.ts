@@ -18,7 +18,13 @@ describe('the runs of a bot, asked on the server', () => {
     mockGet.mockResolvedValueOnce(answer(200, { runs: [] })).mockResolvedValueOnce(answer(200, { topics: [] }))
 
     expect(await readRuns('b')).toEqual([])
-    expect(await readRun('b', 'r')).toEqual({ topics: [] })
+    expect(await readRun('b', 'r')).toEqual({
+      topics: [],
+      kept: [],
+      posts: [],
+      // A list that the answer does not hold is read as empty (I-248)
+      problems: { failedSources: [], searchesLeftOut: [], leftOutItems: [], footerFallbacks: [], channelsLeftOut: [] }
+    })
   })
 
   it('are nothing for a bot or a run that is not the visitor’s, and an error for an API that does not answer', async () => {

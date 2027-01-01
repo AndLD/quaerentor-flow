@@ -1,4 +1,4 @@
-import { BOT_STANDING, CONTENT_KEY, type Limits, PERMISSION } from '@quaerentor/contracts'
+import { ALARM_SUBJECT, BOT_STANDING, CONTENT_KEY, type Limits, PERMISSION } from '@quaerentor/contracts'
 import { ADMIN_PAGES } from '../../src/lib/admin/pages'
 import { ADMIN_ENTRIES, CABINET_ENTRIES, entryKey } from '../../src/lib/finder/catalog'
 import {
@@ -23,6 +23,7 @@ const LIMITS: Limits = {
   guestsPerBot: 2
 }
 
+const ALARM_SUBJECT_KEYS = Object.values(ALARM_SUBJECT)
 const own: BotOfUser = { id: 'own', name: 'Mine', access: BOT_STANDING.Owner }
 const cabinet = (rest: Partial<CabinetContext> = {}): CabinetContext => ({
   bots: [own],
@@ -40,6 +41,17 @@ describe('the cut of the admin area’s list (I-246)', () => {
     // Either permission of a page opens it, and both open the cards of the page that ask for none of their own
     expect(adminCut([PERMISSION.RolesManage]).map(entryKey)).toEqual(['admin', 'admin-roles'])
     expect(adminCut([PERMISSION.AdminsManage]).map(entryKey)).toEqual(['admin', 'admin-roles', 'admin-admins'])
+  })
+
+  it('offers the alarm chat and its seven cards to whoever holds alarms.manage, and to no one else (I-245)', () => {
+    const alarmKeys = ALARM_SUBJECT_KEYS.map((subject) => `admin-alarm-chat-subject-${subject}`)
+    expect(adminCut([PERMISSION.AlarmsManage]).map(entryKey)).toEqual(['admin', 'admin-alarm-chat', ...alarmKeys])
+    const others = Object.values(PERMISSION).filter((permission) => permission !== PERMISSION.AlarmsManage)
+    expect(
+      adminCut(others)
+        .map(entryKey)
+        .filter((key) => key.startsWith('admin-alarm-chat'))
+    ).toEqual([])
   })
 
   it('holds a card that asks for more to the permission of its own, not the page’s', () => {

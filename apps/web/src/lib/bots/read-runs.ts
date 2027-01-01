@@ -1,6 +1,7 @@
 import type { RunDetail, RunList } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
+import { runDetailOf } from './run-answer'
 
 /** The newest runs of a bot of the visitor, or nothing when the visitor has no such bot. */
 export async function readRuns(botId: string): Promise<RunList['runs'] | null> {
@@ -15,5 +16,5 @@ export async function readRun(botId: string, runId: string): Promise<RunDetail |
   const api = await createServerApi()
   const answer = await api.GET('/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
   if (answer.response.status === 404) return null
-  return answerOf(answer, 'a run')
+  return runDetailOf(await answerOf(answer, 'a run'))
 }

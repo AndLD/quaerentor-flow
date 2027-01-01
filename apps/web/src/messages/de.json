@@ -255,6 +255,11 @@
       "title": "Wartungsmodus",
       "lead": "Starten Sie sofort Wartungsarbeiten oder kündigen Sie sie für einen bestimmten Zeitpunkt an. Solange sie laufen, zeigt jede Seite der Website die Wartungsseite und die API lehnt Änderungen ab; der Admin-Bereich und die Anmeldung bleiben offen. Die Nutzer werden informiert, wenn sie angekündigt werden, beginnen, enden oder abgesagt werden."
     },
+    "alarmChat": "Alarmchat",
+    "alarmChatPage": {
+      "title": "Alarmchat",
+      "lead": "Alle Arten von Nachrichten, die in den Alarmchat der Admins in Telegram gehen. Schalten Sie eine Art aus, und ihr Beginn, ihre Erinnerung und ihr Ende gehen nicht mehr in den Chat. Die Glocke und die E-Mails der Admins behalten ihre eigenen Einstellungen. Zu Anfang ist alles an."
+    },
     "signupPage": {
       "title": "Registrierung",
       "lead": "Wer sich registrieren darf: die drei Schalter und die Wartenden. Eine Freigabe lässt eine Person an der Obergrenze vorbei ein."
@@ -1013,6 +1018,131 @@
     "making": "Wird sichtbar gemacht …",
     "cancel": "Abbrechen",
     "close": "Schließen"
+  },
+  "AdminAlarmChat": {
+    "allOn": "Alles ist an: Der Chat hört alles.",
+    "someOff": "Ausgeschaltete Arten: {count}.",
+    "subjects": {
+      "people": "Menschen",
+      "bots": "Bots",
+      "keys": "Die Schlüssel des Dienstes",
+      "capacity": "Kapazität und Warteschlangen",
+      "server": "Der Server",
+      "deployment": "Bereitstellungen",
+      "website": "Die Website und ihre Adresse"
+    },
+    "severities": {
+      "red": "Rot",
+      "yellow": "Gelb",
+      "blue": "Hinweis"
+    },
+    "senders": {
+      "api": "Gesendet von der API",
+      "server": "Gesendet von den Skripten des Servers",
+      "watch": "Gesendet von der Überwachung von außen (GitHub)"
+    },
+    "hasEnd": "Hat ein grünes Ende",
+    "noEnd": "Keine Endmeldung",
+    "neverChanged": "Nie geändert: von Anfang an an.",
+    "changed": "Geändert von {who}, {when}.",
+    "someone": "einem Admin, dessen Konto nicht mehr besteht",
+    "on": "An",
+    "off": "Aus",
+    "confirmTitle": "„{name}“ ausschalten?",
+    "confirmText": "Der Chat hört dies nicht mehr: {tells} Niemand im Chat wird benachrichtigt, was auch geschieht.",
+    "confirm": "Ausschalten",
+    "switching": "Wird ausgeschaltet…",
+    "cancel": "Abbrechen",
+    "kinds": {
+      "waitlist_joined": {
+        "name": "Eine Person ist auf die Warteliste gekommen",
+        "tells": "Eine Person ist auf die Warteliste gekommen."
+      },
+      "user_cap_reached": {
+        "name": "Die Obergrenze der Nutzer ist erreicht",
+        "tells": "Die Obergrenze der Nutzer ist erreicht; und wenn wieder Platz ist."
+      },
+      "roles_changed": {
+        "name": "Eine Admin-Rolle vergeben oder entzogen",
+        "tells": "Eine Rolle des Adminbereichs wurde vergeben oder entzogen."
+      },
+      "runs_failing": {
+        "name": "Läufe scheitern hintereinander",
+        "tells": "Die geplanten Läufe eines Bots sind hintereinander gescheitert, und der Bot ist pausiert."
+      },
+      "bot_unreadable": {
+        "name": "Die Einstellungen eines Bots sind nicht lesbar",
+        "tells": "Diese Version des Dienstes kann die gespeicherten Einstellungen eines Bots nicht lesen, der Bot hat daher keinen Zeitplan."
+      },
+      "service_check_failed": {
+        "name": "Ein Schlüssel oder der Telegram-Bot besteht die Prüfung nicht",
+        "tells": "Ein eigener Schlüssel des Dienstes oder sein Telegram-Bot hat die Prüfung nicht bestanden; und wenn er sie wieder besteht."
+      },
+      "service_key_near_cap": {
+        "name": "Ein Schlüssel nahe seiner Obergrenze",
+        "tells": "Ein Schlüssel des Dienstes hat den größten Teil seiner Obergrenze verbraucht; und wenn er wieder unter der Warnung liegt."
+      },
+      "service_key_spent": {
+        "name": "Ein Schlüssel hat seine Obergrenze erreicht",
+        "tells": "Ein Schlüssel des Dienstes hat seine ganze Obergrenze verbraucht; und wenn wieder Spielraum ist."
+      },
+      "runner_down": {
+        "name": "Eine Runner-Gruppe hat keinen Runner",
+        "tells": "Die Läufe ihrer Bots warten auf einen Runner; und wenn ein Runner wieder da ist."
+      },
+      "jobs_piling_up": {
+        "name": "Fehlgeschlagene Aufträge häufen sich",
+        "tells": "Fehlgeschlagene Aufträge warten in den Warteschlangen; und wenn es wieder wenige sind."
+      },
+      "free_tier_near_limit": {
+        "name": "Ein kostenloses Kontingent nahe seiner Grenze",
+        "tells": "Ein kostenloses Kontingent, von dem der Dienst lebt, ist fast aufgebraucht; und wenn wieder Spielraum ist."
+      },
+      "services_down": {
+        "name": "Ein Dienst oder die Website funktioniert nicht",
+        "tells": "Ein Dienst des Servers läuft nicht oder ist nicht gesund, oder die Website antwortet nicht; nach sechs Stunden erneut, und wenn wieder alles läuft."
+      },
+      "backup_late": {
+        "name": "Die Sicherung ist überfällig",
+        "tells": "Die letzte Sicherung ist älter als 36 Stunden; und wenn eine neue gespeichert ist."
+      },
+      "backup_failed": {
+        "name": "Eine Sicherung ist fehlgeschlagen",
+        "tells": "Eine Sicherung konnte nicht gespeichert werden."
+      },
+      "disk_full": {
+        "name": "Die Festplatte ist fast voll",
+        "tells": "Die Festplatte des Servers ist zu mehr als 80 % voll, rot über 95 %; und wenn nicht mehr."
+      },
+      "certificate_ending": {
+        "name": "Das Zertifikat wurde nicht erneuert",
+        "tells": "Das Zertifikat der Website wurde nicht rechtzeitig erneuert; und wenn es erneuert ist."
+      },
+      "domain_ending": {
+        "name": "Die Domain läuft bald ab",
+        "tells": "Die Registrierung der Domain endet in weniger als 30 Tagen, rot in weniger als 7; und wenn sie verlängert ist."
+      },
+      "restart_wanted": {
+        "name": "Der Server will einen Neustart",
+        "tells": "Die Updates von Ubuntu warten auf einen Neustart des Servers; und wenn nicht mehr."
+      },
+      "deployed": {
+        "name": "Eine Bereitstellung wurde gemacht",
+        "tells": "Ein Release wurde bereitgestellt, oder der Server ging vom Bereitschaftsbetrieb in den Betrieb. Derselbe Commit erneut mit nur neuen Einstellungen wird nicht gemeldet."
+      },
+      "deployment_failed": {
+        "name": "Eine Bereitstellung ist fehlgeschlagen",
+        "tells": "Ein Release wurde nicht übernommen, weil die Migration scheiterte oder es nicht gesund wurde; was jetzt läuft, wird genannt."
+      },
+      "deployment_taken_back": {
+        "name": "Eine Bereitstellung wurde zurückgenommen",
+        "tells": "Der Server ist zum vorherigen Release zurückgekehrt."
+      },
+      "site_not_answering": {
+        "name": "Die Website antwortet nicht (Prüfung von außen)",
+        "tells": "Die Prüfung auf GitHub, die auch bei abgeschaltetem Server läuft, findet die Website nicht antwortend; und wenn sie wieder antwortet."
+      }
+    }
   },
   "AdminMaintenance": {
     "stateTitle": "Zustand",
@@ -3366,7 +3496,8 @@
       "fetcher_pause": "Abrufserver pausiert oder wieder in Betrieb genommen",
       "fetcher_secret": "Abrufserver ein neues Geheimnis gegeben",
       "fetcher_remove": "Abrufserver entfernt",
-      "fetcher_reads": "Gespeichert, was die Abrufserver lesen"
+      "fetcher_reads": "Gespeichert, was die Abrufserver lesen",
+      "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet"
     }
   },
   "AdminPosts": {
@@ -4538,6 +4669,7 @@
           "not-fetcher": "Er antwortet, ist aber kein Abrufserver.",
           "certificate-changed": "Sein Zertifikat ist nicht das, das er bei der ersten Prüfung bewiesen hat.",
           "certificate-unproven": "Er konnte sein Zertifikat nicht mit dem Geheimnis beweisen, daher wird keinem vertraut.",
+          "address-refused": "Die Verbindung erreichte diese Maschine selbst oder einen Dienst des Hauptservers, was auch sein Name sagt: Es wurde nichts gesendet.",
           "no-runner": "Kein Runner hat die Prüfung rechtzeitig übernommen: Der Server wurde nichts gefragt."
         }
       },
@@ -5850,6 +5982,46 @@
         "name": "Auditprotokoll",
         "text": "Wer was im Adminbereich geändert hat",
         "words": "verlauf protokoll änderungen spur admins"
+      },
+      "admin-alarm-chat": {
+        "name": "Alarmchat",
+        "text": "Welche Meldungen in den Alarmchat der Admins gehen, und ihre Schalter",
+        "words": "telegram alarme benachrichtigen chat ausschalten stumm"
+      },
+      "admin-alarm-chat-subject-people": {
+        "name": "Menschen",
+        "text": "Alarme zu Menschen, Anmeldungen, Warteliste, Datenanfragen",
+        "words": "nutzer konten warteliste anmeldung"
+      },
+      "admin-alarm-chat-subject-bots": {
+        "name": "Bots",
+        "text": "Alarme zu Bots, fehlgeschlagene Läufe und angehaltene Bots",
+        "words": "läufe fehler hängen beiträge"
+      },
+      "admin-alarm-chat-subject-keys": {
+        "name": "Die Schlüssel des Dienstes",
+        "text": "Alarme zu den eigenen Schlüsseln des Dienstes, ablaufend oder abgelehnt",
+        "words": "token api ablauf zugangsdaten"
+      },
+      "admin-alarm-chat-subject-capacity": {
+        "name": "Kapazität und Warteschlangen",
+        "text": "Alarme zu Kapazität und Warteschlangen, voll oder festgefahren",
+        "words": "last rückstau runner"
+      },
+      "admin-alarm-chat-subject-server": {
+        "name": "Der Server",
+        "text": "Alarme zum Server, Festplatte, Speicher, Sicherungen",
+        "words": "festplatte speicher prozessor backup zustand"
+      },
+      "admin-alarm-chat-subject-deployment": {
+        "name": "Bereitstellungen",
+        "text": "Alarme zu Bereitstellungen, begonnen, fertig oder fehlgeschlagen",
+        "words": "release deploy rollback version"
+      },
+      "admin-alarm-chat-subject-website": {
+        "name": "Die Website und ihre Adresse",
+        "text": "Alarme zur Website und ihrer Adresse, nicht erreichbar oder Zertifikat",
+        "words": "domain zertifikat tls erreichbarkeit"
       },
       "cabinet": {
         "name": "Übersicht",

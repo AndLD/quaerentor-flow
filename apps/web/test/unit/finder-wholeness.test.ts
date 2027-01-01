@@ -81,7 +81,8 @@ describe('the entries of the header search are whole (I-246)', () => {
     const wrong = ALL_ENTRIES.filter(({ anchor }) => anchor !== undefined).filter((entry) => {
       const file = join(SOURCE, entry.anchorIn ?? 'missing')
       return (
-        !existsSync(file) || !new RegExp(`(?:id=|=\\s*)["']${entry.anchor ?? ''}["']`).test(readFileSync(file, 'utf8'))
+        !existsSync(file) ||
+        !new RegExp(`(?:id=|[=:]\\s*)["']${entry.anchor ?? ''}["']`).test(readFileSync(file, 'utf8'))
       )
     })
     expect(wrong.map(entryKey)).toEqual([])

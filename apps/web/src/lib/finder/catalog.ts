@@ -1,4 +1,5 @@
 import {
+  ALARM_SUBJECT,
   BOT_STANDING,
   CONTENT_KEY,
   type BotStandingAccess,
@@ -65,6 +66,9 @@ export const entryKey = (entry: FinderEntry): string =>
   ]
     .filter((part): part is string => part !== undefined && part !== '')
     .join('-')
+
+/** The subjects of the alarm chat's cards, in the order of the page. */
+const ALARM_SUBJECTS = Object.values(ALARM_SUBJECT)
 
 const admin = (page: string, rest: Omit<AdminEntry, 'area' | 'page'> = {}): AdminEntry => ({
   area: FINDER_AREA.Admin,
@@ -141,7 +145,11 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/notices', { anchor: 'write', anchorIn: 'components/admin/notice-panel.tsx' }),
   admin('/emails'),
   admin('/analytics'),
-  admin('/audit')
+  admin('/audit'),
+  admin('/alarm-chat'),
+  ...ALARM_SUBJECTS.map((subject) =>
+    admin('/alarm-chat', { anchor: `subject-${subject}`, anchorIn: 'components/admin/alarm-chat-panel.tsx' })
+  )
 ]
 
 /** The cabinet's entries: its pages, and the places of a bot, which ask what the user is to the bot, their plan and the service's switches. */

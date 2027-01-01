@@ -1,4 +1,5 @@
 export {
+  createAlarmSwitches,
   createNotificationChoices,
   createNotifications,
   NotificationsModule,
@@ -20,3 +21,10 @@ export { emailLanguageOf, titleOf, type EmailLanguage } from './application/emai
 export { SERVICE_NAME } from './application/email-render.js'
 export { EmailLog } from './application/email-log.js'
 export { createEmailLog } from './email-services.js'
+export {
+  ALARM_SWITCHES,
+  AlarmSwitches,
+  type AlarmSwitchStore,
+  type StoredAlarmSwitch
+} from './application/alarm-switches.js'
+export { API_ALARM_KINDS } from './application/alarms.js'

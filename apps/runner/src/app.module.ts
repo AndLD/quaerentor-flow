@@ -4,6 +4,7 @@ import {
   DATABASE,
   GEMINI_SETTINGS,
   JOB_QUEUE,
+  QueueAtShutdown,
   LOGGER,
   REDIS_URL,
   RUN_SETTINGS,
@@ -69,6 +70,11 @@ export class AppModule {
       { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs },
       { provide: REDIS_URL, useValue: redisUrl }
     ]
-    return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
+    return {
+      module: AppModule,
+      global: true,
+      providers: [...providers, QueueAtShutdown],
+      exports: providers.map((provider) => provider.provide)
+    }
   }
 }

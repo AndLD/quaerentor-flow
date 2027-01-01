@@ -105,6 +105,7 @@ cat >"$work/bin/curl" <<CURL
 #!/bin/sh
 case "\$*" in
   *--config*) cat >/dev/null; printf '%s\n' "\$*" >>"$work/alarms" ;;
+  *alarm-switches*) exit 22 ;;
   *) exec "$(command -v curl)" "\$@" ;;
 esac
 CURL

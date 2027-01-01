@@ -1,4 +1,5 @@
 import type {
+  AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
   AdminSharedBot,
@@ -49,11 +50,18 @@ import type {
   WaitingList,
   WaitlistGroup
 } from '@quaerentor/contracts'
+import { runDetailOf } from '@/lib/bots/run-answer'
 import { isUnreadableBot, UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 const NOT_FOUND = 404
+
+/** Every kind of message of the alarm chat with its switch (I-245), asked of the API on the server. */
+export async function readAlarmSwitches(): Promise<AlarmSwitches> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/alarm-switches'), 'the switches of the alarm chat')
+}
 
 /** The catalog of the public content with each entry's state, asked of the API on the server. */
 export async function readContent(): Promise<ContentStateList['entries']> {
@@ -227,7 +235,7 @@ export async function readBotRun(botId: string, runId: string): Promise<RunDetai
   const api = await createServerApi()
   const answer = await api.GET('/admin/bots/{botId}/runs/{runId}', { params: { path: { botId, runId } } })
   if (answer.response.status === NOT_FOUND) return null
-  return answerOf(answer, 'a run')
+  return runDetailOf(await answerOf(answer, 'a run'))
 }
 
 /** The newest entries of the audit log, asked of the API on the server. */

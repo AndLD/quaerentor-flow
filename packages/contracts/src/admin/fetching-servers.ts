@@ -81,6 +81,7 @@ export const FETCHER_CHECK_RESULT = {
   NotFetcher: 'not-fetcher',
   CertificateChanged: 'certificate-changed',
   CertificateUnproven: 'certificate-unproven',
+  AddressRefused: 'address-refused',
   NoRunner: 'no-runner'
 } as const
 

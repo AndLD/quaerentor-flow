@@ -1,5 +1,6 @@
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
+import type { LookupFunction, Socket } from 'node:net'
 import { describeError } from '@quaerentor/kernel'
 import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, hostOf } from '../../domain/data-request.js'
 import {
@@ -10,11 +11,10 @@ import {
   type GuardedFetcher
 } from '../../application/guarded-fetcher.js'
 import { TransportUnavailable, UNAVAILABLE } from '../../application/outside-transport.js'
-import { connectPinned } from './fetcher-tls.js'
+import { type CertificateTrust, CONNECT_MS, connectJudged } from './fetcher-tls.js'
+import type { ConnectionGuard } from './fetcher-address.js'
 import { FETCHER_PATHS, resultOf, type WireStep } from './fetcher-protocol.js'
 
-/** How long the main server waits to be connected to a fetching server: a machine that does not answer is left out and not waited for. */
-const CONNECT_MS = 3000
 /** The time of a step at the server, with what the way there and back may take. */
 const STEP_MS = DATA_REQUEST_LIMITS.timeoutMs + 5000
 
@@ -30,10 +30,11 @@ export interface RemoteGuardedFetcherOptions {
   /** How long to wait to be connected, and how long the server may take for a step: the tests shorten them. */
   readonly connectMs?: number
   readonly stepMs?: number
+  /** Judges the remote address of every connection before the secret is sent over it (I-247); the tests give their own. */
+  readonly guard?: ConnectionGuard
+  /** How a name is resolved when the connection is made: the tests give their own. */
+  readonly lookup?: LookupFunction
 }
-
-/** The codes of a TLS connection that refused a certificate that no authority vouches for. */
-const CERTIFICATE_ERROR = /^(DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_|CERT_|ERR_TLS_CERT)/
 
 /** The statuses of a fetching server that say it never fetched the step: it is not told the secret, it is full, or it is no fetching server. */
 const NOT_FETCHED = new Set([401, 403, 404, 503])
@@ -84,16 +85,28 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     limit: number,
     host: string
   ): Promise<string> {
-    const { address, fingerprint, connectMs } = this.options
-    // A pinned certificate is judged by its fingerprint on a connection of its own, before anything is sent over it
-    const pinned =
-      fingerprint !== undefined && new URL(address).protocol === 'https:'
-        ? await connectPinned(address, fingerprint, connectMs)
-        : undefined
+    const { address, fingerprint, connectMs, ca, guard, lookup } = this.options
+    // One connection for the request, made and judged before anything is sent over it: where it reached (I-247), and, on TLS, its certificate (by the fingerprint pinned, or by the authorities)
+    const trust: CertificateTrust | undefined =
+      new URL(address).protocol !== 'https:'
+        ? undefined
+        : fingerprint !== undefined
+          ? { kind: 'fingerprint', expected: fingerprint }
+          : { kind: 'authority', ...(ca !== undefined && { ca }) }
+    const { socket } = await connectJudged(address, trust, {
+      ...(connectMs !== undefined && { connectMs }),
+      ...(guard !== undefined && { guard }),
+      ...(lookup !== undefined && { lookup }),
+      signal
+    }).catch((error: unknown) => {
+      // A request that was given up while it was being connected is a request that ran out of time, as it was when the connection was made by the request itself
+      if (signal.aborted) throw new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host)
+      throw error
+    })
     try {
-      return await this.callOver(path, body, signal, limit, host, pinned?.socket)
+      return await this.callOver(path, body, signal, limit, host, socket)
     } finally {
-      pinned?.socket.destroy()
+      socket.destroy()
     }
   }
 
@@ -103,13 +116,12 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
     signal: AbortSignal,
     limit: number,
     host: string,
-    socket: import('node:tls').TLSSocket | undefined
+    socket: Socket
   ): Promise<string> {
-    const { address, secret, ca, connectMs, stepMs } = this.options
+    const { address, secret, stepMs } = this.options
     const url = new URL(path, address)
     const send = url.protocol === 'https:' ? httpsRequest : httpRequest
     return new Promise<string>((resolve, reject) => {
-      let connected = socket !== undefined
       const outgoing = send(url, {
         method: body === undefined ? 'GET' : 'POST',
         headers: {
@@ -119,46 +131,20 @@ export class RemoteGuardedFetcher implements GuardedFetcher {
             'content-length': String(Buffer.byteLength(body))
           })
         },
-        // A connection that was made and judged is used as it is, with no agent, which would make its own and ask an authority about the certificate
-        ...(socket === undefined ? { agent: false } : { createConnection: () => socket }),
-        signal,
-        timeout: stepMs ?? STEP_MS,
-        ...(ca !== undefined && { ca })
+        // A connection that was made and judged is used as it is, with no agent, which would make its own, ask an authority about the certificate and reach where it likes
+        createConnection: () => socket,
+        signal
       })
-      const connectTimer = setTimeout(() => {
-        if (!connected) outgoing.destroy(Object.assign(new Error('no connection in time'), { code: 'ETIMEDOUT' }))
-      }, connectMs ?? CONNECT_MS)
-      const done = (): void => {
-        clearTimeout(connectTimer)
-      }
-      outgoing.on('socket', (socket) => {
-        // A TLS socket is connected once its certificate has been accepted, a plain one once it connects
-        socket.once(url.protocol === 'https:' ? 'secureConnect' : 'connect', () => {
-          connected = true
-        })
-      })
+      // With a connection of its own the request has no agent to set the time of a step on the socket
+      outgoing.setTimeout(stepMs ?? STEP_MS)
       outgoing.on('timeout', () => {
         outgoing.destroy(new Error('the fetching server did not answer in time'))
       })
-      outgoing.on('error', (error: NodeJS.ErrnoException) => {
-        done()
-        if (signal.aborted) {
-          reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host))
-        } else if (!connected) {
-          reject(
-            new TransportUnavailable(
-              address,
-              `no connection: ${error.message}`,
-              false,
-              CERTIFICATE_ERROR.test(error.code ?? '') ? UNAVAILABLE.Certificate : UNAVAILABLE.Connection
-            )
-          )
-        } else {
-          reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
-        }
+      outgoing.on('error', (error: Error) => {
+        if (signal.aborted) reject(new DataRequestRefused(DATA_REQUEST_REFUSAL.Timeout, host))
+        else reject(new DataRequestFailed(`the fetching server did not answer: ${error.message}`))
       })
       outgoing.on('response', (incoming) => {
-        done()
         const status = incoming.statusCode as number
         if (NOT_FETCHED.has(status)) {
           incoming.resume()

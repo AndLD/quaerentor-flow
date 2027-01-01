@@ -36,12 +36,13 @@ export interface TransportChoice {
   outForNow?(source: string, scope?: ChoiceScope): boolean
 }
 
-/** Why a server could not take a request: no connection, a secret it does not accept, a server that is none, a certificate that is not the pinned one, or it is full. */
+/** Why a server could not take a request: no connection, a secret it does not accept, a server that is none, a certificate that is not the pinned one, an address that is the machine's or the main server's own, or it is full. */
 export const UNAVAILABLE = {
   Connection: 'connection',
   Secret: 'secret',
   NotFetcher: 'not-fetcher',
   Certificate: 'certificate',
+  Address: 'address',
   Full: 'full'
 } as const
 export type UnavailableKind = (typeof UNAVAILABLE)[keyof typeof UNAVAILABLE]
