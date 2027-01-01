@@ -61,6 +61,18 @@ describe('the limit of an address on the open routes of the library (I-198)', ()
     expect(limit.admit('203.0.113.5', LIMIT_KIND.Submission)).toBeUndefined()
   })
 
+  it('lets a form be sent three times a minute when no other number is set, and reads the environment without the form’s number', () => {
+    const limit = new AddressLimit(clockAt(), { pagesPerMinute: 100, requestsPerMinute: 100 })
+
+    expect(asked(limit, '203.0.113.5', LIMIT_KIND.Submission, 3)).toEqual([])
+    expect(limit.admit('203.0.113.5', LIMIT_KIND.Submission)).toBe(60)
+    expect(addressLimitsOf({ LIBRARY_PAGES_PER_MINUTE: 5, LIBRARY_REQUESTS_PER_MINUTE: 9 })).toEqual({
+      pagesPerMinute: 5,
+      requestsPerMinute: 9,
+      submissionsPerMinute: DEFAULT_SUBMISSIONS_PER_MINUTE
+    })
+  })
+
   it('slides: the openings count for a minute each, and a minute later all of them are forgotten', () => {
     const clock = clockAt()
     const limit = new AddressLimit(clock, { pagesPerMinute: 2, requestsPerMinute: 100 })

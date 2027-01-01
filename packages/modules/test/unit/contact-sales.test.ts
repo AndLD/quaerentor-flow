@@ -156,6 +156,13 @@ describe('the audit lines of the requests and of a gift of a plan', () => {
     })
   })
 
+  it('have no target when the call names none', () => {
+    expect(audit('delete')?.of({ params: {}, body: {}, answer: undefined, note: {} })).toMatchObject({ id: null })
+    expect(audit('give')?.of({ params: {}, body: { plan: 'custom' }, answer: undefined, note: {} })).toMatchObject({
+      id: null
+    })
+  })
+
   it('name the user and the plan given', () => {
     expect(audit('give')?.action).toBe(AUDIT_ACTION.UserPlanGive)
     expect(
