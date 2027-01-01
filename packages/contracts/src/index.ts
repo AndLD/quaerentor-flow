@@ -681,6 +681,20 @@ export {
   type PromoState
 } from './billing/promo-codes.js'
 export {
+  adminTrialSchema,
+  myTrialSchema,
+  setTrialSchema,
+  TRIAL_DAYS,
+  TRIAL_NOTICE_DAYS,
+  TRIAL_PLAN,
+  TRIAL_STATE,
+  trialStateSchema,
+  type AdminTrial,
+  type MyTrial,
+  type SetTrial,
+  type TrialState
+} from './billing/trial.js'
+export {
   authenticatorResetSchema,
   deletionCancelledSchema,
   deletionErasedSchema,

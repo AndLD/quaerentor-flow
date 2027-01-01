@@ -126,7 +126,7 @@ describe('the plans page', () => {
   })
 
   it('shows the plans the API lists, and the route is the page of them', async () => {
-    stubApi({ 'GET /api/plans': () => json(PLANS) })
+    stubApi({ 'GET /api/plans': () => json(PLANS), 'GET /api/account': () => json({}, 401) })
 
     renderIn('en', await PlansRoute({ searchParams: Promise.resolve({}) }))
 
@@ -135,7 +135,7 @@ describe('the plans page', () => {
   })
 
   it('tells a buyer whom the gateway sent back that the plan follows once the payment is confirmed (task 17.3)', async () => {
-    stubApi({ 'GET /api/plans': () => json(PLANS) })
+    stubApi({ 'GET /api/plans': () => json(PLANS), 'GET /api/account': () => json({}, 401) })
 
     renderIn('en', await PlansRoute({ searchParams: Promise.resolve({ checkout: 'done' }) }))
 

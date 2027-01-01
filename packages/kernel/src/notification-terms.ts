@@ -51,6 +51,9 @@ export const NOTIFICATION_KIND = {
   ProblemReplied: 'account.problem_replied',
   /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
   SetupReminder: 'account.setup_reminder',
+  /** The trial of Pro ends in three days, and on its last day (task 17.4); the title of each says which. */
+  TrialEnding: 'account.trial_ending',
+  TrialLastDay: 'account.trial_last_day',
   NewDeviceSignIn: 'security.new_device',
   PasswordChanged: 'security.password_changed',
   EmailChanged: 'security.email_changed',
@@ -166,6 +169,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.TermsChangeCancelled]: G.Account,
   [K.ProblemReplied]: G.Account,
   [K.SetupReminder]: G.Account,
+  [K.TrialEnding]: G.Account,
+  [K.TrialLastDay]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
   [K.PasswordChanged]: G.Security,
   [K.EmailChanged]: G.Security,
