@@ -98,7 +98,9 @@ describe("the API's plans and prices (task 17.2)", () => {
       expect((await call(user, 'GET', '/admin/plans')).status).toBe(403)
       expect((await call(user, 'PUT', '/admin/plans/plus', { name: 'X', visible: true })).status).toBe(403)
       expect((await call(user, 'PUT', '/admin/plans/plus/prices', { monthCents: 1, yearCents: 1 })).status).toBe(403)
-      expect((await call(user, 'PUT', '/admin/plans-order', { ids: ['pro', 'plus', 'free', 'custom'] })).status).toBe(403)
+      expect((await call(user, 'PUT', '/admin/plans-order', { ids: ['pro', 'plus', 'free', 'custom'] })).status).toBe(
+        403
+      )
     }
     expect((await call(null, 'GET', '/admin/plans')).status).toBe(401)
     expect((await adminPlans(OWNER)).map(({ name }) => name)).toEqual(['Free', 'Plus', 'Pro', 'Contact sales'])

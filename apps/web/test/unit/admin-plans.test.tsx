@@ -355,7 +355,7 @@ describe('the plan "Contact sales" in the admin area (task 17.10)', () => {
     const asked = stubApi({
       'PUT /api/admin/users/00000000-0000-4000-8000-0000000000b1/plan': () => json({ plan: 'custom' })
     })
-    const given = jest.fn<void, [string]>()
+    const given = jest.fn<undefined, [string]>()
     renderIn(
       'en',
       <UserPlanCard

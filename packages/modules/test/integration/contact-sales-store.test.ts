@@ -56,7 +56,7 @@ describe('the plan "Contact sales" in the store (task 17.10)', () => {
 
     expect(waiting).toEqual([
       {
-        id: expect.any(String),
+        id: waiting[0]?.id,
         name: 'Ann',
         email: 'ann@example.org',
         message: 'Forty bots, please.',

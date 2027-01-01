@@ -23,7 +23,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **candidate** | `ItemCandidate` | – | one item a search run found, before the run judged it: it becomes a taken item or is dropped |
 | **channel** | `Channel` | group | a group or a channel on a social network |
 | **cookie notice** | – | – | the notice of the website's cookies, with categories (essential, analytics) a visitor consents to |
-| **custom plan** | – | – | a plan an admin gives one customer, after a request through Contact sales |
+| **custom plan** | – | – | a plan an admin gives one customer, after a request through Contact sales: the plan `custom`, with the limits an admin raised for that user |
 | **data export** | `DataExport` | export | a copy of a user's data, made at once as a file on request and offered before the account is deleted |
 | **data request** | `DataRequest` | – | a user's request to an outside API that fills a fixed item, held by the guards of the service |
 | **deletion** | `AccountDeletion` | – | a user's deletion of their account: the bots stop at once, the data is erased 30 days later |

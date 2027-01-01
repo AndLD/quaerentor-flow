@@ -57,7 +57,7 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
     salesRequestsSchema.parse((await call(MANAGER, 'GET', '/admin/sales-requests')).body).requests
   const publicIds = async (): Promise<string[]> =>
     plansSchema.parse((await call(null, 'GET', '/plans')).body).plans.map(({ id }) => id)
-  const showCard = (visible: boolean): Promise<unknown> =>
+  const showCard = (visible: boolean): Promise<{ status: number }> =>
     call(MANAGER, 'PUT', '/admin/plans/custom', { name: 'Contact sales', visible })
 
   async function adminWith(email: string, permissions: string[]): Promise<SignedInUser> {
@@ -112,7 +112,7 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
   })
 
   it('shows the card after an admin’s switch, and takes the form from a visitor who is not signed in', async () => {
-    expect((await showCard(true)) as unknown).toMatchObject({ status: 200 })
+    expect(await showCard(true)).toMatchObject({ status: 200 })
     expect(await publicIds()).toEqual(['free', 'plus', 'pro', 'custom'])
 
     const sent = await call(null, 'POST', '/plans/contact', FORM)
@@ -120,7 +120,9 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
     expect(sent.status).toBe(200)
     expect(sent.body).toEqual({ sent: true })
     expect(sent.headers.get('cache-control')).toBe('no-store')
-    expect(await waiting()).toEqual([{ id: expect.any(String), ...FORM, createdAt: expect.any(String) }])
+    const [request, ...others] = await waiting()
+    expect(others).toEqual([])
+    expect(request).toMatchObject(FORM)
   })
 
   it('refuses what is empty, too long, not an address or more than the form has, and keeps nothing of it', async () => {

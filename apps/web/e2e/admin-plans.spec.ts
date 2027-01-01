@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 import { messages } from '../src/i18n/messages'
 import { type AccountLanguage } from './support/account'
 import { adminOf } from './support/admin'
@@ -125,10 +125,67 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/plans`)
         await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(names.plus.title)
       } finally {
-        await page.request.put('/api/admin/plans-order', { data: { ids: ['free', 'plus', 'pro'] } })
+        await page.request.put('/api/admin/plans-order', { data: { ids: ['free', 'plus', 'pro', 'custom'] } })
       }
       await page.goto(`/${language}/plans`)
       await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(names.free.title)
+    })
+
+    test('keeps the card Contact sales hidden until an admin shows it, takes its form, and lists the request for the admin', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['plans.manage'])
+      const form = words.Plans.contactForm
+      const sender = `Dana ${language} ${String(Date.now())}`
+      const email = `dana-${language}-${String(Date.now())}@example.org`
+      const card = (): Locator => page.getByRole('heading', { level: 2, name: names.custom.title, exact: true })
+
+      // Hidden at first: no card on the plans page and no form, and the API closes the form
+      await page.goto(`/${language}/plans`)
+      await expect(card()).toHaveCount(0)
+      await expect(page.getByRole('textbox', { name: form.name })).toHaveCount(0)
+      const closed = await page.request.post('/api/plans/contact', { data: { name: sender, email, message: 'Hello' } })
+      expect(closed.status()).toBe(404)
+
+      try {
+        await page.goto(`/${language}/admin/plans`)
+        const custom = page.getByRole('region', { name: 'Contact sales' })
+        await expect(custom.getByText(words.AdminPlans.hidden)).toBeVisible()
+        await custom.getByRole('checkbox', { name: words.AdminPlans.details.visible }).check()
+        await custom.getByRole('button', { name: words.AdminPlans.details.save }).click()
+        await expect(custom.getByText(words.AdminPlans.shown)).toBeVisible()
+
+        // Shown: the card has the form, which takes what is written (a visitor who is not signed in sends it too: the API's test says so)
+        const visit = page
+        await visit.goto(`/${language}/plans`)
+        await expect(visit.getByRole('heading', { level: 2, name: names.custom.title, exact: true })).toBeVisible()
+        await visit.getByRole('textbox', { name: form.name }).fill(sender)
+        await visit.getByRole('textbox', { name: form.email }).fill(email)
+        await visit.getByRole('textbox', { name: form.message }).fill('Forty bots for a newsroom <b>please</b>')
+        expect(await fitsDevice(visit)).toBe(true)
+        await visit.getByRole('button', { name: form.send }).click()
+        await expect(visit.getByRole('status')).toHaveText(form.sent)
+
+        // The admin reads the request as text, answers it outside the service, and deletes it
+        await page.goto(`/${language}/admin/plans`)
+        const requests = page.getByRole('region', { name: words.AdminPlans.requests.title })
+        await expect(requests.getByText(sender, { exact: false })).toBeVisible()
+        await expect(requests.getByText('<b>please</b>', { exact: false })).toBeVisible()
+        await requests
+          .getByRole('button', { name: words.AdminPlans.requests.deleteFor.replace('{name}', sender) })
+          .click()
+        await expect(requests.getByText(sender, { exact: false })).toHaveCount(0)
+      } finally {
+        await page.request.put('/api/admin/plans/custom', { data: { name: 'Contact sales', visible: false } })
+        const waiting = (await (await page.request.get('/api/admin/sales-requests')).json()) as {
+          requests: { id: string; name: string }[]
+        }
+        for (const { id, name } of waiting.requests) {
+          if (name === sender) await page.request.delete(`/api/admin/sales-requests/${id}`)
+        }
+      }
+      await page.goto(`/${language}/plans`)
+      await expect(card()).toHaveCount(0)
     })
 
     test('saves the limits of a plan from this page, and puts them back', async ({ page }) => {
