@@ -259,7 +259,6 @@ export class FakePaymentGateway implements PaymentGateway {
     if (this.refusal !== null) throw new GatewayRefused(this.refusal)
     return work()
   }
-
 }
 
 const keyOf = ({ planId, period }: PlanAndPeriod): string => `${planId}/${period}`
