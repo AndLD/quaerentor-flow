@@ -1,9 +1,28 @@
-export { BillingModule, createPlanCatalog } from './billing.module.js'
 export {
+  BILLING_SETTINGS,
+  BillingModule,
+  createBuyingSwitch,
+  createPlanCatalog,
+  createSubscriptions
+} from './billing.module.js'
+export {
+  CANCEL_WHEN,
+  CHANGE_CHARGE,
+  EventRefused,
+  GATEWAY_EVENT,
   GatewayRefused,
+  NO_GATEWAY,
+  type CancelWhen,
+  type ChangeCharge,
+  type CheckoutToMake,
+  type GatewayEvent,
+  type GatewayEventKind,
+  type GatewaySubscription,
+  type MadeCheckout,
   type MadePrice,
   PAYMENT_GATEWAY,
   type PaymentGateway,
+  type PlanAndPeriod,
   type PriceToMake
 } from './application/payment-gateway.js'
 export {
@@ -16,7 +35,51 @@ export {
   type StoredPlan,
   type StoredPrice
 } from './application/plan-catalog.js'
+export {
+  type BillingStore,
+  type BillingUnit,
+  EVENT_OUTCOME,
+  type EventKey,
+  type EventOutcome,
+  type EventToKeep,
+  type StoredBuying,
+  type StoredCheckout
+} from './application/billing-store.js'
+export { BUYING_REFUSAL, BUYING_SWITCH, BuyingSwitch, type BuyingRefusal } from './application/buying-switch.js'
+export {
+  BILLING_REFUSAL,
+  type BillingRefusal,
+  type BillingSettings,
+  type BillingWarnings,
+  type Buyer,
+  SUBSCRIPTIONS,
+  Subscriptions
+} from './application/subscriptions.js'
+export {
+  END_REASON,
+  type EndReason,
+  eventApplies,
+  holdsPlan,
+  isBigger,
+  SMALLER_PLAN_LEAD_MS,
+  type StoredSubscription
+} from './application/subscription-rules.js'
+export { CREEM, CREEM_SIGNATURE_HEADER, productKeyOf, planOfProductKey } from './infrastructure/creem-words.js'
+export { CREEM_API_URL, CreemGateway, type CreemSettings } from './infrastructure/creem-gateway.js'
+export {
+  createPaymentGateway,
+  paymentGatewayEnvironment,
+  type PaymentGatewayValues
+} from './infrastructure/create-payment-gateway.js'
+export {
+  FAKE_GATEWAY,
+  FAKE_SIGNATURE_HEADER,
+  FakePaymentGateway,
+  type FakeDelivery
+} from './infrastructure/fake-gateway.js'
 export { NoPaymentGateway } from './infrastructure/no-payment-gateway.js'
+export { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
+export { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 export {
   MOST_WAITING_REQUESTS,
   SALES_REQUEST_FAILURE,

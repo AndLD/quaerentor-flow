@@ -112,7 +112,8 @@ describe('the dashboard of the service', () => {
       'notify',
       'emails',
       'bot-invitation-emails',
-      'chat-notices'
+      'chat-notices',
+      'billing'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
     // How many runners take a queue is told for each, so that the page can say which one nothing takes

@@ -12,11 +12,11 @@ describe('the catalog of the plans in the store (task 17.2)', () => {
   let store: PrismaCatalogStore
   const at = (minute: number): Date => new Date(Date.UTC(2027, 0, 9, 10, minute))
   const ann = randomUUID()
-  const gateway: PaymentGateway = {
+  const gateway: Pick<PaymentGateway, 'makePrice'> = {
     makePrice: ({ priceId }) => Promise.resolve({ gateway: 'test-gateway', gatewayPriceId: `gw-${priceId}` })
   }
   let clock = 1
-  const catalog = (made: PaymentGateway = gateway): PlanCatalog =>
+  const catalog = (made: Pick<PaymentGateway, 'makePrice'> = gateway): PlanCatalog =>
     new PlanCatalog(
       store,
       made,
@@ -106,7 +106,7 @@ describe('the catalog of the plans in the store (task 17.2)', () => {
   })
 
   it('changes nothing when the gateway refuses, and reads the price as not known at a gateway when none is set', async () => {
-    const refusing: PaymentGateway = { makePrice: () => Promise.reject(new GatewayRefused('no')) }
+    const refusing: Pick<PaymentGateway, 'makePrice'> = { makePrice: () => Promise.reject(new GatewayRefused('no')) }
 
     expect((await catalog(refusing).setPrices('pro', { monthCents: 900, yearCents: 4200 }, ann)).ok).toBe(false)
     expect((await store.plans())[2]?.prices.month?.amountCents).toBe(700)

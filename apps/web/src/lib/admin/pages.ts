@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   BellRingIcon,
   BotIcon,
+  CreditCardIcon,
   TagsIcon,
   LibraryBigIcon,
   ChartColumnIcon,
@@ -197,6 +198,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Service,
     permissions: [PERMISSION.PlansManage],
     icon: TagsIcon
+  },
+  {
+    path: '/buying',
+    label: 'buying',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.BuyingManage],
+    icon: CreditCardIcon
   },
   {
     path: '/notices',

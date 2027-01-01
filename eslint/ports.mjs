@@ -34,7 +34,11 @@ export const PORTS = [
     adapters: [infrastructureOf('accounts', 'site')]
   },
   { port: 'ErrorReporter', sdks: [/^@sentry\//], adapters: [new RegExp(`${MODULES}/errors/`)] },
-  { port: 'PaymentGateway', sdks: [/^@paddle\//], adapters: [infrastructureOf('billing')] }
+  {
+    port: 'PaymentGateway',
+    sdks: [/^@paddle\//, /^creem($|\/)/, /^@creem_io\//],
+    adapters: [infrastructureOf('billing')]
+  }
 ]
 
 /** An SDK of a provider that no port names yet: refused until its port is in the catalog. */

@@ -359,6 +359,13 @@ try {
       COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret',
       COGNITO_DOMAIN: cognito.url,
       SITE_URL,
+      // Creem's test store (task 17.3) on the owner's machine only, when its key is in the environment: the checkout opens the gateway's page, and no
+      // webhook reaches this API (no endpoint points at it), so its secret may be any. With no key the API has no gateway and sells nothing
+      ...(process.env.CREEM_TEST_API_KEY && {
+        CREEM_API_KEY: process.env.CREEM_TEST_API_KEY,
+        CREEM_WEBHOOK_SECRET: process.env.CREEM_TEST_WEBHOOK_SECRET || 'no-webhook-reaches-the-e2e-api',
+        CREEM_ENVIRONMENT: 'test'
+      }),
       FILES_ENDPOINT: files.url,
       FILES_REGION: files.region,
       FILES_BUCKET: files.bucket,
