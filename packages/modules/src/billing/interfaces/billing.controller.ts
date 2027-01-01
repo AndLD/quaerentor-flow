@@ -22,6 +22,7 @@ import {
   type ChangeSubscription,
   changeSubscriptionSchema,
   type Checkout,
+  type CustomerPage,
   type MySubscription,
   type StartCheckout,
   startCheckoutSchema
@@ -118,6 +119,14 @@ export class BillingController {
   @UseGuards(SignedIn)
   mine(@CurrentUser() user: User): Answer<MySubscription> {
     return this.subscriptions.mine(user.id)
+  }
+
+  @Post('customer-page')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(SignedIn)
+  customerPage(@CurrentUser() user: User): Answer<CustomerPage> {
+    return this.subscriptions.customerPage(user.id).then(answerOf)
   }
 
   @Put('subscription')

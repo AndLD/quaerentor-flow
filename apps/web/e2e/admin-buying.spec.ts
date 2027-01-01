@@ -6,17 +6,12 @@ import { fitsDevice } from './support/device-width'
 
 // The switch of buying and the checkout (task 17.3), in Ukrainian and English, on the desktop and on the phone: closed by default, where the checkout
 // says that payments come later and offers no payment; opened to everyone from the admin area, where a signed-in buyer chooses a period and is sent
-// towards the gateway; and the trial of Pro (task 17.4): none begins while buying is closed, and one is begun by a press once it is open, for the days an admin set. With no gateway (CI) the gateway's refusal is what the buyer sees; with the key of Creem's test store (the owner's
-// machine) the buyer reaches the gateway's page, where the spec stops: the payments themselves are tried on production (17.15, 17.13). The switch is the service's one state, which every checkout reads, so this spec runs alone, one test
-// after another, and puts the switch back to closed.
+// towards the gateway's page, where the spec stops: the payments themselves are tried on production (17.15, 17.13); and the trial of Pro (task 17.4): none begins
+// while buying is closed, and one is begun by a press once it is open, for the days an admin set. The API's gateway is the stand-in of Creem's API that the
+// backend runs (`creem-route.mjs`), or the owner's test store when its key is in the environment (`CREEM_TEST_API_KEY`). The switch is the service's one state,
+// which every checkout reads, so this spec runs alone, one test after another, and puts the switch back to closed.
 
 test.describe.configure({ mode: 'serial' })
-
-/**
- * Whether the API of this run sells through Creem's test store: only on the owner's machine, with the key of the test store in the environment
- * (`CREEM_TEST_API_KEY`, see `apps/api/test/e2e/support/backend.mjs`); CI has no key and checks the refusal of a service with no gateway instead.
- */
-const TEST_STORE = (process.env['CREEM_TEST_API_KEY'] ?? '') !== ''
 
 const LANGUAGES = ['uk', 'en'] as const satisfies readonly AccountLanguage[]
 
@@ -57,15 +52,11 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/checkout?plan=pro`)
         await expect(page.getByRole('status')).toHaveCount(0)
         await page.getByRole('radio', { name: new RegExp(words.Checkout.year.split('{')[0] ?? '') }).check()
+        // The gateway's own page is never loaded: the address is what counts (the stand-in of Creem's API gives one of Creem's, as the test store does)
+        await page.route(/^https:\/\/([a-z-]+\.)?creem\.io\//, (route) => route.fulfill({ body: 'the gateway' }))
         await page.getByRole('button', { name: words.Checkout.pay }).click()
-        if (TEST_STORE) {
-          // Creem's test store: the buyer is sent to the gateway's own page, and the spec stops there; no card is ever typed on it
-          await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\//)
-        } else {
-          // No gateway is set for these tests: the refusal is said, and nothing changed
-          await expect(page.getByRole('alert').filter({ hasText: words.Errors.gatewayRefused })).toBeVisible()
-        }
-        if (!TEST_STORE) expect(await fitsDevice(page)).toBe(true)
+        // The buyer is sent to the gateway's page, and the spec stops there; no card is ever typed on it
+        await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\//)
       } finally {
         await page.goto(`/${language}/admin/buying`)
         await page.getByRole('radio', { name: words.AdminBuying.positions.closed.name }).check()

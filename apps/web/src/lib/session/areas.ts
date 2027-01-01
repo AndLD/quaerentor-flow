@@ -11,6 +11,9 @@ export const KEYS_PATH = '/app/keys'
 export const SETTINGS_PATH = '/app/settings'
 export const SECURITY_PATH = '/app/settings/security'
 
+/** The plan, the next payment, and the change and the cancellation of a subscription (task 17.7). */
+export const BILLING_SETTINGS_PATH = '/app/settings/billing'
+
 /** What a person chooses to be told (task 15.4). */
 export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'
 

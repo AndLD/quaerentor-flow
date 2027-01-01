@@ -21,6 +21,7 @@ import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
 import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
+import { CREEM_PRODUCTS, CreemStub } from '../../../../../packages/modules/test/support/creem-stub.ts'
 import { RunServices } from './run-services.mjs'
 import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
 
@@ -30,6 +31,10 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 // The address the browser opens the site at, which a sign-in with Google comes back to
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
+// The stand-in of Creem's API (task 17.7), which the API's calls to Creem's test store are sent to while no key of the real test store is given
+const CREEM_PORT = process.env.E2E_CREEM_PORT ?? '3107'
+const CREEM_SECRET = 'whsec_of_the_specs'
+const REAL_TEST_STORE = Boolean(process.env.CREEM_TEST_API_KEY)
 const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
 /** The service's own Telegram bot of the stubs. */
 const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
@@ -40,6 +45,8 @@ const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
 // The outside API of the specs' data requests (local-data-api.mjs): loaded into the API's process of the specs only
 const LOCAL_DATA_API = new URL('./local-data-api.mjs', import.meta.url).href
+// Creem's address, sent to the stand-in (creem-route.mjs), loaded into the API's process of the specs only
+const CREEM_ROUTE = new URL('./creem-route.mjs', import.meta.url).href
 const RUNNER_ENTRY = fileURLToPath(new URL('../../../../runner/dist/main.js', import.meta.url))
 
 const stoppers = []
@@ -121,6 +128,95 @@ try {
   stoppers.push(() => db.$disconnect())
   const queue = new BullMqJobQueue(redis.getConnectionUrl())
   stoppers.push(() => queue.close())
+  // Creem's API as the documentation shows it, in memory (task 17.7): a spec brings a subscription in by a signed event, as Creem would, and then
+  // changes and cancels it on the page; the calls that the API makes to Creem's test store land here. Nothing of it is the real store's
+  const creem = new CreemStub(CREEM_SECRET)
+  /**
+   * The store of the stand-in sells each product at the price the service's catalog has now, as a store kept in step with the catalog would (the file
+   * `deploy/creem` says how it is kept): the specs of the plans change a price and put it back, and the adapter refuses a price that its store does not
+   * sell, which its own tests check.
+   */
+  const creemSells = new Map()
+  const withCatalogPrices = async (path, text) => {
+    if (!(path ?? '').startsWith('/v1/products/search')) return text
+    const found = JSON.parse(text)
+    for (const item of found.items) {
+      const [planId, period] = String(item.external_id).split('-')
+      const price = await db.planPrice.findFirst({
+        where: { planId, period: period === 'yearly' ? 'year' : 'month', retiredAt: null }
+      })
+      if (price !== null) item.price = price.amountCents
+      // A price that a spec is about to set: the store is changed first, as its file says, then the service is told
+      const set = creemSells.get(item.external_id)
+      if (set !== undefined) item.price = set
+    }
+    return JSON.stringify(found)
+  }
+  const creemServer = createServer((request, response) => {
+    const chunks = []
+    request.on('data', (chunk) => chunks.push(chunk))
+    request.on('end', () => {
+      const body = Buffer.concat(chunks).toString('utf8')
+      creem
+        .send(`http://creem.stub${request.url}`, {
+          method: request.method,
+          headers: request.headers,
+          ...(body !== '' && { body })
+        })
+        .then(async (answer) =>
+          response
+            .writeHead(answer.status, { 'content-type': 'application/json' })
+            .end(await withCatalogPrices(request.url, await answer.text()))
+        )
+    })
+  })
+  await new Promise((resolve) => creemServer.listen(Number(CREEM_PORT), '127.0.0.1', resolve))
+  stoppers.push(() => new Promise((resolve) => creemServer.close(resolve)))
+  /**
+   * An account buys a plan at Creem as a buyer would: a checkout of the service, paid there, and the signed event that Creem sends, posted to the API's
+   * webhook; the answer is the subscription's id at Creem, once the API has made the subscription.
+   */
+  const subscribeAtCreem = async (email, planId, period) => {
+    const user = await db.user.findFirstOrThrow({ where: { email } })
+    const price = await db.planPrice.findFirstOrThrow({ where: { planId, period, retiredAt: null } })
+    const key = `${planId}-${period === 'month' ? 'monthly' : 'yearly'}`
+    const product = CREEM_PRODUCTS.find(({ external_id: each }) => each === key)
+    const checkoutId = randomUUID()
+    await creem.send('http://creem.stub/v1/checkouts', {
+      method: 'POST',
+      headers: { 'x-api-key': 'of-the-specs' },
+      body: JSON.stringify({
+        request_id: checkoutId,
+        product_id: product.id,
+        customer: { email },
+        success_url: `${SITE_URL}/plans?checkout=done`,
+        metadata: { checkoutId }
+      })
+    })
+    await db.billingCheckout.create({
+      data: {
+        id: checkoutId,
+        userId: user.id,
+        priceId: price.id,
+        gateway: 'creem',
+        mode: 'test',
+        createdAt: new Date()
+      }
+    })
+    const { body, headers } = creem.pay(checkoutId)
+    const sent = await fetch(`http://127.0.0.1:${API_PORT}/api/billing/webhook`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body
+    })
+    if (!sent.ok) throw new Error(`The webhook answered ${String(sent.status)}`)
+    for (let tries = 0; tries < 100; tries += 1) {
+      const made = await db.subscription.findFirst({ where: { userId: user.id } })
+      if (made !== null) return made.gatewaySubscriptionId
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    throw new Error('The API made no subscription of the event')
+  }
   const admin = createServer((request, response) => {
     const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const token = query.get('sentBy')
@@ -199,6 +295,23 @@ try {
           () => response.writeHead(204).end(),
           (error) => response.writeHead(500).end(String(error))
         )
+      return
+    }
+    // The store of the stand-in sells a product at another price than the catalog's, or (with no `cents`) at the catalog's again (task 17.7)
+    const sells = query.get('creemSells')
+    if (sells !== null) {
+      const cents = Number(query.get('cents') ?? '0')
+      if (cents > 0) creemSells.set(sells, cents)
+      else creemSells.delete(sells)
+      response.writeHead(204).end()
+      return
+    }
+    const subscriber = query.get('creemSubscribe')
+    if (subscriber !== null) {
+      subscribeAtCreem(subscriber, query.get('plan') ?? 'plus', query.get('period') ?? 'month').then(
+        (id) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id })),
+        (error) => response.writeHead(500).end(String(error))
+      )
       return
     }
     const raise = async () => {
@@ -361,6 +474,13 @@ try {
       SITE_URL,
       // Creem's test store (task 17.3) on the owner's machine only, when its key is in the environment: the checkout opens the gateway's page, and no
       // webhook reaches this API (no endpoint points at it), so its secret may be any. With no key the API has no gateway and sells nothing
+      // With none the calls of the gateway's adapter go to the stand-in of Creem's API above, with a key and a secret made up for the specs
+      ...(!REAL_TEST_STORE && {
+        CREEM_API_KEY: 'creem_test_of_the_specs',
+        CREEM_WEBHOOK_SECRET: CREEM_SECRET,
+        CREEM_ENVIRONMENT: 'test',
+        E2E_CREEM_PORT: CREEM_PORT
+      }),
       ...(process.env.CREEM_TEST_API_KEY && {
         CREEM_API_KEY: process.env.CREEM_TEST_API_KEY,
         CREEM_WEBHOOK_SECRET: process.env.CREEM_TEST_WEBHOOK_SECRET || 'no-webhook-reaches-the-e2e-api',
@@ -396,7 +516,7 @@ try {
       SESSIONS_KEY: randomBytes(32).toString('base64url'),
       LOG_LEVEL: 'warn'
     },
-    ['--import', LOCAL_DATA_API]
+    ['--import', LOCAL_DATA_API, '--import', CREEM_ROUTE]
   )
   await apiIsReady()
   // The service's own keys of the test mode, as the operator's command adds them

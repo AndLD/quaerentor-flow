@@ -53,6 +53,11 @@ export interface MadeCheckout {
   readonly mode: PaymentMode
 }
 
+/** The customer's own page at the gateway, where the card is replaced and the invoices are: an address that holds for a short time. */
+export interface MadeCustomerPage {
+  readonly url: string
+}
+
 /** How a change of plan is paid: the difference for what is left of the period charged at once, or nothing (the change at the end of a period). */
 export const CHANGE_CHARGE = { Difference: 'difference', None: 'none' } as const
 export type ChangeCharge = (typeof CHANGE_CHARGE)[keyof typeof CHANGE_CHARGE]
@@ -171,6 +176,12 @@ export interface PaymentGateway {
    * whole.
    */
   paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>>
+  /**
+   * Asks for the address of the customer's own page at the gateway, opened on a subscription, where the customer replaces the card and downloads
+   * the invoices (task 17.7); the address holds for a short time, so it is asked for at each press and never kept. The service rests on nothing else
+   * that page offers. Throws `GatewayRefused`.
+   */
+  customerPage(customerId: string, subscriptionId: string): Promise<MadeCustomerPage>
   /**
    * Reads a call of the gateway: checks its signature on the raw body with the headers it came with, and turns it into an event. Throws
    * `EventRefused` when the signature does not hold or the body is not an event.
