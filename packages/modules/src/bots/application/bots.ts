@@ -1,3 +1,4 @@
+import { withoutRests } from '../domain/plan-rests.js'
 import {
   type AutomaticSources,
   BOT_STATE,
@@ -365,8 +366,17 @@ export class Bots {
     return this.setState(owner.id, botId, BOT_STATE.Paused, PAUSE_REASON.User)
   }
 
-  /** Resumes a bot of the user, whoever paused it. */
-  resume(owner: BotOwner, botId: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
+  /**
+   * Resumes a bot of the user, whoever paused it, but one that their plan paused: that one comes back by the user's choice of what stays active, or by itself
+   * when the plan allows it (task 17.9), so that a press never holds more than the plan does. An admin resumes it all the same (`byAdmin`).
+   */
+  async resume(
+    owner: BotOwner,
+    botId: string,
+    byAdmin = false
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | typeof BOT_FAILURE.PausedByPlan>> {
+    const bot = !byAdmin && UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
+    if (bot?.pauseReason === PAUSE_REASON.Plan && bot.state === BOT_STATE.Paused) return failed(BOT_FAILURE.PausedByPlan)
     return this.setState(owner.id, botId, BOT_STATE.Active, null)
   }
 
@@ -459,6 +469,15 @@ export class Bots {
   /** The version of a bot's configuration that a run took at its start (record 0002, rule 4). */
   configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
     return this.repository.configurationOf(botId, version)
+  }
+
+  /**
+   * The configuration a run searches and writes by: the version it took, without the topics and the fixed items that the user's plan leaves out for now
+   * (task 17.9). The settings keep them, so they run again when the plan allows it.
+   */
+  async configurationToRun(botId: string, version: number): Promise<BotConfiguration | null> {
+    const configuration = await this.repository.configurationOf(botId, version)
+    return configuration && withoutRests(configuration, await this.repository.restsOf(botId))
   }
 
   private async setState(

@@ -1,0 +1,190 @@
+import { PLAN_CHOICE_BOT_STATE } from '@quaerentor/contracts'
+import { NOTIFICATION_KIND, type Notice } from '@quaerentor/kernel'
+import { PlanChoices } from '../../src/billing/application/plan-choices.js'
+import type { Limits } from '../../src/plans/index.js'
+import { type MemoryChoiceBot, MemoryPlanChoices } from '../support/memory-plan-choices.js'
+
+const FREE = { bots: 1, topicsPerBot: 2, fixedItemsPerBot: 0, guestsPerBot: 1 } as Limits
+const PRO = { bots: 5, topicsPerBot: 12, fixedItemsPerBot: 5, guestsPerBot: 10 } as Limits
+const ada = 'ada'
+
+const bot = (id: string, day: number, over: Partial<MemoryChoiceBot> = {}): MemoryChoiceBot => ({
+  id,
+  name: `bot ${id}`,
+  createdAt: new Date(Date.UTC(2026, 11, day)),
+  standing: 'active',
+  topics: [1, 2, 3].map((at) => ({
+    id: `${id}-t${String(at)}`,
+    name: `topic ${String(at)}`,
+    items: at === 1 ? [{ id: 'i1', label: 'item' }] : []
+  })),
+  guests: [],
+  restedTopics: [],
+  restedItems: [],
+  ...over
+})
+
+describe('the choice of what stays active when a plan shrinks (task 17.9)', () => {
+  let store: MemoryPlanChoices
+  let limits: Limits
+  let choices: PlanChoices
+  let told: { userId: string; notice: Notice }[]
+  let synced: string[]
+  let rooms: number
+  const now = new Date('2027-01-20T12:00:00Z')
+
+  beforeEach(() => {
+    store = new MemoryPlanChoices()
+    limits = FREE
+    told = []
+    synced = []
+    rooms = 0
+    store.owned.set(ada, [bot('a', 1), bot('b', 2), bot('c', 3), bot('p', 4, { standing: 'paused' })])
+    choices = new PlanChoices(
+      store,
+      {
+        limits: { limitsOf: () => Promise.resolve(limits) },
+        schedules: { syncSchedule: (_user: string, botId: string) => Promise.resolve(void synced.push(botId)) },
+        guests: { applyTo: () => Promise.resolve(++rooms) }
+      },
+      { tell: (userId: string, notice: Notice) => Promise.resolve(void told.push({ userId, notice })) } as never,
+      { now: () => now }
+    )
+  })
+
+  const standing = (id: string): string | undefined => store.owned.get(ada)?.find((bot) => bot.id === id)?.standing
+
+  it('changes nothing of an account whose plan did not shrink, however far it is over the limits', async () => {
+    await choices.settle()
+
+    expect(store.changes).toEqual([])
+    expect(['a', 'b', 'c', 'p'].map(standing)).toEqual(['active', 'active', 'active', 'paused'])
+    expect(told).toEqual([])
+    expect(await choices.mine(ada)).toMatchObject({ open: false, chosen: false, bots: [] })
+  })
+
+  it('keeps the oldest bot and its first topics, pauses the rest, leaves the user’s own pause, and tells the user once', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+
+    await choices.settle()
+    await choices.settle()
+
+    expect(['a', 'b', 'c', 'p'].map(standing)).toEqual(['active', 'resting', 'resting', 'paused'])
+    expect(store.owned.get(ada)?.[0]?.restedTopics).toEqual(['a-t3'])
+    expect(store.owned.get(ada)?.[0]?.restedItems).toEqual(['a-t1/i1'])
+    expect(synced.toSorted()).toEqual(['b', 'c'])
+    expect(told).toHaveLength(1)
+    expect(told[0]).toMatchObject({
+      userId: ada,
+      notice: { kind: NOTIFICATION_KIND.PlanChoice, params: { toPlan: 'free', bots: 2, topics: 1, fixedItems: 1 } }
+    })
+    expect(rooms).toBeGreaterThan(0)
+  })
+
+  it('pauses nothing and tells nobody when the smaller plan still holds everything, and closes the row', async () => {
+    store.owned.set(ada, [bot('a', 1)])
+    store.owned.get(ada)![0]!.topics = store.owned
+      .get(ada)![0]!
+      .topics.slice(0, 1)
+      .map((topic) => ({ ...topic, items: [] }))
+    store.shrink(ada, 'pro', 'free', now)
+
+    await choices.settle()
+
+    expect(told).toEqual([])
+    expect(store.rows.has(ada)).toBe(false)
+  })
+
+  it('gives back what the plan paused and rested when the plan allows it again, and closes the row', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+    limits = PRO
+
+    await choices.settle()
+
+    expect(['a', 'b', 'c', 'p'].map(standing)).toEqual(['active', 'active', 'active', 'paused'])
+    expect(store.owned.get(ada)?.[0]?.restedTopics).toEqual([])
+    expect(store.rows.has(ada)).toBe(false)
+  })
+
+  it('gives back only as much as the plan allows, the oldest first, and never pauses on the way back', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+    limits = { ...FREE, bots: 2 } as Limits
+
+    await choices.settle()
+
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['active', 'active', 'resting'])
+    limits = FREE
+    await choices.settle()
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['active', 'active', 'resting'])
+  })
+
+  it('pauses by the user’s choice the bots they leave out, and keeps their preference for a later shrink', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+
+    const saved = await choices.save(ada, { bots: ['c'], topics: { c: ['c-t3'] }, fixedItems: {}, guests: {} })
+
+    expect(saved.ok).toBe(true)
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
+    expect(store.owned.get(ada)?.[2]?.restedTopics).toEqual(['c-t2'])
+    expect(told).toHaveLength(1)
+    const mine = await choices.mine(ada)
+    expect(mine).toMatchObject({ open: true, chosen: true })
+    expect(mine.bots.map(({ id, state }) => [id, state])).toEqual([
+      ['a', PLAN_CHOICE_BOT_STATE.Resting],
+      ['b', PLAN_CHOICE_BOT_STATE.Resting],
+      ['c', PLAN_CHOICE_BOT_STATE.Active],
+      ['p', PLAN_CHOICE_BOT_STATE.Paused]
+    ])
+
+    // The plan grows and shrinks again: the same bot is the one kept, and the user is told once more
+    limits = PRO
+    await choices.settle()
+    store.shrink(ada, 'pro', 'free', new Date(now.getTime() + 1000))
+    limits = FREE
+    await choices.settle()
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
+  })
+
+  it('refuses a choice of more than the plan allows and one for an account whose plan did not shrink, and changes nothing', async () => {
+    expect((await choices.save(ada, { bots: ['a'], topics: {}, fixedItems: {}, guests: {} })).ok).toBe(false)
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+    const changes = store.changes.length
+
+    const refused = await choices.save(ada, { bots: ['a', 'b'], topics: {}, fixedItems: {}, guests: {} })
+
+    expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/more bots/) as unknown })
+    expect(store.changes).toHaveLength(changes)
+    expect(standing('a')).toBe('active')
+  })
+
+  it('applies the shrink of one account at once when asked, as the end of a trial does, and only the one that waits', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+
+    await choices.settleFor(ada)
+    await choices.settleFor('nobody')
+
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['active', 'resting', 'resting'])
+  })
+
+  it('names the guests the owner keeps for the room of the bot to place first', async () => {
+    store.owned.set(ada, [
+      bot('a', 1, {
+        guests: ['g1', 'g2', 'g3'].map((userId) => ({ userId, label: userId, keepFirst: false, resting: false }))
+      })
+    ])
+    store.shrink(ada, 'pro', 'free', now)
+    await choices.settle()
+
+    await choices.save(ada, { bots: ['a'], topics: {}, fixedItems: {}, guests: { a: ['g3'] } })
+
+    expect(store.owned.get(ada)?.[0]?.guests.map(({ userId, keepFirst }) => [userId, keepFirst])).toEqual([
+      ['g1', false],
+      ['g2', false],
+      ['g3', true]
+    ])
+  })
+})

@@ -432,7 +432,8 @@ export class PrismaInvitationStore implements InvitationStore {
     const rows = await this.database.botGuest.findMany({
       where: { bot: { userId: ownerId, deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } } },
       select: { botId: true, userId: true, access: true, restsSince: true, bot: { select: { name: true } } },
-      orderBy: [{ botId: 'asc' }, { createdAt: 'asc' }, { userId: 'asc' }]
+      // The guests an owner chose to keep when their plan shrank come first (17.9), then those who came first
+      orderBy: [{ botId: 'asc' }, { keepFirst: 'desc' }, { createdAt: 'asc' }, { userId: 'asc' }]
     })
     return rows.map((row) => ({
       botId: row.botId,

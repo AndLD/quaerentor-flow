@@ -1,3 +1,4 @@
+import type { PlanRests } from '../domain/plan-rests.js'
 import {
   type Limit,
   BOT_STATE,
@@ -420,5 +421,13 @@ export class PrismaBotRepository implements BotRepository {
   async configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
     const row = await this.database.botVersion.findUnique({ where: { botId_version: { botId, version } } })
     return row && readSettings(this.readings, botId, row.configuration)
+  }
+
+  async restsOf(botId: string): Promise<PlanRests> {
+    const rows = await this.database.planRest.findMany({ where: { botId }, select: { kind: true, ref: true } })
+    return {
+      topics: rows.filter(({ kind }) => kind === 'topic').map(({ ref }) => ref),
+      items: rows.filter(({ kind }) => kind === 'fixed_item').map(({ ref }) => ref)
+    }
   }
 }
