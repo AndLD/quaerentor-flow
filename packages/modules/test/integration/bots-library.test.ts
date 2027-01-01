@@ -430,6 +430,16 @@ describe('the store of the bots library (task 25.1)', () => {
       expect(await library.updateSnapshot(ANN, BOT)).toEqual({ ok: false, error: PROFILE_FAILURE.Unreadable })
     })
 
+    it('shows no channel from a snapshot that this version cannot read, to everyone and to an admin who looks it over (I-243)', async () => {
+      await library.update(ANN, BOT, { published: true, channels: [{ destinationId: 'main' }] })
+      expect((await store.publicBot(BOT))?.channelIds).toHaveLength(1)
+
+      await database.botSnapshot.updateMany({ where: { botId: BOT }, data: { settings: { nothing: 'known' } } })
+
+      expect((await store.publicBot(BOT))?.channelIds).toEqual([])
+      expect((await store.reviewBot(BOT))?.bot.channelIds).toEqual([])
+    })
+
     it('is for a bot by its id, and a text that is not an id finds none', async () => {
       expect(await library.publicBot('not-an-id')).toBeNull()
     })

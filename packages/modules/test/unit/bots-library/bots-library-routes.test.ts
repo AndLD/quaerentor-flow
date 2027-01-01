@@ -1,10 +1,11 @@
 import { jest } from '@jest/globals'
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { NO_MANAGER_NOTICES } from '../../support/manager-fakes.js'
-import { API_ERROR_CODE, BOT_REVIEW_STATE, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
+import { API_ERROR_CODE, BOT_REVIEW_STATE, type BotProfile, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import { normalizedAddress } from '../../../src/library/index.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
-import type { ChannelJoin } from '../../../src/bots-library/application/channel-join.js'
+import { CHANNEL_JOIN, ChannelJoin } from '../../../src/bots-library/application/channel-join.js'
+import { CHANNEL_REFUSAL } from '../../../src/bots-library/application/public-channels.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from '../../../src/bots-library/application/library-admin.js'
@@ -374,6 +375,24 @@ describe('the public page of a bot, for a manager of it (task I-233)', () => {
     expect(told).toEqual(['max:library_updated'])
   })
 
+  it('refuses a channel that may not be shown with 422 and the code of the refusal, in words of its own (I-243)', async () => {
+    const { notices } = noticed()
+    const refusing = (channel: string): BotsLibrary =>
+      ({ update: () => Promise.resolve({ ok: false, error: { channel } }) }) as unknown as BotsLibrary
+
+    for (const channel of Object.values(CHANNEL_REFUSAL)) {
+      await expect(
+        new BotProfileController(refusing(channel), NO_PROFILE_IMAGES, notices).update(OWNER, BOT, { channels: [] })
+      ).rejects.toMatchObject({
+        status: 422,
+        response: {
+          code: API_ERROR_CODE.PublicChannelRefused,
+          message: expect.stringMatching(/channel|link|name/i) as string
+        }
+      })
+    }
+  })
+
   it('answers a picture of a bot that is not there as one that is not there, and the busy and unpublished refusals by their codes', async () => {
     const { notices } = noticed()
     const refusing = (error: unknown): BotsLibrary =>
@@ -507,6 +526,33 @@ describe('the routes of the bots library (task 25.1)', () => {
     await expect(closed.read(BOT)).rejects.toThrow(NotFoundException)
   })
 
+  it('sends the button of a channel on to the link that is stored for it, reading who asks from the headers, and 404 for any other (I-243)', async () => {
+    const seen: unknown[] = []
+    const joining = {
+      join: (_bot: string, channel: string, visit: unknown) => {
+        seen.push(visit)
+        return Promise.resolve(channel === 'news' ? 'https://t.me/energy_news' : null)
+      }
+    } as unknown as ChannelJoin
+    const controller = new PublicBotsController({} as unknown as BotsLibrary, joining)
+    const request = (headers: Record<string, string | string[]>): never =>
+      ({ method: 'GET', headers: { 'user-agent': 'Mozilla/5.0', ...headers } }) as never
+
+    expect(await controller.joinChannel(BOT, 'news', request({}))).toEqual({ url: 'https://t.me/energy_news' })
+    await controller.joinChannel(BOT, 'news', request({ 'sec-purpose': 'prefetch' }))
+    await controller.joinChannel(BOT, 'news', request({ purpose: 'preview' }))
+    await controller.joinChannel(BOT, 'news', request({ 'x-purpose': ['prefetch', 'other'] }))
+    await expect(controller.joinChannel(BOT, 'other', request({}))).rejects.toThrow(NotFoundException)
+
+    expect(seen).toEqual([
+      { method: 'GET', userAgent: 'Mozilla/5.0', purpose: undefined },
+      { method: 'GET', userAgent: 'Mozilla/5.0', purpose: 'prefetch' },
+      { method: 'GET', userAgent: 'Mozilla/5.0', purpose: 'preview' },
+      { method: 'GET', userAgent: 'Mozilla/5.0', purpose: 'prefetch' },
+      { method: 'GET', userAgent: 'Mozilla/5.0', purpose: undefined }
+    ])
+  })
+
   it('answers everyone the runs of a public bot, and 404 for any other', async () => {
     const joining = {} as unknown as ChannelJoin
     const runs = { runs: [] }
@@ -554,6 +600,9 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
     expect(runs).toBeInstanceOf(PrismaLibraryRuns)
     expect(library).toBeInstanceOf(BotsLibrary)
+    expect(factory(CHANNEL_JOIN)?.(library, database, { now: () => at }, { warn: () => undefined })).toBeInstanceOf(
+      ChannelJoin
+    )
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
     expect(factory(LIBRARY_LIKES)?.(database, counts, { now: () => at })).toBeInstanceOf(LibraryLikes)
     expect(review).toBeInstanceOf(ReviewRules)
@@ -719,5 +768,77 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     await expect(controller.removeImage(user, 'other', 'image')).rejects.toThrow(NotFoundException)
     await expect(controller.preview(user, 'other')).rejects.toThrow(NotFoundException)
     await expect(controller.previewRuns(user, 'other')).rejects.toThrow(NotFoundException)
+  })
+})
+
+describe('the channels of a bot on its public page, in the library (I-243)', () => {
+  const club = { ...ownerConfiguration.destinations[0], id: 'club', channel: '-1001234567890' }
+  const live = { ...ownerConfiguration, destinations: [...ownerConfiguration.destinations, club] }
+  const INVITE = 'https://t.me/+AbCdEf123456'
+  const channel = (
+    destinationId: string,
+    address: string,
+    link: string | null
+  ): BotWithProfile['profile']['channels'][number] =>
+    ({ destinationId, address, name: 'Shown', link }) as BotWithProfile['profile']['channels'][number]
+
+  const channelsOf = async (bot: BotWithProfile): Promise<BotProfile['channels'] | null> => {
+    const result = await libraryOf(bot).library.profileOf(USER, BOT)
+    return result.ok ? result.value.channels : null
+  }
+
+  it('offers the live channels with the switch, the name and the link of the ones that are on, and none of a channel that moved to another address', async () => {
+    const bot = stored({
+      profile: { channels: [channel('main', '@owner_channel', null), channel('club', '-1009999999999', INVITE)] }
+    })
+
+    expect(await channelsOf({ ...bot, live: { ...bot.live, configuration: live } })).toEqual([
+      expect.objectContaining({ destinationId: 'main', on: true, name: 'Shown', link: null, named: true }),
+      expect.objectContaining({ destinationId: 'club', on: false, name: '', link: null, named: false })
+    ])
+
+    const both = stored({
+      profile: { channels: [channel('club', '-1001234567890', INVITE)] }
+    })
+
+    expect(await channelsOf({ ...both, live: { ...both.live, configuration: live } })).toEqual([
+      expect.objectContaining({ destinationId: 'main', on: false }),
+      expect.objectContaining({ destinationId: 'club', on: true, link: INVITE })
+    ])
+  })
+
+  it('offers none of a bot whose settings this version cannot read, and refuses to switch one on', async () => {
+    const bot = stored()
+    const unreadable = { ...bot, live: { ...bot.live, configuration: { nothing: 'known' } } }
+
+    expect(await channelsOf(unreadable as never)).toEqual([])
+    expect(
+      await libraryOf(unreadable as never).library.update(USER, BOT, { channels: [{ destinationId: 'main' }] })
+    ).toEqual({
+      ok: false,
+      error: { channel: CHANNEL_REFUSAL.NotOffered }
+    })
+  })
+
+  it('leads a button to the link stored for the channel of a public bot, and to nothing else', async () => {
+    const publicOf = (channelIds: string[], links: { id: string; link: string }[] | null): unknown => ({
+      channelIds,
+      snapshot: { content: links === null ? null : { channels: links } }
+    })
+    const libraryWith = (found: unknown): BotsLibrary => {
+      const { library } = libraryOf(null)
+      ;(library as unknown as { store: { publicBot: () => Promise<unknown> } }).store.publicBot = () =>
+        Promise.resolve(found)
+      return library
+    }
+
+    expect(await libraryWith(null).channelLink(BOT, 'main')).toBeNull()
+    expect(
+      await libraryWith(publicOf(['main'], [{ id: 'main', link: INVITE }])).channelLink('not-an-id', 'main')
+    ).toBeNull()
+    expect(await libraryWith(publicOf([], [{ id: 'main', link: INVITE }])).channelLink(BOT, 'main')).toBeNull()
+    expect(await libraryWith(publicOf(['main'], [])).channelLink(BOT, 'main')).toBeNull()
+    expect(await libraryWith(publicOf(['main'], null)).channelLink(BOT, 'main')).toBeNull()
+    expect(await libraryWith(publicOf(['main'], [{ id: 'main', link: INVITE }])).channelLink(BOT, 'main')).toBe(INVITE)
   })
 })
