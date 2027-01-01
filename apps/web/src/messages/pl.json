@@ -5820,5 +5820,448 @@
     "gone": "Ten link nie działa.",
     "busy": "Za dużo prób. Poczekaj minutę i otwórz link ponownie.",
     "qr": "Kod QR: skieruj na niego aparat telefonu, aby otworzyć Telegram"
+  },
+  "FinderUi": {
+    "placeholder": "Szukaj stron i ustawień",
+    "label": "Szukaj stron i ustawień",
+    "hint": "Naciśnij /, aby szukać",
+    "open": "Przejdź do strony lub ustawienia",
+    "close": "Zamknij wyszukiwanie",
+    "none": "Nic nie znaleziono",
+    "loading": "Ładowanie…",
+    "failed": "Wyszukiwanie jest teraz niedostępne.",
+    "count": "{count, plural, one {# podpowiedź} few {# podpowiedzi} many {# podpowiedzi} other {# podpowiedzi}}",
+    "chooseBot": "Który bot?",
+    "bots": "Boty"
+  },
+  "Finder": {
+    "bot": "Bot",
+    "entries": {
+      "admin": {
+        "name": "Przegląd",
+        "text": "Pierwsza strona panelu administratora",
+        "words": "start główna strona stan"
+      },
+      "admin-dashboard": {
+        "name": "Pulpit",
+        "text": "Stan usługi, uruchomienia, kolejki i użycie",
+        "words": "monitoring zdrowie wykresy alarmy"
+      },
+      "admin-dashboard-queues": {
+        "name": "Kolejki",
+        "text": "Kolejki usługi i ich zadania",
+        "words": "zadania workery błędy oczekiwanie"
+      },
+      "admin-roles": {
+        "name": "Role",
+        "text": "Role jako zestawy uprawnień",
+        "words": "uprawnienia prawa dostęp katalog"
+      },
+      "admin-admins": {
+        "name": "Administratorzy",
+        "text": "Nadaj lub odbierz role użytkownika",
+        "words": "administratorzy moderatorzy zespół przyznaj odbierz"
+      },
+      "admin-users": {
+        "name": "Użytkownicy",
+        "text": "Wszyscy zarejestrowani, ich boty i limity",
+        "words": "konta ludzie blokada limity szukaj email"
+      },
+      "admin-readers": {
+        "name": "Czytelnicy",
+        "text": "Linki dające czytelnikom posty bota",
+        "words": "subskrybenci zaproszenie czytelnicy odbiorcy"
+      },
+      "admin-deletions": {
+        "name": "Usunięcia",
+        "text": "Konta, których usuwanie trwa",
+        "words": "usuń skasuj konta rodo"
+      },
+      "admin-signup": {
+        "name": "Rejestracja",
+        "text": "Otwórz lub zamknij rejestrację, lista oczekujących",
+        "words": "rejestracja kolejka zaproszenie limit"
+      },
+      "admin-signup-switches": {
+        "name": "Przełączniki",
+        "text": "Włącz lub wyłącz rejestrację i kolejkę oczekujących",
+        "words": "rejestracja otwórz zamknij limit"
+      },
+      "admin-signup-admit-next": {
+        "name": "Wpuść kolejne osoby",
+        "text": "Wpuść kolejne osoby z kolejki oczekujących",
+        "words": "dopuść zatwierdź przyjmij kolejka"
+      },
+      "admin-bots": {
+        "name": "Boty",
+        "text": "Wszystkie boty wszystkich użytkowników",
+        "words": "szukaj znajdź podgląd pauza ustawienia"
+      },
+      "admin-bots-library": {
+        "name": "Biblioteka botów",
+        "text": "Publiczna biblioteka botów: przegląd i blokady",
+        "words": "galeria publikacja moderacja blokada"
+      },
+      "admin-posts": {
+        "name": "Posty",
+        "text": "Posty, które zrobiły boty",
+        "words": "wiadomości opublikowane teksty szukaj"
+      },
+      "admin-queues": {
+        "name": "Kolejki",
+        "text": "Kolejki, ich zadania i martwe listy",
+        "words": "zadania błędy ponów zawieszone"
+      },
+      "admin-runners": {
+        "name": "Grupy runnerów",
+        "text": "Grupy wykonawców, które biorą zadania",
+        "words": "workery serwery moc"
+      },
+      "admin-data-requests": {
+        "name": "Żądania danych",
+        "text": "Zapytania o dane botów i wywoływane domeny",
+        "words": "api pobieranie hosty blokada adresy"
+      },
+      "admin-data-requests-domains": {
+        "name": "Wywoływane domeny",
+        "text": "Domeny wywoływane przez zapytania o dane",
+        "words": "hosty błędy odmowy blokada"
+      },
+      "admin-outside-sources": {
+        "name": "Źródła zewnętrzne",
+        "text": "Zewnętrzne źródła i serwery, które je pobierają",
+        "words": "kanały rss api zewnętrzne pobieranie"
+      },
+      "admin-outside-sources-fetching-servers": {
+        "name": "Serwery pobierania",
+        "text": "Serwery, które pobierają strony i kanały dla botów",
+        "words": "pobieracze proxy adres ssrf"
+      },
+      "admin-search": {
+        "name": "Wyszukiwanie",
+        "text": "Media, ustawienia wyszukiwania i przegląd źródeł",
+        "words": "media tavily domeny strony wiadomości"
+      },
+      "admin-search-take-sources": {
+        "name": "Dodawanie nowych źródeł",
+        "text": "Czy boty dodają strony swoich wiadomości do źródeł",
+        "words": "automatycznie wykrywaj kanały media"
+      },
+      "admin-library": {
+        "name": "Biblioteka źródeł",
+        "text": "Biblioteka źródeł, które mogą wybrać boty",
+        "words": "katalog sugerowane strony kanały przegląd"
+      },
+      "admin-content": {
+        "name": "Widoczność stron",
+        "text": "Które publiczne strony widzą wszyscy",
+        "words": "ukryj pokaż projekt społeczny biblioteka przełącznik"
+      },
+      "admin-website": {
+        "name": "Teksty strony",
+        "text": "Teksty strony głównej i witryny",
+        "words": "teksty strona główna edytuj języki"
+      },
+      "admin-legal": {
+        "name": "Strony prawne",
+        "text": "Regulamin, polityka prywatności i dane właściciela",
+        "words": "regulamin prywatność polityka wersje publikacja"
+      },
+      "admin-maintenance": {
+        "name": "Prace serwisowe",
+        "text": "Zamknij witrynę na planowaną konserwację",
+        "words": "przestój offline zamknięte harmonogram"
+      },
+      "admin-maintenance-start": {
+        "name": "Rozpocznij konserwację",
+        "text": "Rozpocznij lub zaplanuj konserwację z komunikatem",
+        "words": "przestój offline zamknij start"
+      },
+      "admin-defaults": {
+        "name": "Wartości domyślne",
+        "text": "Od czego zaczynają nowe boty i plany",
+        "words": "presety plany limity harmonogram domyślne limity"
+      },
+      "admin-defaults-presets": {
+        "name": "Presety limitów",
+        "text": "Twórz presety limitów dla użytkowników",
+        "words": "plany limity podnieś zestaw"
+      },
+      "admin-notices": {
+        "name": "Komunikat",
+        "text": "Wyślij komunikat do wszystkich użytkowników",
+        "words": "ogłoszenie wiadomość rozsyłka dzwonek email"
+      },
+      "admin-notices-write": {
+        "name": "Napisz komunikat",
+        "text": "Napisz treść komunikatu w każdym języku",
+        "words": "ogłoszenie rozsyłka redaguj"
+      },
+      "admin-emails": {
+        "name": "E-maile",
+        "text": "E-maile wysłane przez usługę",
+        "words": "dziennik wysłane dostarczenie kody ses"
+      },
+      "admin-analytics": {
+        "name": "Analityka",
+        "text": "Odwiedziny i użycie witryny",
+        "words": "statystyki umami ruch wyświetlenia"
+      },
+      "admin-audit": {
+        "name": "Dziennik audytu",
+        "text": "Kto co zmienił w panelu administratora",
+        "words": "historia dziennik zmiany ślad admini"
+      },
+      "admin-alarm-chat": {
+        "name": "Czat alarmowy",
+        "text": "Jakie komunikaty trafiają na czat alarmowy adminów i ich przełączniki",
+        "words": "telegram alerty powiadomienia czat wyłączyć cisza"
+      },
+      "admin-alarm-chat-subject-people": {
+        "name": "Ludzie",
+        "text": "Alarmy o ludziach, rejestracje, lista oczekujących, prośby o dane",
+        "words": "użytkownicy konta kolejka rejestracja"
+      },
+      "admin-alarm-chat-subject-bots": {
+        "name": "Boty",
+        "text": "Alarmy o botach, nieudane uruchomienia i zatrzymane boty",
+        "words": "uruchomienia błędy zawieszone wpisy"
+      },
+      "admin-alarm-chat-subject-keys": {
+        "name": "Klucze usługi",
+        "text": "Alarmy o własnych kluczach usługi, wygasające lub odrzucone",
+        "words": "tokeny api ważność poświadczenia"
+      },
+      "admin-alarm-chat-subject-capacity": {
+        "name": "Moc i kolejki",
+        "text": "Alarmy o mocy i kolejkach, pełne lub zablokowane",
+        "words": "obciążenie zaległości runnery"
+      },
+      "admin-alarm-chat-subject-server": {
+        "name": "Serwer",
+        "text": "Alarmy o serwerze, dysk, pamięć, kopie zapasowe",
+        "words": "dysk pamięć procesor backup stan"
+      },
+      "admin-alarm-chat-subject-deployment": {
+        "name": "Wdrożenia",
+        "text": "Alarmy o wdrożeniach, rozpoczęte, gotowe lub nieudane",
+        "words": "wydanie deploy wycofanie wersja"
+      },
+      "admin-alarm-chat-subject-website": {
+        "name": "Strona i jej adres",
+        "text": "Alarmy o stronie i jej adresie, niedostępna lub certyfikat",
+        "words": "domena certyfikat tls dostępność"
+      },
+      "cabinet": {
+        "name": "Przegląd",
+        "text": "Pierwsza strona kabinetu",
+        "words": "start główna strona"
+      },
+      "cabinet-bots": {
+        "name": "Boty",
+        "text": "Twoje boty i ich lista",
+        "words": "lista moje bot boty"
+      },
+      "cabinet-bots-new-bot": {
+        "name": "Utwórz bota ręcznie",
+        "text": "Utwórz nowego bota z nazwy i tematów",
+        "words": "stwórz nowy dodaj bot"
+      },
+      "cabinet-keys": {
+        "name": "Klucze API",
+        "text": "Twoje klucze wyszukiwania i modelu",
+        "words": "klucz token gemini tavily api dostawca"
+      },
+      "cabinet-settings": {
+        "name": "Ustawienia",
+        "text": "Twój profil, język, strefa czasowa i dane",
+        "words": "konto profil preferencje opcje"
+      },
+      "cabinet-settings-profile": {
+        "name": "Profil",
+        "text": "Twoje imię, email i zdjęcie",
+        "words": "imię awatar zdjęcie email obraz"
+      },
+      "cabinet-settings-preferences": {
+        "name": "Język i strefa czasowa",
+        "text": "Język usługi i twoja strefa czasowa",
+        "words": "język lokalizacja strefa zegar tłumacz"
+      },
+      "cabinet-settings-telegram": {
+        "name": "Telegram",
+        "text": "Połącz konto Telegram z usługą",
+        "words": "telegram czat komunikator połącz podłącz"
+      },
+      "cabinet-settings-your-data": {
+        "name": "Twoje dane i konto",
+        "text": "Pobierz swoje dane lub usuń konto",
+        "words": "eksport pobierz usuń konto rodo"
+      },
+      "cabinet-settings-security": {
+        "name": "Bezpieczeństwo",
+        "text": "Sposoby logowania i twoje sesje",
+        "words": "logowanie hasło ochrona dwuskładnikowe"
+      },
+      "cabinet-settings-security-password": {
+        "name": "Hasło",
+        "text": "Ustaw lub zmień hasło",
+        "words": "zmień resetuj sekret"
+      },
+      "cabinet-settings-security-authenticator": {
+        "name": "Aplikacja uwierzytelniająca",
+        "text": "Drugi krok logowania kodem",
+        "words": "2fa dwuskładnikowe kod totp"
+      },
+      "cabinet-settings-security-sessions": {
+        "name": "Sesje",
+        "text": "Gdzie jesteś zalogowany i wylogowanie",
+        "words": "urządzenia wyloguj aktywne przeglądarki"
+      },
+      "cabinet-settings-notifications": {
+        "name": "Powiadomienia",
+        "text": "Wybierz, o czym usługa cię informuje",
+        "words": "alerty email dzwonek wiadomości"
+      },
+      "cabinet-bots-library": {
+        "name": "Biblioteka botów",
+        "text": "Publiczna strona botów udostępnianych przez użytkowników",
+        "words": "publiczny katalog galeria kopiuj"
+      },
+      "cabinet-bot": {
+        "name": "Stan i sterowanie",
+        "text": "Stan bota, jego następne uruchomienie i główne działania",
+        "words": "przegląd status pauza wznów przełącznik"
+      },
+      "cabinet-bot-test": {
+        "name": "Post próbny",
+        "text": "Wypróbuj bota postem próbnym przed prawdziwą pracą",
+        "words": "próba podgląd przykład demo test"
+      },
+      "cabinet-bot-controls": {
+        "name": "Włączanie i wyłączanie",
+        "text": "Włącz bota, wstrzymaj go lub wznów",
+        "words": "start stop pauza wznów aktywuj"
+      },
+      "cabinet-bot-share": {
+        "name": "Udostępnij bota",
+        "text": "Zaproś osoby do przeglądania lub edycji bota",
+        "words": "zaproś gość współpracownik edytor menedżer dostęp"
+      },
+      "cabinet-bot-delete": {
+        "name": "Usuń bota",
+        "text": "Usuń bota na dobre",
+        "words": "skasuj wymaż zniszcz przekaż"
+      },
+      "cabinet-bot-channels": {
+        "name": "Kanały",
+        "text": "Gdzie bot publikuje",
+        "words": "telegram kanał cel czat publikacja"
+      },
+      "cabinet-bot-channels-connect-channel": {
+        "name": "Połącz kanał",
+        "text": "Dodaj kanał Telegram dla bota",
+        "words": "telegram dodaj połącz token czat"
+      },
+      "cabinet-bot-channels-digest": {
+        "name": "Digest",
+        "text": "Jak posty łączą się w digest",
+        "words": "podsumowanie wiadomość format grupowanie"
+      },
+      "cabinet-bot-search": {
+        "name": "Wyszukiwanie",
+        "text": "Czego szuka bot",
+        "words": "kryteria tematy znajdź wiadomości"
+      },
+      "cabinet-bot-search-topics": {
+        "name": "Tematy",
+        "text": "Tematy wiadomości, których szuka bot",
+        "words": "przedmioty słowa kluczowe limity"
+      },
+      "cabinet-bot-search-exclusions": {
+        "name": "Słowa do pominięcia",
+        "text": "Słowa, które wykluczają wiadomość",
+        "words": "wyklucz stop czarna lista ignoruj filtr"
+      },
+      "cabinet-bot-sources": {
+        "name": "Źródła",
+        "text": "Strony i kanały, które czyta bot",
+        "words": "strony kanały rss media domena"
+      },
+      "cabinet-bot-sources-chosen-sources": {
+        "name": "Wybrane źródła",
+        "text": "Źródła, które wybrałeś dla bota",
+        "words": "lista dodaj usuń strony kanały"
+      },
+      "cabinet-bot-sources-add-by-itself": {
+        "name": "Dodawanie nowych źródeł",
+        "text": "Pozwól botowi samemu dodawać nowe źródła",
+        "words": "automatycznie wykrywaj kanały"
+      },
+      "cabinet-bot-items": {
+        "name": "Stałe pozycje",
+        "text": "Pozycje zawsze w poście i ich dane",
+        "words": "przypięte zawsze sekrety zapytania o dane"
+      },
+      "cabinet-bot-post": {
+        "name": "Post",
+        "text": "Jak wygląda post i co mówi",
+        "words": "szablon format tekst styl język"
+      },
+      "cabinet-bot-post-look": {
+        "name": "Wygląd posta",
+        "text": "Emoji, język i forma posta",
+        "words": "emoji styl wygląd projekt"
+      },
+      "cabinet-bot-schedule": {
+        "name": "Harmonogram",
+        "text": "Kiedy bot działa",
+        "words": "czas godziny dni plan"
+      },
+      "cabinet-bot-schedule-times": {
+        "name": "Godziny uruchomień",
+        "text": "Godziny uruchomień bota",
+        "words": "godziny zegar dni kiedy codziennie"
+      },
+      "cabinet-bot-schedule-retention": {
+        "name": "Jak długo wiadomości są trzymane",
+        "text": "Przez ile dni wiadomości są przechowywane",
+        "words": "retencja dni historia usuń stare"
+      },
+      "cabinet-bot-library": {
+        "name": "Strona publiczna",
+        "text": "Pokaż bota w bibliotece botów i jego tagi",
+        "words": "publikacja biblioteka tagi publiczny profil"
+      },
+      "cabinet-bot-library-public-profile": {
+        "name": "Profil publiczny",
+        "text": "Nazwa, obraz i tekst publicznej strony bota",
+        "words": "publikacja widoczność profil obraz przełącznik"
+      },
+      "cabinet-bot-library-public-channels": {
+        "name": "Kanały Telegrama na stronie publicznej",
+        "text": "Przycisk na stronie publicznej do dołączenia do kanału bota",
+        "words": "dołączyć przycisk publiczna telegram kanał kliknięcia"
+      },
+      "cabinet-bot-keys": {
+        "name": "Klucze bota",
+        "text": "Klucze, z którymi pracuje bot",
+        "words": "api tavily gemini token dostawca"
+      },
+      "cabinet-bot-runs": {
+        "name": "Uruchomienia",
+        "text": "Lista uruchomień bota i ich postów",
+        "words": "historia dziennik wyniki posty"
+      },
+      "cabinet-bot-versions": {
+        "name": "Wersje",
+        "text": "Historia zmian ustawień bota",
+        "words": "historia zmiany rewizje cofnij dziennik"
+      },
+      "cabinet-bot-draft": {
+        "name": "Szkic",
+        "text": "Ustawienia zmienione, ale jeszcze nieopublikowane",
+        "words": "nieopublikowane zmiany opublikuj odrzuć"
+      }
+    }
   }
 }

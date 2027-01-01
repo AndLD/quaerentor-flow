@@ -7,6 +7,7 @@ import { Brand } from '@/components/brand/brand'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Link, usePathname } from '@/i18n/navigation'
+import { AnchorLanding } from '@/components/finder/anchor-landing'
 import { foldsCookie } from '@/lib/admin/menu-folds'
 import { LanguageSwitch } from './language-switch'
 import { CONTENT_ID, SkipLink } from './skip-link'
@@ -32,6 +33,8 @@ interface SidebarShellProps {
   readonly items: readonly NavigationItem[]
   /** The keys of the groups of the root level that the person left folded: the server reads them from the cookie, so that the first paint is the folded one. */
   readonly folded?: readonly string[]
+  /** The search of the area's pages and settings, at the header's start of the right side; none where the person has nothing to open. */
+  readonly search?: ReactNode
   /** The link to the bots library, to the left of the language and the person's menu; none while the page is hidden. */
   readonly libraryLink?: ReactNode
   /** What is the person's own, at the header's end: the bell and the menu. */
@@ -204,6 +207,7 @@ export function SidebarShell({
   title,
   items,
   folded: initiallyFolded = [],
+  search,
   libraryLink,
   userMenu,
   children
@@ -221,6 +225,7 @@ export function SidebarShell({
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <SkipLink />
+      <AnchorLanding />
       <aside className="hidden w-64 shrink-0 flex-col gap-4 border-r p-4 lg:flex">
         <Link href="/">
           <Brand />
@@ -254,6 +259,7 @@ export function SidebarShell({
             <span className="text-sm font-medium sm:text-base">{title}</span>
           </div>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 sm:gap-2">
+            {search}
             {libraryLink}
             <LanguageSwitch />
             {userMenu}

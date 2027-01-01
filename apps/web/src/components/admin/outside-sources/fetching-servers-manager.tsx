@@ -173,7 +173,7 @@ export function FetchingServersManager({
 
   return (
     <>
-      <SettingsCard title={t('serversTitle')} lead={t('serversLead')}>
+      <SettingsCard id="fetching-servers" title={t('serversTitle')} lead={t('serversLead')}>
         {shown !== null && (
           <div
             role="alertdialog"

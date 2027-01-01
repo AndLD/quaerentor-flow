@@ -117,7 +117,7 @@ function SwitchesCard({
     }
   })
   return (
-    <SettingsCard title={t('switchesTitle')} lead={t('switchesLead')}>
+    <SettingsCard id="switches" title={t('switchesTitle')} lead={t('switchesLead')}>
       <p className="text-sm text-muted-foreground">
         {t('counts', { active: settings.activeAccounts, waiting: settings.waiting })}
       </p>

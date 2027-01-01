@@ -24,7 +24,7 @@ export function ExclusionsCard({
     onChange(groups.map((group) => (group.key === changed.key ? changed : group)))
   }
   return (
-    <SettingsCard title={t('exclusions')} lead={t('exclusionsLead')}>
+    <SettingsCard id="exclusions" title={t('exclusions')} lead={t('exclusionsLead')}>
       {groups.map((group, index) => (
         <fieldset key={group.key} className="grid min-w-0 gap-4 rounded-md border p-4">
           <legend className="px-1 font-medium">{t('group', { number: index + 1 })}</legend>

@@ -84,7 +84,7 @@ export function DataCard({ password }: { password: boolean }): JSX.Element {
   const [confirming, setConfirming] = useState(false)
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="your-data" title={t('title')} lead={t('lead')}>
       <div className="flex flex-wrap items-center gap-3">
         <ExportLink label={t('export')} />
         <p className="text-sm text-muted-foreground">{t('exportHint')}</p>

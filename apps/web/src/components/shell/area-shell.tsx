@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react'
 import { ADMIN_GROUP_PARENT, ADMIN_PAGES, type AdminGroup, type AdminPage, isOpenTo } from '@/lib/admin/pages'
 import { AREA_PATH, type AreaPath } from '@/lib/session/areas'
 import { timeZoneName } from '@/lib/settings/time-zones'
+import { HeaderSearch } from '@/components/finder/header-search'
 import { LibraryLink } from '@/components/bots-library/library-link'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { type NavigationGroup, SidebarShell } from './sidebar-shell'
@@ -63,6 +64,7 @@ export function AreaShell({
         group: group === null ? undefined : groupOf(group),
         icon: <Icon aria-hidden="true" />
       }))}
+      search={area === AREA_PATH.Admin && permissions.length === 0 ? undefined : <HeaderSearch area={area} />}
       libraryLink={botsLibrary ? <LibraryLink /> : undefined}
       userMenu={
         <>
