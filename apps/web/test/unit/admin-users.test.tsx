@@ -262,6 +262,35 @@ describe("a user's page", () => {
     expect(screen.getByRole('button', { name: 'End the access of Shared news' })).toBeInTheDocument()
   })
 
+  it('gives an admin with plans.manage the card of the plan, with the plans of the catalog, and no one else (task 17.10)', async () => {
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data:
+          path === '/admin/plans'
+            ? {
+                plans: [
+                  { id: 'free', name: 'Free' },
+                  { id: 'custom', name: 'Contact sales' }
+                ]
+              }
+            : path === '/admin/users/{userId}/shared-bots'
+              ? { bots: [] }
+              : detail(),
+        response: { status: 200 }
+      })
+    )
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    const viewer = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.queryByRole('form', { name: 'The plan of the user' })).not.toBeInTheDocument()
+    viewer.unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.PlansManage]))
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByRole('form', { name: 'The plan of the user' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Contact sales' })).toBeInTheDocument()
+  })
+
   it('shows the page of a user whose shared bots cannot be read as one with none (task 22.5)', async () => {
     mockGet.mockImplementation((path) =>
       Promise.resolve(

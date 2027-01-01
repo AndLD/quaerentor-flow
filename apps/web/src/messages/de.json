@@ -844,7 +844,17 @@
     },
     "limitErrorBounded": "Geben Sie eine ganze Zahl von {min} bis {max} ein oder lassen Sie das Feld leer.",
     "guestsUsed": "Personen, mit denen ein Bot geteilt werden darf: {limit}",
-    "readerLink": "Leser: dieses Konto im Bot des Dienstes"
+    "readerLink": "Leser: dieses Konto im Bot des Dienstes",
+    "givePlan": {
+      "title": "Tarif",
+      "lead": "Gibt diesem Nutzer von Hand einen Tarif: den individuellen Tarif eines Vertriebskunden oder einen kostenpflichtigen Tarif ohne Kosten.",
+      "form": "Der Tarif des Nutzers",
+      "plan": "Tarif",
+      "note": "Die für diesen Nutzer erhöhten Limits bleiben, wie sie sind, und werden in der Karte der Limits gesetzt.",
+      "give": "Tarif geben",
+      "giving": "Wird gesetzt…",
+      "given": "Erledigt. Der Nutzer hat jetzt diesen Tarif."
+    }
   },
   "AdminBots": {
     "search": "Suchen",
@@ -3527,7 +3537,9 @@
       "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet",
       "plan_change": "Name oder Sichtbarkeit eines Tarifs geändert",
       "plan_order": "Reihenfolge der Tarife geändert",
-      "plan_prices": "Preise eines Tarifs geändert"
+      "plan_prices": "Preise eines Tarifs geändert",
+      "sales_request_delete": "Anfrage an den Vertrieb gelöscht",
+      "user_plan_give": "Einem Nutzer von Hand einen Tarif gegeben"
     }
   },
   "AdminPosts": {
@@ -4433,7 +4445,19 @@
     "price": "{month} im Monat oder {year} im Jahr",
     "startFree": "Kostenlos starten",
     "choose": "{plan} wählen",
-    "contact": "Der Kontakt zum Vertrieb kommt mit den Zahlungen."
+    "contactForm": {
+      "form": "Vertrieb kontaktieren",
+      "name": "Ihr Name",
+      "email": "E-Mail",
+      "message": "Was brauchen Sie?",
+      "hint": "Bis zu {max} Zeichen. Der Text dient nur dazu, Ihnen zu antworten, und wird danach gelöscht.",
+      "send": "Senden",
+      "sending": "Wird gesendet…",
+      "sent": "Danke. Wir schreiben an die angegebene E-Mail-Adresse.",
+      "nameError": "Ein Name mit 1 bis {max} Zeichen.",
+      "emailError": "Eine E-Mail-Adresse, etwa name@example.org.",
+      "messageError": "Eine Nachricht mit 1 bis {max} Zeichen."
+    }
   },
   "Checkout": {
     "title": "Kasse",
@@ -6312,6 +6336,15 @@
       "working": "Wird gespeichert…",
       "saved": "Gespeichert. Neue Abos von {name} zahlen diese Preise.",
       "error": "Ein Betrag in Dollar von 1 bis {max}."
+    },
+    "customLead": "Der mit jedem Kunden vereinbarte Tarif: Er hat keinen Preis, und seine Karte mit dem Kontaktformular steht nur auf der Website, solange Sie sie anzeigen.",
+    "customNoPrice": "Der Tarif „Vertrieb kontaktieren“ hat keinen Preis: Er wird mit jedem Kunden vereinbart und auf der Seite des Kunden vergeben.",
+    "requests": {
+      "title": "Anfragen an den Vertrieb",
+      "lead": "Was Besucher im Formular geschrieben haben, die ältesten zuerst. Antworten Sie per E-Mail, geben Sie dem Kunden den Tarif auf seiner Seite und löschen Sie die Anfrage: Nichts wird länger als nötig aufbewahrt.",
+      "none": "Keine Anfrage wartet auf eine Antwort.",
+      "delete": "Löschen",
+      "deleteFor": "Anfrage von {name} löschen"
     }
   }
 }

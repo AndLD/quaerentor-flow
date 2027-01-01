@@ -1,5 +1,6 @@
 import type {
   AdminPlans,
+  SalesRequests,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -62,6 +63,12 @@ const NOT_FOUND = 404
 export async function readAdminPlans(): Promise<AdminPlans> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/plans'), 'the plans')
+}
+
+/** The requests of the form "Contact sales" that wait for an answer (task 17.10), asked of the API on the server. */
+export async function readSalesRequests(): Promise<SalesRequests> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/sales-requests'), 'the requests of Contact sales')
 }
 
 /** Every kind of message of the alarm chat with its switch (I-245), asked of the API on the server. */

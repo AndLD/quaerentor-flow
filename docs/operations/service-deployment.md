@@ -4,6 +4,7 @@
 
 How the service of 0.2.0 runs on the servers of [the hosting guide](./hosting.md), by record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md).
 The deployment of 0.1.0 (the news bot on its micro VM) has its own [guide](./deployment.md) and goes on as it was.
+The store of the payment gateway, its keys and its webhooks have [a guide of their own](./payments.md).
 
 ## 1. The address and HTTPS
 

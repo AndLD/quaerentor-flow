@@ -6,6 +6,7 @@ import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { AdminPlansController } from '../../src/billing/interfaces/plans-admin.controller.js'
 import { PublicPlansController } from '../../src/billing/interfaces/public-plans.controller.js'
 import type { User } from '../../src/accounts/index.js'
+import { SalesRequests } from '../../src/billing/application/sales-requests.js'
 import { PLANS } from '../../src/plans/index.js'
 import { MemoryCatalog } from '../support/memory-catalog.js'
 
@@ -38,7 +39,23 @@ function controllers(gateway: PaymentGateway = { makePrice: () => Promise.resolv
     () => '00000000-0000-4000-8000-0000000000bb',
     (plan, limits) => Promise.resolve(void saved.push([plan, limits]))
   )
-  return { admin: new AdminPlansController(catalog), open: new PublicPlansController(catalog), saved }
+  return {
+    admin: new AdminPlansController(catalog),
+    open: new PublicPlansController(
+      catalog,
+      new SalesRequests(
+        {
+          count: () => Promise.resolve(0),
+          add: () => Promise.resolve(),
+          all: () => Promise.resolve([]),
+          delete: () => Promise.resolve(false)
+        },
+        { now: () => new Date('2027-01-09T10:00:00Z') },
+        () => '00000000-0000-4000-8000-0000000000cc'
+      )
+    ),
+    saved
+  }
 }
 
 describe('the routes of the plans (task 17.2)', () => {

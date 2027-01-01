@@ -2,6 +2,7 @@ import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { Limit } from '../domain/limit.js'
 import {
   DEFAULT_PLAN,
+  PLAN,
   effectiveLimits,
   type LimitOverride,
   isLimitValue,
@@ -52,10 +53,12 @@ export class UserLimits {
     return (await this.stored(plan)) ?? PLANS[plan]
   }
 
-  /** Every plan with the limits it gives now. */
+  /** Every plan with the limits it gives now, but the custom plan, which gives what the free one does and is raised for each customer (task 17.10). */
   async plans(): Promise<PlanWithLimits[]> {
     return Promise.all(
-      (Object.keys(PLANS) as PlanId[]).map(async (id) => ({ id, limits: await this.limitsOfPlan(id) }))
+      (Object.keys(PLANS) as PlanId[])
+        .filter((id) => id !== PLAN.Custom)
+        .map(async (id) => ({ id, limits: await this.limitsOfPlan(id) }))
     )
   }
 

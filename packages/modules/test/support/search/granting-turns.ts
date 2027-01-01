@@ -4,6 +4,8 @@ import type { Turns, TurnAnswer, TurnAsk, TurnTicket } from '@quaerentor/kernel'
 export interface Grant {
   readonly address: string
   readonly at: number
+  /** The place of the ask among all the asks made, from 0: the first asks are the ones that were granted at once. */
+  readonly ask: number
 }
 
 /**
@@ -21,9 +23,10 @@ export class GrantingTurns implements Turns {
   ) {}
 
   async take(ask: TurnAsk): Promise<TurnAnswer> {
+    const place = this.asks
     this.asks += 1
     const answer = await this.turns.take(ask)
-    if (answer.granted) this.granted.push({ address: answer.address, at: ask.now })
+    if (answer.granted) this.granted.push({ address: answer.address, at: ask.now, ask: place })
     return answer
   }
 

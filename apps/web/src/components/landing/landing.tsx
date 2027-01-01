@@ -2,6 +2,7 @@ import {
   CONTENT_ACCESS,
   CONTENT_KEY,
   type ContentAccessKind,
+  CUSTOM_PLAN_ID,
   type LandingSample,
   type PublicBotCard,
   type SignUpStatus
@@ -58,9 +59,12 @@ export function Landing({
   samplesHidden,
   questions,
   testimonials,
-  introVideo = null
+  introVideo = null,
+  contactSalesShown
 }: {
   status: SignUpStatus
+  /** Whether an admin shows the card "Contact sales" (task 17.10): while it is hidden, the plans of the page are the other three. */
+  contactSalesShown: boolean
   supportUrl: string | null
   /** The questions and answers that an admin set (task 14.10), in the page's language; none: the shipped ones. */
   questions: readonly QuestionText[] | null
@@ -161,7 +165,7 @@ export function Landing({
 
       <Section id="plans" title={t('plans.title')} lead={t('plans.lead')}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {LANDING_PLANS.map((plan) => (
+          {LANDING_PLANS.filter((plan) => plan !== CUSTOM_PLAN_ID || contactSalesShown).map((plan) => (
             <li key={plan}>
               <Tile title={t(`plans.${plan}.title`)} text={t(`plans.${plan}.text`)} />
             </li>
