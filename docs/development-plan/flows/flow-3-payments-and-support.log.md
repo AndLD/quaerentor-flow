@@ -334,3 +334,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 00:58 — step 3 started
 - **Unit:** 17.14, before its need 17.15 is merged: stacked on the local branch of 17.15, which is built and reviewed · production gets the settings of the test mode alone at the cut, and the live ones stay unset
+
+### 2027-01-02 01:18 — decision D0: the release does not wait for the test store's webhook
+- **17.14** is built on the local branch of 17.15 and committed (#954, a draft with an empty claim); it pushes after #953, beside 17.8. The edge needed no change, and nothing is done by hand on the server
+- **What only the owner can do:** make the webhook endpoint of the gateway's test store and put its secret into their own file (section 6 of `docs/operations/payments.md` on that branch), since the command prints the secret
+- **If it is not done by the cut,** `0.3.0` is deployed with no store set: the prices are shown, buying is closed, and the page of test payments says that there is no store. The two names are sent later and the workflow Deploy is run once more for the same version · **Decided by:** orchestrator
