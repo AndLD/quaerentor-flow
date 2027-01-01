@@ -139,13 +139,11 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
       ['p', PLAN_CHOICE_BOT_STATE.Paused]
     ])
 
-    // The plan grows and shrinks again: the same bot is the one kept, and the user is told once more
-    limits = PRO
-    await choices.settle()
-    store.shrink(ada, 'pro', 'free', new Date(now.getTime() + 1000))
-    limits = FREE
+    // A later shrink while the row is open applies again, and the bot the user chose is the one kept
+    store.shrink(ada, 'free', 'free', new Date(now.getTime() + 1000))
     await choices.settle()
     expect(['a', 'b', 'c'].map(standing)).toEqual(['resting', 'resting', 'active'])
+    expect(told).toHaveLength(1)
   })
 
   it('refuses a choice of more than the plan allows and one for an account whose plan did not shrink, and changes nothing', async () => {

@@ -3,8 +3,10 @@ import type { PlanChoiceChange, PlanChoiceStore, StoredPlanChoice } from '../../
 import type { BotStanding, ChoiceBot } from '../../src/billing/application/plan-choice-rules.js'
 
 /** A bot of a test: what the store keeps of it, which the changes of the choice move. */
-export interface MemoryChoiceBot extends Omit<ChoiceBot, 'standing'> {
+export interface MemoryChoiceBot extends Omit<ChoiceBot, 'standing' | 'guests' | 'topics'> {
   standing: BotStanding
+  topics: ChoiceBot['topics']
+  guests: ChoiceBot['guests']
   restedTopics: string[]
   restedItems: string[]
 }

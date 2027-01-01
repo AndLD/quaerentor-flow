@@ -69,6 +69,13 @@ export interface PlanChoiceEnvironment {
   readonly guests: { applyTo(ownerId: string): Promise<number> }
 }
 
+/** What a shrink left out: the bots paused, the topics and the fixed items rested. */
+interface LeftOut {
+  readonly bots: number
+  readonly topics: number
+  readonly fixedItems: number
+}
+
 /** How far one pass may go: the first two also pause and rest what the plan does not allow, the last only gives back. */
 type Pass = 'shrink' | 'choose' | 'restore'
 
@@ -149,9 +156,8 @@ export class PlanChoices {
     if (pass !== 'restore') await this.around.guests.applyTo(userId)
     if (pass === 'shrink') {
       await this.store.markApplied(userId, this.clock.now())
-      const left =
-        change.pause.length + change.rests.reduce((sum, { topics, items }) => sum + topics.length + items.length, 0)
-      if (left > 0) await this.tell(stored, change)
+      const news = this.newlyLeftOut(bots, change)
+      if (news.bots + news.topics + news.fixedItems > 0) await this.tell(stored, news)
     }
     if (await this.nothingLeft(userId)) await this.store.close(userId)
   }
@@ -192,16 +198,23 @@ export class PlanChoices {
     )
   }
 
+  /** What this pass leaves out that was active before it: the bots it pauses, and the topics and fixed items it rests that were not rested already. */
+  private newlyLeftOut(bots: readonly ChoiceBot[], change: PlanChoiceChange): LeftOut {
+    let topics = 0
+    let fixedItems = 0
+    for (const rest of change.rests) {
+      const before = bots.find(({ id }) => id === rest.botId)
+      topics += rest.topics.filter((id) => !before?.restedTopics.includes(id)).length
+      fixedItems += rest.items.filter((ref) => !before?.restedItems.includes(ref)).length
+    }
+    return { bots: change.pause.length, topics, fixedItems }
+  }
+
   /** Tells the user once for each shrink what was paused and where to choose; a notice that fails is logged by the notifier and does not undo the pause. */
-  private async tell(stored: StoredPlanChoice, change: PlanChoiceChange): Promise<void> {
+  private async tell(stored: StoredPlanChoice, left: LeftOut): Promise<void> {
     await this.notifier.tell(stored.userId, {
       kind: NOTIFICATION_KIND.PlanChoice,
-      params: {
-        toPlan: stored.toPlan,
-        bots: change.pause.length,
-        topics: change.rests.reduce((sum, { topics }) => sum + topics.length, 0),
-        fixedItems: change.rests.reduce((sum, { items }) => sum + items.length, 0)
-      },
+      params: { toPlan: stored.toPlan, ...left },
       key: `plan-choice-${stored.userId}-${String(stored.shrunkAt.getTime())}`
     })
   }
