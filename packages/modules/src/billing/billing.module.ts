@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import { type Clock, describeError, type Notifier } from '@quaerentor/kernel'
+import { type Clock, describeError, type Logger as AppLogger, type Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
-import { BotInvitationsModule, GUEST_ROOM, type GuestRoom } from '../bot-invitations/index.js'
+import { GuestRoom } from '../bot-invitations/index.js'
+import { PrismaInvitationStore } from '../bot-invitations/infrastructure/prisma-invitation-store.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
+import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
@@ -84,7 +85,7 @@ export const createSubscriptions = (
  * (`PAYMENT_GATEWAY`), and a deployment that has none set gets `NoPaymentGateway`, which sells nothing (record 0009).
  */
 @Module({
-  imports: [AccountsModule, BotsModule, BotInvitationsModule, PlansModule, UserTagsModule],
+  imports: [AccountsModule, BotsModule, PlansModule, UserTagsModule],
   controllers: [
     PublicPlansController,
     AdminPlansController,
@@ -129,22 +130,25 @@ export const createSubscriptions = (
         database: Database,
         limits: UserLimits,
         bots: Bots,
-        guests: GuestRoom,
         notifier: Notifier,
-        clock: Clock
+        clock: Clock,
+        log: AppLogger
       ): PlanChoices =>
         new PlanChoices(
           new PrismaPlanChoiceStore(database),
-          { limits, schedules: bots, guests },
+          // The room of the guests of a shared bot, as the runner's upkeep builds it: a smaller plan places the guests oldest first, or as the owner chose
+          {
+            limits,
+            schedules: bots,
+            guests: new GuestRoom(new PrismaInvitationStore(database), limits, notifier, clock, log)
+          },
           notifier,
           clock,
           (error, userId) => {
-            new Logger(PlanChoices.name).error(
-              `what stays active was not applied for ${userId}: ${describeError(error)}`
-            )
+            log.error({ error: describeError(error), userId }, 'what stays active was not applied')
           }
         ),
-      inject: [DATABASE, USER_LIMITS, BOTS, GUEST_ROOM, NOTIFIER, CLOCK]
+      inject: [DATABASE, USER_LIMITS, BOTS, NOTIFIER, CLOCK, LOGGER]
     },
     {
       provide: TRIALS,
