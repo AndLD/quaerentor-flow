@@ -77,7 +77,7 @@ describe('the search of the header', () => {
     expect(mockFetch).toHaveBeenCalledWith('/en/app/finder', expect.objectContaining({ credentials: 'same-origin' }))
     expect(JSON.stringify(mockFetch.mock.calls)).not.toContain('settings')
     expect(screen.getByRole('option', { name: /Settings/ })).toHaveAttribute('href', '/app/settings')
-    expect(screen.getByRole('status')).toHaveTextContent('1 suggestion')
+    expect(screen.getByTestId('finder-status')).toHaveTextContent('1 suggestion')
   })
 
   it('marks the matched part, shows the path, and says when nothing is found', async () => {
@@ -90,7 +90,7 @@ describe('the search of the header', () => {
 
     fireEvent.change(box(), { target: { value: 'zzzzzz' } })
     expect(screen.queryByRole('option')).toBeNull()
-    expect(screen.getByRole('status')).toHaveTextContent('Nothing found')
+    expect(screen.getByTestId('finder-status')).toHaveTextContent('Nothing found')
   })
 
   it('is a combobox for a keyboard: arrows choose, Enter leads, Escape closes, and a screen reader is told what is chosen', async () => {
@@ -166,7 +166,7 @@ describe('the search of the header', () => {
       removeEventListener: jest.fn()
     })) as unknown as typeof window.matchMedia
     renderIn('en', <HeaderSearch area="/app" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Find a page or a setting' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to a page or a setting' }))
     await waitFor(() => {
       expect(box()).toHaveFocus()
     })
@@ -182,7 +182,7 @@ describe('the search of the header', () => {
     fireEvent.focus(box())
     fireEvent.change(box(), { target: { value: 'set' } })
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent('The search is not available now.')
+      expect(screen.getByTestId('finder-status')).toHaveTextContent('The search is not available now.')
     })
     fireEvent.blur(box())
     fireEvent.focus(box())

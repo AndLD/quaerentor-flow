@@ -54,7 +54,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const field = await finderField(page, language)
       await field.click()
       await field.fill('qqqqqqq')
-      await expect(page.getByRole('status').filter({ hasText: texts.none })).toHaveCount(1)
+      await expect(page.getByTestId('finder-status').filter({ hasText: texts.none })).toHaveCount(1)
       await field.fill(entries['cabinet-settings-security'].name.slice(0, -1) + 'z')
       await expect(finderOptions(page).first()).toContainText(entries['cabinet-settings-security'].name.slice(0, 3))
       await field.press('Escape')

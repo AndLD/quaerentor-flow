@@ -35,7 +35,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await again.click()
       await again.fill(admin.roles)
       await expect(finderOptions(page)).toHaveCount(0)
-      await expect(page.getByRole('status').filter({ hasText: texts.none })).toHaveCount(1)
+      await expect(page.getByTestId('finder-status').filter({ hasText: texts.none })).toHaveCount(1)
       await noOverflow(page)
 
       const sent = await page.request.get(`/${language}/admin/finder`)

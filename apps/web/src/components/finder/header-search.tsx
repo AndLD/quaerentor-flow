@@ -232,7 +232,7 @@ export function HeaderSearch({ area }: { area: typeof AREA_PATH.Cabinet | typeof
             }}
             onKeyDown={onKeyDown}
           />
-          <div role="status" className="sr-only">
+          <div aria-live="polite" data-testid="finder-status" className="sr-only">
             {status}
           </div>
           <ul
