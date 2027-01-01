@@ -71,7 +71,12 @@ export {
   paymentGatewayEnvironment,
   type PaymentGatewayValues
 } from './infrastructure/create-payment-gateway.js'
-export { FAKE_GATEWAY, FAKE_SIGNATURE_HEADER, FakePaymentGateway, type FakeDelivery } from './infrastructure/fake-gateway.js'
+export {
+  FAKE_GATEWAY,
+  FAKE_SIGNATURE_HEADER,
+  FakePaymentGateway,
+  type FakeDelivery
+} from './infrastructure/fake-gateway.js'
 export { NoPaymentGateway } from './infrastructure/no-payment-gateway.js'
 export { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 export { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'

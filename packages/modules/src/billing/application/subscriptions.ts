@@ -18,7 +18,13 @@ import {
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
 } from '../domain/subscription.js'
-import { type BillingStore, type BillingUnit, EVENT_OUTCOME, type EventKey, type EventOutcome } from './billing-store.js'
+import {
+  type BillingStore,
+  type BillingUnit,
+  EVENT_OUTCOME,
+  type EventKey,
+  type EventOutcome
+} from './billing-store.js'
 import type { BuyingSwitch } from './buying-switch.js'
 import {
   CANCEL_WHEN,
@@ -257,7 +263,9 @@ export class Subscriptions {
     const known = await unit.subscription(this.gateway.name, told.subscriptionId)
     const current = known ?? (await this.started(unit, event, told))
     if (current === null) {
-      this.warnings.warn(`The subscription ${told.subscriptionId} of ${this.gateway.name} has no buyer the service knows`)
+      this.warnings.warn(
+        `The subscription ${told.subscriptionId} of ${this.gateway.name} has no buyer the service knows`
+      )
       return EVENT_OUTCOME.NoBuyer
     }
     if (known !== null && !eventApplies(known, event.occurredAt)) return EVENT_OUTCOME.Older
@@ -407,7 +415,9 @@ export class Subscriptions {
   /** Tells the gateway to end at once a subscription that a refund or a dispute ended; a refusal is only written, and 17.12 compares later. */
   private async cancelAtGateway(subscription: StoredSubscription): Promise<void> {
     await this.gateway.cancel(subscription.gatewaySubscriptionId, CANCEL_WHEN.Now).catch((error: unknown) => {
-      this.warnings.warn(`The ended subscription ${subscription.id} was not cancelled at the gateway: ${describeError(error)}`)
+      this.warnings.warn(
+        `The ended subscription ${subscription.id} was not cancelled at the gateway: ${describeError(error)}`
+      )
     })
   }
 

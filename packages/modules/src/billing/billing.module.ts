@@ -70,7 +70,13 @@ export const createSubscriptions = (
  */
 @Module({
   imports: [AccountsModule, PlansModule, UserTagsModule],
-  controllers: [PublicPlansController, AdminPlansController, BillingController, WebhookController, AdminBuyingController],
+  controllers: [
+    PublicPlansController,
+    AdminPlansController,
+    BillingController,
+    WebhookController,
+    AdminBuyingController
+  ],
   providers: [
     {
       provide: PLAN_CATALOG,

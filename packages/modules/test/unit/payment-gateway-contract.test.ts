@@ -84,7 +84,12 @@ function creemHarness(): Harness {
   const stub = new CreemStub(SECRET, () => NOW)
   return {
     gateway: new CreemGateway(
-      { environment: PAYMENT_MODE.Test, apiKey: 'creem_test_contract', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+      {
+        environment: PAYMENT_MODE.Test,
+        apiKey: 'creem_test_contract',
+        webhookSecret: SECRET,
+        apiUrl: 'https://creem.stub'
+      },
       stub.send
     ),
     pay: (checkoutId) => stub.pay(checkoutId),
@@ -121,7 +126,9 @@ describe.each([
   })
 
   it('refuses a checkout whose price is not the gateway’s, so that nobody is charged more than told', async () => {
-    await expect(harness.gateway.startCheckout({ ...CHECKOUT, amountCents: 299 })).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(harness.gateway.startCheckout({ ...CHECKOUT, amountCents: 299 })).rejects.toBeInstanceOf(
+      GatewayRefused
+    )
     await expect(harness.gateway.startCheckout({ ...CHECKOUT, planId: 'gold' })).rejects.toBeInstanceOf(GatewayRefused)
   })
 
@@ -172,18 +179,29 @@ describe.each([
     const event = harness.gateway.readEvent(body, headers)
 
     expect(event.kind).toBe(kind)
-    expect(event.subscription).toMatchObject({ subscriptionId, state, plan: { planId: 'plus', period: PLAN_PERIOD.Month } })
+    expect(event.subscription).toMatchObject({
+      subscriptionId,
+      state,
+      plan: { planId: 'plus', period: PLAN_PERIOD.Month }
+    })
   })
 
-  it.each([GATEWAY_EVENT.Refunded, GATEWAY_EVENT.Disputed])('reads %s with the subscription it concerns', async (kind) => {
-    const subscriptionId = await paid()
-    const { body, headers } = harness.happen(subscriptionId, kind)
+  it.each([GATEWAY_EVENT.Refunded, GATEWAY_EVENT.Disputed])(
+    'reads %s with the subscription it concerns',
+    async (kind) => {
+      const subscriptionId = await paid()
+      const { body, headers } = harness.happen(subscriptionId, kind)
 
-    const event = harness.gateway.readEvent(body, headers)
+      const event = harness.gateway.readEvent(body, headers)
 
-    expect(event.kind).toBe(kind)
-    expect(event.subscription).toMatchObject({ subscriptionId, checkoutId: CHECKOUT.checkoutId, mode: PAYMENT_MODE.Test })
-  })
+      expect(event.kind).toBe(kind)
+      expect(event.subscription).toMatchObject({
+        subscriptionId,
+        checkoutId: CHECKOUT.checkoutId,
+        mode: PAYMENT_MODE.Test
+      })
+    }
+  )
 
   it('keeps the time the gateway made an event at, so that an older one is told apart', async () => {
     const subscriptionId = await paid()
@@ -197,8 +215,16 @@ describe.each([
   it('changes the plan of a subscription at once, with the difference or nothing charged', async () => {
     const subscriptionId = await paid()
 
-    const bigger = await harness.gateway.changePlan(subscriptionId, { planId: 'pro', period: PLAN_PERIOD.Month }, CHANGE_CHARGE.Difference)
-    const smaller = await harness.gateway.changePlan(subscriptionId, { planId: 'plus', period: PLAN_PERIOD.Month }, CHANGE_CHARGE.None)
+    const bigger = await harness.gateway.changePlan(
+      subscriptionId,
+      { planId: 'pro', period: PLAN_PERIOD.Month },
+      CHANGE_CHARGE.Difference
+    )
+    const smaller = await harness.gateway.changePlan(
+      subscriptionId,
+      { planId: 'plus', period: PLAN_PERIOD.Month },
+      CHANGE_CHARGE.None
+    )
 
     expect(bigger.plan).toEqual({ planId: 'pro', period: PLAN_PERIOD.Month })
     expect(smaller.plan).toEqual({ planId: 'plus', period: PLAN_PERIOD.Month })
@@ -218,7 +244,10 @@ describe.each([
   it('reads a subscription it knows, and nothing for one it does not', async () => {
     const subscriptionId = await paid()
 
-    expect(await harness.gateway.readSubscription(subscriptionId)).toMatchObject({ subscriptionId, state: SUBSCRIPTION_STATE.Active })
+    expect(await harness.gateway.readSubscription(subscriptionId)).toMatchObject({
+      subscriptionId,
+      state: SUBSCRIPTION_STATE.Active
+    })
     expect(await harness.gateway.readSubscription('sub_nobody')).toBeNull()
   })
 })

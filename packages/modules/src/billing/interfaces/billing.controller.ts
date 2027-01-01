@@ -38,13 +38,21 @@ import {
   USER_ACCESS
 } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { BILLING_REFUSAL, type BillingRefusal, SUBSCRIPTIONS, type Subscriptions } from '../application/subscriptions.js'
+import {
+  BILLING_REFUSAL,
+  type BillingRefusal,
+  SUBSCRIPTIONS,
+  type Subscriptions
+} from '../application/subscriptions.js'
 
 /** The refusal as the routes tell it. */
 function refusalOf(refusal: BillingRefusal): HttpException {
   switch (refusal) {
     case BILLING_REFUSAL.BuyingClosed:
-      return new ForbiddenException({ code: API_ERROR_CODE.BuyingClosed, message: 'Buying is not open for this account' })
+      return new ForbiddenException({
+        code: API_ERROR_CODE.BuyingClosed,
+        message: 'Buying is not open for this account'
+      })
     case BILLING_REFUSAL.SubscriptionExists:
       return new ConflictException({
         code: API_ERROR_CODE.SubscriptionExists,

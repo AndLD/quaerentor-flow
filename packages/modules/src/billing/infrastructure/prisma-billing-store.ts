@@ -1,9 +1,4 @@
-import type {
-  BuyingPosition,
-  PaymentMode,
-  PlanPeriod,
-  SubscriptionState
-} from '@quaerentor/contracts'
+import type { BuyingPosition, PaymentMode, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
 import { BUYING } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
@@ -76,7 +71,8 @@ class PrismaBillingUnit implements BillingUnit {
   constructor(private readonly transaction: Transaction) {}
 
   async lockSubscription(gateway: string, gatewaySubscriptionId: string): Promise<void> {
-    await this.transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${gateway}:${gatewaySubscriptionId}`}))`
+    await this.transaction
+      .$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${gateway}:${gatewaySubscriptionId}`}))`
   }
 
   async claimEvent({ gateway, id }: EventKey, at: Date): Promise<GatewayEvent | null> {
@@ -183,11 +179,20 @@ export class PrismaBillingStore implements BillingStore {
     })
     if (row === null) return { position: BUYING.Closed, tagId: null, changedAt: null, changedBy: null }
     // The column is held to the three positions by a check of the table
-    return { position: row.position as BuyingPosition, tagId: row.tagId, changedAt: row.changedAt, changedBy: row.admin }
+    return {
+      position: row.position as BuyingPosition,
+      tagId: row.tagId,
+      changedAt: row.changedAt,
+      changedBy: row.admin
+    }
   }
 
   async saveBuying(position: BuyingPosition, tagId: string | null, adminId: string, at: Date): Promise<void> {
     const data = { position, tagId, changedAt: at, changedBy: adminId }
-    await this.database.buyingSwitch.upsert({ where: { id: SWITCH_ID }, create: { id: SWITCH_ID, ...data }, update: data })
+    await this.database.buyingSwitch.upsert({
+      where: { id: SWITCH_ID },
+      create: { id: SWITCH_ID, ...data },
+      update: data
+    })
   }
 }

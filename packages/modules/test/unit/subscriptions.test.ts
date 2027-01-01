@@ -69,8 +69,9 @@ function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
   const prices = {
     currentPrice: (planId: string, period: PlanPeriod): Promise<StoredPrice | null> =>
       Promise.resolve(
-        catalog.prices.find((price) => price.planId === planId && price.period === period && !catalog.retired.has(price.id)) ??
-          null
+        catalog.prices.find(
+          (price) => price.planId === planId && price.period === period && !catalog.retired.has(price.id)
+        ) ?? null
       ),
     priceById: (id: string) => catalog.priceById(id)
   }
@@ -160,10 +161,12 @@ describe('the switch of buying (task 17.3)', () => {
     const { buying, tags } = setup()
     const tag = await tags.create('Reviewers')
 
-    expect(await buying.set({ position: BUYING.Tagged, tagId: '00000000-0000-4000-8000-0000000000ff' }, ADMIN)).toEqual({
-      ok: false,
-      error: 'tag-not-found'
-    })
+    expect(await buying.set({ position: BUYING.Tagged, tagId: '00000000-0000-4000-8000-0000000000ff' }, ADMIN)).toEqual(
+      {
+        ok: false,
+        error: 'tag-not-found'
+      }
+    )
     await buying.set({ position: BUYING.Tagged, tagId: tag.id }, ADMIN)
     expect(await buying.forAdmin()).toEqual({
       position: BUYING.Tagged,
@@ -190,7 +193,12 @@ describe('the checkout (task 17.3)', () => {
       gateway: 'fake'
     })
     expect(store.plans.get(ANN.id)).toBe('pro')
-    expect((await subscriptions.mine(ANN.id)).subscription).toMatchObject({ planId: 'pro', period: 'year', mode: 'test', next: null })
+    expect((await subscriptions.mine(ANN.id)).subscription).toMatchObject({
+      planId: 'pro',
+      period: 'year',
+      mode: 'test',
+      next: null
+    })
   })
 
   it('is refused to a user who holds a plan, for a plan with no price, and when the gateway refuses', async () => {
