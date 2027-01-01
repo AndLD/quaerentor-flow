@@ -285,7 +285,8 @@ export class Subscriptions {
       await unit.noteOutcome(key, result)
       return result
     })
-    // Told once the change is kept: a handling that failed is taken again by the job and tells nothing twice (each notice has its key)
+    // Told once the change is kept: a handling that failed is taken again by the job and tells nothing twice (each notice has its key). A crash between
+    // the commit and this line loses the notice, which the page of the plan still says: at most once, and never twice
     await this.notices.tell(notices)
     for (const subscription of ended) await this.cancelAtGateway(subscription)
     return outcome
@@ -401,7 +402,10 @@ export class Subscriptions {
     }
     await unit.saveSubscription(next)
     await this.followPlan(unit, next.userId)
-    if (known !== null) notices.push(...noticesOf(known, next))
+    // Nobody whose account is being deleted or erased is told of the end of a plan they asked to end
+    if (known !== null && next.userId !== null && (await unit.accountOpen(next.userId))) {
+      notices.push(...noticesOf(known, next, event))
+    }
     // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
     if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
       ended.push(next)

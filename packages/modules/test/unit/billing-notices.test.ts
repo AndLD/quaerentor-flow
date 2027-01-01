@@ -88,6 +88,13 @@ function setup(): {
   return { subscriptions, store, fake, told, warnings, deliver, buy }
 }
 
+const PAID = { kind: GATEWAY_EVENT.Paid, gatewayKind: 'subscription.paid' }
+const toldOf = (
+  before: StoredSubscription,
+  after: StoredSubscription,
+  event: Parameters<typeof noticesOf>[2] = PAID
+): ReturnType<typeof noticesOf> => noticesOf(before, after, event)
+
 const held = (overrides: Partial<StoredSubscription> = {}): StoredSubscription => ({
   id: '00000000-0000-4000-8000-000000000001',
   userId: ANN.id,
@@ -113,25 +120,25 @@ describe('what a change of a subscription tells the user (task 17.8)', () => {
     const before = held()
     const failed = held({ state: 'pastDue' })
 
-    const [first] = noticesOf(before, failed)
+    const [first] = toldOf(before, failed)
 
     expect(first).toMatchObject({
       userId: ANN.id,
       notice: { kind: NOTIFICATION_KIND.PaymentFailed, params: { plan: 'plus', period: 'month' } }
     })
-    expect(noticesOf(failed, held({ state: 'pastDue', lastEventAt: new Date(START.getTime() + DAY_MS) }))).toEqual([])
+    expect(toldOf(failed, held({ state: 'pastDue', lastEventAt: new Date(START.getTime() + DAY_MS) }))).toEqual([])
     // Another failure a period later has another key
-    const next = noticesOf(held({ periodEnd: new Date('2027-03-10T12:00:00Z') }), failed)
+    const next = toldOf(held({ periodEnd: new Date('2027-03-10T12:00:00Z') }), failed)
     expect(next[0]?.notice.key).not.toBe(first?.notice.key)
   })
 
   it('tells a renewal: the same price paid for another period, also after a failed one', () => {
     const renewal = held({ periodEnd: new Date('2027-03-10T12:00:00Z') })
 
-    expect(noticesOf(held(), renewal)).toMatchObject([
+    expect(toldOf(held(), renewal)).toMatchObject([
       { notice: { kind: NOTIFICATION_KIND.PlanRenewed, params: { periodEnd: '2027-03-10T12:00:00.000Z' } } }
     ])
-    expect(noticesOf(held({ state: 'pastDue' }), renewal)).toMatchObject([
+    expect(toldOf(held({ state: 'pastDue' }), renewal)).toMatchObject([
       { notice: { kind: NOTIFICATION_KIND.PlanRenewed } }
     ])
   })
@@ -142,14 +149,28 @@ describe('what a change of a subscription tells the user (task 17.8)', () => {
     ['a subscription that is ending', held({ state: 'ending', periodEnd: new Date('2027-03-10T12:00:00Z') })],
     ['a period the gateway did not tell', held({ periodEnd: null })]
   ])('tells no renewal for %s', (_name, after) => {
-    expect(noticesOf(held(), after).filter(({ notice }) => notice.kind === NOTIFICATION_KIND.PlanRenewed)).toEqual([])
+    expect(toldOf(held(), after).filter(({ notice }) => notice.kind === NOTIFICATION_KIND.PlanRenewed)).toEqual([])
+  })
+
+  it('tells no renewal for a plan the user changed, whose new price is in the record before the gateway moves the end', () => {
+    const changed = held({ period: PLAN_PERIOD.Year, periodEnd: new Date('2027-02-10T12:00:00Z') })
+    const after = held({ period: PLAN_PERIOD.Year, periodEnd: new Date('2028-01-10T12:00:00Z') })
+
+    expect(toldOf(changed, after)).toEqual([])
+  })
+
+  it('tells no renewal for an event that only says the subscription changed, but one that the comparison made', () => {
+    const renewal = held({ periodEnd: new Date('2027-03-10T12:00:00Z') })
+
+    expect(toldOf(held(), renewal, { kind: GATEWAY_EVENT.Updated, gatewayKind: 'subscription.update' })).toEqual([])
+    expect(toldOf(held(), renewal, { kind: GATEWAY_EVENT.Updated, gatewayKind: 'comparison' })).toHaveLength(1)
   })
 
   it('moves a year by a year, and a renewal of it is a renewal', () => {
     const before = held({ period: PLAN_PERIOD.Year, periodEnd: new Date('2027-06-01T00:00:00Z') })
     const after = held({ period: PLAN_PERIOD.Year, periodEnd: new Date('2028-06-01T00:00:00Z') })
 
-    expect(noticesOf(before, after)).toHaveLength(1)
+    expect(toldOf(before, after)).toHaveLength(1)
   })
 
   it.each([
@@ -166,7 +187,7 @@ describe('what a change of a subscription tells the user (task 17.8)', () => {
   ])('tells the end of the paid plan when %s', (_name, before, endReason, cause) => {
     const after = held({ state: 'ended', endedAt: START, endReason })
 
-    expect(noticesOf(before, after)).toEqual([
+    expect(toldOf(before, after)).toEqual([
       {
         userId: ANN.id,
         notice: {
@@ -181,14 +202,14 @@ describe('what a change of a subscription tells the user (task 17.8)', () => {
   it.each([END_REASON.Deletion, END_REASON.Duplicate])(
     'tells nothing of an end the user asked for or did not feel (%s)',
     (endReason) => {
-      expect(noticesOf(held(), held({ state: 'ended', endedAt: START, endReason }))).toEqual([])
+      expect(toldOf(held(), held({ state: 'ended', endedAt: START, endReason }))).toEqual([])
     }
   )
 
   it('tells nothing for an account that is erased, and nothing for a change that moves nothing they tell', () => {
-    expect(noticesOf(held({ userId: null }), held({ userId: null, state: 'pastDue' }))).toEqual([])
-    expect(noticesOf(held(), held({ state: 'ending' }))).toEqual([])
-    expect(noticesOf(held(), held({ nextPriceId: '00000000-0000-4000-8000-0000000000c3' }))).toEqual([])
+    expect(toldOf(held({ userId: null }), held({ userId: null, state: 'pastDue' }))).toEqual([])
+    expect(toldOf(held(), held({ state: 'ending' }))).toEqual([])
+    expect(toldOf(held(), held({ nextPriceId: '00000000-0000-4000-8000-0000000000c3' }))).toEqual([])
   })
 })
 
@@ -258,6 +279,16 @@ describe('the notices of the events, once each (task 17.8)', () => {
     expect(late).toBe('older')
     expect(repair).toBe('applied')
     expect(told.kinds()).toEqual([NOTIFICATION_KIND.PaymentFailed])
+  })
+
+  it('tells nothing to an account that is being deleted, whose plan the gateway ends meanwhile', async () => {
+    const { fake, store, told, deliver, buy } = setup()
+    const id = await buy()
+    store.deleting.add(ANN.id)
+
+    await deliver(fake.happen(id, GATEWAY_EVENT.Ended))
+
+    expect(told.notices).toEqual([])
   })
 
   it('does not fail the change when the notifier does: the payment is kept and the miss is written', async () => {

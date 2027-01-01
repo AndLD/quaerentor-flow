@@ -6,6 +6,7 @@ import {
   SUBSCRIPTION_STATE
 } from '@quaerentor/contracts'
 import { describeError, NOTIFICATION_KIND, type Notice, type Notifier } from '@quaerentor/kernel'
+import { GATEWAY_EVENT, type GatewayEvent } from './payment-gateway.js'
 import { END_REASON, holdsPlan, type StoredSubscription } from './subscription-rules.js'
 
 // What a user is told of their plan and payments (task 17.8): a renewal that failed, a renewal that went through, and a paid plan that ended. Each is
@@ -23,21 +24,33 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** The days of a period, as a renewal moves the end of the paid period by it. */
 const PERIOD_DAYS: Readonly<Record<PlanPeriod, number>> = { [PLAN_PERIOD.Month]: 30, [PLAN_PERIOD.Year]: 365 }
 
-/**
- * How much of a period the end of the paid period must move to be a renewal: a month has 28 to 31 days, and a change of plan that moves the end by
- * less than a period is not a payment for a new one.
- */
-const RENEWAL_SHARE = 0.8
-
 const dayOf = (at: Date | null): string => at?.toISOString() ?? 'none'
 
-/** Whether a change of the subscription is a renewal: the same price paid for another period, from a state that holds a plan. */
-const renewed = (before: StoredSubscription, after: StoredSubscription): boolean => {
+/**
+ * How far the end of the paid period may be from one period away for the move to be a renewal: a month has 28 to 31 days and a year 365 or 366. A
+ * change of plan that the user made is already in the record with the old end of the period, so the next event moves the end by some other span.
+ */
+const RENEWAL_SLACK_DAYS = 3
+
+/** The name the daily comparison gives the events it makes of what it read (17.12): a repair of a lost renewal is a renewal. */
+const COMPARISON = 'comparison'
+
+/**
+ * Whether a change of the subscription is a renewal: the same price paid for another period, from a state that holds a plan, the end of the paid
+ * period moved by one period, and not by an event that only says the subscription changed (a plan changed), unless the comparison made it.
+ */
+const renewed = (
+  before: StoredSubscription,
+  after: StoredSubscription,
+  event: Pick<GatewayEvent, 'kind' | 'gatewayKind'>
+): boolean => {
   if (after.state !== SUBSCRIPTION_STATE.Active || !holdsPlan(before.state) || before.priceId !== after.priceId) {
     return false
   }
+  if (event.kind === GATEWAY_EVENT.Updated && event.gatewayKind !== COMPARISON) return false
   if (before.periodEnd === null || after.periodEnd === null) return false
-  return after.periodEnd.getTime() - before.periodEnd.getTime() >= RENEWAL_SHARE * PERIOD_DAYS[after.period] * DAY_MS
+  const moved = (after.periodEnd.getTime() - before.periodEnd.getTime()) / DAY_MS
+  return Math.abs(moved - PERIOD_DAYS[after.period]) <= RENEWAL_SLACK_DAYS
 }
 
 /** Why a plan that was held has ended, from what it was before the end. */
@@ -56,7 +69,11 @@ const UNTOLD_ENDS: readonly string[] = [END_REASON.Deletion, END_REASON.Duplicat
  * The notices that a subscription's change from `before` to `after` brings, none for one that changes nothing they tell. Each has a key of the
  * subscription and of the period it is about, so that the same event told twice, or a change the comparison makes after a webhook did, adds nothing.
  */
-export function noticesOf(before: StoredSubscription, after: StoredSubscription): readonly BillingNotice[] {
+export function noticesOf(
+  before: StoredSubscription,
+  after: StoredSubscription,
+  event: Pick<GatewayEvent, 'kind' | 'gatewayKind'>
+): readonly BillingNotice[] {
   const userId = after.userId
   if (userId === null) return []
   if (after.state === SUBSCRIPTION_STATE.PastDue && before.state !== SUBSCRIPTION_STATE.PastDue) {
@@ -71,7 +88,7 @@ export function noticesOf(before: StoredSubscription, after: StoredSubscription)
       }
     ]
   }
-  if (renewed(before, after)) {
+  if (renewed(before, after, event)) {
     return [
       {
         userId,
