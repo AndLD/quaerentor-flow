@@ -172,13 +172,11 @@ export class CreemStub {
     const pages = Math.ceil(all.length / this.transactionsPerPage)
     const from = (page - 1) * this.transactionsPerPage
     return answer(200, {
-      items: all
-        .slice(from, from + this.transactionsPerPage)
-        .map((each) => ({
-          ...each,
-          mode: 'test',
-          status: this.transactionStatus.get(String(each.subscription)) ?? 'paid'
-        })),
+      items: all.slice(from, from + this.transactionsPerPage).map((each) => ({
+        ...each,
+        mode: 'test',
+        status: this.transactionStatus.get(String(each.subscription)) ?? 'paid'
+      })),
       pagination: {
         total_records: all.length,
         total_pages: pages,
