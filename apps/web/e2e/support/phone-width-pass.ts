@@ -312,6 +312,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/invitations/[token]': [at('person', '/app/invitations/nothing~at-all')],
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
+  'app/settings/billing': [at('person', '/app/settings/billing')],
   'app/settings/notifications': [at('person', '/app/settings/notifications')],
   'app/settings/security': [at('person', '/app/settings/security'), at('admin', '/app/settings/security')],
   'app/welcome': [at('person', '/app/welcome')]

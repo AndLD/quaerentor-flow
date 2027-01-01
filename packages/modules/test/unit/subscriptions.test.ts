@@ -200,6 +200,7 @@ describe('the checkout (task 17.3)', () => {
       planId: 'pro',
       period: 'year',
       mode: 'test',
+      price: { amountCents: 4200, currency: 'USD' },
       next: null
     })
   })
@@ -753,7 +754,7 @@ describe('the edges of the subscriptions (task 17.3)', () => {
     if (kept !== undefined) store.checkouts.set(checkoutId, { ...kept, priceId: 'gone' })
 
     expect(await deliver(fake.pay(checkoutId))).toBe(EVENT_OUTCOME.NoBuyer)
-    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null })
+    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: null })
     expect(await subscriptions.change(ANN.id, { planId: 'gold', period: PLAN_PERIOD.Month })).toEqual({
       ok: false,
       error: BILLING_REFUSAL.NotFound
@@ -850,5 +851,86 @@ describe('the edges of the subscriptions (task 17.3)', () => {
     await expect(subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Month })).rejects.toThrow(
       'the store is down'
     )
+  })
+})
+
+describe('the billing page of the cabinet (task 17.7)', () => {
+  it('tells the price the subscription holds, and the price of a smaller plan that waits, whatever the catalog holds now', async () => {
+    const { subscriptions, open, buy, catalog } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    catalog.retired.add('pro-month')
+
+    expect((await subscriptions.mine(ANN.id)).subscription).toMatchObject({
+      planId: 'pro',
+      price: { amountCents: 700, currency: 'USD' },
+      next: { planId: 'plus', period: 'month', price: { amountCents: 300, currency: 'USD' } }
+    })
+  })
+
+  it('refuses to answer a subscription whose price the catalog lacks, rather than tell a price that is false', async () => {
+    const { subscriptions, open, buy, catalog } = setup()
+    await open()
+    await buy()
+    catalog.prices.splice(0, catalog.prices.length)
+
+    await expect(subscriptions.mine(ANN.id)).rejects.toThrow('holds a price that the catalog lacks')
+  })
+
+  it("opens the customer's own page at the gateway on the user's subscription, at each press", async () => {
+    const { subscriptions, open, buy, fake } = setup()
+    await open()
+    await buy()
+
+    const first = await subscriptions.customerPage(ANN.id)
+    const second = await subscriptions.customerPage(ANN.id)
+
+    expect(first).toMatchObject({ ok: true, value: { url: expect.stringContaining('/customer/') as string } })
+    expect(second.ok).toBe(true)
+    expect(fake.calls.filter((call) => call === 'customerPage')).toHaveLength(2)
+  })
+
+  it("opens the customer's page with buying closed again, and for a subscription that is ending", async () => {
+    const { subscriptions, open, buy, store } = setup()
+    await open()
+    await buy()
+    await subscriptions.cancel(ANN.id)
+    await store.saveBuying(BUYING.Closed, null, ADMIN, START)
+
+    expect((await subscriptions.customerPage(ANN.id)).ok).toBe(true)
+  })
+
+  it('refuses it to a user with no subscription, or a subscription the gateway has no customer for, and tells a refusal of the gateway', async () => {
+    const { subscriptions, open, buy, store, fake } = setup()
+    await open()
+
+    expect(await subscriptions.customerPage(BOB.id)).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+    await buy()
+    const kept = store.only(ANN.id)
+    store.subscriptions.set(kept.id, { ...kept, gatewayCustomerId: null })
+    expect(await subscriptions.customerPage(ANN.id)).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+    store.subscriptions.set(kept.id, kept)
+    fake.refuseWith('down')
+    expect(await subscriptions.customerPage(ANN.id)).toEqual({ ok: false, error: BILLING_REFUSAL.GatewayRefused })
+  })
+
+  it('tells the plan an admin gave, in force, beside or instead of a subscription, and none once it is taken back', async () => {
+    const { subscriptions, store } = setup()
+    const gift = {
+      id: 'g1',
+      userId: BOB.id,
+      planId: 'pro',
+      startsAt: START,
+      endsAt: null,
+      givenBy: ADMIN,
+      endedAt: null,
+      endReason: null
+    }
+    store.grants.set('g1', gift)
+
+    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: { planId: 'pro' } })
+    store.grants.set('g1', { ...gift, endedAt: START, endReason: 'taken-back' })
+    expect((await subscriptions.mine(BOB.id)).given).toBeNull()
   })
 })

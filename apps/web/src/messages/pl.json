@@ -1601,6 +1601,11 @@
       "title": "Powiadomienia",
       "lead": "Wybierz, o czym usługa Cię informuje, na stronie i e-mailem.",
       "link": "Wybierz, o czym informować"
+    },
+    "billing": {
+      "title": "Plan i płatności",
+      "lead": "Twój plan, następna płatność oraz jak go zmienić lub anulować.",
+      "link": "Otwórz plan i płatności"
     }
   },
   "Bots": {
@@ -4567,6 +4572,54 @@
     "promoThen": "Potem {price}.",
     "promoCut": "Bramka płatnicza nie przyjmuje płatności niższych niż {lowest}, więc rabat kończy się na tej cenie."
   },
+  "Billing": {
+    "title": "Plan i płatności",
+    "plan": {
+      "title": "Twój plan",
+      "lead": "Skąd pochodzi Twój plan i ile kosztuje.",
+      "current": "{plan}: {price} {period, select, month {miesięcznie} year {rocznie} other {}}",
+      "test": "To subskrypcja testowa: prawdziwe pieniądze nie są pobierane.",
+      "nextPayment": "Następna płatność: {price}, na koniec opłaconego okresu{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "Na koniec opłaconego okresu{known, select, yes { ({when})} other {}} Twój plan zmieni się na {plan}: {price} {period, select, month {miesięcznie} year {rocznie} other {}}. To będzie Twoja następna płatność.",
+      "pastDue": "Ostatnia płatność nie przeszła. Bramka płatności próbuje ponownie, a Twój plan na razie zostaje. Otwórz poniżej stronę bramki, aby wymienić kartę.",
+      "ending": "Anulowano ten plan. Obowiązuje do końca opłaconego okresu{known, select, yes { ({when})} other {}}, potem konto przechodzi na plan Free. Nic więcej nie zostanie pobrane.",
+      "free": "Masz plan Free. Nie wymaga płatności.",
+      "notSubscription": "Twój plan {plan} nie pochodzi z subskrypcji, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "given": "Administrator dał Ci plan {plan}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "trial": "Twój plan {plan} to okres próbny trwający do {when}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "seePlans": "Zobacz plany",
+      "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta."
+    },
+    "change": {
+      "title": "Zmień plan",
+      "lead": "Zanim cokolwiek zostanie pobrane, ta strona mówi, co jest pobierane teraz, a co od następnego okresu.",
+      "choose": "Przejdź na",
+      "option": "{plan}: {price} {period, select, month {miesięcznie} year {rocznie} other {}}",
+      "biggerTerms": "Zaczyna obowiązywać od razu. Teraz bramka płatności pobierze różnicę za dni pozostałe w opłaconym okresie, nie więcej niż {price}. Potem {price} {period, select, month {miesięcznie} year {rocznie} other {}} przy każdej płatności, od końca opłaconego okresu{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Teraz nic nie jest pobierane. Twój plan {current} obowiązuje do końca opłaconego okresu{known, select, yes { ({when})} other {}}; potem {price} {period, select, month {miesięcznie} year {rocznie} other {}}. Do tego czasu możesz cofnąć zmianę.",
+      "waiting": "Twój plan obowiązuje do końca opłaconego okresu{known, select, yes { ({when})} other {}}; potem zmieni się na {plan}: {price} {period, select, month {miesięcznie} year {rocznie} other {}}.",
+      "takeBack": "Cofnij zmianę",
+      "working": "Chwileczkę…",
+      "submit": "Zmień plan",
+      "none": "Nie ma innego planu, na który można przejść.",
+      "notNow": "Planu nie można zmienić, gdy się kończy albo gdy płatność jest ponawiana."
+    },
+    "cancel": {
+      "title": "Anuluj plan",
+      "lead": "Twój plan obowiązuje do końca opłaconego okresu, potem konto przechodzi na plan Free. Trzeba potwierdzić dwa razy.",
+      "ask": "Anuluj mój plan",
+      "question": "Anulować plan {plan}? Kończy się na koniec opłaconego okresu{known, select, yes { ({when})} other {}}: do tego czasu wszystko działa jak teraz, potem konto przechodzi na plan Free. Nic więcej nie zostanie pobrane.",
+      "confirm": "Tak, anuluj plan",
+      "cancelling": "Anulowanie…",
+      "keep": "Zachowaj mój plan"
+    },
+    "customerPage": {
+      "title": "Karta i faktury",
+      "lead": "Twoją kartę i Twoje faktury przechowuje bramka płatności, nie my. Na jej stronie wymieniasz kartę i pobierasz faktury.",
+      "open": "Otwórz stronę bramki",
+      "opening": "Otwieranie…"
+    }
+  },
   "AdminDataRequests": {
     "hostsTitle": "Wywołane domeny",
     "hostsLead": "Domeny, które wywołały żądania danych w ciągu ostatnich {days} dni, najpierw te z największą liczbą błędów i odmów. Błąd to wywołanie bez użytecznej odpowiedzi; odmowa to wywołanie, które zatrzymał mechanizm ochronny usługi. Przechowywana jest tylko domena, nigdy adres, jego zapytanie ani odpowiedź.",
@@ -6267,6 +6320,11 @@
         "name": "Powiadomienia",
         "text": "Wybierz, o czym usługa cię informuje",
         "words": "alerty email dzwonek wiadomości"
+      },
+      "cabinet-settings-billing": {
+        "name": "Plan i płatności",
+        "text": "Twój plan, następna płatność, jego zmiana i anulowanie",
+        "words": "rozliczenia subskrypcja płatność faktura karta anulować billing subscription invoice"
       },
       "cabinet-bots-library": {
         "name": "Biblioteka botów",

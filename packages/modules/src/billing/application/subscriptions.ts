@@ -1,6 +1,9 @@
 import {
   type BuyingStatus,
   type Checkout,
+  type CustomerPage,
+  isBigger,
+  monthCentsOf,
   type MySubscription,
   PLAN_PERIOD,
   type Subscription,
@@ -14,7 +17,6 @@ import {
   type EndReason,
   eventApplies,
   holdsPlan,
-  isBigger,
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
 } from './subscription-rules.js'
@@ -51,9 +53,6 @@ const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): Price
 
 /** What a change of the user or of the job may write over a subscription. */
 type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
-
-/** The months of a year, by which a yearly price is sized against a monthly one. */
-const MONTHS_OF_A_YEAR = 12
 
 /** The token of `Subscriptions` among the providers. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
@@ -140,7 +139,26 @@ export class Subscriptions {
   /** The user's subscription that holds a plan, or nothing. */
   async mine(userId: string): Promise<MySubscription> {
     const [held] = await this.store.heldBy(userId)
-    return { subscription: held === undefined ? null : await this.answerOf(held) }
+    const given = await this.store.givenPlanOf(userId, this.clock.now())
+    return {
+      subscription: held === undefined ? null : await this.answerOf(held),
+      given: given === null ? null : { planId: given }
+    }
+  }
+
+  /**
+   * The address of the customer's own page at the gateway, opened on the user's subscription, where the card is replaced and the invoices are (task
+   * 17.7). Asked at each press, since the address holds for a short time. Refused when the user has no subscription that holds a plan, or the gateway
+   * has no customer for it.
+   */
+  async customerPage(userId: string): Promise<Result<CustomerPage, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (held?.gatewayCustomerId == null) return failed(BILLING_REFUSAL.NotFound)
+    try {
+      return succeeded(await this.gateway.customerPage(held.gatewayCustomerId, held.gatewaySubscriptionId))
+    } catch (error) {
+      return this.refusedBy(error)
+    }
   }
 
   /**
@@ -546,9 +564,8 @@ export class Subscriptions {
   /** The price of a month of a plan: its monthly price, else a twelfth of its yearly one; nothing for a plan with neither. */
   private async monthCents(planId: string): Promise<number> {
     const month = await this.catalog.currentPrice(planId, PLAN_PERIOD.Month)
-    if (month !== null) return month.amountCents
-    const year = await this.catalog.currentPrice(planId, PLAN_PERIOD.Year)
-    return year === null ? 0 : year.amountCents / MONTHS_OF_A_YEAR
+    const year = month === null ? await this.catalog.currentPrice(planId, PLAN_PERIOD.Year) : null
+    return monthCentsOf({ month: month?.amountCents ?? null, year: year?.amountCents ?? null })
   }
 
   /** Ends a subscription in the service, and the user's plan follows. */
@@ -608,13 +625,24 @@ export class Subscriptions {
 
   private async answerOf(held: StoredSubscription): Promise<Subscription> {
     const next = held.nextPriceId === null ? null : await this.catalog.priceById(held.nextPriceId)
+    const price = await this.catalog.priceById(held.priceId)
+    // A price is retired and never deleted, so a subscription always finds the one it holds; an answer of 0 would say something false
+    if (price === null) throw new Error(`The subscription ${held.id} holds a price that the catalog lacks`)
     return {
       planId: held.planId,
       period: held.period,
       state: held.state,
       mode: held.mode,
+      price: { amountCents: price.amountCents, currency: price.currency },
       periodEnd: held.periodEnd?.toISOString() ?? null,
-      next: next === null ? null : { planId: next.planId, period: next.period }
+      next:
+        next === null
+          ? null
+          : {
+              planId: next.planId,
+              period: next.period,
+              price: { amountCents: next.amountCents, currency: next.currency }
+            }
     }
   }
 }

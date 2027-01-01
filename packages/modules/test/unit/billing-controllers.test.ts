@@ -77,7 +77,8 @@ describe('the routes of the subscriptions (task 17.3)', () => {
         return Promise.resolve({ open: userId !== null, unpaidRegions: [] })
       },
       startCheckout: () => Promise.resolve({ ok: true, value: { url: 'https://pay.test/1' } }),
-      mine: () => Promise.resolve({ subscription: null })
+      mine: () => Promise.resolve({ subscription: null, given: null }),
+      customerPage: () => Promise.resolve({ ok: true, value: { url: 'https://pay.test/customer' } })
     })
 
     expect(await new BillingController(subscriptions, sessionOf(ANN)).buying({ headers: {} })).toMatchObject({
@@ -91,7 +92,8 @@ describe('the routes of the subscriptions (task 17.3)', () => {
     expect(asked).toEqual([ANN.id, null, null])
     const controller = new BillingController(subscriptions, sessionOf(ANN))
     expect(await controller.checkout(ANN, { planId: 'plus', period: 'month' })).toEqual({ url: 'https://pay.test/1' })
-    expect(await controller.mine(ANN)).toEqual({ subscription: null })
+    expect(await controller.mine(ANN)).toEqual({ subscription: null, given: null })
+    expect(await controller.customerPage(ANN)).toEqual({ url: 'https://pay.test/customer' })
   })
 })
 

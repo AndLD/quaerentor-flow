@@ -145,6 +145,7 @@ import {
   buyingStatusSchema,
   changeSubscriptionSchema,
   checkoutSchema,
+  customerPageSchema,
   mySubscriptionSchema,
   setBuyingSchema,
   startCheckoutSchema,
@@ -2941,6 +2942,14 @@ export const API_ROUTES = {
     summary:
       "Cancels the user's subscription at the end of the paid period: the plan stays until then, then the account is on the Free plan; asking again changes nothing; 404 with no subscription, 502 when the gateway refuses (task 17.3)",
     response: mySubscriptionSchema
+  },
+  openCustomerPage: {
+    method: 'post',
+    path: '/billing/customer-page',
+    operationId: 'openCustomerPage',
+    summary:
+      "Asks the gateway for the address of the customer's own page, where the card is replaced and the invoices are downloaded, and answers it (the link holds for a short time, so it is asked for at each press); 404 with no subscription at a gateway, 502 when the gateway refuses (task 17.7)",
+    response: customerPageSchema
   },
   receiveGatewayEvent: {
     method: 'post',

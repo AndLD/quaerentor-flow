@@ -1601,6 +1601,11 @@
       "title": "Notifications",
       "lead": "Choisissez ce que le service vous dit, sur le site et par e-mail.",
       "link": "Choisir ce dont être informé"
+    },
+    "billing": {
+      "title": "Formule et paiements",
+      "lead": "Votre formule, le prochain paiement, et comment la changer ou la résilier.",
+      "link": "Ouvrir formule et paiements"
     }
   },
   "Bots": {
@@ -4567,6 +4572,54 @@
     "promoThen": "Ensuite, {price}.",
     "promoCut": "La passerelle de paiement ne prend aucun paiement inférieur à {lowest} : la remise s’arrête à ce prix."
   },
+  "Billing": {
+    "title": "Formule et paiements",
+    "plan": {
+      "title": "Votre formule",
+      "lead": "D’où vient votre formule et combien elle coûte.",
+      "current": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "test": "C’est un abonnement de test : aucun argent réel n’est prélevé.",
+      "nextPayment": "Prochain paiement : {price}, à la fin de la période payée{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "À la fin de la période payée{known, select, yes { ({when})} other {}}, votre formule passe à {plan} : {price} {period, select, month {par mois} year {par an} other {}}. Ce sera votre prochain paiement.",
+      "pastDue": "Le dernier paiement n’a pas abouti. La passerelle de paiement réessaie, et votre formule est conservée en attendant. Ouvrez la page de la passerelle ci-dessous pour remplacer la carte.",
+      "ending": "Vous avez résilié cette formule. Elle reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}}, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
+      "free": "Vous avez la formule Free. Elle ne demande aucun paiement.",
+      "notSubscription": "Votre formule {plan} ne vient pas d’un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "given": "Un administrateur vous a donné la formule {plan}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "trial": "Votre formule {plan} est un essai qui dure jusqu’au {when}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "seePlans": "Voir les formules",
+      "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte."
+    },
+    "change": {
+      "title": "Changer de formule",
+      "lead": "Avant tout prélèvement, cette page dit ce qui est prélevé maintenant et ce qui le sera à partir de la période suivante.",
+      "choose": "Passer à",
+      "option": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "biggerTerms": "Elle commence tout de suite. Maintenant, la passerelle de paiement prélève la différence pour les jours restants de la période payée, jamais plus de {price}. Ensuite {price} {period, select, month {par mois} year {par an} other {}} à chaque paiement, à partir de la fin de la période payée{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Rien n’est prélevé maintenant. Votre formule {current} reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; ensuite, {price} {period, select, month {par mois} year {par an} other {}}. D’ici là, vous pouvez annuler le changement.",
+      "waiting": "Votre formule reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; elle deviendra ensuite {plan} : {price} {period, select, month {par mois} year {par an} other {}}.",
+      "takeBack": "Annuler le changement",
+      "working": "Un instant…",
+      "submit": "Changer de formule",
+      "none": "Il n’y a pas d’autre formule vers laquelle passer.",
+      "notNow": "La formule ne peut pas être changée tant qu’elle se termine ou qu’un paiement est de nouveau tenté."
+    },
+    "cancel": {
+      "title": "Résilier la formule",
+      "lead": "Votre formule reste valable jusqu’à la fin de la période payée, puis le compte passe à la formule Free. Il faut confirmer deux fois.",
+      "ask": "Résilier ma formule",
+      "question": "Résilier la formule {plan} ? Elle se termine à la fin de la période payée{known, select, yes { ({when})} other {}} : d’ici là, tout fonctionne comme maintenant, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
+      "confirm": "Oui, résilier la formule",
+      "cancelling": "Résiliation…",
+      "keep": "Garder ma formule"
+    },
+    "customerPage": {
+      "title": "Carte et factures",
+      "lead": "Votre carte et vos factures sont gardées par la passerelle de paiement, pas par nous. Sur sa page, vous remplacez la carte et téléchargez les factures.",
+      "open": "Ouvrir la page de la passerelle",
+      "opening": "Ouverture…"
+    }
+  },
   "AdminDataRequests": {
     "hostsTitle": "Domaines appelés",
     "hostsLead": "Les domaines que les demandes de données ont appelés ces {days} derniers jours, ceux qui ont le plus d’échecs et de refus d’abord. Un échec est un appel sans réponse exploitable ; un refus est un appel qu’une protection du service a arrêté. Seul le domaine est conservé, jamais l’adresse, sa requête ni la réponse.",
@@ -6267,6 +6320,11 @@
         "name": "Notifications",
         "text": "Choisir ce que le service vous signale",
         "words": "alertes email cloche messages"
+      },
+      "cabinet-settings-billing": {
+        "name": "Formule et paiements",
+        "text": "Votre formule, le prochain paiement, son changement et sa résiliation",
+        "words": "facturation abonnement paiement facture carte résilier billing subscription invoice"
       },
       "cabinet-bots-library": {
         "name": "Bibliothèque de bots",

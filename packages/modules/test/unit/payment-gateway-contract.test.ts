@@ -283,4 +283,23 @@ describe.each([
     })
     expect(await harness.gateway.readSubscription('sub_nobody')).toBeNull()
   })
+
+  it("makes the address of the customer's own page for a subscription, and refuses another customer's or an unknown one (task 17.7)", async () => {
+    const subscriptionId = await paid()
+    const customerId = (await harness.gateway.readSubscription(subscriptionId))?.customerId ?? ''
+
+    const page = await harness.gateway.customerPage(customerId, subscriptionId)
+
+    expect(new URL(page.url).protocol).toBe('https:')
+    await expect(harness.gateway.customerPage('cus_nobody', subscriptionId)).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(harness.gateway.customerPage(customerId, 'sub_nobody')).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it("tells a refusal of the gateway to open the customer's page as GatewayRefused (task 17.7)", async () => {
+    const subscriptionId = await paid()
+    const customerId = (await harness.gateway.readSubscription(subscriptionId))?.customerId ?? ''
+    harness.refuseNext()
+
+    await expect(harness.gateway.customerPage(customerId, subscriptionId)).rejects.toBeInstanceOf(GatewayRefused)
+  })
 })

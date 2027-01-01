@@ -54,11 +54,18 @@ describe('the checkout and the subscription (task 17.3)', () => {
       period: 'year',
       state: 'active',
       mode: 'test',
+      price: { amountCents: 4200, currency: 'USD' },
       periodEnd: '2027-02-01T00:00:00.000Z',
       next: null
     }
     expect(subscriptionSchema.safeParse(subscription).success).toBe(true)
     expect(subscriptionSchema.safeParse({ ...subscription, mode: 'sandbox' }).success).toBe(false)
     expect(subscriptionSchema.safeParse({ ...subscription, state: 'past_due' }).success).toBe(false)
+    expect(subscriptionSchema.safeParse({ ...subscription, price: undefined }).success).toBe(false)
+    const waiting = { planId: 'plus', period: 'month', price: { amountCents: 300, currency: 'USD' } }
+    expect(subscriptionSchema.safeParse({ ...subscription, next: waiting }).success).toBe(true)
+    expect(subscriptionSchema.safeParse({ ...subscription, next: { ...waiting, price: undefined } }).success).toBe(
+      false
+    )
   })
 })
