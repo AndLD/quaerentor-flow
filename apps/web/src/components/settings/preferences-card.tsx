@@ -44,7 +44,7 @@ export function PreferencesCard({
   })
 
   return (
-    <SettingsCard title={t('preferences.title')} lead={t('preferences.lead')}>
+    <SettingsCard id="preferences" title={t('preferences.title')} lead={t('preferences.lead')}>
       <form
         noValidate
         onSubmit={(event) => {

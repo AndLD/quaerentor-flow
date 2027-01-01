@@ -52,7 +52,7 @@ export function ConnectChannelCard({
   const all = [...state.bots, ...used]
   const selected = all.find((one) => one.id === (chosen ?? telegram.made))?.id ?? all[all.length - 1]?.id
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="connect-channel" title={t('title')} lead={t('lead')}>
       {state.joined ? (
         <>
           <TelegramBotStep

@@ -59,7 +59,7 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
   }
 
   return (
-    <SettingsCard title={t('title')}>
+    <SettingsCard id="controls" title={t('title')}>
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"

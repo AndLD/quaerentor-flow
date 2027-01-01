@@ -32,7 +32,7 @@ export function PublicProfileCard({
   const [description, setDescription] = useState(profile.description)
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="public-profile" title={t('title')} lead={t('lead')}>
       <form
         noValidate
         className="grid gap-4"

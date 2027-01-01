@@ -110,7 +110,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
     )
   }
   return (
-    <SettingsCard title={t('writeTitle')} lead={t('writeLead')}>
+    <SettingsCard id="write" title={t('writeTitle')} lead={t('writeLead')}>
       <form
         noValidate
         className="grid gap-4"

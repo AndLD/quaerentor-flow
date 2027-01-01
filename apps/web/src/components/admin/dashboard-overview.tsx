@@ -176,8 +176,8 @@ function Refusals({
 
 function Section({ id, title, children }: { id: string; title: string; children: JSX.Element }): JSX.Element {
   return (
-    <section className="grid gap-4" aria-labelledby={id}>
-      <h2 id={id} className="text-lg font-semibold">
+    <section id={id} className="grid scroll-mt-4 gap-4" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="text-lg font-semibold">
         {title}
       </h2>
       {children}
