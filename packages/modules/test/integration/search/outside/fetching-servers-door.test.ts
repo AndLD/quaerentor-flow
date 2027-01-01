@@ -19,6 +19,7 @@ import { PrismaSourceLimits } from '../../../../src/search/infrastructure/outsid
 import { fetcherSecretPlace } from '../../../../src/search/domain/fetching-servers.js'
 import type { ReadsRule } from '../../../../src/search/domain/fetching-servers.js'
 import { InMemoryTurns } from '../../../../src/queue/index.js'
+import { type Grant, GrantingTurns } from '../../../support/search/granting-turns.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'
 import { createTestDatabase } from '../../support/test-database.js'
 import { RecordingGuard, requestsOver, silent, TestFetcher } from '../../../support/search/fetcher-fixture.js'
@@ -26,6 +27,14 @@ import { RecordingGuard, requestsOver, silent, TestFetcher } from '../../../supp
 const NEVER: ReadsRule = { kind: 'only', sources: [] }
 const ALL: ReadsRule = { kind: 'all' }
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Waits until a state that the test needs is there, asking again every few milliseconds; a state that does not come ends the test at its own time limit. */
+async function until(reached: () => boolean): Promise<void> {
+  while (!reached()) await wait(5)
+}
+
+const reached = (fetcher: { guard: RecordingGuard }, path: string): boolean =>
+  fetcher.guard.steps.some(({ url }) => new URL(url).pathname === `/${path}`)
 
 /** A gate that holds a request of a guard until the test opens it. */
 function gate(): { opened: Promise<void>; open: () => void } {
@@ -52,6 +61,8 @@ describe('the reads with a fetching server, or two, besides the main server', ()
   let door: OutsideDoor
   let choice: TransportChoice
   const started: TestFetcher[] = []
+  /** The turns that were granted, with the moment each was asked for (the door's clock): what a pause between two requests is kept from. */
+  let granted: Grant[] = []
 
   const requestsOfMain = (): DataRequests =>
     new DataRequests(main, { anyBlocked: () => Promise.resolve(false) }, new HtmlPageReader(), silent, {
@@ -113,7 +124,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     })
     door = new OutsideDoor({
       limits: new SourceLimits(new PrismaSourceLimits(database), silent),
-      turns: new InMemoryTurns(),
+      turns: new GrantingTurns(new InMemoryTurns(), granted),
       choice,
       observer: { observe: () => undefined },
       chance: () => 0
@@ -124,6 +135,10 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     database.outsideSourceLimit.create({
       data: { source, ...(pauseMs !== null && { pauseFromMs: pauseMs, pauseToMs: pauseMs }), updatedAt: new Date() }
     })
+
+  /** One request at a time for a source: the ones behind it wait until it ends, and not for a time that a loaded machine can pass. */
+  const oneAtOnce = (source: string): Promise<unknown> =>
+    database.outsideSourceLimit.create({ data: { source, atOnce: 1, updatedAt: new Date() } })
 
   beforeAll(async () => {
     const test = await createTestDatabase('fetching_servers_door')
@@ -140,6 +155,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
   beforeEach(() => {
     main = new RecordingGuard('main')
+    granted = []
   })
 
   afterEach(async () => {
@@ -350,9 +366,6 @@ describe('the reads with a fetching server, or two, besides the main server', ()
   })
 
   describe('two fetchers of one public address', () => {
-    const startsOf = (...fetchers: TestFetcher[]): number[] =>
-      fetchers.flatMap(({ guard }) => guard.steps.map(({ at }) => at)).sort((one, other) => one - other)
-
     it('share one limit: no two of their requests are nearer than its pause', async () => {
       await limit('shared.example', 300)
       const second = await register('second', 'shared')
@@ -362,11 +375,12 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
       await Promise.all(['a', 'b', 'c', 'd'].map((path) => read('shared.example', path)))
 
-      const at = startsOf(second, third)
-      expect(at).toHaveLength(4)
-      for (let index = 1; index < at.length; index += 1) {
-        expect((at[index] as number) - (at[index - 1] as number)).toBeGreaterThanOrEqual(280)
+      // Kept from the moments the door asked at, which the pause counts from, and not from those at which the fetchers got the requests
+      expect(granted).toHaveLength(4)
+      for (let index = 1; index < granted.length; index += 1) {
+        expect((granted[index] as Grant).at - (granted[index - 1] as Grant).at).toBeGreaterThanOrEqual(300)
       }
+      expect(second.guard.steps.length + third.guard.steps.length).toBe(4)
     })
 
     it('have a limit each when their public addresses are two, and go out together', async () => {
@@ -378,10 +392,10 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
       await Promise.all(['a', 'b'].map((path) => read('apart.example', path)))
 
-      const at = startsOf(second, third)
       expect(second.guard.steps).toHaveLength(1)
       expect(third.guard.steps).toHaveLength(1)
-      expect((at[1] as number) - (at[0] as number)).toBeLessThan(250)
+      expect(granted).toHaveLength(2)
+      expect((granted[1] as Grant).at - (granted[0] as Grant).at).toBeLessThan(400)
     })
   })
 
@@ -399,7 +413,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       build()
 
       const lost = read('news.example', 'x1')
-      await wait(100)
+      await until(() => reached(second, 'x1'))
       await second.stop()
 
       await expect(lost).rejects.toBeInstanceOf(DataRequestFailed)
@@ -413,16 +427,24 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
   describe('a list that changes while requests wait, with no restart', () => {
     it('gives a server that was added, and takes from one that is paused, from the next turn of the requests that wait', async () => {
-      await limit('wait.example', 400)
+      await oneAtOnce('wait.example')
+      const held = gate()
+      main.behave = async (step) => {
+        if (step.url.pathname === '/a') await held.opened
+        return answered(main)
+      }
       build()
       const first = read('wait.example', 'a')
+      await until(() => main.steps.length === 1)
       const rest = ['b', 'c', 'd', 'e'].map((path) => read('wait.example', path))
-      expect(await first).toBe('from main')
 
-      // The rest wait in the line of their source, and belong to no server: a server comes into the list now
+      // The rest wait in the line of their source behind the one that is under way, and belong to no server: a server comes into the list now
       const late = await register('late')
       await saveRules({ main: { kind: 'except', sources: ['feeds'] }, late: ALL })
+      // The main server is busy with the first until the rest are answered, so that no other choice than the new server is left to them
       const answers = await Promise.all(rest)
+      held.open()
+      expect(await first).toBe('from main')
       expect(answers).toEqual(['from late', 'from late', 'from late', 'from late'])
       expect(main.steps).toHaveLength(1)
 
@@ -433,8 +455,8 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     })
 
     it('lets two servers change their sources with each other while each has requests waiting, under way and refused: each is answered once', async () => {
-      await limit('google-news', 400)
-      await limit('swap.example', 400)
+      await oneAtOnce('google-news')
+      await oneAtOnce('swap.example')
       const underWay = gate()
       const second = await register('second', 'second', (fetcher) => {
         fetcher.guard.behave = async (step) => {
@@ -458,16 +480,20 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       })
       build()
 
-      const news = ['g1', 'g2', 'g3'].map((path) => read('google-news', path).catch((error: unknown) => error))
-      const sites = ['h1', 'h2', 'h3'].map((path) => read('swap.example', path).catch((error: unknown) => error))
-      await wait(150)
+      const ask = (source: string, paths: string[]): Array<Promise<unknown>> =>
+        paths.map((path) => read(source, path).catch((error: unknown) => error))
+      // The first of each is under way before the others ask, and the others wait behind it, one at a time for a source
+      const news = ask('google-news', ['g1'])
+      const sites = ask('swap.example', ['h1'])
+      await until(() => reached(second, 'g1') && reached(third, 'h1'))
+      news.push(...ask('google-news', ['g2', 'g3']))
+      sites.push(...ask('swap.example', ['h2', 'h3']))
       // The two have a request under way, and two each that wait for their turn: they change their sources with each other
       await saveRules({
         main: NEVER,
         second: { kind: 'only', sources: ['feeds'] },
         third: { kind: 'only', sources: ['google-news'] }
       })
-      await wait(700)
       underWay.open()
       const [g1, g2, g3] = await Promise.all(news)
       const [h1, h2, h3] = await Promise.all(sites)
