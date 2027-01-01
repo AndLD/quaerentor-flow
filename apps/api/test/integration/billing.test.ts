@@ -350,6 +350,27 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
     })
   })
 
+  it("acts on the user's own subscription alone: another's is never named, and a user with none is told not found (task 17.7)", async () => {
+    const frank = await signedIn(url, cognito, 'frank@example.com')
+    const grace = await signedIn(url, cognito, 'grace@example.com')
+    const id = await buy(frank, 'plus', 'month')
+    const before = creem.calls.length
+
+    // Grace holds none: each route answers not found, and the gateway is asked nothing
+    expect((await call(grace, 'POST', '/billing/customer-page')).status).toBe(404)
+    expect((await call(grace, 'PUT', '/billing/subscription', { planId: 'pro', period: 'month' })).status).toBe(404)
+    expect((await call(grace, 'DELETE', '/billing/subscription')).status).toBe(404)
+    // A subscription's id in a body is refused, whoever it belongs to, so none of Frank's can be reached by naming it
+    for (const method of ['PUT', 'POST'] as const) {
+      const path = method === 'PUT' ? '/billing/subscription' : '/billing/checkout'
+      const named = await call(grace, method, path, { planId: 'pro', period: 'month', subscriptionId: id })
+      expect(named.status).toBe(400)
+    }
+    expect(creem.calls).toHaveLength(before)
+    expect(await mine(frank)).toMatchObject({ planId: 'plus', state: 'active' })
+    expect(await mine(grace)).toBeNull()
+  })
+
   it('tells a refusal of the gateway as 502 and changes nothing', async () => {
     const carol = await signedIn(url, cognito, 'carol@example.com')
     creem.failNext = { status: 503, message: 'down' }
