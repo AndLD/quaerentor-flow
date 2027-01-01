@@ -135,10 +135,11 @@ describe('the comparison of the subscriptions with the gateway, through the API 
     const before = await database.subscription.findFirstOrThrow({ where: { gatewaySubscriptionId: id } })
 
     expect((await call(ANN, 'POST', `/admin/users/${ANN.id}/subscription-comparison`)).status).toBe(403)
-    creem.failNext = { status: 503, message: 'down' }
+    creem.failPath = '/v1/subscriptions'
     const down = await call(SELLER, 'POST', `/admin/users/${ANN.id}/subscription-comparison`)
     expect(comparisonReportSchema.parse(down.body)).toMatchObject({ checked: 0, repaired: 0, unreached: 1 })
     expect(await database.subscription.findFirstOrThrow({ where: { gatewaySubscriptionId: id } })).toEqual(before)
+    creem.failPath = null
 
     const compared = await call(SELLER, 'POST', `/admin/users/${ANN.id}/subscription-comparison`)
 

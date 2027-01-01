@@ -72,6 +72,8 @@ export class CreemStub {
   readonly subscriptions = new Map<string, Subscription>()
   /** A status and a message that the next call is answered with, instead of its answer. */
   failNext: { status: number; message: string } | null = null
+  /** A part of a path: every call whose path holds it is answered 503, until it is set to nothing. */
+  failPath: string | null = null
   /** How many transactions a page of the list holds, whatever a call asks for; and the page whose call is answered 503, for a list read in part. */
   transactionsPerPage = 100
   failListPage: number | null = null
@@ -90,6 +92,9 @@ export class CreemStub {
     const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     this.calls.push({ method, path: `${url.pathname}${url.search}`, body })
     if (new Headers(init?.headers).get('x-api-key') === null) return Promise.resolve(answer(403, { message: 'No key' }))
+    if (this.failPath !== null && url.pathname.includes(this.failPath)) {
+      return Promise.resolve(answer(503, { message: 'down' }))
+    }
     if (this.failNext !== null) {
       const { status, message } = this.failNext
       this.failNext = null
