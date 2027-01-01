@@ -53,7 +53,7 @@ export type LimitOverride = Readonly<
 >
 
 /** The plans of the service, by the id a user's record keeps. */
-export const PLAN = { Free: 'free' } as const
+export const PLAN = { Free: 'free', Plus: 'plus', Pro: 'pro' } as const
 
 export type PlanId = (typeof PLAN)[keyof typeof PLAN]
 
@@ -77,6 +77,27 @@ export const PLANS: Readonly<Record<PlanId, Limits>> = {
     dataRequestTestsPerDay: 20,
     sentenceLength: SENTENCE_LENGTH.default,
     guestsPerBot: GUESTS_PER_BOT.default
+  },
+  // The numbers the plans start with (the product's plans and limits, task 17.2); an admin sets others on the page Plans or Defaults
+  [PLAN.Plus]: {
+    bots: 2,
+    topicsPerBot: 10,
+    runsPer24Hours: 5,
+    fixedItemsPerBot: 3,
+    retentionDays: 30,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: 3
+  },
+  [PLAN.Pro]: {
+    bots: 5,
+    topicsPerBot: 12,
+    runsPer24Hours: 5,
+    fixedItemsPerBot: 5,
+    retentionDays: 60,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: 10
   }
 }
 

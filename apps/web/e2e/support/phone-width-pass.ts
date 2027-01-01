@@ -216,6 +216,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       await page.getByRole('tab').last().click()
     })
   ],
+  'admin/plans': [at('admin', '/admin/plans')],
   'admin/posts': [at('admin', '/admin/posts')],
   'admin/queues': [at('admin', '/admin/queues')],
   'admin/roles': [at('admin', '/admin/roles')],

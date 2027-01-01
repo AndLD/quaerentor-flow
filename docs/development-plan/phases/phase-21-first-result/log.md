@@ -21,3 +21,7 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
   - The post goes to the chat with the service bot's token of the runner (`SERVICE_BOT_SETTINGS`); a send refused with 403 leaves the chat.
 - **Owner, for production:** a bot of BotFather for the service (`SERVICE_TELEGRAM_BOT_NAME`, `SERVICE_TELEGRAM_BOT_TOKEN`) and the service's Gemini keys (`service.sh account service-key add`); 21.3's check by hand waits for them.
 - **Next step:** 21.4 (branch from `develop`), then 21.16.
+
+### 2027-01-01 — the phase is closed
+- **Exit criteria:** each part was delivered and tested by its task and is on production since `0.2.3`; the last one, the test by colleagues (21.17), is closed by the owner's word and was not made
+- **Next step:** none

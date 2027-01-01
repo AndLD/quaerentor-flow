@@ -3,6 +3,7 @@ import {
   ActivityIcon,
   BellRingIcon,
   BotIcon,
+  TagsIcon,
   LibraryBigIcon,
   ChartColumnIcon,
   EyeIcon,
@@ -189,6 +190,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     // The presets of limits are made here, and they are `users.limits` (I-241)
     permissions: [PERMISSION.DefaultsManage, PERMISSION.UsersLimits],
     icon: SlidersHorizontalIcon
+  },
+  {
+    path: '/plans',
+    label: 'plans',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.PlansManage],
+    icon: TagsIcon
   },
   {
     path: '/notices',

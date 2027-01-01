@@ -6,6 +6,31 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.17] - 2027-01-01
+
+Migration note: [docs/migrations/0.2.17.md](docs/migrations/0.2.17.md)
+
+### Added
+
+- the module `deploy/terraform/identity` can put the pages of the sign-in with Google at a name of the service's own, `auth.<site>` (the variable `sign_in_domain`), so that Google can review the brand with domains that are ours (task 16.14). No workflow applies it and the merge changes nothing on production; it is applied in the owner's sitting, by the steps of section 13 of the identity guide.
+- The owner of a bot can show its Telegram channels on the bot's public page in the bots library, each with a button "Join in Telegram" (I-243). In the "Bots library" page of the bot, each live Telegram channel has a switch, off at first, and a channel with a public name is joined at its name, while a private one needs the invitation link of Telegram and a name that the owner gives. A change reaches the public with "Update in the library", by the same rules and the same review as the description; a channel switched off, taken off the bot or put out of the live mode is hidden at once. The button leads through the service, which counts the presses (a number for each channel and day, with no address, cookie or account, and not those of crawlers and previews of links) and sends the visitor on to the stored link of the channel and to no other address. The owner sees the presses of each channel in all and for the last 30 days, the admins the sum and the figure of each bot in the bots library, and the export of an account lists the channels chosen with their presses. No other channel of a bot is public, and a copy of a bot takes none. The new migration `20270108130000_public_channels` only adds columns and a table; going back to `0.2.16` leaves them unread. The terms of use and the privacy policy now say so in all six languages (the library shows no channel but one that its owner chose to show, what the button and the count are, who sees them and how long they are kept), and both move to the version `2027-01-01`: every user is asked to accept both texts again at the next visit (the cookie notice is not asked again). Going back to `0.2.16` after an acceptance: it compares the version a person accepted last with the one in force for equality, so every user who accepted the new texts is asked once more there for the terms of `2026-12-25` and the policy of `2026-12-31`, and once more for the new ones when `0.2.17` returns.
+- an admin with the new permission `alarms.manage` (the super-admin role alone holds it at first) switches each kind of message of the admins' alarm chat on and off, on a new page "Alarm chat" of the admin area; all kinds are on at first, a red kind asks before it is switched off, each change is in the audit log, and a kind that is off is left out of the chat alone, not out of the bell or the emails. Until the server's scripts and the watch on GitHub have read the switches from the website of the new version (within minutes of its deployment, and the watch at its first run that finds the site answering), they send every kind. The migration `20270108120000_alarm_switches` adds the table and the permission; going back to `0.2.16` leaves both unread, and every kind speaks again there.
+- a search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place: the page opens, scrolls to the card, opens it when it is folded and marks it for a moment. It shows about eight suggestions from the first letters, with the path to each ("Bot, Search, Topics"), forgives small slips and the endings of words in the six languages, and opens by `/` or Ctrl or ⌘ + K (an icon on a phone). The list is cut on the server to what the user may open (an admin's permissions; in the cabinet their role in a bot, their plan and the switches of the service) and is asked of the server once: what is typed is neither sent nor kept. The cabinet's search also finds the user's own bots by name. The cards that it names have lasting anchors in English, so that a link to one can be sent to someone.
+
+### Changed
+
+- a release no longer updates or restarts the bot of `0.1.1` on its own VM: a merge into `main` deploys the hosted service alone, and the bot goes on with the version it runs; it is updated only by a run of the workflow Deploy by hand on `main` with `what=news-bot`, which leaves the service alone (the owner, 2026-12-31). A rollback never touches it.
+
+### Fixed
+
+- the alarm chat of the service is told "deployed" once for what runs, and no more when the same commit with the same images and services is deployed again; a changed commit, a server that passes from standing by to serving, a failure and a way back are always told. The script that runs a deployment is the one of the release before it, so the deployment of `0.2.17` over `0.2.16` is told as before, and the next deployment of the same commit is the first that is not told. A deployment of the same commit again also makes that release the "previous" one, so it takes the way back to the version before away.
+- the page of a run reads a list that the answer of an older API does not hold as empty, so it leaves out its line and no longer fails whole when the service's web and API are of two versions for some seconds, in a deployment or a way back. The API is replaced before the web, and the answer of a run did not change between `0.2.16` and `0.2.17`, so the fix has nothing to do between these two versions and protects the versions after them; the pages that `0.2.17` adds (the card of a bot's channels, the public page of a bot, the page "Alarm chat") are not covered, and fail for those seconds of a way back to `0.2.16`.
+- a deployment no longer loses a run that it stops at work. At the stop the API and the runner take no new job, let the jobs at work end for up to three seconds and give back the rest to the queue at once, so that the next runner takes a run up in seconds, and the queue does not count the stop as a stall: a run in its search or writing starts that stage again, a run that is publishing sends only the messages that are not out yet, and a second stop soon after the first can no longer end the run as failed. The first deployment that brings this still stops containers of the older version, which give nothing back, so it is made between two scheduled runs as before.
+
+### Security
+
+- the address of a fetching server is now judged at every connection, and not only when an admin adds it. Before the secret is sent, where the connection really went (IPv4 or IPv6, an IPv4 address written in IPv6 too) must be neither this machine nor a service of the main server; a name that leads there later, by a mistake in the DNS or on purpose, takes the server out like a certificate that changed: its sources go to the other servers, the check on the page of the fetching servers says "It was reached at this machine itself or at a service of the main server", and the alarm chat is told as of any server that does not answer. A good server is still reached by one connection, and a server by a plain address or on this machine works as before. There is no migration, so nothing changes for going back to `0.2.16`.
+
 ## [0.2.16] - 2026-12-31
 
 Migration note: [docs/migrations/0.2.16.md](docs/migrations/0.2.16.md)
@@ -597,7 +622,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.16...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.17...HEAD
+[0.2.17]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.13...v0.2.14

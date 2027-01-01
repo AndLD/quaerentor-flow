@@ -1,0 +1,39 @@
+// The billing module: the catalog of the plans and their prices (task 17.2). The limits of a plan stay in `service_defaults.plan_limits`, where an
+// admin sets them (task 13.14); a user's plan is a column of their record.
+
+/// A plan of the service as the admins keep it: its name, its place in the order the website shows, and whether the website shows it. The id is the plan's own (`free`, `plus`, `pro`)
+model Plan {
+  id        String      @id
+  name      String
+  /// From 1, each plan its own
+  position  Int
+  visible   Boolean     @default(true)
+  updatedAt DateTime    @map("updated_at") @db.Timestamptz(3)
+  prices    PlanPrice[]
+
+  @@map("plans")
+}
+
+/// The price of a plan for a month or a year. A price is never edited: a change retires it and makes a new one, so that a subscription that points at one keeps it (Q29). Exactly one price of a period is current, the one not retired
+model PlanPrice {
+  id             String    @id @db.Uuid
+  planId         String    @map("plan_id")
+  plan           Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  /// `month` or `year`
+  period         String
+  /// In the smallest unit of the currency, the tax included
+  amountCents    Int       @map("amount_cents")
+  currency       String    @default("USD")
+  /// The gateway that made this price and the price's id there; both empty while no gateway knows it
+  gateway        String?
+  gatewayPriceId String?   @map("gateway_price_id")
+  createdAt      DateTime  @map("created_at") @db.Timestamptz(3)
+  /// The admin who set it; none for the prices the migration made, and none once their account is erased
+  createdBy      String?   @map("created_by") @db.Uuid
+  user           User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  /// When a newer price took its place; empty for the current one
+  retiredAt      DateTime? @map("retired_at") @db.Timestamptz(3)
+
+  @@index([planId, period])
+  @@map("plan_prices")
+}

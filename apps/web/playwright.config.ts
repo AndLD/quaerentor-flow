@@ -32,6 +32,8 @@ const CONTENT = /content-visibility\.spec\.ts/
 const LIBRARY = /bots-library\.spec\.ts/
 // The schedule a new bot starts with and the limits of a plan are the service's one state, which every spec that makes a bot or counts a limit reads: its spec runs alone, last (task 13.14)
 const DEFAULTS = /admin-defaults\.spec\.ts/
+// The plans, their prices, order and visibility are the service's one state, which the plans page and the landing page read: its spec runs alone, one test after another (task 17.2)
+const PLANS = /admin-plans\.spec\.ts/
 // The maintenance mode closes the whole website to every spec that reads it while it is on: its spec runs alone, last but one, before the legal pages (task 14.6)
 const MAINTENANCE = /maintenance\.spec\.ts/
 // A published version of the terms sends every user to accept it, so the spec of the legal pages runs alone, after all the others (task 14.11)
@@ -47,7 +49,7 @@ const FETCHERS = /admin-fetching-servers\.spec\.ts/
 // The bots' taking of new sources by themselves is the service's one switch, which the page of every bot's sources reads: its spec runs alone, last (task 28.8)
 const TAKING = /bot-take-sources\.spec\.ts/
 const BY_THEMSELVES =
-  /bot-take-sources\.spec\.ts|admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /bot-take-sources\.spec\.ts|admin-fetching-servers\.spec\.ts|admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|admin-plans\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -96,7 +98,9 @@ const chainProjects: Project[] = [
   { name: 'library-phone', testMatch: LIBRARY, dependencies: ['library-desktop'], use: PHONE },
   { name: 'defaults-desktop', testMatch: DEFAULTS, dependencies: ['library-phone'], use: DESKTOP },
   { name: 'defaults-phone', testMatch: DEFAULTS, dependencies: ['defaults-desktop'], use: PHONE },
-  { name: 'maintenance-desktop', testMatch: MAINTENANCE, dependencies: ['defaults-phone'], use: DESKTOP },
+  { name: 'plans-desktop', testMatch: PLANS, dependencies: ['defaults-phone'], use: DESKTOP },
+  { name: 'plans-phone', testMatch: PLANS, dependencies: ['plans-desktop'], use: PHONE },
+  { name: 'maintenance-desktop', testMatch: MAINTENANCE, dependencies: ['plans-phone'], use: DESKTOP },
   { name: 'maintenance-phone', testMatch: MAINTENANCE, dependencies: ['maintenance-desktop'], use: PHONE },
   { name: 'legal-desktop', testMatch: LEGAL, dependencies: ['maintenance-phone'], use: DESKTOP },
   { name: 'legal-phone', testMatch: LEGAL, dependencies: ['legal-desktop'], use: PHONE },

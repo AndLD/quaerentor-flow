@@ -24,7 +24,33 @@ const FREE = {
   sentenceLength: 500,
   guestsPerBot: 1
 }
-const PLANS: Plans = { plans: [{ id: 'free', limits: FREE }] }
+const NO_PRICES = { month: null, year: null }
+const PLUS = {
+  ...FREE,
+  bots: 2,
+  topicsPerBot: 10,
+  runsPer24Hours: 5,
+  fixedItemsPerBot: 3,
+  retentionDays: 30,
+  guestsPerBot: 3
+}
+const PRO = {
+  ...FREE,
+  bots: 5,
+  topicsPerBot: 12,
+  runsPer24Hours: 5,
+  fixedItemsPerBot: 5,
+  retentionDays: 60,
+  guestsPerBot: 10
+}
+const usd = (amountCents: number): { amountCents: number; currency: 'USD' } => ({ amountCents, currency: 'USD' })
+const PLANS: Plans = {
+  plans: [
+    { id: 'free', name: 'Free', limits: FREE, prices: NO_PRICES },
+    { id: 'plus', name: 'Plus', limits: PLUS, prices: { month: usd(300), year: usd(1800) } },
+    { id: 'pro', name: 'Pro', limits: PRO, prices: { month: usd(750), year: usd(4200) } }
+  ]
+}
 
 describe('the plans page', () => {
   it.each([
@@ -38,7 +64,7 @@ describe('the plans page', () => {
       'Почати безкоштовно'
     ]
   ] as const)(
-    'shows the four plans in %s, the limits of the one the code defines and the way on for each',
+    'shows the four plans in %s, the limits of the free one and the way on for each',
     (locale, names, bots, days, choose, start) => {
       renderIn(locale, <PlansPage plans={PLANS} />)
 
@@ -49,12 +75,43 @@ describe('the plans page', () => {
       expect(within(free).getByText(days)).toBeInTheDocument()
       expect(within(free).getByRole('link', { name: start })).toHaveAttribute('href', `/${locale}/sign-up`)
       expect(screen.getByRole('link', { name: choose })).toHaveAttribute('href', `/${locale}/checkout?plan=plus`)
-      expect(screen.getAllByText(/payments open|відкриються платежі/)).toHaveLength(3)
     }
   )
 
+  it.each([
+    ['en', '$3 a month or $18 a year', '$7.50 a month or $42 a year'],
+    ['uk', '$3 на місяць або $18 на рік', '$7.50 на місяць або $42 на рік']
+  ] as const)('shows the prices of the paid plans in %s and none for the free one', (locale, plus, pro) => {
+    renderIn(locale, <PlansPage plans={PLANS} />)
+
+    expect(screen.getAllByTestId('plan-price').map((price) => price.textContent)).toEqual([plus, pro])
+    const [free, paidPlus] = screen.getAllByRole('listitem')
+    expect(within(free ?? document.body).queryByTestId('plan-price')).not.toBeInTheDocument()
+    expect(within(paidPlus ?? document.body).getAllByRole('definition')[0]).toHaveTextContent('2')
+  })
+
+  it('leaves out a plan that an admin hid, follows the order that was set and names a plan of its own by its name', () => {
+    const [free, plus, pro] = PLANS.plans
+    if (free === undefined || plus === undefined || pro === undefined) throw new Error('no plans')
+    const team = { ...plus, id: 'team', name: 'Team' }
+
+    renderIn('en', <PlansPage plans={{ plans: [pro, free, team] }} />)
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Pro',
+      'Free',
+      'Team',
+      'Contact sales'
+    ])
+  })
+
   it('says "no limit" for a limit that has none', () => {
-    renderIn('en', <PlansPage plans={{ plans: [{ id: 'free', limits: { ...FREE, bots: UNLIMITED } }] }} />)
+    renderIn(
+      'en',
+      <PlansPage
+        plans={{ plans: [{ id: 'free', name: 'Free', limits: { ...FREE, bots: UNLIMITED }, prices: NO_PRICES }] }}
+      />
+    )
 
     expect(screen.getByText('Bots').nextElementSibling).toHaveTextContent('No limit')
   })

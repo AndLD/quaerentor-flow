@@ -67,6 +67,7 @@ model User {
   roles                UserRole[]
   notifications        Notification[]
   alarmSwitches        AlarmSwitch[]
+  planPrices           PlanPrice[]
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]
   legalAcceptances     LegalAcceptance[]
