@@ -6,7 +6,7 @@ What a user may do is set by their **plan**, and an admin may raise a **limit** 
 
 ## The plans
 
-Four plans. The admins edit each of them on the page [Plans](./administration.md#the-pages-of-the-admin-area) (`plans.manage`): its name, its limits, its prices, whether it is shown, and its order. Free, Plus and Pro are kept by the service as a catalog, with a price of a month and of a year for the two paid ones; **Contact sales** is not in the catalog yet (task 17.10).
+Four plans. The admins edit each of them on the page [Plans](./administration.md#the-pages-of-the-admin-area) (`plans.manage`): its name, its limits, its prices, whether it is shown, and its order. Free, Plus and Pro are kept by the service as a catalog, with a price of a month and of a year for the two paid ones; **Contact sales** is not in the catalog of plans yet.
 
 | Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period | Longest sentence |
 | ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- | ---------------- |
