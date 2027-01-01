@@ -128,3 +128,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why now:** the app lets the orchestrator open sessions on a turn that the owner's message began. Each answered "Ready", or will, and waits for a message that begins with "Go:"; none begins before `0.2.17` is on production
 - **Held:** 17.1 `local_1ddb77dc-530d-4a31-aa18-f3f230d959bf`, 17.2 `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a`, 17.3 `local_96293605-7335-4a1c-9275-99275907befe`, 17.10 `local_1a06a328-8df5-413d-8b3d-9ceed63e2b53`, 17.4 `local_b37218ac-cb60-46e9-9b36-0a067e282b8b`, 17.5 `local_ed899573-5302-4356-82e9-e8c52f6350e0`, 17.6 `local_4c0d962a-d9bf-41e3-b595-15dc9e9c0745`, 17.7 `local_94712191-a4f8-42c4-abef-880716df45e2`, 17.12 `local_19a16eca-ed0e-464f-808a-c8b4abd2e119`, 17.8 `local_cdf348e9-9570-4c48-b24c-2b2b054985ca`, 17.9 `local_cd39224a-1c58-47b7-b0d1-b2a0d4ef8845`, 17.15 `local_759238b8-0997-4c6d-8b14-6d26d90df72b`, 17.14 `local_ec2947ca-537c-47df-b33a-cd8cdb61b399`, the cut `local_880cb49a-aa8e-4b07-af9d-f9b8fae57ee5`
 - **Models:** Opus 5.5 for 17.1, 17.3 and 17.15, Sonnet 5.5 at high effort for the others · **Decided by:** orchestrator
+
+### 2027-01-01 09:38 — decision D0: flow 3 begins
+- **Why now:** `0.2.17` is on production since 09:31, and 16.9 and 21.17 are closed by the owner's word, so step 10 is done. The switch of the waiting list stays the owner's
+- **Usage at the start:** 5-hour 4% (resets 14:10), weekly 21% (resets 2027-01-05 09:00) · **Decided by:** owner (the start), orchestrator (the moment)
+
+### 2027-01-01 09:38 — step 3 started
+- **Unit:** 17.1
+- **Executor:** session · **Worker:** `local_1ddb77dc-530d-4a31-aa18-f3f230d959bf` (f3-r1-17-1) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+- It has its turn for heavy runs from the start, since it is alone in its row
+
+### 2027-01-01 09:44 — decision D1: 17.1 waits for five test payments of the owner, and 17.2 starts beside it
+- **Why it waits:** a checkout of the gateway's test store takes a card on the gateway's own page, and no agent types a card number there, not even a published test card. The owner is asked; each page says that it is a test and takes no payment
+- **Proved without them,** by the worker's word: the store, the catalog applied twice with no change the second time, the lowest price, the languages of the checkout and of the customer's page, the field for a discount. **Left for them:** the plan changes, the renewals, a failed renewal and its tries, the cancellation
+- **Choice:** 17.2 (the plans and the prices) needs only what is proved, so it starts now from `develop`, takes the branch of 17.1 in, and is merged after it. 17.3 waits for the payments · **Decided by:** orchestrator
+
+### 2027-01-01 09:44 — step 3 started
+- **Unit:** 17.2
+- **Executor:** session · **Worker:** `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a` (f3-r2-17-2) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
