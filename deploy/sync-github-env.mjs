@@ -4,11 +4,12 @@
 // its standard input, so a value never appears in a command line, a shell history or this output. GitHub never shows a secret again: keep your
 // own copy of the file.
 //
-// Usage: node deploy/sync-github-env.mjs <environment> [--file .env.<environment>] [--example .env.example] [--repo owner/name] [--exclude NAME,NAME] [--create] [--prune] [--dry-run]
+// Usage: node deploy/sync-github-env.mjs <environment> [--file .env.<environment>] [--example .env.example] [--repo owner/name] [--exclude NAME,NAME] [--only NAME,NAME] [--create] [--prune] [--dry-run]
 //   --file     the environment file to read (default: .env.<environment>, for example .env.production)
 //   --example  the file that names what is sent (default: .env.example; the service's is deploy/service/.env.example)
 //   --repo     the repository (default: the one of the current folder, as the GitHub CLI finds it)
 //   --exclude  names to leave out, for example the local paths of the `*_FILE` variables
+//   --only     send these names alone (a file that holds more names than the release needs, such as the values of the owner's whole list)
 //   --create   create the GitHub environment when it does not exist
 //   --prune    delete the secrets and variables of the GitHub environment that the file does not name, except those of the workflows themselves
 //   --dry-run  print what would change and change nothing
@@ -89,15 +90,17 @@ export function kindOf(name) {
 }
 
 /**
- * What to send: the names of the file that the example file also names, less the excluded and the empty ones, each with its kind; and what is
- * left out, by name, with why.
+ * What to send: the names of the file that the example file also names, less the excluded and the empty ones, each with its kind, and with `only`
+ * (a set, none for all) no others; and what is left out, by name, with why.
  */
-export function planSync(entries, knownNames, excluded, exampleFile = EXAMPLE_FILE) {
+export function planSync(entries, knownNames, excluded, exampleFile = EXAMPLE_FILE, only = null) {
   const send = []
   const skipped = []
   for (const [name, value] of entries) {
     if (excluded.has(name)) {
       skipped.push({ name, reason: 'excluded' })
+    } else if (only && !only.has(name)) {
+      skipped.push({ name, reason: 'not chosen by --only' })
     } else if (!knownNames.has(name)) {
       skipped.push({ name, reason: `not in ${exampleFile}` })
     } else if (value === '') {
@@ -111,7 +114,15 @@ export function planSync(entries, knownNames, excluded, exampleFile = EXAMPLE_FI
 
 /** Reads the arguments; throws a `SyncError` for a wrong use. */
 export function parseArguments(argv) {
-  const options = { file: undefined, repo: undefined, excluded: new Set(), create: false, prune: false, dryRun: false }
+  const options = {
+    file: undefined,
+    repo: undefined,
+    excluded: new Set(),
+    only: null,
+    create: false,
+    prune: false,
+    dryRun: false
+  }
   const positional = []
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index]
@@ -130,12 +141,21 @@ export function parseArguments(argv) {
         .split(',')
         .filter(Boolean)
         .forEach((name) => options.excluded.add(name.trim()))
-    else if (argument === '--create') options.create = true
+    else if (argument === '--only') {
+      const names = valueAfter()
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean)
+      if (names.length === 0) throw new SyncError('--only needs at least one name')
+      options.only = new Set(names)
+    } else if (argument === '--create') options.create = true
     else if (argument === '--prune') options.prune = true
     else if (argument === '--dry-run') options.dryRun = true
     else if (argument.startsWith('--')) throw new SyncError(`unknown option ${argument}`)
     else positional.push(argument)
   }
+  if (options.only && options.prune)
+    throw new SyncError('--prune deletes what the file does not name, so it is not used with --only')
   if (positional.length !== 1 || !ENVIRONMENT.test(positional[0])) {
     throw new SyncError('give one GitHub environment name, for example: node deploy/sync-github-env.mjs production')
   }
@@ -163,7 +183,7 @@ export function sync(options, deps) {
   const entries = parseEnvFile(readFile(options.file))
   const namesOf = (file) => [...parseEnvFile(readFile(file) ?? '').keys()]
   const example = options.example ?? EXAMPLE_FILE
-  const { send, skipped } = planSync(entries, new Set(namesOf(example)), options.excluded, example)
+  const { send, skipped } = planSync(entries, new Set(namesOf(example)), options.excluded, example, options.only)
   // A deployment whose example file is not here names nothing to keep
   const others = EXAMPLE_FILES.filter((file) => file !== example).flatMap((file) => {
     try {
