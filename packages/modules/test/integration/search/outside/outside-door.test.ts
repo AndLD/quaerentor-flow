@@ -150,7 +150,9 @@ describe('the door of the outside sources on a real Redis', () => {
     // Asked at the moments that the door took: the two addresses go together, and the third waits for the pause of the first of them
     expect(granted).toHaveLength(3)
     const [one, two, three] = granted.map(({ at }) => at) as [number, number, number]
-    expect(two - one).toBeLessThan(250)
+    // Two of the three first asks were granted as they were made, each on the lane of its address, and the third was refused and asked again after the pause
+    expect(granted.slice(0, 2).every(({ ask }) => ask < 3)).toBe(true)
+    expect(granted[2]?.ask).toBeGreaterThanOrEqual(3)
     expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(300)
   })
 
