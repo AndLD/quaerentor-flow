@@ -1,5 +1,5 @@
 import { PAYMENT_MODE, PLAN_PERIOD } from '@quaerentor/contracts'
-import { GatewayRefused } from '../../src/billing/application/payment-gateway.js'
+import { type CheckoutToMake, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
 import { CreemGateway } from '../../src/billing/infrastructure/creem-gateway.js'
 import { CreemStub } from '../support/creem-stub.js'
 
@@ -21,9 +21,9 @@ function creem(): { gateway: CreemGateway; stub: CreemStub } {
 }
 
 const checkout = (
-  discount: { offCents: number; payments: number | null },
+  discount: { offCents: number; payments: number | null } | null,
   period: 'month' | 'year' = PLAN_PERIOD.Month
-) => ({
+): CheckoutToMake => ({
   checkoutId: '00000000-0000-4000-8000-000000000001',
   planId: 'plus',
   period,
@@ -31,7 +31,7 @@ const checkout = (
   currency: 'USD',
   email: 'ann@example.com',
   returnUrl: 'https://quaerentor.test/plans',
-  discount: { ...discount, expiresAt: ENDS }
+  ...(discount !== null && { discount: { ...discount, expiresAt: ENDS } })
 })
 
 describe('the discount of a checkout at Creem (task 17.5)', () => {
@@ -75,8 +75,7 @@ describe('the discount of a checkout at Creem (task 17.5)', () => {
 
   it('makes no discount for a checkout at the price shown', async () => {
     const { gateway, stub } = creem()
-    const { discount: _none, ...plain } = checkout({ offCents: 1, payments: 1 })
-    await gateway.startCheckout(plain)
+    await gateway.startCheckout(checkout(null))
     expect(stub.discounts.size).toBe(0)
     expect([...stub.checkouts.values()][0]?.discount_code).toBeNull()
   })

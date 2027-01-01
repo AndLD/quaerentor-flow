@@ -96,7 +96,11 @@ describe("the API's promo codes (task 17.5)", () => {
     expect(made.status).toBe(200)
     return (made.body as { code: { id: string } }).code.id
   }
-  const checkout = (user: SignedInUser, promoCode?: string, planId = 'plus') =>
+  const checkout = (
+    user: SignedInUser,
+    promoCode?: string,
+    planId = 'plus'
+  ): Promise<{ status: number; body: unknown }> =>
     call(user, 'POST', '/billing/checkout', { planId, period: 'month', ...(promoCode !== undefined && { promoCode }) })
   const lastCheckoutId = (): string => [...creem.checkouts.values()].at(-1)?.request_id ?? ''
 

@@ -44,7 +44,7 @@ describe('the promo codes in the store (task 17.5)', () => {
     return { id, email }
   }
 
-  const checkout = (user: { id: string; email: string }, code?: string) =>
+  const checkout = (user: { id: string; email: string }, code?: string): ReturnType<Subscriptions['startCheckout']> =>
     subscriptions.startCheckout(user, { planId: 'plus', period: PLAN_PERIOD.Month }, code)
 
   async function pay(checkoutId: string): Promise<void> {

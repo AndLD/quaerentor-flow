@@ -6,6 +6,7 @@ import {
   PROMO_KIND,
   PROMO_SPAN,
   PROMO_STATE,
+  type AdminPromoCode,
   type CreatePromoCode
 } from '@quaerentor/contracts'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
@@ -17,7 +18,7 @@ import {
   PromoCodes
 } from '../../src/billing/application/promo-codes.js'
 import { PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
-import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
+import { BILLING_REFUSAL, type BillingRefusal, Subscriptions } from '../../src/billing/application/subscriptions.js'
 import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { MemoryBilling } from '../support/memory-billing.js'
 import { MemoryCatalog } from '../support/memory-catalog.js'
@@ -35,7 +36,7 @@ const DAY_MS = 24 * HOUR_MS
 const noTags: UserTagReader = {
   tagsOf: () => Promise.resolve([]),
   all: () => Promise.resolve([])
-} as unknown as UserTagReader
+}
 
 /** A code as an admin makes it: half off the first payment, with nothing else limited, unless a test says otherwise. */
 const codeOf = (change: Partial<CreatePromoCode> = {}): CreatePromoCode => ({
@@ -50,7 +51,28 @@ const codeOf = (change: Partial<CreatePromoCode> = {}): CreatePromoCode => ({
   ...change
 })
 
-function setup(options: { lowest?: number; withPromos?: boolean } = {}) {
+/** The promo codes over memory stores and a fake gateway, and what a test drives them by. */
+interface Setup {
+  readonly promos: PromoCodes
+  readonly promoStore: MemoryPromos
+  readonly subscriptions: Subscriptions
+  readonly store: MemoryBilling
+  readonly fake: FakePaymentGateway
+  readonly warnings: string[]
+  readonly open: () => Promise<void>
+  readonly make: (change?: Partial<CreatePromoCode>) => Promise<AdminPromoCode>
+  /** A user starts a checkout with a code and, unless `pay` is false, pays it. */
+  readonly buy: (
+    user: { id: string; email: string },
+    code: string | undefined,
+    pay?: boolean,
+    planId?: string,
+    period?: PlanPeriod
+  ) => Promise<{ ok: true; value: { url: string }; checkoutId: string } | { ok: false; error: BillingRefusal }>
+  readonly later: (ms: number) => void
+}
+
+function setup(options: { lowest?: number; withPromos?: boolean } = {}): Setup {
   let now = START
   const clock = { now: () => now }
   const store = new MemoryBilling()
@@ -340,7 +362,7 @@ describe('a checkout with a promo code', () => {
 })
 
 describe('a plan change while a promo discount lasts', () => {
-  async function discounted(span: CreatePromoCode['span'], payments: number | null) {
+  async function discounted(span: CreatePromoCode['span'], payments: number | null): Promise<Setup> {
     const set = setup()
     await set.open()
     await set.make({ span, payments })

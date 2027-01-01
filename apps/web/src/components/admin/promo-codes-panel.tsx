@@ -55,7 +55,12 @@ export function PromoCodesPanel({ initial, timeZone }: { initial: AdminPromoCode
   }
   return (
     <div className="grid gap-6">
-      <NewCodeCard timeZone={timeZone} onMade={(made) => setCodes((held) => [made, ...held])} />
+      <NewCodeCard
+        timeZone={timeZone}
+        onMade={(made) => {
+          setCodes((held) => [made, ...held])
+        }}
+      />
       <SettingsCard title={t('listTitle')} lead={t('testNote')}>
         {codes.length === 0 ? (
           <p data-testid="promo-empty" className="text-sm text-muted-foreground">

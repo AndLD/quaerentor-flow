@@ -104,7 +104,7 @@ export const changePromoCodeSchema = z
     maxUses: maxUsesSchema.optional(),
     note: noteSchema.optional()
   })
-  .refine((change) => Object.values(change).some((value) => value !== undefined), { error: 'say what to change' })
+  .refine((change) => Object.keys(change).length > 0, { error: 'say what to change' })
 
 export type ChangePromoCode = z.infer<typeof changePromoCodeSchema>
 
