@@ -137,3 +137,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 17.1
 - **Executor:** session · **Worker:** `local_1ddb77dc-530d-4a31-aa18-f3f230d959bf` (f3-r1-17-1) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
 - It has its turn for heavy runs from the start, since it is alone in its row
+
+### 2027-01-01 09:44 — decision D1: 17.1 waits for five test payments of the owner, and 17.2 starts beside it
+- **Why it waits:** a checkout of the gateway's test store takes a card on the gateway's own page, and no agent types a card number there, not even a published test card. The owner is asked; each page says that it is a test and takes no payment
+- **Proved without them,** by the worker's word: the store, the catalog applied twice with no change the second time, the lowest price, the languages of the checkout and of the customer's page, the field for a discount. **Left for them:** the plan changes, the renewals, a failed renewal and its tries, the cancellation
+- **Choice:** 17.2 (the plans and the prices) needs only what is proved, so it starts now from `develop`, takes the branch of 17.1 in, and is merged after it. 17.3 waits for the payments · **Decided by:** orchestrator
+
+### 2027-01-01 09:44 — step 3 started
+- **Unit:** 17.2
+- **Executor:** session · **Worker:** `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a` (f3-r2-17-2) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
