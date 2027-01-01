@@ -152,6 +152,14 @@ import {
   startCheckoutSchema,
   webhookReceivedSchema
 } from './billing/subscriptions.js'
+import {
+  adminPromoCodesSchema,
+  changePromoCodeSchema,
+  checkedPromoCodeSchema,
+  checkPromoCodeSchema,
+  createPromoCodeSchema,
+  promoCodeChangedSchema
+} from './billing/promo-codes.js'
 import { givePlanGrantSchema, userPlanGrantsSchema } from './plans/grants.js'
 import { contactSalesSchema, contactSalesSentSchema, salesRequestsSchema } from './plans/sales.js'
 import { comparisonReportSchema } from './billing/comparison.js'
@@ -2968,6 +2976,41 @@ export const API_ROUTES = {
       'Sets the switch of buying; it holds at once, with no deployment; a tag is named exactly for the position `tagged` (404 when it does not exist); buying.manage, audited (task 17.3)',
     body: setBuyingSchema,
     response: adminBuyingSchema
+  },
+  checkPromoCode: {
+    method: 'post',
+    path: '/billing/promo-code',
+    operationId: 'checkPromoCode',
+    summary:
+      "What a promo code does to the price of a plan for a period, told before the checkout: the price with no code, the first payment with it, how many payments the discount lasts, and whether it was cut at the gateway's lowest price; 404 promo_code_invalid for a code that does not work (unknown, off, expired or used up, told alike), 409 promo_code_used for a code this user used; 429 after many wrong codes (task 17.5)",
+    body: checkPromoCodeSchema,
+    response: checkedPromoCodeSchema
+  },
+  listPromoCodes: {
+    method: 'get',
+    path: '/admin/promo-codes',
+    operationId: 'listPromoCodes',
+    summary:
+      'Every promo code, newest first, with its rule, its state (active, disabled, expired, used up), the payments that used it and the checkouts that hold a use; promos.manage (task 17.5)',
+    response: adminPromoCodesSchema
+  },
+  createPromoCode: {
+    method: 'post',
+    path: '/admin/promo-codes',
+    operationId: 'createPromoCode',
+    summary:
+      'Makes a promo code: a percent off, cents off or free months, for the first payment, a number of payments or every one, with an end date and a number of uses; 409 for a code that exists; promos.manage, audited (task 17.5)',
+    body: createPromoCodeSchema,
+    response: promoCodeChangedSchema
+  },
+  changePromoCode: {
+    method: 'put',
+    path: '/admin/promo-codes/{promoCodeId}',
+    operationId: 'changePromoCode',
+    summary:
+      'Switches a promo code off or on, moves its end date, its number of uses or its note; its discount never changes, and a use already made stays; promos.manage, audited; 404 (task 17.5)',
+    body: changePromoCodeSchema,
+    response: promoCodeChangedSchema
   },
   getMyTrial: {
     method: 'get',

@@ -120,6 +120,18 @@ class PrismaBillingUnit implements BillingUnit {
     return rows.map(subscriptionOf)
   }
 
+  async confirmPromoUse(checkoutId: string, subscriptionId: string, mode: PaymentMode, at: Date): Promise<void> {
+    if (!/^[0-9a-f-]{36}$/i.test(checkoutId)) return
+    const held = await this.transaction.promoUse.findUnique({ where: { id: checkoutId }, select: { codeId: true } })
+    if (held === null) return
+    // The code's lock, the one its reservations take, so that a count of its uses never reads half of this confirmation
+    await this.transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`promo-code:${held.codeId}`}))`
+    await this.transaction.promoUse.updateMany({
+      where: { id: checkoutId, state: 'reserved' },
+      data: { state: 'used', subscriptionId, mode, usedAt: at }
+    })
+  }
+
   async accountOpen(userId: string): Promise<boolean> {
     const user = await this.transaction.user.findUnique({
       where: { id: userId },

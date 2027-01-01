@@ -1,5 +1,5 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
-import { PAYMENT_MODE, type PaymentMode } from '@quaerentor/contracts'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { LOWEST_PRICE_CENTS, PAYMENT_MODE, PLAN_PERIOD, type PaymentMode } from '@quaerentor/contracts'
 import { describeError } from '@quaerentor/kernel'
 import { z } from 'zod'
 import {
@@ -7,6 +7,7 @@ import {
   type CancelWhen,
   CHANGE_CHARGE,
   type ChangeCharge,
+  type CheckoutDiscount,
   type CheckoutToMake,
   EventRefused,
   GATEWAY_EVENT,
@@ -65,6 +66,19 @@ const UPDATE_BEHAVIOR: Readonly<Record<ChangeCharge, string>> = {
   [CHANGE_CHARGE.None]: 'proration-none'
 }
 
+/**
+ * Whether Creem changes the plan of a subscription whose discount still lasts. Not proved (17.1, 17.15): by its documentation a change may be refused
+ * while a discount is active, and a discount bound to the old product may not follow the new one, so the new price could come sooner or higher than
+ * told. Until a test payment shows it, the service refuses such a change (it says so, and cancelling still works): the one place to turn this on.
+ */
+const PLAN_CHANGE_WHILE_DISCOUNTED = false
+
+/** The months a discount of a number of payments lasts at Creem, which counts them in months: a monthly payment is one, a yearly one is twelve. */
+const MONTHS_OF_A_PAYMENT = { [PLAN_PERIOD.Month]: 1, [PLAN_PERIOD.Year]: 12 } as const
+
+/** The bytes of the random code made for one checkout: 80 bits, far beyond guessing. */
+const GATEWAY_CODE_BYTES = 10
+
 /** How a cancellation is asked of Creem: at once, or scheduled for the end of the period and then a cancellation (never a pause). */
 const CANCEL_MODE: Readonly<Record<CancelWhen, { mode: string; onExecute?: string }>> = {
   [CANCEL_WHEN.Now]: { mode: 'immediate' },
@@ -103,6 +117,7 @@ const TRANSACTION_LOSS: Readonly<Record<string, PaymentLoss>> = {
 }
 
 const productsSchema = z.looseObject({ items: z.array(creemProductSchema) })
+const discountAnswerSchema = z.looseObject({ id: z.string().min(1) })
 const checkoutAnswerSchema = z.looseObject({ checkout_url: z.url(), mode: z.string().optional() })
 const customerPageAnswerSchema = z.looseObject({ customer_portal_link: z.url() })
 const errorSchema = z.looseObject({ message: z.union([z.string(), z.array(z.string())]).optional() })
@@ -116,6 +131,9 @@ const digestOf = (secret: string, body: Buffer): Buffer => createHmac('sha256', 
  */
 export class CreemGateway implements PaymentGateway {
   readonly name = CREEM
+  /** Creem takes no price below $1.00 (17.1): the service cuts a discount there. */
+  readonly lowestPaymentCents = LOWEST_PRICE_CENTS
+  readonly changesWhileDiscounted = PLAN_CHANGE_WHILE_DISCOUNTED
   readonly mode: PaymentMode
   private readonly apiUrl: string
 
@@ -144,16 +162,48 @@ export class CreemGateway implements PaymentGateway {
 
   async startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout> {
     const product = await this.pricedProductOf(checkout)
+    const discountCode =
+      checkout.discount === undefined ? null : await this.makeDiscount(product, checkout, checkout.discount)
     const answer = checkoutAnswerSchema.parse(
       await this.call('POST', '/v1/checkouts', {
         request_id: checkout.checkoutId,
         product_id: product.id,
+        ...(discountCode !== null && { discount_code: discountCode }),
         ...(checkout.email !== null && { customer: { email: checkout.email } }),
         success_url: checkout.returnUrl,
         metadata: { [CHECKOUT_ID_KEY]: checkout.checkoutId }
       })
     )
     return { url: answer.checkout_url, mode: modeOf(answer.mode, this.settings.environment) }
+  }
+
+  /**
+   * The discount of one checkout, made at Creem under a random code of its own (the checkout's field for a code cannot be hidden, 17.1, so the code
+   * must not be guessable and must give nothing but this): bound to the checkout's product, for one use, ending with the checkout's hold, in cents
+   * off exactly as the buyer was told. A discount that would take the payment below the lowest price is refused and never asked. A discount left
+   * by a checkout that failed is harmless: it ends within the hour and can be used once, for that product.
+   */
+  private async makeDiscount(product: CreemProduct, plan: PricedPlan, discount: CheckoutDiscount): Promise<string> {
+    if (discount.offCents < 1 || plan.amountCents - discount.offCents < this.lowestPaymentCents) {
+      throw new GatewayRefused('the discount would take the payment below the lowest price the store takes')
+    }
+    const code = `QF${randomBytes(GATEWAY_CODE_BYTES).toString('hex').toUpperCase()}`
+    const months = discount.payments === null ? null : discount.payments * MONTHS_OF_A_PAYMENT[plan.period]
+    discountAnswerSchema.parse(
+      await this.call('POST', '/v1/discounts', {
+        name: 'Quaerentor promo code',
+        code,
+        type: 'fixed',
+        amount: discount.offCents,
+        currency: plan.currency,
+        duration: discount.payments === null ? 'forever' : discount.payments === 1 ? 'once' : 'repeating',
+        ...(months !== null && months > MONTHS_OF_A_PAYMENT[plan.period] && { duration_in_months: months }),
+        max_redemptions: 1,
+        expiry_date: discount.expiresAt.toISOString(),
+        applies_to_products: [product.id]
+      })
+    )
+    return code
   }
 
   async changePlan(subscriptionId: string, plan: PricedPlan, charge: ChangeCharge): Promise<GatewaySubscription> {

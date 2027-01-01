@@ -124,6 +124,9 @@ export const AUDIT_ACTION = {
   PlanPrices: 'plan.prices',
   /** The switch of buying was set: closed, open for a tag, or open to everyone (task 17.3). */
   BuyingSet: 'buying.set',
+  /** A promo code was made, changed or switched off or on: the entry names the code and its rule, never a user (task 17.5). */
+  PromoCodeCreate: 'promo_code.create',
+  PromoCodeChange: 'promo_code.change',
   /** The length of the trial was set (task 17.4). */
   TrialSet: 'trial.set',
   /** An admin had a user's subscriptions compared with the gateway's at once (task 17.12). */
@@ -179,6 +182,8 @@ export const AUDIT_TARGET = {
   Plan: 'plan',
   /** The switch of buying, one for the service (task 17.3). */
   Buying: 'buying',
+  /** A promo code, by its id (task 17.5). */
+  PromoCode: 'promo_code',
   /** A request of the form "Contact sales", by its id (task 17.10). */
   SalesRequest: 'sales_request'
 } as const

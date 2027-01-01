@@ -76,6 +76,8 @@ model User {
   planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
   planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
+  promoCodes           PromoCode[]            @relation("PromoCodeAdmin")
+  promoUses            PromoUse[]             @relation("PromoUseUser")
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]
   legalAcceptances     LegalAcceptance[]
