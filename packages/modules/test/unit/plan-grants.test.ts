@@ -224,6 +224,18 @@ describe('a user who pays already (task 17.6)', () => {
     expect(planOfAnn()).toBe('plus')
   })
 
+  it('is on the plan they pay for again when a bigger plan given to them is taken back', async () => {
+    const { grants, buy, planOfAnn } = setup()
+    await buy('plus')
+    const given = await give(grants, 'pro')
+    expect(planOfAnn()).toBe('pro')
+
+    const taken = await grants.takeBack(ANN.id, given.ok ? (given.value.inForce?.id ?? '') : '')
+
+    expect(taken).toMatchObject({ ok: true, value: { plan: 'plus', inForce: null } })
+    expect(planOfAnn()).toBe('plus')
+  })
+
   it('is given no plan as big as the one they pay, and not the custom plan, which gives less than what they pay for', async () => {
     const { grants, buy, planOfAnn } = setup()
     await buy('pro')
