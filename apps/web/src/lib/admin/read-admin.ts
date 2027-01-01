@@ -3,6 +3,7 @@ import type {
   SalesRequests,
   AdminBuying,
   AdminTestPayments,
+  AdminPromoCodes,
   AdminTrial,
   AlarmSwitches,
   AdminGuest,
@@ -423,4 +424,10 @@ export async function readTestPayments(): Promise<AdminTestPayments> {
 export async function readBuying(): Promise<AdminBuying> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
+}
+
+/** The promo codes with their states and uses (task 17.5), asked of the API on the server. */
+export async function readPromoCodes(): Promise<AdminPromoCodes> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/promo-codes'), 'the promo codes')
 }

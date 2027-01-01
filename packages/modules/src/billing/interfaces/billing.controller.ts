@@ -39,6 +39,8 @@ import {
   USER_ACCESS
 } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { PROMO_REFUSAL } from '../application/promo-codes.js'
+import { promoRefusal } from './promo-refusal.js'
 import {
   BILLING_REFUSAL,
   type BillingRefusal,
@@ -76,6 +78,18 @@ export function refusalOf(refusal: BillingRefusal): HttpException {
         code: API_ERROR_CODE.GatewayRefused,
         message: 'The payment gateway refused; nothing was changed'
       })
+    case BILLING_REFUSAL.PromoInvalid:
+      return promoRefusal(PROMO_REFUSAL.Invalid)
+    case BILLING_REFUSAL.PromoUsed:
+      return promoRefusal(PROMO_REFUSAL.Used)
+    case BILLING_REFUSAL.PromoGuesses:
+      return promoRefusal(PROMO_REFUSAL.TooManyGuesses)
+    case BILLING_REFUSAL.DiscountActive:
+      return new ConflictException({
+        code: API_ERROR_CODE.DiscountActive,
+        message:
+          'The plan cannot be changed while a promo discount lasts; cancel it at the end of the period and buy again'
+      })
   }
 }
 
@@ -109,9 +123,9 @@ export class BillingController {
   @UseGuards(SignedIn)
   checkout(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(startCheckoutSchema)) plan: StartCheckout
+    @Body(new ZodValidationPipe(startCheckoutSchema)) { promoCode, ...plan }: StartCheckout
   ): Answer<Checkout> {
-    return this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan).then(answerOf)
+    return this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan, promoCode).then(answerOf)
   }
 
   @Get('subscription')

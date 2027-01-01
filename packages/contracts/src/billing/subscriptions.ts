@@ -1,6 +1,7 @@
 import type { QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { planPeriodSchema } from '../plans/prices.js'
+import { promoCodeInputSchema } from './promo-codes.js'
 
 // The subscriptions taken through the payment gateway (task 17.3, record 0009): the switch of buying, the checkout, the states of a subscription and
 // the regions where no payment is taken. The gateway's own names never appear here; its adapter turns them into these.
@@ -99,7 +100,9 @@ export type BuyingStatus = z.infer<typeof buyingStatusSchema>
 /** The paid plan and the period a checkout is asked for: a plan of the catalog with a current price for that period. */
 export const startCheckoutSchema = z.strictObject({
   planId: z.string().trim().min(1).max(40),
-  period: planPeriodSchema
+  period: planPeriodSchema,
+  /** A promo code the buyer typed (task 17.5): checked at the checkout, and the gateway takes its discount. */
+  promoCode: promoCodeInputSchema.optional()
 })
 
 export type StartCheckout = z.infer<typeof startCheckoutSchema>
@@ -172,7 +175,7 @@ export const mySubscriptionSchema = z.strictObject({
 export type MySubscription = z.infer<typeof mySubscriptionSchema>
 
 /** A change of the plan or of the period of the user's subscription: a bigger one begins at once, a smaller one at the end of the paid period. */
-export const changeSubscriptionSchema = startCheckoutSchema
+export const changeSubscriptionSchema = startCheckoutSchema.omit({ promoCode: true })
 
 export type ChangeSubscription = z.infer<typeof changeSubscriptionSchema>
 

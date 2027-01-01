@@ -64,3 +64,13 @@ Production has an ordinary endpoint (`--delivery-mode http`) at its own address,
 ## 5. Test payments
 
 The checkout of the test store takes only Creem's [published test cards](https://docs.creem.io/getting-started/test-mode): `4111 1111 1111 1111` succeeds; `4507 9900 0000 0028` is declined, `…0010` lacks funds, `…0044` has a wrong CVC. Any future date and any CVC. A card number is typed by a person on Creem's page; an agent makes the checkout (`creem checkouts create --product-external-id <key> --customer-email <email>`) and reads the result.
+
+## 6. Promo codes at the gateway
+
+The promo codes are the service's ([billing](../product/billing.md#promo-codes)); the store at Creem holds **no code of the service**. The checkout's field for a discount shows on every checkout and cannot be hidden (17.1), so for each checkout that has a code the service makes, through the adapter, a discount of its own at the gateway:
+
+- a **random code** (`QF` and twenty hex digits: 80 bits, no word of the service's code), so that no one can guess it or carry it to another checkout;
+- **bound to the product** of the checkout (`applies_to_products`), **one use** (`max_redemptions: 1`), ending with the checkout's hold (`expiry_date`, an hour at most);
+- a **fixed amount** in cents off, exactly what the buyer was told (the service worked it out, never below the gateway's lowest price of $1.00), for `once`, `repeating` (the months of the payments: a yearly payment counts twelve) or `forever`.
+
+The checkout is then made with that code (`discount_code`). A discount that a failed checkout leaves ends by itself. Nothing is made at the gateway for a checkout with no code. In the test store such discounts can be read with `creem discounts list --environment=test`; the ones of the tests of the service are named "Quaerentor promo code". **NOT RECORDED:** the shapes of the calls (`POST /v1/discounts`, `discount_code` of `POST /v1/checkouts`) are from the documentation and the CLI's own help (its `--dry-run` took a 100% discount, a fixed amount equal to the whole price and one above it, so a price below $1.00 is **not** a thing the gateway's write check stops); what a checkout does with a discounted price below $1.00 or at $0 is one of the answers of [17.15](../development-plan/phases/phase-17-payments/17.15.md), and until then the service never asks for one.

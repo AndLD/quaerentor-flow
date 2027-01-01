@@ -11,7 +11,7 @@ import {
   type TestOfferItem
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type JSX, useId, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
@@ -36,7 +36,7 @@ export const browser = {
 /** What a press on the page asks of the API. */
 type Action =
   | { readonly kind: 'read' }
-  | { readonly kind: 'checkout'; readonly offer: TestOfferItem }
+  | { readonly kind: 'checkout'; readonly offer: TestOfferItem; readonly promoCode: string }
   | { readonly kind: 'end' }
   | { readonly kind: 'event'; readonly event: TestEventKind }
   | { readonly kind: 'trial' }
@@ -76,6 +76,10 @@ export function TestPaymentsPanel({
   const t = useTranslations('AdminTestPayments')
   const { time, day } = useZonedTime(timeZone)
   const [view, setView] = useState(initial)
+  // The same promo codes as a user's checkout takes (17.5); a use by a test payment counts nowhere
+  const [promoCode, setPromoCode] = useState('')
+  const promoId = useId()
+  const words = useTranslations('Checkout')
   // The cards of the change and the cancellation (17.7) read the page again when they are done: what the server read then is shown
   const [read, setRead] = useState(initial)
   if (read !== initial) {
@@ -91,7 +95,12 @@ export function TestPaymentsPanel({
           return api.GET('/admin/billing/test')
         case 'checkout':
           return api.POST('/admin/billing/test/checkout', {
-            body: { planId: action.offer.planId, period: action.offer.period, offer: action.offer.offer }
+            body: {
+              planId: action.offer.planId,
+              period: action.offer.period,
+              offer: action.offer.offer,
+              ...(action.promoCode !== '' && { promoCode: action.promoCode })
+            }
           })
         case 'end':
           return api.POST('/admin/billing/test/end')
@@ -180,6 +189,20 @@ export function TestPaymentsPanel({
       </SettingsCard>
       {held === null ? (
         <SettingsCard title={t('buyTitle')} lead={t('buyLead')}>
+          <div className="grid gap-1">
+            <label htmlFor={promoId} className="text-sm font-medium">
+              {words('promoTitle')}
+            </label>
+            <input
+              id={promoId}
+              value={promoCode}
+              onChange={(event) => {
+                setPromoCode(event.target.value)
+              }}
+              autoComplete="off"
+              className="h-9 w-full max-w-xs rounded-md border bg-background px-2 text-sm"
+            />
+          </div>
           <ul className="grid gap-3">
             {view.offers.map((offer) => (
               <li
@@ -206,7 +229,7 @@ export function TestPaymentsPanel({
                   size="sm"
                   disabled={form.pending || !view.store}
                   onClick={() => {
-                    void form.run({ kind: 'checkout', offer })
+                    void form.run({ kind: 'checkout', offer, promoCode: promoCode.trim() })
                   }}
                 >
                   {t('buy', { offer: offerName(offer) })}

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { limitsSchema } from '../plans/limits.js'
 import { planPeriodSchema, PRICE_CURRENCY } from '../plans/prices.js'
-import { subscriptionSchema } from './subscriptions.js'
+import { startCheckoutSchema, subscriptionSchema } from './subscriptions.js'
 
 // The page of test payments of the admin area (task 17.15): the plans bought, changed and cancelled in the gateway's test store, with no real
 // money, by an admin with `billing.test`, whatever the switch of buying says. A test plan holds for that admin's own account alone, until they end it.
@@ -64,12 +64,11 @@ export const TEST_CARDS = {
   wrongCvc: '4507 9900 0000 0044'
 } as const
 
-/** A test checkout: a plan and a period of the catalog at its current price, or a daily product of the test store for that plan. */
-export const startTestCheckoutSchema = z.strictObject({
-  planId: z.string().trim().min(1).max(40),
-  period: planPeriodSchema,
-  offer: testOfferSchema.nullable()
-})
+/**
+ * A test checkout: a plan and a period of the catalog at its current price, or a daily product of the test store for that plan, with a promo code
+ * as a user's checkout takes one (its use by a test payment counts nowhere).
+ */
+export const startTestCheckoutSchema = startCheckoutSchema.extend({ offer: testOfferSchema.nullable() })
 
 export type StartTestCheckout = z.infer<typeof startTestCheckoutSchema>
 

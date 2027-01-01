@@ -376,6 +376,11 @@
     "testPaymentsPage": {
       "title": "Płatności testowe",
       "lead": "Kupuj, zmieniaj i kończ plany w sklepie testowym bramki, bez prawdziwych pieniędzy i niezależnie od przełącznika zakupów. Plan testowy obowiązuje na Twoim własnym koncie, dopóki go nie zakończysz."
+    },
+    "promoCodes": "Kody promocyjne",
+    "promoCodesPage": {
+      "title": "Kody promocyjne",
+      "lead": "Rabaty i darmowe miesiące, które kupujący wpisuje przed płatnością. Kody i ich użycia przechowuje serwis; bramka płatnicza dostaje tylko jednorazowy rabat do każdej płatności."
     }
   },
   "AdminBotsLibrary": {
@@ -1475,6 +1480,9 @@
     "subscriptionExists": "Masz już subskrypcję: zmień zamiast tego jej plan.",
     "subscriptionBusy": "Subskrypcji nie można teraz zmienić: kończy się albo jej odnowienie jest ponawiane.",
     "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później.",
+    "promoCodeInvalid": "Ten kod promocyjny nie działa.",
+    "promoCodeUsed": "Ten kod promocyjny już został przez Ciebie użyty.",
+    "discountActive": "Planu nie można zmienić, dopóki trwa rabat z kodu promocyjnego. Anuluj na koniec okresu i kup ponownie albo poczekaj do końca rabatu.",
     "planGiven": "Nadano Ci za darmo plan nie mniejszy od tego, więc się go nie kupuje.",
     "planGrantFreePlan": "Plan darmowy ma każdy użytkownik: nadanie go nic nie daje.",
     "planGrantEndPast": "Koniec musi być później niż teraz.",
@@ -3600,6 +3608,8 @@
       "sales_request_delete": "Zapytanie z formularza kontaktowego usunięte",
       "user_plan_give": "Użytkownikowi nadano plan za darmo",
       "user_plan_take_back": "Użytkownikowi odebrano nadany plan",
+      "promo_code_create": "Utworzono kod promocyjny",
+      "promo_code_change": "Zmieniono kod promocyjny",
       "billing_compare": "Subskrypcje użytkownika porównane z bramką płatności",
       "test_payment_checkout": "Utworzono płatność testową",
       "test_payment_change": "Zmieniono plan testowy",
@@ -4570,7 +4580,18 @@
       "UA-09": "Obwód ługański (Ukraina)",
       "UA-65": "Obwód chersoński (Ukraina)",
       "UA-23": "Obwód zaporoski (Ukraina)"
-    }
+    },
+    "promoTitle": "Kod promocyjny",
+    "promoHint": "Masz kod promocyjny? Wpisz go tutaj: strona płatności go nie przyjmie.",
+    "promoLabel": "Twój kod",
+    "promoApply": "Zastosuj",
+    "promoApplying": "Sprawdzanie…",
+    "promoRemove": "Usuń kod",
+    "promoFirst": "Pierwsza płatność: {pay} zamiast {price}.",
+    "promoPayments": "Pierwsze {count} płatności kosztują po {pay} zamiast {price}.",
+    "promoForever": "Każda płatność kosztuje {pay} zamiast {price}.",
+    "promoThen": "Potem {price}.",
+    "promoCut": "Bramka płatnicza nie przyjmuje płatności niższych niż {lowest}, więc rabat kończy się na tej cenie."
   },
   "Billing": {
     "title": "Plan i płatności",
@@ -6187,6 +6208,11 @@
         "text": "Plany kupione i zakończone w sklepie testowym bramki, bez prawdziwych pieniędzy",
         "words": "płatności testowe piaskownica bramka karta odnowienie zwrot spór okres próbny subskrypcja"
       },
+      "admin-promo-codes": {
+        "name": "Kody promocyjne",
+        "text": "Tworzenie rabatów i darmowych miesięcy do płatności oraz ich wyłączanie",
+        "words": "kody promocyjne kupony rabat procent darmowe miesiące płatność"
+      },
       "admin-notices": {
         "name": "Komunikat",
         "text": "Wyślij komunikat do wszystkich użytkowników",
@@ -6649,6 +6675,70 @@
       "sentenceLength": "Najdłuższe zdanie bota",
       "guestsPerBot": "Osoby, którym udostępniono bota"
     }
+  },
+  "AdminPromoCodes": {
+    "title": "Kody promocyjne",
+    "lead": "Kod daje rabat procentowy, rabat kwotowy lub darmowe miesiące — na pierwszą płatność, kilka płatności albo każdą. Kupujący wpisuje go na stronie płatności; serwis przechowuje kody, liczy każde użycie, gdy płatność jest potwierdzona, i pozwala użytkownikowi użyć kodu tylko raz.",
+    "lowest": "Bramka płatnicza nie przyjmuje płatności niższych niż {lowest}: kod, który obniżyłby płatność poniżej, jest ucinany na tej cenie, a kupujący zna cenę przed zapłatą. Rabat po utworzeniu się nie zmienia; aby zatrzymać kod, wyłącz go.",
+    "newTitle": "Utwórz kod",
+    "code": "Kod",
+    "codeHint": "Litery, cyfry, łącznik i podkreślenie; wielkość liter nie ma znaczenia.",
+    "kind": "Co daje",
+    "kinds": {
+      "percent": "Rabat procentowy",
+      "amount": "Rabat kwotowy",
+      "months": "Darmowe miesiące"
+    },
+    "valuePercent": "Rabat w procentach (od 1 do 100)",
+    "valueAmount": "Kwota rabatu, w dolarach amerykańskich",
+    "valueMonths": "Darmowe miesiące (od 1 do {most})",
+    "span": "Dotyczy",
+    "spans": {
+      "first": "Pierwszej płatności",
+      "payments": "Kilku płatności",
+      "forever": "Każdej płatności"
+    },
+    "monthsSpan": "Pierwszych płatności, tylu, ile miesięcy (plan roczny: ta część pierwszego roku)",
+    "payments": "Liczba płatności (2 lub więcej)",
+    "expires": "Kończy się (puste: bez końca)",
+    "maxUses": "Liczba użyć (puste: bez limitu)",
+    "note": "Notatka dla adminów (opcjonalnie)",
+    "create": "Utwórz kod",
+    "creating": "Tworzenie…",
+    "exists": "Kod o tej nazwie już istnieje.",
+    "listTitle": "Kody",
+    "empty": "Nie ma jeszcze kodów promocyjnych.",
+    "rules": {
+      "percent": "−{value}%",
+      "amount": "−{value}",
+      "months": "{value} darmowych mies."
+    },
+    "appliesTo": {
+      "first": "pierwsza płatność",
+      "payments": "pierwsze {count} płatności",
+      "forever": "każda płatność",
+      "months": "pierwsze {count} mies. (plan roczny: ta część pierwszego roku)"
+    },
+    "states": {
+      "active": "Działa",
+      "disabled": "Wyłączony",
+      "expired": "Wygasł",
+      "used_up": "Wyczerpany"
+    },
+    "uses": "Użyto {uses} z {max}",
+    "usesNoLimit": "Użyto {uses}, bez limitu",
+    "held": "{count} trzymają nieopłacone płatności",
+    "endsOn": "Kończy się {when}",
+    "noEnd": "Bez końca",
+    "madeBy": "Utworzył {who}, {when}",
+    "switchOff": "Wyłącz",
+    "switchOn": "Włącz",
+    "working": "Zapisywanie…",
+    "testNote": "W licznikach są też płatności testowe bramki płatniczej.",
+    "zone": "Godziny są w Twojej strefie czasowej: {zone}.",
+    "timeError": "Wpisz datę i godzinę.",
+    "amountError": "Wpisz kwotę w dolarach, na przykład 2.50.",
+    "freeMonthsNote": "Darmowy miesiąc na razie kosztuje {lowest}: bramka płatnicza nie przyjmuje płatności niższych, więc darmowe miesiące są ucinane na tej cenie, dopóki płatność testowa nie pokaże, że przyjmuje darmową."
   },
   "PlanChoice": {
     "title": "Co pozostaje aktywne",

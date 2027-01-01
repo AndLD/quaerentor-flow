@@ -191,7 +191,12 @@ export class TestPayments {
   }
 
   checkout(buyer: Buyer, asked: StartTestCheckout): Promise<Result<Checkout, BillingRefusal>> {
-    return this.subscriptions.startCheckout(buyer, { planId: asked.planId, period: asked.period }, asked.offer)
+    return this.subscriptions.startCheckout(
+      buyer,
+      { planId: asked.planId, period: asked.period },
+      asked.promoCode,
+      asked.offer
+    )
   }
 
   async change(

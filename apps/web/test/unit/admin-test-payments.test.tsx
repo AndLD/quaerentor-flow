@@ -132,12 +132,13 @@ describe('the page of test payments (task 17.15)', () => {
     expect(screen.getByTestId('test-plan-now')).toHaveTextContent('Your plan now: Free')
     expect(screen.queryByRole('button', { name: 'End the test now' })).not.toBeInTheDocument()
 
+    fireEvent.change(screen.getByLabelText('Promo code'), { target: { value: ' HALF ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Buy: Pro, yearly' }))
 
     await waitFor(() => {
       expect(goTo).toHaveBeenCalledWith('https://creem.io/test/checkout/x')
     })
-    expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year', offer: null })
+    expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year', offer: null, promoCode: 'HALF' })
     goTo.mockRestore()
   })
 
