@@ -157,7 +157,7 @@ export function DigestCard({
     </>
   )
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="digest" title={t('title')} lead={t('lead')}>
       <ul className="grid list-disc gap-1 pl-5 text-sm">
         {RULES.map((rule) => (
           <li key={rule}>{t(`rules.${rule}`)}</li>

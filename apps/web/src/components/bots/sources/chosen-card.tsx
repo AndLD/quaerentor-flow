@@ -36,7 +36,7 @@ export function ChosenCard({
     return found ? russia('foundLeftOut') : russia('byHand')
   }
   return (
-    <SettingsCard title={t('chosen.title')} lead={t('chosen.lead')}>
+    <SettingsCard id="chosen-sources" title={t('chosen.title')} lead={t('chosen.lead')}>
       {sources.length > 0 && (
         <p data-selectable className="text-sm text-muted-foreground">
           {t.rich('chosen.privateNote', {

@@ -74,7 +74,7 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
   const asks = mode.residence === TEST_RESIDENCE.Unanswered && !mode.regionRefused && !mode.closed
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="test" title={t('title')} lead={t('lead')}>
       {asks && <ResidenceQuestion />}
       {!asks && reason === null && refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
       {!asks && reason === null && refusal === undefined && (

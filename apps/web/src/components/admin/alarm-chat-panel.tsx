@@ -4,6 +4,7 @@ import {
   ALARM_KINDS,
   ALARM_SEVERITY,
   ALARM_SUBJECT,
+  type AlarmSubject,
   type AlarmSwitch,
   alarmKindOf,
   setAlarmSwitchSchema
@@ -24,6 +25,17 @@ const SEVERITY_STYLE = {
   [ALARM_SEVERITY.Yellow]: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
   [ALARM_SEVERITY.Blue]: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200'
 } as const
+
+/** The lasting anchors of the cards, which the header's search leads to (I-246): in English and the same in every language. */
+const SUBJECT_ANCHOR = {
+  [ALARM_SUBJECT.People]: 'subject-people',
+  [ALARM_SUBJECT.Bots]: 'subject-bots',
+  [ALARM_SUBJECT.Keys]: 'subject-keys',
+  [ALARM_SUBJECT.Capacity]: 'subject-capacity',
+  [ALARM_SUBJECT.Server]: 'subject-server',
+  [ALARM_SUBJECT.Deployment]: 'subject-deployment',
+  [ALARM_SUBJECT.Website]: 'subject-website'
+} as const satisfies Record<AlarmSubject, string>
 
 /**
  * The alarm chat (I-245): every kind of message that goes to the admins' chat, grouped by what it is about, each with what it tells, its severity, who sends
@@ -51,7 +63,7 @@ export function AlarmChatPanel({
         const kinds = ALARM_KINDS.filter((kind) => kind.subject === subject)
         if (kinds.length === 0) return null
         return (
-          <SettingsCard key={subject} title={t(`subjects.${subject}`)} id={`subject-${subject}`}>
+          <SettingsCard key={subject} title={t(`subjects.${subject}`)} id={SUBJECT_ANCHOR[subject]}>
             <ul className="grid gap-4">
               {kinds.map(({ id }) => (
                 <KindRow

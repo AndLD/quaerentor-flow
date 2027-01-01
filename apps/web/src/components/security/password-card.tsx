@@ -35,7 +35,7 @@ export function PasswordCard(): JSX.Element {
   })
 
   return (
-    <SettingsCard title={t('password.title')}>
+    <SettingsCard id="password" title={t('password.title')}>
       <form
         ref={form}
         noValidate
