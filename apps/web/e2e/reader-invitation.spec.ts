@@ -51,6 +51,14 @@ async function answerTelegram(page: Page, how: 'opens' | 'refuses'): Promise<str
  */
 const visit = (page: Page, address: string): Promise<unknown> => page.goto(address, { waitUntil: 'domcontentloaded' })
 
+/**
+ * Waits until the page's own opening of Telegram was answered: it comes when the page has its script, and a visit that is made before it is aborted by it
+ * (`net::ERR_ABORTED`), as a reload is (I-250).
+ */
+const opened = async (asked: string[], times = 1): Promise<void> => {
+  await expect.poll(() => asked.length).toBe(times)
+}
+
 const mainOf = (page: Page): Promise<string> => page.getByRole('main').innerHTML()
 
 for (const language of LANGUAGES) {
@@ -115,10 +123,11 @@ for (const language of LANGUAGES) {
 
     test('saves no choice of language, and sets no cookie', async ({ page, context }) => {
       const code = await makeReaderLink(page, language)
-      await answerTelegram(page, 'refuses')
+      const asked = await answerTelegram(page, 'refuses')
       await context.clearCookies()
       await visit(page, `/${ADDRESS_OF[language]}/invite/${code}`)
       await expect(page.getByText(t.Invite.service)).toBeVisible()
+      await opened(asked)
       expect(await context.cookies()).toEqual([])
 
       // A choice that the person made on the website before stays as it was
@@ -248,7 +257,7 @@ test.describe('the page is no business of the search engines and of the analytic
     context
   }) => {
     const code = await makeReaderLink(page, 'en')
-    await answerTelegram(page, 'refuses')
+    const asked = await answerTelegram(page, 'refuses')
     const measuring: string[] = []
     await page.route(UMAMI_SCRIPT_URL, async (route) => {
       measuring.push(route.request().url())
@@ -261,6 +270,7 @@ test.describe('the page is no business of the search engines and of the analytic
 
     await visit(page, `${SUPPORT_SITE_URL}/en/invite/${code}`)
     await expect(page.getByRole('link', { name: messages.en.Invite.open })).toBeVisible()
+    await opened(asked)
     await page.waitForTimeout(700)
 
     await expect(page.getByRole('region')).toHaveCount(0)
@@ -281,10 +291,12 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const language of ['uk', 'en'] as const) {
       test(`has no text that is hard to read, in ${language}`, async ({ page }) => {
         const code = await makeReaderLink(page, language)
-        await answerTelegram(page, 'refuses')
+        const asked = await answerTelegram(page, 'refuses')
         for (const path of [`/${language}/invite/${code}`, `/${language}/invite/${'D'.repeat(43)}`]) {
           await visit(page, path)
           await expect(page.getByRole('main')).toBeVisible()
+          // The page of a working link opens Telegram by itself, which a visit made before that is done would abort
+          if (path.endsWith(code)) await opened(asked)
           const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast', 'target-size']).analyze()
           expect(violations.flatMap(({ nodes }) => nodes.map(({ target }) => target.join(' ')))).toEqual([])
         }
