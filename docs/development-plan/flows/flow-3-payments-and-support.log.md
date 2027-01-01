@@ -254,3 +254,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The question:** 17.8 said only "the subscriptions and payments seen by admins"
 - **Choice:** the page of 17.8 has a list of the subscriptions with filters (the state, the next payment), a list of the payments (the amount, the date, the result), and three totals of the live mode: the paying users, the expected income of a month, the failed payments still open. Invoices and refunds stay at the gateway
 - **The estimate** of 17.8 may grow past its 3 SP; its worker writes the scope into the task · **Decided by:** owner
+
+### 2027-01-01 16:05 — decision D0: two whole test runs at once, and the orchestrator gives each turn
+- **What happened:** the workers looked for themselves whether there was room, and four pushes ran at 15:52 (34% of the memory free, 7 GB of swap, a load of 58). 17.4's was paused before its tests and went on at 16:02. The pushes of 17.5, 17.7 and 17.12 all failed by timeouts of the database tests, among them `bot-invitations.test.ts` and "Unable to start a transaction in the given time": the error of [I-255](../issues/I-255.md), so its cause is the load of the machine, or the tests' small margin for it
+- **Choice:** two at most. First 17.4 and 17.7, then 17.12, then 17.5; the others end their turns and wait for the word. 17.8 and 17.9 finish writing and then wait too, since the 5-hour usage is at 79% (new at 19:10) · **Decided by:** orchestrator
