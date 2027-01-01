@@ -36,6 +36,8 @@ export interface ConnectOptions {
   readonly lookup?: LookupFunction
   /** The connection is given up when it aborts. */
   readonly signal?: AbortSignal
+  /** How a plain socket is opened; the tests open ones that the system gives up on in ways that a real connection hardly does. */
+  readonly open?: (target: { host: string; port: number; lookup?: LookupFunction }) => Socket
 }
 
 const hostOfAddress = (url: URL): string => url.hostname.replace(/^\[|\]$/g, '')
@@ -68,7 +70,8 @@ export function connectJudged(
         })
       : undefined
     const socket: Socket =
-      tlsSocket ?? netConnect({ host, port, ...(options.lookup !== undefined && { lookup: options.lookup }) })
+      tlsSocket ??
+      (options.open ?? netConnect)({ host, port, ...(options.lookup !== undefined && { lookup: options.lookup }) })
     let finished = false
     let judged = false
     let secured = !tls

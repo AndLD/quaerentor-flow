@@ -34,15 +34,17 @@ export const resolveAll = async (host: string): Promise<string[]> => {
 }
 
 /** The addresses that a name resolves to, none for a name that is not there, and a failure of the resolver itself thrown: the guard must not take a failed lookup for "none". */
-const resolveStrict = async (host: string): Promise<string[]> => {
-  try {
-    return (await lookup(host, { all: true })).map(({ address }) => address)
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code
-    if (code === 'ENOTFOUND' || code === 'ENODATA') return []
-    throw error
+export const strictResolver =
+  (find: (host: string) => Promise<{ address: string }[]> = (host) => lookup(host, { all: true })) =>
+  async (host: string): Promise<string[]> => {
+    try {
+      return (await find(host)).map(({ address }) => address)
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      if (code === 'ENOTFOUND' || code === 'ENODATA') return []
+      throw error
+    }
   }
-}
 
 /** How long the addresses of the main server's own services are kept: they change with a deployment, and a connection must not wait for the resolver each time. */
 export const OWN_KEPT_MS = 60_000
@@ -81,7 +83,7 @@ export class MachineConnectionGuard implements ConnectionGuard {
 
   constructor(parts: ConnectionGuardParts = {}) {
     this.machine = parts.machine ?? ownMachine
-    this.resolve = parts.resolve ?? resolveStrict
+    this.resolve = parts.resolve ?? strictResolver()
     this.now = parts.now ?? Date.now
   }
 

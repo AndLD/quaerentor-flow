@@ -1,4 +1,5 @@
 import { X509Certificate } from 'node:crypto'
+import { Socket } from 'node:net'
 import { createServer, type Server } from 'node:http'
 import { createServer as createSecureServer } from 'node:https'
 import type { AddressInfo, LookupFunction } from 'node:net'
@@ -9,7 +10,7 @@ import { DataRequestRefused, type DataRequestStep } from '../../../../src/search
 import { fetcherSecretPlace, type FetchingServer } from '../../../../src/search/domain/fetching-servers.js'
 import type { ConnectionGuard } from '../../../../src/search/infrastructure/outside/fetcher-address.js'
 import { checkFetchingServer } from '../../../../src/search/infrastructure/outside/fetcher-check.js'
-import { proveCertificate } from '../../../../src/search/infrastructure/outside/fetcher-tls.js'
+import { connectJudged, proveCertificate } from '../../../../src/search/infrastructure/outside/fetcher-tls.js'
 import { RemoteGuardedFetcher } from '../../../../src/search/infrastructure/outside/remote-guarded-fetcher.js'
 import { InMemoryFetcherStates } from '../../../../src/queue/index.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'
@@ -270,6 +271,104 @@ describe('a fetching server whose name leads to the machine itself after it was 
     expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Connection)
     expect(Date.now() - started).toBeLessThan(1500)
     expect(target.requests).toEqual([])
+  })
+
+  it('is refused, as an address that could not be judged, when the guard itself fails, and sends nothing', async () => {
+    const { spy: target, port } = await spy()
+    const failing: ConnectionGuard = { problemOf: () => Promise.reject(new Error('the resolver is down')) }
+    const client = new RemoteGuardedFetcher({
+      address: `http://${NAME}:${String(port)}`,
+      secret: SECRET,
+      guard: failing,
+      lookup: leadingTo('127.0.0.1')
+    })
+
+    const error: unknown = await client.ready().then(
+      () => undefined,
+      (caught: unknown) => caught
+    )
+
+    expect(error).toBeInstanceOf(TransportUnavailable)
+    expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Address)
+    expect(target.requests).toEqual([])
+  })
+
+  describe('with a socket that the system gives up on', () => {
+    /** A socket that says that it has no remote address, as one whose peer is gone at once may. */
+    class Nameless extends Socket {
+      constructor() {
+        super()
+        Object.defineProperty(this, 'remoteAddress', { get: () => undefined })
+      }
+    }
+
+    /** A socket that is gone once it is told to be, as one that its peer closed meanwhile is. */
+    class Vanishing extends Socket {
+      gone = false
+
+      constructor() {
+        super()
+        // What the system says of the socket itself is read with the prototype's getter, the socket as its receiver
+        Object.defineProperty(this, 'destroyed', {
+          get: () => this.gone || Reflect.get(Socket.prototype, 'destroyed', this)
+        })
+      }
+    }
+
+    const opened = (make: () => Socket) => (target: { host: string; port: number; lookup?: LookupFunction }) =>
+      make().connect({
+        host: target.host,
+        port: target.port,
+        ...(target.lookup !== undefined && { lookup: target.lookup })
+      })
+
+    it('is no connection, and not a verdict about where it went, when the connected socket has no remote address', async () => {
+      const { spy: target, port } = await spy()
+      const asked: (string | undefined)[] = []
+      const guard: ConnectionGuard = {
+        problemOf: (_host, remote) => {
+          asked.push(remote)
+          return Promise.resolve(undefined)
+        }
+      }
+
+      const error: unknown = await connectJudged(`http://${NAME}:${String(port)}`, undefined, {
+        guard,
+        lookup: leadingTo('127.0.0.1'),
+        open: opened(() => new Nameless())
+      }).then(
+        () => undefined,
+        (caught: unknown) => caught
+      )
+
+      expect(error).toBeInstanceOf(TransportUnavailable)
+      expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Connection)
+      expect(asked).toEqual([])
+      expect(target.requests).toEqual([])
+    })
+
+    it('is no connection when the socket is gone by the time that the verdict is good', async () => {
+      const { port } = await spy()
+      const socket = new Vanishing()
+      const guard: ConnectionGuard = {
+        problemOf: () => {
+          socket.gone = true
+          return Promise.resolve(undefined)
+        }
+      }
+
+      const error: unknown = await connectJudged(`http://${NAME}:${String(port)}`, undefined, {
+        guard,
+        lookup: leadingTo('127.0.0.1'),
+        open: opened(() => socket)
+      }).then(
+        () => undefined,
+        (caught: unknown) => caught
+      )
+
+      expect(error).toBeInstanceOf(TransportUnavailable)
+      expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Connection)
+    })
   })
 
   it('is a request out of time, and not a server that is down, when the request is given up while it is being connected', async () => {

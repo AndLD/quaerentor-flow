@@ -1,8 +1,12 @@
 import { canonicalAddress } from '../../../../src/search/domain/fetching-servers.js'
+import { hostname } from 'node:os'
 import {
   MachineConnectionGuard,
   OWN_KEPT_MS,
-  OWN_RETRY_MS
+  OWN_RETRY_MS,
+  ownMachine,
+  resolveAll,
+  strictResolver
 } from '../../../../src/search/infrastructure/outside/fetcher-address.js'
 
 const MACHINE = {
@@ -163,5 +167,41 @@ describe('the guard of a connection to a fetching server', () => {
 
     machine = { ...MACHINE, addresses: new Set(['192.168.1.9']) }
     expect(await changing.problemOf('fetcher.example.com', '192.168.1.9')).toBe('address-machine')
+  })
+})
+
+describe('what the machine and the resolver say', () => {
+  it('knows the machine by its name and by the addresses of its interfaces', () => {
+    const machine = ownMachine()
+
+    expect(machine.names.has(hostname().toLowerCase())).toBe(true)
+    expect([...machine.addresses].some((address) => address === '127.0.0.1' || address === '::1')).toBe(true)
+  })
+
+  it('resolves a name to its addresses, and a name that does not resolve to none', async () => {
+    expect((await resolveAll('localhost')).length).toBeGreaterThan(0)
+    expect(await resolveAll('no-such-name.invalid')).toEqual([])
+  })
+
+  it.each(['ENOTFOUND', 'ENODATA'])('takes %s for a name that is not there', async (code) => {
+    const resolve = strictResolver(() => Promise.reject(Object.assign(new Error('no'), { code })))
+
+    expect(await resolve('api')).toEqual([])
+  })
+
+  it('throws what the resolver failed with, and does not take it for no address', async () => {
+    const resolve = strictResolver(() => Promise.reject(Object.assign(new Error('down'), { code: 'EAI_AGAIN' })))
+
+    await expect(resolve('api')).rejects.toThrow('down')
+  })
+
+  it('gives the addresses that a name resolves to', async () => {
+    const resolve = strictResolver(() => Promise.resolve([{ address: '172.18.0.4' }, { address: 'fd12::2' }]))
+
+    expect(await resolve('api')).toEqual(['172.18.0.4', 'fd12::2'])
+  })
+
+  it('resolves for real by default', async () => {
+    expect((await strictResolver()('localhost')).length).toBeGreaterThan(0)
   })
 })
