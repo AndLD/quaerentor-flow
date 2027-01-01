@@ -16,7 +16,7 @@ Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 open
 | - | ---- | ----- | -- | ------ |
 | [17.1](./17.1.md) | Set up the gateway's store in test mode and prove there what record 0009 rests on, before anything is built on it | C3 | 3 | ⬜ |
 | [17.2](./17.2.md) | Make plans and prices configuration: monthly and yearly, the currency, the limits of each plan, edited in the admin area | C2 | 5 | ✅ |
-| [17.3](./17.3.md) | Take subscriptions through the gateway: the checkout, the webhooks verified and idempotent, the states of a subscription, and the limits that follow it | C3 | 5 | ⬜ |
+| [17.3](./17.3.md) | Take subscriptions through the gateway: the checkout, the webhooks verified and idempotent, the states of a subscription, and the limits that follow it | C3 | 5 | 🟡 |
 | [17.4](./17.4.md) | Give every new user a trial: a week by default, configurable, once per person | C2 | 2 | ⬜ |
 | [17.5](./17.5.md) | Add promo codes: a discount or free months, their validity and number of uses, created in the admin area and entered at the checkout | C2 | 3 | ⬜ |
 | [17.6](./17.6.md) | Let an admin give a user a free subscription, with or without an end, and take it back | C2 | 2 | ⬜ |
