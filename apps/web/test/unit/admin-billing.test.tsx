@@ -203,7 +203,7 @@ describe('the page Billing of the admin area (task 17.8)', () => {
     expect(testSection).toHaveTextContent('Refunded')
     expect(testSection).toHaveTextContent('refund.created')
     expect(testSection).toHaveTextContent('Ended')
-    expect(card.textContent?.toLowerCase()).not.toMatch(/card number|secret|whsec/)
+    expect(card.textContent.toLowerCase()).not.toMatch(/card number|secret|whsec/)
     expect(screen.getByText(/Plan held now: plus/)).toBeInTheDocument()
   })
 

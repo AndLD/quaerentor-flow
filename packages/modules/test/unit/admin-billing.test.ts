@@ -172,7 +172,7 @@ describe('the routes of the admins’ billing (task 17.8)', () => {
   const controller = new BillingAdminController(new AdminBilling(new Store([record(1)], [eventOf('evt_1')])))
 
   it('need billing.view and nothing else, for the list and for a user', () => {
-    for (const name of ['search', 'ofUser']) {
+    for (const name of ['search', 'ofUser'] as const) {
       expect(requiredOf(BillingAdminController, Reflect.get(BillingAdminController.prototype, name))).toEqual([
         PERMISSION.BillingView
       ])
