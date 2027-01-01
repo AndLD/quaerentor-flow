@@ -220,7 +220,7 @@ describe("the API's choice of what stays active when a plan shrinks (task 17.9)"
 
   it('gives the bots back when the plan allows them again, and the choice closes', async () => {
     const granted = await call(OWNER, 'POST', `/admin/users/${ANN.id}/plan-grants`, { plan: 'pro', endsAt: null })
-    expect(granted).toMatchObject({ status: 200 })
+    expect(granted.status).toBe(201)
 
     await job()
 
