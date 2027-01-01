@@ -36,7 +36,7 @@ describe('the page of test payments, asked of the API on the server (task 17.15)
       )) as typeof fetch
     expect(await readTestPayments()).toEqual(page)
 
-    globalThis.fetch = (() => Promise.resolve(answer(500, { code: 'request_refused', message: 'no' }))) as typeof fetch
+    globalThis.fetch = () => Promise.resolve(answer(500, { code: 'request_refused', message: 'no' }))
     await expect(readTestPayments()).rejects.toThrow()
   })
 })
