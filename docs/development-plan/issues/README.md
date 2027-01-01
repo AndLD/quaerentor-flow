@@ -32,12 +32,13 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-243](./I-243.md) | The public page of a bot shows the Telegram channels that its owner chose, with a button to join each, and the presses are counted | Unclassified | C2 | 5 | ⬜ | — |
-| [I-245](./I-245.md) | An admin with a permission of its own switches each kind of message of the alarm chat on and off | Unclassified | C3 | 5 | ⬜ | — |
 | [I-246](./I-246.md) | A search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place | Unclassified | C3 | 5 | ⬜ | — |
 | [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | C1 | 1 | ⬜ | — |
 | [I-249](./I-249.md) | A stop of the service closes the workers of its queues, so that a run at work is taken up at once and is not lost by a second stop | Unclassified | C3 | 3 | ⬜ | — |
+| [I-247](./I-247.md) | The address of a fetching server is checked at every connection, and not only when an admin adds it | Unclassified | C3 | 2 | ⬜ | — |
 | [I-250](./I-250.md) | The tests that fail now and then by chance hold every time | Unclassified | C2 | 3 | ⬜ | — |
 | [I-251](./I-251.md) | The legal pages no longer say that they are a draft | Unclassified | C1 | 1 | ⬜ | — |
 | [I-252](./I-252.md) | An admin makes invitation links that lead a new person past the waiting list | Unclassified | C3 | 5 | ⬜ | — |
 | [I-253](./I-253.md) | An admin chooses which emails the service sends, those to every user above all, and sees how many went out this month | Unclassified | C3 | 5 | ⬜ | — |
+| [I-254](./I-254.md) | The website tells browsers to come by HTTPS alone (HSTS), once the new name has worked for a week | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

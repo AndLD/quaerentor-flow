@@ -3,17 +3,20 @@ export { limitedAddress } from './network-address.js'
 export { describeError } from './describe-error.js'
 export { type Result, succeeded, failed } from './result.js'
 export {
+  AT_STOP,
   DEFAULT_RUNNER_GROUP,
   RUNNER_GROUP_NAME,
   PassingFailure,
   STAGE,
   stageQueueName,
+  type AtStop,
   type ConsumeOptions,
   type DeadLetter,
   type Delivery,
   type JobQueue,
   type QueueCounts,
   type QueueMemory,
+  type QueueStop,
   type QueueDefinition,
   type RetryPolicy,
   type Schedule,
@@ -77,6 +80,7 @@ export {
 } from './turns.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from './limit-terms.js'
 export { currentContext, runInContext, type LogContext } from './log-context.js'
+export { runUntilStop, StopRequested, stopSignal, throwIfStopping } from './stop.js'
 export type { Logger } from './logger.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'
 export { hintOf, SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from './secret-cipher.js'

@@ -5,6 +5,7 @@ import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import {
+  AT_STOP,
   PassingFailure,
   type PostBlock,
   PostBlockKind,
@@ -842,6 +843,26 @@ describe('the publishing stage', () => {
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
     expect(network.sent).toHaveLength(2)
+  })
+
+  it('holds its job at a stop when it is in the middle of a message, and no other job of its queues (I-249)', async () => {
+    const { stage, queue } = await setUp()
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      noOldNotifications,
+      noSignUps,
+      noSignUps,
+      { prune: () => Promise.resolve(0) },
+      noMaintenance
+    ).onApplicationBootstrap()
+
+    const [publishing, maintenance] = queue.consumed
+    expect(publishing?.queue).toContain('publishing')
+    expect(publishing?.options).toMatchObject({ atStop: AT_STOP.Hold })
+    expect(maintenance?.options).toBeUndefined()
   })
 
   it('hands the pruning of the sign-up to its own job, and does not run the retention for it (I-153)', async () => {
