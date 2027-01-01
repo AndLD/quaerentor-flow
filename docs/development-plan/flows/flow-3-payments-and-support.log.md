@@ -321,3 +321,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **From the report of 17.9, for the cut and its migration note:** the migration `20270118120000_plan_choices` makes two empty tables and one column that is false by default and writes no row, so the first start after the deployment pauses nothing; an account already over the limits of Free stays as it is until it shrinks from a paid plan
 - **Left open by 17.9, named in its log:** a shrink is judged by the rank of the plan and not by its limits (an admin who lowers a limit pauses nothing), and a plan that grows back before the job comes leaves an unapplied row
 - **Not verified:** the end of a trial in a browser test (a spec cannot move the clock), and the French, German, Polish and Russian words by a person
+
+### 2027-01-02 00:13 — decision D0: the work goes on in the new window
+- **Usage:** 5-hour 0%, weekly 59%. Gone on, by the owner's word of 2027-01-01 20:12: 17.5 (takes 17.9 in and pushes), 17.15 (its last files, no push before its turn) and 17.8 (takes `develop` in and adds the comparison of one user; the discount after 17.5) · **Decided by:** orchestrator
