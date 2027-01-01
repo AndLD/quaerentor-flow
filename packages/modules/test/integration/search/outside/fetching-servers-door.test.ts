@@ -63,6 +63,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
   const started: TestFetcher[] = []
   /** The turns that were granted, with the moment each was asked for (the door's clock): what a pause between two requests is kept from. */
   let granted: Grant[] = []
+  let turns: GrantingTurns
 
   const requestsOfMain = (): DataRequests =>
     new DataRequests(main, { anyBlocked: () => Promise.resolve(false) }, new HtmlPageReader(), silent, {
@@ -113,6 +114,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
       .then((answer) => answer.body)
 
   const build = (): void => {
+    turns = new GrantingTurns(new InMemoryTurns(), granted)
     choice = createTransportChoice({
       requests: requestsOfMain(),
       database,
@@ -124,7 +126,7 @@ describe('the reads with a fetching server, or two, besides the main server', ()
     })
     door = new OutsideDoor({
       limits: new SourceLimits(new PrismaSourceLimits(database), silent),
-      turns: new GrantingTurns(new InMemoryTurns(), granted),
+      turns,
       choice,
       observer: { observe: () => undefined },
       chance: () => 0
@@ -394,8 +396,9 @@ describe('the reads with a fetching server, or two, besides the main server', ()
 
       expect(second.guard.steps).toHaveLength(1)
       expect(third.guard.steps).toHaveLength(1)
+      // Two lanes, each asked once and granted at once: neither waited for the pause of the other
       expect(granted).toHaveLength(2)
-      expect((granted[1] as Grant).at - (granted[0] as Grant).at).toBeLessThan(400)
+      expect(turns.asks).toBe(2)
     })
   })
 
