@@ -324,3 +324,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 00:13 — decision D0: the work goes on in the new window
 - **Usage:** 5-hour 0%, weekly 59%. Gone on, by the owner's word of 2027-01-01 20:12: 17.5 (takes 17.9 in and pushes), 17.15 (its last files, no push before its turn) and 17.8 (takes `develop` in and adds the comparison of one user; the discount after 17.5) · **Decided by:** orchestrator
+
+### 2027-01-02 00:54 — step 3 ended: partial
+- **Unit:** 17.5, the promo codes
+- **PRs:** #949 (43f00a6a), merged at 00:51 with 21 checks green, its tree equal to its branch's
+- **Decisions of the worker (D1):** a payment below $1.00 is cut at $1.00 and not refused; no plan change while a promo discount lasts; two paid checkouts of one user with one code count two uses; the limit on guessing is in the memory of the API alone
+- **Not verified:** a payment with a code at the gateway's test store; the shapes of its discount calls are from its documentation. The questions are in the log of 17.3 and go to the owner's test payments
+- **Next:** 17.15 (built and reviewed) pushes first, 17.8 fills the place of the discount and pushes after it; then 17.14 and the cut
