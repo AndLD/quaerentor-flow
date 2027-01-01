@@ -570,7 +570,7 @@ for (const language of LANGUAGES) {
         await expectLinkName(page, text.link)
         const [linkBox, languageBox] = await Promise.all([
           link.boundingBox(),
-          page.getByRole('combobox').first().boundingBox()
+          page.locator('header select').first().boundingBox()
         ])
         expect(linkBox?.x ?? 0).toBeLessThan(languageBox?.x ?? 0)
         await expectFits(page, `/${language}/${area}`)
