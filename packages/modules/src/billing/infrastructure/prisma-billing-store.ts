@@ -119,6 +119,14 @@ class PrismaBillingUnit implements BillingUnit {
     return rows.map(subscriptionOf)
   }
 
+  async confirmPromoUse(checkoutId: string, subscriptionId: string, mode: PaymentMode, at: Date): Promise<void> {
+    if (!/^[0-9a-f-]{36}$/i.test(checkoutId)) return
+    await this.transaction.promoUse.updateMany({
+      where: { id: checkoutId, state: 'reserved' },
+      data: { state: 'used', subscriptionId, mode, usedAt: at }
+    })
+  }
+
   async accountOpen(userId: string): Promise<boolean> {
     const user = await this.transaction.user.findUnique({
       where: { id: userId },

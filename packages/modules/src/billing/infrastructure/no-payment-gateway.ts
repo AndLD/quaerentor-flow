@@ -1,3 +1,4 @@
+import { LOWEST_PRICE_CENTS } from '@quaerentor/contracts'
 import {
   EventRefused,
   GatewayRefused,
@@ -17,6 +18,8 @@ const NOT_SET = 'no payment gateway is set'
  */
 export class NoPaymentGateway implements PaymentGateway {
   readonly name = NO_GATEWAY
+  readonly lowestPaymentCents = LOWEST_PRICE_CENTS
+  readonly changesWhileDiscounted = false
 
   makePrice(): Promise<MadePrice | null> {
     return Promise.resolve(null)

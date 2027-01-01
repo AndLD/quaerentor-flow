@@ -271,6 +271,12 @@ export const API_ERROR_CODE = {
   SubscriptionBusy: 'subscription_busy',
   /** The payment gateway refused, or could not be reached; nothing was changed (task 17.3). */
   GatewayRefused: 'gateway_refused',
+  /** The promo code does not work: unknown, off, expired or used up, told alike so that a guess learns nothing (task 17.5). */
+  PromoCodeInvalid: 'promo_code_invalid',
+  /** The user has used this promo code already: a code is used once per user (task 17.5). */
+  PromoCodeUsed: 'promo_code_used',
+  /** The plan cannot be changed while a promo discount lasts; cancelling works (task 17.5). */
+  DiscountActive: 'discount_active',
   Internal: 'internal'
 } as const
 

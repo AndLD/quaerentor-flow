@@ -1,0 +1,52 @@
+// The promo codes (task 17.5): a discount or free months that an admin makes, a user enters before the checkout, and the gateway takes as a discount of
+// that one checkout. The codes and their uses live in the service; the gateway holds only a random code made for one checkout.
+
+/// A promo code as an admin made it. Its discount never changes once made: only whether it works, its end, its number of uses and its note do. The code is kept in capitals and is unique
+model PromoCode {
+  id        String     @id @db.Uuid
+  code      String     @unique
+  /// `percent`, `amount` or `months`
+  kind      String
+  /// A percent, cents off, or free months, by the kind
+  value     Int
+  /// `first`, `payments` or `forever`
+  span      String
+  /// The number of payments, exactly for the span `payments`
+  payments  Int?
+  expiresAt DateTime?  @map("expires_at") @db.Timestamptz(3)
+  /// None: no limit
+  maxUses   Int?       @map("max_uses")
+  active    Boolean    @default(true)
+  note      String     @default("")
+  createdAt DateTime   @map("created_at") @db.Timestamptz(3)
+  /// None once the admin's account is erased
+  createdBy String?    @map("created_by") @db.Uuid
+  admin     User?      @relation("PromoCodeAdmin", fields: [createdBy], references: [id], onDelete: SetNull)
+  uses      PromoUse[]
+
+  @@map("promo_codes")
+}
+
+/// A use of a code by a checkout: reserved while the checkout waits for its payment (it holds one of the code's uses until `reservedUntil`), used once the payment is confirmed. A checkout that is left frees its use by time. Its id is the checkout's
+model PromoUse {
+  id             String    @id @db.Uuid
+  codeId         String    @map("code_id") @db.Uuid
+  code           PromoCode @relation(fields: [codeId], references: [id], onDelete: Restrict)
+  /// None once the user's account is erased; the use stays, so that the count of the code holds
+  userId         String?   @map("user_id") @db.Uuid
+  user           User?     @relation("PromoUseUser", fields: [userId], references: [id], onDelete: SetNull)
+  /// `reserved` or `used`
+  state          String
+  reservedUntil  DateTime  @map("reserved_until") @db.Timestamptz(3)
+  /// The subscription the paid checkout made, once it is used
+  subscriptionId String?   @map("subscription_id") @db.Uuid
+  /// `test` or `live`, the mode of the payment that used it (17.15 may leave the test ones out of the counts)
+  mode           String?
+  createdAt      DateTime  @map("created_at") @db.Timestamptz(3)
+  usedAt         DateTime? @map("used_at") @db.Timestamptz(3)
+
+  @@index([codeId, state])
+  @@index([userId])
+  @@index([subscriptionId])
+  @@map("promo_uses")
+}

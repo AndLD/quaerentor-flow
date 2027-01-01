@@ -3,6 +3,7 @@ export {
   BillingModule,
   createBuyingSwitch,
   createPlanCatalog,
+  createPromoCodes,
   createSubscriptions
 } from './billing.module.js'
 export {
@@ -14,6 +15,7 @@ export {
   NO_GATEWAY,
   type CancelWhen,
   type ChangeCharge,
+  type CheckoutDiscount,
   type CheckoutToMake,
   type GatewayEvent,
   type GatewayEventKind,
@@ -96,3 +98,34 @@ export {
   type UserPlanFailure,
   type UserPlanStore
 } from './application/user-plans.js'
+export {
+  MISS_WINDOW_MS,
+  MOST_MISSES_IN_ALL,
+  MOST_MISSES_PER_USER,
+  PROMO_CODES,
+  PROMO_CREATE_FAILURE,
+  PROMO_REFUSAL,
+  PromoCodes,
+  PromoGuessLimit,
+  type PricePaid,
+  type PromoCodeRow,
+  type PromoRefusal,
+  type PromoReservation,
+  type PromoStore,
+  type PromoTallies,
+  type PromoUnit,
+  type PromoUseOfSubscription,
+  type ReservedPromo
+} from './application/promo-codes.js'
+export {
+  type Discounted,
+  discountEnd,
+  discountOf,
+  normalizeCode,
+  paymentsOf,
+  PROMO_RESERVATION_MS,
+  type PromoRule,
+  stateOf as promoStateOf,
+  type StoredPromoCode
+} from './application/promo-rules.js'
+export { PrismaPromoStore, USES_COUNTED } from './infrastructure/prisma-promo-store.js'

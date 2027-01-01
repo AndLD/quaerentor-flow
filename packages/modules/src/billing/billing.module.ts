@@ -10,17 +10,21 @@ import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tag
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
+import { PROMO_CODES, PromoCodes } from './application/promo-codes.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { USER_PLANS, UserPlans } from './application/user-plans.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
+import { PrismaPromoStore } from './infrastructure/prisma-promo-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaUserPlanStore } from './infrastructure/prisma-user-plan-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
+import { AdminPromoCodesController } from './interfaces/promo-admin.controller.js'
+import { PromoController } from './interfaces/promo.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
 import { SalesAdminController } from './interfaces/sales-admin.controller.js'
 import { WEBHOOK_WARNINGS, WebhookController } from './interfaces/webhook.controller.js'
@@ -48,14 +52,19 @@ export const createPlanCatalog = (
 export const createBuyingSwitch = (database: Database, tags: UserTagReader, clock: Clock): BuyingSwitch =>
   new BuyingSwitch(new PrismaBillingStore(database), tags, clock)
 
-/** The subscriptions over the store, the gateway, the catalog and the switch (task 17.3). */
+/** The promo codes over their store, each payment held to the lowest price the gateway takes (task 17.5). */
+export const createPromoCodes = (database: Database, gateway: PaymentGateway, clock: Clock): PromoCodes =>
+  new PromoCodes(new PrismaPromoStore(database), clock, randomUUID, gateway.lowestPaymentCents)
+
+/** The subscriptions over the store, the gateway, the catalog, the switch and the promo codes (task 17.3, 17.5). */
 export const createSubscriptions = (
   database: Database,
   gateway: PaymentGateway,
   catalog: PlanCatalog,
   buying: BuyingSwitch,
   settings: BillingSettings,
-  clock: Clock
+  clock: Clock,
+  promos: PromoCodes | null = null
 ): Subscriptions =>
   new Subscriptions(
     new PrismaBillingStore(database),
@@ -65,7 +74,8 @@ export const createSubscriptions = (
     settings,
     clock,
     randomUUID,
-    new Logger(Subscriptions.name)
+    new Logger(Subscriptions.name),
+    promos
   )
 
 /**
@@ -81,7 +91,9 @@ export const createSubscriptions = (
     SalesAdminController,
     BillingController,
     WebhookController,
-    AdminBuyingController
+    AdminBuyingController,
+    PromoController,
+    AdminPromoCodesController
   ],
   providers: [
     {
@@ -90,10 +102,11 @@ export const createSubscriptions = (
       inject: [DATABASE, USER_LIMITS, PAYMENT_GATEWAY, CLOCK]
     },
     { provide: BUYING_SWITCH, useFactory: createBuyingSwitch, inject: [DATABASE, USER_TAG_READER, CLOCK] },
+    { provide: PROMO_CODES, useFactory: createPromoCodes, inject: [DATABASE, PAYMENT_GATEWAY, CLOCK] },
     {
       provide: SUBSCRIPTIONS,
       useFactory: createSubscriptions,
-      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK]
+      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, PROMO_CODES]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
@@ -110,6 +123,6 @@ export const createSubscriptions = (
       inject: [DATABASE, PLAN_CATALOG]
     }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, USER_PLANS]
+  exports: [PLAN_CATALOG, PROMO_CODES, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, USER_PLANS]
 })
 export class BillingModule {}
