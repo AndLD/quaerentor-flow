@@ -63,6 +63,48 @@ describe('the routes of the plans given (task 17.6)', () => {
     await expect(controller.takeBack(ANN, ANN)).rejects.toBeInstanceOf(NotFoundException)
   })
 
+  it('tell a user that is not there, a gift that is not in force and a user who pays for as much', async () => {
+    const billing = new MemoryBilling()
+    const gifts = new MemoryGrants(billing)
+    let ids = 0
+    const controller = new PlanGrantsController(
+      new PlanGrants(
+        gifts,
+        { has: (id) => Promise.resolve(['free', 'plus', 'pro', 'custom'].includes(id)) },
+        { now: () => AT },
+        () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
+      )
+    )
+    gifts.missing.add(ANN)
+
+    await expect(controller.list(ANN)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.give(ANN, { plan: 'pro', endsAt: null }, ADMIN)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.takeBack(ANN, ANN)).rejects.toBeInstanceOf(NotFoundException)
+    gifts.missing.clear()
+    await expect(controller.takeBack(ANN, ANN)).rejects.toMatchObject({ status: 404 })
+    billing.subscriptions.set('s1', {
+      id: 's1',
+      userId: ANN,
+      gateway: 'fake',
+      gatewaySubscriptionId: 'g1',
+      gatewayCustomerId: null,
+      mode: 'test',
+      priceId: 'p1',
+      planId: 'plus',
+      period: 'month',
+      state: 'active',
+      periodEnd: null,
+      nextPriceId: null,
+      lastEventAt: AT,
+      startedAt: AT,
+      endedAt: null,
+      endReason: null
+    })
+    await expect(controller.give(ANN, { plan: 'plus', endsAt: null }, ADMIN)).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.PlanGrantAlreadyPaying }
+    })
+  })
+
   it('are audited, with the plan and its end, and name the gift that was taken back', () => {
     const give = auditedOf(Reflect.get(PlanGrantsController.prototype, 'give'))
     const takeBack = auditedOf(Reflect.get(PlanGrantsController.prototype, 'takeBack'))
@@ -79,6 +121,10 @@ describe('the routes of the plans given (task 17.6)', () => {
       id: null
     })
     expect(takeBack?.action).toBe(AUDIT_ACTION.UserPlanTakeBack)
+    expect(takeBack?.of({ params: {}, body: {}, answer: undefined, note: {} })).toMatchObject({
+      id: null,
+      change: { grantId: null }
+    })
     expect(takeBack?.of({ params: { userId: ANN, grantId: 'g1' }, body: {}, answer: undefined, note: {} })).toEqual({
       type: AUDIT_TARGET.User,
       id: ANN,
