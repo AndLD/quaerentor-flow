@@ -109,9 +109,9 @@ describe('the free subscription through the API (task 17.6)', () => {
       (await call(OWNER, 'POST', '/admin/roles', { name: 'seller', permissions: [PERMISSION.BuyingManage] })).body
     )
     await call(OWNER, 'PUT', `/admin/admins/${buying.id}/roles/${role.id}`)
-    expect((await call(buying, 'PUT', '/admin/billing/buying', { position: BUYING.Everyone, tagId: null })).status).toBe(
-      200
-    )
+    expect(
+      (await call(buying, 'PUT', '/admin/billing/buying', { position: BUYING.Everyone, tagId: null })).status
+    ).toBe(200)
   })
 
   afterAll(async () => {
@@ -128,7 +128,9 @@ describe('the free subscription through the API (task 17.6)', () => {
     expect((await call(VIEWER, 'POST', path, { plan: 'pro', endsAt: null })).status).toBe(403)
     expect((await call(ANN, 'DELETE', `${path}/${ANN.id}`)).status).toBe(403)
     expect((await call(VIEWER, 'DELETE', `${path}/${ANN.id}`)).status).toBe(403)
-    expect((await call(MANAGER, 'GET', '/admin/users/00000000-0000-4000-8000-0000000000ff/plan-grants')).status).toBe(404)
+    expect((await call(MANAGER, 'GET', '/admin/users/00000000-0000-4000-8000-0000000000ff/plan-grants')).status).toBe(
+      404
+    )
     expect((await call(MANAGER, 'GET', '/admin/users/not-an-id/plan-grants')).status).toBe(400)
     expect(await grants(ANN)).toEqual({ plan: 'free', inForce: null, history: [] })
   })
@@ -142,7 +144,9 @@ describe('the free subscription through the API (task 17.6)', () => {
     expect(given.status).toBe(201)
     expect(userPlanGrantsSchema.parse(given.body)).toMatchObject({ plan: 'pro', inForce: { plan: 'pro', endsAt: end } })
     expect(await limitsOf(ANN)).toMatchObject({ plan: 'pro', limits: { bots: 5 } })
-    expect(adminUserDetailSchema.parse((await call(MANAGER, 'GET', `/admin/users/${ANN.id}`)).body).user.plan).toBe('pro')
+    expect(adminUserDetailSchema.parse((await call(MANAGER, 'GET', `/admin/users/${ANN.id}`)).body).user.plan).toBe(
+      'pro'
+    )
 
     // Its end comes: nobody looks, the job runs
     await database.planGrant.updateMany({
