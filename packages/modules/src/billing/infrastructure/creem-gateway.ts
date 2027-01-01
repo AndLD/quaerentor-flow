@@ -14,6 +14,7 @@ import {
   type GatewayEvent,
   type GatewaySubscription,
   type MadeCheckout,
+  type MadeCustomerPage,
   type MadePrice,
   type PaymentGateway,
   type PaymentLoss,
@@ -103,6 +104,7 @@ const TRANSACTION_LOSS: Readonly<Record<string, PaymentLoss>> = {
 
 const productsSchema = z.looseObject({ items: z.array(creemProductSchema) })
 const checkoutAnswerSchema = z.looseObject({ checkout_url: z.url(), mode: z.string().optional() })
+const customerPageAnswerSchema = z.looseObject({ customer_portal_link: z.url() })
 const errorSchema = z.looseObject({ message: z.union([z.string(), z.array(z.string())]).optional() })
 
 const digestOf = (secret: string, body: Buffer): Buffer => createHmac('sha256', secret).update(body).digest()
@@ -222,6 +224,14 @@ export class CreemGateway implements PaymentGateway {
       take(answer.data)
       page = answer.data.pagination.next_page
     }
+  }
+
+  async customerPage(customerId: string, subscriptionId: string): Promise<MadeCustomerPage> {
+    const answer = customerPageAnswerSchema.safeParse(
+      await this.call('POST', '/v1/customers/billing', { customer_id: customerId, subscription_id: subscriptionId })
+    )
+    if (!answer.success) throw new GatewayRefused("the answer is not the customer's page")
+    return { url: answer.data.customer_portal_link }
   }
 
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {

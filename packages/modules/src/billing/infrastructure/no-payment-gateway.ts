@@ -5,6 +5,7 @@ import {
   type GatewayEvent,
   type GatewaySubscription,
   type MadeCheckout,
+  type MadeCustomerPage,
   type MadePrice,
   type PaymentGateway,
   type PaymentLoss
@@ -45,6 +46,10 @@ export class NoPaymentGateway implements PaymentGateway {
   }
 
   paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  customerPage(): Promise<MadeCustomerPage> {
     return Promise.reject(new GatewayRefused(NOT_SET))
   }
 

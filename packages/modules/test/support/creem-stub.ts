@@ -80,10 +80,14 @@ export class CreemStub {
   /** The status of the transaction of a subscription when it is not `paid`: a refund and a dispute leave it here, whatever of them is delivered. */
   readonly transactionStatus = new Map<string, string>()
 
-  constructor(
-    readonly secret: string,
-    private readonly now: () => Date = () => new Date()
-  ) {}
+  // No parameter property: the end-to-end backend loads this file as Node strips its types, which takes none
+  readonly secret: string
+  private readonly now: () => Date
+
+  constructor(secret: string, now: () => Date = () => new Date()) {
+    this.secret = secret
+    this.now = now
+  }
 
   /** The stub as `fetch`, for the adapter. */
   readonly send = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -148,6 +152,18 @@ export class CreemStub {
         subscription.canceled_at = this.now().toISOString()
       }
       return answer(200, subscription)
+    }
+    if (method === 'POST' && url.pathname === '/v1/customers/billing') {
+      const subscription = this.subscriptions.get(
+        typeof body['subscription_id'] === 'string' ? body['subscription_id'] : ''
+      )
+      if (subscription === undefined || subscription.customer.id !== body['customer_id']) {
+        return answer(404, { message: 'Customer not found' })
+      }
+      return answer(200, {
+        customer_portal_link: `https://creem.io/test/my-orders/login/${subscription.customer.id}`,
+        expires_at: new Date(this.now().getTime() + 60 * 60 * 1000).toISOString()
+      })
     }
     if (method === 'GET' && url.pathname === '/v1/transactions/search') return this.transactions(url)
     if (method === 'GET' && url.pathname === '/v1/subscriptions/search') return this.subscriptionList(url)

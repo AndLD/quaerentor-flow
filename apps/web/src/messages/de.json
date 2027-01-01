@@ -1597,6 +1597,11 @@
       "title": "Benachrichtigungen",
       "lead": "Wählen Sie, worüber der Dienst Sie informiert, auf der Website und per E-Mail.",
       "link": "Benachrichtigungen wählen"
+    },
+    "billing": {
+      "title": "Tarif und Zahlungen",
+      "lead": "Ihr Tarif, die nächste Zahlung und wie Sie ihn wechseln oder kündigen.",
+      "link": "Tarif und Zahlungen öffnen"
     }
   },
   "Bots": {
@@ -4556,6 +4561,55 @@
       "UA-23": "Oblast Saporischschja (Ukraine)"
     }
   },
+  "Billing": {
+    "title": "Tarif und Zahlungen",
+    "plan": {
+      "title": "Ihr Tarif",
+      "lead": "Woher Ihr Tarif kommt und was er kostet.",
+      "current": "{plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}",
+      "test": "Dies ist ein Test-Abonnement: Es wird kein echtes Geld abgebucht.",
+      "nextPayment": "Nächste Zahlung: {price}, am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "Am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}} wechselt Ihr Tarif zu {plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}. Das ist Ihre nächste Zahlung.",
+      "pastDue": "Die letzte Zahlung ist nicht durchgegangen. Der Zahlungsanbieter versucht es erneut, Ihr Tarif bleibt solange bestehen. Öffnen Sie unten die Seite des Zahlungsanbieters, um die Karte zu ersetzen.",
+      "ending": "Sie haben diesen Tarif gekündigt. Er gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
+      "free": "Sie sind im Tarif Free. Er kostet nichts.",
+      "notSubscription": "Ihr Tarif {plan} stammt nicht aus einem Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "trial": "Ihr Tarif {plan} ist eine Testphase, die bis {when} läuft. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "seePlans": "Tarife ansehen",
+      "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet.",
+      "chooseWhatStays": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
+    },
+    "change": {
+      "title": "Tarif wechseln",
+      "lead": "Bevor etwas abgebucht wird, sagt diese Seite, was jetzt und was ab dem nächsten Zeitraum abgebucht wird.",
+      "choose": "Wechseln zu",
+      "option": "{plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}",
+      "biggerTerms": "Er beginnt sofort. Jetzt bucht der Zahlungsanbieter die Differenz für die übrigen Tage des bezahlten Zeitraums ab, nie mehr als {price}. Danach {price} {period, select, month {pro Monat} year {pro Jahr} other {}} bei jeder Zahlung, ab dem Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Jetzt wird nichts abgebucht. Ihr Tarif {current} gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}; danach kostet er {price} {period, select, month {pro Monat} year {pro Jahr} other {}}. Bis dahin können Sie den Wechsel zurücknehmen.",
+      "waiting": "Ihr Tarif gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}; dann wird er zu {plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}.",
+      "takeBack": "Wechsel zurücknehmen",
+      "working": "Einen Moment…",
+      "submit": "Tarif wechseln",
+      "none": "Es gibt keinen anderen Tarif, zu dem Sie wechseln können.",
+      "notNow": "Der Tarif kann nicht gewechselt werden, solange er endet oder eine Zahlung erneut versucht wird."
+    },
+    "cancel": {
+      "title": "Tarif kündigen",
+      "lead": "Ihr Tarif gilt bis zum Ende des bezahlten Zeitraums, danach ist das Konto im Tarif Free. Sie bestätigen zweimal.",
+      "ask": "Meinen Tarif kündigen",
+      "question": "Den Tarif {plan} kündigen? Er endet am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}: bis dahin funktioniert alles wie jetzt, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
+      "confirm": "Ja, Tarif kündigen",
+      "cancelling": "Wird gekündigt…",
+      "keep": "Meinen Tarif behalten"
+    },
+    "customerPage": {
+      "title": "Karte und Rechnungen",
+      "lead": "Ihre Karte und Ihre Rechnungen liegen beim Zahlungsanbieter, nicht bei uns. Auf dessen Seite ersetzen Sie die Karte und laden die Rechnungen herunter.",
+      "open": "Seite des Zahlungsanbieters öffnen",
+      "opening": "Wird geöffnet…"
+    }
+  },
   "AdminDataRequests": {
     "hostsTitle": "Aufgerufene Domains",
     "hostsLead": "Die Domains, die Datenabfragen in den letzten {days} Tagen aufgerufen haben, zuerst die mit den meisten Fehlern und Ablehnungen. Ein Fehler ist ein Aufruf ohne brauchbare Antwort; eine Ablehnung ist ein Aufruf, den eine Schutzmaßnahme des Dienstes gestoppt hat. Es wird nur die Domain aufbewahrt, nie die Adresse, ihre Parameter oder die Antwort.",
@@ -6252,10 +6306,10 @@
         "text": "Wählen, worüber der Dienst Sie informiert",
         "words": "hinweise e-mail glocke nachrichten"
       },
-      "cabinet-settings-plan-choice": {
-        "name": "Was aktiv bleibt",
-        "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
-        "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
+      "cabinet-settings-billing": {
+        "name": "Tarif und Zahlungen",
+        "text": "Ihr Tarif, die nächste Zahlung, Wechsel und Kündigung",
+        "words": "abrechnung abonnement zahlung rechnung karte kündigen billing subscription invoice"
       },
       "cabinet-bots-library": {
         "name": "Bot-Bibliothek",
@@ -6396,6 +6450,11 @@
         "name": "Entwurf",
         "text": "Geänderte, aber noch nicht veröffentlichte Einstellungen",
         "words": "unveröffentlicht änderungen veröffentlichen verwerfen"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Was aktiv bleibt",
+        "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
+        "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
       }
     }
   },

@@ -136,21 +136,35 @@ export const paymentModeSchema = z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
 
 export type PaymentMode = z.infer<typeof paymentModeSchema>
 
-/** The user's subscription: the plan and the period it pays for, its state, the end of the paid period and a smaller plan that waits for it. */
+/** An amount of money in cents of a currency: what a subscription pays, or what a plan that waits will pay. */
+const moneySchema = z.strictObject({ amountCents: z.number().int().nonnegative(), currency: z.string() })
+
+/**
+ * The user's subscription: the plan and the period it pays for, the price it holds (the next payment, while it is active), its state, the end of the
+ * paid period and a smaller plan that waits for it, with the price that plan will be paid at.
+ */
 export const subscriptionSchema = z.strictObject({
   planId: z.string(),
   period: planPeriodSchema,
   state: subscriptionStateSchema,
   mode: paymentModeSchema,
+  /** The price the subscription pays for each period (task 17.7): a later change of the catalog never reaches it. */
+  price: moneySchema,
   periodEnd: z.iso.datetime().nullable(),
-  /** A smaller plan or a shorter period that begins at the end of the paid period; nothing when none waits. */
-  next: z.strictObject({ planId: z.string(), period: planPeriodSchema }).nullable()
+  /** A smaller plan or a shorter period that begins at the end of the paid period, with its price; nothing when none waits. */
+  next: z.strictObject({ planId: z.string(), period: planPeriodSchema, price: moneySchema }).nullable()
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>
 
-/** The signed-in user's subscription, or nothing when they have none that holds a plan. */
-export const mySubscriptionSchema = z.strictObject({ subscription: subscriptionSchema.nullable() })
+/**
+ * The signed-in user's subscription, or nothing when they have none that holds a plan, and the plan an admin gave them that is in force (task 17.6), or
+ * nothing: a given plan is no subscription, so it has nothing to pay at the gateway and nothing to cancel, and the cabinet says where the plan comes from.
+ */
+export const mySubscriptionSchema = z.strictObject({
+  subscription: subscriptionSchema.nullable(),
+  given: z.strictObject({ planId: z.string() }).nullable()
+})
 
 export type MySubscription = z.infer<typeof mySubscriptionSchema>
 
@@ -158,6 +172,14 @@ export type MySubscription = z.infer<typeof mySubscriptionSchema>
 export const changeSubscriptionSchema = startCheckoutSchema
 
 export type ChangeSubscription = z.infer<typeof changeSubscriptionSchema>
+
+/**
+ * The address of the customer's own page at the gateway (task 17.7), where the card is replaced and the invoices are: the web app sends the
+ * customer there. The link holds for a short time, so it is asked for when the customer presses, never kept.
+ */
+export const customerPageSchema = z.strictObject({ url: z.url() })
+
+export type CustomerPage = z.infer<typeof customerPageSchema>
 
 /** What the gateway's call to the service is answered with, once the event is stored. */
 export const webhookReceivedSchema = z.strictObject({ received: z.literal(true) })
