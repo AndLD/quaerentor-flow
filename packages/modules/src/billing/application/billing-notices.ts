@@ -72,7 +72,9 @@ const UNTOLD_ENDS: readonly string[] = [END_REASON.Deletion, END_REASON.Duplicat
 export function noticesOf(
   before: StoredSubscription,
   after: StoredSubscription,
-  event: Pick<GatewayEvent, 'kind' | 'gatewayKind'>
+  event: Pick<GatewayEvent, 'kind' | 'gatewayKind'>,
+  /** The code of the discount that the renewal was taken under, when it was. */
+  discount: string | null = null
 ): readonly BillingNotice[] {
   const userId = after.userId
   if (userId === null) return []
@@ -94,7 +96,12 @@ export function noticesOf(
         userId,
         notice: {
           kind: NOTIFICATION_KIND.PlanRenewed,
-          params: { plan: after.planId, period: after.period, periodEnd: dayOf(after.periodEnd) },
+          params: {
+            plan: after.planId,
+            period: after.period,
+            periodEnd: dayOf(after.periodEnd),
+            ...(discount !== null && { discount })
+          },
           key: `billing-renewed-${after.id}-${dayOf(after.periodEnd)}`
         }
       }

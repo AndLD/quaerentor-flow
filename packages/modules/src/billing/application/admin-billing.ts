@@ -1,6 +1,5 @@
 import {
   type AdminBillingEvent,
-  type AdminDiscount,
   type AdminPayment,
   type AdminSubscription,
   BILLING_EVENTS_SHOWN,
@@ -23,6 +22,7 @@ import {
   MONTHS_OF_A_YEAR
 } from '@quaerentor/contracts'
 import { failed, type Result, succeeded } from '@quaerentor/kernel'
+import type { HeldDiscount } from './subscription-discounts.js'
 
 /** The token of `AdminBilling` among the providers. */
 export const ADMIN_BILLING = Symbol('AdminBilling')
@@ -49,7 +49,8 @@ export interface SubscriptionRecord {
   readonly period: PlanPeriod
   readonly state: SubscriptionState
   readonly price: Money
-  readonly discount: AdminDiscount | null
+  /** The discount it runs under, with what it takes off each discounted payment. */
+  readonly discount: HeldDiscount | null
   readonly periodEnd: Date | null
   readonly next: { readonly planId: string; readonly period: PlanPeriod; readonly price: Money } | null
   readonly startedAt: Date
@@ -116,6 +117,8 @@ export interface HeldRecord {
   readonly state: SubscriptionState
   readonly period: PlanPeriod
   readonly price: Money
+  /** The discount it runs under: the payments it takes off, that the income of a month counts without. */
+  readonly discount: HeldDiscount | null
 }
 
 /** Where the admins' page reads the billing from: only reads, and nothing that the gateway holds secret. */
@@ -150,17 +153,25 @@ const userFilterOf = (user: string | undefined): { user: UserFilter } | Record<s
  * The next payment of a subscription: the price it pays (the waiting smaller plan's, when there is one), on the day its paid period ends. Nothing for
  * one that is not active: a renewal that failed is tried again by the gateway on days of its own, and an ending or an ended one pays nothing more.
  */
-const nextPaymentOf = (record: SubscriptionRecord): AdminSubscription['nextPayment'] =>
-  record.state === SUBSCRIPTION_STATE.Active
-    ? { ...(record.next?.price ?? record.price), at: record.periodEnd?.toISOString() ?? null }
-    : null
+const nextPaymentOf = (record: SubscriptionRecord): AdminSubscription['nextPayment'] => {
+  if (record.state !== SUBSCRIPTION_STATE.Active) return null
+  const at = record.periodEnd?.toISOString() ?? null
+  if (record.next !== null) return { ...record.next.price, at }
+  // A discount that still runs takes its share off the payment that comes
+  const { amountCents, currency } = record.price
+  return { amountCents: amountCents - (record.discount?.offCents ?? 0), currency, at }
+}
 
-const subscriptionOf = (record: SubscriptionRecord): AdminSubscription => ({
+const subscriptionOf = ({ discount, ...record }: SubscriptionRecord): AdminSubscription => ({
   ...record,
+  discount:
+    discount === null
+      ? null
+      : { code: discount.code, kind: discount.kind, value: discount.value, paymentsLeft: discount.paymentsLeft },
   periodEnd: record.periodEnd?.toISOString() ?? null,
   startedAt: record.startedAt.toISOString(),
   endedAt: record.endedAt?.toISOString() ?? null,
-  nextPayment: nextPaymentOf(record)
+  nextPayment: nextPaymentOf({ ...record, discount })
 })
 
 const eventOf = (record: EventRecord): AdminBillingEvent => ({
@@ -188,7 +199,7 @@ const paymentOf = (record: PaymentRecord): AdminPayment => ({
 /**
  * The three totals of the live mode (task 17.8). The paying users are those who hold a plan by a subscription, an ending one included, since it is paid
  * to the end of its period. The income expected of a month is the price held of each subscription that will renew (an active one, and one whose renewal
- * failed and is tried again), a yearly one by a twelfth, and not the ending ones; only the prices in the service's currency are added. The renewals that
+ * failed and is tried again) less the discount it still runs under, a yearly one by a twelfth, and not the ending ones; only the prices in the service's currency are added. The renewals that
  * failed and are tried again are the open failed payments. A plan an admin gave and a trial are no subscription, so they count nowhere.
  */
 export function totalsOf(held: readonly HeldRecord[]): BillingTotals {
@@ -196,11 +207,10 @@ export function totalsOf(held: readonly HeldRecord[]): BillingTotals {
     ({ state, price }) =>
       price.currency === PRICE_CURRENCY && (state === SUBSCRIPTION_STATE.Active || state === SUBSCRIPTION_STATE.PastDue)
   )
-  const income = renewing.reduce(
-    (sum, { period, price }) =>
-      sum + (period === PLAN_PERIOD.Year ? price.amountCents / MONTHS_OF_A_YEAR : price.amountCents),
-    0
-  )
+  const income = renewing.reduce((sum, { period, price, discount }) => {
+    const pays = price.amountCents - (discount?.offCents ?? 0)
+    return sum + (period === PLAN_PERIOD.Year ? pays / MONTHS_OF_A_YEAR : pays)
+  }, 0)
   return {
     payingUsers: new Set(held.flatMap(({ userId }) => (userId === null ? [] : [userId]))).size,
     monthlyIncome: { amountCents: Math.round(income), currency: PRICE_CURRENCY },

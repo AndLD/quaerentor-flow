@@ -69,6 +69,8 @@ export interface BillingUnit {
    * the payment; nothing when the checkout held none, or when it was confirmed before (task 17.5).
    */
   confirmPromoUse(checkoutId: string, subscriptionId: string, mode: PaymentMode, at: Date): Promise<void>
+  /** The code of the promo code that a subscription still runs under, at the time of a payment; nothing when it runs under none (task 17.8's notice of a renewal). */
+  discountCodeOf(subscriptionId: string): Promise<string | null>
   /** Whether an account is there and not being deleted. */
   accountOpen(userId: string): Promise<boolean>
   /** Writes a payment the gateway told of, once: nothing when its event, or its transaction with the same result, was written before. */

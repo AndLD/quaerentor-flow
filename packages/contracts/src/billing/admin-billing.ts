@@ -34,7 +34,7 @@ export const DISCOUNT_KIND = { Percent: 'percent', Amount: 'amount', FreeMonths:
 export const discountKindSchema = z.enum([DISCOUNT_KIND.Percent, DISCOUNT_KIND.Amount, DISCOUNT_KIND.FreeMonths])
 
 /**
- * The discount a subscription runs under, as an admin reads it (the place of the promo codes of task 17.5: a subscription has none until they give one).
+ * The discount a subscription runs under, as an admin reads it (the promo code its checkout used, task 17.5, while it still takes something off).
  * `value` is percent points, cents or months by the kind; `paymentsLeft` is how many payments it still takes off, nothing when it takes off every one.
  */
 export const adminDiscountSchema = z.strictObject({
@@ -205,7 +205,7 @@ export type PaymentList = z.infer<typeof paymentListSchema>
 /**
  * The three totals at the top of the page, of the live mode alone (a test payment, a plan an admin gave and a trial count nowhere): the users who pay
  * (a subscription that holds a plan, an ending one included, since it is paid to the end of its period), the income expected of a month (the price held
- * of each subscription that will renew, a yearly one by a twelfth, the ending ones left out; a discount that is running, once promo codes give one, is
+ * of each subscription that will renew, a yearly one by a twelfth, the ending ones left out; the discount that a subscription still runs under is
  * taken off), and the renewals that failed and are tried again.
  */
 export const billingTotalsSchema = z.strictObject({

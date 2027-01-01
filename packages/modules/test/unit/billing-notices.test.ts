@@ -147,6 +147,20 @@ describe('the notices of the events, once each (task 17.8)', () => {
     expect(told.kinds()).toEqual([NOTIFICATION_KIND.PaymentFailed, NOTIFICATION_KIND.PlanRenewed])
   })
 
+  it('names the code of the discount a renewal was taken under (task 17.5), and none when the subscription runs under none', async () => {
+    const { fake, store, told, deliver, buy } = setup()
+    const id = await buy()
+    const [held] = await store.heldBy(ANN.id)
+    expect(held?.id).toBeDefined()
+    store.discountCodes.set(held?.id ?? '', 'SPRING')
+
+    await deliver(fake.happen(id, GATEWAY_EVENT.Paid))
+    store.discountCodes.clear()
+    await deliver(fake.happen(id, GATEWAY_EVENT.Paid))
+
+    expect(told.notices.map(({ notice }) => notice.params?.['discount'])).toEqual(['SPRING', undefined])
+  })
+
   it('tells a renewal of an active plan, and the end when the tries run out', async () => {
     const { fake, told, deliver, buy } = setup()
     const id = await buy()

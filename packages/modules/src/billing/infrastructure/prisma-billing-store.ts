@@ -15,6 +15,7 @@ import type { StoredPayment } from '../application/billing-payments.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
 import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
 import { followPlan } from './plan-sources.js'
+import { discountsOf } from './prisma-subscription-discounts.js'
 
 type Transaction = Prisma.TransactionClient
 
@@ -136,6 +137,30 @@ class PrismaBillingUnit implements BillingUnit {
       where: { id: checkoutId, state: 'reserved' },
       data: { state: 'used', subscriptionId, mode, usedAt: at }
     })
+  }
+
+  async discountCodeOf(subscriptionId: string): Promise<string | null> {
+    const row = await this.transaction.subscription.findUnique({
+      where: { id: subscriptionId },
+      select: {
+        id: true,
+        gateway: true,
+        gatewaySubscriptionId: true,
+        mode: true,
+        period: true,
+        price: { select: { amountCents: true } }
+      }
+    })
+    if (row === null) return null
+    const found = await discountsOf(this.transaction, [
+      {
+        ...row,
+        mode: row.mode as PaymentMode,
+        period: row.period as PlanPeriod,
+        priceCents: row.price.amountCents
+      }
+    ])
+    return found.get(subscriptionId)?.code ?? null
   }
 
   async accountOpen(userId: string): Promise<boolean> {

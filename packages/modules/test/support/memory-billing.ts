@@ -33,6 +33,8 @@ export class MemoryBilling implements BillingStore {
   readonly payments: StoredPayment[] = []
   readonly plans = new Map<string, string>()
   /** The promo uses that payments confirmed, by checkout (task 17.5). */
+  /** The code of the discount each subscription (by its id) still runs under, which a test sets. */
+  readonly discountCodes = new Map<string, string>()
   readonly promoConfirmed = new Map<string, { subscriptionId: string; mode: PaymentMode; at: Date }>()
   /** The promo codes whose uses the payments confirm, when a test holds them (task 17.5). */
   promos: MemoryPromos | null = null
@@ -166,6 +168,7 @@ export class MemoryBilling implements BillingStore {
         if (!confirmed.has(checkoutId)) confirmed.set(checkoutId, { subscriptionId, mode, at })
         return Promise.resolve()
       },
+      discountCodeOf: (subscriptionId) => Promise.resolve(this.discountCodes.get(subscriptionId) ?? null),
       accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
       followPlan: (userId, at) => {
         plans.set(userId, this.planHeld(userId, at, subscriptions))

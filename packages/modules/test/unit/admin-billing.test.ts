@@ -237,6 +237,17 @@ describe('the next payment, the user of a search and the payments (task 17.8)', 
     expect(subscriptions[1]?.next).toEqual(waiting)
   })
 
+  it('takes the discount that still runs off the next payment, gives the page the discount without what it takes off, and leaves a waiting plan’s price whole', async () => {
+    const running = { code: 'SPRING', kind: 'percent' as const, value: 25, paymentsLeft: 2, offCents: 75 }
+    const waiting = { planId: 'plus', period: 'month' as const, price: { amountCents: 100, currency: 'USD' } }
+    const store = new Store([record(1, { discount: running }), record(2, { discount: running, next: waiting })])
+
+    const { subscriptions } = await new AdminBilling(store).search({ mode: 'test' })
+
+    expect(subscriptions.map(({ nextPayment }) => nextPayment?.amountCents)).toEqual([225, 100])
+    expect(subscriptions[0]?.discount).toEqual({ code: 'SPRING', kind: 'percent', value: 25, paymentsLeft: 2 })
+  })
+
   it('takes a user of a search for an id when it is one, and else for a part of an email', async () => {
     const store = new Store()
     const billing = new AdminBilling(store)
@@ -314,12 +325,14 @@ describe('the totals of the live mode (task 17.8)', () => {
     state: HeldRecord['state'],
     period: HeldRecord['period'],
     amountCents: number,
-    currency = 'USD'
+    currency = 'USD',
+    offCents = 0
   ): HeldRecord => ({
     userId,
     state,
     period,
-    price: { amountCents, currency }
+    price: { amountCents, currency },
+    discount: offCents === 0 ? null : { code: 'SPRING', kind: 'percent', value: 10, paymentsLeft: null, offCents }
   })
 
   it('counts the users who pay, the income of a month with a yearly price by a twelfth and the ending ones left out, and the failed renewals', () => {
@@ -336,6 +349,21 @@ describe('the totals of the live mode (task 17.8)', () => {
       // 300 + 4200 / 12 + 700 (the renewal that failed is tried again, so it is expected); the two ending ones are not
       monthlyIncome: { amountCents: 1350, currency: 'USD' },
       failedOpen: 1
+    })
+  })
+
+  it('takes the discount that still runs off the income, a yearly one by its twelfth, and counts a discounted user as paying', () => {
+    const totals = totalsOf([
+      held('a', 'active', 'month', 1000, 'USD', 250),
+      held('b', 'active', 'year', 12000, 'USD', 2400),
+      held('c', 'ending', 'month', 1000, 'USD', 250)
+    ])
+
+    expect(totals).toEqual({
+      payingUsers: 3,
+      // 1000 - 250 + (12000 - 2400) / 12; the ending one, discounted or not, is left out
+      monthlyIncome: { amountCents: 1550, currency: 'USD' },
+      failedOpen: 0
     })
   })
 

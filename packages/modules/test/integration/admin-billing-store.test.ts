@@ -402,6 +402,78 @@ describe('the payments the admins read, and the totals of the live mode (task 17
     })
   })
 
+  it('reads the discount a subscription runs under from its promo code (task 17.5): listed, taken off the next payment and the income, and gone with its last payment', async () => {
+    await hold(cy, 'live', 'live_cy', 'active', 'month', priceId)
+    const { id: subscriptionId } = await database.subscription.findUniqueOrThrow({
+      where: { gateway_gatewaySubscriptionId: { gateway: 'creem', gatewaySubscriptionId: 'live_cy' } }
+    })
+    const income = async (): Promise<number> => (await billing.totals()).monthlyIncome.amountCents
+    const mine = async (): Promise<{ discount: unknown; next: number | undefined }> => {
+      const [found] = (await billing.search({ mode: 'live', user: cy })).subscriptions
+      return { discount: found?.discount, next: found?.nextPayment?.amountCents }
+    }
+    const codeOf = (): Promise<string | null> => store.transaction((unit) => unit.discountCodeOf(subscriptionId))
+    const before = await income()
+    expect(await mine()).toEqual({ discount: null, next: 300 })
+    expect(await codeOf()).toBeNull()
+
+    const code = await database.promoCode.create({
+      data: {
+        id: randomUUID(),
+        code: 'SPRING',
+        kind: 'percent',
+        value: 20,
+        span: 'payments',
+        payments: 3,
+        createdAt: at(-60)
+      }
+    })
+    await database.promoUse.create({
+      data: {
+        id: randomUUID(),
+        codeId: code.id,
+        userId: cy,
+        state: 'used',
+        reservedUntil: at(-10),
+        subscriptionId,
+        mode: 'live',
+        createdAt: at(-20),
+        usedAt: at(0)
+      }
+    })
+
+    // 20% of $3 is 60 cents off each of the three payments
+    expect(await mine()).toEqual({
+      discount: { code: 'SPRING', kind: 'percent', value: 20, paymentsLeft: 3 },
+      next: 240
+    })
+    expect(await income()).toBe(before - 60)
+    expect(await codeOf()).toBe('SPRING')
+
+    // A payment of the subscription since the checkout counts, and so does not one before it, of the other mode, a failed one or a bigger plan's difference
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, reason: 'first', occurredAt: at(-15) }))
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, occurredAt: at(-40) }))
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, mode: 'test', occurredAt: at(2) }))
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, result: 'failed', occurredAt: at(3) }))
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, reason: 'difference', occurredAt: at(4) }))
+    expect((await mine()).discount).toMatchObject({ paymentsLeft: 2 })
+
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, occurredAt: at(5) }))
+    await keep(payment({ gatewaySubscriptionId: 'live_cy', userId: cy, occurredAt: at(6) }))
+
+    expect(await mine()).toEqual({ discount: null, next: 300 })
+    expect(await income()).toBe(before)
+    expect(await codeOf()).toBeNull()
+  })
+
+  it('lists no discount for a subscription whose checkout used no code, or a code that has not been confirmed', async () => {
+    const found = await billing.search({ mode: 'live', user: ann })
+
+    expect(found.subscriptions.length).toBeGreaterThan(0)
+    expect(found.subscriptions.map(({ discount }) => discount)).toEqual(found.subscriptions.map(() => null))
+    expect(await store.transaction((unit) => unit.discountCodeOf(randomUUID()))).toBeNull()
+  })
+
   it('fills the payments from the events stored before, with no amount and no reason, once for each event that was applied', async () => {
     const sql = readFileSync(
       new URL('../../prisma/migrations/20270117120000_billing_payments/migration.sql', import.meta.url),

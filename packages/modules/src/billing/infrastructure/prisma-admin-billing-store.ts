@@ -1,6 +1,7 @@
 import type { PaymentMode, PaymentResult, PaymentReason, PlanPeriod, SubscriptionState } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
+import { type DiscountedSubscription, discountsOf } from './prisma-subscription-discounts.js'
 import type {
   AdminBillingStore,
   EventRecord,
@@ -33,7 +34,7 @@ const recordOf = (row: SubscriptionWithNames): SubscriptionRecord => ({
   period: row.period as PlanPeriod,
   state: row.state as SubscriptionState,
   price: row.price,
-  // The promo codes of task 17.5 read the discount a subscription runs under here; until then none does
+  // The discount it runs under is read by the store, for a page of rows at once
   discount: null,
   periodEnd: row.periodEnd,
   next: row.nextPrice && {
@@ -44,6 +45,16 @@ const recordOf = (row: SubscriptionWithNames): SubscriptionRecord => ({
   startedAt: row.startedAt,
   endedAt: row.endedAt,
   endReason: row.endReason
+})
+
+/** What the discount of a subscription needs of its row. */
+const discountedOf = (row: SubscriptionWithNames): DiscountedSubscription => ({
+  id: row.id,
+  gateway: row.gateway,
+  gatewaySubscriptionId: row.gatewaySubscriptionId,
+  mode: row.mode as PaymentMode,
+  period: row.period as PlanPeriod,
+  priceCents: row.price.amountCents
 })
 
 /** The rows of a user: by their id, or by a part of their email without regard to the case. */
@@ -83,7 +94,13 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
       orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
       take: most
     })
-    return rows.map(recordOf)
+    return this.recordsOf(rows)
+  }
+
+  /** The rows as records, each with the discount it runs under. */
+  private async recordsOf(rows: readonly SubscriptionWithNames[]): Promise<readonly SubscriptionRecord[]> {
+    const discounts = await discountsOf(this.database, rows.map(discountedOf))
+    return rows.map((row) => ({ ...recordOf(row), discount: discounts.get(row.id) ?? null }))
   }
 
   async searchPayments(query: PaymentQuery, most: number): Promise<readonly PaymentRecord[]> {
@@ -123,13 +140,26 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
   async held(mode: PaymentMode): Promise<readonly HeldRecord[]> {
     const rows = await this.database.subscription.findMany({
       where: { mode, state: { not: 'ended' } },
-      select: { userId: true, state: true, period: true, price: { select: { amountCents: true, currency: true } } }
+      select: {
+        id: true,
+        gateway: true,
+        gatewaySubscriptionId: true,
+        userId: true,
+        state: true,
+        period: true,
+        price: { select: { amountCents: true, currency: true } }
+      }
     })
+    const discounts = await discountsOf(
+      this.database,
+      rows.map((row) => ({ ...row, mode, period: row.period as PlanPeriod, priceCents: row.price.amountCents }))
+    )
     return rows.map((row) => ({
       userId: row.userId,
       state: row.state as SubscriptionState,
       period: row.period as PlanPeriod,
-      price: row.price
+      price: row.price,
+      discount: discounts.get(row.id) ?? null
     }))
   }
 
@@ -143,7 +173,7 @@ export class PrismaAdminBillingStore implements AdminBillingStore {
       include: SUBSCRIPTION_READ,
       orderBy: [{ startedAt: 'desc' }, { id: 'desc' }]
     })
-    return rows.map(recordOf)
+    return this.recordsOf(rows)
   }
 
   async eventsOf(

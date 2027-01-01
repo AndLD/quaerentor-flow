@@ -50,10 +50,11 @@ WHERE e."kind" IN ('paid', 'paymentFailed', 'refunded', 'disputed')
   AND e."handled_at" IS NOT NULL
   AND e."outcome" = 'applied';
 
+-- After the promo codes' permission when that migration has run (it stands right after `buying.manage`), else right after `buying.manage`
 UPDATE "roles"
-SET "permissions" = "permissions"[1:array_position("permissions", 'buying.manage')]
+SET "permissions" = "permissions"[1:COALESCE(array_position("permissions", 'promos.manage'), array_position("permissions", 'buying.manage'))]
     || ARRAY['billing.view']
-    || "permissions"[array_position("permissions", 'buying.manage') + 1:]
+    || "permissions"[COALESCE(array_position("permissions", 'promos.manage'), array_position("permissions", 'buying.manage')) + 1:]
 WHERE "id" = '00000000-0000-4000-8000-000000000001'
   AND NOT ("permissions" @> ARRAY['billing.view'])
   AND 'buying.manage' = ANY ("permissions");

@@ -28,7 +28,7 @@ import {
   type EventOutcome
 } from './billing-store.js'
 import { paymentOf } from './billing-payments.js'
-import { type BillingNotice, NO_NOTICES, noticesOf, type SubscriptionNotices } from './billing-notices.js'
+import { type BillingNotice, isRenewal, NO_NOTICES, noticesOf, type SubscriptionNotices } from './billing-notices.js'
 import type { BuyingSwitch } from './buying-switch.js'
 import {
   CANCEL_WHEN,
@@ -455,11 +455,13 @@ export class Subscriptions {
     if (paid && told.checkoutId !== null)
       await unit.confirmPromoUse(told.checkoutId, next.id, event.mode, event.occurredAt)
     await this.followPlan(unit, next.userId)
+    // The discount a renewal was taken under, read before its own payment is written, which would count against the discount
+    const discount = known !== null && isRenewal(known, next, event) ? await unit.discountCodeOf(next.id) : null
     const payment = paymentOf(event, known, next, this.gateway.name, this.newId())
     if (payment !== null) await unit.savePayment(payment)
     // Nobody whose account is being deleted or erased is told of the end of a plan they asked to end
     if (known !== null && next.userId !== null && (await unit.accountOpen(next.userId))) {
-      notices.push(...noticesOf(known, next, event))
+      notices.push(...noticesOf(known, next, event, discount))
     }
     // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
     if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
