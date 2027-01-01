@@ -146,3 +146,78 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 09:44 — step 3 started
 - **Unit:** 17.2
 - **Executor:** session · **Worker:** `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a` (f3-r2-17-2) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2027-01-01 11:04 — step 3 ended: partial
+- **Unit:** 17.2
+- **Result:** merged by #939 as 53673c0d; the 21 checks green, the tree on `develop` the same as the branch's. The plans and their prices are configuration, with a page of the admin area and the public list
+- **Not verified:** a price made at the gateway (the adapter of 17.3), and the French, German and Polish texts by a native reader
+- **Left by the worker, with no issue yet:** the name of a plan an admin types shows only in the admin area and the billing pages; the notice of 30 days before a change of price is the admin's to send
+
+### 2027-01-01 11:04 — decision D1: 17.2 is merged before 17.1, and 17.3 starts on what is proved
+- **Changes** the choice of 09:44. 17.2 took no file of 17.1's branch, and what is left to prove there touches no price, so it waits for nothing
+- **17.3** needs 17.2 by its file. It builds the port, the tables, the webhooks, the switch of buying, the countries and the checkout now; what rests on the owner's test payments stays behind the adapter, is listed in its log, and it is not merged before 17.1's answers · **Decided by:** orchestrator
+
+### 2027-01-01 11:05 — step 3 started
+- **Unit:** 17.10
+- **Executor:** session · **Worker:** `local_1a06a328-8df5-413d-8b3d-9ceed63e2b53` (f3-r3-17-10) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2027-01-01 11:06 — step 3 started
+- **Unit:** 17.3
+- **Executor:** session · **Worker:** `local_96293605-7335-4a1c-9275-99275907befe` (f3-r3-17-3) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 5 SP
+
+### 2027-01-01 11:22 — decision D0: the first scheduled run on `0.2.17` is good
+- **Seen on production:** the run of 11:12 published at 11:14; five services healthy for two hours; no error line of the runner; both legal texts of 2027-01-01 accepted once
+- **Not seen yet:** a site watch on `0.2.17`, whose step reads the copy of the alarm switches. GitHub starts the watch every four to eight hours, though its schedule says every five minutes; the last was at 05:06, before the release · **Decided by:** orchestrator
+
+### 2027-01-01 11:25 — decision D1: I-250 is done, and the contact form waits for its words in the privacy policy
+- **I-250:** its last part merged by #940 as bad0e724, the 21 checks green, the trees the same
+- **17.10 built:** its form takes a name, an email and a message, and the privacy policy does not name it. The card is hidden by default and its form then answers 404, so `0.3.0` may carry it. The text goes to [17.11](../phases/phase-17-payments/17.11.md), which writes a new version of the policy anyway; no admin shows the card before that version is on production · **Decided by:** orchestrator
+
+### 2027-01-01 12:20 — decision D1: nothing of `0.3.0` waits for the test payments
+- **By the owner:** "why do you wait for me to test payments? Can you test them on your own. I want to test just in production, when 0.3.0 release deployed"
+- **Why not by an agent:** a card number on a page of the gateway is not typed by an agent, a published test card neither
+- **Choice:** 17.1 closes with what is proved; 17.3 is merged when it is ready, by the gateway's documentation and, in doubt, by what is safest for the buyer. The open answers are proved by the owner's payments on the page of test payments ([17.15](../phases/phase-17-payments/17.15.md)) after the deployment, and are a condition of the opening of buying ([17.13](../phases/phase-17-payments/17.13.md))
+- **The risk:** an answer that differs from the documentation is found after `0.3.0` and mended in a later release. No buyer meets it, since buying is closed
+- **Replaces** the waiting in the choices of 09:44 and 11:04 · **Decided by:** owner (the tests on production), orchestrator (the order)
+
+### 2027-01-01 12:57 — decision D0: the site watch on GitHub reads the alarm switches
+- **Seen:** its first run on `0.2.17` (12:56, green) found the site answering and has the step "The copy of the switches is -", as [the migration note](../../migrations/0.2.17.md) asks. Nothing is left of the look at `0.2.17` · **Decided by:** orchestrator
+
+### 2027-01-01 13:00 — step 3 ended: partial
+- **Unit:** 17.1
+- **Result:** merged by #938 as be29e8a5; the 21 checks green, the trees the same. The gateway's store is a file that makes itself again with no change; the lowest price, the languages and the field for a discount are proved
+- **Not verified:** everything that needs a subscription, moved to 17.15 and 17.13 by the owner's word. Neither the gateway's command line nor its API makes one without a card
+- **For the next units:** 17.5 binds each code made at the gateway to its product and limits its uses; 17.15 uses the daily products of `creem.test-only.catalog.json` to see a renewal within a day
+
+### 2027-01-01 13:21 — step 3 ended: partial
+- **Unit:** 17.10
+- **Result:** merged by #943 as 30ef49fe; the 21 checks green, the trees the same. The card "Contact sales" is hidden, and stays so until the privacy policy names its form (17.11)
+- **Not verified:** the French, German, Polish and Russian texts by a native reader
+- **For the next units:** it lets an admin write any plan of the catalog on a user, while 17.3 makes the plan follow the subscriptions; 17.6 makes one rule of the two
+- **Left by the worker, with no issue yet:** no notice tells an admin of a new request; the page Plans is the only place
+
+### 2027-01-01 13:50 — step 3 ended: partial
+- **Unit:** 17.3
+- **Result:** merged by #942 as 5d53682c; the 21 checks green, the trees the same. The port with two adapters, the webhook, the states of a subscription, the switch of buying and the checkout
+- **Not verified:** every answer of the gateway that needs a payment (its log lists the places; 17.15, 17.13). The payloads of the tests are from the gateway's documentation and say so
+
+### 2027-01-01 13:53 — step 3 started
+- **Unit:** 17.6
+- **Executor:** session · **Worker:** `local_4c0d962a-d9bf-41e3-b595-15dc9e9c0745` (f3-r4-17-6) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+- **It begins before its row,** since it makes the one rule of a user's plan (a subscription, a plan given by an admin, then the trial of 17.4), which 17.4 takes from it. The others of the row begin at 14:11, when the 5-hour limit of the usage (88%) is new
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.4
+- **Executor:** session · **Worker:** `local_b37218ac-cb60-46e9-9b36-0a067e282b8b` (f3-r4-17-4) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.5
+- **Executor:** session · **Worker:** `local_ed899573-5302-4356-82e9-e8c52f6350e0` (f3-r4-17-5) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.7
+- **Executor:** session · **Worker:** `local_94712191-a4f8-42c4-abef-880716df45e2` (f3-r4-17-7) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.12
+- **Executor:** session · **Worker:** `local_19a16eca-ed0e-464f-808a-c8b4abd2e119` (f3-r4-17-12) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
