@@ -208,6 +208,57 @@ describe('the promo codes in the store (task 17.5)', () => {
     expect((await promos.list()).codes.find(({ code }) => code === 'KEPT')).toMatchObject({ uses: 1, state: 'used_up' })
   })
 
+  it('changes each thing that may change, finds no code that is not there, and gives back a use only while it is held', async () => {
+    const store = new PrismaPromoStore(database)
+    const made = await promos.create(codeOf({ code: 'CHANGEME' }), admin)
+    if (!made.ok) throw new Error('not made')
+    const ends = '2027-05-01T10:00:00.000Z'
+    expect(await store.change(made.value.id, { expiresAt: ends }, now)).toMatchObject({ expiresAt: new Date(ends) })
+    expect(
+      await store.change(made.value.id, { expiresAt: null, maxUses: 7, note: 'n', active: false }, now)
+    ).toMatchObject({
+      expiresAt: null,
+      maxUses: 7,
+      note: 'n',
+      active: false
+    })
+    expect(await store.change(randomUUID(), { active: true }, now)).toBeNull()
+    expect(await store.byCode('NO-SUCH-CODE')).toBeNull()
+
+    await promos.change(made.value.id, { active: true })
+    const buyer = await person()
+    expect((await checkout(buyer, 'changeme')).ok).toBe(true)
+    const held = fake.checkoutIds().at(-1) ?? ''
+    await pay(held)
+    // A use that is paid is not given back
+    await store.release(held)
+    expect(await database.promoUse.findUnique({ where: { id: held } })).toMatchObject({ state: 'used' })
+    expect(await store.usedBy(randomUUID())).toBeNull()
+  })
+
+  it('counts the hold of an erased account as a holder of its own, and a use with no subscription left as none', async () => {
+    const store = new PrismaPromoStore(database)
+    const made = await promos.create(codeOf({ code: 'ERASED', maxUses: 2 }), admin)
+    if (!made.ok) throw new Error('not made')
+    const [gone, other] = [await person(), await person()] as const
+    expect((await checkout(gone, 'erased')).ok).toBe(true)
+    await database.billingCheckout.deleteMany({ where: { userId: gone.id } })
+    await database.user.delete({ where: { id: gone.id } })
+    expect((await promos.list()).codes.find(({ code }) => code === 'ERASED')).toMatchObject({ reserved: 1 })
+    // One use is held by the erased account's checkout, one left for another
+    expect((await checkout(other, 'erased')).ok).toBe(true)
+    const third = await person()
+    expect(await checkout(third, 'erased')).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
+
+    const use = await database.promoUse.findFirstOrThrow({ where: { userId: other.id, codeId: made.value.id } })
+    const missing = randomUUID()
+    await database.promoUse.update({
+      where: { id: use.id },
+      data: { state: 'used', mode: 'test', usedAt: now, subscriptionId: missing }
+    })
+    expect(await store.usedBy(missing)).toBeNull()
+  })
+
   function later(ms: number): void {
     now = new Date(now.getTime() + ms)
   }

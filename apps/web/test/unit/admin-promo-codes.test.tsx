@@ -224,6 +224,45 @@ describe('the page of the promo codes (task 17.5)', () => {
     expect(screen.getByRole('textbox', { name: /^Code/ })).toHaveValue('spring')
   })
 
+  it('names a code whose maker’s account is gone by a dash, and says what is wrong with a name, a number of payments or a number of uses', () => {
+    const asked = stubApi({})
+    renderIn('en', <PromoCodesPanel initial={{ codes: [code({ createdBy: null })] }} timeZone={ZONE} />)
+    expect(screen.getByTestId('promo-SPRING')).toHaveTextContent('Made by —')
+
+    fireEvent.change(screen.getByRole('textbox', { name: /^Code/ }), { target: { value: 'x' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /^Percent off/ }), { target: { value: '10' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'It applies to' }), {
+      target: { value: PROMO_SPAN.Payments }
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Number of payments (2 or more)' }), {
+      target: { value: '1' }
+    })
+    fireEvent.change(screen.getByRole('textbox', { name: /^Number of uses/ }), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Make the code' }))
+
+    expect(screen.getByRole('textbox', { name: /^Code/ })).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('textbox', { name: 'Number of payments (2 or more)' })).toHaveAttribute(
+      'aria-invalid',
+      'true'
+    )
+    expect(asked).toEqual([])
+  })
+
+  it('says what a refusal of the switch was, and keeps the state it had', async () => {
+    stubApi({
+      'PUT /api/admin/promo-codes/00000000-0000-4000-8000-000000000001': () => refusal(API_ERROR_CODE.NotFound, 404)
+    })
+    renderIn(
+      'en',
+      <PromoCodesPanel initial={{ codes: [code({ active: false, state: PROMO_STATE.Disabled })] }} timeZone={ZONE} />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch on' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByTestId('promo-state-SPRING')).toHaveTextContent('Switched off')
+  })
+
   it('switches a code off and on again', async () => {
     const asked = stubApi({
       'PUT /api/admin/promo-codes/00000000-0000-4000-8000-000000000001': () =>

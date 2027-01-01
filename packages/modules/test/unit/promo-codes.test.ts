@@ -12,10 +12,12 @@ import {
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
 import {
+  MOST_MISSES_IN_ALL,
   MOST_MISSES_PER_USER,
   MISS_WINDOW_MS,
   PROMO_REFUSAL,
-  PromoCodes
+  PromoCodes,
+  PromoGuessLimit
 } from '../../src/billing/application/promo-codes.js'
 import { PROMO_HOLD_GRACE_MS, PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
 import { BILLING_REFUSAL, type BillingRefusal, Subscriptions } from '../../src/billing/application/subscriptions.js'
@@ -400,6 +402,54 @@ describe('the limits and the edges of the promo codes (review of 17.5)', () => {
     later(PROMO_RESERVATION_MS + 1000)
     // The discount has ended at the gateway, and the use is still held
     expect(await buy(BOB, 'SPRING', false)).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
+  })
+})
+
+describe('the limit on guessing promo codes, by itself (review of 17.5)', () => {
+  it('counts the tries of each user alone, forgets them with the window, and takes back nothing from a user who has none', () => {
+    const limit = new PromoGuessLimit()
+    limit.forgive('nobody', 0)
+    for (let each = 0; each < MOST_MISSES_PER_USER; each += 1) limit.miss('ann', each)
+    expect(limit.allows('ann', 10)).toBe(false)
+    expect(limit.allows('bob', 10)).toBe(true)
+    limit.forgive('ann', 10)
+    expect(limit.allows('ann', 10)).toBe(true)
+    limit.miss('ann', 11)
+    expect(limit.allows('ann', 11 + MISS_WINDOW_MS)).toBe(true)
+  })
+
+  it('stops all users together after the most wrong codes, and keeps its memory bounded', () => {
+    const limit = new PromoGuessLimit()
+    for (let each = 0; each < MOST_MISSES_IN_ALL; each += 1) limit.miss(`user-${String(each)}`, each)
+    expect(limit.allows('someone-new', 1000)).toBe(false)
+    expect(limit.allows('someone-new', 1000 + MISS_WINDOW_MS)).toBe(true)
+    const many = new PromoGuessLimit()
+    for (let each = 0; each < 10_050; each += 1) many.miss(`user-${String(each)}`, each * MISS_WINDOW_MS)
+    expect(many.allows('user-0', 10_050 * MISS_WINDOW_MS)).toBe(true)
+  })
+})
+
+describe('what an admin makes and a code that goes away (review of 17.5)', () => {
+  it('keeps the end of a code that was made with one, and lists it as it is', async () => {
+    const { promos, make } = setup()
+    const made = await make({ expiresAt: '2027-03-01T10:00:00.000Z', maxUses: 2, note: 'kept' })
+    expect(made).toMatchObject({ expiresAt: '2027-03-01T10:00:00.000Z', maxUses: 2, note: 'kept' })
+    expect((await promos.change(made.id, { expiresAt: null, maxUses: null }))?.expiresAt).toBeNull()
+  })
+
+  it('refuses a code that was taken away between its lookup and its hold', async () => {
+    const { promos, promoStore, make } = setup()
+    const { id } = await make()
+    const lookup = promoStore.byCode.bind(promoStore)
+    promoStore.byCode = async (name) => {
+      const found = await lookup(name)
+      promoStore.codes.delete(id)
+      return found
+    }
+    expect(await promos.check(ANN.id, 'SPRING', { period: PLAN_PERIOD.Month, amountCents: 300 })).toEqual({
+      ok: false,
+      error: PROMO_REFUSAL.Invalid
+    })
   })
 })
 

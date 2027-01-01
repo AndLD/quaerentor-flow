@@ -14,7 +14,7 @@ import { promoRefusal } from './promo-refusal.js'
 export class PromoController {
   constructor(
     @Inject(PROMO_CODES) private readonly promos: PromoCodes,
-    @Inject(PLAN_CATALOG) private readonly catalog: Pick<PlanCatalog, 'currentPrice'>
+    @Inject(PLAN_CATALOG) private readonly catalog: PlanCatalog
   ) {}
 
   @Post('promo-code')
