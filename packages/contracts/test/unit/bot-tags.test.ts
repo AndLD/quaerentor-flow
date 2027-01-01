@@ -52,13 +52,24 @@ describe('the public profile of a bot (task 25.1)', () => {
       coverColor: 'teal'
     })
     expect(updateBotProfileSchema.safeParse({ coverColor: null }).success).toBe(true)
+    // The channels shown on the page are the whole set that is on, each a destination of the bot with a name and a link that the owner typed (I-243)
+    expect(updateBotProfileSchema.safeParse({ channels: [] }).success).toBe(true)
+    expect(
+      updateBotProfileSchema.parse({
+        channels: [{ destinationId: 'club', name: ' The club ', link: ' https://t.me/+AbCdEf123456 ' }]
+      })
+    ).toEqual({ channels: [{ destinationId: 'club', name: 'The club', link: 'https://t.me/+AbCdEf123456' }] })
     for (const body of [
       {},
       { coverColor: 'pink-ish' },
       { blockedReason: 'x' },
       { review: 'approved' },
       { description: 'x'.repeat(1001) },
-      { autoUpdate: 'yes' }
+      { autoUpdate: 'yes' },
+      { channels: [{ destinationId: 'main', unknown: true }] },
+      { channels: [{ destinationId: 'Not An Id' }] },
+      { channels: [{ destinationId: 'main', name: 'x'.repeat(65) }] },
+      { channels: Array.from({ length: 11 }, (_, number) => ({ destinationId: `c${String(number)}` })) }
     ]) {
       expect(updateBotProfileSchema.safeParse(body).success).toBe(false)
     }
@@ -88,6 +99,7 @@ describe('the public profile of a bot (task 25.1)', () => {
         imagesAvailable: true,
         hideRuns: false,
         autoUpdate: true,
+        channels: [],
         snapshot: {
           publicAt: null,
           waitingAt: null,

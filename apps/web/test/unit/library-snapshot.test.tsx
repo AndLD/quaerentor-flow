@@ -35,6 +35,7 @@ const profile = (rest: Partial<BotProfile> = {}, snapshot: Partial<BotProfile['s
   imagesAvailable: true,
   hideRuns: false,
   autoUpdate: true,
+  channels: [],
   snapshot: {
     publicAt: UPDATED,
     waitingAt: null,

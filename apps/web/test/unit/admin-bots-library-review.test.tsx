@@ -87,6 +87,7 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 0,
   copies: 0,
   copiers: 0,
+  channelPresses: 0,
   snapshotId: SNAPSHOT,
   review: {
     state: 'waiting',
@@ -113,7 +114,8 @@ const list = (bots: AdminLibraryBot[]): AdminBotsLibraryList => ({
     changed: 0,
     likes: 0,
     copies: 0,
-    copiers: 0
+    copiers: 0,
+    channelPresses: 0
   },
   total: bots.length,
   page: 1,

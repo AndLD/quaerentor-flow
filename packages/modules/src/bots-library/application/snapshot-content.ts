@@ -15,6 +15,7 @@ import {
 import { isDeepStrictEqual } from 'node:util'
 import { normalizedAddress, type PublicSource } from '../../library/index.js'
 import { ownChannelsPattern, withoutOwnChannels } from './own-channels.js'
+import { type ChosenChannel, type SnapshotChannel, snapshotChannelsFrom } from './public-channels.js'
 
 // **What the public sees of a bot** (I-199), in one place: the snapshot's content is the bot's name, tags, description, pictures, the settings that
 // `snapshotSettingsOf` of the contracts lists field by field, and the sources of the library that the bot uses. The public page, the card, the
@@ -33,6 +34,8 @@ export interface SnapshotContent {
   readonly coverColor: CoverColor | null
   readonly settings: SnapshotSettings
   readonly sources: readonly PublicSource[]
+  /** The Telegram channels that its owner chose to show, each with the link its button leads to (I-243); the one exception to "no channel is public". */
+  readonly channels: readonly SnapshotChannel[]
 }
 
 /** The keys of a snapshot's tags, by which the search finds the bot: each tag trimmed and in lower case. */
@@ -59,6 +62,8 @@ export function liveContentOf(live: {
   readonly coverImageKey: string | null
   readonly coverColor: CoverColor | null
   readonly sources: SourcesView
+  /** The channels that the owner switched on, as the profile keeps them: those that are still live channels of the bot are in the snapshot (I-243). */
+  readonly channels?: readonly ChosenChannel[]
 }): SnapshotContent {
   const channels = ownChannelsPattern(live.configuration.destinations)
   const own = <Value>(value: Value): Value => withoutOwnChannels(value, channels)
@@ -75,7 +80,8 @@ export function liveContentOf(live: {
       address,
       name: own(name),
       found
-    }))
+    })),
+    channels: snapshotChannelsFrom(live.channels ?? [], live.configuration)
   }
 }
 
@@ -127,7 +133,8 @@ export function differencesOf(
     [
       LIBRARY_DIFFERENCE.Sources,
       differs(sourcesKey(live.sources), sourcesKey(snapshot.sources)) || settings.has(LIBRARY_DIFFERENCE.Sources)
-    ]
+    ],
+    [LIBRARY_DIFFERENCE.PublicChannels, differs(live.channels, snapshot.channels)]
   ]
   const found = checks.flatMap(([area, changed]) => (changed ? [area] : []))
   return found.length === 0 && !sameFingerprint ? [LIBRARY_DIFFERENCE.Other] : found

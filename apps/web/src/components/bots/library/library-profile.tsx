@@ -10,6 +10,7 @@ import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf, coverImageOf } from '@/lib/avatar/avatar-image'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PublicChannelsCard } from './public-channels-card'
 import { PublicProfileCard } from './public-profile-card'
 import { PublishCard } from './publish-card'
 import { SnapshotCard } from './snapshot-card'
@@ -116,6 +117,13 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
           setSaved(false)
           void remove.run({ slot })
         }}
+      />
+      <PublicChannelsCard
+        // The offers are of the profile as it was saved: the card starts again from the answer of each save
+        key={JSON.stringify(profile.channels)}
+        profile={profile}
+        pending={pending}
+        onSave={(channels) => send({ channels })}
       />
       <div className="grid gap-2">
         <FormStatus text={saved ? t('saved') : null} />

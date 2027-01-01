@@ -2936,6 +2936,14 @@ export const API_ROUTES = {
       'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotSchema
   },
+  joinPublicBotChannel: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/channels/{channelId}/join',
+    operationId: 'joinPublicBotChannel',
+    summary:
+      'The button that joins a Telegram channel that the owner of a public bot chose to show (I-243): counts the press, never of a crawler or a preview of a link, and sends the browser on (302) to the link stored for that channel and to no other address, never cached; 404 for a bot that is not public or a channel that is not shown; 429 too_many_attempts with Retry-After when one network address asks too often',
+    response: { redirect: true }
+  },
   getPublicBotRuns: {
     method: 'get',
     path: '/bots-library/bots/{botId}/runs',

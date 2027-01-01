@@ -131,6 +131,8 @@ export const adminLibraryBotSchema = z.object({
   /** How many copies were made of the bot, and by how many users. */
   copies: z.int().nonnegative(),
   copiers: z.int().nonnegative(),
+  /** How many times the buttons that join the channels that its owner chose to show were pressed, in all (I-243). */
+  channelPresses: z.int().nonnegative(),
   review: adminBotReviewSchema,
   /**
    * The snapshot that the admin reads and decides on: the one that waits, else the public one; none for a bot with neither. A decision says it back, and is
@@ -151,7 +153,9 @@ export const adminBotsLibraryStatisticsSchema = z.object({
   changed: z.int().nonnegative(),
   likes: z.int().nonnegative(),
   copies: z.int().nonnegative(),
-  copiers: z.int().nonnegative()
+  copiers: z.int().nonnegative(),
+  /** The presses of the buttons that join a channel, summed over the public bots (I-243): a count of presses, not of people who joined. */
+  channelPresses: z.int().nonnegative()
 })
 
 export const adminBotsLibraryListSchema = z.object({
