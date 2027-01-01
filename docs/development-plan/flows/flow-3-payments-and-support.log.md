@@ -195,3 +195,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Not verified:** the French, German, Polish and Russian texts by a native reader
 - **For the next units:** it lets an admin write any plan of the catalog on a user, while 17.3 makes the plan follow the subscriptions; 17.6 makes one rule of the two
 - **Left by the worker, with no issue yet:** no notice tells an admin of a new request; the page Plans is the only place
+
+### 2027-01-01 13:50 — step 3 ended: partial
+- **Unit:** 17.3
+- **Result:** merged by #942 as 5d53682c; the 21 checks green, the trees the same. The port with two adapters, the webhook, the states of a subscription, the switch of buying and the checkout
+- **Not verified:** every answer of the gateway that needs a payment (its log lists the places; 17.15, 17.13). The payloads of the tests are from the gateway's documentation and say so
+
+### 2027-01-01 13:53 — step 3 started
+- **Unit:** 17.6
+- **Executor:** session · **Worker:** `local_4c0d962a-d9bf-41e3-b595-15dc9e9c0745` (f3-r4-17-6) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+- **It begins before its row,** since it makes the one rule of a user's plan (a subscription, a plan given by an admin, then the trial of 17.4), which 17.4 takes from it. The others of the row begin at 14:11, when the 5-hour limit of the usage (88%) is new
