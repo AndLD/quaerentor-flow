@@ -52,7 +52,8 @@ function startOf(choice: PlanChoice): Kept {
     of: (bot: PlanChoiceBot) => readonly Item[],
     id: (item: Item) => string,
     on: (item: Item) => boolean
-  ) => Object.fromEntries(kept.map((bot) => [bot.id, new Set(of(bot).filter(on).map(id))]))
+  ): Record<string, ReadonlySet<string>> =>
+    Object.fromEntries(kept.map((bot) => [bot.id, new Set(of(bot).filter(on).map(id))]))
   return {
     bots: new Set(kept.map(({ id }) => id)),
     topics: pick(
