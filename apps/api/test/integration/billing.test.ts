@@ -13,7 +13,7 @@ import {
   roleSchema
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
-import { CreemGateway } from '@quaerentor/modules/billing'
+import { CreemGateway, NoPaymentGateway } from '@quaerentor/modules/billing'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
@@ -35,7 +35,7 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
   let drop: () => Promise<void>
   const cognito = new CognitoStub()
   const queue = new InMemoryJobQueue()
-  const creem = new CreemStub(SECRET)
+  const creem = new CreemStub(SECRET, undefined, 'live')
   let OWNER: SignedInUser
   let SELLER: SignedInUser
   let ANN: SignedInUser
@@ -105,12 +105,17 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
     drop = test.drop
     await cognito.start()
     const gateway = new CreemGateway(
-      { environment: PAYMENT_MODE.Test, apiKey: 'creem_test_api', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+      { environment: PAYMENT_MODE.Live, apiKey: 'creem_live_api', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
       creem.send
     )
     app = await createApp(
       { logger: false },
-      testServices({ database, identity: stubIdentity(cognito), queue, gateway })
+      testServices({
+        database,
+        identity: stubIdentity(cognito),
+        queue,
+        gateways: { live: gateway, test: new NoPaymentGateway() }
+      })
     )
     await app.listen(0)
     url = await app.getUrl()
@@ -189,7 +194,7 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
       planId: 'plus',
       period: 'month',
       state: 'active',
-      mode: 'test',
+      mode: 'live',
       next: null
     })
     expect(await planOf(ANN)).toBe('plus')

@@ -12,7 +12,10 @@ const BLOCKS = 2900
 const HIGHEST_BASE = 65000
 
 export type E2ePorts = Readonly<
-  Record<'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth' | 'supportWeb', number>
+  Record<
+    'edge' | 'api' | 'web' | 'cognito' | 'files' | 'admin' | 'runnerHealth' | 'supportWeb' | 'creemLive' | 'creemTest',
+    number
+  >
 >
 
 function baseOf(checkout: string, override: string | undefined): number {
@@ -37,7 +40,10 @@ export function portsOf(checkout: string, override?: string): E2ePorts {
     files: base + 4,
     admin: base + 5,
     runnerHealth: base + 6,
-    supportWeb: base + 7
+    supportWeb: base + 7,
+    // The stand-ins of Creem's live store and its test store (task 17.15)
+    creemLive: base + 8,
+    creemTest: base + 9
   }
 }
 

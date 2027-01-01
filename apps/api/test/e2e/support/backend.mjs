@@ -22,6 +22,7 @@ import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-
 import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
 import { RunServices } from './run-services.mjs'
+import { startCreemStandIn } from './creem-stand-in.mjs'
 import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
 
 const API_PORT = process.env.E2E_API_PORT ?? '3101'
@@ -31,6 +32,10 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
 const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
+const CREEM_LIVE_PORT = Number(process.env.E2E_CREEM_LIVE_PORT ?? '3108')
+const CREEM_TEST_PORT = Number(process.env.E2E_CREEM_TEST_PORT ?? '3109')
+/** The secrets of the stand-ins' webhooks (task 17.15): each store signs with its own, as in a deployment. */
+const CREEM_SECRETS = { live: 'whsec_e2e_live', test: 'whsec_e2e_test' }
 /** The service's own Telegram bot of the stubs. */
 const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
 /** The runner group that the specs' runner takes; a bot is in the default one until a spec moves it. */
@@ -106,6 +111,21 @@ try {
   stoppers.push(() => files.stop())
   const services = await new RunServices().start()
   stoppers.push(() => services.stop())
+  // Creem's two stores, each a stand-in of its own with its own secret, whose pay page sends the event to the API's route of that store (17.15)
+  const creemLive = await startCreemStandIn({
+    port: CREEM_LIVE_PORT,
+    mode: 'live',
+    secret: CREEM_SECRETS.live,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook`
+  })
+  stoppers.push(() => creemLive.stop())
+  const creemTest = await startCreemStandIn({
+    port: CREEM_TEST_PORT,
+    mode: 'test',
+    secret: CREEM_SECRETS.test,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook/test`
+  })
+  stoppers.push(() => creemTest.stop())
   const secrets = generateSecretKeyPair('web-e2e')
   const postgres = await new PostgreSqlContainer(POSTGRES_IMAGE).start()
   stoppers.push(() => postgres.stop())
@@ -359,13 +379,13 @@ try {
       COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret',
       COGNITO_DOMAIN: cognito.url,
       SITE_URL,
-      // Creem's test store (task 17.3) on the owner's machine only, when its key is in the environment: the checkout opens the gateway's page, and no
-      // webhook reaches this API (no endpoint points at it), so its secret may be any. With no key the API has no gateway and sells nothing
-      ...(process.env.CREEM_TEST_API_KEY && {
-        CREEM_API_KEY: process.env.CREEM_TEST_API_KEY,
-        CREEM_WEBHOOK_SECRET: process.env.CREEM_TEST_WEBHOOK_SECRET || 'no-webhook-reaches-the-e2e-api',
-        CREEM_ENVIRONMENT: 'test'
-      }),
+      // Creem's live store and its test store (tasks 17.3, 17.15) are the stand-ins above: no spec reaches Creem, and no card is typed anywhere
+      CREEM_LIVE_API_KEY: 'creem_e2e_live',
+      CREEM_LIVE_WEBHOOK_SECRET: CREEM_SECRETS.live,
+      CREEM_LIVE_API_URL: creemLive.url,
+      CREEM_TEST_API_KEY: 'creem_test_e2e',
+      CREEM_TEST_WEBHOOK_SECRET: CREEM_SECRETS.test,
+      CREEM_TEST_API_URL: creemTest.url,
       FILES_ENDPOINT: files.url,
       FILES_REGION: files.region,
       FILES_BUCKET: files.bucket,

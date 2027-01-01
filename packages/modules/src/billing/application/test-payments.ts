@@ -79,7 +79,7 @@ const eventOf = (stored: StoredEvent): TestPaymentEvent => ({
   receivedAt: stored.receivedAt.toISOString(),
   outcome: outcomeOf(stored.outcome),
   madeHere: stored.id.startsWith(MADE_HERE),
-  payload: payloadOf(stored.rawBody) as TestPaymentEvent['payload']
+  payload: payloadOf(stored.rawBody)
 })
 
 /** The limits of a plan that are lower than another's: what it would hold back. */

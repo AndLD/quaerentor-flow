@@ -114,7 +114,8 @@ export const testPaymentEventSchema = z.strictObject({
   receivedAt: z.iso.datetime(),
   outcome: z.enum(EVENT_OUTCOMES).nullable(),
   madeHere: z.boolean(),
-  payload: z.json()
+  /** The body as the gateway sent it, parsed, with every personal value hidden. */
+  payload: z.unknown()
 })
 
 export type TestPaymentEvent = z.infer<typeof testPaymentEventSchema>

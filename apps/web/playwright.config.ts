@@ -148,7 +148,9 @@ export default defineConfig({
         E2E_COGNITO_PORT: String(PORTS.cognito),
         E2E_FILES_PORT: String(PORTS.files),
         E2E_ADMIN_PORT: String(PORTS.admin),
-        E2E_RUNNER_HEALTH_PORT: String(PORTS.runnerHealth)
+        E2E_RUNNER_HEALTH_PORT: String(PORTS.runnerHealth),
+        E2E_CREEM_LIVE_PORT: String(PORTS.creemLive),
+        E2E_CREEM_TEST_PORT: String(PORTS.creemTest)
       },
       gracefulShutdown: { signal: 'SIGTERM', timeout: 60000 },
       ...server(PORTS.api, '/api/ready')

@@ -140,6 +140,7 @@ import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftS
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
 import { adminTrialSchema, myTrialSchema, setTrialSchema } from './billing/trial.js'
+import { adminTestPaymentsSchema, sendTestEventSchema, startTestCheckoutSchema } from './billing/test-payments.js'
 import {
   adminBuyingSchema,
   buyingStatusSchema,
@@ -2938,8 +2939,75 @@ export const API_ROUTES = {
     path: '/billing/webhook',
     operationId: 'receiveGatewayEvent',
     summary:
-      "The payment gateway's events: the signature is checked on the raw body, the event is stored and answered, then handled once by its id and in any order; reached during the maintenance mode; 401 for a missing or wrong signature, 503 when no gateway is set (task 17.3)",
+      "The events of the gateway's live store: the signature is checked on the raw body with the live store's secret alone, the event is stored and answered, then handled once by its id and in any order; reached during the maintenance mode; 401 for a missing or wrong signature or an event of the test mode, 503 when no live store is set (tasks 17.3, 17.15)",
     response: webhookReceivedSchema
+  },
+  receiveTestGatewayEvent: {
+    method: 'post',
+    path: '/billing/webhook/test',
+    operationId: 'receiveTestGatewayEvent',
+    summary:
+      "The events of the gateway's test store, handled as the live store's but checked with the test store's secret alone: 401 for an event signed for the live store or of the live mode, 503 when no test store is set (task 17.15)",
+    response: webhookReceivedSchema
+  },
+  getTestPayments: {
+    method: 'get',
+    path: '/admin/billing/test',
+    operationId: 'getTestPayments',
+    summary:
+      'The page of test payments for the signed-in admin: whether a test store is set, their plan now and the one they are back on when the test ends, what is offered, their test subscription, test trial and its events with nothing personal; billing.test, 404 without it (task 17.15)',
+    response: adminTestPaymentsSchema
+  },
+  startTestCheckout: {
+    method: 'post',
+    path: '/admin/billing/test/checkout',
+    operationId: 'startTestCheckout',
+    summary:
+      "A checkout of the gateway's test store for the admin's own account, whatever the switch of buying says: a plan and a period, or a daily product of the test store; billing.test, audited (task 17.15)",
+    body: startTestCheckoutSchema,
+    response: checkoutSchema
+  },
+  changeTestSubscription: {
+    method: 'put',
+    path: '/admin/billing/test/subscription',
+    operationId: 'changeTestSubscription',
+    summary:
+      "Changes the plan of the admin's test subscription by the rules of a user's: a bigger one at once, a smaller one at the end of the period; billing.test, audited (task 17.15)",
+    body: changeSubscriptionSchema,
+    response: adminTestPaymentsSchema
+  },
+  cancelTestSubscription: {
+    method: 'delete',
+    path: '/admin/billing/test/subscription',
+    operationId: 'cancelTestSubscription',
+    summary:
+      "Cancels the admin's test subscription at the end of its paid period, as a user's; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
+  },
+  endTest: {
+    method: 'post',
+    path: '/admin/billing/test/end',
+    operationId: 'endTest',
+    summary:
+      "Ends the admin's test subscription and test trial at once, at the test store and in the service: the account is back on the plan it held without them; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
+  },
+  sendTestEvent: {
+    method: 'post',
+    path: '/admin/billing/test/events',
+    operationId: 'sendTestEvent',
+    summary:
+      "Sends for the admin's test subscription what a test card cannot bring (a renewal, a failed one, the end of its tries, a refund, a dispute), made in the gateway's shape and taken by the handling of a webhook; billing.test, audited (task 17.15)",
+    body: sendTestEventSchema,
+    response: adminTestPaymentsSchema
+  },
+  startTestTrial: {
+    method: 'post',
+    path: '/admin/billing/test/trial',
+    operationId: 'startTestTrial',
+    summary:
+      "Begins the admin's test trial of Pro whatever the switch says; it uses up nothing and is told to nobody; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
   },
   getBuying: {
     method: 'get',
