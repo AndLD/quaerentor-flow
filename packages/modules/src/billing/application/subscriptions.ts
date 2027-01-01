@@ -27,6 +27,7 @@ import {
   type EventKey,
   type EventOutcome
 } from './billing-store.js'
+import { type BillingNotice, NO_NOTICES, noticesOf, type SubscriptionNotices } from './billing-notices.js'
 import type { BuyingSwitch } from './buying-switch.js'
 import {
   CANCEL_WHEN,
@@ -106,7 +107,9 @@ export class Subscriptions {
     private readonly settings: BillingSettings,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly warnings: BillingWarnings
+    private readonly warnings: BillingWarnings,
+    /** What the user is told of a renewal, a failed payment and the end of a paid plan (task 17.8); none by default. */
+    private readonly notices: SubscriptionNotices = NO_NOTICES
   ) {}
 
   /** The turn of each subscription that a change is being made to in this process (`exclusive`). */
@@ -274,13 +277,16 @@ export class Subscriptions {
    */
   async handle(key: EventKey): Promise<EventOutcome | null> {
     const ended: StoredSubscription[] = []
+    const notices: BillingNotice[] = []
     const outcome = await this.store.transaction(async (unit) => {
       const event = await unit.claimEvent(key, this.clock.now())
       if (event === null) return null
-      const result = await this.apply(unit, event, ended)
+      const result = await this.apply(unit, event, ended, notices)
       await unit.noteOutcome(key, result)
       return result
     })
+    // Told once the change is kept: a handling that failed is taken again by the job and tells nothing twice (each notice has its key)
+    await this.notices.tell(notices)
     for (const subscription of ended) await this.cancelAtGateway(subscription)
     return outcome
   }
@@ -362,7 +368,12 @@ export class Subscriptions {
     }
   }
 
-  private async apply(unit: BillingUnit, event: GatewayEvent, ended: StoredSubscription[]): Promise<EventOutcome> {
+  private async apply(
+    unit: BillingUnit,
+    event: GatewayEvent,
+    ended: StoredSubscription[],
+    notices: BillingNotice[]
+  ): Promise<EventOutcome> {
     const told = event.subscription
     if (told === null || event.kind === GATEWAY_EVENT.Other) return EVENT_OUTCOME.Nothing
     await unit.lockSubscription(this.gateway.name, told.subscriptionId)
@@ -390,6 +401,7 @@ export class Subscriptions {
     }
     await unit.saveSubscription(next)
     await this.followPlan(unit, next.userId)
+    if (known !== null) notices.push(...noticesOf(known, next))
     // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
     if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
       ended.push(next)

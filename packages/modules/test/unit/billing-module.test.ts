@@ -48,7 +48,15 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
       Object.create(PlanCatalog.prototype) as PlanCatalog,
       buying,
       { returnUrl: 'https://quaerentor.test/plans' },
-      clock
+      clock,
+      {
+        tell: () => Promise.resolve(),
+        tellAdmins: () => Promise.resolve(),
+        raise: () => Promise.resolve(),
+        end: () => Promise.resolve(),
+        tellOngoing: () => Promise.resolve(),
+        settle: () => Promise.resolve()
+      }
     )
     expect(buying).toBeInstanceOf(BuyingSwitch)
     expect(subscriptions.hasGateway).toBe(false)

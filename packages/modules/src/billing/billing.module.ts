@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
+import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
+import { BillingNotices } from './application/billing-notices.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
@@ -56,7 +57,8 @@ export const createSubscriptions = (
   catalog: PlanCatalog,
   buying: BuyingSwitch,
   settings: BillingSettings,
-  clock: Clock
+  clock: Clock,
+  notifier: Notifier
 ): Subscriptions =>
   new Subscriptions(
     new PrismaBillingStore(database),
@@ -66,7 +68,8 @@ export const createSubscriptions = (
     settings,
     clock,
     randomUUID,
-    new Logger(Subscriptions.name)
+    new Logger(Subscriptions.name),
+    new BillingNotices(notifier, new Logger(BillingNotices.name))
   )
 
 /**
@@ -95,7 +98,7 @@ export const createSubscriptions = (
     {
       provide: SUBSCRIPTIONS,
       useFactory: createSubscriptions,
-      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK]
+      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, NOTIFIER]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
