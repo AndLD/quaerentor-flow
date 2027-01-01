@@ -39,7 +39,7 @@ export class SalesAdminController {
 
   @Get('sales-requests')
   @Header('Cache-Control', 'no-store')
-  list(): Promise<SalesRequestsAnswer> {
+  list(): Answer<SalesRequestsAnswer> {
     return this.requests.waiting().then((requests) => ({ requests: [...requests] }))
   }
 
@@ -50,7 +50,7 @@ export class SalesAdminController {
     id: params['requestId'] ?? null,
     change: {}
   }))
-  delete(@Param('requestId', new ParseUUIDPipe()) requestId: string): Promise<SalesRequestsAnswer> {
+  delete(@Param('requestId', new ParseUUIDPipe()) requestId: string): Answer<SalesRequestsAnswer> {
     return this.requests.delete(requestId).then((result) => {
       if (!result.ok) throw new NotFoundException('No such request')
       return { requests: [...result.value] }
