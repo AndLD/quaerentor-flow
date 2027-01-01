@@ -66,6 +66,58 @@ describe("Creem's adapter (task 17.3)", () => {
     expect(CREEM_API_URL.live).toBe('https://api.creem.io')
   })
 
+  it('lists the subscriptions of the store over every page, and never a part of the list', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionsPerPage = 2
+
+    expect((await gateway.subscriptionIds()).toSorted()).toEqual(['sub_a', 'sub_b', 'sub_c'])
+    expect(stub.calls.filter(({ path }) => path.startsWith('/v1/subscriptions/search'))).toHaveLength(2)
+
+    stub.failListPage = 2
+    await expect(gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('refuses a list that is not a page of transactions, and one that never ends', async () => {
+    const answer = (body: unknown): CreemGateway =>
+      new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+        Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
+      )
+
+    for (const read of ['subscriptionIds', 'paymentLosses'] as const) {
+      await expect(answer({ items: [] })[read]()).rejects.toBeInstanceOf(GatewayRefused)
+      await expect(answer({ items: [], pagination: { next_page: 2 } })[read]()).rejects.toThrow('longer')
+    }
+  })
+
+  it('finds the subscriptions whose payment was refunded or charged back in its transactions, a dispute over a refund, and no partial refund', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c', 'sub_d']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionStatus.set('sub_a', 'refunded')
+    stub.transactionStatus.set('sub_b', 'chargedBack')
+    stub.transactionStatus.set('sub_c', 'partialRefund')
+    stub.transactionsPerPage = 2
+
+    expect(await gateway.paymentLosses()).toEqual(
+      new Map([
+        ['sub_a', 'refunded'],
+        ['sub_b', 'disputed']
+      ])
+    )
+
+    stub.failListPage = 2
+    await expect(gateway.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('says the store it speaks to by its environment', () => {
+    expect(creem().gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(new NoPaymentGateway().mode).toBeNull()
+  })
+
   it('knows a price when the store sells that product at that amount, and refuses another with what to change first', async () => {
     const { gateway } = creem()
     const price = { priceId: 'p1', planId: 'plus', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' }
@@ -223,6 +275,8 @@ describe('the gateway of a deployment (task 17.3)', () => {
     await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.customerPage()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
     expect(() => none.readEvent()).toThrow(EventRefused)
   })
 })

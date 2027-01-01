@@ -1111,6 +1111,10 @@
         "name": "Un rôle d’admin donné ou retiré",
         "tells": "Un rôle de l’espace admin a été donné ou retiré."
       },
+      "subscriptions_repaired": {
+        "name": "Abonnements remis dans l’état de la passerelle",
+        "tells": "La comparaison quotidienne avec la passerelle de paiement a corrigé des abonnements dont le webhook s’est perdu, ou trouvé un abonnement que l’une des deux parties seulement connaît."
+      },
       "runs_failing": {
         "name": "Des exécutions échouent d’affilée",
         "tells": "Les exécutions planifiées d’un bot ont échoué d’affilée, et le bot est suspendu."
@@ -3584,7 +3588,8 @@
       "plan_prices": "Prix d’une formule modifiés",
       "sales_request_delete": "Demande de l’équipe commerciale supprimée",
       "user_plan_give": "Formule donnée gratuitement à un utilisateur",
-      "user_plan_take_back": "Formule donnée à un utilisateur reprise"
+      "user_plan_take_back": "Formule donnée à un utilisateur reprise",
+      "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement"
     }
   },
   "AdminPosts": {
@@ -3928,6 +3933,7 @@
     "sentParts": "{sent} messages envoyés sur {total}",
     "openToResend": "Ouvrez l’exécution pour envoyer le reste",
     "failedJobs": "{count, plural, one {# tâche en échec} other {# tâches en échec}}",
+    "subscriptionsRepaired": "Corrigés : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# autre domaine a été bloqué} other {# autres domaines ont été bloqués}} le {day}",
     "dataRequestReasons": {
       "not_https": "l’adresse n’est pas en HTTPS",
@@ -4034,6 +4040,7 @@
         "data_request_blocked": "Une demande de données a été bloquée",
         "failed_sign_ins": "Beaucoup de connexions échouées sur un même compte",
         "roles_changed": "Un rôle de l’espace d’administration a été donné ou retiré",
+        "subscriptions_repaired": "Les abonnements ont été comparés à la passerelle de paiement",
         "email_bounces": "Les rebonds d’e-mails augmentent",
         "backup_failed": "Une sauvegarde a échoué",
         "domain_ending": "Le domaine arrive à échéance",
