@@ -4489,3 +4489,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-01 01:45 — decision D0: I-250 goes on after a network error
 - Its turn ended with "connection refused" of the model's address; resumed in its own session at the owner's word. Nothing was changed in its worktree yet · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D3: after `0.2.17` the acceptance is closed and flow 3 begins
+- **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." 16.9 and 21.17, in flow 3 since 2026-12-31, are closed by that word after the deployment of `0.2.17`; what nobody has looked at is listed when they are closed
+- **Follows:** the orchestrator goes on to flow 3 up to the cut of `0.3.0`, and then stops · **Decided by:** owner

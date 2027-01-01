@@ -115,3 +115,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-31:** the address known outside is the one of support; their own mailbox leaves the legal pages. It goes into 18.8, as a setting changed with the cut of `0.3.1`
 - **Checked by the owner:** an email from outside reaches the mailbox of support; the key of the gateway's test store is in their local file
 - **Left of the preparation:** AWS's answer (16.7) alone · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D3: `0.3.0` is approved, to start after `0.2.17`
+- **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." It extends their word for `0.2.17`, so it has the same terms: complete as planned, with the merge into `main` and the deployment of `0.3.0`, whose buying stays closed. It covers neither `0.3.1` nor `0.3.2`
+- **The acceptance** (step 10: 16.9, 21.17) is closed by this word once `0.2.17` is on production, without the walk through its list · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D2: the wave map of the flow
+- **Choice:** seven rows up to the cut, by the prerequisites of the tasks: 17.1 · 17.2 · 17.3, 17.10 · 17.4, 17.5, 17.6, 17.7, 17.12 · 17.8, 17.9, 17.15 · 17.14 · the cut. The rest keeps its steps as rows, and is widened when it is approved
+- **Heavy runs by turns:** the units of a row are written at once, and tested as a whole, pushed and merged one after another, since the owner's machine does not hold more ([the handoff](./flow-3-payments-and-support.handoff.md)) · **Decided by:** orchestrator
