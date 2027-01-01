@@ -13,6 +13,7 @@ import type {
 } from '../application/billing-store.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
 import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
+import { followPlan } from './plan-sources.js'
 
 type Transaction = Prisma.TransactionClient
 
@@ -45,7 +46,7 @@ interface SubscriptionRow {
 }
 
 // The columns of mode, period and state are held to their values by checks of the table; the end's reason is written only from `END_REASON`
-const subscriptionOf = (row: SubscriptionRow): StoredSubscription => ({
+export const subscriptionOf = (row: SubscriptionRow): StoredSubscription => ({
   ...row,
   mode: row.mode as PaymentMode,
   period: row.period as PlanPeriod,
@@ -127,8 +128,8 @@ class PrismaBillingUnit implements BillingUnit {
     return user !== null && user.deletion === null
   }
 
-  async setUserPlan(userId: string, planId: string): Promise<void> {
-    await this.transaction.user.updateMany({ where: { id: userId }, data: { plan: planId } })
+  async followPlan(userId: string, at: Date): Promise<void> {
+    await followPlan(this.transaction, userId, at)
   }
 }
 
@@ -173,6 +174,14 @@ export class PrismaBillingStore implements BillingStore {
       orderBy: { startedAt: 'desc' }
     })
     return rows.map(subscriptionOf)
+  }
+
+  async givenPlanOf(userId: string, at: Date): Promise<string | null> {
+    const grant = await this.database.planGrant.findFirst({
+      where: { userId, endedAt: null, OR: [{ endsAt: null }, { endsAt: { gt: at } }] },
+      select: { planId: true }
+    })
+    return grant?.planId ?? null
   }
 
   async withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {

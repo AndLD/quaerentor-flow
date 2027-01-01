@@ -90,9 +90,20 @@ export {
   type StoredSalesRequest
 } from './application/sales-requests.js'
 export {
-  USER_PLAN_FAILURE,
-  USER_PLANS,
-  UserPlans,
-  type UserPlanFailure,
-  type UserPlanStore
-} from './application/user-plans.js'
+  GRANT_END,
+  GRANT_FAILURE,
+  type GrantEnd,
+  type GrantFailure,
+  type GrantsOfUser,
+  type GrantToGive,
+  inForceAt,
+  type KnownPlans,
+  PLAN_GRANTS,
+  PlanGrants,
+  type PlanGrantStore,
+  type PlanGrantUnit,
+  type StoredGrant
+} from './application/plan-grants.js'
+export { coversPlan, planSize, planToHold } from './application/plan-rule.js'
+export { followPlan, PLAN_SOURCES, type PlanSource } from './infrastructure/plan-sources.js'
+export { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
