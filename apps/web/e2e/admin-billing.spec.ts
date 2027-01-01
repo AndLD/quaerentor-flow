@@ -103,9 +103,9 @@ for (const language of LANGUAGES) {
       await page.getByLabel(page_.emailLabel).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
       const table = page.getByRole('table', { name: page_.table.replace('{mode}', page_.modes.test) })
-      await expect(table.getByText(person.email)).toBeVisible()
-      await expect(table.getByText(page_.states.active)).toBeVisible()
-      await expect(table.locator('[data-mode="test"]')).toBeVisible()
+      await expect(table.getByRole('rowheader', { name: person.email })).toBeVisible()
+      await expect(table.getByText(page_.states.active).first()).toBeVisible()
+      await expect(table.locator('[data-mode="test"]').first()).toBeVisible()
       expect(await fitsDevice(page)).toBe(true)
 
       await table.getByRole('button', { name: page_.open }).click()
