@@ -56,7 +56,7 @@ export class ReplayStub<Route extends string> extends StubServer {
     return this.requests.filter((request) => this.routeOf(request) === route)
   }
 
-  protected override handle(request: RecordedRequest): StubReply {
+  protected override handle(request: RecordedRequest): StubReply | Promise<StubReply> {
     const route = this.routeOf(request)
     if (route === undefined) {
       return { status: 404, body: { error: `No route of the stub takes ${request.method} ${request.path}` } }

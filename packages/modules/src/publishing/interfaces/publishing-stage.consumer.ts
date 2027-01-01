@@ -1,6 +1,6 @@
 import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
-import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
+import { AT_STOP, type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
 import { INVITATION_UPKEEP, type InvitationLeavings } from '../../bot-invitations/index.js'
 import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
@@ -39,7 +39,9 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
             ...(payload.askedBy !== undefined && { askedBy: payload.askedBy })
           }
         ),
-      { concurrency: this.concurrency[STAGE.Publishing] }
+      // At a stop the job ends between two messages and goes back to the queue; one still in the middle of a message (Telegram's answer awaited)
+      // stays held, since a runner that took it up at once could send that message again. The queue takes it as stalled after its lock ends
+      { concurrency: this.concurrency[STAGE.Publishing], atStop: AT_STOP.Hold }
     )
     // The hourly maintenance: the old notifications first, so that a channel that does not answer does not keep them
     await this.queue.consume(maintenanceQueue, async ({ payload }) => {
