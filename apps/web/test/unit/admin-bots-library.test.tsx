@@ -73,6 +73,7 @@ const bot = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 4,
   copies: 3,
   copiers: 2,
+  channelPresses: 0,
   snapshotId: null,
   review: {
     state: 'none',
@@ -99,7 +100,8 @@ const list = (bots: AdminLibraryBot[], rest: Partial<AdminBotsLibraryList> = {})
     changed: 0,
     likes: 4,
     copies: 3,
-    copiers: 2
+    copiers: 2,
+    channelPresses: 0
   },
   total: bots.length,
   page: 1,
@@ -177,7 +179,8 @@ describe('the page of the bots library in the admin area', () => {
             blockedReason: 'Spam',
             likes: 0,
             copies: 0,
-            copiers: 0
+            copiers: 0,
+            channelPresses: 0
           })
         ],
         {
@@ -191,7 +194,8 @@ describe('the page of the bots library in the admin area', () => {
             changed: 1,
             likes: 40,
             copies: 30,
-            copiers: 20
+            copiers: 20,
+            channelPresses: 0
           }
         }
       )

@@ -18,6 +18,7 @@ export const publicBot = (change: Partial<PublicBot> = {}): PublicBot => ({
   author: { name: 'Ann Smith', avatar: null },
   likes: 3,
   promoted: false,
+  channels: [],
   settings: {
     gathers: 'News of Kyiv',
     topics: [],

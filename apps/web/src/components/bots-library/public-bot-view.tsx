@@ -5,6 +5,7 @@ import { initialsOf } from '@/components/settings/avatar'
 import { LOCALE_NAMES, localeOf } from '@/i18n/locales'
 import { dayText } from '@/lib/bots-library/day'
 import { COVER_CLASSES, NO_COVER_CLASSES } from '@/lib/bots-library/cover'
+import { PublicBotChannels } from './public-bot-channels'
 import { PublicBotRuns } from './public-bot-runs'
 import { PublicBotSettings } from './public-bot-settings'
 import { SafeImage } from './safe-image'
@@ -93,6 +94,8 @@ export function PublicBotView({
               )}
             </div>
           </div>
+          {/* Near the top, on a phone too: right under the name and the author, before the figures and the tags */}
+          <PublicBotChannels channels={bot.channels} />
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <li>{t('likes', { count: likes })}</li>
             <li>{t('language', { language: LOCALE_NAMES[bot.language] })}</li>

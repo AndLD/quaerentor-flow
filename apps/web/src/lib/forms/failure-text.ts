@@ -46,6 +46,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.VersionConflict]: 'versionConflict',
   [API_ERROR_CODE.BotUnreadable]: 'botUnreadable',
   [API_ERROR_CODE.PublishRefused]: 'publishRefused',
+  [API_ERROR_CODE.PublicChannelRefused]: 'publicChannelRefused',
   [API_ERROR_CODE.AuthorNameMissing]: 'authorNameMissing',
   [API_ERROR_CODE.OwnBotLike]: 'ownBotLike',
   [API_ERROR_CODE.SecretRefused]: 'secretRefused',

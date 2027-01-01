@@ -136,7 +136,7 @@ describe('the copy of a public bot (task 25.6)', () => {
       { copyBotId: result.value.botId, sourceBotId: SOURCE, userId: BOB, createdAt: at }
     ])
     expect(await database.botSecret.count()).toBe(0)
-    expect((await counts.of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 1, copiers: 1 })
+    expect((await counts.of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 1, copiers: 1, presses: 0 })
   })
 
   it('counts two copies of one user as two copies and one user', async () => {
@@ -144,7 +144,7 @@ describe('the copy of a public bot (task 25.6)', () => {
     await copier.copy(owner(BOB), SOURCE)
 
     expect(await botsOf(BOB)).toHaveLength(2)
-    expect((await counts.of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 2, copiers: 1 })
+    expect((await counts.of([SOURCE])).get(SOURCE)).toEqual({ likes: 0, copies: 2, copiers: 1, presses: 0 })
   })
 
   it('makes one copy of two presses at once, and of a press that comes again', async () => {
