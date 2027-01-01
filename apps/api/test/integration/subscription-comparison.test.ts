@@ -4,7 +4,6 @@ import {
   auditListSchema,
   BUYING,
   comparisonReportSchema,
-  mySubscriptionSchema,
   PAYMENT_MODE,
   PERMISSION,
   roleSchema
@@ -72,8 +71,6 @@ describe('the comparison of the subscriptions with the gateway, through the API 
     throw new Error('An event was not handled')
   }
 
-  const mine = async (user: SignedInUser): Promise<ReturnType<typeof mySubscriptionSchema.parse>['subscription']> =>
-    mySubscriptionSchema.parse((await call(user, 'GET', '/billing/subscription')).body).subscription
   const planOf = async (user: SignedInUser): Promise<string | undefined> =>
     (await database.user.findUnique({ where: { id: user.id }, select: { plan: true } }))?.plan
 

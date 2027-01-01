@@ -17,7 +17,18 @@ const START = new Date('2027-01-10T12:00:00Z')
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The comparison over a store in memory and the fake gateway, with the webhook's own handlers beside it. */
-function setup(options: { gateway?: 'fake' | 'none'; mode?: 'test' | 'live' } = {}) {
+interface Setup {
+  readonly comparison: SubscriptionComparison
+  readonly store: MemoryBilling
+  readonly fake: FakePaymentGateway
+  readonly warnings: string[]
+  readonly told: Notice[]
+  readonly buy: (planId?: string, period?: PlanPeriod) => Promise<string>
+  readonly subscriptions: Subscriptions
+  readonly later: (ms: number) => void
+}
+
+function setup(options: { gateway?: 'fake' | 'none'; mode?: 'test' | 'live' } = {}): Setup {
   let now = START
   const clock = { now: () => now }
   const store = new MemoryBilling()
@@ -41,7 +52,7 @@ function setup(options: { gateway?: 'fake' | 'none'; mode?: 'test' | 'live' } = 
     store,
     gateway,
     prices,
-    new BuyingSwitch(store, tags as never, clock),
+    new BuyingSwitch(store, tags, clock),
     { returnUrl: 'https://quaerentor.test/plans' },
     clock,
     () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
@@ -176,8 +187,8 @@ describe('the daily comparison with the gateway (task 17.12)', () => {
   it('tells a subscription that the gateway does not know and never changes it', async () => {
     const { comparison, store, buy, told, later } = setup()
     await buy()
-    const [held] = [...store.subscriptions.values()]
-    store.subscriptions.set(held?.id ?? '', { ...(held as never), gatewaySubscriptionId: 'sub_unknown' })
+    const held = store.only(ANN.id)
+    store.subscriptions.set(held.id, { ...held, gatewaySubscriptionId: 'sub_unknown' })
     const kept = store.only(ANN.id)
     later(1000)
 
@@ -280,8 +291,8 @@ describe('the daily comparison with the gateway (task 17.12)', () => {
   it('compares a subscription with the store of its own mode only', async () => {
     const { comparison, store, fake, buy, later } = setup()
     const id = await buy()
-    const [held] = [...store.subscriptions.values()]
-    store.subscriptions.set(held?.id ?? '', { ...(held as never), mode: PAYMENT_MODE.Live })
+    const held = store.only(ANN.id)
+    store.subscriptions.set(held.id, { ...held, mode: PAYMENT_MODE.Live })
     later(1000)
     fake.happen(id, GATEWAY_EVENT.Ended)
 
