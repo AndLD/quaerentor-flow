@@ -2,6 +2,7 @@ import {
   ConflictException,
   Controller,
   Header,
+  HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -22,6 +23,7 @@ export class AdminComparisonController {
   constructor(@Inject(SUBSCRIPTION_COMPARISON) private readonly comparison: SubscriptionComparison) {}
 
   @Post('subscription-comparison')
+  @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   @Audited(AUDIT_ACTION.BillingCompare, ({ params }) => ({
     type: AUDIT_TARGET.User,
