@@ -847,7 +847,7 @@
     "readerLink": "Lecteurs : ce compte dans le bot du service",
     "givePlan": {
       "title": "Formule",
-      "lead": "Donne une formule à cet utilisateur à la main : la formule sur mesure d’un client, ou une formule payante gratuitement.",
+      "lead": "Donne une formule à cet utilisateur à la main : la formule sur mesure d’un client, ou une formule payante gratuitement.",
       "form": "La formule de l’utilisateur",
       "plan": "Formule",
       "note": "Les limites relevées pour cet utilisateur restent telles quelles et se règlent dans la carte des limites.",
@@ -4449,7 +4449,7 @@
       "form": "Contacter l’équipe commerciale",
       "name": "Votre nom",
       "email": "E-mail",
-      "message": "De quoi avez-vous besoin ?",
+      "message": "De quoi avez-vous besoin ?",
       "hint": "Jusqu’à {max} caractères. Le texte sert seulement à vous répondre, puis il est supprimé.",
       "send": "Envoyer",
       "sending": "Envoi…",
@@ -6337,11 +6337,11 @@
       "saved": "Enregistré. Les nouveaux abonnements de {name} paient ces prix.",
       "error": "Un montant en dollars de 1 à {max}."
     },
-    "customLead": "La formule convenue avec chaque client : elle n’a pas de prix, et sa carte, avec le formulaire de contact, n’est sur le site que tant que vous l’affichez.",
-    "customNoPrice": "La formule « Contacter l’équipe commerciale » n’a pas de prix : elle est convenue avec chaque client et donnée depuis la page du client.",
+    "customLead": "La formule convenue avec chaque client : elle n’a pas de prix, et sa carte, avec le formulaire de contact, n’est sur le site que tant que vous l’affichez.",
+    "customNoPrice": "La formule « Contacter l’équipe commerciale » n’a pas de prix : elle est convenue avec chaque client et donnée depuis la page du client.",
     "requests": {
       "title": "Demandes de l’équipe commerciale",
-      "lead": "Ce que les visiteurs ont écrit dans le formulaire, les plus anciennes d’abord. Répondez par e-mail, donnez la formule au client sur sa page, puis supprimez la demande : rien n’est gardé plus longtemps que nécessaire.",
+      "lead": "Ce que les visiteurs ont écrit dans le formulaire, les plus anciennes d’abord. Répondez par e-mail, donnez la formule au client sur sa page, puis supprimez la demande : rien n’est gardé plus longtemps que nécessaire.",
       "none": "Aucune demande n’attend de réponse.",
       "delete": "Supprimer",
       "deleteFor": "Supprimer la demande de {name}"
