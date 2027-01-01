@@ -14,7 +14,7 @@ the plans and the payment are stub pages that show the plans and take no payment
 - **Which plan is bigger:** the one whose month costs more; for the same plan, a year is bigger than a month.
 - **A bigger plan,** or a year instead of a month, begins at once: the user pays the difference for what is left of the paid period.
 - **A smaller plan,** or a month instead of a year, begins at the end of the paid period; nothing is given back, and until then the user may take the change back. A cancellation works the same way: the plan stays to the end of the paid period, then the account is on the Free plan.
-- **A renewal that fails** keeps the plan while the gateway tries again, and the user is told to change the card. When the tries end, the account drops to the Free plan ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
+- **A renewal that fails** keeps the plan while the gateway tries again, and the user is told to change the card. When the tries end, the account drops to the Free plan, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
 - **Deleting the account** cancels the subscription at once, when the deletion is asked for; an account that is kept after all is on the Free plan until the user subscribes again.
 - **Buying has a switch** in the admin area: closed, open for the people with a chosen tag, or open to everyone. While it is closed the prices are shown and nobody can pay. The change holds at once, with no deployment.
 - **Test payments:** an admin with the permission has a page where the plans are bought, changed and cancelled in the gateway's test mode, with no real money, whatever the switch says. A test plan holds for that admin's own account and is counted nowhere.
@@ -39,7 +39,7 @@ the plans and the payment are stub pages that show the plans and take no payment
 - **The length is a week** until an admin with `buying.manage` sets it (from 1 to 90 days) on the page Buying; a change holds for the trials that begin after it, and one that runs keeps its end.
 - The trial is one more source of the [plan of an account](./plans-and-limits.md#the-plans): an account is on the biggest plan it holds, so a trial never lowers a subscription or a plan an admin gave. It is kept by the service in its own record, never at the gateway.
 - The user gets an email 3 days before the trial ends and on its last day (a trial of fewer days is told only on its last day), in their language, by the service's own sender and by their [settings of notifications](./notifications.md); the website's list has the same two notices. A notice is told once and only within its own day.
-- At its end without a payment the account drops to the Free plan within minutes, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)). Until the user chooses, nothing is paused or deleted by the trial's end itself.
+- At its end without a payment the account drops to the Free plan within minutes, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)). Until the user chooses, the oldest bot and its first topics stay active and the rest is paused, never deleted, and the user is told once where to choose.
 - An admin tries the trial on the [page of test payments](#payments) at any time, whatever the switch says; it holds the plan while it runs, uses up none of their own, and is told to nobody.
 
 ## Promo codes

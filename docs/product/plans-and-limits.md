@@ -94,6 +94,20 @@ while the user may still make more bots than they have proposals left (with as m
 
 ## A smaller plan
 
-When an account moves to a smaller plan (at the end of a [trial](./billing.md#the-trial) without a payment, or by a change of plan), the user
-picks what stays active within that plan's limits: which bots, which topics, and every other limited setting. The rest is paused, never
-deleted, and comes back when the plan allows it again.
+When an account moves to a smaller plan, the user picks what stays active within that plan's limits: which bots, which topics of each bot, which
+fixed items, and which guests of a shared bot. The rest is paused, **never deleted**, and comes back when the plan allows it again.
+
+- **Every way a plan shrinks leads to the same place:** a [trial](./billing.md#the-trial) that ended without a payment, a subscription that ended or went to a smaller plan (a renewal that failed, a
+  cancellation, a refund), a [plan an admin gave](./billing.md#the-plan-an-admin-gives) that was taken back or came to its end. They all lower the plan by the one rule of [the plan of a user](./billing.md#the-plan-an-admin-gives), and it is
+  that rule that notes the shrink. **An account whose plan did not shrink is never touched**: on the Free plan an account may hold more bots, topics or guests than the plan allows today (made
+  while the plan allowed them), and it is left as it is; nothing is paused at the first start after a deployment, or by a change of the limits.
+- **Until the user chooses**, the service keeps the oldest bot active, with its first topics and first fixed items as many as the plan allows (a bot keeps at least one topic), and the guests who got
+  the access first; the rest is paused with the reason *the plan* (topics and fixed items are left out of the runs, the settings keep them). What the user **paused themself stays paused**, takes no
+  place of the plan's, and the bots the service paused for its own reasons (failing runs, a block, a missing chat, a handover) are not touched. A run that is at work is **not broken off**: only what would
+  start next is stopped.
+- **The user is told once** for each shrink what was paused, in the cabinet and by email (by their own settings of notifications), with the page of the choice, **What stays active**
+  (`/app/settings/plan-choice`), to go on from. The page shows the plan's limits against what is kept ("bots 1 of 1"), lets the user turn a bot on or off, choose its topics, fixed items and guests, and saves
+  only what the plan allows (the API refuses more). A bot the plan paused has no "Resume" that would pass the limit: its page leads to the choice.
+- **It comes back by itself:** when the plan allows more (a subscription, a gift, a higher limit), what the plan paused or left out returns, the user's own choice first and then the oldest, within the job
+  of the billing (a few minutes) or when the page is opened. Nothing is paused on the way back. A later shrink keeps what the user preferred; once nothing is paused by the plan any more, the choice is done.
+- What a retention period or a number of runs a smaller plan allows is not a choice: the runs are counted over 24 hours, and the retention period is cut to the plan's at each read.
