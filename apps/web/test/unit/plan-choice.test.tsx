@@ -118,6 +118,37 @@ describe('the choice of what stays active (task 17.9)', () => {
     expect(await screen.findByText(/more than your plan allows/)).toBeInTheDocument()
   })
 
+  it('lets a plan with more places choose the fixed items and the guests too, counts the ones with no limit, and offers nothing for a bot the user paused', async () => {
+    const more: PlanChoice = {
+      ...CHOICE,
+      limits: { bots: 'unlimited', topicsPerBot: 'unlimited', fixedItemsPerBot: 1, guestsPerBot: 1 },
+      bots: [bot(A, 'active', true), bot(B, 'paused', false)]
+    }
+    const asked = stubApi({ 'PUT /api/billing/plan-choice': () => json(more) })
+    renderIn('en', <PlanChoiceForm choice={more} />)
+
+    expect(screen.getByText(/Bots: 1, no limit/)).toBeInTheDocument()
+    expect(screen.getAllByRole('checkbox', { name: 'Keep this bot active' })).toHaveLength(1)
+    expect(screen.getByTestId(`plan-choice-bot-${B}`)).toHaveTextContent('Paused by you')
+    // The guest kept holds the only place, so the other cannot be added until the first is taken away; the fixed item likewise
+    expect(screen.getByRole('checkbox', { name: /guest c2/ })).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox', { name: /guest c1/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /guest c2/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Fixed item: Rates' }))
+    expect(screen.getByRole('checkbox', { name: 'Fixed item: Rates' })).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Save the choice' }))
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toMatchObject({
+      bots: [A],
+      topics: { [A]: [`${A}-t1`, `${A}-t2`] },
+      fixedItems: { [A]: [`t1/i1`] },
+      guests: { [A]: [G2] }
+    })
+  })
+
   it('is said in every language, with no word left as a key', () => {
     for (const locale of LOCALES) {
       const words = messages[locale].PlanChoice

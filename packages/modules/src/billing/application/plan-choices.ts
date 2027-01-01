@@ -1,6 +1,7 @@
 import { PLAN_CHOICE_BOT_STATE, type PlanChoice, type PlanChoiceBot, type SavePlanChoice } from '@quaerentor/contracts'
 import {
   type Clock,
+  describeError,
   failed,
   NOTIFICATION_KIND,
   type Notifier,
@@ -304,3 +305,16 @@ export class PlanChoices {
     }
   }
 }
+
+/** What the end of a trial does once the plan dropped: applies the shrink of that account now, so that the user need not wait for the job of the billing. */
+export const afterTrialEnd =
+  (choices: Pick<PlanChoices, 'settleFor'>) =>
+  ({ userId }: { readonly userId: string }): Promise<void> =>
+    choices.settleFor(userId)
+
+/** What a failed pass of one account is reported with: the log line, and the account it was about. */
+export const reportedTo =
+  (log: { error(fields: Record<string, unknown>, message: string): void }) =>
+  (error: unknown, userId: string): void => {
+    log.error({ error: describeError(error), userId }, 'what stays active was not applied')
+  }

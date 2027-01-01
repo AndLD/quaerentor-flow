@@ -162,4 +162,39 @@ describe('what the user chose (task 17.9)', () => {
     ).toBeNull()
     expect(refusalOf([bot('p', 1, { standing: 'paused' })], PLUS, save({ bots: ['p'] }))).toMatch(/bot is named/)
   })
+
+  it('keeps what the user named of the fixed items and the guests, and all of an unlimited plan, and refuses what the topics kept do not have', () => {
+    const many = [bot('a', 1, { items: 3, guests: 3 })]
+    const unlimited: ChoiceLimits = {
+      bots: UNLIMITED,
+      topicsPerBot: UNLIMITED,
+      fixedItemsPerBot: UNLIMITED,
+      guestsPerBot: 3
+    }
+    const named = save({
+      bots: ['a'],
+      topics: { a: ['a-t1'] },
+      fixedItems: { a: [itemRef('a-t1', 'i2')] },
+      guests: { a: ['a-g3', 'a-g1'] }
+    })
+
+    const decision = decide(many, PLUS, { save: named, limits: PLUS })
+    const wider = decide(many, unlimited, { save: named, limits: FREE })
+
+    expect([...(decision.items.get('a') ?? [])]).toEqual([itemRef('a-t1', 'i2')])
+    expect(decision.guests.get('a')).toEqual(['a-g3', 'a-g1'])
+    expect(wider.topics.get('a')?.size).toBe(3)
+    expect(decide(many, unlimited, { save: named, limits: unlimited }).items.get('a')?.size).toBe(3)
+    expect(
+      refusalOf(many, PLUS, save({ bots: ['a'], topics: { a: ['a-t2'] }, fixedItems: { a: [itemRef('a-t1', 'i1')] } }))
+    ).toMatch(/fixed item is named/)
+    expect(
+      refusalOf(
+        many,
+        unlimited,
+        save({ bots: ['a'], fixedItems: { a: [itemRef('a-t1', 'i1'), itemRef('a-t1', 'i2'), itemRef('a-t1', 'i3')] } })
+      )
+    ).toBeNull()
+    expect(refusalOf(many, PLUS, save({ bots: ['a'], guests: { a: ['a-g1', 'a-g1'] } }))).toMatch(/does not have/)
+  })
 })

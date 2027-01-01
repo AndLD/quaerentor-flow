@@ -647,7 +647,6 @@ export {
   type WebhookReceived
 } from './billing/subscriptions.js'
 export {
-  fixedItemRef,
   PLAN_CHOICE_BOT_STATE,
   planChoiceBotSchema,
   planChoiceGuestSchema,

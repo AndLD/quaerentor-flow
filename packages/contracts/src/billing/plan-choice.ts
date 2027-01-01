@@ -68,6 +68,3 @@ export const savePlanChoiceSchema = z.strictObject({
 })
 
 export type SavePlanChoice = z.infer<typeof savePlanChoiceSchema>
-
-/** The id of a fixed item as the choice names it: its topic's id and its own. */
-export const fixedItemRef = (topicId: string, itemId: string): string => `${topicId}/${itemId}`

@@ -1,6 +1,6 @@
 import { PLAN_CHOICE_BOT_STATE } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND, type Notice } from '@quaerentor/kernel'
-import { PlanChoices } from '../../src/billing/application/plan-choices.js'
+import { afterTrialEnd, PlanChoices, reportedTo } from '../../src/billing/application/plan-choices.js'
 import type { Limits } from '../../src/plans/index.js'
 import { type MemoryChoiceBot, MemoryPlanChoices } from '../support/memory-plan-choices.js'
 
@@ -198,5 +198,46 @@ describe('the choice of what stays active when a plan shrinks (task 17.9)', () =
       ['g2', false],
       ['g3', true]
     ])
+  })
+
+  it('applies the shrink of the account of a trial that ended, and reports a pass that failed with its account', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+
+    await afterTrialEnd(choices)({ userId: ada })
+
+    expect(['a', 'b', 'c'].map(standing)).toEqual(['active', 'resting', 'resting'])
+    const lines: unknown[] = []
+    reportedTo({ error: (fields, message) => void lines.push([fields, message]) })(new Error('the store is away'), ada)
+    expect(lines).toEqual([
+      [
+        { error: expect.stringContaining('the store is away') as unknown, userId: ada },
+        'what stays active was not applied'
+      ]
+    ])
+  })
+
+  it('reports a pass that fails and goes on to the next account', async () => {
+    store.shrink(ada, 'pro', 'free', now)
+    store.shrink('bob', 'pro', 'free', now)
+    store.owned.set('bob', [bot('x', 1), bot('y', 2)])
+    const failures: string[] = []
+    const failingStore = Object.create(store) as MemoryPlanChoices
+    failingStore.bots = (userId: string) => (userId === ada ? Promise.reject(new Error('away')) : store.bots(userId))
+    const failing = new PlanChoices(
+      failingStore,
+      {
+        limits: { limitsOf: () => Promise.resolve(limits) },
+        schedules: { syncSchedule: () => Promise.resolve() },
+        guests: { applyTo: () => Promise.resolve(0) }
+      },
+      { tell: () => Promise.resolve() } as never,
+      { now: () => now },
+      (_error, userId) => void failures.push(userId)
+    )
+
+    await failing.settle()
+
+    expect(failures).toEqual([ada])
+    expect(store.owned.get('bob')?.map(({ standing }) => standing)).toEqual(['active', 'resting'])
   })
 })

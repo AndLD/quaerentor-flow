@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import { type Clock, describeError, type Logger as AppLogger, type Notifier } from '@quaerentor/kernel'
+import type { Clock, Logger as AppLogger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import { GuestRoom } from '../bot-invitations/index.js'
@@ -16,7 +16,7 @@ import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
-import { PLAN_CHOICES, PlanChoices } from './application/plan-choices.js'
+import { afterTrialEnd, PLAN_CHOICES, PlanChoices, reportedTo } from './application/plan-choices.js'
 import { TRIALS, Trials } from './application/trials.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
@@ -144,9 +144,7 @@ export const createSubscriptions = (
           },
           notifier,
           clock,
-          (error, userId) => {
-            log.error({ error: describeError(error), userId }, 'what stays active was not applied')
-          }
+          reportedTo(log)
         ),
       inject: [DATABASE, USER_LIMITS, BOTS, NOTIFIER, CLOCK, LOGGER]
     },
@@ -160,14 +158,7 @@ export const createSubscriptions = (
         choices: PlanChoices,
         clock: Clock
       ): Trials =>
-        new Trials(
-          new PrismaTrialStore(database),
-          buying,
-          notifier,
-          ({ userId }) => choices.settleFor(userId),
-          clock,
-          randomUUID
-        ),
+        new Trials(new PrismaTrialStore(database), buying, notifier, afterTrialEnd(choices), clock, randomUUID),
       inject: [DATABASE, BUYING_SWITCH, NOTIFIER, PLAN_CHOICES, CLOCK]
     }
   ],
