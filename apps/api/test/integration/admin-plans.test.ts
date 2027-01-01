@@ -194,6 +194,7 @@ describe("the API's plans and prices (task 17.2)", () => {
   it('refuses a price that is not whole cents, is zero or too dear, and the free plan, which has none', async () => {
     for (const body of [
       { monthCents: 0, yearCents: 100 },
+      { monthCents: 99, yearCents: 1800 },
       { monthCents: 3.5, yearCents: 100 },
       { monthCents: 100, yearCents: 1_000_001 },
       { monthCents: 100 },

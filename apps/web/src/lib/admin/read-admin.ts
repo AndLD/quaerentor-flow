@@ -1,4 +1,5 @@
 import type {
+  AdminPlans,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -56,6 +57,12 @@ import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 const NOT_FOUND = 404
+
+/** The plans of the catalog with their limits and prices, hidden ones too (task 17.2), asked of the API on the server. */
+export async function readAdminPlans(): Promise<AdminPlans> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/plans'), 'the plans')
+}
 
 /** Every kind of message of the alarm chat with its switch (I-245), asked of the API on the server. */
 export async function readAlarmSwitches(): Promise<AlarmSwitches> {

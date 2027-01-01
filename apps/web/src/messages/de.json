@@ -351,6 +351,11 @@
       "title": "Standardwerte des Dienstes",
       "lead": "Womit ein neuer Bot beginnt und was jeder Tarif gibt, ohne Deployment änderbar. Eine Änderung gilt für Bots, die ab jetzt erstellt, und für Limits, die ab jetzt gezählt werden, und ändert keinen bestehenden Bot."
     },
+    "plans": "Tarife",
+    "plansPage": {
+      "title": "Tarife",
+      "lead": "Die Tarife des Dienstes: ihre Namen, ihre Reihenfolge auf der Website, ob die Website sie zeigt, ihre Preise und ihre Limits. Ein geänderter Preis ist ein neuer Preis für Abos, die ab jetzt beginnen; bestehende Abos behalten ihren."
+    },
     "website": "Texte der Website",
     "websitePage": {
       "title": "Texte der Website",
@@ -3519,7 +3524,10 @@
       "fetcher_secret": "Abrufserver ein neues Geheimnis gegeben",
       "fetcher_remove": "Abrufserver entfernt",
       "fetcher_reads": "Gespeichert, was die Abrufserver lesen",
-      "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet"
+      "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet",
+      "plan_change": "Name oder Sichtbarkeit eines Tarifs geändert",
+      "plan_order": "Reihenfolge der Tarife geändert",
+      "plan_prices": "Preise eines Tarifs geändert"
     }
   },
   "AdminPosts": {
@@ -4411,7 +4419,7 @@
   },
   "Plans": {
     "title": "Tarife",
-    "lead": "Was jeder Tarif bietet. Die Limits des kostenlosen Tarifs sind die, die der Dienst heute durchsetzt; die kostenpflichtigen Tarife kommen, sobald Zahlungen möglich sind.",
+    "lead": "Was jeder Tarif gibt und was er kostet. Die Zahlungen öffnen später: bis dahin werden die Tarife nur gezeigt, und nichts kann gekauft werden.",
     "limits": {
       "label": "Limits des Tarifs",
       "bots": "Bots",
@@ -4422,7 +4430,7 @@
     },
     "unlimited": "Kein Limit",
     "days": "{count, plural, one {# Tag} other {# Tage}}",
-    "soon": "Die Limits dieses Tarifs werden festgelegt, sobald Zahlungen möglich sind.",
+    "price": "{month} im Monat oder {year} im Jahr",
     "startFree": "Kostenlos starten",
     "choose": "{plan} wählen",
     "contact": "Der Kontakt zum Vertrieb kommt mit den Zahlungen."
@@ -4943,7 +4951,7 @@
     },
     "plans": {
       "title": "Limits der Tarife",
-      "lead": "Was ein Tarif seinen Nutzern gibt, ganze Zahlen ab 0. Eine Änderung gilt sofort für jeden Nutzer des Tarifs; ein für einen Nutzer erhöhtes Limit senkt nie, was der Tarif gibt. Die Tarife selbst und ihre Preise werden mit den Zahlungen festgelegt.",
+      "lead": "Was ein Tarif seinen Nutzern gibt, ganze Zahlen ab 0. Eine Änderung gilt sofort für jeden Nutzer des Tarifs; ein für einen Nutzer angehobenes Limit senkt nie, was der Tarif gibt. Namen, Reihenfolge und Preise der Tarife stehen auf der Seite „Tarife“.",
       "plan": "Tarif {name}",
       "save": "Limits von {name} speichern",
       "working": "Wird gespeichert …",
@@ -5987,6 +5995,11 @@
         "text": "Vorlagen von Limits für Nutzer anlegen",
         "words": "pläne kontingent erhöhen paket"
       },
+      "admin-plans": {
+        "name": "Tarife",
+        "text": "Namen, Reihenfolge, Sichtbarkeit, Preise und Limits der Tarife",
+        "words": "tarife preise abo monatlich jährlich limits sichtbarkeit reihenfolge kostenlos plus pro"
+      },
       "admin-notices": {
         "name": "Hinweis",
         "text": "Einen Hinweis an alle Nutzer senden",
@@ -6262,6 +6275,43 @@
         "text": "Geänderte, aber noch nicht veröffentlichte Einstellungen",
         "words": "unveröffentlicht änderungen veröffentlichen verwerfen"
       }
+    }
+  },
+  "AdminPlans": {
+    "orderNote": "Die Website zeigt die Tarife in dieser Reihenfolge. Ein verborgener Tarif wird dort nicht gezeigt; Nutzer, die ihn haben, behalten ihn.",
+    "paidLead": "Ein bezahlter Tarif: der Preis für einen Monat und für ein Jahr.",
+    "freeLead": "Der kostenlose Tarif: Er hat keinen Preis.",
+    "place": "Platz {position}",
+    "shown": "Auf der Website gezeigt",
+    "hidden": "Auf der Website verborgen",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "moveUp": "„{name}“ nach oben",
+    "moveDown": "„{name}“ nach unten",
+    "noPrice": "Der kostenlose Tarif hat keinen Preis, den man setzen könnte.",
+    "details": {
+      "form": "Name und Sichtbarkeit von {name}",
+      "name": "Name",
+      "visible": "Diesen Tarif auf der Website zeigen",
+      "save": "Name und Sichtbarkeit speichern",
+      "working": "Wird gespeichert…",
+      "saved": "Gespeichert. {name} ist geändert.",
+      "nameError": "Ein Name von 1 bis {max} Zeichen."
+    },
+    "prices": {
+      "form": "Preise von {name}",
+      "title": "Preise",
+      "lead": "In US-Dollar, Steuer inklusive. Ein neuer Preis gilt nur für Abos, die ab jetzt beginnen; bestehende behalten ihren. Sagen Sie es den Nutzern 30 Tage vor einer Änderung.",
+      "now": "Jetzt: {month} im Monat, {year} im Jahr, festgelegt {since}.",
+      "atGateway": "Beim Zahlungsanbieter bekannt.",
+      "notAtGateway": "Beim Zahlungsanbieter noch nicht bekannt.",
+      "month": "Ein Monat, $",
+      "year": "Ein Jahr, $",
+      "half": "Die Hälfte von zwölf Monaten",
+      "save": "Preise speichern",
+      "working": "Wird gespeichert…",
+      "saved": "Gespeichert. Neue Abos von {name} zahlen diese Preise.",
+      "error": "Ein Betrag in Dollar von 1 bis {max}."
     }
   }
 }

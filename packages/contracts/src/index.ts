@@ -577,6 +577,7 @@ export {
 } from './plans/catalog.js'
 export {
   amountCents,
+  LOWEST_PRICE_CENTS,
   MOST_PRICE_CENTS,
   PLAN_PERIOD,
   planPeriodSchema,

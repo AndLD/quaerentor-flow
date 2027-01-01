@@ -351,6 +351,11 @@
       "title": "Wartości domyślne usługi",
       "lead": "Z czym zaczyna nowy bot i co daje każdy plan, zmieniane bez wdrożenia. Zmiana dotyczy botów tworzonych i limitów liczonych od tej chwili i nie zmienia żadnego istniejącego bota."
     },
+    "plans": "Plany",
+    "plansPage": {
+      "title": "Plany",
+      "lead": "Plany serwisu: ich nazwy, kolejność na stronie, czy strona je pokazuje, ceny i limity. Zmieniona cena to nowa cena dla subskrypcji, które zaczynają się od teraz; istniejące subskrypcje zachowują swoją."
+    },
     "website": "Teksty strony",
     "websitePage": {
       "title": "Teksty strony",
@@ -3519,7 +3524,10 @@
       "fetcher_secret": "Serwerowi pobierania nadano nowy sekret",
       "fetcher_remove": "Usunięto serwer pobierania",
       "fetcher_reads": "Zapisano, co czytają serwery pobierania",
-      "alarm_switch_set": "Rodzaj wiadomości czatu alarmowego włączony lub wyłączony"
+      "alarm_switch_set": "Rodzaj wiadomości czatu alarmowego włączony lub wyłączony",
+      "plan_change": "Zmieniono nazwę lub widoczność planu",
+      "plan_order": "Zmieniono kolejność planów",
+      "plan_prices": "Zmieniono ceny planu"
     }
   },
   "AdminPosts": {
@@ -4411,7 +4419,7 @@
   },
   "Plans": {
     "title": "Plany",
-    "lead": "Co daje każdy plan. Limity planu darmowego to te, które usługa egzekwuje dziś; plany płatne pojawią się, gdy ruszą płatności.",
+    "lead": "Co daje każdy plan i ile kosztuje. Płatności ruszą później: do tego czasu plany są tylko pokazane i nic nie można kupić.",
     "limits": {
       "label": "Limity planu",
       "bots": "Boty",
@@ -4422,7 +4430,7 @@
     },
     "unlimited": "Bez limitu",
     "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
-    "soon": "Limity tego planu zostaną ustalone, gdy ruszą płatności.",
+    "price": "{month} miesięcznie lub {year} rocznie",
     "startFree": "Zacznij za darmo",
     "choose": "Wybierz plan {plan}",
     "contact": "Kontakt w sprawie planu pojawi się razem z płatnościami."
@@ -4943,7 +4951,7 @@
     },
     "plans": {
       "title": "Limity planów",
-      "lead": "Co plan daje swoim użytkownikom, liczby całkowite od 0. Zmiana obowiązuje od razu dla każdego użytkownika planu; limit podniesiony dla jednego użytkownika nigdy nie obniża tego, co daje plan. Same plany i ich ceny ustala się razem z płatnościami.",
+      "lead": "Co plan daje swoim użytkownikom, liczby całkowite od 0. Zmiana działa od razu dla każdego użytkownika planu; limit podniesiony dla jednego użytkownika nigdy nie obniża tego, co daje plan. Nazwy, kolejność i ceny planów są na stronie „Plany”.",
       "plan": "Plan {name}",
       "save": "Zapisz limity planu {name}",
       "working": "Zapisywanie…",
@@ -5987,6 +5995,11 @@
         "text": "Twórz presety limitów dla użytkowników",
         "words": "plany limity podnieś zestaw"
       },
+      "admin-plans": {
+        "name": "Plany",
+        "text": "Nazwy, kolejność, widoczność, ceny i limity planów",
+        "words": "plany ceny cennik subskrypcja miesięcznie rocznie limity widoczność kolejność darmowy plus pro"
+      },
       "admin-notices": {
         "name": "Komunikat",
         "text": "Wyślij komunikat do wszystkich użytkowników",
@@ -6262,6 +6275,43 @@
         "text": "Ustawienia zmienione, ale jeszcze nieopublikowane",
         "words": "nieopublikowane zmiany opublikuj odrzuć"
       }
+    }
+  },
+  "AdminPlans": {
+    "orderNote": "Strona pokazuje plany w tej kolejności. Ukryty plan nie jest tam widoczny, a użytkownicy, którzy go mają, go zachowują.",
+    "paidLead": "Plan płatny: cena za miesiąc i za rok.",
+    "freeLead": "Plan darmowy: nie ma ceny.",
+    "place": "Miejsce {position}",
+    "shown": "Pokazany na stronie",
+    "hidden": "Ukryty na stronie",
+    "up": "Wyżej",
+    "down": "Niżej",
+    "moveUp": "Przesuń „{name}” wyżej",
+    "moveDown": "Przesuń „{name}” niżej",
+    "noPrice": "Plan darmowy nie ma ceny do ustawienia.",
+    "details": {
+      "form": "Nazwa i widoczność planu {name}",
+      "name": "Nazwa",
+      "visible": "Pokazuj ten plan na stronie",
+      "save": "Zapisz nazwę i widoczność",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Plan {name} zmieniono.",
+      "nameError": "Nazwa od 1 do {max} znaków."
+    },
+    "prices": {
+      "form": "Ceny planu {name}",
+      "title": "Ceny",
+      "lead": "W dolarach amerykańskich, z podatkiem. Nowa cena dotyczy tylko subskrypcji, które zaczynają się od teraz; istniejące zachowują swoją. Powiadom użytkowników 30 dni przed zmianą.",
+      "now": "Teraz: {month} miesięcznie, {year} rocznie, ustawiono {since}.",
+      "atGateway": "Znana bramce płatności.",
+      "notAtGateway": "Bramka płatności jeszcze jej nie zna.",
+      "month": "Miesiąc, $",
+      "year": "Rok, $",
+      "half": "Połowa dwunastu miesięcy",
+      "save": "Zapisz ceny",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Nowe subskrypcje planu {name} płacą te ceny.",
+      "error": "Kwota w dolarach od 1 do {max}."
     }
   }
 }
