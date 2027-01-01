@@ -14,7 +14,7 @@ Release: `0.3.0`, on production with buying closed; 17.11 in `0.3.2`; 17.13 open
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [17.1](./17.1.md) | Set up the gateway's store in test mode and prove there what record 0009 rests on, before anything is built on it | C3 | 3 | ⬜ |
+| [17.1](./17.1.md) | Set up the gateway's store in test mode and prove there what record 0009 rests on, before anything is built on it | C3 | 3 | ✅ |
 | [17.2](./17.2.md) | Make plans and prices configuration: monthly and yearly, the currency, the limits of each plan, edited in the admin area | C2 | 5 | ✅ |
 | [17.3](./17.3.md) | Take subscriptions through the gateway: the checkout, the webhooks verified and idempotent, the states of a subscription, and the limits that follow it | C3 | 5 | ⬜ |
 | [17.4](./17.4.md) | Give every new user a trial: a week by default, configurable, once per person | C2 | 2 | ⬜ |
