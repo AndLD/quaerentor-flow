@@ -11,7 +11,7 @@ import {
   UNPAID_REGIONS
 } from '@quaerentor/contracts'
 import { type Clock, describeError, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { DEFAULT_PLAN } from '../../plans/index.js'
+import { coversPlan } from './plan-rule.js'
 import {
   END_REASON,
   type EndReason,
@@ -64,6 +64,8 @@ export const BILLING_REFUSAL = {
   NotFound: 'not-found',
   /** The subscription is ending, or a renewal of it is tried again. */
   Busy: 'busy',
+  /** The user holds a plan for nothing as big as the one asked for: they would pay for what is free (17.6). */
+  PlanGiven: 'plan-given',
   GatewayRefused: 'gateway-refused'
 } as const
 export type BillingRefusal = (typeof BILLING_REFUSAL)[keyof typeof BILLING_REFUSAL]
@@ -143,6 +145,7 @@ export class Subscriptions {
   async startCheckout(buyer: Buyer, plan: PlanAndPeriod): Promise<Result<Checkout, BillingRefusal>> {
     if (!(await this.buying.isOpenFor(buyer.id))) return failed(BILLING_REFUSAL.BuyingClosed)
     if ((await this.store.heldBy(buyer.id)).length > 0) return failed(BILLING_REFUSAL.SubscriptionExists)
+    if (await this.coveredByGift(buyer.id, plan.planId)) return failed(BILLING_REFUSAL.PlanGiven)
     const price = await this.catalog.currentPrice(plan.planId, plan.period)
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     const checkoutId = this.newId()
@@ -197,6 +200,7 @@ export class Subscriptions {
     }
     if (!(await this.bigger(held, price))) return this.savedAnswer(userId, held, { nextPriceId: price.id })
     if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
+    if (await this.coveredByGift(userId, price.planId)) return failed(BILLING_REFUSAL.PlanGiven)
     try {
       await this.gateway.changePlan(held.gatewaySubscriptionId, pricedOf(price), CHANGE_CHARGE.Difference)
     } catch (error) {
@@ -484,13 +488,18 @@ export class Subscriptions {
   }
 
   /**
-   * The user's plan follows the subscription they hold, else the Free plan; nothing for a subscription whose account is erased. One subscription
-   * holds a plan at a time (a second one paid is ended at once), so the newest held is the one.
+   * The user's plan follows what they hold, by the one rule of `planToHold` (a subscription, a plan an admin gave, the trial): the biggest, else the
+   * Free plan; nothing for a subscription whose account is erased.
    */
   private async followPlan(unit: BillingUnit, userId: string | null): Promise<void> {
     if (userId === null) return
-    const [held] = await unit.heldBy(userId)
-    await unit.setUserPlan(userId, held?.planId ?? DEFAULT_PLAN)
+    await unit.followPlan(userId, this.clock.now())
+  }
+
+  /** Whether a plan an admin gave the user, for nothing, is as big as the plan asked for: to pay for it would be to pay for what is free. */
+  private async coveredByGift(userId: string, planId: string): Promise<boolean> {
+    const given = await this.store.givenPlanOf(userId, this.clock.now())
+    return given !== null && coversPlan(given, planId)
   }
 
   private async bigger(from: Pick<StoredSubscription, 'planId' | 'period'>, to: PlanAndPeriod): Promise<boolean> {

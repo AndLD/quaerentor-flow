@@ -1,41 +1,22 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  Header,
-  HttpException,
-  Inject,
-  NotFoundException,
-  Param,
-  Put,
-  Body,
-  ParseUUIDPipe
-} from '@nestjs/common'
+import { Controller, Delete, Get, Header, Inject, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common'
 import {
   AUDIT_ACTION,
   AUDIT_TARGET,
-  type GiveUserPlan,
-  giveUserPlanSchema,
   PERMISSION,
-  type SalesRequests as SalesRequestsAnswer,
-  type UserPlanGiven
+  type SalesRequests as SalesRequestsAnswer
 } from '@quaerentor/contracts'
 import { Audited, Requires } from '../../access/index.js'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { type Answer } from '../../nest/index.js'
 import { SALES_REQUESTS, type SalesRequests } from '../application/sales-requests.js'
-import { USER_PLAN_FAILURE, USER_PLANS, type UserPlans } from '../application/user-plans.js'
 
 /**
- * The requests of "Contact sales" and the plan an admin gives a user (task 17.10): `plans.manage` reads and deletes the requests and gives a plan, and each
- * deletion and each gift is a line of the audit log. The entry of a deletion names the request's id and none of the words that a visitor wrote.
+ * The requests of "Contact sales" (task 17.10): `plans.manage` reads and deletes them, and each deletion is a line of the audit log. The entry names
+ * the request's id and none of the words that a visitor wrote. The plan an admin gives a customer is in `PlanGrantsController` (17.6).
  */
 @Controller('admin')
 @Requires(PERMISSION.PlansManage)
 export class SalesAdminController {
-  constructor(
-    @Inject(SALES_REQUESTS) private readonly requests: SalesRequests,
-    @Inject(USER_PLANS) private readonly plans: UserPlans
-  ) {}
+  constructor(@Inject(SALES_REQUESTS) private readonly requests: SalesRequests) {}
 
   @Get('sales-requests')
   @Header('Cache-Control', 'no-store')
@@ -54,22 +35,6 @@ export class SalesAdminController {
     return this.requests.delete(requestId).then((result) => {
       if (!result.ok) throw new NotFoundException('No such request')
       return { requests: [...result.value] }
-    })
-  }
-
-  @Put('users/:userId/plan')
-  @Audited(AUDIT_ACTION.UserPlanGive, ({ params, body }) => ({
-    type: AUDIT_TARGET.User,
-    id: params['userId'] ?? null,
-    change: { ...(body as GiveUserPlan) }
-  }))
-  give(
-    @Param('userId', new ParseUUIDPipe()) userId: string,
-    @Body(new ZodValidationPipe(giveUserPlanSchema)) { plan }: GiveUserPlan
-  ): Answer<UserPlanGiven> {
-    return this.plans.give(userId, plan).then((result) => {
-      if (result.ok) return { plan: result.value }
-      throw new HttpException(result.error === USER_PLAN_FAILURE.NoSuchPlan ? 'No such plan' : 'No such user', 404)
     })
   }
 }
