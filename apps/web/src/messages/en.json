@@ -4505,7 +4505,8 @@
       "start": "Start the trial",
       "starting": "Starting…",
       "running": "Your trial of Pro runs until {time}. At its end the account moves to the Free plan, unless you subscribe.",
-      "used": "You have had your trial of Pro: an account has one."
+      "used": "You have had your trial of Pro: an account has one.",
+      "availableLimits": "When the trial ends, the account is held to the limits of the Free plan, also if it is over them today. You then choose what stays active: what you leave out is paused, never deleted."
     },
     "contactForm": {
       "form": "Contact sales",

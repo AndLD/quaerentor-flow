@@ -4505,7 +4505,8 @@
       "start": "Commencer l’essai",
       "starting": "Démarrage…",
       "running": "Votre essai de Pro dure jusqu’au {time}. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
-      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un."
+      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un.",
+      "availableLimits": "À la fin de l’essai, le compte est ramené aux limites de l’offre Free, même s’il les dépasse aujourd’hui. Vous choisissez alors ce qui reste actif : ce que vous laissez de côté est mis en pause, jamais supprimé."
     },
     "contactForm": {
       "form": "Contacter l’équipe commerciale",

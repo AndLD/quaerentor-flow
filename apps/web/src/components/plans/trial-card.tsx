@@ -51,6 +51,9 @@ export function TrialCard({ trial, timeZone }: { trial: MyTrial | null; timeZone
         <section data-testid="trial-available" className="grid gap-3 rounded-lg border p-4">
           <h2 className="text-lg font-semibold">{t('availableTitle', { length })}</h2>
           <p className="text-sm text-muted-foreground">{t('availableLead')}</p>
+          <p data-testid="trial-limits" className="text-sm text-muted-foreground">
+            {t('availableLimits')}
+          </p>
           <FormFailure failure={form.failure} />
           <div>
             <Button

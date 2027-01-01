@@ -4505,7 +4505,8 @@
       "start": "Testphase starten",
       "starting": "Wird gestartet…",
       "running": "Ihre Testphase von Pro läuft bis {time}. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
-      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine."
+      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine.",
+      "availableLimits": "Wenn die Testphase endet, gelten für das Konto die Grenzen des Tarifs Free, auch wenn es sie heute überschreitet. Dann wählen Sie, was aktiv bleibt: Was Sie weglassen, wird pausiert, nie gelöscht."
     },
     "contactForm": {
       "form": "Vertrieb kontaktieren",

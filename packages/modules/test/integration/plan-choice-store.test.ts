@@ -329,4 +329,91 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
     expect(whole?.topics).toHaveLength(fixture.topics.length)
     expect(cut?.topics.map(({ id }) => id)).not.toContain(topic)
   })
+
+  it('reads what is stored loosely, names a guest by a name or a hidden address, leaves out the accounts that are blocked or being deleted, and closes only the shrink it read', async () => {
+    const ada = await user('pro')
+    const odd = await bot(ada, 1)
+    // A configuration with no topics, and one with topics that lack a name, an id or a list of fixed items
+    await database.botVersion.update({
+      where: { botId_version: { botId: odd, version: 1 } },
+      data: {
+        configuration: {
+          topics: [
+            { id: 't1' },
+            { name: 'no id' },
+            7,
+            { id: 't2', name: 'Two', fixedItems: [{ id: 'i' }, { text: 'no id' }] }
+          ]
+        }
+      }
+    })
+    const plain = await bot(ada, 2)
+    await database.botVersion.update({
+      where: { botId_version: { botId: plain, version: 1 } },
+      data: { configuration: 'nothing' }
+    })
+    const [named, hidden, blank] = [await user(), await user(), await user()]
+    await database.user.update({ where: { id: named }, data: { name: 'Bea' } })
+    await database.user.update({ where: { id: blank }, data: { email: null, name: '  ' } })
+    for (const [at, userId] of [named, hidden, blank].entries()) {
+      await database.botGuest.create({
+        data: {
+          botId: odd,
+          userId,
+          access: 'viewer',
+          createdAt: new Date(now.getTime() + at),
+          updatedAt: now,
+          keepFirst: at === 0,
+          restsSince: at === 1 ? now : null
+        }
+      })
+    }
+
+    const read = await store.bots(ada)
+
+    expect(
+      read.map(({ topics }) =>
+        topics.map(({ id, name, items }) => [id, name, items.map(({ id: item, label }) => [item, label])])
+      )
+    ).toEqual([
+      [
+        ['t1', 't1', []],
+        ['t2', 'Two', [['i', 'i']]]
+      ],
+      []
+    ])
+    expect(read[0]?.guests.map(({ label, keepFirst, resting }) => [label, keepFirst, resting])).toEqual([
+      ['Bea', true, false],
+      [expect.stringMatching(/^[a-z0-9]\*\*\*@/) as unknown, false, true],
+      ['—', false, false]
+    ])
+
+    // The accounts the service leaves as they are: blocked, or being deleted
+    const [blocked, leaving, fine] = [await user('pro'), await user('pro'), await user('pro')]
+    await follow(blocked)
+    await follow(leaving)
+    await follow(fine)
+    await database.user.update({ where: { id: blocked }, data: { access: 'blocked' } })
+    await database.accountDeletion.create({
+      data: { userId: leaving, requestedAt: now, eraseAt: new Date(now.getTime() + 1e9) }
+    })
+    const mine = new Set([blocked, leaving, fine])
+    expect((await store.unapplied(500)).map(({ userId }) => userId).filter((id) => mine.has(id))).toEqual([fine])
+
+    // Two pages of the applied ones, after the first; a later shrink is not closed or marked by the reading of an earlier one
+    const row = await store.find(fine)
+    expect(row).not.toBeNull()
+    await store.markApplied(fine, new Date(0), now)
+    const appliedOf = async (after: string | null): Promise<string[]> =>
+      (await store.applied(after, 500)).map(({ userId }) => userId).filter((id) => id === fine)
+    expect(await appliedOf(null)).toEqual([])
+    await store.markApplied(fine, row?.shrunkAt ?? now, now)
+    expect(await appliedOf(null)).toEqual([fine])
+    expect(await appliedOf(fine)).toEqual([])
+    await store.close(fine, new Date(0))
+    expect(await store.find(fine)).not.toBeNull()
+    await store.close(fine, row?.shrunkAt ?? now)
+    expect(await store.find(fine)).toBeNull()
+    await store.close(fine, now)
+  })
 })

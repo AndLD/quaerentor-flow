@@ -4505,7 +4505,8 @@
       "start": "Rozpocznij okres próbny",
       "starting": "Uruchamianie…",
       "running": "Twój okres próbny Pro trwa do {time}. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
-      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden."
+      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden.",
+      "availableLimits": "Gdy okres próbny się skończy, konto zostanie objęte limitami planu Free, także jeśli dziś je przekracza. Wtedy wybierasz, co pozostaje aktywne: to, co pominiesz, zostanie wstrzymane, a nie usunięte."
     },
     "contactForm": {
       "form": "Skontaktuj się z nami",
