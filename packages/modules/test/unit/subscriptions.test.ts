@@ -531,23 +531,30 @@ describe('the changes of a plan (task 17.3)', () => {
     expect(store.only(ANN.id)).toMatchObject({ planId: 'pro', nextPriceId: 'plus-month' })
   })
 
-  it('takes the current price of the smaller plan when the waiting one was retired since', async () => {
-    const { subscriptions, fake, open, buy, store, later, catalog } = setup()
+  it('takes the current price of the smaller plan when the waiting one was retired since, if it is not dearer than told', async () => {
+    const { subscriptions, fake, open, buy, store, later, catalog, warnings } = setup()
     await open()
     await buy('pro', PLAN_PERIOD.Month)
     await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
-    await catalog.replacePrices(
-      'plus',
-      [{ id: 'plus-month-2', period: 'month', amountCents: 400, gateway: null, gatewayPriceId: null }],
-      ADMIN,
-      START
-    )
+    const price = (id: string, amountCents: number): Promise<void> =>
+      catalog.replacePrices(
+        'plus',
+        [{ id, period: 'month', amountCents, gateway: null, gatewayPriceId: null }],
+        ADMIN,
+        START
+      )
+    await price('plus-month-2', 400)
     fake.sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 400)
     later(30 * DAY_MS - 60_000)
 
     await subscriptions.settle()
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'pro', nextPriceId: 'plus-month' })
+    expect(warnings.join()).toContain('costs more now than its buyer was told')
 
-    expect(store.only(ANN.id)).toMatchObject({ planId: 'plus', priceId: 'plus-month-2', nextPriceId: null })
+    await price('plus-month-3', 250)
+    fake.sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 250)
+    await subscriptions.settle()
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'plus', priceId: 'plus-month-3', nextPriceId: null })
   })
 
   it('charges one change when two come at once', async () => {

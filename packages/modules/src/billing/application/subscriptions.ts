@@ -303,10 +303,20 @@ export class Subscriptions {
     await this.saved(held, { priceId: next.id, planId: next.planId, period: next.period, nextPriceId: null })
   }
 
-  /** The current price of the plan and the period of a price, which may have been retired since; nothing when it has none now. */
+  /**
+   * The price the gateway sells a waiting plan at now: the current price of its plan and period, which may have replaced the one the buyer was told
+   * (the gateway sells only its current price). Nothing when it is dearer than what they were told, so that nobody is charged more than told: the
+   * change then waits, with a warning for an admin. Nothing too when the plan has no price now.
+   */
   private async currentOf(priceId: string): Promise<StoredPrice | null> {
-    const price = await this.catalog.priceById(priceId)
-    return price && (await this.catalog.currentPrice(price.planId, price.period))
+    const told = await this.catalog.priceById(priceId)
+    const current = told && (await this.catalog.currentPrice(told.planId, told.period))
+    if (current === null || told === null) return null
+    if (current.amountCents <= told.amountCents) return current
+    this.warnings.warn(
+      `The smaller plan ${told.planId} costs more now than its buyer was told: the change waits for an admin`
+    )
+    return null
   }
 
   /**

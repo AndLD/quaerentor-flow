@@ -74,7 +74,9 @@ export function isBigger(from: SizedPlan, to: SizedPlan): boolean {
 }
 
 /**
- * How long before the end of the paid period a waiting smaller plan is asked of the gateway, which changes a plan at once: late enough that the
- * paid plan holds to its end, early enough that the renewal is charged at the smaller price. Not proved (17.1, the payment C).
+ * How long before the end of the paid period a waiting smaller plan is asked of the gateway, which changes a plan at once with no charge. The
+ * documentation does not say how early the gateway charges a renewal, so the safe side for the buyer is taken: a day ahead, so that the renewal is
+ * never charged at the bigger price; the last day of the period is then on the smaller plan, at no cost to the buyer. Not proved: the test
+ * payments on production (17.15) may shorten it.
  */
-export const SMALLER_PLAN_LEAD_MS = 60 * 60 * 1000
+export const SMALLER_PLAN_LEAD_MS = 24 * 60 * 60 * 1000
