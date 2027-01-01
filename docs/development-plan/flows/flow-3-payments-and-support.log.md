@@ -281,3 +281,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Result:** merged by #946 as 5196b280; the 21 checks green, the trees the same. A week of Pro with no card, once for each account, only where buying is open; an admin sets its length
 - **The merge** was made by the orchestrator, by the owner's "Yes, merge it" to them: auto mode takes no relayed word from a worker that had been stopped
 - **Not verified:** the French, German, Polish and Russian texts by a native reader
+
+### 2027-01-01 19:38 — step 3 started
+- **Unit:** 17.15
+- **Executor:** session · **Worker:** `local_759238b8-0997-4c6d-8b14-6d26d90df72b` (f3-r5-17-15) · **Account:** the orchestrator's · **Model:** Opus 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+- It begins with what `develop` has (the two modes, the settings, the permission, the page), and takes the promo codes and the billing of the cabinet in when 17.5 and 17.7 are merged
+- **17.8 is built** with the lists and totals of 15:22 and waits to be the last of its row: the discount and the button of the comparison need 17.5 and 17.12. Usage: 5-hour 33%, weekly 50%
