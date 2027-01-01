@@ -31,7 +31,6 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-243](./I-243.md) | The public page of a bot shows the Telegram channels that its owner chose, with a button to join each, and the presses are counted | Unclassified | C2 | 5 | ⬜ | — |
 | [I-246](./I-246.md) | A search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place | Unclassified | C3 | 5 | ⬜ | — |
 | [I-251](./I-251.md) | The legal pages no longer say that they are a draft | Unclassified | C1 | 1 | ⬜ | — |
 | [I-252](./I-252.md) | An admin makes invitation links that lead a new person past the waiting list | Unclassified | C3 | 5 | ⬜ | — |

@@ -106,7 +106,8 @@ const PROFILE = {
   public: false,
   blockedBy: null,
   authorName: 'Ann',
-  imagesAvailable: true
+  imagesAvailable: true,
+  channels: []
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ann = {

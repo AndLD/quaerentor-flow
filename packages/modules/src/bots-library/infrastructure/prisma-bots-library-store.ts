@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { Prisma } from '../../generated/prisma/client.js'
 import {
   BOT_REVIEW_STATE,
   type BotConfiguration,
+  PRESS_DAYS,
   type BotReviewState,
   readStoredConfiguration,
   VERSION_AUTHOR,
@@ -34,6 +36,7 @@ import {
   type SourcesView,
   tagKeysOf
 } from '../application/snapshot-content.js'
+import { type ChosenChannel, chosenOf, type SnapshotChannel, stillOffered } from '../application/public-channels.js'
 import { publicBotWhere } from './public-bot-where.js'
 import { colorOf, EARLIER, keysOf, SNAPSHOT_SELECT, snapshotOf, snapshotsOf } from './snapshot-rows.js'
 
@@ -62,6 +65,7 @@ interface ProfileRow {
   readonly everPublic: boolean
   readonly updateReason: string | null
   readonly autoUpdate: boolean
+  readonly channels: unknown
 }
 
 const reviewOf = (review: string): BotReviewState =>
@@ -85,7 +89,8 @@ const NO_PROFILE: StoredProfile = {
   everPublic: false,
   updateReason: null,
   // On by default, for each bot (I-203)
-  autoUpdate: true
+  autoUpdate: true,
+  channels: []
 }
 
 const profileOf = (row: ProfileRow | null): StoredProfile =>
@@ -107,7 +112,8 @@ const profileOf = (row: ProfileRow | null): StoredProfile =>
         hideRuns: row.hideRuns,
         everPublic: row.everPublic,
         updateReason: row.updateReason,
-        autoUpdate: row.autoUpdate
+        autoUpdate: row.autoUpdate,
+        channels: chosenOf(row.channels)
       }
 
 /** What a query of the store can be asked in: the database or a transaction of it. */
@@ -136,8 +142,8 @@ async function changedByHand(database: Queryable, botId: string, version: number
       select v.version, v.author, v.changes, v.configuration, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
       from bot_versions v where v.bot_id = ${botId}::uuid and v.version >= ${version} order by v.version`
   )
-  const [live] = await database.$queryRaw<{ name: string; description: string | null }[]>(
-    Prisma.sql`select b.name, p.description from bots b left join bot_profiles p on p.bot_id = b.id where b.id = ${botId}::uuid`
+  const [live] = await database.$queryRaw<{ name: string; description: string | null; channels: unknown }[]>(
+    Prisma.sql`select b.name, p.description, p.channels from bots b left join bot_profiles p on p.bot_id = b.id where b.id = ${botId}::uuid`
   )
   // The texts that a snapshot holds beside the settings, as they stand: both versions of a pair are read with them, so that only the settings differ
   const contentOf = (configuration: unknown): string | null => {
@@ -151,7 +157,9 @@ async function changedByHand(database: Queryable, botId: string, version: number
             imageKey: null,
             coverImageKey: null,
             coverColor: null,
-            sources: { shown: [], privateFeeds: new Set() }
+            sources: { shown: [], privateFeeds: new Set() },
+            // The channels that the owner chose, as the versions stand: one put back to live is a change that the public would see (I-243)
+            channels: chosenOf(live?.channels)
           })
         )
       : null
@@ -171,6 +179,17 @@ async function changedByHand(database: Queryable, botId: string, version: number
     before = row
   }
   return false
+}
+
+/** The presses of the buttons of a bot's channels, for each destination: in all and for the last days (I-243). */
+async function pressesOf(
+  database: Queryable,
+  botId: string
+): Promise<Map<string, { readonly total: number; readonly recent: number }>> {
+  const rows = await database.$queryRaw<{ id: string; total: bigint; recent: bigint }[]>(Prisma.sql`
+    select destination_id as id, sum(presses) as total, coalesce(sum(presses) filter (where day > current_date - ${PRESS_DAYS}::int), 0) as recent
+    from bot_channel_presses where bot_id = ${botId}::uuid group by destination_id`)
+  return new Map(rows.map(({ id, total, recent }) => [id, { total: Number(total), recent: Number(recent) }]))
 }
 
 /** The store of the bots library, over the bots and their users (it reads them, and writes only the profiles and the snapshots). */
@@ -219,6 +238,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         fingerprint: newest === undefined ? '' : await fingerprintOf(this.database, botId, newest.version)
       },
       snapshots: snapshotsOf(row.profile?.snapshots ?? []),
+      presses: await pressesOf(this.database, botId),
       owner: {
         active: user.access === USER_ACCESS.Active,
         deleting: user.deletion !== null,
@@ -250,6 +270,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       ...(change.coverColor != null && { coverImageKey: null as string | null }),
       ...(change.hideRuns !== undefined && { hideRuns: change.hideRuns }),
       ...(change.autoUpdate !== undefined && { autoUpdate: change.autoUpdate }),
+      ...(change.channels !== undefined && { channels: change.channels.map((channel) => ({ ...channel })) }),
       ...(change.review !== undefined && {
         review: change.review.state,
         reviewReason: null,
@@ -271,7 +292,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
           return { outcome: PROFILE_SAVE.Missing, released: [] }
         const before = await transaction.botProfile.findUnique({
           where: { botId },
-          select: { description: true, coverColor: true, coverImageKey: true }
+          select: { description: true, coverColor: true, coverImageKey: true, channels: true }
         })
         // A cover colour takes the cover image away, and the file goes if no snapshot shows it
         const coverGone = change.coverColor != null ? (before?.coverImageKey ?? null) : null
@@ -314,6 +335,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         const profileChanged =
           (change.description !== undefined && change.description !== (before?.description ?? '')) ||
           (change.coverColor !== undefined && change.coverColor !== (before?.coverColor ?? null)) ||
+          (change.channels !== undefined && !isDeepStrictEqual(change.channels, chosenOf(before?.channels))) ||
           coverGone !== null
         if (profileChanged) {
           await appendVersion(transaction, botId, alive, {
@@ -436,7 +458,9 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       where: { id: botId },
       select: {
         name: true,
-        profile: { select: { description: true, imageKey: true, coverImageKey: true, coverColor: true } },
+        profile: {
+          select: { description: true, imageKey: true, coverImageKey: true, coverColor: true, channels: true }
+        },
         versions: { orderBy: { version: 'desc' }, take: 1, select: { version: true, configuration: true } }
       }
     })
@@ -453,7 +477,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       imageKey: bot.profile.imageKey,
       coverImageKey: bot.profile.coverImageKey,
       coverColor: colorOf(bot.profile.coverColor),
-      sources: await snapshot.sources()
+      sources: await snapshot.sources(),
+      channels: chosenOf(bot.profile.channels)
     })
     const fingerprint = await fingerprintOf(transaction, botId, newest.version)
     const existing = await transaction.botSnapshot.findMany({
@@ -508,6 +533,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         everPublic: true,
         updateReason: true,
         autoUpdate: true,
+        channels: true,
         snapshots: { where: { status: SNAPSHOT_STATUS.Public }, select: SNAPSHOT_SELECT },
         bot: { select: { id: true, user: { select: { name: true, avatarKey: true } } } }
       }
@@ -519,6 +545,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       id: row.bot.id,
       snapshot: snapshotOf(snapshot),
       channels: await this.channelsOf(botId),
+      channelIds: await this.channelIdsOf(botId, profileOf(row).channels, snapshotOf(snapshot).content?.channels ?? []),
       profile: { ...profileOf(row), publishedAt: row.publishedAt },
       author
     }
@@ -546,7 +573,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       imageKey: profile.imageKey,
       coverImageKey: profile.coverImageKey,
       coverColor: profile.coverColor,
-      sources
+      sources,
+      channels: profile.channels
     })
     return {
       id: bot.id,
@@ -560,6 +588,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         content
       },
       channels: reading.configuration.destinations.map(({ channel }) => channel),
+      channelIds: content.channels.map(({ id }) => id),
       // Not published yet: the day it would be published on
       profile: { ...profile, publishedAt: profile.publishedAt ?? now },
       author: profile.anonymous ? { name: null, avatarKey: null } : bot.user
@@ -586,6 +615,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         everPublic: true,
         updateReason: true,
         autoUpdate: true,
+        channels: true,
         snapshots: {
           where: { status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
           select: SNAPSHOT_SELECT
@@ -602,6 +632,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         id: row.bot.id,
         snapshot: shown,
         channels: await this.channelsOf(botId),
+        channelIds: shown.content?.channels.map(({ id }) => id) ?? [],
         profile: { ...profileOf(row), publishedAt: row.publishedAt ?? shown.madeAt },
         author: row.anonymous ? { name: null, avatarKey: null } : row.bot.user
       },
@@ -609,15 +640,36 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     }
   }
 
-  /** The channels of the live settings of a bot; none when they cannot be read. */
-  private async channelsOf(botId: string): Promise<string[]> {
+  /** The live settings of a bot; none when they cannot be read. */
+  private async liveConfigurationOf(botId: string): Promise<BotConfiguration | null> {
     const newest = await this.database.botVersion.findFirst({
       where: { botId },
       orderBy: { version: 'desc' },
       select: { configuration: true }
     })
     const reading = newest === null ? undefined : readStoredConfiguration(newest.configuration)
-    return reading?.readable === true ? reading.configuration.destinations.map(({ channel }) => channel) : []
+    return reading?.readable === true ? reading.configuration : null
+  }
+
+  /** The channels of the live settings of a bot; none when they cannot be read. */
+  private async channelsOf(botId: string): Promise<string[]> {
+    const configuration = await this.liveConfigurationOf(botId)
+    return configuration === null ? [] : configuration.destinations.map(({ channel }) => channel)
+  }
+
+  /** The ids of the channels that the owner has switched on and that are live channels of the bot now (I-243). */
+  private async channelIdsOf(
+    botId: string,
+    chosen: readonly ChosenChannel[],
+    snapshot: readonly SnapshotChannel[]
+  ): Promise<string[]> {
+    const configuration = chosen.length === 0 ? null : await this.liveConfigurationOf(botId)
+    if (configuration === null) return []
+    // The snapshot's channel is the one chosen now only if the destination still has the address it had when the snapshot was made
+    const held = new Map(snapshot.map(({ id, address }) => [id, address]))
+    return stillOffered(chosen, configuration)
+      .filter(({ destinationId, address }) => held.get(destinationId) === address)
+      .map(({ destinationId }) => destinationId)
   }
 
   async publicTagKeys(userId: string): Promise<readonly (readonly string[])[]> {
@@ -648,6 +700,7 @@ function rowOf(
     coverImageKey: content.coverImageKey,
     coverColor: content.coverColor,
     settings: content.settings,
-    sources: content.sources.map((source) => ({ ...source }))
+    sources: content.sources.map((source) => ({ ...source })),
+    channels: content.channels.map((channel) => ({ ...channel }))
   }
 }

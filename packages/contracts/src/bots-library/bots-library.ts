@@ -4,11 +4,14 @@ import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
 import { snapshotSettingsSchema } from '../bots/bot-configuration.js'
 import { postTemplateSchema } from '../bots/template-schema.js'
 import { limitSchema } from '../plans/limits.js'
+import { publicChannelOfferSchema, publicChannelSchema, publicChannelsInputSchema } from './public-channels.js'
 export {
   BOT_IMAGE_FOLDER,
   BOT_REVIEW_STATE,
   COVER_COLOR,
   MAX_PROFILE_DESCRIPTION_LENGTH,
+  MAX_PUBLIC_CHANNEL_NAME_LENGTH,
+  MAX_PUBLIC_CHANNELS,
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   type BotReviewState,
@@ -55,6 +58,8 @@ export const LIBRARY_DIFFERENCE = {
   Templates: 'templates',
   Requests: 'requests',
   Sources: 'sources',
+  /** The Telegram channels that the page offers to join (I-243). */
+  PublicChannels: 'public-channels',
   Other: 'other'
 } as const
 export type LibraryDifference = (typeof LIBRARY_DIFFERENCE)[keyof typeof LIBRARY_DIFFERENCE]
@@ -125,6 +130,8 @@ export const botProfileSchema = z.object({
   hideRuns: z.boolean(),
   /** The snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203); on by default, for each bot. */
   autoUpdate: z.boolean(),
+  /** The live Telegram channels of the bot that may be shown on its public page, each with its switch and the presses of its button (I-243). */
+  channels: z.array(publicChannelOfferSchema),
   /** The snapshot of the bot in the library and what differs from it (I-199): the description and the pictures above are of the bot as it is saved, not of the snapshot. */
   snapshot: snapshotStateSchema
 })
@@ -150,7 +157,9 @@ export const updateBotProfileSchema = z
     /** Hide the history of runs from the public page; it holds at once and needs no update of the snapshot (I-199). */
     hideRuns: z.boolean().optional(),
     /** Let the public snapshot follow the sources that the bot's runs find (I-203); switching it on updates the snapshot at once when only automatic changes wait. */
-    autoUpdate: z.boolean().optional()
+    autoUpdate: z.boolean().optional(),
+    /** The Telegram channels shown on the public page, the whole set that is on (I-243); a change is one that the public sees, so it reaches them with the next update. */
+    channels: publicChannelsInputSchema.optional()
   })
   .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
 export type UpdateBotProfile = z.infer<typeof updateBotProfileSchema>
@@ -218,6 +227,8 @@ export const publicBotSchema = z.object({
   author: publicAuthorSchema.nullable(),
   likes: z.number().int().nonnegative(),
   promoted: z.boolean(),
+  /** The Telegram channels that the owner chose to show, each with its button (I-243); no other channel of the bot is here. */
+  channels: z.array(publicChannelSchema),
   settings: publicSettingsSchema
 })
 export type PublicBot = z.infer<typeof publicBotSchema>
