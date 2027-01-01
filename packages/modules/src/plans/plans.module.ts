@@ -6,7 +6,7 @@ import { CLOCK, DATABASE } from '../nest/index.js'
 import { USER_LIMITS, UserLimits } from './application/user-limits.js'
 import { PrismaLimitStore } from './infrastructure/prisma-limit-store.js'
 import { storedPlanLimits } from '../service-defaults/index.js'
-import { PlansController, PublicPlansController } from './interfaces/plans.controller.js'
+import { PlansController } from './interfaces/plans.controller.js'
 
 /** The facade of the limits, which both processes take. */
 const limitsProvider = {
@@ -19,7 +19,7 @@ const limitsProvider = {
 /** The API's part of the plans: the limits of the signed-in user and what they use of them. */
 @Module({
   imports: [AccountsModule],
-  controllers: [PlansController, PublicPlansController],
+  controllers: [PlansController],
   providers: [limitsProvider],
   exports: [USER_LIMITS]
 })

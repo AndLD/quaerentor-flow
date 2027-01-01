@@ -351,6 +351,11 @@
       "title": "Defaults of the service",
       "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
     },
+    "plans": "Plans",
+    "plansPage": {
+      "title": "Plans",
+      "lead": "The plans of the service: their names, their order on the website, whether the website shows them, their prices and their limits. A changed price is a new price for subscriptions that begin from now; the ones that exist keep theirs."
+    },
     "website": "Website texts",
     "websitePage": {
       "title": "Texts of the website",
@@ -3519,7 +3524,10 @@
       "fetcher_secret": "Fetching server given a new secret",
       "fetcher_remove": "Fetching server taken away",
       "fetcher_reads": "What the fetching servers read saved",
-      "alarm_switch_set": "Kind of alarm chat message switched on or off"
+      "alarm_switch_set": "Kind of alarm chat message switched on or off",
+      "plan_change": "Name or visibility of a plan changed",
+      "plan_order": "Order of the plans changed",
+      "plan_prices": "Prices of a plan changed"
     }
   },
   "AdminPosts": {
@@ -4411,7 +4419,7 @@
   },
   "Plans": {
     "title": "Plans",
-    "lead": "What each plan gives. The limits of the Free plan are the ones the service enforces today; the paid plans come when payments open.",
+    "lead": "What each plan gives and what it costs. Payments open later: until then the plans are shown, and nothing can be bought.",
     "limits": {
       "label": "Limits of the plan",
       "bots": "Bots",
@@ -4422,7 +4430,7 @@
     },
     "unlimited": "No limit",
     "days": "{count, plural, one {# day} other {# days}}",
-    "soon": "The limits of this plan are set when payments open.",
+    "price": "{month} a month or {year} a year",
     "startFree": "Start free",
     "choose": "Choose {plan}",
     "contact": "Contacting sales comes with the payments."
@@ -4943,7 +4951,7 @@
     },
     "plans": {
       "title": "Limits of the plans",
-      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The plans themselves and their prices are set with the payments.",
+      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The names, the order and the prices of the plans are on the page Plans.",
       "plan": "Plan {name}",
       "save": "Save the limits of {name}",
       "working": "Saving…",
@@ -5987,6 +5995,11 @@
         "text": "Make presets of limits to give to users",
         "words": "plans quota raise bundle"
       },
+      "admin-plans": {
+        "name": "Plans",
+        "text": "Names, order, visibility, prices and limits of the plans",
+        "words": "plans prices pricing subscription monthly yearly limits visibility order free plus pro"
+      },
       "admin-notices": {
         "name": "Notice",
         "text": "Send a notice to every user",
@@ -6262,6 +6275,43 @@
         "text": "Settings changed but not published yet",
         "words": "unpublished changes publish discard pending"
       }
+    }
+  },
+  "AdminPlans": {
+    "orderNote": "The website shows the plans in this order. A hidden plan is not shown there, and the users who have it keep it.",
+    "paidLead": "A paid plan: the price of a month and of a year.",
+    "freeLead": "The free plan: it has no price.",
+    "place": "Place {position}",
+    "shown": "Shown on the website",
+    "hidden": "Hidden from the website",
+    "up": "Up",
+    "down": "Down",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "noPrice": "The free plan has no price to set.",
+    "details": {
+      "form": "Name and visibility of {name}",
+      "name": "Name",
+      "visible": "Show this plan on the website",
+      "save": "Save the name and the visibility",
+      "working": "Saving…",
+      "saved": "Saved. {name} is changed.",
+      "nameError": "A name of 1 to {max} characters."
+    },
+    "prices": {
+      "form": "Prices of {name}",
+      "title": "Prices",
+      "lead": "In US dollars, the tax included. A new price applies only to subscriptions that begin from now; the ones that exist keep theirs. Tell the users 30 days before a change.",
+      "now": "Now: {month} a month, {year} a year, set {since}.",
+      "atGateway": "Known at the payment gateway.",
+      "notAtGateway": "Not yet at the payment gateway.",
+      "month": "A month, $",
+      "year": "A year, $",
+      "half": "Half of twelve months",
+      "save": "Save the prices",
+      "working": "Saving…",
+      "saved": "Saved. New subscriptions of {name} pay these prices.",
+      "error": "An amount in dollars, from 1 to {max}."
     }
   }
 }

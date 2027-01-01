@@ -141,6 +141,7 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
     anchorIn: 'components/admin/defaults/presets-section.tsx',
     also: [PERMISSION.UsersLimits]
   }),
+  admin('/plans'),
   admin('/notices'),
   admin('/notices', { anchor: 'write', anchorIn: 'components/admin/notice-panel.tsx' }),
   admin('/emails'),
