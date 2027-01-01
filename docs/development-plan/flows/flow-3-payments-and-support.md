@@ -43,7 +43,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7 | tasks | `I-251`, `I-252`, `16.14`, `17.11` | 6 | — (the sitting is made before the start; the review of the brand holds up nothing) | 12 | 3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8 | cut | `0.3.2` | 7 | D3: the site is ready for the gateway's review, with buying closed | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 9 | tasks | `17.13` | 8 | the owner's sitting at the gateway (identity, payout account, the request), the gateway's answer, and a real payment on production; then the owner opens buying | 2 | 0.5% | Sonnet 5.5 | ⬜ |
-| 10 | tasks | `21.17`, `16.9` | 8 | the acceptance; then the owner switches the waiting list off | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10 | tasks | `21.17`, `16.9` | 8 | — (closed by the owner on 2027-01-01; they still switch the waiting list off themselves) | 4 | 1% | Sonnet 5.5 at high effort | ✅ |
 
 ### Two stops, both at the end
 

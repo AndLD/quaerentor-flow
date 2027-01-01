@@ -4564,3 +4564,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 08:58 — decision D0: `0.2.17` is cut without #935
 - **Why:** #935 changes one end-to-end test; its checks failed on another test, `outside-door.test.ts` (an upper bound of 1 s on a clock, 1.7 s in CI), which the worker of I-250 mends now. Nothing of the product is in it
 - **Production before the release:** five services up and healthy; 3 users, 16 bots (5 active, 6 paused, 5 deleted), 157 runs; the last migration `20270107130000_starter_sets`; no legal version published by an admin. The runs of the last day: 11:12, 18:06, 19:06, 20:09 and 21:09, all published · **Decided by:** orchestrator
+
+### 2027-01-01 09:37 — step 10v ended: done
+- **Units:** I-243 to I-250, all merged; #935, the last test of I-250, was merged at about 09:35 and is not in `0.2.17`
+
+### 2027-01-01 09:37 — step 10w ended: done
+- **Release:** #936 (21 checks green) merged into `main` at 09:26 as 7ec31673, with no run at work; the note agreed with the orchestrator's own list
+- **Deployment:** the run 53106777876 ended green at 09:31; the job `deploy` of the bot 0.1.1 was skipped, and that bot's start time is the one of before
+- **Seen on production:** five services healthy and no error in their logs; the clone at the merge commit, `0.2.16` kept as the release before; the two migrations in, no switch, press or channel stored, `alarms.manage` in the super-admin role alone; `state/alarm-switches` holds an empty list; ten public pages and four pages of public bots answer, none shows a channel; the new privacy policy is public
+- **Tag:** `v0.2.17`, pushed with the branch of #937, which brings `main` back into `develop`
+- **Still to be seen:** the run of 11:12, and the step of the watch on GitHub that carries the copy of the switches
+
+### 2027-01-01 09:37 — decision D3: 16.9 and 21.17 are closed, and the flow ends
+- **By the owner, on 2027-01-01** (the entry of 02:23): the acceptance is closed after `0.2.17`. Nothing of it was walked through; the log of [16.9](../phases/phase-16-service-hosting/16.9.log.md) lists what nobody has looked at
+- **Choice:** phase 21 is closed with it; phase 16 stays open for 16.5, 16.7 and 16.14. The handoff file is kept, against its own rule, for the open points that stand nowhere else
+- **For the digest "review later":** the corrected terms and privacy policy of `0.2.17` · **Decided by:** owner (the acceptance), orchestrator (the rest)

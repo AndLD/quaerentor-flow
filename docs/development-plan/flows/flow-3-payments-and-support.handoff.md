@@ -4,6 +4,8 @@
 
 Written on 2027-01-01, when the owner approved `0.3.0`. Take a line out when it is settled; delete the file when the flow ends. What is done and what comes next is read from the [log](./flow-3-payments-and-support.log.md)'s tail and from `npm run --silent flow-waves -- 3`.
 
+The orchestrator's ways, the cut of a release and the points still open after `0.2.17` stand in the [handoff file of flow 6](./flow-6-service-opened-to-everyone.handoff.md).
+
 ## Two heavy runs at once, three at most
 
 The owner's machine (32 GB, 12 of them for Docker) stopped by itself twice in flow 6, under several whole test runs. So the units of a row are written at once, and only two of them at a time go through the whole tests to their merge (the owner's word of 2027-01-01: two, three at most). A third begins only while `memory_pressure` shows more than 60% free and the swap is under 2 GB:
