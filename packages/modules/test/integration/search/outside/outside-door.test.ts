@@ -41,12 +41,48 @@ class Counting implements Turns {
   }
 }
 
+/**
+ * Keeps the moment of each ask that was granted, as the door took it before it asked: the turns keep a pause from this moment, so that the asks of two grants are
+ * apart by the pause at least. The moments at which the transports were started are later, each by the time that the answer took to come back, which a
+ * loaded machine makes long and unlike from one request to the next (a pause of 100 ms was measured as 94 between two starts).
+ */
+class Granting implements Turns {
+  constructor(
+    private readonly turns: Turns,
+    private readonly granted: { address: string; at: number }[]
+  ) {}
+
+  async take(ask: TurnAsk): Promise<TurnAnswer> {
+    const answer = await this.turns.take(ask)
+    if (answer.granted) this.granted.push({ address: answer.address, at: ask.now })
+    return answer
+  }
+
+  release(ticket: TurnTicket, address: string): Promise<void> {
+    return this.turns.release(ticket, address)
+  }
+
+  leave(ticket: TurnTicket): Promise<void> {
+    return this.turns.leave(ticket)
+  }
+
+  pause(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, untilMs: number): Promise<void> {
+    return this.turns.pause(ticket, address, untilMs)
+  }
+
+  pausedUntil(ticket: Pick<TurnTicket, 'source' | 'key'>, address: string, now: number): Promise<number> {
+    return this.turns.pausedUntil(ticket, address, now)
+  }
+}
+
 describe('the door of the outside sources on a real Redis', () => {
   const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
   let prefix: string
   const closers: (() => Promise<void>)[] = []
   /** The moments at which each address was asked, in order. */
   let starts: { address: string; at: number; order: number }[]
+  /** The turns that were granted, with the moment each was asked for. */
+  let granted: { address: string; at: number }[]
   let limit: SourceLimit
 
   const transportAt = (address: string, stay = 0): OutsideTransport => ({
@@ -68,7 +104,7 @@ describe('the door of the outside sources on a real Redis', () => {
     closers.push(() => shared.close())
     return new OutsideDoor({
       limits: { limitOf: () => Promise.resolve(limit) },
-      turns: turns ?? shared,
+      turns: new Granting(turns ?? shared, granted),
       choice: { candidatesOf: () => transports },
       observer: UNOBSERVED
     })
@@ -77,6 +113,7 @@ describe('the door of the outside sources on a real Redis', () => {
   beforeEach(() => {
     prefix = `test-${process.env['JEST_WORKER_ID'] ?? '1'}-door-${randomUUID()}`
     starts = []
+    granted = []
     limit = NO_LIMIT
   })
 
@@ -101,7 +138,9 @@ describe('the door of the outside sources on a real Redis', () => {
     expect(answers).toHaveLength(6)
     expect(starts).toHaveLength(6)
     const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(100)
+    const grants = granted.slice(1).map(({ at }, index) => at - (granted[index]?.at ?? 0))
+    expect(granted).toHaveLength(6)
+    expect(Math.min(...grants)).toBeGreaterThanOrEqual(150)
     expect(Math.max(...gaps)).toBeLessThan(1000)
   })
 
@@ -133,9 +172,11 @@ describe('the door of the outside sources on a real Redis', () => {
         .slice(0, 2)
         .sort()
     ).toEqual(['first', 'second'])
-    const [one, two, three] = starts.map(({ at }) => at) as [number, number, number]
+    // Asked at the moments that the door took: the two addresses go together, and the third waits for the pause of the first of them
+    expect(granted).toHaveLength(3)
+    const [one, two, three] = granted.map(({ at }) => at) as [number, number, number]
     expect(two - one).toBeLessThan(250)
-    expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(280)
+    expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(300)
   })
 
   it('holds back requests at once: no more are on their way than the limit says', async () => {
@@ -185,8 +226,9 @@ describe('the door of the outside sources on a real Redis', () => {
       await Promise.all(Array.from({ length: 3 }, () => door.requestsOf('google-news', 30_000).fetch(SPEC)))
 
       expect(starts).toHaveLength(3)
-      const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
-      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(80)
+      const gaps = granted.slice(1).map(({ at }, index) => at - (granted[index]?.at ?? 0))
+      expect(gaps).toHaveLength(2)
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(100)
       expect(log.warn).toHaveBeenCalledTimes(1)
     })
 
