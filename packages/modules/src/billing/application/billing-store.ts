@@ -64,6 +64,11 @@ export interface BillingUnit {
   saveSubscription(subscription: StoredSubscription): Promise<void>
   /** The subscriptions of a user that hold a plan. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
+  /**
+   * A payment confirmed a checkout: the use of a promo code that the checkout held becomes a use of it, with the subscription it made and the mode of
+   * the payment; nothing when the checkout held none, or when it was confirmed before (task 17.5).
+   */
+  confirmPromoUse(checkoutId: string, subscriptionId: string, mode: PaymentMode, at: Date): Promise<void>
   /** Whether an account is there and not being deleted. */
   accountOpen(userId: string): Promise<boolean>
   /** Writes a payment the gateway told of, once: nothing when its event, or its transaction with the same result, was written before. */

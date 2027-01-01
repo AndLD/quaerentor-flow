@@ -43,6 +43,7 @@ import {
   type PricedPlan
 } from './payment-gateway.js'
 import type { PlanCatalog, StoredPrice } from './plan-catalog.js'
+import { PROMO_REFUSAL, type PromoCodes, type PromoRefusal, type ReservedPromo } from './promo-codes.js'
 
 /** The plan, the period and the amount of a price, and nothing else of it, as the gateway is asked. */
 const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): PricedPlan => ({
@@ -68,7 +69,13 @@ export const BILLING_REFUSAL = {
   Busy: 'busy',
   /** The user holds a plan for nothing as big as the one asked for: they would pay for what is free (17.6). */
   PlanGiven: 'plan-given',
-  GatewayRefused: 'gateway-refused'
+  GatewayRefused: 'gateway-refused',
+  /** The promo code does not work (unknown, off, expired or used up: told alike), or this user used it; or too many wrong codes lately (task 17.5). */
+  PromoInvalid: 'promo-invalid',
+  PromoUsed: 'promo-used',
+  PromoGuesses: 'promo-guesses',
+  /** The plan cannot be changed while a promo discount lasts, where the gateway does not change such a subscription (task 17.5). */
+  DiscountActive: 'discount-active'
 } as const
 export type BillingRefusal = (typeof BILLING_REFUSAL)[keyof typeof BILLING_REFUSAL]
 
@@ -76,6 +83,16 @@ export type BillingRefusal = (typeof BILLING_REFUSAL)[keyof typeof BILLING_REFUS
 export interface Buyer {
   readonly id: string
   readonly email: string | null
+}
+
+/** What the subscriptions need of the promo codes (task 17.5): a use held for a checkout, given back, and whether a discount still lasts. */
+export type CheckoutPromos = Pick<PromoCodes, 'reserve' | 'release' | 'discountActive'>
+
+/** The refusal of a promo code as the subscriptions tell it. */
+const REFUSAL_OF_PROMO: Readonly<Record<PromoRefusal, BillingRefusal>> = {
+  [PROMO_REFUSAL.Invalid]: BILLING_REFUSAL.PromoInvalid,
+  [PROMO_REFUSAL.Used]: BILLING_REFUSAL.PromoUsed,
+  [PROMO_REFUSAL.TooManyGuesses]: BILLING_REFUSAL.PromoGuesses
 }
 
 /** What the service tells of itself that the subscriptions need. */
@@ -109,6 +126,8 @@ export class Subscriptions {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly warnings: BillingWarnings,
+    /** The promo codes; none, and no code is taken. */
+    private readonly promos: CheckoutPromos | null = null,
     /** What the user is told of a renewal, a failed payment and the end of a paid plan (task 17.8); none by default. */
     private readonly notices: SubscriptionNotices = NO_NOTICES
   ) {}
@@ -150,13 +169,20 @@ export class Subscriptions {
    * Makes the gateway's checkout of a plan for a period at its current price: refused while buying is not open for the user, when they hold a
    * plan already (it is changed instead), and for a plan or a period with no current price.
    */
-  async startCheckout(buyer: Buyer, plan: PlanAndPeriod): Promise<Result<Checkout, BillingRefusal>> {
+  async startCheckout(
+    buyer: Buyer,
+    plan: PlanAndPeriod,
+    promoCode?: string
+  ): Promise<Result<Checkout, BillingRefusal>> {
     if (!(await this.buying.isOpenFor(buyer.id))) return failed(BILLING_REFUSAL.BuyingClosed)
     if ((await this.store.heldBy(buyer.id)).length > 0) return failed(BILLING_REFUSAL.SubscriptionExists)
     if (await this.coveredByGift(buyer.id, plan.planId)) return failed(BILLING_REFUSAL.PlanGiven)
     const price = await this.catalog.currentPrice(plan.planId, plan.period)
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     const checkoutId = this.newId()
+    // A code holds one of its uses for this checkout before the gateway is asked; it is confirmed by the payment, and given back if none is made
+    const reserved = promoCode === undefined ? null : await this.reservePromo(buyer, promoCode, price, checkoutId)
+    if (reserved !== null && !reserved.ok) return failed(reserved.error)
     try {
       const made = await this.gateway.startCheckout({
         checkoutId,
@@ -165,7 +191,8 @@ export class Subscriptions {
         amountCents: price.amountCents,
         currency: price.currency,
         email: buyer.email,
-        returnUrl: this.settings.returnUrl
+        returnUrl: this.settings.returnUrl,
+        ...(reserved !== null && { discount: reserved.value.discount })
       })
       await this.store.keepCheckout({
         id: checkoutId,
@@ -177,8 +204,21 @@ export class Subscriptions {
       })
       return succeeded({ url: made.url })
     } catch (error) {
+      if (reserved !== null) await this.promos?.release(checkoutId).catch(() => undefined)
       return this.refusedBy(error)
     }
+  }
+
+  /** Takes a promo code's use for a checkout; the refusal is in the subscriptions' words. */
+  private async reservePromo(
+    buyer: Buyer,
+    promoCode: string,
+    price: StoredPrice,
+    checkoutId: string
+  ): Promise<Result<ReservedPromo, BillingRefusal>> {
+    if (this.promos === null) return failed(BILLING_REFUSAL.PromoInvalid)
+    const reserved = await this.promos.reserve(buyer.id, promoCode, price, checkoutId)
+    return reserved.ok ? reserved : failed(REFUSAL_OF_PROMO[reserved.error])
   }
 
   /**
@@ -205,6 +245,10 @@ export class Subscriptions {
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     if (price.planId === held.planId && price.period === held.period) {
       return this.savedAnswer(userId, held, { nextPriceId: null })
+    }
+    // Where the gateway does not change a subscription with a discount, the plan is not changed while it lasts: nobody is charged more or sooner than told
+    if (!this.gateway.changesWhileDiscounted && (await this.promos?.discountActive(held.id)) === true) {
+      return failed(BILLING_REFUSAL.DiscountActive)
     }
     if (!(await this.bigger(held, price))) return this.savedAnswer(userId, held, { nextPriceId: price.id })
     if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
@@ -393,7 +437,8 @@ export class Subscriptions {
     }
     if (known !== null && !eventApplies(known, event.occurredAt)) return EVENT_OUTCOME.Older
     let next = await this.after(current, event, told)
-    const refused = known === null && holdsPlan(next.state) ? await this.refusalOfNew(unit, next) : null
+    const paid = known === null && holdsPlan(next.state)
+    const refused = paid ? await this.refusalOfNew(unit, next) : null
     if (refused !== null) {
       // Paid, but it must not hold: it is ended here and cancelled at the gateway, and an admin gives the money back
       this.warnings.warn(`The new subscription ${told.subscriptionId} was ended (${refused}): refund its payment`)
@@ -406,6 +451,9 @@ export class Subscriptions {
       }
     }
     await unit.saveSubscription(next)
+    // The payment is confirmed: the use of a promo code the checkout held counts now, whatever became of the subscription (the discount was taken)
+    if (paid && told.checkoutId !== null)
+      await unit.confirmPromoUse(told.checkoutId, next.id, event.mode, event.occurredAt)
     await this.followPlan(unit, next.userId)
     const payment = paymentOf(event, known, next, this.gateway.name, this.newId())
     if (payment !== null) await unit.savePayment(payment)

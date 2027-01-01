@@ -43,6 +43,22 @@ interface Checkout {
   product: Product
   email: string
   metadata: Record<string, unknown>
+  /** The code of the discount the checkout was made with (task 17.5). */
+  discount_code: string | null
+}
+
+/** A discount as the service made it at the stub (task 17.5), by the body of the call, which the tests read. */
+export interface CreemDiscount {
+  id: string
+  code: string
+  type: string
+  amount: number
+  currency: string
+  duration: string
+  duration_in_months?: number
+  max_redemptions: number
+  expiry_date: string
+  applies_to_products: string[]
 }
 
 /** The kinds of Creem's events that the stub sends, by the service's kind of each (record 0009). */
@@ -69,6 +85,8 @@ export interface CreemDelivery {
 export class CreemStub {
   readonly calls: { method: string; path: string; body: unknown }[] = []
   readonly checkouts = new Map<string, Checkout>()
+  /** The discounts made, by their codes. */
+  readonly discounts = new Map<string, CreemDiscount>()
   readonly subscriptions = new Map<string, Subscription>()
   /** A status and a message that the next call is answered with, instead of its answer. */
   failNext: { status: number; message: string } | null = null
@@ -115,9 +133,20 @@ export class CreemStub {
         pagination: { total_records: 4, total_pages: 1, current_page: 1, next_page: null, prev_page: null }
       })
     }
+    if (method === 'POST' && url.pathname === '/v1/discounts') {
+      const discount = body as unknown as CreemDiscount
+      if (this.discounts.has(discount.code)) return answer(409, { message: 'Discount code exists' })
+      this.discounts.set(discount.code, discount)
+      return answer(200, { ...discount, id: `dis_${randomUUID()}`, object: 'discount', status: 'active', mode: 'test' })
+    }
     if (method === 'POST' && url.pathname === '/v1/checkouts') {
       const product = CREEM_PRODUCTS.find(({ id }) => id === body['product_id'])
       if (product === undefined) return answer(404, { message: 'Product not found' })
+      const code = typeof body['discount_code'] === 'string' ? body['discount_code'] : null
+      const discount = code === null ? undefined : this.discounts.get(code)
+      if (code !== null && (discount === undefined || !discount.applies_to_products.includes(product.id))) {
+        return answer(404, { message: 'Discount not found' })
+      }
       const id = `ch_${randomUUID()}`
       const customer = body['customer'] as { email: string }
       this.checkouts.set(id, {
@@ -125,7 +154,8 @@ export class CreemStub {
         request_id: String(body['request_id']),
         product,
         email: customer.email,
-        metadata: body['metadata'] as Record<string, unknown>
+        metadata: body['metadata'] as Record<string, unknown>,
+        discount_code: code
       })
       return answer(200, {
         id,

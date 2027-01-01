@@ -1,5 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import {
+  LOWEST_PRICE_CENTS,
   PAYMENT_MODE,
   PLAN_PERIOD,
   type PaymentMode,
@@ -12,6 +13,7 @@ import {
   CANCEL_WHEN,
   type CancelWhen,
   type ChangeCharge,
+  type CheckoutDiscount,
   type CheckoutToMake,
   EventRefused,
   GATEWAY_EVENT,
@@ -99,7 +101,12 @@ interface FakeCheckout extends CheckoutToMake {
  */
 export class FakePaymentGateway implements PaymentGateway {
   readonly name = FAKE_GATEWAY
+  readonly lowestPaymentCents = LOWEST_PRICE_CENTS
+  /** Set by a test; as Creem's adapter it refuses a change of a discounted subscription until that is proved. */
+  changesWhileDiscounted = false
   readonly calls: string[] = []
+  /** The discounts the checkouts asked for, by checkout. */
+  readonly discounts = new Map<string, CheckoutDiscount>()
   private readonly prices = new Map<string, number>()
   private readonly checkouts = new Map<string, FakeCheckout>()
   private readonly subscriptions = new Map<string, FakeSubscription>()
@@ -135,6 +142,12 @@ export class FakePaymentGateway implements PaymentGateway {
     return this.guarded('startCheckout', () => {
       if (this.prices.get(keyOf(checkout)) !== checkout.amountCents) {
         throw new GatewayRefused(`the price of ${keyOf(checkout)} is not the one the service shows`)
+      }
+      if (checkout.discount !== undefined) {
+        if (checkout.amountCents - checkout.discount.offCents < this.lowestPaymentCents) {
+          throw new GatewayRefused('the discount would take the payment below the lowest price')
+        }
+        this.discounts.set(checkout.checkoutId, checkout.discount)
       }
       this.checkouts.set(checkout.checkoutId, { ...checkout, mode: this.mode })
       return { url: `${this.pageUrl}/${checkout.checkoutId}`, mode: this.mode }

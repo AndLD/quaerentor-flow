@@ -37,6 +37,18 @@ export interface PricedPlan extends PlanAndPeriod {
   readonly currency: string
 }
 
+/**
+ * The discount of one checkout (task 17.5), worked out by the service, which keeps the promo codes: how many cents come off each payment it applies
+ * to (exactly what the buyer was told, so that the gateway charges no other amount), for how many payments (nothing for every one), and until when
+ * the checkout may be paid. The gateway makes its own code of it, for that one checkout, for its product and for one use: the buyer never sees it
+ * and no one can guess it.
+ */
+export interface CheckoutDiscount {
+  readonly offCents: number
+  readonly payments: number | null
+  readonly expiresAt: Date
+}
+
 /** A checkout to be made: the service's id of it, which the gateway hands back with every event of the subscription it makes, and the price asked. */
 export interface CheckoutToMake extends PricedPlan {
   /** The service's id of the checkout: the gateway keeps it with the subscription, and the service finds its buyer by it. */
@@ -45,6 +57,8 @@ export interface CheckoutToMake extends PricedPlan {
   readonly email: string | null
   /** Where the buyer comes back to after paying. */
   readonly returnUrl: string
+  /** A discount the service gives this checkout (a promo code); nothing for a checkout at the price shown. */
+  readonly discount?: CheckoutDiscount
 }
 
 /** A checkout the gateway made: the address of its page and the mode it takes payments in. */
@@ -157,6 +171,16 @@ export class EventRefused extends Error {
 export interface PaymentGateway {
   /** The gateway's name, which a subscription records, so that two gateways may serve at once. */
   readonly name: string
+  /**
+   * The lowest amount of one payment the gateway takes, in cents: a price below it is refused (Creem: a price is at least $1.00). The service never
+   * asks a discount that takes a payment below it; the discount is cut there instead, and the buyer is told the price (task 17.5).
+   */
+  readonly lowestPaymentCents: number
+  /**
+   * Whether the gateway changes the plan of a subscription whose discount still lasts. Where it does not, or is not proved to, the service refuses
+   * the change and says so, so that nobody is charged more or sooner than told (task 17.5); cancelling works either way.
+   */
+  readonly changesWhileDiscounted: boolean
   /**
    * The store this gateway speaks to, test or live (17.15 runs both side by side): what it reads is of that mode only. Nothing for a gateway that is
    * not set, which reads nothing.

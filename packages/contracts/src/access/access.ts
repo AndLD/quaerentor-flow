@@ -38,6 +38,8 @@ export const PERMISSION = {
   BuyingManage: 'buying.manage',
   /** Reads the subscriptions and the payments of the users, with no card and no secret; the super-admin role alone holds it at first (task 17.8). */
   BillingView: 'billing.view',
+  /** Makes, changes and switches off promo codes; the super-admin role alone holds it at first (task 17.5). */
+  PromosManage: 'promos.manage',
   QueuesManage: 'queues.manage',
   RunnersManage: 'runners.manage',
   MaintenanceManage: 'maintenance.manage',
@@ -125,6 +127,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.PlansManage]: PERMISSION_SECTION.Service,
   [PERMISSION.BuyingManage]: PERMISSION_SECTION.Service,
   [PERMISSION.BillingView]: PERMISSION_SECTION.Service,
+  [PERMISSION.PromosManage]: PERMISSION_SECTION.Service,
   [PERMISSION.QueuesManage]: PERMISSION_SECTION.Service,
   [PERMISSION.RunnersManage]: PERMISSION_SECTION.Service,
   [PERMISSION.MaintenanceManage]: PERMISSION_SECTION.Service,

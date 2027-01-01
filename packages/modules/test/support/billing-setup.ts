@@ -74,6 +74,7 @@ export function setup(): {
     clock,
     () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
     { warn: (message) => void warnings.push(message) },
+    null,
     new BillingNotices(told, { warn: (message) => void warnings.push(message) })
   )
   const deliver = async (delivery: FakeDelivery): Promise<EventOutcome | null> =>

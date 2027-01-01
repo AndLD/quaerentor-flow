@@ -144,6 +144,7 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/plans'),
   admin('/billing'),
   admin('/buying'),
+  admin('/promo-codes'),
   admin('/notices'),
   admin('/notices', { anchor: 'write', anchorIn: 'components/admin/notice-panel.tsx' }),
   admin('/emails'),

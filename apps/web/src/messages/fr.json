@@ -372,7 +372,12 @@
       "title": "Achat",
       "lead": "Qui peut payer un plan. Tant que l’achat est fermé, les prix sont affichés et personne ne peut payer, par l’API non plus ; le changement vaut aussitôt, sans déploiement."
     },
-    "billing": "Facturation"
+    "billing": "Facturation",
+    "promoCodes": "Codes promo",
+    "promoCodesPage": {
+      "title": "Codes promo",
+      "lead": "Des remises et des mois gratuits que l’acheteur saisit avant le paiement. Le service garde les codes et leurs utilisations ; la passerelle de paiement ne reçoit qu’une remise à usage unique pour chaque paiement."
+    }
   },
   "AdminBotsLibrary": {
     "figures": "La bibliothèque en chiffres",
@@ -1472,6 +1477,9 @@
     "subscriptionExists": "Vous avez déjà un abonnement : changez plutôt son plan.",
     "subscriptionBusy": "L’abonnement ne peut pas être changé maintenant : il se termine, ou son renouvellement est tenté à nouveau.",
     "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard.",
+    "promoCodeInvalid": "Ce code promo ne fonctionne pas.",
+    "promoCodeUsed": "Vous avez déjà utilisé ce code promo.",
+    "discountActive": "Le plan ne peut pas être changé tant que la remise du code promo dure. Annulez à la fin de la période et rachetez, ou attendez la fin de la remise.",
     "planGiven": "On vous a donné gratuitement une formule aussi grande que celle-ci : elle ne s’achète pas.",
     "planGrantFreePlan": "La formule gratuite est celle de tous les utilisateurs : la donner ne donne rien.",
     "planGrantEndPast": "La fin doit être après maintenant.",
@@ -3597,6 +3605,8 @@
       "sales_request_delete": "Demande de l’équipe commerciale supprimée",
       "user_plan_give": "Formule donnée gratuitement à un utilisateur",
       "user_plan_take_back": "Formule donnée à un utilisateur reprise",
+      "promo_code_create": "Code promo créé",
+      "promo_code_change": "Code promo modifié",
       "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement"
     }
   },
@@ -4578,7 +4588,18 @@
       "UA-09": "Oblast de Louhansk (Ukraine)",
       "UA-65": "Oblast de Kherson (Ukraine)",
       "UA-23": "Oblast de Zaporijjia (Ukraine)"
-    }
+    },
+    "promoTitle": "Code promo",
+    "promoHint": "Vous avez un code promo ? Saisissez-le ici : la page de paiement ne peut pas le prendre.",
+    "promoLabel": "Votre code",
+    "promoApply": "Appliquer",
+    "promoApplying": "Vérification…",
+    "promoRemove": "Retirer le code",
+    "promoFirst": "Premier paiement : {pay} au lieu de {price}.",
+    "promoPayments": "Les {count} premiers paiements coûtent {pay} chacun au lieu de {price}.",
+    "promoForever": "Chaque paiement coûte {pay} au lieu de {price}.",
+    "promoThen": "Ensuite, {price}.",
+    "promoCut": "La passerelle de paiement ne prend aucun paiement inférieur à {lowest} : la remise s’arrête à ce prix."
   },
   "Billing": {
     "title": "Formule et paiements",
@@ -6190,6 +6211,11 @@
         "text": "L’interrupteur de l’achat : fermé, ouvert à une étiquette ou à tous",
         "words": "achat paiement payer interrupteur ouvert fermé étiquette passerelle vente abonnements"
       },
+      "admin-promo-codes": {
+        "name": "Codes promo",
+        "text": "Créer des remises et des mois gratuits pour le paiement, et les désactiver",
+        "words": "codes promo coupons remise pourcentage mois gratuits paiement bon"
+      },
       "admin-notices": {
         "name": "Avis",
         "text": "Envoyer un avis à tous les utilisateurs",
@@ -6716,6 +6742,70 @@
       "running": "Comparaison…",
       "report": "Lus : {checked} · mis à l’état de la passerelle : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly} · sans réponse : {unreached}"
     }
+  },
+  "AdminPromoCodes": {
+    "title": "Codes promo",
+    "lead": "Un code donne un pourcentage de remise, un montant de remise ou des mois gratuits, sur le premier paiement, un nombre de paiements ou chacun. L’acheteur le saisit sur la page de paiement ; le service garde les codes, compte chaque utilisation quand son paiement est confirmé et laisse un utilisateur employer un code une seule fois.",
+    "lowest": "La passerelle de paiement ne prend aucun paiement inférieur à {lowest} : un code qui ferait descendre un paiement plus bas est coupé à ce prix, et l’acheteur connaît le prix avant de payer. Une remise ne change jamais une fois créée ; pour arrêter un code, désactivez-le.",
+    "newTitle": "Créer un code",
+    "code": "Code",
+    "codeHint": "Lettres, chiffres, trait d’union et tiret bas ; la casse ne compte pas.",
+    "kind": "Il donne",
+    "kinds": {
+      "percent": "Un pourcentage de remise",
+      "amount": "Un montant de remise",
+      "months": "Des mois gratuits"
+    },
+    "valuePercent": "Pourcentage de remise (de 1 à 100)",
+    "valueAmount": "Montant de la remise, en dollars américains",
+    "valueMonths": "Mois gratuits (de 1 à {most})",
+    "span": "Il s’applique à",
+    "spans": {
+      "first": "Le premier paiement",
+      "payments": "Un nombre de paiements",
+      "forever": "Chaque paiement"
+    },
+    "monthsSpan": "Les premiers paiements, autant que de mois (plan annuel : cette part de sa première année)",
+    "payments": "Nombre de paiements (2 ou plus)",
+    "expires": "Fin le (vide : sans fin)",
+    "maxUses": "Nombre d’utilisations (vide : sans limite)",
+    "note": "Note pour les admins (facultatif)",
+    "create": "Créer le code",
+    "creating": "Création…",
+    "exists": "Un code de ce nom existe déjà.",
+    "listTitle": "Les codes",
+    "empty": "Il n’y a pas encore de code promo.",
+    "rules": {
+      "percent": "−{value} %",
+      "amount": "−{value}",
+      "months": "{value} mois gratuits"
+    },
+    "appliesTo": {
+      "first": "le premier paiement",
+      "payments": "les {count} premiers paiements",
+      "forever": "chaque paiement",
+      "months": "les {count} premiers mois (plan annuel : cette part de la première année)"
+    },
+    "states": {
+      "active": "Actif",
+      "disabled": "Désactivé",
+      "expired": "Expiré",
+      "used_up": "Épuisé"
+    },
+    "uses": "Utilisé {uses} sur {max}",
+    "usesNoLimit": "Utilisé {uses}, sans limite",
+    "held": "{count} retenus par des paiements non terminés",
+    "endsOn": "Fin {when}",
+    "noEnd": "Sans fin",
+    "madeBy": "Créé par {who} le {when}",
+    "switchOff": "Désactiver",
+    "switchOn": "Activer",
+    "working": "Enregistrement…",
+    "testNote": "Les comptes incluent les paiements de test de la passerelle de paiement.",
+    "zone": "Les heures sont dans votre fuseau horaire : {zone}.",
+    "timeError": "Saisissez une date et une heure.",
+    "amountError": "Saisissez un montant en dollars, par exemple 2.50.",
+    "freeMonthsNote": "Un mois gratuit coûte {lowest} pour l’instant : la passerelle de paiement ne prend aucun paiement inférieur, donc les mois gratuits sont coupés à ce prix tant qu’un paiement de test ne montre pas qu’elle en prend un gratuit."
   },
   "PlanChoice": {
     "title": "Ce qui reste actif",

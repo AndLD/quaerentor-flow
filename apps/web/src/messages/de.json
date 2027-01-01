@@ -372,7 +372,12 @@
       "title": "Kauf",
       "lead": "Wer einen Plan bezahlen kann. Solange der Kauf geschlossen ist, werden die Preise gezeigt und niemand kann zahlen, auch nicht über die API; die Änderung gilt sofort, ohne Bereitstellung."
     },
-    "billing": "Abrechnung"
+    "billing": "Abrechnung",
+    "promoCodes": "Promo-Codes",
+    "promoCodesPage": {
+      "title": "Promo-Codes",
+      "lead": "Rabatte und Gratismonate, die Käufer vor der Bezahlung eingeben. Der Dienst verwaltet die Codes und ihre Verwendungen; der Zahlungsdienstleister erhält nur einen einmaligen Rabatt für jede Bezahlung."
+    }
   },
   "AdminBotsLibrary": {
     "figures": "Die Bibliothek in Zahlen",
@@ -1472,6 +1477,9 @@
     "subscriptionExists": "Sie haben schon ein Abonnement: Ändern Sie stattdessen seinen Plan.",
     "subscriptionBusy": "Das Abonnement kann jetzt nicht geändert werden: Es endet, oder seine Verlängerung wird erneut versucht.",
     "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut.",
+    "promoCodeInvalid": "Dieser Promo-Code gilt nicht.",
+    "promoCodeUsed": "Sie haben diesen Promo-Code schon verwendet.",
+    "discountActive": "Der Plan kann nicht gewechselt werden, solange der Rabatt des Promo-Codes gilt. Kündigen Sie zum Ende der Periode und kaufen Sie neu, oder warten Sie das Ende des Rabatts ab.",
     "planGiven": "Ihnen wurde ein mindestens ebenso großer Tarif kostenlos gegeben, daher wird er nicht gekauft.",
     "planGrantFreePlan": "Der kostenlose Tarif hat jeder Nutzer: ihn zu geben, gibt nichts.",
     "planGrantEndPast": "Das Ende muss nach dem jetzigen Zeitpunkt liegen.",
@@ -3597,6 +3605,8 @@
       "sales_request_delete": "Anfrage an den Vertrieb gelöscht",
       "user_plan_give": "Einem Nutzer einen Tarif kostenlos gegeben",
       "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen",
+      "promo_code_create": "Promo-Code angelegt",
+      "promo_code_change": "Promo-Code geändert",
       "billing_compare": "Abos eines Nutzers mit dem Zahlungsanbieter abgeglichen"
     }
   },
@@ -4578,7 +4588,18 @@
       "UA-09": "Oblast Luhansk (Ukraine)",
       "UA-65": "Oblast Cherson (Ukraine)",
       "UA-23": "Oblast Saporischschja (Ukraine)"
-    }
+    },
+    "promoTitle": "Promo-Code",
+    "promoHint": "Sie haben einen Promo-Code? Geben Sie ihn hier ein: Die Zahlungsseite kann ihn nicht annehmen.",
+    "promoLabel": "Ihr Code",
+    "promoApply": "Anwenden",
+    "promoApplying": "Wird geprüft…",
+    "promoRemove": "Code entfernen",
+    "promoFirst": "Erste Zahlung: {pay} statt {price}.",
+    "promoPayments": "Die ersten {count} Zahlungen kosten je {pay} statt {price}.",
+    "promoForever": "Jede Zahlung kostet {pay} statt {price}.",
+    "promoThen": "Danach {price}.",
+    "promoCut": "Der Zahlungsdienstleister nimmt keine Zahlung unter {lowest} an, deshalb endet der Rabatt bei diesem Preis."
   },
   "Billing": {
     "title": "Tarif und Zahlungen",
@@ -6190,6 +6211,11 @@
         "text": "Der Schalter des Kaufs: geschlossen, offen für ein Tag oder für alle",
         "words": "kauf zahlung bezahlen schalter offen geschlossen tag anbieter verkauf abonnements"
       },
+      "admin-promo-codes": {
+        "name": "Promo-Codes",
+        "text": "Rabatte und Gratismonate für die Bezahlung anlegen und abschalten",
+        "words": "promo codes gutschein rabatt prozent gratismonate bezahlung"
+      },
       "admin-notices": {
         "name": "Hinweis",
         "text": "Einen Hinweis an alle Nutzer senden",
@@ -6716,6 +6742,70 @@
       "running": "Abgleich läuft…",
       "report": "Gelesen: {checked} · auf den Stand des Zahlungsdienstes gebracht: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsdienst bekannt: {gatewayOnly} · ohne Antwort: {unreached}"
     }
+  },
+  "AdminPromoCodes": {
+    "title": "Promo-Codes",
+    "lead": "Ein Code gibt einen Prozentrabatt, einen Betragsrabatt oder Gratismonate, auf die erste Zahlung, eine Anzahl von Zahlungen oder jede. Der Käufer gibt ihn auf der Zahlungsseite ein; der Dienst verwaltet die Codes, zählt jede Verwendung, wenn ihre Zahlung bestätigt ist, und lässt einen Nutzer einen Code nur einmal verwenden.",
+    "lowest": "Der Zahlungsdienstleister nimmt keine Zahlung unter {lowest} an: Ein Code, der eine Zahlung tiefer senken würde, wird bei diesem Preis gekappt, und der Käufer erfährt den Preis vor der Bezahlung. Ein Rabatt ändert sich nach dem Anlegen nie; um einen Code zu stoppen, schalten Sie ihn ab.",
+    "newTitle": "Code anlegen",
+    "code": "Code",
+    "codeHint": "Buchstaben, Ziffern, Bindestrich und Unterstrich; die Groß- und Kleinschreibung zählt nicht.",
+    "kind": "Er gibt",
+    "kinds": {
+      "percent": "Einen Prozentrabatt",
+      "amount": "Einen Betragsrabatt",
+      "months": "Gratismonate"
+    },
+    "valuePercent": "Prozentrabatt (1 bis 100)",
+    "valueAmount": "Rabattbetrag in US-Dollar",
+    "valueMonths": "Gratismonate (1 bis {most})",
+    "span": "Er gilt für",
+    "spans": {
+      "first": "Die erste Zahlung",
+      "payments": "Eine Anzahl von Zahlungen",
+      "forever": "Jede Zahlung"
+    },
+    "monthsSpan": "Die ersten Zahlungen, so viele wie Monate (Jahresplan: dieser Anteil des ersten Jahres)",
+    "payments": "Anzahl der Zahlungen (2 oder mehr)",
+    "expires": "Endet am (leer: ohne Ende)",
+    "maxUses": "Anzahl der Verwendungen (leer: ohne Grenze)",
+    "note": "Notiz für die Admins (optional)",
+    "create": "Code anlegen",
+    "creating": "Wird angelegt…",
+    "exists": "Ein Code mit diesem Namen gibt es schon.",
+    "listTitle": "Die Codes",
+    "empty": "Es gibt noch keine Promo-Codes.",
+    "rules": {
+      "percent": "−{value} %",
+      "amount": "−{value}",
+      "months": "{value} Gratismonate"
+    },
+    "appliesTo": {
+      "first": "die erste Zahlung",
+      "payments": "die ersten {count} Zahlungen",
+      "forever": "jede Zahlung",
+      "months": "die ersten {count} Monate (Jahresplan: dieser Anteil des ersten Jahres)"
+    },
+    "states": {
+      "active": "Gilt",
+      "disabled": "Abgeschaltet",
+      "expired": "Abgelaufen",
+      "used_up": "Aufgebraucht"
+    },
+    "uses": "{uses} von {max} verwendet",
+    "usesNoLimit": "{uses} verwendet, ohne Grenze",
+    "held": "{count} von unbezahlten Bezahlungen gehalten",
+    "endsOn": "Endet {when}",
+    "noEnd": "Ohne Ende",
+    "madeBy": "Angelegt von {who} am {when}",
+    "switchOff": "Abschalten",
+    "switchOn": "Einschalten",
+    "working": "Wird gespeichert…",
+    "testNote": "Die Zähler enthalten auch die Testzahlungen des Zahlungsdienstleisters.",
+    "zone": "Die Zeiten gelten in Ihrer Zeitzone: {zone}.",
+    "timeError": "Geben Sie Datum und Uhrzeit ein.",
+    "amountError": "Geben Sie einen Betrag in Dollar ein, zum Beispiel 2.50.",
+    "freeMonthsNote": "Ein Gratismonat kostet vorerst {lowest}: Der Zahlungsdienstleister nimmt keine Zahlung darunter an, daher werden die Gratismonate bei diesem Preis gekappt, bis eine Testzahlung zeigt, dass er eine kostenlose annimmt."
   },
   "PlanChoice": {
     "title": "Was aktiv bleibt",

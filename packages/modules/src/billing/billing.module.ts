@@ -14,6 +14,7 @@ import { BillingNotices } from './application/billing-notices.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
+import { PROMO_CODES, PromoCodes } from './application/promo-codes.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { SUBSCRIPTION_COMPARISON, SubscriptionComparison } from './application/subscription-comparison.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
@@ -23,6 +24,7 @@ import { afterTrialEnd, PLAN_CHOICES, PlanChoices, reportedTo } from './applicat
 import { TRIALS, Trials } from './application/trials.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
+import { PrismaPromoStore } from './infrastructure/prisma-promo-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store.js'
@@ -35,6 +37,8 @@ import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
 import { AdminTrialController } from './interfaces/trial-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
+import { AdminPromoCodesController } from './interfaces/promo-admin.controller.js'
+import { PromoController } from './interfaces/promo.controller.js'
 import { PlanChoiceController } from './interfaces/plan-choice.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
@@ -64,7 +68,11 @@ export const createPlanCatalog = (
 export const createBuyingSwitch = (database: Database, tags: UserTagReader, clock: Clock): BuyingSwitch =>
   new BuyingSwitch(new PrismaBillingStore(database), tags, clock)
 
-/** The subscriptions over the store, the gateway, the catalog and the switch (task 17.3). */
+/** The promo codes over their store, each payment held to the lowest price the gateway takes (task 17.5). */
+export const createPromoCodes = (database: Database, gateway: PaymentGateway, clock: Clock): PromoCodes =>
+  new PromoCodes(new PrismaPromoStore(database), clock, randomUUID, gateway.lowestPaymentCents)
+
+/** The subscriptions over the store, the gateway, the catalog, the switch and the promo codes (task 17.3, 17.5). */
 export const createSubscriptions = (
   database: Database,
   gateway: PaymentGateway,
@@ -72,7 +80,8 @@ export const createSubscriptions = (
   buying: BuyingSwitch,
   settings: BillingSettings,
   clock: Clock,
-  notifier: Notifier
+  notifier: Notifier,
+  promos: PromoCodes | null = null
 ): Subscriptions =>
   new Subscriptions(
     new PrismaBillingStore(database),
@@ -83,6 +92,7 @@ export const createSubscriptions = (
     clock,
     randomUUID,
     new Logger(Subscriptions.name),
+    promos,
     new BillingNotices(notifier, new Logger(BillingNotices.name))
   )
 
@@ -119,6 +129,8 @@ export const createSubscriptionComparison = (
     WebhookController,
     AdminBuyingController,
     BillingAdminController,
+    PromoController,
+    AdminPromoCodesController,
     TrialController,
     AdminTrialController,
     PlanChoiceController,
@@ -131,10 +143,11 @@ export const createSubscriptionComparison = (
       inject: [DATABASE, USER_LIMITS, PAYMENT_GATEWAY, CLOCK]
     },
     { provide: BUYING_SWITCH, useFactory: createBuyingSwitch, inject: [DATABASE, USER_TAG_READER, CLOCK] },
+    { provide: PROMO_CODES, useFactory: createPromoCodes, inject: [DATABASE, PAYMENT_GATEWAY, CLOCK] },
     {
       provide: SUBSCRIPTIONS,
       useFactory: createSubscriptions,
-      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, NOTIFIER]
+      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, NOTIFIER, PROMO_CODES]
     },
     {
       provide: SUBSCRIPTION_COMPARISON,
@@ -198,6 +211,6 @@ export const createSubscriptionComparison = (
       inject: [DATABASE, BUYING_SWITCH, NOTIFIER, PLAN_CHOICES, CLOCK]
     }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS, PLAN_CHOICES]
+  exports: [PLAN_CATALOG, PROMO_CODES, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS, PLAN_CHOICES]
 })
 export class BillingModule {}
