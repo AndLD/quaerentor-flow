@@ -16,7 +16,7 @@ import {
   type TestPaymentEvent,
   UNLIMITED
 } from '@quaerentor/contracts'
-import type { Clock, Result } from '@quaerentor/kernel'
+import type { Result } from '@quaerentor/kernel'
 import type { BillingStore, StoredEvent } from './billing-store.js'
 import { MADE_HERE } from './payment-gateway.js'
 import type { BillingRefusal, Buyer, Subscriptions } from './subscriptions.js'
@@ -88,10 +88,9 @@ export function lowerLimits(now: Limits, other: Limits): LimitName[] {
   return (Object.keys(now) as LimitName[]).filter((name) => size(other[name]) < size(now[name]))
 }
 
-/** What the page reads of the plans of the admin: the plan they are on now, the one they hold without their tests, and the limits of a plan. */
+/** What the page reads of the plans of the admin: the plan they are on now and the one they hold without their tests, and the limits of a plan. */
 export interface TestPlans {
-  planOf(userId: string): Promise<string>
-  planWithoutTests(userId: string, at: Date): Promise<string>
+  plansOf(userId: string): Promise<{ readonly plan: string; readonly planWithoutTests: string }>
   limitsOfPlan(planId: string): Promise<Limits>
   /** The plans the website shows, with their prices. */
   listPublic(): Promise<Plans>
@@ -110,8 +109,7 @@ export class TestPayments {
     private readonly trials: Pick<Trials, 'startTest' | 'endTest' | 'testEndsAt'>,
     private readonly plans: TestPlans,
     /** Whether a test store is set: with none, nothing can be bought on the page. */
-    private readonly hasStore: boolean,
-    private readonly clock: Clock
+    private readonly hasStore: boolean
   ) {
     if (subscriptions.mode !== PAYMENT_MODE.Test)
       throw new Error('The page of test payments takes the test store alone')
@@ -119,10 +117,8 @@ export class TestPayments {
 
   /** The page for the signed-in admin. */
   async view(userId: string): Promise<AdminTestPayments> {
-    const now = this.clock.now()
-    const [plan, planAfterTest, { subscription }, trialEndsAt, stored] = await Promise.all([
-      this.plans.planOf(userId),
-      this.plans.planWithoutTests(userId, now),
+    const [{ plan, planWithoutTests: planAfterTest }, { subscription }, trialEndsAt, stored] = await Promise.all([
+      this.plans.plansOf(userId),
       this.subscriptions.mine(userId),
       this.trials.testEndsAt(userId),
       this.store.eventsOf(userId, MOST_EVENTS)

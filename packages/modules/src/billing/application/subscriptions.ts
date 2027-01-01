@@ -555,8 +555,12 @@ export class Subscriptions {
     await unit.followPlan(userId, this.clock.now())
   }
 
-  /** Whether a plan an admin gave the user, for nothing, is as big as the plan asked for: to pay for it would be to pay for what is free. */
+  /**
+   * Whether a plan an admin gave the user, for nothing, is as big as the plan asked for: to pay for it would be to pay for what is free. A test
+   * pays nothing, so the test store asks no such question (17.15).
+   */
   private async coveredByGift(userId: string, planId: string): Promise<boolean> {
+    if (this.mode === PAYMENT_MODE.Test) return false
     const given = await this.store.givenPlanOf(userId, this.clock.now())
     return given !== null && coversPlan(given, planId)
   }

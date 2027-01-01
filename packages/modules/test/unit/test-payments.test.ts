@@ -83,9 +83,8 @@ function setup(options: { store?: boolean } = {}): Setup {
     billing,
     trials,
     {
-      planOf: (userId) => Promise.resolve(planOf(userId)),
       // Ada holds nothing but her tests here
-      planWithoutTests: () => Promise.resolve('free'),
+      plansOf: (userId) => Promise.resolve({ plan: planOf(userId), planWithoutTests: 'free' }),
       limitsOfPlan: (planId) => Promise.resolve(PLANS[planId === 'pro' ? 'pro' : planId === 'plus' ? 'plus' : 'free']),
       listPublic: () =>
         Promise.resolve({
@@ -98,8 +97,7 @@ function setup(options: { store?: boolean } = {}): Setup {
           })
         })
     },
-    options.store ?? true,
-    clock
+    options.store ?? true
   )
   /** Ada pays the newest checkout at the fake test store. */
   const pay = async (): Promise<void> => {
@@ -186,14 +184,7 @@ describe('the page of test payments (task 17.15)', () => {
 
   it('says when no test store is set, and takes only the test store', () => {
     expect((): unknown =>
-      Reflect.construct(TestPayments, [
-        { mode: PAYMENT_MODE.Live },
-        new MemoryBilling(),
-        {},
-        {},
-        true,
-        { now: () => NOW }
-      ])
+      Reflect.construct(TestPayments, [{ mode: PAYMENT_MODE.Live }, new MemoryBilling(), {}, {}, true])
     ).toThrow('test store alone')
   })
 })

@@ -140,11 +140,5 @@ export {
 } from './application/trials.js'
 export { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 export { coversPlan, planSize, planToHold } from './application/plan-rule.js'
-export {
-  followPlan,
-  type HeldPlan,
-  PLAN_SOURCES,
-  type PlanSource,
-  planWithoutTests
-} from './infrastructure/plan-sources.js'
+export { followPlan, type HeldPlan, PLAN_SOURCES, type PlanSource } from './infrastructure/plan-sources.js'
 export { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'

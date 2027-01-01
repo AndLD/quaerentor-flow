@@ -66,17 +66,17 @@ describe('the free subscription in the store (task 17.6)', () => {
       randomUUID,
       () => Promise.resolve()
     )
-    fake = new FakePaymentGateway(clock, 'secret')
+    fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
       .sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 300)
       .sell({ planId: 'pro', period: PLAN_PERIOD.Month }, 700)
-    const store = new PrismaBillingStore(database, { gateway: FAKE_GATEWAY, mode: PAYMENT_MODE.Test })
+    const store = new PrismaBillingStore(database, { gateway: FAKE_GATEWAY, mode: PAYMENT_MODE.Live })
     const tags = { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) }
     subscriptions = new Subscriptions(
       store,
       fake,
       catalog,
       new BuyingSwitch(store, tags, clock, true),
-      { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
+      { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
       clock,
       randomUUID,
       { warn: () => undefined }

@@ -42,7 +42,7 @@ function setup(): {
       Promise.resolve(catalog.prices.find((price) => price.planId === planId && price.period === period) ?? null),
     priceById: (id: string) => catalog.priceById(id)
   }
-  const fake = new FakePaymentGateway(clock, 'secret')
+  const fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
   for (const price of catalog.prices) fake.sell(price, price.amountCents)
   const tags = { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) } as unknown as UserTagReader
   let ids = 0
@@ -52,7 +52,7 @@ function setup(): {
     fake,
     prices,
     new BuyingSwitch(store, tags, clock, true),
-    { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
+    { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
     clock,
     newId,
     { warn: () => undefined }

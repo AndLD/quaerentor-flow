@@ -50,6 +50,9 @@ const EVENTS = [
   TEST_EVENT.Dispute
 ] as const satisfies readonly TestEventKind[]
 
+/** A button whose words wrap on a phone rather than pass its width. */
+const WRAPS = 'h-auto min-h-8 py-1.5 whitespace-normal text-left'
+
 /** The key of an offer among the choices of a change: a plan and a period of the catalog. */
 const choiceOf = ({ planId, period }: Pick<TestOfferItem, 'planId' | 'period'>): string => `${planId}/${period}`
 
@@ -115,7 +118,7 @@ export function TestPaymentsPanel({
       <div
         data-testid="test-mode"
         role="note"
-        className="grid gap-1 rounded-lg border-2 border-dashed border-amber-500 p-4 text-sm"
+        className="grid gap-1 rounded-lg border-2 border-dashed border-amber-500 p-4 text-sm wrap-anywhere"
       >
         <p className="font-semibold">{t('testMode')}</p>
         <p>
@@ -126,6 +129,7 @@ export function TestPaymentsPanel({
         <div role="status" className="flex flex-wrap items-center gap-3 text-sm">
           <span>{t('returned')}</span>
           <Button
+            className={WRAPS}
             variant="outline"
             size="sm"
             disabled={form.pending}
@@ -158,6 +162,7 @@ export function TestPaymentsPanel({
         {(held !== null || view.trialEndsAt !== null) && (
           <div>
             <Button
+              className={WRAPS}
               variant="destructive"
               disabled={form.pending}
               onClick={() => {
@@ -175,9 +180,9 @@ export function TestPaymentsPanel({
             {view.offers.map((offer) => (
               <li
                 key={`${choiceOf(offer)}/${offer.offer ?? 'plan'}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
+                className="grid gap-2 rounded-md border p-3 sm:flex sm:items-center sm:justify-between"
               >
-                <span className="grid gap-0.5 text-sm">
+                <span className="grid min-w-0 gap-0.5 text-sm">
                   <span className="font-medium">{offerName(offer)}</span>
                   <span className="text-muted-foreground">
                     {offer.offer === null
@@ -193,6 +198,7 @@ export function TestPaymentsPanel({
                   )}
                 </span>
                 <Button
+                  className={WRAPS}
                   size="sm"
                   disabled={form.pending || !view.store}
                   onClick={() => {
@@ -207,7 +213,10 @@ export function TestPaymentsPanel({
         </SettingsCard>
       ) : (
         <SettingsCard title={t('subscriptionTitle')} lead={t('subscriptionLead')}>
-          <dl data-testid="test-subscription" className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dl
+            data-testid="test-subscription"
+            className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm wrap-anywhere"
+          >
             <dt className="text-muted-foreground">{t('field.plan')}</dt>
             <dd>{offerName({ planId: held.planId, period: held.period, offer: held.testOffer })}</dd>
             <dt className="text-muted-foreground">{t('field.state')}</dt>
@@ -223,7 +232,7 @@ export function TestPaymentsPanel({
           </dl>
           {held.state !== SUBSCRIPTION_STATE.Ending && (
             <div className="flex flex-wrap items-end gap-2">
-              <div className="grid gap-1">
+              <div className="grid w-full min-w-0 gap-1 sm:w-auto">
                 <label htmlFor={choiceId} className="text-sm font-medium">
                   {t('changeTo')}
                 </label>
@@ -233,7 +242,7 @@ export function TestPaymentsPanel({
                   onChange={(event) => {
                     setChoice(event.target.value)
                   }}
-                  className="h-9 rounded-md border bg-background px-2 text-sm"
+                  className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm"
                 >
                   {choices.map((each) => (
                     <option key={choiceOf(each)} value={choiceOf(each)}>
@@ -243,6 +252,7 @@ export function TestPaymentsPanel({
                 </select>
               </div>
               <Button
+                className={WRAPS}
                 variant="outline"
                 disabled={form.pending || chosen === undefined}
                 onClick={() => {
@@ -253,6 +263,7 @@ export function TestPaymentsPanel({
                 {t('change')}
               </Button>
               <Button
+                className={WRAPS}
                 variant="outline"
                 disabled={form.pending}
                 onClick={() => {
@@ -268,6 +279,7 @@ export function TestPaymentsPanel({
             <div className="flex flex-wrap gap-2">
               {EVENTS.map((event) => (
                 <Button
+                  className={WRAPS}
                   key={event}
                   size="sm"
                   variant="outline"
@@ -287,6 +299,7 @@ export function TestPaymentsPanel({
         {view.trialEndsAt === null ? (
           <div>
             <Button
+              className={WRAPS}
               variant="outline"
               disabled={form.pending}
               onClick={() => {

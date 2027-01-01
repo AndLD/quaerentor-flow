@@ -58,7 +58,9 @@ export async function followPlan(transaction: Transaction, userId: string, at: D
   await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
   const held = await heldPlans(transaction, userId, at)
   const plan = planToHold(held.map(({ planId }) => planId))
-  await transaction.user.updateMany({ where: { id: userId }, data: { plan } })
+  // The plan without the tests is kept beside it: the page of test payments shows it, and a shrink (17.9) is judged on it, so a test's end pauses nothing
+  const planWithoutTests = planToHold(held.filter(({ test }) => !test).map(({ planId }) => planId))
+  await transaction.user.updateMany({ where: { id: userId }, data: { plan, planWithoutTests } })
   return plan
 }
 
@@ -66,10 +68,4 @@ async function heldPlans(transaction: Transaction, userId: string, at: Date): Pr
   const held: HeldPlan[] = []
   for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
   return held
-}
-
-/** The plan a user holds without their tests (17.15), by the same rule: the plan they are back on when their tests end. Nothing is written. */
-export async function planWithoutTests(transaction: Transaction, userId: string, at: Date): Promise<string> {
-  const held = await heldPlans(transaction, userId, at)
-  return planToHold(held.filter(({ test }) => !test).map(({ planId }) => planId))
 }

@@ -15,6 +15,7 @@ import {
   type BuyingSwitch,
   EventRefused,
   PlanCatalog,
+  PlanGrants,
   SUBSCRIPTIONS,
   type Subscriptions,
   TEST_PAYMENTS,
@@ -24,6 +25,7 @@ import {
 } from '../../src/billing/index.js'
 import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { PrismaCatalogStore } from '../../src/billing/infrastructure/prisma-catalog-store.js'
+import { PrismaPlanGrantStore } from '../../src/billing/infrastructure/prisma-plan-grant-store.js'
 import { PrismaTrialStore } from '../../src/billing/infrastructure/prisma-trial-store.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PLANS, planOf, type UserLimits } from '../../src/plans/index.js'
@@ -40,6 +42,7 @@ describe('the test store beside the live one (task 17.15)', () => {
   let page: TestPayments
   let liveFake: FakePaymentGateway
   let testFake: FakePaymentGateway
+  let catalog: PlanCatalog
   let now = new Date('2027-01-19T12:00:00Z')
   const clock = { now: (): Date => now }
   const ada = randomUUID()
@@ -82,7 +85,7 @@ describe('the test store beside the live one (task 17.15)', () => {
       await database.user.create({ data: { id, email, language: 'en', timeZone: 'Europe/Kyiv', createdAt: now } })
     }
     await database.buyingSwitch.create({ data: { position: BUYING.Everyone, changedAt: now } })
-    const catalog = new PlanCatalog(
+    catalog = new PlanCatalog(
       new PrismaCatalogStore(database),
       { makePrice: () => Promise.resolve(null) },
       { limitsOfPlan: (id) => Promise.resolve(PLANS[planOf(id)]) },
@@ -115,7 +118,7 @@ describe('the test store beside the live one (task 17.15)', () => {
       randomUUID
     )
     const limits = { limitsOfPlan: (id: string) => Promise.resolve(PLANS[planOf(id)]) } as unknown as UserLimits
-    page = factory(TEST_PAYMENTS)(database, testFake, test, trials, catalog, limits, clock) as TestPayments
+    page = factory(TEST_PAYMENTS)(database, testFake, test, trials, catalog, limits) as TestPayments
   })
 
   afterAll(async () => {
@@ -155,6 +158,23 @@ describe('the test store beside the live one (task 17.15)', () => {
       ['fake', 'live'],
       ['fake-test', 'test']
     ])
+  })
+
+  it('counts a test subscription as no payment, and a plan given holds no test back', async () => {
+    const grants = new PlanGrants(new PrismaPlanGrantStore(database), catalog, clock, randomUUID)
+    const ANN = { id: ann, email: 'ann@example.com' }
+
+    const given = await grants.give(ann, { planId: 'pro', endsAt: null }, ada)
+    expect(given.ok).toBe(true)
+    // A test pays nothing: it is bought over a plan given, and a plan is given again over it
+    expect((await page.checkout(ANN, { planId: 'pro', period: PLAN_PERIOD.Month, offer: null })).ok).toBe(true)
+    await pay(test, testFake)
+    const again = await grants.give(ann, { planId: 'pro', endsAt: null }, ada)
+    expect(again.ok).toBe(true)
+
+    if (again.ok && again.value.inForce !== null) await grants.takeBack(ann, again.value.inForce.id)
+    await page.end(ann)
+    expect(await plan(ann)).toBe('free')
   })
 
   it('shows the page with the plan Ada is back on, the limits lower there, and her events alone with nothing personal', async () => {

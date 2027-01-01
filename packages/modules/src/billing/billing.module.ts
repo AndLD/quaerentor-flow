@@ -39,7 +39,6 @@ import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
-import { planWithoutTests } from './infrastructure/plan-sources.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
@@ -210,25 +209,24 @@ export const createSubscriptionComparison = (
         subscriptions: Subscriptions,
         trials: Trials,
         catalog: PlanCatalog,
-        limits: UserLimits,
-        clock: Clock
+        limits: UserLimits
       ): TestPayments =>
         new TestPayments(
           subscriptions,
           new PrismaBillingStore(database, scopeOf(test, PAYMENT_MODE.Test)),
           trials,
           {
-            planOf: async (userId) =>
-              (await database.user.findUnique({ where: { id: userId }, select: { plan: true } }))?.plan ?? PLAN.Free,
-            planWithoutTests: (userId, at) =>
-              database.$transaction((transaction) => planWithoutTests(transaction, userId, at)),
+            plansOf: async (userId) =>
+              (await database.user.findUnique({
+                where: { id: userId },
+                select: { plan: true, planWithoutTests: true }
+              })) ?? { plan: PLAN.Free, planWithoutTests: PLAN.Free },
             limitsOfPlan: (planId) => limits.limitsOfPlan(planOf(planId)),
             listPublic: () => catalog.listPublic()
           },
-          test.name !== NO_GATEWAY,
-          clock
+          test.name !== NO_GATEWAY
         ),
-      inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, TRIALS, PLAN_CATALOG, USER_LIMITS, CLOCK]
+      inject: [DATABASE, TEST_PAYMENT_GATEWAY, TEST_SUBSCRIPTIONS, TRIALS, PLAN_CATALOG, USER_LIMITS]
     },
     {
       provide: SUBSCRIPTION_COMPARISON,
