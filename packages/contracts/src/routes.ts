@@ -2978,7 +2978,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/admin/billing/trial',
     operationId: 'getTrialSetting',
-    summary: 'The length of the trial in days (a week until an admin sets it), with who changed it last and when; buying.manage (task 17.4)',
+    summary:
+      'The length of the trial in days (a week until an admin sets it), with who changed it last and when; buying.manage (task 17.4)',
     response: adminTrialSchema
   },
   setTrialSetting: {
