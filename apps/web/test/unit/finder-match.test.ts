@@ -106,3 +106,29 @@ describe('the suggestions of the header search', () => {
     expect(suggest(broken, 'search', null, 'Bots')[0]).toMatchObject({ href: null, choose: [] })
   })
 })
+
+describe('the letters that a language writes by habit as another (I-246)', () => {
+  it.each([
+    ['елка', 'Ёлка'],
+    ['ґанок', 'Ганок'],
+    ['strasse', 'Straße'],
+    ['lodz', 'Łódź'],
+    ['oslo', 'Øslo'],
+    ['aesop', 'Æsop'],
+    ['oeuvre', 'Œuvre'],
+    ["l'ete", 'L’été'],
+    ["l'ete", 'Lʼété']
+  ])('finds %s in %s', (typed, name) => {
+    expect(match(typed, entry(name))).not.toBeNull()
+  })
+
+  it('makes one mark of the parts of the name that touch or overlap', () => {
+    const hit = match('chan channels', entry('Channels'))
+    expect(hit?.marks).toEqual([{ from: 0, to: 8 }])
+    const apart = match('chan all', entry('Channels and all'))
+    expect(apart?.marks).toEqual([
+      { from: 0, to: 4 },
+      { from: 13, to: 16 }
+    ])
+  })
+})

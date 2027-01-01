@@ -80,7 +80,7 @@ const cabinet = (page: string, rest: Omit<CabinetEntry, 'area' | 'page'> = {}): 
   page,
   ...rest
 })
-const ofBot = (page: string, rest: Omit<CabinetEntry, 'area' | 'page' | 'bot'> = {}): CabinetEntry =>
+const ofBot = (page: string, rest: Omit<CabinetEntry, 'area' | 'page' | 'bot'>): CabinetEntry =>
   cabinet(page, { bot: true, ...rest })
 
 const { Viewer, Editor, Manager, Owner } = BOT_STANDING

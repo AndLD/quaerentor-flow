@@ -30,15 +30,13 @@ const ENDING = 3
 
 /**
  * One letter as it is compared: in lower case, with no accent and no mark, and the letters that a language writes by habit as another written
- * as it (ё as е, ґ as г, ß as s). One letter always stays one letter, so that a span of the normal text is a span of the original.
+ * as it (ґ as г, ß as s; ё and й fall to е and и with their marks). One letter always stays one letter, so that a span of the normal text is a span of the original.
  */
 function letterOf(character: string): string {
   const lower = character.toLowerCase()
   const bare = lower.normalize('NFD').replace(/\p{M}/gu, '')
   const first = bare.length === 0 ? lower : (bare[0] ?? lower)
   switch (first) {
-    case 'ё':
-      return 'е'
     case 'ґ':
       return 'г'
     case 'ß':
