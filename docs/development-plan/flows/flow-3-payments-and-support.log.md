@@ -312,3 +312,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **For 17.15:** record what a bigger plan really charges, what the customer's page offers, and how a cancellation made there is read back
 - **Not verified:** a real payment, and the French, German and Polish words by a person
 - **Next:** 17.5 and 17.9, then 17.8
+
+### 2027-01-01 21:40 — step 3 ended: partial
+- **Unit:** 17.9, the choice of what stays when a plan gets smaller
+- **PRs:** #951 (df2a506d), merged at 21:38 with 21 checks green, its tree equal to its branch's
+- **Paused at 95% of the 5-hour limit, at 21:40:** 17.5 (#949), whose branch meets a conflict with 17.9; its failed browser test (the promo codes met the stand-in of the gateway that 17.7 brought) is mended in 3358b934, committed and not pushed. 17.15 (#953) waits since 20:33, 17.8 (#950) waits for 17.5
+- **After 00:10:** 17.5 takes `develop` in and pushes, and 17.15 goes on; 17.8 follows 17.5; then 17.14 and the cut
