@@ -168,3 +168,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 11:22 — decision D0: the first scheduled run on `0.2.17` is good
 - **Seen on production:** the run of 11:12 published at 11:14; five services healthy for two hours; no error line of the runner; both legal texts of 2027-01-01 accepted once
 - **Not seen yet:** a site watch on `0.2.17`, whose step reads the copy of the alarm switches. GitHub starts the watch every four to eight hours, though its schedule says every five minutes; the last was at 05:06, before the release · **Decided by:** orchestrator
+
+### 2027-01-01 11:25 — decision D1: I-250 is done, and the contact form waits for its words in the privacy policy
+- **I-250:** its last part merged by #940 as bad0e724, the 21 checks green, the trees the same
+- **17.10 built:** its form takes a name, an email and a message, and the privacy policy does not name it. The card is hidden by default and its form then answers 404, so `0.3.0` may carry it. The text goes to [17.11](../phases/phase-17-payments/17.11.md), which writes a new version of the policy anyway; no admin shows the card before that version is on production · **Decided by:** orchestrator
