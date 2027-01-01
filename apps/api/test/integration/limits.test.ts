@@ -108,7 +108,7 @@ describe("the API's limits of a plan", () => {
     const { status, body } = await call(null, 'GET', '/plans')
 
     expect(status).toBe(200)
-    expect(plansSchema.parse(body).plans.map((plan) => plan.id)).toEqual(['free'])
+    expect(plansSchema.parse(body).plans.map((plan) => plan.id)).toEqual(['free', 'plus', 'pro'])
     expect(plansSchema.parse(body).plans[0]?.limits).toEqual(
       usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body).limits
     )
