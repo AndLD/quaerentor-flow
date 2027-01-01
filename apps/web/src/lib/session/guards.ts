@@ -37,7 +37,7 @@ export async function leaveIfSignedIn(locale: string, next: string | null): Prom
 }
 
 /** The admin area opens for a visitor who holds a permission, which only a role gives. */
-const holdsAdminRights = (access: OwnAccess): boolean => access.permissions.length > 0
+export const holdsAdminRights = (access: OwnAccess): boolean => access.permissions.length > 0
 
 /** Whether the admin area opens for the signed-in visitor. An access that cannot be read reads as none, so that the cabinet still works. */
 export async function opensAdminArea(): Promise<boolean> {

@@ -30,6 +30,22 @@ mock_provider "aws" {
     defaults = { account_id = "123456789012" }
   }
 }
+# The provider of the certificate's region
+mock_provider "aws" {
+  alias = "certificates"
+
+  mock_resource "aws_acm_certificate" {
+    defaults = {
+      arn = "arn:aws:acm:us-east-1:123456789012:certificate/mock"
+      domain_validation_options = [{
+        domain_name           = "auth.example.com"
+        resource_record_name  = "_proof.auth.example.com."
+        resource_record_type  = "CNAME"
+        resource_record_value = "_value.acm-validations.aws."
+      }]
+    }
+  }
+}
 mock_provider "archive" {}
 
 variables {
@@ -165,6 +181,76 @@ run "signs_in_with_google_by_the_owners_client" {
     condition     = output.COGNITO_DOMAIN == "https://quaerentor-development.auth.eu-central-1.amazoncognito.com"
     error_message = "The API gets the address of the pool's pages."
   }
+}
+
+run "has_no_name_of_its_own_until_it_is_given" {
+  command = plan
+
+  variables {
+    google_client_id     = "the-client.apps.googleusercontent.com"
+    google_client_secret = "the-secret"
+    site_url             = "https://example.com"
+  }
+
+  assert {
+    condition     = length(aws_cognito_user_pool_domain.own) == 0 && length(aws_acm_certificate.sign_in) == 0 && length(output.SIGN_IN_DNS_RECORDS) == 0
+    error_message = "Without a name there is no certificate and no second domain, so a plan of today's pool changes nothing."
+  }
+}
+
+# Applied to the mock providers only, so that the certificate's record is known
+run "serves_the_pools_pages_at_a_name_of_the_site_too" {
+  command = apply
+
+  variables {
+    google_client_id     = "the-client.apps.googleusercontent.com"
+    google_client_secret = "the-secret"
+    site_url             = "https://example.com"
+    sign_in_domain       = "auth.example.com"
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool_domain.own[0].domain == "auth.example.com" && aws_cognito_user_pool_domain.own[0].certificate_arn == aws_acm_certificate_validation.sign_in[0].certificate_arn
+    error_message = "The pool gets the name with the certificate once it is issued."
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool_domain.users[0].domain == "quaerentor-development"
+    error_message = "Cognito's address stays beside the new one, so that nobody's sign-in stops at the switch."
+  }
+
+  assert {
+    condition     = output.COGNITO_DOMAIN == "https://auth.example.com"
+    error_message = "The API gets the name of our own."
+  }
+
+  assert {
+    condition     = output.SIGN_IN_DNS_RECORDS[0] == "CNAME _proof.auth.example.com _value.acm-validations.aws" && startswith(output.SIGN_IN_DNS_RECORDS[1], "CNAME auth.example.com ")
+    error_message = "The DNS host gets the certificate's proof and the name itself."
+  }
+}
+
+run "needs_google_for_a_name_of_its_own" {
+  command = plan
+
+  variables {
+    sign_in_domain = "auth.example.com"
+  }
+
+  expect_failures = [var.sign_in_domain]
+}
+
+run "refuses_a_name_that_is_not_a_subdomain" {
+  command = plan
+
+  variables {
+    google_client_id     = "the-client.apps.googleusercontent.com"
+    google_client_secret = "the-secret"
+    site_url             = "https://example.com"
+    sign_in_domain       = "https://example.com"
+  }
+
+  expect_failures = [var.sign_in_domain]
 }
 
 run "needs_the_whole_client_of_google" {

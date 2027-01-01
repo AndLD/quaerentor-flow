@@ -4,7 +4,7 @@
 
 **Releases:** `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11`, `0.2.12`, `0.2.13`, `0.2.14`, `0.2.15`, `0.2.16`, `0.2.17` · **Needs:** flow 2 · **Log:** [`flow-6-service-opened-to-everyone.log.md`](./flow-6-service-opened-to-everyone.log.md)
 
-Delivers what the owner moved out of `0.2.0` on 2026-12-17, in seventeen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. It ends with the owner's acceptance of everything that `0.2.0` to `0.2.17` brought (16.9), which they moved here on 2026-12-19. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
+Delivers what the owner moved out of `0.2.0` on 2026-12-17, in seventeen releases of the [releases file](../releases.md): a copy of the owner's bot on a test channel with the audit log, the notifications, the public website with the legal pages, the rest of the admin area, and Russian as the third language. The owner's acceptance of everything that `0.2.0` to `0.2.17` brought (16.9, with 21.17) was its last step, 12, until 2026-12-31, when they moved it to the end of [flow 3](./flow-3-payments-and-support.md), so that the development does not wait for it. The owner added the first result without keys (phase 21) on 2026-12-19 and gave it a release of its own, `0.2.3`, all of it ready before the public pages (`0.2.5`) are written. On 2026-12-21 the owner asked for their findings and features as a release of its own, `0.2.4`, between the two, which moved the later releases up by one; the step ids and the log keep the numbers of the day they were written. The fixes of what the owner finds while testing `0.2.0` join the next release that is not cut yet.
 
 ## Settings
 
@@ -79,17 +79,16 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10o | cut | `0.2.14` | 10n | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10p | tasks | `28.1`, `28.2`, `28.3`, `28.4`, `28.5`, `28.10`, `I-240` | 10o | — | 26 | 6.6% | Sonnet 5.5 at high effort, reviews by Opus 5.5 of 28.1, 28.4 and 28.10 | ✅ |
 | 10q | cut | `0.2.15` | 10p | the owner's word that `0.2.15` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 10r | tasks | `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-241`, `I-242` | 10q | — | 17 | 4.3% | Sonnet 5.5 at high effort | 🟡 |
-| 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | 🟡 |
-| 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | 🟡 |
-| 10v | tasks | `I-243`, `I-244`, `I-245`, `I-246` | 10s | — | 16 | 4.1% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245 and of the permissions of I-246 | ⬜ |
-| 10w | cut | `0.2.17` | 10v | the owner's word that `0.2.17` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 12 | tasks | `21.17`, `16.9` | 10u, 10w | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10r | tasks | `28.6`, `28.7`, `28.8`, `28.9`, `I-239`, `I-241`, `I-242` | 10q | — | 17 | 4.3% | Sonnet 5.5 at high effort | ✅ |
+| 10s | cut | `0.2.16` | 10r | the owner's word that `0.2.16` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
+| 10t | tasks | `16.12` | 10q | the owner's sign-in to AWS, their word on the plan, and the DNS records | 3 | 0.8% | Sonnet 5.5 at high effort | ✅ |
+| 10u | tasks | `16.13` | 10s, 10t | the owner's purchase of the domain, and the DNS records | 2 | 0.5% | Sonnet 5.5 at high effort | ✅ |
+| 10v | tasks | `I-243`, `I-244`, `I-245`, `I-246`, `I-247`, `I-248`, `I-249`, `I-250` | 10s | — | 25 | 6.3% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-245, I-247, I-249 and of the permissions of I-246 | 🟡 |
+| 10w | cut | `0.2.17` | 10v | — (the owner's word was given on 2026-12-31) | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-**Steps 10v and 10w have the owner's word** (theirs of 2026-12-31, which takes the place of the one of that night to wait): after the cut of `0.2.16` the release `0.2.17` is built and cut without asking them, with its merge into `main` and its deployment. Then the flow stops for the acceptance.
+**Step 10v and the cut 10w run by the owner's word** of 2026-12-31, in the evening: complete, cut, merged into `main` and deployed without asking. It covers nothing after `0.2.17`.
 
 **Step 10t comes before the cut 10s**, though its number is later: the machine that production runs on is taken away with its trial on 2027-01-01, so `0.2.16` is merged only when the new server runs (16.12). The map of the waves holds this order. Step 10u, the domain, was planned after the cut and was made before it, at the owner's word of 2026-12-30; the acceptance is made at the new address.
 
@@ -97,7 +96,7 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 
 **Four stops are left of seventeen** (the owner's answers of 2026-12-19 and, for step 5c, of 2026-12-23, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner holds up only the steps that need it. Step 2b goes on right after the cut of step 4: its test chat is a topic of a group (I-100), and the orchestrator runs the copy itself.
 
-**Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, and is switched off with `0.3.0` ([flow 3](./flow-3-payments-and-support.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
+**Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, now a step of flow 3, and is switched off after it ([flow 3](./flow-3-payments-and-support.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
 
 **Texts are read by the owner at the acceptance** and not on the way: record 0013, the landing page, the guides, the list of outlets (I-94), the Russian translation.
 

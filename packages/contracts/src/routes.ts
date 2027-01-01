@@ -151,6 +151,12 @@ import {
 import { blockDomainSchema, blockedDomainsSchema, dataRequestHostsSchema } from './admin/data-requests.js'
 import { outsideLimitSchema, outsideSourceSchema, outsideSourcesSchema } from './admin/outside-sources.js'
 import {
+  alarmSwitchSchema,
+  alarmSwitchesOffSchema,
+  alarmSwitchesSchema,
+  setAlarmSwitchSchema
+} from './notifications/alarm-kinds.js'
+import {
   addFetchingServerSchema,
   addedFetchingServerSchema,
   checkFetchingServerSchema,
@@ -368,6 +374,31 @@ export const API_ROUTES = {
     operationId: 'getReadiness',
     summary: 'The API has started and reaches what it needs; 503 otherwise',
     response: healthSchema
+  },
+  getAlarmSwitchesOff: {
+    method: 'get',
+    path: '/alarm-switches',
+    operationId: 'getAlarmSwitchesOff',
+    summary:
+      "The kinds of message of the alarm chat that are switched off, by name and nothing else, for the server's scripts and the watch from outside, which must work when the service does not and keep their last copy; open to everyone and never cached, since it holds nothing secret and opens nothing else",
+    response: alarmSwitchesOffSchema
+  },
+  listAlarmSwitches: {
+    method: 'get',
+    path: '/admin/alarm-switches',
+    operationId: 'listAlarmSwitches',
+    summary:
+      'Every kind of message of the alarm chat with its switch, who changed it last and when, in the order of the list; alarms.manage',
+    response: alarmSwitchesSchema
+  },
+  setAlarmSwitch: {
+    method: 'put',
+    path: '/admin/alarm-switches/{kind}',
+    operationId: 'setAlarmSwitch',
+    summary:
+      'Switches one kind of message of the alarm chat on or off, its beginning, its reminder and its end together, for the chat alone (the bell and the emails keep their own settings); alarms.manage, audited; 404 for a name that is not on the list',
+    body: setAlarmSwitchSchema,
+    response: alarmSwitchSchema
   },
   getSignUpStatus: {
     method: 'get',
@@ -2904,6 +2935,14 @@ export const API_ROUTES = {
     summary:
       'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotSchema
+  },
+  joinPublicBotChannel: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/channels/{channelId}/join',
+    operationId: 'joinPublicBotChannel',
+    summary:
+      'The button that joins a Telegram channel that the owner of a public bot chose to show (I-243): counts the press, never of a crawler or a preview of a link, and sends the browser on (302) to the link stored for that channel and to no other address, never cached; 404 for a bot that is not public or a channel that is not shown; 429 too_many_attempts with Retry-After when one network address asks too often',
+    response: { redirect: true }
   },
   getPublicBotRuns: {
     method: 'get',

@@ -85,7 +85,7 @@ function listOf(bots: readonly Fake[]): LibraryList {
         new Map<string, LibraryCount>(
           ids.map((known) => [
             known,
-            { likes: bots.find(({ bot }) => bot.id === known)?.likes ?? 0, copies: 0, copiers: 0 }
+            { likes: bots.find(({ bot }) => bot.id === known)?.likes ?? 0, copies: 0, copiers: 0, presses: 0 }
           ])
         )
       )

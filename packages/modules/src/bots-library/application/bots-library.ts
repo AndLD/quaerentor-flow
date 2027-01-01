@@ -7,6 +7,7 @@ import {
   type PublicBotRuns,
   type PublishBlock,
   PUBLISH_BLOCK,
+  type PublicChannelOffer,
   readStoredConfiguration,
   type SnapshotState,
   type TagSuggestions,
@@ -17,6 +18,7 @@ import { z } from 'zod'
 import type { BotImages } from '../../bot-images/index.js'
 import type { PublicSources } from '../../library/index.js'
 import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
+import { CHANNEL_REFUSAL, type ChannelRefusal, chosenFrom, offeredChannels } from './public-channels.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { askingFor, factsOf, sourcesViewOf, TAKEN_OUT_REVIEW } from './asking.js'
 import { AutomaticUpdate } from './automatic-update.js'
@@ -65,6 +67,7 @@ export type ProfileFailure =
   | typeof PROFILE_FAILURE.Unreadable
   | typeof PROFILE_FAILURE.UpdateWaits
   | typeof PROFILE_FAILURE.NoUpdateWaits
+  | { readonly channel: ChannelRefusal }
   | { readonly refused: Exclude<PublishBlock, typeof PUBLISH_BLOCK.AuthorUnnamed>; readonly reason: string | null }
 
 /**
@@ -145,8 +148,29 @@ export class BotsLibrary {
       imagesAvailable: this.images.available,
       hideRuns: profile.hideRuns,
       autoUpdate: profile.autoUpdate,
+      channels: this.channelOffersOf(bot),
       snapshot: await this.snapshotStateOf(bot)
     }
+  }
+
+  /** The live Telegram channels of the bot as its owner sees them: each with its switch, what the page would show of it and the presses of its button (I-243). */
+  private channelOffersOf({ live, profile, presses }: BotWithProfile): PublicChannelOffer[] {
+    const reading = readStoredConfiguration(live.configuration)
+    if (!reading.readable) return []
+    const chosen = new Map(profile.channels.map((channel) => [channel.destinationId, channel]))
+    return offeredChannels(reading.configuration).map(({ destinationId, address, named }) => {
+      const on = chosen.get(destinationId)
+      const switchedOn = on?.address === address ? on : undefined
+      return {
+        destinationId,
+        address,
+        named,
+        on: switchedOn !== undefined,
+        name: switchedOn?.name ?? '',
+        link: named || switchedOn === undefined ? null : switchedOn.link,
+        presses: presses.get(destinationId) ?? { total: 0, recent: 0 }
+      }
+    })
   }
 
   /** Where the snapshot of a bot stands and what the bot as it is saved differs in from it. */
@@ -195,7 +219,8 @@ export class BotsLibrary {
       imageKey: profile.imageKey,
       coverImageKey: profile.coverImageKey,
       coverColor: profile.coverColor,
-      sources: await this.sourcesOf(bot.botId)
+      sources: await this.sourcesOf(bot.botId),
+      channels: profile.channels
     })
   }
 
@@ -260,6 +285,15 @@ export class BotsLibrary {
     pressed: boolean
   ): Promise<Result<BotProfile, ProfileFailure> | typeof PROFILE_SAVE.Conflict> {
     const { botId, profile, snapshots } = bot
+    // The channels switched on come as what the owner typed, and go to the store checked and whole: against the bot as it is saved now, a live Telegram
+    // channel of it, and a link that is Telegram's
+    const { channels: asked, ...profileChange } = change
+    let channels: ReturnType<typeof chosenFrom> | undefined
+    if (asked !== undefined) {
+      const reading = readStoredConfiguration(bot.live.configuration)
+      channels = reading.readable ? chosenFrom(reading.configuration, asked) : failed(CHANNEL_REFUSAL.NotOffered)
+      if (!channels.ok) return failed({ channel: channels.error })
+    }
     if (pressed && !profile.published) return failed(PROFILE_FAILURE.NotPublished)
     const next = factsOf(bot, change)
     const wouldShow = change.published === true || (next.published && change.anonymous === false)
@@ -279,7 +313,8 @@ export class BotsLibrary {
       userId,
       botId,
       {
-        ...change,
+        ...profileChange,
+        ...(channels?.ok === true && { channels: channels.value }),
         ...(switchedOn && { publishedAt: at }),
         ...(asking !== undefined && {
           snapshot: { place: asking.place, sources: () => this.sourcesOf(botId) },
@@ -345,9 +380,15 @@ export class BotsLibrary {
   } | null> {
     const found = isId(botId) ? await this.store.reviewBot(botId) : null
     if (found === null) return null
-    const bot = await this.publicView(found.bot, found.bot.snapshot.fingerprint)
-    if (bot === null) return null
+    const read = await this.publicView(found.bot, found.bot.snapshot.fingerprint)
+    if (read === null) return null
     const shown = found.bot.snapshot
+    // The admin who decides reads where each button leads (no press is counted, and the page of a waiting snapshot has no button that works yet)
+    const links = new Map((shown.content?.channels ?? []).map(({ id, link }) => [id, link]))
+    const bot = {
+      ...read,
+      channels: read.channels.map((channel) => ({ ...channel, join: links.get(channel.id) ?? channel.join }))
+    }
     const against = found.public
     const differences =
       against === null || against.id === shown.id
@@ -375,6 +416,16 @@ export class BotsLibrary {
   async publicBot(botId: string): Promise<PublicBot | null> {
     const stored = isId(botId) ? await this.store.publicBot(botId) : null
     return stored === null ? null : this.publicView(stored, null)
+  }
+
+  /**
+   * The link that the button of a channel of a public bot leads to (I-243), the one stored for the channel in the snapshot that everyone reads; nothing for
+   * a bot that is not public or a channel that is not shown now: no address is ever taken from a request.
+   */
+  async channelLink(botId: string, channelId: string): Promise<string | null> {
+    const stored = isId(botId) ? await this.store.publicBot(botId) : null
+    if (stored === null || !stored.channelIds.includes(channelId)) return null
+    return stored.snapshot.content?.channels.find(({ id }) => id === channelId)?.link ?? null
   }
 
   /**
@@ -416,9 +467,11 @@ export class BotsLibrary {
       this.counts.of([botId]),
       this.runs.lastRunOf([botId], including ?? undefined)
     ])
+    // A channel that its owner switched off, took off the bot or put out of `live` is hidden at once, though the snapshot holds it until the next update
+    const shown = new Set(stored.channelIds)
     return publicBotOf({
       id: botId,
-      content,
+      content: { ...content, channels: content.channels.filter(({ id }) => shown.has(id)) },
       profile: {
         publishedAt: stored.profile.publishedAt,
         anonymous: stored.profile.anonymous,

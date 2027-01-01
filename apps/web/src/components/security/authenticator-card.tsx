@@ -128,7 +128,7 @@ export function AuthenticatorCard({
   }
 
   return (
-    <SettingsCard title={t('authenticator.title')} lead={t('authenticator.lead')}>
+    <SettingsCard id="authenticator" title={t('authenticator.title')} lead={t('authenticator.lead')}>
       {password && <p>{t(on ? 'authenticator.isOn' : 'authenticator.isOff')}</p>}
       <FormStatus text={done === null ? null : t(`authenticator.done.${done}`)} />
       {content()}

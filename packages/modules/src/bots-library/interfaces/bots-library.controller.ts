@@ -14,6 +14,8 @@ import {
   Param,
   Post,
   Put,
+  Redirect,
+  Req,
   UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
@@ -66,6 +68,8 @@ import { LIBRARY_LIKES, LIKE_FAILURE, type LibraryLikes, type LikeFailure } from
 import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
 import { BOT_COPIER, type BotCopier, COPY_FAILURE } from '../application/bot-copier.js'
 import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
+import { CHANNEL_JOIN, type ChannelJoin } from '../application/channel-join.js'
+import { CHANNEL_REFUSAL, type ChannelRefusal } from '../application/public-channels.js'
 
 const REFUSAL_MESSAGE = {
   [PUBLISH_BLOCK.BotBlocked]: 'An admin blocked this bot, so it cannot be published',
@@ -74,9 +78,24 @@ const REFUSAL_MESSAGE = {
   [PUBLISH_BLOCK.AuthorUnnamed]: 'Set a name in the profile, or publish the bot anonymously'
 } as const
 
+const CHANNEL_REFUSAL_MESSAGE = {
+  [CHANNEL_REFUSAL.NotOffered]: 'Only a live Telegram channel of the bot, with no topic, may be shown on its page',
+  [CHANNEL_REFUSAL.LinkNeeded]: 'A private channel needs the invitation link of Telegram that people join it by',
+  [CHANNEL_REFUSAL.LinkRefused]:
+    'The link must be an invitation link of Telegram (https://t.me/+… or https://t.me/joinchat/…), and a channel with a public name takes none',
+  [CHANNEL_REFUSAL.NameNeeded]: 'A private channel needs a name to be shown by',
+  [CHANNEL_REFUSAL.Repeated]: 'A channel is named once'
+} as const satisfies Record<ChannelRefusal, string>
+
 /** The HTTP error of a change of the profile that did not happen. */
 function profileRefusal(failure: ProfileFailure): Error {
   if (failure === PROFILE_FAILURE.NotFound) return new NotFoundException('No such bot')
+  if (typeof failure === 'object' && 'channel' in failure) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.PublicChannelRefused,
+      message: CHANNEL_REFUSAL_MESSAGE[failure.channel]
+    })
+  }
   if (failure === PROFILE_FAILURE.Busy) {
     return new ConflictException({
       code: API_ERROR_CODE.ProfileBusy,
@@ -119,6 +138,12 @@ function profileRefusal(failure: ProfileFailure): Error {
     code: API_ERROR_CODE.PublishRefused,
     message: `${REFUSAL_MESSAGE[failure.refused]}${why}`
   })
+}
+
+/** The parts of a request that say whether a visit is a person's press. */
+interface VisitRequest {
+  readonly method: string
+  readonly headers: Readonly<Record<string, string | string[] | undefined>>
 }
 
 const profileOf = (result: Result<BotProfile, ProfileFailure>): BotProfile => {
@@ -245,7 +270,37 @@ function profileActs(before: BotProfile, after: BotProfile, body: UpdateBotProfi
 @Controller('bots-library/bots')
 @BotNeeds(BOT_NEED.Library)
 export class PublicBotsController {
-  constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
+  constructor(
+    @Inject(BOTS_LIBRARY) private readonly library: BotsLibrary,
+    @Inject(CHANNEL_JOIN) private readonly join: ChannelJoin
+  ) {}
+
+  /**
+   * The button of a channel that the owner chose to show (the route `joinPublicBotChannel`, I-243): counts the press and sends the browser on to the link stored
+   * for the channel, and to no address taken from the request. Never cached, so that every press reaches the count and a channel switched off is gone at once.
+   */
+  @Get(':botId/channels/:channelId/join')
+  @LimitedByAddress(LIMIT_KIND.Request)
+  @Header('Cache-Control', 'no-store')
+  @Header('Referrer-Policy', 'no-referrer')
+  @Redirect()
+  async joinChannel(
+    @Param('botId') botId: string,
+    @Param('channelId') channelId: string,
+    @Req() request: VisitRequest
+  ): Promise<{ url: string }> {
+    const header = (name: string): string | undefined => {
+      const value = request.headers[name]
+      return Array.isArray(value) ? value[0] : value
+    }
+    const link = await this.join.join(botId, channelId, {
+      method: request.method,
+      userAgent: header('user-agent'),
+      purpose: header('sec-purpose') ?? header('purpose') ?? header('x-purpose')
+    })
+    if (link === null) throw new NotFoundException('No such channel')
+    return { url: link }
+  }
 
   @Get(':botId')
   @LimitedByAddress(LIMIT_KIND.Page)

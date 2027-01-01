@@ -230,4 +230,12 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-240](./I-240.md) | The admins' page of the readers: the list of the invitation links folded, the clean-up behind a button, and the names of the bots as links | Unclassified | 2 | — |
 | [I-241](./I-241.md) | The admins' page Defaults holds all that a new bot starts with and the limits of the users, in three sections, and each place that a setting leaves links to its new one | Unclassified | 3 | — |
 | [I-242](./I-242.md) | The privacy policy says that the search words of a bot go to Google News and to Bing News, as a new version that every user accepts | Unclassified | 1 | — |
+| [I-243](./I-243.md) | The public page of a bot shows the Telegram channels that its owner chose, with a button to join each, and the presses are counted | Unclassified | 5 | — |
+| [I-244](./I-244.md) | The alarm chat is told "DEPLOYED" once for a version, and not again when the same version is deployed again | Unclassified | 1 | — |
+| [I-245](./I-245.md) | An admin with a permission of its own switches each kind of message of the alarm chat on and off | Unclassified | 5 | — |
+| [I-246](./I-246.md) | A search in the header of the cabinet and of the admin area finds pages and settings by a word and leads to the very place | Unclassified | 5 | — |
+| [I-247](./I-247.md) | The address of a fetching server is checked at every connection, and not only when an admin adds it | Unclassified | 2 | — |
+| [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | 1 | — |
+| [I-249](./I-249.md) | A stop of the service closes the workers of its queues, so that a run at work is taken up at once and is not lost by a second stop | Unclassified | 3 | — |
+| [I-250](./I-250.md) | The tests that fail now and then by chance hold every time | Unclassified | 3 | — |
 <!-- issue-queue:end -->

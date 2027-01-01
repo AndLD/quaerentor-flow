@@ -255,6 +255,11 @@
       "title": "Wartungsmodus",
       "lead": "Starten Sie sofort Wartungsarbeiten oder kündigen Sie sie für einen bestimmten Zeitpunkt an. Solange sie laufen, zeigt jede Seite der Website die Wartungsseite und die API lehnt Änderungen ab; der Admin-Bereich und die Anmeldung bleiben offen. Die Nutzer werden informiert, wenn sie angekündigt werden, beginnen, enden oder abgesagt werden."
     },
+    "alarmChat": "Alarmchat",
+    "alarmChatPage": {
+      "title": "Alarmchat",
+      "lead": "Alle Arten von Nachrichten, die in den Alarmchat der Admins in Telegram gehen. Schalten Sie eine Art aus, und ihr Beginn, ihre Erinnerung und ihr Ende gehen nicht mehr in den Chat. Die Glocke und die E-Mails der Admins behalten ihre eigenen Einstellungen. Zu Anfang ist alles an."
+    },
     "signupPage": {
       "title": "Registrierung",
       "lead": "Wer sich registrieren darf: die drei Schalter und die Wartenden. Eine Freigabe lässt eine Person an der Obergrenze vorbei ein."
@@ -370,7 +375,8 @@
       "copies": "Erstellte Kopien",
       "copiers": "Personen, die kopiert haben",
       "waiting": "Wartet auf eine Prüfung",
-      "changed": "Seit der Ansicht geändert"
+      "changed": "Seit der Ansicht geändert",
+      "channelPresses": "Klicks auf die Kanal-Schaltflächen"
     },
     "search": "Suchen",
     "searching": "Suche läuft …",
@@ -568,7 +574,8 @@
       "boxesOf": "Listen von {name}",
       "position": "{place}.",
       "listFull": "Die Liste der Sprache „{language}“ ist voll: Nehmen Sie zuerst einen Bot heraus."
-    }
+    },
+    "channelPresses": "Klicks auf die Kanal-Schaltflächen"
   },
   "AdminDeletions": {
     "title": "Löschungen",
@@ -1014,6 +1021,131 @@
     "cancel": "Abbrechen",
     "close": "Schließen"
   },
+  "AdminAlarmChat": {
+    "allOn": "Alles ist an: Der Chat hört alles.",
+    "someOff": "Ausgeschaltete Arten: {count}.",
+    "subjects": {
+      "people": "Menschen",
+      "bots": "Bots",
+      "keys": "Die Schlüssel des Dienstes",
+      "capacity": "Kapazität und Warteschlangen",
+      "server": "Der Server",
+      "deployment": "Bereitstellungen",
+      "website": "Die Website und ihre Adresse"
+    },
+    "severities": {
+      "red": "Rot",
+      "yellow": "Gelb",
+      "blue": "Hinweis"
+    },
+    "senders": {
+      "api": "Gesendet von der API",
+      "server": "Gesendet von den Skripten des Servers",
+      "watch": "Gesendet von der Überwachung von außen (GitHub)"
+    },
+    "hasEnd": "Hat ein grünes Ende",
+    "noEnd": "Keine Endmeldung",
+    "neverChanged": "Nie geändert: von Anfang an an.",
+    "changed": "Geändert von {who}, {when}.",
+    "someone": "einem Admin, dessen Konto nicht mehr besteht",
+    "on": "An",
+    "off": "Aus",
+    "confirmTitle": "„{name}“ ausschalten?",
+    "confirmText": "Der Chat hört dies nicht mehr: {tells} Niemand im Chat wird benachrichtigt, was auch geschieht.",
+    "confirm": "Ausschalten",
+    "switching": "Wird ausgeschaltet…",
+    "cancel": "Abbrechen",
+    "kinds": {
+      "waitlist_joined": {
+        "name": "Eine Person ist auf die Warteliste gekommen",
+        "tells": "Eine Person ist auf die Warteliste gekommen."
+      },
+      "user_cap_reached": {
+        "name": "Die Obergrenze der Nutzer ist erreicht",
+        "tells": "Die Obergrenze der Nutzer ist erreicht; und wenn wieder Platz ist."
+      },
+      "roles_changed": {
+        "name": "Eine Admin-Rolle vergeben oder entzogen",
+        "tells": "Eine Rolle des Adminbereichs wurde vergeben oder entzogen."
+      },
+      "runs_failing": {
+        "name": "Läufe scheitern hintereinander",
+        "tells": "Die geplanten Läufe eines Bots sind hintereinander gescheitert, und der Bot ist pausiert."
+      },
+      "bot_unreadable": {
+        "name": "Die Einstellungen eines Bots sind nicht lesbar",
+        "tells": "Diese Version des Dienstes kann die gespeicherten Einstellungen eines Bots nicht lesen, der Bot hat daher keinen Zeitplan."
+      },
+      "service_check_failed": {
+        "name": "Ein Schlüssel oder der Telegram-Bot besteht die Prüfung nicht",
+        "tells": "Ein eigener Schlüssel des Dienstes oder sein Telegram-Bot hat die Prüfung nicht bestanden; und wenn er sie wieder besteht."
+      },
+      "service_key_near_cap": {
+        "name": "Ein Schlüssel nahe seiner Obergrenze",
+        "tells": "Ein Schlüssel des Dienstes hat den größten Teil seiner Obergrenze verbraucht; und wenn er wieder unter der Warnung liegt."
+      },
+      "service_key_spent": {
+        "name": "Ein Schlüssel hat seine Obergrenze erreicht",
+        "tells": "Ein Schlüssel des Dienstes hat seine ganze Obergrenze verbraucht; und wenn wieder Spielraum ist."
+      },
+      "runner_down": {
+        "name": "Eine Runner-Gruppe hat keinen Runner",
+        "tells": "Die Läufe ihrer Bots warten auf einen Runner; und wenn ein Runner wieder da ist."
+      },
+      "jobs_piling_up": {
+        "name": "Fehlgeschlagene Aufträge häufen sich",
+        "tells": "Fehlgeschlagene Aufträge warten in den Warteschlangen; und wenn es wieder wenige sind."
+      },
+      "free_tier_near_limit": {
+        "name": "Ein kostenloses Kontingent nahe seiner Grenze",
+        "tells": "Ein kostenloses Kontingent, von dem der Dienst lebt, ist fast aufgebraucht; und wenn wieder Spielraum ist."
+      },
+      "services_down": {
+        "name": "Ein Dienst oder die Website funktioniert nicht",
+        "tells": "Ein Dienst des Servers läuft nicht oder ist nicht gesund, oder die Website antwortet nicht; nach sechs Stunden erneut, und wenn wieder alles läuft."
+      },
+      "backup_late": {
+        "name": "Die Sicherung ist überfällig",
+        "tells": "Die letzte Sicherung ist älter als 36 Stunden; und wenn eine neue gespeichert ist."
+      },
+      "backup_failed": {
+        "name": "Eine Sicherung ist fehlgeschlagen",
+        "tells": "Eine Sicherung konnte nicht gespeichert werden."
+      },
+      "disk_full": {
+        "name": "Die Festplatte ist fast voll",
+        "tells": "Die Festplatte des Servers ist zu mehr als 80 % voll, rot über 95 %; und wenn nicht mehr."
+      },
+      "certificate_ending": {
+        "name": "Das Zertifikat wurde nicht erneuert",
+        "tells": "Das Zertifikat der Website wurde nicht rechtzeitig erneuert; und wenn es erneuert ist."
+      },
+      "domain_ending": {
+        "name": "Die Domain läuft bald ab",
+        "tells": "Die Registrierung der Domain endet in weniger als 30 Tagen, rot in weniger als 7; und wenn sie verlängert ist."
+      },
+      "restart_wanted": {
+        "name": "Der Server will einen Neustart",
+        "tells": "Die Updates von Ubuntu warten auf einen Neustart des Servers; und wenn nicht mehr."
+      },
+      "deployed": {
+        "name": "Eine Bereitstellung wurde gemacht",
+        "tells": "Ein Release wurde bereitgestellt, oder der Server ging vom Bereitschaftsbetrieb in den Betrieb. Derselbe Commit erneut mit nur neuen Einstellungen wird nicht gemeldet."
+      },
+      "deployment_failed": {
+        "name": "Eine Bereitstellung ist fehlgeschlagen",
+        "tells": "Ein Release wurde nicht übernommen, weil die Migration scheiterte oder es nicht gesund wurde; was jetzt läuft, wird genannt."
+      },
+      "deployment_taken_back": {
+        "name": "Eine Bereitstellung wurde zurückgenommen",
+        "tells": "Der Server ist zum vorherigen Release zurückgekehrt."
+      },
+      "site_not_answering": {
+        "name": "Die Website antwortet nicht (Prüfung von außen)",
+        "tells": "Die Prüfung auf GitHub, die auch bei abgeschaltetem Server läuft, findet die Website nicht antwortend; und wenn sie wieder antwortet."
+      }
+    }
+  },
   "AdminMaintenance": {
     "stateTitle": "Zustand",
     "status": "Status",
@@ -1280,7 +1412,8 @@
     "fetcherRefused": "Der Server wurde abgelehnt.",
     "fetchingChanged": "Ein anderer Admin hat die Server zuerst gespeichert.",
     "fetchingUnread": "Eine Quelle bliebe ohne Server.",
-    "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat."
+    "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat.",
+    "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -2418,6 +2551,25 @@
         "takeBack": "Die Aktualisierung zurücknehmen",
         "takeBackNote": "Das löscht die wartende Aktualisierung und sonst nichts: Was alle sehen, die Likes, der Verlauf und die Plätze bleiben, ebenso Ihre Änderungen im Bot. Der Button ist wieder frei.",
         "sourcesNote": "Die Bibliothek zeigt die Quellen dieses Bots noch, wie sie waren. Eine Quelle, die Sie hinzugefügt, entfernt oder als privat markiert haben, erreicht sie erst, wenn Sie den Bot dort aktualisieren."
+      },
+      "channels": {
+        "title": "Telegram-Kanäle auf der öffentlichen Seite",
+        "lead": "Zeigen Sie einen Telegram-Kanal dieses Bots auf seiner Seite in der Bot-Bibliothek, mit einer Schaltfläche zum Beitreten. Zum Drücken braucht niemand ein Konto, und Sie brauchen keinen Admin. Kein anderer Kanal des Bots wird je gezeigt.",
+        "none": "Dieser Bot hat keinen aktiven Telegram-Kanal zum Zeigen. Testkanäle, ausgeschaltete Kanäle und der persönliche Digest werden nie angeboten.",
+        "show": "Diesen Kanal auf der öffentlichen Seite zeigen",
+        "everyoneSees": "Alle sehen den Namen dieses Kanals und können ihm beitreten.",
+        "name": "Name auf der Seite",
+        "nameHintNamed": "Leer lassen, um {address} zu zeigen.",
+        "nameHintPrivate": "Der Name, den die Leute sehen. Der Dienst kann ihn nicht aus Telegram lesen, also tippen Sie ihn ein.",
+        "nameNeeded": "Geben Sie den Namen ein, den die Seite zeigt.",
+        "link": "Einladungslink des Kanals",
+        "linkHint": "Der Telegram-Einladungslink, der diesem privaten Kanal beitreten lässt: https://t.me/+… oder https://t.me/joinchat/… Etwas anderes wird nicht angenommen.",
+        "linkRefused": "Das ist kein Telegram-Einladungslink (https://t.me/+… oder https://t.me/joinchat/…).",
+        "anyoneMayJoin": "Dann kann jeder, der die Seite sieht, diesem privaten Kanal beitreten.",
+        "anonymousWarning": "Dieser Bot ist ohne den Namen seines Autors veröffentlicht, aber der Kanal kann trotzdem verraten, wer der Autor ist.",
+        "pressesNote": "Eine Änderung erreicht die Öffentlichkeit mit der nächsten Aktualisierung des Bots in der Bibliothek, wie die Beschreibung; ein Kanal, den Sie ausschalten, wird sofort verborgen. Die Zahlen zählen Klicks auf die Schaltfläche, nicht die Menschen, die beigetreten sind.",
+        "presses": "Klicks auf die Schaltfläche: {total} insgesamt, {recent} in den letzten {days} Tagen.",
+        "save": "Kanäle speichern"
       }
     },
     "copied": {
@@ -3366,7 +3518,8 @@
       "fetcher_pause": "Abrufserver pausiert oder wieder in Betrieb genommen",
       "fetcher_secret": "Abrufserver ein neues Geheimnis gegeben",
       "fetcher_remove": "Abrufserver entfernt",
-      "fetcher_reads": "Gespeichert, was die Abrufserver lesen"
+      "fetcher_reads": "Gespeichert, was die Abrufserver lesen",
+      "alarm_switch_set": "Art der Alarmchat-Nachricht ein- oder ausgeschaltet"
     }
   },
   "AdminPosts": {
@@ -4538,6 +4691,7 @@
           "not-fetcher": "Er antwortet, ist aber kein Abrufserver.",
           "certificate-changed": "Sein Zertifikat ist nicht das, das er bei der ersten Prüfung bewiesen hat.",
           "certificate-unproven": "Er konnte sein Zertifikat nicht mit dem Geheimnis beweisen, daher wird keinem vertraut.",
+          "address-refused": "Die Verbindung erreichte diese Maschine selbst oder einen Dienst des Hauptservers, was auch sein Name sagt: Es wurde nichts gesendet.",
           "no-runner": "Kein Runner hat die Prüfung rechtzeitig übernommen: Der Server wurde nichts gefragt."
         }
       },
@@ -5231,6 +5385,12 @@
       "lead": "Verstößt dieser Bot gegen die Regeln?",
       "link": "Diesen Bot melden",
       "subject": "Meldung eines Bots der Bot-Bibliothek: {id}"
+    },
+    "channels": {
+      "title": "Telegram-Kanäle dieses Bots",
+      "join": "In Telegram beitreten",
+      "joinFor": "{name} in Telegram beitreten",
+      "counted": "Der Dienst zählt die Klicks auf diese Schaltfläche. Er speichert nur eine Zahl pro Tag und nichts über Sie."
     }
   },
   "PublicBotCopy": {
@@ -5272,7 +5432,8 @@
     "templates": "die Beitragsvorlagen",
     "requests": "die Datenabfragen",
     "sources": "die Quellen",
-    "other": "weitere Einstellungen, die die Öffentlichkeit sieht"
+    "other": "weitere Einstellungen, die die Öffentlichkeit sieht",
+    "public-channels": "die Telegram-Kanäle auf der Seite"
   },
   "Invitations": {
     "title": "{owner} lädt Sie zum Bot „{bot}“ ein",
@@ -5659,5 +5820,448 @@
     "gone": "Dieser Link funktioniert nicht.",
     "busy": "Zu viele Versuche. Warten Sie eine Minute und öffnen Sie den Link erneut.",
     "qr": "QR-Code: Richten Sie die Kamera Ihres Telefons darauf, um Telegram zu öffnen"
+  },
+  "FinderUi": {
+    "placeholder": "Seiten und Einstellungen suchen",
+    "label": "Seiten und Einstellungen suchen",
+    "hint": "Mit / suchen",
+    "open": "Zu einer Seite oder Einstellung springen",
+    "close": "Suche schließen",
+    "none": "Nichts gefunden",
+    "loading": "Wird geladen…",
+    "failed": "Die Suche ist gerade nicht verfügbar.",
+    "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
+    "chooseBot": "Welcher Bot?",
+    "bots": "Bots"
+  },
+  "Finder": {
+    "bot": "Bot",
+    "entries": {
+      "admin": {
+        "name": "Übersicht",
+        "text": "Die Startseite des Adminbereichs",
+        "words": "start hauptseite übersicht zustand"
+      },
+      "admin-dashboard": {
+        "name": "Dashboard",
+        "text": "Zustand des Dienstes, Läufe, Warteschlangen und Nutzung",
+        "words": "überwachung gesundheit diagramme alarme"
+      },
+      "admin-dashboard-queues": {
+        "name": "Warteschlangen",
+        "text": "Die Warteschlangen des Dienstes und ihre Aufträge",
+        "words": "aufträge worker fehler warten"
+      },
+      "admin-roles": {
+        "name": "Rollen",
+        "text": "Rollen als Sets von Berechtigungen",
+        "words": "berechtigungen rechte zugriff katalog"
+      },
+      "admin-admins": {
+        "name": "Admins",
+        "text": "Rollen eines Nutzers geben oder nehmen",
+        "words": "administratoren moderatoren team vergeben entziehen"
+      },
+      "admin-users": {
+        "name": "Nutzer",
+        "text": "Alle Registrierten, ihre Bots und Limits",
+        "words": "konten personen sperren limits suche e-mail"
+      },
+      "admin-readers": {
+        "name": "Leser",
+        "text": "Links, die Lesern die Beiträge eines Bots geben",
+        "words": "abonnenten einladung leser publikum"
+      },
+      "admin-deletions": {
+        "name": "Löschungen",
+        "text": "Konten, deren Löschung läuft",
+        "words": "löschen entfernen konten dsgvo"
+      },
+      "admin-signup": {
+        "name": "Registrierung",
+        "text": "Anmeldung öffnen oder schließen, die Warteliste",
+        "words": "registrierung warteliste einladung obergrenze"
+      },
+      "admin-signup-switches": {
+        "name": "Die Schalter",
+        "text": "Anmeldung und Warteliste ein- oder ausschalten",
+        "words": "registrierung öffnen schließen obergrenze"
+      },
+      "admin-signup-admit-next": {
+        "name": "Die Nächsten hereinlassen",
+        "text": "Die nächsten Personen der Warteliste zulassen",
+        "words": "zulassen genehmigen aufnehmen warteschlange"
+      },
+      "admin-bots": {
+        "name": "Bots",
+        "text": "Alle Bots aller Nutzer",
+        "words": "suche finden ansehen pause einstellungen"
+      },
+      "admin-bots-library": {
+        "name": "Bot-Bibliothek",
+        "text": "Die öffentliche Bot-Bibliothek: Prüfung und Sperren",
+        "words": "galerie veröffentlichung moderation sperre"
+      },
+      "admin-posts": {
+        "name": "Beiträge",
+        "text": "Beiträge, die die Bots gemacht haben",
+        "words": "nachrichten veröffentlicht texte suche"
+      },
+      "admin-queues": {
+        "name": "Warteschlangen",
+        "text": "Warteschlangen, ihre Aufträge und Dead Letters",
+        "words": "aufträge fehler wiederholen hängen"
+      },
+      "admin-runners": {
+        "name": "Runner-Gruppen",
+        "text": "Gruppen von Runnern, die Aufträge übernehmen",
+        "words": "worker server kapazität"
+      },
+      "admin-data-requests": {
+        "name": "Datenabfragen",
+        "text": "Datenabfragen der Bots und die aufgerufenen Domains",
+        "words": "api abruf hosts sperre urls"
+      },
+      "admin-data-requests-domains": {
+        "name": "Aufgerufene Domains",
+        "text": "Die Domains, die Datenabfragen aufgerufen haben",
+        "words": "hosts fehler ablehnungen sperre"
+      },
+      "admin-outside-sources": {
+        "name": "Externe Quellen",
+        "text": "Externe Quellen und die Server, die sie holen",
+        "words": "feeds rss api extern abruf"
+      },
+      "admin-outside-sources-fetching-servers": {
+        "name": "Abrufserver",
+        "text": "Die Server, die Seiten und Feeds für die Bots holen",
+        "words": "fetcher proxy adresse ssrf"
+      },
+      "admin-search": {
+        "name": "Suche",
+        "text": "Medien, Sucheinstellungen und Prüfung der Quellen",
+        "words": "medien tavily domains seiten nachrichten"
+      },
+      "admin-search-take-sources": {
+        "name": "Neue Quellen aufnehmen",
+        "text": "Ob Bots die Seiten ihrer Nachrichten zu ihren Quellen hinzufügen",
+        "words": "automatisch entdecken feeds medien"
+      },
+      "admin-library": {
+        "name": "Quellenbibliothek",
+        "text": "Die Bibliothek der Quellen, die Bots wählen können",
+        "words": "katalog vorgeschlagen seiten feeds prüfung"
+      },
+      "admin-content": {
+        "name": "Sichtbarkeit der Seiten",
+        "text": "Welche öffentlichen Seiten alle sehen",
+        "words": "verbergen anzeigen sozialprojekt bibliothek schalter"
+      },
+      "admin-website": {
+        "name": "Texte der Website",
+        "text": "Die Texte der Startseite und der Website",
+        "words": "texte startseite bearbeiten sprachen"
+      },
+      "admin-legal": {
+        "name": "Rechtstexte",
+        "text": "Bedingungen, Datenschutzerklärung und Angaben des Betreibers",
+        "words": "bedingungen datenschutz richtlinie versionen veröffentlichen"
+      },
+      "admin-maintenance": {
+        "name": "Wartungsarbeiten",
+        "text": "Die Website für eine geplante Wartung schließen",
+        "words": "ausfall offline geschlossen zeitplan"
+      },
+      "admin-maintenance-start": {
+        "name": "Wartung starten",
+        "text": "Eine Wartung mit Hinweis starten oder planen",
+        "words": "ausfall offline schließen beginn"
+      },
+      "admin-defaults": {
+        "name": "Standardwerte",
+        "text": "Womit neue Bots und Pläne beginnen",
+        "words": "vorgaben pläne limits zeitplan standard kontingent"
+      },
+      "admin-defaults-presets": {
+        "name": "Limit-Vorlagen",
+        "text": "Vorlagen von Limits für Nutzer anlegen",
+        "words": "pläne kontingent erhöhen paket"
+      },
+      "admin-notices": {
+        "name": "Hinweis",
+        "text": "Einen Hinweis an alle Nutzer senden",
+        "words": "ankündigung nachricht rundschreiben glocke e-mail"
+      },
+      "admin-notices-write": {
+        "name": "Hinweis schreiben",
+        "text": "Den Text eines Hinweises in jeder Sprache schreiben",
+        "words": "ankündigung rundschreiben verfassen"
+      },
+      "admin-emails": {
+        "name": "E-Mails",
+        "text": "Die vom Dienst gesendeten E-Mails",
+        "words": "protokoll gesendet zustellung codes ses"
+      },
+      "admin-analytics": {
+        "name": "Analytik",
+        "text": "Besuche und Nutzung der Website",
+        "words": "statistik umami verkehr seitenaufrufe"
+      },
+      "admin-audit": {
+        "name": "Auditprotokoll",
+        "text": "Wer was im Adminbereich geändert hat",
+        "words": "verlauf protokoll änderungen spur admins"
+      },
+      "admin-alarm-chat": {
+        "name": "Alarmchat",
+        "text": "Welche Meldungen in den Alarmchat der Admins gehen, und ihre Schalter",
+        "words": "telegram alarme benachrichtigen chat ausschalten stumm"
+      },
+      "admin-alarm-chat-subject-people": {
+        "name": "Menschen",
+        "text": "Alarme zu Menschen, Anmeldungen, Warteliste, Datenanfragen",
+        "words": "nutzer konten warteliste anmeldung"
+      },
+      "admin-alarm-chat-subject-bots": {
+        "name": "Bots",
+        "text": "Alarme zu Bots, fehlgeschlagene Läufe und angehaltene Bots",
+        "words": "läufe fehler hängen beiträge"
+      },
+      "admin-alarm-chat-subject-keys": {
+        "name": "Die Schlüssel des Dienstes",
+        "text": "Alarme zu den eigenen Schlüsseln des Dienstes, ablaufend oder abgelehnt",
+        "words": "token api ablauf zugangsdaten"
+      },
+      "admin-alarm-chat-subject-capacity": {
+        "name": "Kapazität und Warteschlangen",
+        "text": "Alarme zu Kapazität und Warteschlangen, voll oder festgefahren",
+        "words": "last rückstau runner"
+      },
+      "admin-alarm-chat-subject-server": {
+        "name": "Der Server",
+        "text": "Alarme zum Server, Festplatte, Speicher, Sicherungen",
+        "words": "festplatte speicher prozessor backup zustand"
+      },
+      "admin-alarm-chat-subject-deployment": {
+        "name": "Bereitstellungen",
+        "text": "Alarme zu Bereitstellungen, begonnen, fertig oder fehlgeschlagen",
+        "words": "release deploy rollback version"
+      },
+      "admin-alarm-chat-subject-website": {
+        "name": "Die Website und ihre Adresse",
+        "text": "Alarme zur Website und ihrer Adresse, nicht erreichbar oder Zertifikat",
+        "words": "domain zertifikat tls erreichbarkeit"
+      },
+      "cabinet": {
+        "name": "Übersicht",
+        "text": "Die Startseite des Kabinetts",
+        "words": "start hauptseite"
+      },
+      "cabinet-bots": {
+        "name": "Bots",
+        "text": "Ihre Bots und ihre Liste",
+        "words": "liste meine bot bots"
+      },
+      "cabinet-bots-new-bot": {
+        "name": "Bot von Hand anlegen",
+        "text": "Einen neuen Bot aus Name und Themen anlegen",
+        "words": "erstellen neu hinzufügen bot"
+      },
+      "cabinet-keys": {
+        "name": "API-Schlüssel",
+        "text": "Ihre Schlüssel für Suche und Modell",
+        "words": "schlüssel token gemini tavily api anbieter"
+      },
+      "cabinet-settings": {
+        "name": "Einstellungen",
+        "text": "Ihr Profil, Ihre Sprache, Zeitzone und Daten",
+        "words": "konto profil präferenzen optionen"
+      },
+      "cabinet-settings-profile": {
+        "name": "Profil",
+        "text": "Ihr Name, Ihre E-Mail und Ihr Bild",
+        "words": "name avatar foto e-mail bild"
+      },
+      "cabinet-settings-preferences": {
+        "name": "Sprache und Zeitzone",
+        "text": "Die Sprache des Dienstes und Ihre Zeitzone",
+        "words": "sprache locale zeitzone uhr übersetzen"
+      },
+      "cabinet-settings-telegram": {
+        "name": "Telegram",
+        "text": "Ihr Telegram-Konto mit dem Dienst verknüpfen",
+        "words": "telegram chat messenger verbinden koppeln"
+      },
+      "cabinet-settings-your-data": {
+        "name": "Ihre Daten und Ihr Konto",
+        "text": "Ihre Daten herunterladen oder Ihr Konto löschen",
+        "words": "export herunterladen löschen konto dsgvo"
+      },
+      "cabinet-settings-security": {
+        "name": "Sicherheit",
+        "text": "Anmeldewege und Ihre Sitzungen",
+        "words": "anmeldung passwort schutz zwei-faktor"
+      },
+      "cabinet-settings-security-password": {
+        "name": "Passwort",
+        "text": "Ihr Passwort festlegen oder ändern",
+        "words": "ändern zurücksetzen geheimnis"
+      },
+      "cabinet-settings-security-authenticator": {
+        "name": "Authenticator-App",
+        "text": "Ein zweiter Schritt bei der Anmeldung per Code",
+        "words": "2fa zwei-faktor code totp"
+      },
+      "cabinet-settings-security-sessions": {
+        "name": "Sitzungen",
+        "text": "Wo Sie angemeldet sind, und Abmelden",
+        "words": "geräte abmelden aktiv browser"
+      },
+      "cabinet-settings-notifications": {
+        "name": "Benachrichtigungen",
+        "text": "Wählen, worüber der Dienst Sie informiert",
+        "words": "hinweise e-mail glocke nachrichten"
+      },
+      "cabinet-bots-library": {
+        "name": "Bot-Bibliothek",
+        "text": "Die öffentliche Seite der Bots, die Nutzer teilen",
+        "words": "öffentlich katalog galerie kopieren"
+      },
+      "cabinet-bot": {
+        "name": "Zustand und Steuerung",
+        "text": "Der Zustand eines Bots, sein nächster Lauf und die Hauptaktionen",
+        "words": "übersicht status pause fortsetzen schalter"
+      },
+      "cabinet-bot-test": {
+        "name": "Testbeitrag",
+        "text": "Den Bot mit einem Testbeitrag vor dem echten Betrieb ausprobieren",
+        "words": "versuch vorschau beispiel demo test"
+      },
+      "cabinet-bot-controls": {
+        "name": "Ein- und Ausschalten",
+        "text": "Den Bot einschalten, pausieren oder fortsetzen",
+        "words": "start stopp pause fortsetzen aktivieren"
+      },
+      "cabinet-bot-share": {
+        "name": "Bot teilen",
+        "text": "Personen einladen, den Bot anzusehen oder zu bearbeiten",
+        "words": "einladen gast mitarbeiter editor manager zugriff"
+      },
+      "cabinet-bot-delete": {
+        "name": "Bot löschen",
+        "text": "Den Bot endgültig löschen",
+        "words": "entfernen löschen vernichten übergeben"
+      },
+      "cabinet-bot-channels": {
+        "name": "Kanäle",
+        "text": "Wohin der Bot veröffentlicht",
+        "words": "telegram kanal ziel chat veröffentlichung"
+      },
+      "cabinet-bot-channels-connect-channel": {
+        "name": "Kanal verbinden",
+        "text": "Einen Telegram-Kanal für den Bot hinzufügen",
+        "words": "telegram hinzufügen verknüpfen token chat"
+      },
+      "cabinet-bot-channels-digest": {
+        "name": "Digest",
+        "text": "Wie die Beiträge zu einem Digest werden",
+        "words": "zusammenfassung nachricht format gruppierung"
+      },
+      "cabinet-bot-search": {
+        "name": "Suche",
+        "text": "Wonach der Bot sucht",
+        "words": "kriterien themen finden nachrichten"
+      },
+      "cabinet-bot-search-topics": {
+        "name": "Themen",
+        "text": "Die Themen der Nachrichten, die der Bot sucht",
+        "words": "gegenstände stichwörter limits"
+      },
+      "cabinet-bot-search-exclusions": {
+        "name": "Auszuschließende Wörter",
+        "text": "Wörter, die eine Nachricht draußen halten",
+        "words": "ausschließen stopp sperrliste ignorieren filter"
+      },
+      "cabinet-bot-sources": {
+        "name": "Quellen",
+        "text": "Die Seiten und Feeds, die der Bot liest",
+        "words": "seiten feeds rss medien domain"
+      },
+      "cabinet-bot-sources-chosen-sources": {
+        "name": "Gewählte Quellen",
+        "text": "Die Quellen, die Sie für den Bot gewählt haben",
+        "words": "liste hinzufügen entfernen seiten feeds"
+      },
+      "cabinet-bot-sources-add-by-itself": {
+        "name": "Neue Quellen aufnehmen",
+        "text": "Den Bot neue Quellen selbst hinzufügen lassen",
+        "words": "automatisch entdecken feeds"
+      },
+      "cabinet-bot-items": {
+        "name": "Feste Punkte",
+        "text": "Punkte, die immer im Beitrag stehen, und ihre Daten",
+        "words": "angeheftet immer geheimnisse datenabfragen"
+      },
+      "cabinet-bot-post": {
+        "name": "Beitrag",
+        "text": "Wie der Beitrag aussieht und was er sagt",
+        "words": "vorlage format text stil sprache"
+      },
+      "cabinet-bot-post-look": {
+        "name": "Aussehen des Beitrags",
+        "text": "Die Emojis, die Sprache und die Form des Beitrags",
+        "words": "emoji stil erscheinung design"
+      },
+      "cabinet-bot-schedule": {
+        "name": "Zeitplan",
+        "text": "Wann der Bot läuft",
+        "words": "zeit uhrzeiten tage fahrplan"
+      },
+      "cabinet-bot-schedule-times": {
+        "name": "Zeiten der Läufe",
+        "text": "Die Uhrzeiten der Läufe des Bots",
+        "words": "stunden uhr tage wann täglich"
+      },
+      "cabinet-bot-schedule-retention": {
+        "name": "Wie lange Nachrichten bleiben",
+        "text": "Wie viele Tage Nachrichten aufbewahrt werden",
+        "words": "aufbewahrung tage verlauf alte löschen"
+      },
+      "cabinet-bot-library": {
+        "name": "Öffentliche Seite",
+        "text": "Den Bot in der Bot-Bibliothek zeigen, und seine Tags",
+        "words": "veröffentlichen bibliothek tags öffentlich profil"
+      },
+      "cabinet-bot-library-public-profile": {
+        "name": "Öffentliches Profil",
+        "text": "Name, Bild und Text der öffentlichen Seite des Bots",
+        "words": "veröffentlichen sichtbarkeit profil bild schalter"
+      },
+      "cabinet-bot-library-public-channels": {
+        "name": "Telegram-Kanäle auf der öffentlichen Seite",
+        "text": "Eine Schaltfläche der öffentlichen Seite zum Beitritt zu einem Kanal des Bots",
+        "words": "beitreten schaltfläche öffentlich telegram kanal klicks"
+      },
+      "cabinet-bot-keys": {
+        "name": "Schlüssel des Bots",
+        "text": "Die Schlüssel, mit denen der Bot arbeitet",
+        "words": "api tavily gemini token anbieter"
+      },
+      "cabinet-bot-runs": {
+        "name": "Läufe",
+        "text": "Die Liste der Läufe des Bots und ihrer Beiträge",
+        "words": "verlauf protokoll ergebnisse beiträge"
+      },
+      "cabinet-bot-versions": {
+        "name": "Versionen",
+        "text": "Der Verlauf der Änderungen an den Einstellungen des Bots",
+        "words": "verlauf änderungen revisionen rückgängig protokoll"
+      },
+      "cabinet-bot-draft": {
+        "name": "Entwurf",
+        "text": "Geänderte, aber noch nicht veröffentlichte Einstellungen",
+        "words": "unveröffentlicht änderungen veröffentlichen verwerfen"
+      }
+    }
   }
 }

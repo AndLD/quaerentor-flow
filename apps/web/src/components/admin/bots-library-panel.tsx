@@ -339,7 +339,7 @@ function BotCard({
       {(bot.review.state !== BOT_REVIEW_STATE.None ||
         bot.review.waitingAt !== null ||
         bot.review.changedSinceApproval) && <LibraryBotPreview botId={bot.botId} />}
-      <dl className="grid grid-cols-3 gap-2 text-sm">
+      <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         <div>
           <dt className="text-muted-foreground">{t('likes')}</dt>
           <dd className="font-medium">{bot.likes}</dd>
@@ -351,6 +351,12 @@ function BotCard({
         <div>
           <dt className="text-muted-foreground">{t('copiers')}</dt>
           <dd className="font-medium">{bot.copiers}</dd>
+        </div>
+        <div>
+          <dt className="text-muted-foreground">{t('channelPresses')}</dt>
+          <dd className="font-medium" data-testid="channel-presses">
+            {bot.channelPresses}
+          </dd>
         </div>
       </dl>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -379,7 +385,8 @@ function Statistics({ figures }: { figures: AdminBotsLibraryList['statistics'] }
     ['changed', figures.changed],
     ['likes', figures.likes],
     ['copies', figures.copies],
-    ['copiers', figures.copiers]
+    ['copiers', figures.copiers],
+    ['channelPresses', figures.channelPresses]
   ] as const
   return (
     <section aria-labelledby="bots-library-figures" className="grid gap-2">

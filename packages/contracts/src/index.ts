@@ -243,6 +243,28 @@ export {
   type NotificationSettings
 } from './notifications/settings.js'
 export {
+  ALARM_KIND_IDS,
+  ALARM_KINDS,
+  ALARM_SENDER,
+  ALARM_SEVERITY,
+  ALARM_SUBJECT,
+  alarmKindOf,
+  alarmKindSchema,
+  alarmSwitchSchema,
+  alarmSwitchesOffSchema,
+  alarmSwitchesSchema,
+  setAlarmSwitchSchema,
+  type AlarmKind,
+  type AlarmKindEntry,
+  type AlarmSender,
+  type AlarmSeverity,
+  type AlarmSubject,
+  type AlarmSwitch,
+  type AlarmSwitches,
+  type AlarmSwitchesOff,
+  type SetAlarmSwitch
+} from './notifications/alarm-kinds.js'
+export {
   ADMIN_WATCH_TASK,
   adminWatchJobSchema,
   adminWatchQueue,
@@ -1371,6 +1393,8 @@ export {
   COVER_COLOR,
   MAX_LIKE_QUESTION,
   MAX_PROFILE_DESCRIPTION_LENGTH,
+  MAX_PUBLIC_CHANNEL_NAME_LENGTH,
+  MAX_PUBLIC_CHANNELS,
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   PUBLISH_BLOCK,
@@ -1412,6 +1436,19 @@ export {
   type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'
+export {
+  isJoinLink,
+  PRESS_DAYS,
+  publicChannelInputSchema,
+  publicChannelLinkOf,
+  publicChannelOfferSchema,
+  publicChannelSchema,
+  publicChannelsInputSchema,
+  TELEGRAM_INVITE_LINK,
+  type PublicChannel,
+  type PublicChannelInput,
+  type PublicChannelOffer
+} from './bots-library/public-channels.js'
 export {
   CARD_DESCRIPTION_LENGTH,
   LIBRARY_ORDER,

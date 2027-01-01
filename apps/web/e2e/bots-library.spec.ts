@@ -3,7 +3,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test'
 import { messages } from '../src/i18n/messages'
 import { type AccountLanguage, createAccount, signInThroughApi } from './support/account'
 import { adminOf } from './support/admin'
-import { type LibraryEntry, makeBot, publishInLibrary } from './support/bots'
+import { type LibraryEntry, makeBot, publishInLibrary, withLiveChannels } from './support/bots'
 import { fitsDevice } from './support/device-width'
 import { emptyListsInPage, fillListInPage } from './support/landing-lists'
 import { picture } from './support/pictures'
@@ -316,6 +316,53 @@ for (const language of LANGUAGES) {
       await expectFits(page, `${address}/${ids.news}`)
     })
 
+    test('shows the channels that the owner chose with a button each, near the top of the page, and leads the press on without showing the link (I-243)', async ({
+      browser
+    }) => {
+      const owner = await (await browser.newContext()).newPage()
+      const account = await createAccount(owner.request, language, { label: 'channels' })
+      await signInThroughApi(owner, account)
+      const id = await makeBot(owner, language, `Channels ${token}`)
+      await withLiveChannels(owner, id)
+      await publishInLibrary(owner, id, {})
+      const chosen = await owner.request.put(`/api/bots/${id}/profile`, {
+        data: {
+          channels: [
+            { destinationId: 'news' },
+            { destinationId: 'club', name: 'The club', link: 'https://t.me/+EndToEndInvite01' }
+          ]
+        }
+      })
+      expect(chosen.ok(), 'the channels are chosen').toBe(true)
+      expect((await owner.request.post(`/api/bots/${id}/profile/snapshot`)).ok(), 'the library is updated').toBe(true)
+      const channels = messages[language].PublicBot.channels
+
+      const page = await visitor(browser)
+      await page.goto(`${address}/${id}`)
+
+      const box = page.getByTestId('public-bot-channels')
+      await expect(box.getByTestId('public-bot-channel-news')).toContainText('@energy_news_channel')
+      await expect(box.getByTestId('public-bot-channel-club')).toContainText('The club')
+      const join = box.getByRole('link', { name: channels.joinFor.replace('{name}', 'The club') })
+      await expect(join).toContainText(channels.join)
+      await expect(join).toHaveAttribute('href', `/api/bots-library/bots/${id}/channels/club/join`)
+      // Near the top: the button is on the first screen of the page, on a phone too
+      const place = await join.boundingBox()
+      expect((place?.y ?? Number.POSITIVE_INFINITY) + (place?.height ?? 0)).toBeLessThanOrEqual(
+        page.viewportSize()?.height ?? 0
+      )
+      const html = await page.content()
+      expect(html).not.toContain('EndToEndInvite01')
+      expect(html).not.toContain('-1007654321098')
+      await expectFits(page, `${address}/${id}`)
+
+      const pressed = await page.request.get(`/api/bots-library/bots/${id}/channels/club/join`, { maxRedirects: 0 })
+      expect(pressed.status()).toBe(302)
+      expect(pressed.headers()['location']).toBe('https://t.me/+EndToEndInvite01')
+      // The bot leaves the library, so that no other test of this spec finds or counts it
+      expect((await owner.request.put(`/api/bots/${id}/profile`, { data: { published: false } })).ok()).toBe(true)
+    })
+
     test('puts the bots that an admin marked on the landing page before the samples, in their order, and takes a blocked one off (task 25.8)', async ({
       browser,
       page
@@ -570,7 +617,7 @@ for (const language of LANGUAGES) {
         await expectLinkName(page, text.link)
         const [linkBox, languageBox] = await Promise.all([
           link.boundingBox(),
-          page.getByRole('combobox').first().boundingBox()
+          page.locator('header select').first().boundingBox()
         ])
         expect(linkBox?.x ?? 0).toBeLessThan(languageBox?.x ?? 0)
         await expectFits(page, `/${language}/${area}`)
@@ -631,10 +678,13 @@ for (const language of LANGUAGES) {
       const crowded = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': mine } })
       const page = await crowded.newPage()
       let refusal: Awaited<ReturnType<typeof page.request.post>> | undefined
-      // The API of these specs lets 300 openings of pages a minute in
-      for (let opened = 0; opened < 1000 && refusal === undefined; opened++) {
-        const answer = await page.request.post('/api/bots-library/search', { data: {} })
-        if (answer.status() === 429) refusal = answer
+      // The API of these specs lets 300 openings of pages in a sliding minute in. They are asked in batches that go together, so that the 300 come within
+      // the minute whatever the speed of one answer is: one after the other, a machine that answers in more than 200 ms never reaches the limit
+      for (let batch = 0; batch < 20 && refusal === undefined; batch++) {
+        const answers = await Promise.all(
+          Array.from({ length: 50 }, () => page.request.post('/api/bots-library/search', { data: {} }))
+        )
+        refusal = answers.find((answer) => answer.status() === 429)
       }
       expect(refusal?.headers()['retry-after']).toMatch(/^[1-9]\d*$/)
       expect(((await refusal?.json()) as { code: string }).code).toBe('too_many_attempts')

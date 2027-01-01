@@ -36,7 +36,7 @@ export function AdmitNextCard({
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
   return (
-    <SettingsCard title={t('admitTitle')} lead={canAdmit ? t('admitLead') : t('groupsLead')}>
+    <SettingsCard id="admit-next" title={t('admitTitle')} lead={canAdmit ? t('admitLead') : t('groupsLead')}>
       {canAdmit && <AdmitForm onAdmitted={onAdmitted} />}
       <GroupsTable groups={groups} timeZone={timeZone} />
     </SettingsCard>

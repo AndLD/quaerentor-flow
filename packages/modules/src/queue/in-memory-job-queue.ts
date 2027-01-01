@@ -10,6 +10,7 @@ import {
   type QueueCounts,
   type QueueDefinition,
   type QueueMemory,
+  type QueueStop,
   type SendOptions
 } from '@quaerentor/kernel'
 
@@ -130,6 +131,10 @@ export class InMemoryJobQueue implements JobQueue {
 
   isReachable(): Promise<boolean> {
     return Promise.resolve(true)
+  }
+
+  stop(): Promise<QueueStop> {
+    return Promise.resolve({ givenBack: 0, held: 0 })
   }
 
   close(): Promise<void> {

@@ -44,7 +44,7 @@ export function LookCard({
     onChange({ topics: topics.map((topic) => (topic.id === changed.id ? changed : topic)) })
   }
   return (
-    <SettingsCard title={t('look')} lead={t('lookLead')}>
+    <SettingsCard id="look" title={t('look')} lead={t('lookLead')}>
       <SelectField
         name="language"
         label={t('language')}

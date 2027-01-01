@@ -41,7 +41,7 @@ export function TelegramCard(): JSX.Element | null {
 
   if (state?.available !== true) return null
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="telegram" title={t('title')} lead={t('lead')}>
       {state.chat !== undefined && <p className="text-sm font-medium">{t('joined', { name: state.chat.name })}</p>}
       {taken && (
         <p role="alert" className="text-sm">

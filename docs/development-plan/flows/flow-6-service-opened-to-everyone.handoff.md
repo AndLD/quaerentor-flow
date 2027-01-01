@@ -2,21 +2,39 @@
 
 # Flow 6 — what the next orchestrator needs beside the log
 
-Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26 and on 2026-12-31. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
+Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26 and on 2026-12-31, when it was written for another account again. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-31)
+## To go on from here (2026-12-31, evening)
 
-- **Where it stands:** `0.2.15` is on production (the tag `v0.2.15`), on one Lightsail machine in AWS (16.12) at `https://quaerentor.com` (16.13). The old Oracle server is deleted, so **there is no way back to it**. Of `0.2.16`, 28.8 (#898) and 28.9 (#901) are left; then its cut (10s), approved by the owner on 2026-12-30 with its merge into `main` and its deployment.
-- **On 2026-12-31:** the night's backup of about 05:18 (Kyiv) and a restore of one, which needs the owner's key; the runs of 18:06, 19:06, 20:09 and 21:09, the first ones on a schedule from AWS (the owner writes at about 18:10); **the cut of `0.2.16` after the run of 21:09,** if they went well. Then 16.12 is closed.
+The flow goes on in a **new session on the owner's second account**, since the week of account 1 stands at 99%. Nothing is half done: no worker runs, and nothing of 0.2.17 is built.
+
+- **The owner's word, of 2026-12-31 18:16:** "to do the checks you prevented to launch and to continue flow 6, start and cut of 0.2.17 without asking me". It ends the hold of 0.2.17: its eight tasks (I-243 to I-250, step 10v), then its cut (10w) with the merge into `main` and the deployment, on the terms of `0.2.15` and `0.2.16`: every required check green, no bypass, away from the runs of the bots, the look at production after it. It covers nothing else. The flow stops after it; **flow 3 (`0.3.0`) starts only when the owner asks**.
+- **Where it stands:** `0.2.16` is on production since 2026-12-31 09:54 (the tag `v0.2.16`), on one Lightsail machine in AWS at `https://quaerentor.com`. The old Oracle server is deleted, so there is no way back to it.
+
+**First, the checks that were left:**
+
+1. **The runs of the evening of 2026-12-31,** from 18:06 (published, seen; `sud.ua` answers 403 to AWS, which is known): 19:06, 20:09 and 21:09, the last with the most searches of Google News, then 11:12 of each day. By the read-only access to production (the owner's leave: SSH, selects, the runners' logs; never an email, a token or a channel printed): each run published on its minute, the searches left out by source and reason, the memory of the runner. More than one search in five refused by Google News goes to the owner with a proposal.
+2. **The night's backups** of 2027-01-01 and later, by themselves at 03:15 UTC.
+3. **A restore of one backup,** by the owner, since it needs their login at Oracle and their `age` key: [section 7, step 7](../../operations/service-deployment.md#7-backups-and-the-watch) of the guide, into a scratch Postgres on their machine, never the real database. Give them the exact commands; the date goes into the log.
+4. Then the facts of the move are filled in the guide and **16.12 is closed**. 16.13 has only HSTS left (not before 2027-01-07): move it to a small task and close 16.13.
+
+**Then `0.2.17`,** by waves:
+
+- **The checks do not hold it up:** step 10v needs 10s alone, which is done. The command shows row 65 as the current one until 16.12 is closed, and that waits for the owner's restore: start row 70 (I-243, I-244, I-246 to I-249) all the same, then row 71 (I-245, I-250), and log it as a D0 decision. Read I-243 to I-250 themselves; the owner's answers are in them.
+- **Start new sessions for all of them.** The five held ones (I-243 to I-246 and the cut) belong to account 1, have built nothing and cannot be reached from another account; their worktrees (`i-243-…`, `i-244-…`, `i-245-…`, `i-246-…`, `cut-0-2-17-…`) are cleared by `worktrees-clear`, which looks before it removes, once the owner has archived those sessions. The brief of the cut names all eight ids.
+- The gate of account 2 is read anew: its stops are 95% of 5 hours and 98% of a week.
+
+**Waits for others, and holds up nothing of `0.2.17`:**
+
+- **AWS on the emails (16.7):** it asked for more on 2026-12-31, and the owner answered in the support case; they paste its answer. A grant: the plan of step 11 of [the guide](../../operations/identity.md) is shown to the owner before it is applied. A refusal: Resend, about 3 SP. No second request while the case is open.
+- **The preparation of flow 3** is done but for that; its state is in [flow 3](./flow-3-payments-and-support.md). The connectors of Cloudflare and Sentry belong to account 1: connect them anew only when a step needs them, and every change of DNS is shown to the owner first.
+
 - **If Google News refuses AWS in the runs:** first the limits of the page of outside reads and Bing News of `0.2.16`; a machine at another provider is the owner's decision.
-- **Left of 16.13:** a sign-in with the password (the owner; the one with Google works); the old callback address out of production's user pool, and `site_url` in its Terraform values, now and not after a week, since the owner saw no reason to wait; HSTS not before 2027-01-07, moved to a small task of its own so that 16.13 can close before the acceptance. The old name is kept registered and at Cloudflare until 2027-12-31 for its redirect.
-- **The machine in AWS deletes itself** on 2027-05-24 at 12:00 UTC, with a reminder by email on 2027-04-24; before it the owner chooses the next place. That AWS's scheduler really does it is not proven by any test ([the guide](../../operations/hosting.md#6-a-server-in-aws)): look on that day.
+- **The machine in AWS deletes itself** on 2027-05-24 at 12:00 UTC, with a reminder by email on 2027-04-24; before it the owner chooses the next place, and on the same day whether the emails stay at Amazon SES or move to a free provider (16.7). That AWS's scheduler really does it is not proven by any test ([the guide](../../operations/hosting.md#6-a-server-in-aws)): look on that day.
 - **Never apply a whole plan of `deploy/terraform/hosting`:** the owner's values still name the E5, and it would be made again.
-- **`0.2.17`** (I-243 to I-246; steps 10v and 10w) **starts by itself after the cut of `0.2.16`** and is cut, merged into `main` and deployed without asking the owner (their word of 2026-12-31, later than the one to wait). Then the acceptance (step 12: `0.2.0` to `0.2.17`, 21.17 and 16.9). After it flow 3 (`0.3.0`: payments and support, with the emails through Amazon SES, 16.7, as its last step, 5b); the Telegram channels are `0.4.0`, in flow 4. None starts before the owner's word.
-- **Asked and not answered:** whether a release is to stop restarting the bot 0.1.1. Until then it does, so `0.2.16` is merged away from 07:00 and 19:00.
-- **At the cut of `0.2.16`:** the version of the privacy policy (I-242) is the day of the release, and every user is asked to accept it; the way back to `0.2.15` needs `docs/operations/going-back-bing-news.sql` (28.6, 28.7); Bing News is off in new bots, and the starter sets are empty.
-- **With its summary the owner gets** the points that have no issue yet (the log, 2026-12-30 21:53): each to be an issue or not.
+- **A release leaves the bot 0.1.1 alone** (the owner, 2026-12-31): from the merge of `0.2.17` into `main` on, `deploy.yml` updates and restarts it only by hand on `main` with `what=news-bot`. Until that merge `main` has the old workflow, so no run of Deploy is started there by hand. At the cut of `0.2.17`, see the job `deploy` skipped and the bot's start time unchanged.
+- **Before going back to `0.2.15`:** the way back to `0.2.15` needs **two** scripts, `docs/operations/going-back-bing-news.sql` (28.6, 28.7) and `docs/operations/going-back-taking-sources.sql` (28.8); the log of 28.9 names the first alone; Bing News is off in new bots, and the starter sets are empty.
 - **Waits for the owner's word:** a bot made from a sentence starts with one search a run whatever the number of its queries, so its runs fail until its search settings are saved once (the log, 2026-12-29); the fix was offered for `0.2.13`, which goes out without it.
 - **Open, from the look of 2026-12-28, no issue yet:** the alarm `jobs-piling-up` since 20:15 (ten failed jobs in the queues): which they are is read in the admin area, on the page of the queues; a failed job leaves no line in the runner's log.
 - **Google News answers 429** (too many requests) to some bots in their scheduled runs, about 2% of the requests; measured in [record 0015](../cross-cutting/decisions/0015-reading-from-outside.md) and answered by `0.2.15`. Until then each such bot goes on with its other sources and raises an alarm of its own.
@@ -51,7 +69,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20270107120000_new_bot_search` on 2026-12-31, with 28.9 to bring `20270107130000`; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20270107130000_starter_sets` on 2026-12-31; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the six languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
@@ -77,7 +95,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - A worktree of its own, the branch `release/<version>` from `origin/develop` after a fetch. Read the procedure `release`, `docs/operations/releasing.md` and the note of `0.2.8`, whose form, readers and one ordered list for going back the next note follows.
 - The note is written against the code and not only the fragments; it settles every point marked "For the note" below, each checked and not assumed, and what an existing user notices at once. A fragment that is out of date is corrected.
 - `SEARCH_INDEXING` and `SUPPORT_URL` stay unset. The worker runs nothing on production or in AWS and opens no env file but `.env.example`. It opens the release pull request into `main`, ready, waits for its checks in the foreground and reports once; it never merges, never turns on auto-merge there, never tags.
-- **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's active bots at 18:06, 19:06, 20:09 and 21:09 on 2026-12-30, the time of Kyiv; their users change them, so read the schedules first), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
+- **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (no more those of `0.1.1`, which a release leaves alone from `0.2.17` on; the service's active bots at 18:06, 19:06, 20:09 and 21:09 on 2026-12-30, the time of Kyiv; their users change them, so read the schedules first), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
 - **The tag** is pushed from the orchestrator's own worktree (`npm ci`, `generate` and a build first), in one push with the branch that brings `main` back, whose tree is the same: one run of the hook for both, under `caffeinate -i`.
 
 ## Open since `0.2.8`, `0.2.9`, `0.2.10` and `0.2.11`
@@ -134,4 +152,4 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - From row 19: `POST /session` has no limit for an address (Cognito's own limit and the notice of I-105 stand); a legal notice that failed to go out is logged and not tried again (I-154); a stored secret that does not open stops its whole store in `rotate-secrets` (I-124).
 - From row 22: the editor of the legal versions has no field for Russian, so a version published there shows its Ukrainian text to a reader in Russian (I-91); outlets whose country was not established are named in the log of [I-94](../issues/archived/I-94.log.md) and are not left out.
 - From row 21: the count of data requests "held back" of a day lives in the memory of one process, so a restart loses it (I-172).
-- The emails of 16.7 are not part of step 12: they are accepted in their own sitting, in flow 3 (step 5b).
+- The emails of 16.7 are not part of the acceptance: they have their own sitting, before flow 3 starts.

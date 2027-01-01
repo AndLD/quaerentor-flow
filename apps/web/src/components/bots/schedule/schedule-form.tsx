@@ -86,7 +86,7 @@ export function ScheduleForm({
         if (Object.keys(found).length === 0) save.save(changed)
       }}
     >
-      <SettingsCard title={t('times')} lead={t('timesLead', { hours: MIN_MINUTES_BETWEEN_RUNS / 60 })}>
+      <SettingsCard id="times" title={t('times')} lead={t('timesLead', { hours: MIN_MINUTES_BETWEEN_RUNS / 60 })}>
         {draft.times.map((time, index) => (
           <div key={index} className="flex items-end gap-2">
             <div className="grow">
@@ -157,7 +157,7 @@ export function ScheduleForm({
           }}
         />
       </SettingsCard>
-      <SettingsCard title={t('retention')} lead={t('retentionLead')}>
+      <SettingsCard id="retention" title={t('retention')} lead={t('retentionLead')}>
         <CheckField
           label={t('deletes')}
           checked={draft.deletes}

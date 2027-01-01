@@ -32,7 +32,7 @@ Grouped as the settings group them:
 ## For the admins
 
 - a new user; a person on the waiting list; the user cap reached; a bot that waits for the admin's review before the bots library (for those who may manage it, once for each asking);
-- scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
+- scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident); a new [report](./support.md#a-users-report) of a user, and an answer in one;
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards ([data requests](./data-requests.md)): the domain and the reason in words; at most 10 such notices a day, then one that says how many more domains there were;
 - many failed sign-ins on one account (10 refused sign-ins of one email within 15 to 30 minutes, a wrong password or the identity provider's own limit; told once while the refusals go on, and again when many come after a whole 15 minutes with none; at most 5 accounts are told of in 15 minutes; the notice names the account by its id, never an email or an address of the network, and an email with no account is told to no one); roles given or taken;
@@ -45,7 +45,8 @@ Grouped as the settings group them:
 - the stored settings of a bot that the service cannot read ([bots](./bots.md#the-configuration)): told once for each bot, with its id and no word of its user, and the bot is left out of the schedules and of the retention;
 - a service down.
 
-The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
+The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)). **Each kind of message of the chat has a switch** that an admin with `alarms.manage` sets (I-245): a kind that is off is not told in the chat, neither its beginning nor its reminder nor its end, and the bell and the emails of the admins are told all the same, by their own settings. What is on is told as before; an alarm that goes on when its kind is switched on again is told at the next look.
+The chat is also told of a **deployment**: once when what runs changes (another commit, other images, or a server that passes from standing by to serving), and when a deployment fails or goes back; a deployment of what already runs, which only brings settings, is not told ([the deployment guide](../operations/service-deployment.md#7-backups-and-the-watch)).
 Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
@@ -86,6 +87,7 @@ the disk) is not sent twice. A message names no person.
   the reason holds the name of the failure and its status, never an address or SES's own words. Each try asks again whether the person still wants the email
   and still has an account, and one who switched emails off meanwhile gets none. Once SES has taken an email a failure of the log does not send it again; when
   SES's answer is lost on the way, a second email is possible, and accepted.
+- **The service sends only the kinds of email that an admin has on** (`emails.manage`, with `0.3.1`, [I-253](../development-plan/issues/I-253.md)): those to every user are off at first and may be chosen for one sending, those to one person are on, and the codes, the security events and what concerns the account itself are always sent. The notification on the website does not depend on it. The page shows how many emails went out in the month by the provider of that time, and what they cost by an estimate.
 - The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
   It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
 - What SES says reaches the service through Amazon SNS, and the service believes only a message that Amazon signed and that is of its own topic: the

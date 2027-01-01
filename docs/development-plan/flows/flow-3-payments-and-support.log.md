@@ -61,3 +61,70 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** "Move 16.7 to the end of flow 3, release 0.3.0"
 - **Choice:** step 5b, after the support (step 5) and before the cut of `0.3.0` (step 6), which needs it: the owner opens the sign-up to everyone after that deployment, and Cognito's sender carries 50 codes a day. Step 5 names the tasks of phase 18, since the scope `0.3.0` would hold 16.7 too. This flow has 54 SP
 - **What follows from it, decided by the orchestrator:** until then the emails of the payments and of the support are only logged, and their notices are in the cabinet alone; the codes of the sign-up have no text in Russian, French, German or Polish. AWS's answer takes about a day or more, so the request is sent before step 5 ends. If AWS refuses or is late, whether `0.3.0` is cut without it is the owner's word · **Decided by:** owner (the flow and the release), orchestrator (the rest)
+
+### 2026-12-31 11:05 — decision D3: the gateway is Creem, and the payments go to production closed before they are opened
+- **By the owner, on 2026-12-31:** Creem is the gateway, behind a port so that it can be replaced, tried in its test mode first, with the request for its review when the service is ready; and "Write it into the plan" to the gaps and the rules laid before them. Nothing is started by it
+- **Choice:** [record 0009](../cross-cutting/decisions/0009-the-payment-gateway.md), accepted; the rules in [billing](../../product/billing.md#payments): USD only, a bigger plan at once and a smaller one at the end of the paid period, the plan kept while a failed renewal is tried again, 14 days of refund for the first payment and the yearly renewals, the promo codes entered on the service's own page, the subscription cancelled with the account
+- **What follows from it, decided by the orchestrator:** 17.1 becomes the test store and the proof of what the documentation leaves open; new tasks 17.11 (the site for the review), 17.12 (the daily comparison with the gateway) and 17.13 (the review and the opening); 18.8, the address of support, comes with the payments; `0.3.0-dev.1` is deployed to production with buying closed (step 4), and 17.13 is step 4b beside the support. The flow has 63 SP
+- **Kept for later:** a change in what the service reads or sells is told to the gateway before its release · **Decided by:** owner (the gateway and the rules), orchestrator (the rest)
+
+### 2026-12-31 11:13 — decision D3: the support is built before the gateway's review, and `0.3.0` goes to production with buying closed
+- **By the owner, on 2026-12-31:** a task for the deployment with buying switched off; no waiting for a lawyer, whose check is optional; a task that takes the draft notice off the legal pages; links that lead past the waiting list, for the reviewer and for testers; the daily comparison and the simulated failed renewals as planned. They asked whether the support should be built before the store is sent for review
+- **Choice:** yes. The review looks at how the support is reached, and Creem expects an answer to a customer within 3 working days. So `0.3.0-dev.1` is a checkpoint again, step 4b is gone, and `0.3.0` holds the support, [I-251](../issues/I-251.md) (the notice), [I-252](../issues/I-252.md) (the links), 17.11 and the new 17.14 (the deployment with buying closed); 17.13, the review and the opening, is step 7, after the cut. The flow has 71 SP
+- **What follows from it, decided by the orchestrator:** buying opens in two steps, first for a tag, so that the owner's real payment and the gateway's own trial purchase come before everyone's; the waiting list is switched off after the review, or before it at the owner's word · **Decided by:** owner (the scope), orchestrator (the rest)
+
+### 2026-12-31 11:55 — decision D3: test payments for the admins, the sign-in with Google published, and the emails right after the support
+- **By the owner, on 2026-12-31:** invitation links that may never end, and that are paused or closed; a task for the consent screen of Google in production; Amazon SES right after the support, for the answers of support; buying opened and closed in the admin area; a page of plans for the admins alone, to try the payments in the test mode
+- **Choice:** [I-252](../issues/I-252.md) and 17.14 say more; the switch was in 17.3 already; new tasks 17.15 (test payments, with the test store and the live one side by side on production) and 16.14 (Google); 16.7 holds the sending as the address of support. The flow has 77 SP
+- **The order, decided by the orchestrator:** Google is published before the store is sent for review; the review of its brand holds up nothing, since the sign-in works without it · **Decided by:** owner (the scope), orchestrator (the rest)
+
+### 2026-12-31 12:14 — decision D3: three releases, `0.3.0`, `0.3.1` and `0.3.2`, each on production
+- **By the owner, on 2026-12-31:** every large part of the work is on production for testing; "Change the plan" to the three releases laid before them. Nothing is started by it
+- **Options:** development versions let onto production one by one (the protection of the environment changed each time), or full releases. Picked the full ones, as in `0.2.x`
+- **Choice:** `0.3.0` the payments, with the page of test payments and buying closed (38 SP); `0.3.1` the support and the emails (23 SP); `0.3.2` the invitation links, the sign-in with Google, the texts of payment and the notice (12 SP); then the review and the opening with no release (17.13). 17.14 comes before the cut of `0.3.0`, and the look at the review's checklist moves to 17.11. The steps 6 to 9 are numbered anew; the flow has 78 SP · **Decided by:** owner (the releases), orchestrator (the rest)
+
+### 2026-12-31 13:06 — decision D3: two stops are left of ten, both at the end
+- **By the owner, on 2026-12-31:** the development of `0.3.0` to `0.3.2` as seamless as it can be; "Change the plan" to what was laid before them. Nothing is started by it
+- **Choice:** the sittings in AWS (16.7), at Google (16.14), at the gateway (17.1) and at Sentry (18.7), and the design of the support (18.1), are made before the start; the acceptance of `0.2.x` (16.9, 21.17) moves from step 12 of flow 6 to step 10 here, before the sign-up opens; the owner's tests hold up no release; an answer of the gateway against a rule of billing is decided for the buyer's safety and logged; the limits of the usage are those of flow 6 (95% and 98%)
+- **Left:** the gateway's review with the owner's part of it, and the real payment with the opening of buying (17.13) · **Decided by:** owner
+
+### 2026-12-31 14:21 — decision D3: record 0010, the support and the incidents, is accepted
+- **By the owner, on 2026-12-31,** answering each question: a report is a conversation with pictures; the critical and high incidents and each new report go to the alarm chat, switched in the admin area; many users are 3 or more within an hour; the clean-up of the incidents is on, after 90 days, and can be changed or switched off; a fourth kind of report for a question; each scope of work brings its own version of the texts
+- **Not planned, by the owner:** a translation of the messages and a public status page; a summary by a model is put off to the backlog
+- **Follows:** 18.9 is new, 18.2 is 5 SP; phase 18 has 23 SP. Nothing is started · **Decided by:** owner (the rules), orchestrator (the design under them)
+
+### 2026-12-31 14:25 — decision D2: the trial begins only once buying is open for the user
+- **By the owner, on 2026-12-31:** "once buying opens", so that nobody spends the one trial of their account while nothing can be bought
+- **Choice:** the switch of buying decides it, by the user's tag too; accounts made before the opening have the trial as well; a trial that runs is not cut short. The text of the request to AWS (16.7) was brought up to date with it · **Decided by:** owner (the rule), orchestrator (its edges)
+
+### 2026-12-31 14:47 — decision D3: the emails go through Amazon SES, chosen kind by kind, with a count of the month
+- **By the owner, on 2026-12-31:** SES stays, though it has no free amount; an admin manages which emails are sent, above all those to every user, and sees how many were sent in a month
+- **Choice:** I-253 (5 SP) in `0.3.1`, in step 5b before the rest of 16.7: emails to everyone are off at first and chosen for one sending, those to one person are on, the codes and the security are always sent. The service's own emails are turned on only with it. On 2027-04-24 the owner chooses between paying and a free provider · **Decided by:** owner (the provider, the wish), orchestrator (the rest)
+
+### 2026-12-31 17:02 — decision D1: the preparation goes on, and nothing of the flow is started
+- **Done with the owner on 2026-12-31:** the domain verified at SES and the request sent, AWS asked for more and has the answers (16.7); the sign-in of production at `auth.quaerentor.com` and the domain proved to Google (16.14); the gateway's test store, with its command line signed in by the owner (17.1)
+- **Choice:** the review of the brand is asked for only after 18.9 and I-251, since Google reads the privacy page: 18.9 adds to its version that the basic profile is asked of Google, beside the email, and I-251 takes the notice of a draft away without a new version. No second analytics tool: Umami is enough until there is paid advertising
+- **Left:** AWS's answer, the publishing of the app at Google, the error tracker's account · **Decided by:** owner (each step), orchestrator (the order)
+
+### 2026-12-31 17:14 — decision D0: the error tracker is prepared
+- **Done at the owner's word on 2026-12-31:** they made the account and connected it to the agent (reading errors, projects and teams, sorting the issues); the organization is in the EU region, and the project `quaerentor` (Node.js) is made. Nothing sends to it: the code is 18.7
+- **For 18.7:** only errors are sent, as record 0010 says, not the traces and logs that Sentry offers beside them; Sentry's own AI is not used without the owner's word, since it may cost
+- **Left of the preparation:** AWS's answer (16.7) and the publishing of the app at Google (16.14) · **Decided by:** owner (the account), orchestrator (the rest)
+
+### 2026-12-31 18:07 — decision D1: the address of support is the contact of the legal pages too, from 0.3.1
+- **By the owner, on 2026-12-31:** the address known outside is the one of support; their own mailbox leaves the legal pages. It goes into 18.8, as a setting changed with the cut of `0.3.1`
+- **Checked by the owner:** an email from outside reaches the mailbox of support; the key of the gateway's test store is in their local file
+- **Left of the preparation:** AWS's answer (16.7) alone · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D3: `0.3.0` is approved, to start after `0.2.17`
+- **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." It extends their word for `0.2.17`, so it has the same terms: complete as planned, with the merge into `main` and the deployment of `0.3.0`, whose buying stays closed. It covers neither `0.3.1` nor `0.3.2`
+- **The acceptance** (step 10: 16.9, 21.17) is closed by this word once `0.2.17` is on production, without the walk through its list · **Decided by:** owner
+
+### 2027-01-01 02:23 — decision D2: the wave map of the flow
+- **Choice:** seven rows up to the cut, by the prerequisites of the tasks: 17.1 · 17.2 · 17.3, 17.10 · 17.4, 17.5, 17.6, 17.7, 17.12 · 17.8, 17.9, 17.15 · 17.14 · the cut. The rest keeps its steps as rows, and is widened when it is approved
+- **Heavy runs by turns:** the units of a row are written at once, and tested as a whole, pushed and merged one after another, since the owner's machine does not hold more ([the handoff](./flow-3-payments-and-support.handoff.md)) · **Decided by:** orchestrator
+
+### 2027-01-01 02:25 — decision D0: the sessions of `0.3.0` are opened and held
+- **Why now:** the app lets the orchestrator open sessions on a turn that the owner's message began. Each answered "Ready", or will, and waits for a message that begins with "Go:"; none begins before `0.2.17` is on production
+- **Held:** 17.1 `local_1ddb77dc-530d-4a31-aa18-f3f230d959bf`, 17.2 `local_c1bd9475-4902-4f98-a20f-aa378d9f9a0a`, 17.3 `local_96293605-7335-4a1c-9275-99275907befe`, 17.10 `local_1a06a328-8df5-413d-8b3d-9ceed63e2b53`, 17.4 `local_b37218ac-cb60-46e9-9b36-0a067e282b8b`, 17.5 `local_ed899573-5302-4356-82e9-e8c52f6350e0`, 17.6 `local_4c0d962a-d9bf-41e3-b595-15dc9e9c0745`, 17.7 `local_94712191-a4f8-42c4-abef-880716df45e2`, 17.12 `local_19a16eca-ed0e-464f-808a-c8b4abd2e119`, 17.8 `local_cdf348e9-9570-4c48-b24c-2b2b054985ca`, 17.9 `local_cd39224a-1c58-47b7-b0d1-b2a0d4ef8845`, 17.15 `local_759238b8-0997-4c6d-8b14-6d26d90df72b`, 17.14 `local_ec2947ca-537c-47df-b33a-cd8cdb61b399`, the cut `local_880cb49a-aa8e-4b07-af9d-f9b8fae57ee5`
+- **Models:** Opus 5.5 for 17.1, 17.3 and 17.15, Sonnet 5.5 at high effort for the others · **Decided by:** orchestrator

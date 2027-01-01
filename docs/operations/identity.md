@@ -322,10 +322,11 @@ person's own calls and the client's are not enough. The API takes the key from t
 [Record 0005](../development-plan/cross-cutting/decisions/0005-identity-and-access.md): Cognito's own sender carries 50 emails a day for the whole service. This is the one sitting that moves the pool's codes and the
 service's own emails to Amazon SES, from the domain `no-reply@<SITE_DOMAIN>`. The code is ready and checked without an account ([`email.tf`](../../deploy/terraform/identity/email.tf)); every step below
 needs your sign-in to AWS, to Cloudflare or to GitHub, so none of it was done by an agent. Everything is in the region of the pool (`eu-central-1`); the domain is `quaerentor.com`, whose DNS is the Cloudflare zone of [the service's guide](./service-deployment.md); the same
-names work for any other domain. The commands run from `deploy/terraform/identity` with the exports of [section 10](#10-the-pool-of-production). Cost: nothing within SES's free allowance of the account (and a few cents a month beyond it).
+names work for any other domain. The commands run from `deploy/terraform/identity` with the exports of [section 10](#10-the-pool-of-production). Cost: 0.10 USD for 1,000 emails, from the account's credit; there is no free amount (a new customer has none since 2026-07-21). A new account begins on the plan Essentials, at 0.16 USD; the account of production was moved to the price by use on 2026-12-31 (`aws sesv2 put-account-pricing-attributes --plan NONE`).
+**Steps 1, 2, 3 and 6 are done** (2026-12-31): the domain is verified, and AWS has the request and, in its support case, the answers to what it asked.
 
 **What a deployment needs.** The pool's own emails (the codes) change by Terraform alone: **steps 1 to 6 and 11 need no release**, and they are what lifts the limit of 50 a day. The service's own emails (notifications, the approval of the waiting list) and the
-bounces and complaints need the API of `0.2.8`, with the values of step 7: until then they are only logged, as they are now. No release waits for them: an invitation to a bot (`0.2.11`) has a link to copy. They are wanted before the sign-up opens to everyone (`0.3.0`). The key of section 11 is known to the deployment since `0.2.6` and reaches the API with the next one.
+bounces and complaints need the API of `0.2.8`, with the values of step 7: until then they are only logged, as they are now. No release waits for them: an invitation to a bot (`0.2.11`) has a link to copy. They are wanted before the sign-up opens to everyone (after `0.3.2`). The key of section 11 is known to the deployment since `0.2.6` and reaches the API with the next one.
 
 **Which steps wait for AWS.** Steps 1 to 5 can all be done at once. Step 6 is AWS's answer, usually within a day. **Steps 7 to 11 follow the grant** (never the switch of step 11 before it: in the sandbox the codes reach only verified addresses, so sign-ups and resets of everyone else fail); step 11 needs no release and may go right after it, while 7 to 10 need `0.2.8` or later on the server, which it has since 2026-12-26.
 
@@ -365,7 +366,7 @@ Step 11 adds `pool_email_sender = "SES"`. Every plan below is `terraform plan -v
    terraform plan -var-file=production.tfvars -out ses.tfplan
    ```
 
-   Read it. Expected: **9 to add** (the domain's identity, its MAIL FROM, the configuration set and its event destination, the SNS topic and its policy, the IAM user, its policy and its key), **1 to change** (the function that writes the codes, which gets the texts in Russian ([I-91](../development-plan/issues/archived/I-91.md)), French, German and Polish (phase 26)), **0 to destroy**, and the pool, its client and the sign-in with Google unchanged. Anything else (a change that an earlier task left unapplied is a change of the pool's client, in place) read and understand before applying; a pool or a client that `must be replaced` deletes every account: stop and ask.
+   Read it. Expected: **9 to add** (the domain's identity, its MAIL FROM, the configuration set and its event destination, the SNS topic and its policy, the IAM user, its policy and its key), **1 to change** (the function that writes the codes, which gets the texts in Russian ([I-91](../development-plan/issues/archived/I-91.md)), French, German and Polish (phase 26)), **0 to destroy**, and the pool and its client unchanged. The provider of the sign-in with Google shows as changed in place too: six addresses that Cognito fills in by itself are missing from the code, and are back after the apply (seen on 2026-12-31); its id, secret and mapping must not change. Anything else (a change that an earlier task left unapplied is a change of the pool's client, in place) read and understand before applying; a pool or a client that `must be replaced` deletes every account: stop and ask.
    **Undo:** plan again with the line `email_domain` taken out of `production.tfvars` and read it: the nine are destroyed and nothing else.
 2. **Apply** exactly what you read, then print the records for the DNS host:
 
@@ -398,9 +399,9 @@ Step 11 adds `pool_email_sender = "SES"`. Every plan below is `terraform plan -v
    ```text
    Quaerentor Flow (https://<SITE_DOMAIN>) is a web service where people make bots that search the web with AI and publish posts to their own Telegram channels. We use SES only for transactional email to people who made an account on the website. No marketing, no purchased or shared lists, no cold email.
 
-   What we send: (1) the codes of the account: confirm the email at sign-up, a new password, confirm a changed email; they are written by our Amazon Cognito user pool through SES, in the language of the person (six languages); (2) notifications about the person's own account and bots: a run that failed, a bot that needs attention, security events (sign-in from a new device, a changed password or email, multi-factor sign-in on or off), a reminder before an account is erased, a data export ready, a new version of the terms, a maintenance announced, and, only where the person switched it on, a post published; (3) one email that tells a person from our waiting list that they have been let in; (4) in our next release, an invitation that a user sends to one named person to share a bot with them: a limited number a day for one user, with no free text, ended after 14 days, and a person can refuse all invitations of a user. The alerts for our admins are emails too, off unless an admin switches them on.
+   What we send: (1) the codes of the account: confirm the email at sign-up, a new password, confirm a changed email; they are written by our Amazon Cognito user pool through SES, in the language of the person (six languages); (2) notifications about the person's own account and bots: a run that failed, a bot that needs attention, security events (sign-in from a new device, a changed password or email, multi-factor sign-in on or off), a reminder before an account is erased, a data export ready, a new version of the terms, a maintenance announced, and, only where the person switched it on, a post published; (3) one email that tells a person from our waiting list that they have been let in; (4) an invitation that a user sends to one named person to share a bot with them: a limited number a day for one user, with no free text, ended after 14 days, and a person can refuse all invitations of a user. The alerts for our admins are emails too, off unless an admin switches them on. In a coming release our support also answers, from an address of the same domain, the people who wrote to it.
 
-   To whom: to the address that the account holder entered themselves, and confirmed with a code before the account is used (Cognito requires the confirmation; an address that Google has verified, for a person who signs in with Google), to the address that a person on the waiting list left when they asked to be let in, and to the one person that an invitation names. Expected volume: about 500 emails a day at first, 2,000 at the most in the first months, in small bursts when an event is told to many.
+   To whom: to the address that the account holder entered themselves, and confirmed with a code before the account is used (Cognito requires the confirmation; an address that Google has verified, for a person who signs in with Google), to the address that a person on the waiting list left when they asked to be let in, and to the one person that an invitation names. Expected volume: fewer than 100 emails a day at first, since we let people in gradually from a waiting list, and 2,000 a day at the most in the first months, in small bursts when an event is told to many.
 
    Bounces and complaints: every email that our application sends goes through a configuration set that publishes bounce, complaint and delivery events to an SNS topic, which posts them over HTTPS (authenticated) to our API; the codes that our user pool sends use the same account. The API records the status of each email in a log that holds no address and no text, and alerts our admins when bounces reach 5% or complaints 0.1% of a day's emails (at least 20 a day). SES's account-level suppression list is on for bounces and complaints, so an address that bounced or complained is not mailed again. We watch the reputation metrics of the account.
 
@@ -468,3 +469,32 @@ The key of the API (`SES_ACCESS_KEY_ID`) may send from the one address through t
 The key is rotated by a plan that replaces it, read and applied: `terraform plan -var-file=production.tfvars -replace='aws_iam_access_key.email_sender[0]' -out rotate.tfplan`. The old key stops working at the apply and the new one reaches the server with the next deployment: put the new
 `SES_ACCESS_KEY_ID` and `SES_SECRET_ACCESS_KEY` in `.env.ses` in place of the old lines, send them as in step 7 (those two names; the secret of the events stays), and deploy at once: an email that a wrong key meanwhile refuses is a lasting failure and is not tried again: its job ends among the failed ones of the emails queue, where an admin sees it and puts it back once the key is right (a failure that passes, such as no answer, is tried again over about an hour).
 The secret of the events is rotated the other way round: a new value in `.env.ses`, sent and deployed, then `TF_VAR_email_events_secret` with it and a plan with `-replace='aws_sns_topic_subscription.api[0]'` (the subscription's address is not compared by a plan, because SNS hides its password).
+
+## 13. The sign-in at a name of our own (task 16.14)
+
+The pages of the pool that a sign-in with Google passes through stand at Cognito's address. A second address, `auth.<SITE_DOMAIN>`, serves the same pages ([`own-domain.tf`](../../deploy/terraform/identity/own-domain.tf)), so that Google can review the brand with domains that are ours. The accounts, their links with Google and Cognito's address stay as they are. Cost: nothing; the certificate is a public one of AWS. The domain needs an `A` record, which it has.
+
+Before it, the sign-in and the exports of [section 12](#12-the-emails-through-amazon-ses-the-owners-sitting-task-167).
+
+1. **The plan,** with `sign_in_domain = "auth.<SITE_DOMAIN>"` added to `production.tfvars`:
+
+   ```bash
+   terraform plan -var-file=production.tfvars -out auth.tfplan
+   ```
+
+   Expected: **3 to add** (the certificate, the wait for it, the second domain), **0 to destroy**. Two may show as changed in place, both empty values that AWS fills in by itself: the provider of Google (six addresses, section 12, step 1) and the `delivery_options` of the configuration set of SES. The pool and its client do not change.
+2. **Apply** it. It waits for the certificate for up to 30 minutes; meanwhile, in another window, read the record that proves the domain and add it at the DNS host, DNS only (never proxied):
+
+   ```bash
+   aws acm list-certificates --region us-east-1 --query 'CertificateSummaryList[].CertificateArn' --output text
+   ```
+
+   ```bash
+   aws acm describe-certificate --region us-east-1 --certificate-arn <arn> --query 'Certificate.DomainValidationOptions[].ResourceRecord'
+   ```
+
+   The record stays for good: AWS renews the certificate by it. If the time runs out, apply a new plan; what is made is kept.
+3. **The name itself:** `terraform output SIGN_IN_DNS_RECORDS` gives both records; add the second, `CNAME auth` to the address at `cloudfront.net`, DNS only. The check: `https://auth.<SITE_DOMAIN>/login` answers over HTTPS (an error page of Cognito without a client is right).
+4. **Google's console** (the owner): Credentials, the OAuth client, Authorized redirect URIs: add `https://auth.<SITE_DOMAIN>/oauth2/idpresponse` beside the old one.
+5. **The switch:** the variable `COGNITO_DOMAIN` of the environment `production` at GitHub to `https://auth.<SITE_DOMAIN>`, then the job `service on its server` alone is run again, as in section 12, step 8, away from the runs of the bots. The check: a sign-in with Google by a linked account and by a new one. **Undo:** the old value, and the job again.
+6. **Afterwards** the old redirect address leaves Google's client (the owner), and the review of the brand may be asked for. Cognito's address stays in the pool, unused.

@@ -11,7 +11,7 @@ Then the user changes the bot and tries again, or goes on to real work, and a se
 before the public pages are written (`0.2.5`), and long before people with no help from the owner arrive. Release: `0.2.3`, two tasks later
 ([releases](../../releases.md)).
 
-**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.16, 21.9, 21.8, 21.5, 21.7, 21.10, 21.13, 21.14, 21.6, 21.12, 21.17: the setup needs the guards, the bot made from a sentence and the wider search, and the second guide needs the managed bots and the personal digest. All to 21.12 is `0.2.3`; 21.17 is done with the owner's acceptance after `0.2.7` (16.9). 21.11 comes with the landing page (`0.2.5`) and 21.15 later (`0.2.6`).
+**Execution order:** 21.1, 21.2, 21.3, 21.4, 21.16, 21.9, 21.8, 21.5, 21.7, 21.10, 21.13, 21.14, 21.6, 21.12, 21.17: the setup needs the guards, the bot made from a sentence and the wider search, and the second guide needs the managed bots and the personal digest. All to 21.12 is `0.2.3`; 21.17 is done with the owner's acceptance (16.9), after `0.3.2`. 21.11 comes with the landing page (`0.2.5`) and 21.15 later (`0.2.6`).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

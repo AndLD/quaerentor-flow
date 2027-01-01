@@ -220,8 +220,10 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
       hideRuns: change.hideRuns ?? false,
       everPublic: true,
       updateReason: null,
-      autoUpdate: true
+      autoUpdate: true,
+      channels: []
     },
+    channelIds: [],
     author: { name: 'Ann', avatarKey: null }
   })
   const libraryOf = (bot: StoredPublicBot | null, runs: Partial<LibraryRuns> = {}): BotsLibrary => {

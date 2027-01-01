@@ -167,7 +167,7 @@ browser or an account whose time zone is of those countries gets no test run eit
   deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put, and what the [bots library](./bots-library.md#in-the-rest-of-the-service) holds of them: the public profile of each bot (published or not, anonymous or not, the description, whether it has pictures, a block and a review with the reasons the user was told, whether it is promoted or on the landing page), the bots they liked and the bots they copied (each with its day), and the right to publish when an admin took it away, with its reason. Keys and tokens are never in it (a bot's own keys too), only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
-  the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and
+  the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. A paid subscription is cancelled at once ([billing](./billing.md#payments)). The data is erased **30 days** later, and
   the user is reminded before the erasure. The user's public bots leave the [bots library](./bots-library.md#in-the-rest-of-the-service) at once, when the deletion is asked for, and come back if the account is kept.
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
@@ -198,6 +198,7 @@ The signed-in part of the website, where a user runs their bots. Every page work
 - **The usage and limits** of the user's plan, and the **plans** ([plans and limits](./plans-and-limits.md), [billing](./billing.md)).
 - **The notifications** ([notifications](./notifications.md)).
 - **The settings** and **the API keys** (above).
+- **A search in the header** of pages and settings ([below](#the-search-in-the-header)).
 - **The waiting list's page**, for a person who waits for approval.
 - "Report a problem" ([support](./support.md)).
 - **The documentation** and **"Support us"** ([the website](./website.md)).
@@ -226,3 +227,18 @@ The signed-in part of the website, where a user runs their bots. Every page work
   email or shown in the cabinet). Nothing is sent to a user who left the chat, whose account is blocked, for whom the test mode is closed, or
   whose bot has posted for real. Which reminder was sent, and when, is kept and goes in the data export, and nothing of its text. The admins'
   figures show where people stop, and so which reminder is worth its message.
+
+
+### The search in the header
+
+The header of the cabinet and the header of the [admin area](./administration.md#the-search-in-the-header) each have a search of pages and settings, **two
+searches that share one part of the code**: the cabinet's finds the cabinet's alone, and the admin area's the admin area's alone, and neither names a page of the other, an admin included.
+It is not in the header of a page outside the two areas.
+
+- **What it finds:** pages, and the settings inside them (a card, a section, a field worth its own link), by the name, by the words of its description and by a few other words that people use for it. It finds **no data**: no post, source or user by its text. The one exception is the user's **own bots, by their names**, since the settings of a bot are reached through it (the bots shared with them too).
+- **What the user may open, and no more:** the list is cut on the server, so that the list that the browser is sent never names a page that its user may not open (the texts of the website's own menus are another matter). A place of a bot asks what the user is to the bot (a viewer, an editor, a manager, the owner), their plan (a limit that is zero hides what it gives, such as the sharing of a bot) and the switches of the service (the [bots library](./bots-library.md) while it is off). The pages go on checking for themselves: the search gives no access.
+- **In a bot:** on the page of a bot its own settings come first; elsewhere a setting of a bot leads straight to the bot when the user has one to go to, and asks which bot when there are several.
+- **The suggestions:** from the first letters, at once, about eight, each with the name, the path to it ("Bot, Search, Topics") and the matched part marked. The list is asked of the server once, when the search is first used, and every letter is matched in the browser: **what is typed is neither sent nor kept.** Small slips and the endings of words are forgiven, in the six languages. With nothing found it says so.
+- **The link** leads to an anchor: the page opens, scrolls to the card, opens it when it is folded, and marks it for a moment. Every card that the search names has a lasting anchor in English, the same in every language (`/app/bots/<id>/search#topics`), so that a link to it can be sent to someone.
+- **By keyboard and on a phone:** `/` or Ctrl or ⌘ + K opens it, the arrows and Enter choose, Esc closes; it is a combobox, and a screen reader is told of the number of suggestions and of the choice. Below 768 pixels it is an icon in the header that opens it over the whole width.
+- **A page that is added** is found when it is built: a test fails for a page of the menu or of the cabinet that has no entry, for an entry that leads to an anchor that its page lacks, and for a text that is missing in a language.
