@@ -134,7 +134,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   })
 }
 
-// The privacy policy of 2026-12-31 (I-232, 27.6, I-242), read at a phone's width in each language: its version, the lines on sharing a bot, on the readers and on the news searches, and nothing that
+// The privacy policy of 2027-01-01 (I-232, 27.6, I-242, I-243), read at a phone's width in each language: its version, the lines on sharing a bot, on the readers and on the news searches, and nothing that
 // scrolls sideways, lies outside the screen, is too small to press or is covered.
 const SHARING_LINE = {
   uk: 'Люди, яким ви відкрили бота',
@@ -162,7 +162,7 @@ test.describe('the privacy policy on a phone', () => {
       await page.goto(`/${language}/privacy`)
 
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expect(page.getByText('2026-12-31')).toBeVisible()
+      await expect(page.getByText('2027-01-01')).toBeVisible()
       await expect(page.getByText('www.bing.com', { exact: false })).toBeVisible()
       await expect(page.getByText(line, { exact: false })).toBeVisible()
       await expect(page.getByText(READERS_LINE[language as keyof typeof READERS_LINE], { exact: false })).toBeVisible()
