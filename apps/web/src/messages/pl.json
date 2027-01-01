@@ -371,7 +371,8 @@
     "buyingPage": {
       "title": "Zakup",
       "lead": "Kto może zapłacić za plan. Dopóki zakup jest zamknięty, ceny są pokazane i nikt nie może zapłacić, także przez API; zmiana działa od razu, bez wdrożenia."
-    }
+    },
+    "billing": "Rozliczenia"
   },
   "AdminBotsLibrary": {
     "figures": "Biblioteka w liczbach",
@@ -3990,7 +3991,10 @@
         "terms_changed": "Warunki korzystania, polityka prywatności lub informacja o plikach cookie uległy zmianie",
         "terms_change_cancelled": "Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana",
         "problem_replied": "Jest odpowiedź na Twój problem",
-        "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji"
+        "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji",
+        "payment_failed": "Płatność za Twój plan nie przeszła: zmień kartę",
+        "plan_renewed": "Twój plan został odnowiony",
+        "plan_ended": "Twój płatny plan się zakończył"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4145,6 +4149,19 @@
       "key_removed": "{who} usunął(-ęła) własny klucz bota",
       "secret_given": "{who} ustawił(a) klucz zapytania o dane",
       "secret_removed": "{who} usunął(-ęła) klucz zapytania o dane"
+    },
+    "billing": {
+      "paymentFailed": "{plan}: bramka płatności próbuje ponownie, a Twój plan na razie zostaje.",
+      "renewedUntil": "{plan} jest opłacony do {time}.",
+      "ended": {
+        "payment_failed": "Odnowienie nie przeszło po wszystkich próbach.",
+        "cancelled": "Anulowano plan i opłacony okres się skończył.",
+        "refund": "Płatność została zwrócona.",
+        "dispute": "Płatność została zakwestionowana.",
+        "other": "Bramka płatności zakończyła subskrypcję."
+      },
+      "changeCard": "Zmień kartę",
+      "openBilling": "Plan i płatności"
     }
   },
   "NotificationSettings": {
@@ -6494,5 +6511,90 @@
     "someone": "administratora, którego konta już nie ma",
     "save": "Zapisz",
     "saving": "Zapisywanie…"
+  },
+  "AdminBilling": {
+    "title": "Rozliczenia użytkowników",
+    "lead": "Subskrypcje i płatności użytkowników, aby im pomagać. Tylko do odczytu: usługa nie przechowuje karty i nie pokazuje żadnego klucza bramki.",
+    "modeLabel": "Tryb płatności",
+    "modes": {
+      "live": "Na żywo",
+      "test": "Testowy"
+    },
+    "modeNote": {
+      "live": "Płatności na żywo: prawdziwe pieniądze, pobierane przez bramkę płatności.",
+      "test": "Płatności testowe: własne próby admina w trybie testowym bramki, bez prawdziwych pieniędzy, nigdzie nieliczone."
+    },
+    "stateLabel": "Stan",
+    "anyState": "Dowolny stan",
+    "emailLabel": "E-mail",
+    "emailHint": "Co najmniej {min} litery adresu.",
+    "emailError": "Wpisz co najmniej {min} litery adresu.",
+    "search": "Szukaj",
+    "searching": "Szukam…",
+    "none": "Żadna subskrypcja nie pasuje.",
+    "table": "Subskrypcje, {mode}",
+    "more": "Pokaż starsze",
+    "loading": "Wczytywanie…",
+    "open": "Otwórz",
+    "opening": "Otwieranie…",
+    "erased": "Wymazane konto",
+    "columns": {
+      "user": "Użytkownik",
+      "plan": "Plan",
+      "state": "Stan",
+      "periodEnd": "Opłacone do",
+      "startedAt": "Początek",
+      "mode": "Tryb",
+      "gateway": "W bramce",
+      "open": "Szczegóły"
+    },
+    "periods": {
+      "month": "miesiąc",
+      "year": "rok"
+    },
+    "next": "Potem {plan} ({period})",
+    "states": {
+      "active": "Aktywna",
+      "pastDue": "Odnowienie nie przeszło, bramka próbuje ponownie",
+      "ending": "Anulowana, trwa do końca okresu",
+      "ended": "Zakończona"
+    },
+    "endReasons": {
+      "gateway": "Zakończona przez bramkę",
+      "refund": "Zwrócona",
+      "dispute": "Zakwestionowana",
+      "deletion": "Konto usunięte",
+      "duplicate": "Druga płatność za konto"
+    },
+    "user": {
+      "lead": "Plan teraz: {plan}. Tryb na żywo i testowy są osobno.",
+      "noSubscriptions": "W tym trybie nie ma subskrypcji.",
+      "subscriptions": "Subskrypcje, {mode}",
+      "events": "Zdarzenia bramki, {mode}"
+    },
+    "event": {
+      "at": "Czas",
+      "kind": "Zdarzenie",
+      "gatewayKind": "Nazwa w bramce",
+      "outcome": "Co z nim się stało",
+      "subscription": "Subskrypcja",
+      "waits": "Czeka na zadanie",
+      "kinds": {
+        "paid": "Płatność pobrana",
+        "paymentFailed": "Płatność nie przeszła",
+        "cancelled": "Anulowana",
+        "ended": "Zakończona",
+        "refunded": "Zwrócona",
+        "disputed": "Zakwestionowana",
+        "updated": "Zmieniona",
+        "other": "Inne"
+      },
+      "outcomes": {
+        "applied": "Zastosowano",
+        "older": "Starsze niż to, co znane, pominięto",
+        "no-buyer": "Nie znamy kupującego",
+        "nothing": "Nic do zrobienia"
+      }
+    }
   }
 }

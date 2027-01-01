@@ -121,6 +121,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/alarm-chat': [at('admin', '/admin/alarm-chat')],
   'admin/analytics': [at('admin', '/admin/analytics')],
   'admin/audit': [at('admin', '/admin/audit')],
+  'admin/billing': [at('admin', '/admin/billing')],
   'admin/buying': [at('admin', '/admin/buying')],
   'admin/bots': [at('admin', '/admin/bots')],
   'admin/bots/[botId]': [by('admin', (f) => `/admin/bots/${f.bot}`), by('admin', (f) => `/admin/bots/${f.longBot}`)],

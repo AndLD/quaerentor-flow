@@ -2,6 +2,7 @@ import type {
   AdminPlans,
   SalesRequests,
   AdminBuying,
+  BillingList,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -409,4 +410,10 @@ export async function readOutletSettings(): Promise<OutletSettings> {
 export async function readBuying(): Promise<AdminBuying> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
+}
+
+/** The first page of the live subscriptions for the admins' page of billing (task 17.8), asked of the API on the server. */
+export async function readBilling(): Promise<BillingList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/billing/search', { body: { mode: 'live' } }), 'the subscriptions')
 }

@@ -1,23 +1,16 @@
-import { PLAN_PERIOD, type PlanPeriod, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import {
+  PLAN_END_CAUSE,
+  type PlanEndCause,
+  PLAN_PERIOD,
+  type PlanPeriod,
+  SUBSCRIPTION_STATE
+} from '@quaerentor/contracts'
 import { describeError, NOTIFICATION_KIND, type Notice, type Notifier } from '@quaerentor/kernel'
 import { END_REASON, holdsPlan, type StoredSubscription } from './subscription-rules.js'
 
 // What a user is told of their plan and payments (task 17.8): a renewal that failed, a renewal that went through, and a paid plan that ended. Each is
 // read from what an event changed in a subscription, never from the kind of the event, so a webhook, a webhook that comes twice or late, and the daily
 // comparison (17.12) that repairs a lost one all say the same thing once. The trial's notices are 17.4's, and what an admin is told is 17.12's.
-
-/** Why a paid plan ended, as the notice says it; the words of each are the website's. */
-export const PLAN_END_CAUSE = {
-  /** The tries of a failed renewal ran out. */
-  PaymentFailed: 'payment_failed',
-  /** The user's own cancellation reached the end of the paid period. */
-  Cancelled: 'cancelled',
-  Refund: 'refund',
-  Dispute: 'dispute',
-  /** The gateway ended it, and nothing tells why. */
-  Other: 'other'
-} as const
-export type PlanEndCause = (typeof PLAN_END_CAUSE)[keyof typeof PLAN_END_CAUSE]
 
 /** A notice for a user that one change of a subscription brings. */
 export interface BillingNotice {

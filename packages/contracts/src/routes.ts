@@ -139,6 +139,7 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
+import { billingListSchema, billingSearchSchema, userBillingSchema } from './billing/admin-billing.js'
 import {
   adminBuyingSchema,
   buyingStatusSchema,
@@ -2956,6 +2957,23 @@ export const API_ROUTES = {
     summary:
       'The switch of buying: closed (the default), open for the people with a chosen tag, or open to everyone, with who changed it last and when; buying.manage (task 17.3)',
     response: adminBuyingSchema
+  },
+  searchBilling: {
+    method: 'post',
+    path: '/admin/billing/search',
+    operationId: 'searchBilling',
+    summary:
+      'The subscriptions of the users, the newest first and a page at a time, of one mode (test or live) at a time, by a state and a part of the email (at least three letters); no card and no secret of the gateway; billing.view (task 17.8)',
+    body: billingSearchSchema,
+    response: billingListSchema
+  },
+  getUserBilling: {
+    method: 'get',
+    path: '/admin/users/{userId}/billing',
+    operationId: 'getUserBilling',
+    summary:
+      "One user's billing for an admin who helps them: the plan they hold, their subscriptions in both modes, each marked, and the newest events the gateway told of them with what became of each; no card and no secret of the gateway; billing.view; 404 for a user who is not there (task 17.8)",
+    response: userBillingSchema
   },
   setBuying: {
     method: 'put',

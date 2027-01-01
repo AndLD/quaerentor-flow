@@ -36,6 +36,8 @@ export const PERMISSION = {
   PlansManage: 'plans.manage',
   /** Sets the switch of buying: closed, open for a tag, or open to everyone; the super-admin role alone holds it at first (task 17.3). */
   BuyingManage: 'buying.manage',
+  /** Reads the subscriptions and the payments of the users, with no card and no secret; the super-admin role alone holds it at first (task 17.8). */
+  BillingView: 'billing.view',
   QueuesManage: 'queues.manage',
   RunnersManage: 'runners.manage',
   MaintenanceManage: 'maintenance.manage',
@@ -122,6 +124,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.DefaultsManage]: PERMISSION_SECTION.Service,
   [PERMISSION.PlansManage]: PERMISSION_SECTION.Service,
   [PERMISSION.BuyingManage]: PERMISSION_SECTION.Service,
+  [PERMISSION.BillingView]: PERMISSION_SECTION.Service,
   [PERMISSION.QueuesManage]: PERMISSION_SECTION.Service,
   [PERMISSION.RunnersManage]: PERMISSION_SECTION.Service,
   [PERMISSION.MaintenanceManage]: PERMISSION_SECTION.Service,

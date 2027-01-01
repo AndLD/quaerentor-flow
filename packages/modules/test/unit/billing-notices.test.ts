@@ -1,6 +1,6 @@
-import { BUYING, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
+import { BUYING, PLAN_END_CAUSE, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND, type Notice } from '@quaerentor/kernel'
-import { BillingNotices, noticesOf, PLAN_END_CAUSE } from '../../src/billing/application/billing-notices.js'
+import { BillingNotices, noticesOf } from '../../src/billing/application/billing-notices.js'
 import type { EventOutcome } from '../../src/billing/application/billing-store.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { GATEWAY_EVENT } from '../../src/billing/application/payment-gateway.js'

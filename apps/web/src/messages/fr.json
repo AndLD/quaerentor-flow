@@ -371,7 +371,8 @@
     "buyingPage": {
       "title": "Achat",
       "lead": "Qui peut payer un plan. Tant que l’achat est fermé, les prix sont affichés et personne ne peut payer, par l’API non plus ; le changement vaut aussitôt, sans déploiement."
-    }
+    },
+    "billing": "Facturation"
   },
   "AdminBotsLibrary": {
     "figures": "La bibliothèque en chiffres",
@@ -3990,7 +3991,10 @@
         "terms_changed": "Les conditions, la politique de confidentialité ou l’information sur les cookies ont changé",
         "terms_change_cancelled": "Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé",
         "problem_replied": "Il y a une réponse à votre problème",
-        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration"
+        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
+        "payment_failed": "Un paiement de votre formule a échoué : changez de carte",
+        "plan_renewed": "Votre formule est renouvelée",
+        "plan_ended": "Votre formule payante est terminée"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4145,6 +4149,19 @@
       "key_removed": "{who} a retiré une clé propre au bot",
       "secret_given": "{who} a donné une clé d’une requête de données",
       "secret_removed": "{who} a retiré une clé d’une requête de données"
+    },
+    "billing": {
+      "paymentFailed": "{plan} : la passerelle de paiement réessaie, et votre formule est conservée en attendant.",
+      "renewedUntil": "{plan} est payée jusqu’au {time}.",
+      "ended": {
+        "payment_failed": "Le renouvellement n’a pas abouti après toutes les tentatives.",
+        "cancelled": "Vous avez résilié la formule, et la période payée est terminée.",
+        "refund": "Un paiement a été remboursé.",
+        "dispute": "Un paiement a été contesté.",
+        "other": "La passerelle de paiement a mis fin à l’abonnement."
+      },
+      "changeCard": "Changer de carte",
+      "openBilling": "Formule et paiements"
     }
   },
   "NotificationSettings": {
@@ -6494,5 +6511,90 @@
     "someone": "un administrateur dont le compte n’existe plus",
     "save": "Enregistrer",
     "saving": "Enregistrement…"
+  },
+  "AdminBilling": {
+    "title": "Facturation des utilisateurs",
+    "lead": "Les abonnements et les paiements des utilisateurs, pour les aider. Lecture seule : le service ne garde aucune carte, et aucune clé de la passerelle n’est affichée.",
+    "modeLabel": "Mode des paiements",
+    "modes": {
+      "live": "Réel",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Paiements réels : de l’argent réel, encaissé par la passerelle de paiement.",
+      "test": "Paiements de test : les essais d’un admin en mode test de la passerelle, sans argent réel, comptés nulle part."
+    },
+    "stateLabel": "État",
+    "anyState": "Tout état",
+    "emailLabel": "E-mail",
+    "emailHint": "Au moins {min} lettres de l’adresse.",
+    "emailError": "Écrivez au moins {min} lettres de l’adresse.",
+    "search": "Rechercher",
+    "searching": "Recherche…",
+    "none": "Aucun abonnement ne correspond.",
+    "table": "Abonnements, {mode}",
+    "more": "Afficher les plus anciens",
+    "loading": "Chargement…",
+    "open": "Ouvrir",
+    "opening": "Ouverture…",
+    "erased": "Compte effacé",
+    "columns": {
+      "user": "Utilisateur",
+      "plan": "Formule",
+      "state": "État",
+      "periodEnd": "Payé jusqu’au",
+      "startedAt": "Début",
+      "mode": "Mode",
+      "gateway": "Chez la passerelle",
+      "open": "Détails"
+    },
+    "periods": {
+      "month": "mois",
+      "year": "an"
+    },
+    "next": "Puis {plan} ({period})",
+    "states": {
+      "active": "Actif",
+      "pastDue": "Renouvellement échoué, nouvel essai en cours",
+      "ending": "Résilié, valable jusqu’à la fin de la période",
+      "ended": "Terminé"
+    },
+    "endReasons": {
+      "gateway": "Terminé par la passerelle",
+      "refund": "Remboursé",
+      "dispute": "Contesté",
+      "deletion": "Compte supprimé",
+      "duplicate": "Un second paiement pour le compte"
+    },
+    "user": {
+      "lead": "Formule actuelle : {plan}. Le réel et le test sont séparés.",
+      "noSubscriptions": "Aucun abonnement dans ce mode.",
+      "subscriptions": "Abonnements, {mode}",
+      "events": "Événements de la passerelle, {mode}"
+    },
+    "event": {
+      "at": "Heure",
+      "kind": "Événement",
+      "gatewayKind": "Nom chez la passerelle",
+      "outcome": "Ce qu’il est devenu",
+      "subscription": "Abonnement",
+      "waits": "Attend la tâche",
+      "kinds": {
+        "paid": "Paiement encaissé",
+        "paymentFailed": "Paiement échoué",
+        "cancelled": "Résilié",
+        "ended": "Terminé",
+        "refunded": "Remboursé",
+        "disputed": "Contesté",
+        "updated": "Modifié",
+        "other": "Autre"
+      },
+      "outcomes": {
+        "applied": "Appliqué",
+        "older": "Plus ancien que ce qui est connu, écarté",
+        "no-buyer": "Aucun acheteur connu",
+        "nothing": "Rien à faire"
+      }
+    }
   }
 }

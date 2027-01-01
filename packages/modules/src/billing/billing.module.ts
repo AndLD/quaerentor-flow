@@ -7,6 +7,7 @@ import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
+import { ADMIN_BILLING, AdminBilling } from './application/admin-billing.js'
 import { BillingNotices } from './application/billing-notices.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
@@ -14,12 +15,14 @@ import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
+import { PrismaAdminBillingStore } from './infrastructure/prisma-admin-billing-store.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
+import { BillingAdminController } from './interfaces/billing-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
@@ -86,7 +89,8 @@ export const createSubscriptions = (
     PlanGrantsController,
     BillingController,
     WebhookController,
-    AdminBuyingController
+    AdminBuyingController,
+    BillingAdminController
   ],
   providers: [
     {
@@ -102,6 +106,11 @@ export const createSubscriptions = (
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
+    {
+      provide: ADMIN_BILLING,
+      useFactory: (database: Database): AdminBilling => new AdminBilling(new PrismaAdminBillingStore(database)),
+      inject: [DATABASE]
+    },
     {
       provide: SALES_REQUESTS,
       useFactory: (database: Database, clock: Clock): SalesRequests =>
