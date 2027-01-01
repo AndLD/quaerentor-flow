@@ -4183,7 +4183,8 @@
         "other": "The payment gateway ended the subscription."
       },
       "changeCard": "Change the card",
-      "openBilling": "Plan and payments"
+      "openBilling": "Plan and payments",
+      "withDiscount": "Discount {code} applied."
     }
   },
   "NotificationSettings": {
@@ -6701,6 +6702,19 @@
       "none": "No payment matches.",
       "table": "Payments, {mode}",
       "atTheGateway": "The amount is what the gateway says it charged. Where an event does not tell it, the list says it is not known."
+    },
+    "discount": {
+      "percent": "Discount {code}: {value}% off",
+      "amount": "Discount {code}: {value} off",
+      "freeMonths": "Discount {code}: {value, plural, one {# month free} other {# months free}}",
+      "left": "{count, plural, one {for # more payment} other {for # more payments}}"
+    },
+    "comparison": {
+      "title": "Compare with the gateway",
+      "lead": "Reads this user’s subscriptions at the payment gateway now, as the daily comparison does, and brings the service to the gateway’s state. What the gateway does not answer for is left as it was.",
+      "run": "Compare now",
+      "running": "Comparing…",
+      "report": "Read: {checked} · brought to the gateway’s state: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly} · not answered: {unreached}"
     }
   },
   "PlanChoice": {

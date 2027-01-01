@@ -162,6 +162,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       plan,
       cause,
       periodEnd,
+      discount,
       bots,
       topics,
       fixedItems
@@ -221,6 +222,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         planName !== undefined &&
         typeof periodEnd === 'string' &&
         t('billing.renewedUntil', { plan: planName, time: time(periodEnd) }),
+      // The code of the discount the renewal was taken under: the promo codes of task 17.5 put it in the notice's parameters
+      kind === 'account.plan_renewed' && typeof discount === 'string' && t('billing.withDiscount', { code: discount }),
       kind === 'account.plan_ended' && isPlanEndCause(cause) && t(`billing.ended.${cause}`),
       kind === 'admin.subscriptions_repaired' &&
         t('subscriptionsRepaired', {

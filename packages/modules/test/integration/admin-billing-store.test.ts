@@ -114,6 +114,8 @@ describe('the admins’ reading of the billing in the store (task 17.8)', () => 
         gatewaySubscriptionId: 'sub_live',
         gatewayCustomerId: 'cus_of_sub_live',
         price: { currency: 'USD' },
+        // No promo code gives a discount yet (task 17.5)
+        discount: null,
         next: { planId: 'plus', period: 'month' }
       }
     ])

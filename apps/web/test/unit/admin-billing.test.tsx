@@ -65,6 +65,7 @@ const render = async (user?: string): Promise<void> => {
 const SEARCH = 'POST /api/admin/billing/search'
 const PAYMENTS = 'POST /api/admin/billing/payments/search'
 const DETAILS = `GET /api/admin/users/${ANN}/billing`
+const COMPARE = `POST /api/admin/users/${ANN}/subscription-comparison`
 
 const subscription = (id: number, rest: Partial<AdminSubscription> = {}): AdminSubscription => ({
   id: `00000000-0000-4000-8000-${String(id).padStart(12, '0')}`,
@@ -77,6 +78,7 @@ const subscription = (id: number, rest: Partial<AdminSubscription> = {}): AdminS
   period: 'month',
   state: 'active',
   price: { amountCents: 300, currency: 'USD' },
+  discount: null,
   periodEnd: '2027-02-20T10:00:00.000Z',
   next: null,
   nextPayment: { amountCents: 300, currency: 'USD', at: '2027-02-20T10:00:00.000Z' },
@@ -292,6 +294,29 @@ describe('the page Billing of the admin area (task 17.8)', () => {
     expect(screen.getByText(/Plan held now: plus/)).toBeInTheDocument()
   })
 
+  it('shows the discount a subscription runs under beside its price, in words for each kind, and nothing for one with none', async () => {
+    mockPost.mockResolvedValue({
+      data: {
+        subscriptions: [
+          subscription(1, { discount: { code: 'SPRING', kind: 'percent', value: 20, paymentsLeft: 2 } }),
+          subscription(2, { discount: { code: 'TWO', kind: 'amount', value: 150, paymentsLeft: null } }),
+          subscription(3, { discount: { code: 'FREE', kind: 'free_months', value: 1, paymentsLeft: 1 } }),
+          subscription(4)
+        ],
+        next: null
+      },
+      response: { status: 200 }
+    })
+    await render()
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Discount SPRING: 20% off · for 2 more payments')
+    expect(rows[2]).toHaveTextContent('Discount TWO: $1.50 off')
+    expect(rows[2]).not.toHaveTextContent('more payment')
+    expect(rows[3]).toHaveTextContent('Discount FREE: 1 month free · for 1 more payment')
+    expect(within(rows[4] as HTMLElement).queryByTestId('discount')).not.toBeInTheDocument()
+  })
+
   it('names an account with no email as erased in its billing, and says nothing happened to an event handled with no outcome', async () => {
     const billing: UserBilling = {
       user: { id: ANN, email: null },
@@ -308,6 +333,56 @@ describe('the page Billing of the admin area (task 17.8)', () => {
     expect(within(screen.getByRole('region', { name: 'Erased account' })).getByTestId('billing-user')).toBe(card)
     expect(within(card).getByTestId('billing-live')).toHaveTextContent('No subscription in this mode.')
     expect(within(card).getByTestId('billing-test')).toHaveTextContent('Nothing to act on')
+  })
+
+  describe('the comparison with the gateway (task 17.12)', () => {
+    const billing: UserBilling = {
+      user: { id: ANN, email: 'live@example.com' },
+      plan: 'plus',
+      subscriptions: [],
+      events: []
+    }
+    const REPORT = { checked: 3, repaired: 1, serviceOnly: 0, gatewayOnly: 2, unreached: 4 }
+
+    it('starts from the details of a user for an admin who holds buying.manage, shows the numbers and reads the billing again', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.BillingView, PERMISSION.BuyingManage]))
+      const asked = stubApi({ [DETAILS]: () => json(billing), [COMPARE]: () => json(REPORT) })
+      await render()
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      expect(await screen.findByText('Compare with the gateway')).toBeInTheDocument()
+      expect(screen.queryByTestId('comparison-report')).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Compare now' }))
+
+      expect(await screen.findByTestId('comparison-report')).toHaveTextContent(
+        'Read: 3 · brought to the gateway’s state: 1 · known to the service only: 0 · known to the gateway only: 2 · not answered: 4'
+      )
+      expect(asked.map(({ path }) => path)).toEqual([
+        `/api/admin/users/${ANN}/billing`,
+        `/api/admin/users/${ANN}/subscription-comparison`,
+        `/api/admin/users/${ANN}/billing`
+      ])
+    })
+
+    it('says so when the comparison is refused, with no numbers', async () => {
+      mockAccess.mockResolvedValue(access([PERMISSION.BillingView, PERMISSION.BuyingManage]))
+      stubApi({ [DETAILS]: () => json(billing), [COMPARE]: () => refusal('internal', 503) })
+      await render()
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Compare now' }))
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      expect(screen.queryByTestId('comparison-report')).not.toBeInTheDocument()
+    })
+
+    it('is not on the page for an admin who reads billing and may not change buying', async () => {
+      stubApi({ [DETAILS]: () => json(billing) })
+      await render()
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+
+      expect(await screen.findByTestId('billing-user')).toBeInTheDocument()
+      expect(screen.queryByText('Compare with the gateway')).not.toBeInTheDocument()
+    })
   })
 
   it('gives no way to open an erased account, which the list says is erased', async () => {

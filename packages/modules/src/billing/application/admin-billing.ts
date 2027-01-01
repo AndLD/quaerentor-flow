@@ -1,5 +1,6 @@
 import {
   type AdminBillingEvent,
+  type AdminDiscount,
   type AdminPayment,
   type AdminSubscription,
   BILLING_EVENTS_SHOWN,
@@ -48,6 +49,7 @@ export interface SubscriptionRecord {
   readonly period: PlanPeriod
   readonly state: SubscriptionState
   readonly price: Money
+  readonly discount: AdminDiscount | null
   readonly periodEnd: Date | null
   readonly next: { readonly planId: string; readonly period: PlanPeriod; readonly price: Money } | null
   readonly startedAt: Date

@@ -33,6 +33,8 @@ const recordOf = (row: SubscriptionWithNames): SubscriptionRecord => ({
   period: row.period as PlanPeriod,
   state: row.state as SubscriptionState,
   price: row.price,
+  // The promo codes of task 17.5 read the discount a subscription runs under here; until then none does
+  discount: null,
   periodEnd: row.periodEnd,
   next: row.nextPrice && {
     planId: row.nextPrice.planId,

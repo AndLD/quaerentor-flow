@@ -4183,7 +4183,8 @@
         "other": "Bramka płatności zakończyła subskrypcję."
       },
       "changeCard": "Zmień kartę",
-      "openBilling": "Plan i płatności"
+      "openBilling": "Plan i płatności",
+      "withDiscount": "Zastosowano rabat {code}."
     }
   },
   "NotificationSettings": {
@@ -6701,6 +6702,19 @@
       "none": "Żadna płatność nie pasuje.",
       "table": "Płatności, {mode}",
       "atTheGateway": "Kwota jest tą, którą bramka podaje jako pobraną. Gdy zdarzenie jej nie podaje, lista mówi, że jest nieznana."
+    },
+    "discount": {
+      "percent": "Rabat {code}: −{value}%",
+      "amount": "Rabat {code}: −{value}",
+      "freeMonths": "Rabat {code}: {value, plural, one {# miesiąc za darmo} few {# miesiące za darmo} many {# miesięcy za darmo} other {# miesiąca za darmo}}",
+      "left": "{count, plural, one {jeszcze na # płatność} few {jeszcze na # płatności} many {jeszcze na # płatności} other {jeszcze na # płatności}}"
+    },
+    "comparison": {
+      "title": "Porównaj z bramką",
+      "lead": "Odczytuje teraz subskrypcje tego użytkownika w bramce płatności, jak codzienne porównanie, i doprowadza usługę do stanu bramki. To, na co bramka nie odpowie, zostaje bez zmian.",
+      "run": "Porównaj teraz",
+      "running": "Porównuję…",
+      "report": "Odczytano: {checked} · doprowadzono do stanu bramki: {repaired} · znane tylko usłudze: {serviceOnly} · znane tylko bramce: {gatewayOnly} · bez odpowiedzi: {unreached}"
     }
   },
   "PlanChoice": {

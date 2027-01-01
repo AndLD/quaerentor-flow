@@ -58,6 +58,18 @@ describe('the notices of billing in the bell (task 17.8)', () => {
   })
 
   it.each(LOCALES)(
+    'adds the code of the discount a renewal was taken under, when the notice has one, in %s',
+    async (locale) => {
+      const item = await opened(
+        locale,
+        notification('account.plan_renewed', { plan: 'pro', periodEnd: '2028-01-20T10:00:00.000Z', discount: 'SPRING' })
+      )
+
+      expect(item).toHaveTextContent(messages[locale].Notifications.billing.withDiscount.replace('{code}', 'SPRING'))
+    }
+  )
+
+  it.each(LOCALES)(
     'tells the end of a paid plan with why, and a link to the page of the plan, in %s',
     async (locale) => {
       const words = messages[locale].Notifications

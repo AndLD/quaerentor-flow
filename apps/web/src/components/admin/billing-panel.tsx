@@ -19,13 +19,16 @@ export function BillingPanel({
   first,
   totals,
   user,
-  timeZone
+  timeZone,
+  canCompare
 }: {
   first: BillingList
   totals: BillingTotals
   /** The user the page was opened for from their own page: their id. */
   user: string | null
   timeZone: string
+  /** Whether the admin holds `buying.manage`, which the comparison of a user's subscriptions with the gateway asks for. */
+  canCompare: boolean
 }): JSX.Element {
   const t = useTranslations('AdminBilling')
   const [tab, setTab] = useState<(typeof TABS)[number]>('subscriptions')
@@ -48,7 +51,7 @@ export function BillingPanel({
         ))}
       </div>
       {tab === 'subscriptions' ? (
-        <BillingSubscriptions first={first} user={user} timeZone={timeZone} />
+        <BillingSubscriptions first={first} user={user} timeZone={timeZone} canCompare={canCompare} />
       ) : (
         <BillingPayments user={user} timeZone={timeZone} />
       )}

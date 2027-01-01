@@ -1,4 +1,11 @@
-import { type AdminPayment, type AdminSubscription, PAYMENT_MODE, type PaymentMode } from '@quaerentor/contracts'
+import {
+  type AdminDiscount,
+  type AdminPayment,
+  type AdminSubscription,
+  DISCOUNT_KIND,
+  PAYMENT_MODE,
+  type PaymentMode
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import type { Column } from '@/components/data/data-table'
@@ -32,6 +39,17 @@ export const amountText = (t: Words, amount: { amountCents: number; currency: st
       ? formatUsd(amount.amountCents)
       : `${(amount.amountCents / 100).toFixed(2)} ${amount.currency}`
 
+/** A discount in words: what it takes off, under which code, and for how many payments more when it does not take off every one. */
+export const discountText = (t: Words, { code, kind, value, paymentsLeft }: AdminDiscount): string => {
+  const off =
+    kind === DISCOUNT_KIND.Percent
+      ? t('discount.percent', { code, value })
+      : kind === DISCOUNT_KIND.Amount
+        ? t('discount.amount', { code, value: formatUsd(value) })
+        : t('discount.freeMonths', { code, value })
+  return paymentsLeft === null ? off : `${off} · ${t('discount.left', { count: paymentsLeft })}`
+}
+
 /** What the columns of a list of subscriptions need to say: the page's words and the person's time. */
 export function subscriptionColumns(
   t: Words,
@@ -47,9 +65,14 @@ export function subscriptionColumns(
     {
       key: 'plan',
       heading: t('columns.plan'),
-      cell: ({ planId, period, price }) => (
+      cell: ({ planId, period, price, discount }) => (
         <span>
           {planId} · {t(`periods.${period}`)} · {amountText(t, price)}
+          {discount !== null && (
+            <span data-testid="discount" className="block text-muted-foreground">
+              {discountText(t, discount)}
+            </span>
+          )}
         </span>
       )
     },

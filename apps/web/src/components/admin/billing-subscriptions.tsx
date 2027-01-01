@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
+import { BillingComparison } from './billing-comparison'
 import { BillingMode } from './billing-mode'
 import { subscriptionColumns } from './billing-columns'
 import { BillingUserCard } from './billing-user-card'
@@ -43,12 +44,15 @@ const openSchema = z.strictObject({ userId: z.uuid() })
 export function BillingSubscriptions({
   first,
   user: ofUser,
-  timeZone
+  timeZone,
+  canCompare
 }: {
   first: BillingList
   /** The user the page was opened for from their own page: their id. */
   user: string | null
   timeZone: string
+  /** Whether the admin holds `buying.manage`, which the comparison with the gateway asks for. */
+  canCompare: boolean
 }): JSX.Element {
   const t = useTranslations('AdminBilling')
   const zoned = useZonedTime(timeZone)
@@ -210,6 +214,14 @@ export function BillingSubscriptions({
       )}
       <FormFailure failure={opened.failure} />
       {details !== null && <BillingUserCard billing={details} timeZone={timeZone} />}
+      {details !== null && canCompare && (
+        <BillingComparison
+          userId={details.user.id}
+          onCompared={() => {
+            void opened.run({ userId: details.user.id })
+          }}
+        />
+      )}
     </div>
   )
 }

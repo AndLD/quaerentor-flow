@@ -32,6 +32,7 @@ const record = (number: number, rest: Partial<SubscriptionRecord> = {}): Subscri
   next: null,
   startedAt: new Date(START.getTime() - number * 1000),
   endedAt: null,
+  discount: null,
   endReason: null,
   ...rest
 })

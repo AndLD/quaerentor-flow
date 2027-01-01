@@ -4183,7 +4183,8 @@
         "other": "Der Zahlungsanbieter hat das Abonnement beendet."
       },
       "changeCard": "Karte ändern",
-      "openBilling": "Tarif und Zahlungen"
+      "openBilling": "Tarif und Zahlungen",
+      "withDiscount": "Rabatt {code} angewendet."
     }
   },
   "NotificationSettings": {
@@ -6701,6 +6702,19 @@
       "none": "Keine Zahlung passt.",
       "table": "Zahlungen, {mode}",
       "atTheGateway": "Der Betrag ist der, den der Zahlungsanbieter als abgebucht nennt. Nennt ein Ereignis ihn nicht, steht in der Liste, dass er unbekannt ist."
+    },
+    "discount": {
+      "percent": "Rabatt {code}: −{value} %",
+      "amount": "Rabatt {code}: −{value}",
+      "freeMonths": "Rabatt {code}: {value, plural, one {# Monat gratis} other {# Monate gratis}}",
+      "left": "{count, plural, one {noch für # Zahlung} other {noch für # Zahlungen}}"
+    },
+    "comparison": {
+      "title": "Mit dem Zahlungsdienst abgleichen",
+      "lead": "Liest jetzt die Abos dieses Nutzers beim Zahlungsdienst, wie der tägliche Abgleich, und bringt den Dienst auf den Stand des Zahlungsdienstes. Was der Zahlungsdienst nicht beantwortet, bleibt, wie es war.",
+      "run": "Jetzt abgleichen",
+      "running": "Abgleich läuft…",
+      "report": "Gelesen: {checked} · auf den Stand des Zahlungsdienstes gebracht: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsdienst bekannt: {gatewayOnly} · ohne Antwort: {unreached}"
     }
   },
   "PlanChoice": {

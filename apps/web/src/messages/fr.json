@@ -4183,7 +4183,8 @@
         "other": "La passerelle de paiement a mis fin à l’abonnement."
       },
       "changeCard": "Changer de carte",
-      "openBilling": "Formule et paiements"
+      "openBilling": "Formule et paiements",
+      "withDiscount": "Remise {code} appliquée."
     }
   },
   "NotificationSettings": {
@@ -6701,6 +6702,19 @@
       "none": "Aucun paiement ne correspond.",
       "table": "Paiements, {mode}",
       "atTheGateway": "Le montant est celui que la passerelle dit avoir prélevé. Quand un événement ne le dit pas, la liste indique qu’il est inconnu."
+    },
+    "discount": {
+      "percent": "Remise {code} : −{value} %",
+      "amount": "Remise {code} : −{value}",
+      "freeMonths": "Remise {code} : {value, plural, one {# mois offert} other {# mois offerts}}",
+      "left": "{count, plural, one {pour # paiement de plus} other {pour # paiements de plus}}"
+    },
+    "comparison": {
+      "title": "Comparer avec la passerelle",
+      "lead": "Lit maintenant les abonnements de cet utilisateur auprès de la passerelle de paiement, comme la comparaison quotidienne, et met le service dans l’état de la passerelle. Ce que la passerelle ne renseigne pas reste comme il était.",
+      "run": "Comparer maintenant",
+      "running": "Comparaison…",
+      "report": "Lus : {checked} · mis à l’état de la passerelle : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly} · sans réponse : {unreached}"
     }
   },
   "PlanChoice": {

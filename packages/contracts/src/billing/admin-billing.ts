@@ -29,6 +29,23 @@ const subscriberSchema = z.strictObject({ id: z.uuid(), email: z.string().nullab
 
 const moneySchema = z.strictObject({ amountCents: z.number().int().nonnegative(), currency: z.string() })
 
+/** What a discount takes off: a percent, an amount of the subscription's currency in cents, or months with nothing to pay. */
+export const DISCOUNT_KIND = { Percent: 'percent', Amount: 'amount', FreeMonths: 'free_months' } as const
+export const discountKindSchema = z.enum([DISCOUNT_KIND.Percent, DISCOUNT_KIND.Amount, DISCOUNT_KIND.FreeMonths])
+
+/**
+ * The discount a subscription runs under, as an admin reads it (the place of the promo codes of task 17.5: a subscription has none until they give one).
+ * `value` is percent points, cents or months by the kind; `paymentsLeft` is how many payments it still takes off, nothing when it takes off every one.
+ */
+export const adminDiscountSchema = z.strictObject({
+  code: z.string(),
+  kind: discountKindSchema,
+  value: z.number().int().positive(),
+  paymentsLeft: z.number().int().positive().nullable()
+})
+
+export type AdminDiscount = z.infer<typeof adminDiscountSchema>
+
 /** What a subscription costs and what it is: the plan, the period and the price it holds (which a later change of the catalog never reaches). */
 export const adminSubscriptionSchema = z.strictObject({
   id: z.uuid(),
@@ -43,6 +60,8 @@ export const adminSubscriptionSchema = z.strictObject({
   period: planPeriodSchema,
   state: subscriptionStateSchema,
   price: moneySchema,
+  /** The discount it runs under, shown beside the price held; nothing when it has none. */
+  discount: adminDiscountSchema.nullable(),
   periodEnd: z.iso.datetime().nullable(),
   /** The smaller plan that begins at the end of the paid period, with the price it will pay. */
   next: z.strictObject({ planId: z.string(), period: planPeriodSchema, price: moneySchema }).nullable(),

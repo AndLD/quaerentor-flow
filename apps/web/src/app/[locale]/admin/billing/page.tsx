@@ -1,3 +1,4 @@
+import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BillingPanel } from '@/components/admin/billing-panel'
@@ -34,7 +35,7 @@ export default async function BillingPage({
 }): Promise<JSX.Element> {
   const { locale } = await params
   const { user } = await searchParams
-  await requireAdminPage(locale, adminPageAt('/billing'))
+  const access = await requireAdminPage(locale, adminPageAt('/billing'))
   const timeZone = await adminTimeZone(locale)
   // A link from the page of a user names them by their id
   const of = user !== undefined && UUID.test(user) ? user : null
@@ -42,7 +43,13 @@ export default async function BillingPage({
   return (
     <div className="mx-auto grid max-w-6xl gap-6">
       <BillingTitle user={of} />
-      <BillingPanel first={first} totals={totals} user={of} timeZone={timeZone} />
+      <BillingPanel
+        first={first}
+        totals={totals}
+        user={of}
+        timeZone={timeZone}
+        canCompare={access.permissions.includes(PERMISSION.BuyingManage)}
+      />
     </div>
   )
 }

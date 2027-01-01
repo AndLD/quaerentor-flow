@@ -618,11 +618,13 @@ export {
 export { type ComparisonReport, comparisonReportSchema } from './billing/comparison.js'
 export {
   adminBillingEventSchema,
+  adminDiscountSchema,
   adminPaymentSchema,
   adminSubscriptionSchema,
   BILLING_EVENTS_SHOWN,
   BILLING_PAGE_SIZE,
   BILLING_USER_MIN,
+  DISCOUNT_KIND,
   billingListSchema,
   billingSearchSchema,
   billingTotalsSchema,
@@ -636,6 +638,7 @@ export {
   PLAN_END_CAUSE,
   userBillingSchema,
   type AdminBillingEvent,
+  type AdminDiscount,
   type AdminPayment,
   type AdminSubscription,
   type BillingList,
