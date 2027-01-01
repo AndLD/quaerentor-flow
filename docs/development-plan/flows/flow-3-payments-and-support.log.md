@@ -225,3 +225,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 14:35 — decision D0: the turns of row 4
 - **Built and waiting or in their tests:** 17.6 (the first turn), 17.12 (the second, with the lost refund added, which its task names), 17.4 (third: it holds the branch of 17.6, so it goes after its merge). 17.5 and 17.7 are still written
 - **Usage:** 5-hour 34% after 23 minutes of five workers, weekly 37% · **Decided by:** orchestrator
+
+### 2027-01-01 14:48 — decision D1: a code of free months costs $1.00 a month until a payment proves $0
+- **The question:** the specification says "100% off for some months". The gateway takes no product below $1.00, and whether it takes a discounted payment below that, or at $0, is not proved
+- **Choice:** 17.5 cuts every payment at $1.00 and tells the buyer that price before they pay; the admin's page says so where a code is made. The test payments (17.15) settle it, and the limit is one constant
+- **All five tasks of row 4 are built.** In the full tests: 17.6, 17.7, 17.12. Then 17.5, and 17.4 after the merge of 17.6 · **Decided by:** orchestrator
