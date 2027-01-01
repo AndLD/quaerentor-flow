@@ -1113,6 +1113,10 @@
         "name": "Rola admina nadana lub odebrana",
         "tells": "Rola panelu admina została nadana lub odebrana."
       },
+      "subscriptions_repaired": {
+        "name": "Subskrypcje doprowadzone do stanu bramki",
+        "tells": "Codzienne porównanie z bramką płatności naprawiło subskrypcje, których webhook zginął, albo znalazło subskrypcję znaną tylko jednej ze stron."
+      },
       "runs_failing": {
         "name": "Uruchomienia kończą się porażką z rzędu",
         "tells": "Zaplanowane uruchomienia bota zakończyły się porażką z rzędu, a bot jest wstrzymany."
@@ -1460,6 +1464,9 @@
     "fetchingBusy": "Serwer ma żądania, których nie zakończył.",
     "publicChannelRefused": "Nie udało się pokazać kanału: musi to być aktywny kanał Telegrama bota, a prywatny wymaga linku zapraszającego Telegrama i nazwy.",
     "buyingClosed": "Zakup nie jest jeszcze otwarty dla Twojego konta.",
+    "trialUsed": "To konto miało już okres próbny.",
+    "trialRunning": "Okres próbny tego konta już trwa.",
+    "trialCovered": "To konto ma już Pro lub większy plan, więc okres próbny nic by nie dał.",
     "subscriptionExists": "Masz już subskrypcję: zmień zamiast tego jej plan.",
     "subscriptionBusy": "Subskrypcji nie można teraz zmienić: kończy się albo jej odnowienie jest ponawiane.",
     "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później.",
@@ -3583,7 +3590,8 @@
       "plan_prices": "Zmieniono ceny planu",
       "sales_request_delete": "Zapytanie z formularza kontaktowego usunięte",
       "user_plan_give": "Użytkownikowi nadano plan za darmo",
-      "user_plan_take_back": "Użytkownikowi odebrano nadany plan"
+      "user_plan_take_back": "Użytkownikowi odebrano nadany plan",
+      "billing_compare": "Subskrypcje użytkownika porównane z bramką płatności"
     }
   },
   "AdminPosts": {
@@ -3927,6 +3935,7 @@
     "sentParts": "Wysłano wiadomości: {sent} z {total}",
     "openToResend": "Otwórz uruchomienie, aby wysłać resztę",
     "failedJobs": "{count, plural, one {# nieudane zadanie} few {# nieudane zadania} many {# nieudanych zadań} other {# nieudanego zadania}}",
+    "subscriptionsRepaired": "Naprawione: {repaired} · znane tylko usłudze: {serviceOnly} · znane tylko bramce: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {Zablokowano # kolejną domenę} few {Zablokowano # kolejne domeny} many {Zablokowano # kolejnych domen} other {Zablokowano # kolejnej domeny}} dnia {day}",
     "dataRequestReasons": {
       "not_https": "adres nie jest HTTPS",
@@ -3995,7 +4004,9 @@
         "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji",
         "payment_failed": "Płatność za Twój plan nie przeszła: zmień kartę",
         "plan_renewed": "Twój plan został odnowiony",
-        "plan_ended": "Twój płatny plan się zakończył"
+        "plan_ended": "Twój płatny plan się zakończył",
+        "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
+        "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4034,6 +4045,7 @@
         "data_request_blocked": "Żądanie danych zostało zablokowane",
         "failed_sign_ins": "Wiele nieudanych logowań na jednym koncie",
         "roles_changed": "Rola w panelu administratora została nadana lub odebrana",
+        "subscriptions_repaired": "Subskrypcje porównano z bramką płatności",
         "email_bounces": "Rośnie liczba odrzuconych e-maili",
         "backup_failed": "Kopia zapasowa się nie udała",
         "domain_ending": "Domena zbliża się do końca ważności",
@@ -4506,6 +4518,16 @@
     "startFree": "Zacznij za darmo",
     "choose": "Wybierz plan {plan}",
     "paid": "Dziękujemy. Twój plan zacznie działać, gdy bramka płatności potwierdzi płatność, zwykle w ciągu minuty.",
+    "trial": {
+      "visitor": "Każde konto może raz wypróbować Pro bez karty. Okres próbny zaczyna się jednym naciśnięciem, gdy zakup jest otwarty.",
+      "closed": "Okres próbny Pro na {length} bez karty pojawi się wraz z otwarciem zakupu.",
+      "availableTitle": "Wypróbuj Pro na {length}",
+      "availableLead": "Karta nie jest potrzebna. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
+      "start": "Rozpocznij okres próbny",
+      "starting": "Uruchamianie…",
+      "running": "Twój okres próbny Pro trwa do {time}. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
+      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden."
+    },
     "contactForm": {
       "form": "Skontaktuj się z nami",
       "name": "Twoje imię",
@@ -4560,6 +4582,8 @@
       "ending": "Anulowano ten plan. Obowiązuje do końca opłaconego okresu{known, select, yes { ({when})} other {}}, potem konto przechodzi na plan Free. Nic więcej nie zostanie pobrane.",
       "free": "Masz plan Free. Nie wymaga płatności.",
       "notSubscription": "Twój plan {plan} nie pochodzi z subskrypcji, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "given": "Administrator dał Ci plan {plan}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "trial": "Twój plan {plan} to okres próbny trwający do {when}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "seePlans": "Zobacz plany",
       "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta."
     },
@@ -6484,6 +6508,17 @@
   },
   "AdminBuying": {
     "title": "Przełącznik zakupu",
+    "trial": {
+      "title": "Okres próbny Pro",
+      "lead": "Ile dni trwa okres próbny, od {min} do {max}. Dotyczy okresów, które zaczną się po zapisaniu; trwający zachowuje swój koniec.",
+      "days": "Dni",
+      "daysError": "Liczba całkowita dni od {min} do {max}.",
+      "neverChanged": "Jeszcze nie ustawiono: okres próbny trwa {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}.",
+      "changed": "Okres próbny trwa {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}. Ustawił {who}, {when}.",
+      "someone": "ktoś",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…"
+    },
     "lead": "Najpierw otwórz zakup dla etykiety (właściciel i recenzent bramki płatności), potem dla wszystkich.",
     "now": {
       "closed": "Zakup jest teraz zamknięty.",

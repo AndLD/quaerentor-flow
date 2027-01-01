@@ -57,6 +57,9 @@ export const NOTIFICATION_KIND = {
   PlanRenewed: 'account.plan_renewed',
   /** The paid plan ended: the tries of a failed renewal ran out, the cancellation's end came, or a refund or a dispute ended it (task 17.8). */
   PlanEnded: 'account.plan_ended',
+  /** The trial of Pro ends in three days, and on its last day (task 17.4); the title of each says which. */
+  TrialEnding: 'account.trial_ending',
+  TrialLastDay: 'account.trial_last_day',
   NewDeviceSignIn: 'security.new_device',
   PasswordChanged: 'security.password_changed',
   EmailChanged: 'security.email_changed',
@@ -93,6 +96,8 @@ export const NOTIFICATION_KIND = {
   DataRequestBlocked: 'admin.data_request_blocked',
   FailedSignIns: 'admin.failed_sign_ins',
   RolesChanged: 'admin.roles_changed',
+  /** The daily comparison of the subscriptions with the gateway's brought some to its state, or found one that only one side knows (task 17.12). */
+  SubscriptionsRepaired: 'admin.subscriptions_repaired',
   EmailBouncesRising: 'admin.email_bounces',
   BackupFailed: 'admin.backup_failed',
   DomainEnding: 'admin.domain_ending',
@@ -175,6 +180,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PaymentFailed]: G.Account,
   [K.PlanRenewed]: G.Account,
   [K.PlanEnded]: G.Account,
+  [K.TrialEnding]: G.Account,
+  [K.TrialLastDay]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
   [K.PasswordChanged]: G.Security,
   [K.EmailChanged]: G.Security,
@@ -207,6 +214,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DataRequestBlocked]: G.Admin,
   [K.FailedSignIns]: G.Admin,
   [K.RolesChanged]: G.Admin,
+  [K.SubscriptionsRepaired]: G.Admin,
   [K.EmailBouncesRising]: G.Admin,
   [K.BackupFailed]: G.Admin,
   [K.DomainEnding]: G.Admin,

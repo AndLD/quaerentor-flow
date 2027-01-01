@@ -1113,6 +1113,10 @@
         "name": "Un rôle d’admin donné ou retiré",
         "tells": "Un rôle de l’espace admin a été donné ou retiré."
       },
+      "subscriptions_repaired": {
+        "name": "Abonnements remis dans l’état de la passerelle",
+        "tells": "La comparaison quotidienne avec la passerelle de paiement a corrigé des abonnements dont le webhook s’est perdu, ou trouvé un abonnement que l’une des deux parties seulement connaît."
+      },
       "runs_failing": {
         "name": "Des exécutions échouent d’affilée",
         "tells": "Les exécutions planifiées d’un bot ont échoué d’affilée, et le bot est suspendu."
@@ -1460,6 +1464,9 @@
     "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées.",
     "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom.",
     "buyingClosed": "L’achat n’est pas encore ouvert pour votre compte.",
+    "trialUsed": "Ce compte a déjà eu son essai.",
+    "trialRunning": "Un essai de ce compte est en cours.",
+    "trialCovered": "Ce compte a déjà Pro ou un plan supérieur : un essai n’apporterait rien.",
     "subscriptionExists": "Vous avez déjà un abonnement : changez plutôt son plan.",
     "subscriptionBusy": "L’abonnement ne peut pas être changé maintenant : il se termine, ou son renouvellement est tenté à nouveau.",
     "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard.",
@@ -3583,7 +3590,8 @@
       "plan_prices": "Prix d’une formule modifiés",
       "sales_request_delete": "Demande de l’équipe commerciale supprimée",
       "user_plan_give": "Formule donnée gratuitement à un utilisateur",
-      "user_plan_take_back": "Formule donnée à un utilisateur reprise"
+      "user_plan_take_back": "Formule donnée à un utilisateur reprise",
+      "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement"
     }
   },
   "AdminPosts": {
@@ -3927,6 +3935,7 @@
     "sentParts": "{sent} messages envoyés sur {total}",
     "openToResend": "Ouvrez l’exécution pour envoyer le reste",
     "failedJobs": "{count, plural, one {# tâche en échec} other {# tâches en échec}}",
+    "subscriptionsRepaired": "Corrigés : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# autre domaine a été bloqué} other {# autres domaines ont été bloqués}} le {day}",
     "dataRequestReasons": {
       "not_https": "l’adresse n’est pas en HTTPS",
@@ -3995,7 +4004,9 @@
         "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
         "payment_failed": "Un paiement de votre formule a échoué : changez de carte",
         "plan_renewed": "Votre formule est renouvelée",
-        "plan_ended": "Votre formule payante est terminée"
+        "plan_ended": "Votre formule payante est terminée",
+        "trial_ending": "Votre essai de Pro se termine dans 3 jours",
+        "trial_last_day": "Votre essai de Pro se termine aujourd’hui"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4034,6 +4045,7 @@
         "data_request_blocked": "Une demande de données a été bloquée",
         "failed_sign_ins": "Beaucoup de connexions échouées sur un même compte",
         "roles_changed": "Un rôle de l’espace d’administration a été donné ou retiré",
+        "subscriptions_repaired": "Les abonnements ont été comparés à la passerelle de paiement",
         "email_bounces": "Les rebonds d’e-mails augmentent",
         "backup_failed": "Une sauvegarde a échoué",
         "domain_ending": "Le domaine arrive à échéance",
@@ -4506,6 +4518,16 @@
     "startFree": "Commencer gratuitement",
     "choose": "Choisir {plan}",
     "paid": "Merci. Votre plan commence dès que la passerelle de paiement confirme le paiement, d’ordinaire en moins d’une minute.",
+    "trial": {
+      "visitor": "Chaque compte peut essayer Pro une fois, sans carte. L’essai commence d’une pression, quand l’achat est ouvert.",
+      "closed": "Un essai de Pro de {length}, sans carte, arrivera avec l’ouverture de l’achat.",
+      "availableTitle": "Essayez Pro pendant {length}",
+      "availableLead": "Aucune carte n’est demandée. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "start": "Commencer l’essai",
+      "starting": "Démarrage…",
+      "running": "Votre essai de Pro dure jusqu’au {time}. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un."
+    },
     "contactForm": {
       "form": "Contacter l’équipe commerciale",
       "name": "Votre nom",
@@ -4552,14 +4574,16 @@
     "plan": {
       "title": "Votre formule",
       "lead": "D’où vient votre formule et combien elle coûte.",
-      "current": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
-      "test": "C’est un abonnement de test : aucun argent réel n’est prélevé.",
-      "nextPayment": "Prochain paiement : {price}, à la fin de la période payée{known, select, yes { ({when})} other {}}.",
-      "nextPaymentSmaller": "À la fin de la période payée{known, select, yes { ({when})} other {}}, votre formule passe à {plan} : {price} {period, select, month {par mois} year {par an} other {}}. Ce sera votre prochain paiement.",
+      "current": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "test": "C’est un abonnement de test : aucun argent réel n’est prélevé.",
+      "nextPayment": "Prochain paiement : {price}, à la fin de la période payée{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "À la fin de la période payée{known, select, yes { ({when})} other {}}, votre formule passe à {plan} : {price} {period, select, month {par mois} year {par an} other {}}. Ce sera votre prochain paiement.",
       "pastDue": "Le dernier paiement n’a pas abouti. La passerelle de paiement réessaie, et votre formule est conservée en attendant. Ouvrez la page de la passerelle ci-dessous pour remplacer la carte.",
       "ending": "Vous avez résilié cette formule. Elle reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}}, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
       "free": "Vous avez la formule Free. Elle ne demande aucun paiement.",
-      "notSubscription": "Votre formule {plan} ne vient pas d’un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "notSubscription": "Votre formule {plan} ne vient pas d’un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "given": "Un administrateur vous a donné la formule {plan}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "trial": "Votre formule {plan} est un essai qui dure jusqu’au {when}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
       "seePlans": "Voir les formules",
       "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte."
     },
@@ -4567,10 +4591,10 @@
       "title": "Changer de formule",
       "lead": "Avant tout prélèvement, cette page dit ce qui est prélevé maintenant et ce qui le sera à partir de la période suivante.",
       "choose": "Passer à",
-      "option": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "option": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
       "biggerTerms": "Elle commence tout de suite. Maintenant, la passerelle de paiement prélève la différence pour les jours restants de la période payée, jamais plus de {price}. Ensuite {price} {period, select, month {par mois} year {par an} other {}} à chaque paiement, à partir de la fin de la période payée{known, select, yes { ({when})} other {}}.",
-      "smallerTerms": "Rien n’est prélevé maintenant. Votre formule {current} reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; ensuite, {price} {period, select, month {par mois} year {par an} other {}}. D’ici là, vous pouvez annuler le changement.",
-      "waiting": "Votre formule reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; elle deviendra ensuite {plan} : {price} {period, select, month {par mois} year {par an} other {}}.",
+      "smallerTerms": "Rien n’est prélevé maintenant. Votre formule {current} reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; ensuite, {price} {period, select, month {par mois} year {par an} other {}}. D’ici là, vous pouvez annuler le changement.",
+      "waiting": "Votre formule reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; elle deviendra ensuite {plan} : {price} {period, select, month {par mois} year {par an} other {}}.",
       "takeBack": "Annuler le changement",
       "working": "Un instant…",
       "submit": "Changer de formule",
@@ -4581,7 +4605,7 @@
       "title": "Résilier la formule",
       "lead": "Votre formule reste valable jusqu’à la fin de la période payée, puis le compte passe à la formule Free. Il faut confirmer deux fois.",
       "ask": "Résilier ma formule",
-      "question": "Résilier la formule {plan} ? Elle se termine à la fin de la période payée{known, select, yes { ({when})} other {}} : d’ici là, tout fonctionne comme maintenant, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
+      "question": "Résilier la formule {plan} ? Elle se termine à la fin de la période payée{known, select, yes { ({when})} other {}} : d’ici là, tout fonctionne comme maintenant, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
       "confirm": "Oui, résilier la formule",
       "cancelling": "Résiliation…",
       "keep": "Garder ma formule"
@@ -6484,6 +6508,17 @@
   },
   "AdminBuying": {
     "title": "L’interrupteur de l’achat",
+    "trial": {
+      "title": "L’essai de Pro",
+      "lead": "Le nombre de jours que dure l’essai, de {min} à {max}. Il vaut pour les essais qui commencent après l’enregistrement ; un essai en cours garde sa fin.",
+      "days": "Jours",
+      "daysError": "Un nombre entier de jours de {min} à {max}.",
+      "neverChanged": "Pas encore défini : un essai dure {days, plural, one {# jour} other {# jours}}.",
+      "changed": "Un essai dure {days, plural, one {# jour} other {# jours}}. Défini par {who} le {when}.",
+      "someone": "quelqu’un",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
     "lead": "Ouvrez d’abord l’achat pour une étiquette (le propriétaire et le vérificateur de la passerelle de paiement), puis à tous.",
     "now": {
       "closed": "L’achat est fermé en ce moment.",

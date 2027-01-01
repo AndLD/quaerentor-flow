@@ -71,6 +71,8 @@ model User {
   billingCheckouts     BillingCheckout[]
   subscriptions        Subscription[]
   billingPayments      BillingPayment[]
+  trials               Trial[]
+  trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
   planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
   planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")

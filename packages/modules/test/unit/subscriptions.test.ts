@@ -754,7 +754,7 @@ describe('the edges of the subscriptions (task 17.3)', () => {
     if (kept !== undefined) store.checkouts.set(checkoutId, { ...kept, priceId: 'gone' })
 
     expect(await deliver(fake.pay(checkoutId))).toBe(EVENT_OUTCOME.NoBuyer)
-    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null })
+    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: null })
     expect(await subscriptions.change(ANN.id, { planId: 'gold', period: PLAN_PERIOD.Month })).toEqual({
       ok: false,
       error: BILLING_REFUSAL.NotFound
@@ -913,5 +913,24 @@ describe('the billing page of the cabinet (task 17.7)', () => {
     store.subscriptions.set(kept.id, kept)
     fake.refuseWith('down')
     expect(await subscriptions.customerPage(ANN.id)).toEqual({ ok: false, error: BILLING_REFUSAL.GatewayRefused })
+  })
+
+  it('tells the plan an admin gave, in force, beside or instead of a subscription, and none once it is taken back', async () => {
+    const { subscriptions, store } = setup()
+    const gift = {
+      id: 'g1',
+      userId: BOB.id,
+      planId: 'pro',
+      startsAt: START,
+      endsAt: null,
+      givenBy: ADMIN,
+      endedAt: null,
+      endReason: null
+    }
+    store.grants.set('g1', gift)
+
+    expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: { planId: 'pro' } })
+    store.grants.set('g1', { ...gift, endedAt: START, endReason: 'taken-back' })
+    expect((await subscriptions.mine(BOB.id)).given).toBeNull()
   })
 })

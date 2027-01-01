@@ -1,9 +1,10 @@
-import { CUSTOM_PLAN_ID, type Limits, type Plan, type Plans, UNLIMITED } from '@quaerentor/contracts'
+import { CUSTOM_PLAN_ID, type Limits, type MyTrial, type Plan, type Plans, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { ContactSalesForm } from '@/components/plans/contact-sales-form'
+import { TrialCard } from '@/components/plans/trial-card'
 import { Link } from '@/i18n/navigation'
 import { formatUsd } from '@/lib/plans/money'
 import { CHECKOUT_PLANS, LANDING_PLANS, PLAN_LIMIT_ROWS, SITE_PATH } from '@/lib/site/pages'
@@ -65,9 +66,20 @@ function PlanAction({ plan, name }: { plan: LandingPlan; name: string }): JSX.El
  * The plans page: the plans an admin shows, in the order an admin set, each with its limits and its prices as the API lists them (tasks 14.7 and 17.2). The
  * card "Contact sales" is one of them only while an admin shows it, and has a form in place of limits and prices (task 17.10). The built-in plans have their
  * words in every language; a plan that is not one of them has the name an admin gave it. A buyer whom the gateway sent back after paying is told that the plan follows
- * (task 17.3).
+ * (task 17.3). A signed-in person sees where they stand with the trial of Pro, and a visitor what it is (task 17.4).
  */
-export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolean }): JSX.Element {
+export function PlansPage({
+  plans,
+  paid = false,
+  trial = null,
+  timeZone = 'UTC'
+}: {
+  plans: Plans
+  paid?: boolean
+  /** Where the signed-in person stands with the trial (task 17.4); none for a visitor. */
+  trial?: MyTrial | null
+  timeZone?: string
+}): JSX.Element {
   const t = useTranslations('Plans')
   const names = useTranslations('Landing.plans')
   const cards: readonly { id: string; plan: Plan }[] = plans.plans.map((plan) => ({ id: plan.id, plan }))
@@ -82,6 +94,7 @@ export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolea
           {t('paid')}
         </p>
       )}
+      <TrialCard trial={trial} timeZone={timeZone} />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ id, plan }) => {
           const known = LANDING_PLANS.some((each) => each === id)

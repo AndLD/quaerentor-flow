@@ -13,17 +13,23 @@ import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
+import { SUBSCRIPTION_COMPARISON, SubscriptionComparison } from './application/subscription-comparison.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
 import { PrismaAdminBillingStore } from './infrastructure/prisma-admin-billing-store.js'
+import { TRIALS, Trials } from './application/trials.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
+import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { BillingAdminController } from './interfaces/billing-admin.controller.js'
+import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
+import { TrialController } from './interfaces/trial.controller.js'
+import { AdminTrialController } from './interfaces/trial-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
@@ -75,6 +81,23 @@ export const createSubscriptions = (
     new BillingNotices(notifier, new Logger(BillingNotices.name))
   )
 
+/** The daily comparison of the subscriptions with the gateway's over the store, the gateway and the handlers of the webhook (task 17.12). */
+export const createSubscriptionComparison = (
+  database: Database,
+  gateway: PaymentGateway,
+  subscriptions: Subscriptions,
+  notifier: Notifier,
+  clock: Clock
+): SubscriptionComparison =>
+  new SubscriptionComparison(
+    new PrismaBillingStore(database),
+    gateway,
+    subscriptions,
+    notifier,
+    clock,
+    new Logger(SubscriptionComparison.name)
+  )
+
 /**
  * Billing (phase 17): the catalog of the plans and their prices, the website's list of them, the admin area's pages, and the subscriptions taken
  * through the gateway with its webhook and the switch of buying. The gateway is the one port of the module; the composition root gives it
@@ -90,7 +113,10 @@ export const createSubscriptions = (
     BillingController,
     WebhookController,
     AdminBuyingController,
-    BillingAdminController
+    BillingAdminController,
+    TrialController,
+    AdminTrialController,
+    AdminComparisonController
   ],
   providers: [
     {
@@ -103,6 +129,11 @@ export const createSubscriptions = (
       provide: SUBSCRIPTIONS,
       useFactory: createSubscriptions,
       inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, NOTIFIER]
+    },
+    {
+      provide: SUBSCRIPTION_COMPARISON,
+      useFactory: createSubscriptionComparison,
+      inject: [DATABASE, PAYMENT_GATEWAY, SUBSCRIPTIONS, NOTIFIER, CLOCK]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
@@ -122,8 +153,15 @@ export const createSubscriptions = (
       useFactory: (database: Database, catalog: PlanCatalog, clock: Clock): PlanGrants =>
         new PlanGrants(new PrismaPlanGrantStore(database), catalog, clock, randomUUID),
       inject: [DATABASE, PLAN_CATALOG, CLOCK]
+    },
+    {
+      provide: TRIALS,
+      // The account is on the plan it holds without the trial when this runs; the choice of what stays active (17.9) is asked for here
+      useFactory: (database: Database, buying: BuyingSwitch, notifier: Notifier, clock: Clock): Trials =>
+        new Trials(new PrismaTrialStore(database), buying, notifier, () => Promise.resolve(), clock, randomUUID),
+      inject: [DATABASE, BUYING_SWITCH, NOTIFIER, CLOCK]
     }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS]
+  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS]
 })
 export class BillingModule {}

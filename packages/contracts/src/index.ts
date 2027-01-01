@@ -615,6 +615,7 @@ export {
   type PublicPrice,
   type SizedPlan
 } from './plans/prices.js'
+export { type ComparisonReport, comparisonReportSchema } from './billing/comparison.js'
 export {
   adminBillingEventSchema,
   adminPaymentSchema,
@@ -684,6 +685,20 @@ export {
   type UnpaidRegion,
   type WebhookReceived
 } from './billing/subscriptions.js'
+export {
+  adminTrialSchema,
+  myTrialSchema,
+  setTrialSchema,
+  TRIAL_DAYS,
+  TRIAL_NOTICE_DAYS,
+  TRIAL_PLAN,
+  TRIAL_STATE,
+  trialStateSchema,
+  type AdminTrial,
+  type MyTrial,
+  type SetTrial,
+  type TrialState
+} from './billing/trial.js'
 export {
   authenticatorResetSchema,
   deletionCancelledSchema,

@@ -131,6 +131,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       resource,
       percent,
       failed,
+      repaired,
+      serviceOnly,
+      gatewayOnly,
       source,
       service,
       channel,
@@ -213,6 +216,12 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         typeof periodEnd === 'string' &&
         t('billing.renewedUntil', { plan: planName, time: time(periodEnd) }),
       kind === 'account.plan_ended' && isPlanEndCause(cause) && t(`billing.ended.${cause}`),
+      kind === 'admin.subscriptions_repaired' &&
+        t('subscriptionsRepaired', {
+          repaired: Number(repaired ?? 0),
+          serviceOnly: Number(serviceOnly ?? 0),
+          gatewayOnly: Number(gatewayOnly ?? 0)
+        }),
       kind === 'post.awaits_review' && reminder === 'true' && t('stillWaits'),
       kind === 'post.awaits_review' &&
         reminder !== 'true' &&

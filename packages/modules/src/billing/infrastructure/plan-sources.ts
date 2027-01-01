@@ -1,3 +1,4 @@
+import { TRIAL_PLAN } from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { planToHold } from '../application/plan-rule.js'
 
@@ -27,8 +28,14 @@ const givenPlans: PlanSource = async (transaction, userId, at) => {
   return rows.map(({ planId }) => planId)
 }
 
-/** Every source of the plans a user holds. The trial of 17.4 adds its own here. */
-export const PLAN_SOURCES: readonly PlanSource[] = [subscriptionPlans, givenPlans]
+/** The plan a trial gives while it runs: not ended, and its end not come (17.4). A trial of an admin's own try (`test`) holds it the same. */
+const trialPlans: PlanSource = async (transaction, userId, at) => {
+  const running = await transaction.trial.count({ where: { userId, endedAt: null, endsAt: { gt: at } } })
+  return running > 0 ? [TRIAL_PLAN] : []
+}
+
+/** Every source of the plans a user holds. */
+export const PLAN_SOURCES: readonly PlanSource[] = [subscriptionPlans, givenPlans, trialPlans]
 
 /**
  * Sets the plan of a user to what they hold now, by the rule of `planToHold`, and answers it. **The one place that writes the column `plan` of a

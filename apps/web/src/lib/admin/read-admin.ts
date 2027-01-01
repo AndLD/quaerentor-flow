@@ -4,6 +4,7 @@ import type {
   AdminBuying,
   BillingList,
   BillingTotals,
+  AdminTrial,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -405,6 +406,12 @@ export async function readReaderBots(): Promise<ReaderBotOptionList> {
 export async function readOutletSettings(): Promise<OutletSettings> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/outlet-settings'), "the service's taking of new sources")
+}
+
+/** The length of the trial of Pro (task 17.4), asked of the API on the server. */
+export async function readTrialSetting(): Promise<AdminTrial> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/trial'), 'the length of the trial')
 }
 
 /** The switch of buying with the tags to choose from (task 17.3), asked of the API on the server. */

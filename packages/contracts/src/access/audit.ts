@@ -124,6 +124,10 @@ export const AUDIT_ACTION = {
   PlanPrices: 'plan.prices',
   /** The switch of buying was set: closed, open for a tag, or open to everyone (task 17.3). */
   BuyingSet: 'buying.set',
+  /** The length of the trial was set (task 17.4). */
+  TrialSet: 'trial.set',
+  /** An admin had a user's subscriptions compared with the gateway's at once (task 17.12). */
+  BillingCompare: 'billing.compare',
   /** A request of the form "Contact sales" was deleted: the entry names no word of it (task 17.10). */
   SalesRequestDelete: 'sales_request.delete',
   /** A user was given a plan for nothing, with an end or without: the free subscription (tasks 17.10, 17.6). */

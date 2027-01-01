@@ -1113,6 +1113,10 @@
         "name": "An admin role given or taken",
         "tells": "A role of the admin area was given or taken."
       },
+      "subscriptions_repaired": {
+        "name": "Subscriptions brought to the gateway’s state",
+        "tells": "The daily comparison with the payment gateway repaired subscriptions whose webhook was lost, or found one that only one side knows."
+      },
       "runs_failing": {
         "name": "Runs failing in a row",
         "tells": "The scheduled runs of a bot failed in a row, and the bot is paused."
@@ -1460,6 +1464,9 @@
     "fetchingBusy": "The server has requests that it has not finished.",
     "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name.",
     "buyingClosed": "Buying is not open for your account yet.",
+    "trialUsed": "This account had its trial already.",
+    "trialRunning": "A trial of this account is running.",
+    "trialCovered": "This account has Pro or a bigger plan already, so a trial would give nothing.",
     "subscriptionExists": "You have a subscription already: change its plan instead.",
     "subscriptionBusy": "The subscription cannot be changed now: it is ending, or a renewal of it is being tried again.",
     "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later.",
@@ -3583,7 +3590,8 @@
       "plan_prices": "Prices of a plan changed",
       "sales_request_delete": "A request of Contact sales deleted",
       "user_plan_give": "A user given a plan for nothing",
-      "user_plan_take_back": "The plan given to a user taken back"
+      "user_plan_take_back": "The plan given to a user taken back",
+      "billing_compare": "A user’s subscriptions compared with the gateway’s"
     }
   },
   "AdminPosts": {
@@ -3927,6 +3935,7 @@
     "sentParts": "{sent} of {total} messages sent",
     "openToResend": "Open the run to send the rest",
     "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
+    "subscriptionsRepaired": "Repaired: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# more domain was} other {# more domains were}} blocked on {day}",
     "dataRequestReasons": {
       "not_https": "the address is not HTTPS",
@@ -3995,7 +4004,9 @@
         "setup_reminder": "A reminder in Telegram to finish your setup",
         "payment_failed": "A payment for your plan failed: change your card",
         "plan_renewed": "Your plan is renewed",
-        "plan_ended": "Your paid plan has ended"
+        "plan_ended": "Your paid plan has ended",
+        "trial_ending": "Your trial of Pro ends in 3 days",
+        "trial_last_day": "Your trial of Pro ends today"
       },
       "security": {
         "new_device": "A sign-in from a new device",
@@ -4034,6 +4045,7 @@
         "data_request_blocked": "A data request was blocked",
         "failed_sign_ins": "Many failed sign-ins on one account",
         "roles_changed": "A role of the admin area was given or taken",
+        "subscriptions_repaired": "Subscriptions were compared with the payment gateway",
         "email_bounces": "Email bounces are rising",
         "backup_failed": "A backup failed",
         "domain_ending": "The domain is near its end",
@@ -4506,6 +4518,16 @@
     "startFree": "Start free",
     "choose": "Choose {plan}",
     "paid": "Thank you. Your plan begins as soon as the payment gateway confirms the payment, usually within a minute.",
+    "trial": {
+      "visitor": "Every account can try Pro once, with no card. The trial begins with one press, when buying is open.",
+      "closed": "A trial of Pro for {length}, with no card, comes with the opening of buying.",
+      "availableTitle": "Try Pro for {length}",
+      "availableLead": "No card is asked. At its end the account moves to the Free plan, unless you subscribe.",
+      "start": "Start the trial",
+      "starting": "Starting…",
+      "running": "Your trial of Pro runs until {time}. At its end the account moves to the Free plan, unless you subscribe.",
+      "used": "You have had your trial of Pro: an account has one."
+    },
     "contactForm": {
       "form": "Contact sales",
       "name": "Your name",
@@ -4560,6 +4582,8 @@
       "ending": "You cancelled this plan. It stays to the end of the paid period{known, select, yes { ({when})} other {}}, then the account is on the Free plan. Nothing more is charged.",
       "free": "You are on the Free plan. It needs no payment.",
       "notSubscription": "Your {plan} plan does not come from a subscription, so there is nothing to pay or to cancel here.",
+      "given": "An admin gave you the {plan} plan. It is no subscription, so there is nothing to pay or to cancel here.",
+      "trial": "Your {plan} plan is a trial that runs until {when}. It is no subscription, so there is nothing to pay or to cancel here.",
       "seePlans": "See the plans",
       "buyingClosed": "Payments are not open for your account yet."
     },
@@ -6484,6 +6508,17 @@
   },
   "AdminBuying": {
     "title": "The switch of buying",
+    "trial": {
+      "title": "The trial of Pro",
+      "lead": "How many days the trial lasts, from {min} to {max}. It holds for the trials that begin after you save; one that runs keeps its end.",
+      "days": "Days",
+      "daysError": "A whole number of days from {min} to {max}.",
+      "neverChanged": "Not set yet: a trial lasts {days, plural, one {# day} other {# days}}.",
+      "changed": "A trial lasts {days, plural, one {# day} other {# days}}. Set by {who} on {when}.",
+      "someone": "someone",
+      "save": "Save",
+      "saving": "Saving…"
+    },
     "lead": "Open buying for a tag first (the owner and the gateway’s reviewer), then to everyone.",
     "now": {
       "closed": "Buying is closed now.",

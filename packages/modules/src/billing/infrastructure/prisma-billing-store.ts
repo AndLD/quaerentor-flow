@@ -199,6 +199,28 @@ export class PrismaBillingStore implements BillingStore {
     return rows.map(subscriptionOf)
   }
 
+  async heldAt(
+    gateway: string,
+    mode: PaymentMode,
+    afterId: string | null,
+    most: number
+  ): Promise<readonly StoredSubscription[]> {
+    const rows = await this.database.subscription.findMany({
+      where: { gateway, mode, state: HOLDING, ...(afterId !== null && { id: { gt: afterId } }) },
+      orderBy: { id: 'asc' },
+      take: most
+    })
+    return rows.map(subscriptionOf)
+  }
+
+  async gatewayIdsOf(gateway: string, mode: PaymentMode): Promise<readonly string[]> {
+    const rows = await this.database.subscription.findMany({
+      where: { gateway, mode },
+      select: { gatewaySubscriptionId: true }
+    })
+    return rows.map(({ gatewaySubscriptionId }) => gatewaySubscriptionId)
+  }
+
   transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
     // The catalog is read on the way, on another connection, and a lock may be waited for: more than Prisma's 5 seconds
     return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction)), {

@@ -77,6 +77,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ResourceNearLimit]: 'Une ressource approche de sa limite',
   [K.DataRequestBlocked]: 'Une demande de données a été bloquée',
   [K.FailedSignIns]: 'Beaucoup de connexions échouées sur un même compte',
+  [K.SubscriptionsRepaired]: 'Les abonnements ont été comparés à la passerelle de paiement',
   [K.RolesChanged]: 'Un rôle de l’espace d’administration a été donné ou retiré',
   [K.EmailBouncesRising]: 'Les rebonds d’e-mails augmentent',
   [K.BackupFailed]: 'Une sauvegarde a échoué',
@@ -91,5 +92,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ServiceKeyNearCap]: 'Une clé du service approche de son plafond',
   [K.ServiceKeySpent]: 'Une clé du service a atteint son plafond',
   [K.AlarmEnded]: 'Une alarme du service est terminée',
+  [K.TrialEnding]: 'Votre essai de Pro se termine dans 3 jours',
+  [K.TrialLastDay]: 'Votre essai de Pro se termine aujourd’hui',
   [K.DeletionCancelled]: 'La suppression de votre compte est annulée'
 }

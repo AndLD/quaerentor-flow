@@ -1,4 +1,11 @@
-import { type Account, type AdminBuying, BUYING, type OwnAccess, PERMISSION } from '@quaerentor/contracts'
+import {
+  type Account,
+  type AdminBuying,
+  type AdminTrial,
+  BUYING,
+  type OwnAccess,
+  PERMISSION
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import BuyingPage from '../../src/app/[locale]/admin/buying/page'
 import { BuyingPanel } from '../../src/components/admin/buying-panel'
@@ -16,7 +23,8 @@ jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mock
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/admin/read-admin', () => ({
   ...jest.requireActual<object>('../../src/lib/admin/read-admin'),
-  readBuying: (): Promise<AdminBuying> => mockRead()
+  readBuying: (): Promise<AdminBuying> => mockRead(),
+  readTrialSetting: (): Promise<AdminTrial> => Promise.resolve({ days: 7, changedAt: null, changedBy: null })
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/buying',

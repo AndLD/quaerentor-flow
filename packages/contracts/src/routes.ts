@@ -139,6 +139,7 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
+import { adminTrialSchema, myTrialSchema, setTrialSchema } from './billing/trial.js'
 import {
   billingListSchema,
   billingSearchSchema,
@@ -160,6 +161,7 @@ import {
 } from './billing/subscriptions.js'
 import { givePlanGrantSchema, userPlanGrantsSchema } from './plans/grants.js'
 import { contactSalesSchema, contactSalesSentSchema, salesRequestsSchema } from './plans/sales.js'
+import { comparisonReportSchema } from './billing/comparison.js'
 import {
   adminPlansSchema,
   changePlanSchema,
@@ -3008,6 +3010,39 @@ export const API_ROUTES = {
     body: setBuyingSchema,
     response: adminBuyingSchema
   },
+  getMyTrial: {
+    method: 'get',
+    path: '/billing/trial',
+    operationId: 'getMyTrial',
+    summary:
+      "The signed-in user's trial: closed while buying is not open for them (it comes with the opening), available, running until a time, used (an account has one), or covered by a plan they hold already; with the days it lasts (task 17.4)",
+    response: myTrialSchema
+  },
+  startTrial: {
+    method: 'post',
+    path: '/billing/trial',
+    operationId: 'startTrial',
+    summary:
+      "Starts the user's trial of Pro, with no card: 403 buying_closed while buying is not open for the user, by the API too; 409 trial_used when the account had its trial, trial_running when one runs, trial_covered when the user holds Pro or a bigger plan already (task 17.4)",
+    response: myTrialSchema
+  },
+  getTrialSetting: {
+    method: 'get',
+    path: '/admin/billing/trial',
+    operationId: 'getTrialSetting',
+    summary:
+      'The length of the trial in days (a week until an admin sets it), with who changed it last and when; buying.manage (task 17.4)',
+    response: adminTrialSchema
+  },
+  setTrialSetting: {
+    method: 'put',
+    path: '/admin/billing/trial',
+    operationId: 'setTrialSetting',
+    summary:
+      'Sets the length of the trials that begin from now on, from 1 to 90 days; one that runs keeps its end; buying.manage, audited (task 17.4)',
+    body: setTrialSchema,
+    response: adminTrialSchema
+  },
   contactSales: {
     method: 'post',
     path: '/plans/contact',
@@ -3056,6 +3091,14 @@ export const API_ROUTES = {
     summary:
       "Takes back the plan given to a user that is in force, and the user's plan follows what else they hold (a subscription, else Free); plans.manage, audited; 404 when that gift is not the one in force (task 17.6)",
     response: userPlanGrantsSchema
+  },
+  compareUserSubscriptions: {
+    method: 'post',
+    path: '/admin/users/{userId}/subscription-comparison',
+    operationId: 'compareUserSubscriptions',
+    summary:
+      "Compares the user's subscriptions with the gateway's at once, as the daily pass does, and brings them to the gateway's state by the handlers of a webhook; what it could not read is left as it was; buying.manage, audited; 503 when no gateway is set (task 17.12)",
+    response: comparisonReportSchema
   },
   retryDeadLetter: {
     method: 'post',

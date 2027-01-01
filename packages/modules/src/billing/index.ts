@@ -104,6 +104,17 @@ export {
   type PlanGrantUnit,
   type StoredGrant
 } from './application/plan-grants.js'
+export {
+  noticeWindows,
+  TRIAL_REFUSAL,
+  TRIALS,
+  Trials,
+  type StoredTrial,
+  type StoredTrialSetting,
+  type TrialRefusal,
+  type TrialStore
+} from './application/trials.js'
+export { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 export { coversPlan, planSize, planToHold } from './application/plan-rule.js'
 export { followPlan, PLAN_SOURCES, type PlanSource } from './infrastructure/plan-sources.js'
 export { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'

@@ -173,6 +173,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Видалення вашого облікового запису скасовано',
     ru: 'Удаление вашего аккаунта отменено'
   },
+  [K.TrialEnding]: {
+    en: 'Your trial of Pro ends in 3 days',
+    uk: 'Ваш пробний період Pro закінчується за 3 дні',
+    ru: 'Ваш пробный период Pro заканчивается через 3 дня'
+  },
+  [K.TrialLastDay]: {
+    en: 'Your trial of Pro ends today',
+    uk: 'Ваш пробний період Pro закінчується сьогодні',
+    ru: 'Ваш пробный период Pro заканчивается сегодня'
+  },
   [K.DataExportReady]: {
     en: 'Your data export is ready',
     uk: 'Експорт ваших даних готовий',
@@ -343,6 +353,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     en: 'A role of the admin area was given or taken',
     uk: 'Роль адмін-панелі надано або забрано',
     ru: 'Роль админ-панели выдана или отозвана'
+  },
+  [K.SubscriptionsRepaired]: {
+    en: 'Subscriptions were compared with the payment gateway',
+    uk: 'Підписки порівняно з платіжним шлюзом',
+    ru: 'Подписки сверены с платёжным шлюзом'
   },
   [K.EmailBouncesRising]: {
     en: 'Email bounces are rising',

@@ -131,6 +131,27 @@ try {
   // Creem's API as the documentation shows it, in memory (task 17.7): a spec brings a subscription in by a signed event, as Creem would, and then
   // changes and cancels it on the page; the calls that the API makes to Creem's test store land here. Nothing of it is the real store's
   const creem = new CreemStub(CREEM_SECRET)
+  /**
+   * The store of the stand-in sells each product at the price the service's catalog has now, as a store kept in step with the catalog would (the file
+   * `deploy/creem` says how it is kept): the specs of the plans change a price and put it back, and the adapter refuses a price that its store does not
+   * sell, which its own tests check.
+   */
+  const creemSells = new Map()
+  const withCatalogPrices = async (path, text) => {
+    if (!(path ?? '').startsWith('/v1/products/search')) return text
+    const found = JSON.parse(text)
+    for (const item of found.items) {
+      const [planId, period] = String(item.external_id).split('-')
+      const price = await db.planPrice.findFirst({
+        where: { planId, period: period === 'yearly' ? 'year' : 'month', retiredAt: null }
+      })
+      if (price !== null) item.price = price.amountCents
+      // A price that a spec is about to set: the store is changed first, as its file says, then the service is told
+      const set = creemSells.get(item.external_id)
+      if (set !== undefined) item.price = set
+    }
+    return JSON.stringify(found)
+  }
   const creemServer = createServer((request, response) => {
     const chunks = []
     request.on('data', (chunk) => chunks.push(chunk))
@@ -143,7 +164,9 @@ try {
           ...(body !== '' && { body })
         })
         .then(async (answer) =>
-          response.writeHead(answer.status, { 'content-type': 'application/json' }).end(await answer.text())
+          response
+            .writeHead(answer.status, { 'content-type': 'application/json' })
+            .end(await withCatalogPrices(request.url, await answer.text()))
         )
     })
   })
@@ -291,6 +314,15 @@ try {
           () => response.writeHead(204).end(),
           (error) => response.writeHead(500).end(String(error))
         )
+      return
+    }
+    // The store of the stand-in sells a product at another price than the catalog's, or (with no `cents`) at the catalog's again (task 17.7)
+    const sells = query.get('creemSells')
+    if (sells !== null) {
+      const cents = Number(query.get('cents') ?? '0')
+      if (cents > 0) creemSells.set(sells, cents)
+      else creemSells.delete(sells)
+      response.writeHead(204).end()
       return
     }
     const subscriber = query.get('creemSubscribe')

@@ -178,6 +178,37 @@ model SalesRequest {
   @@map("sales_requests")
 }
 
+/// A trial of Pro (task 17.4): a week with no card, run by the service, once for each account. A `test` trial is an admin's own try on the page of test payments (17.15): it holds the plan while it runs and uses up nothing
+model Trial {
+  id               String    @id @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// `real` or `test`
+  kind             String
+  startedAt        DateTime  @map("started_at") @db.Timestamptz(3)
+  endsAt           DateTime  @map("ends_at") @db.Timestamptz(3)
+  /// When the job took the end: the plan was followed, and the user's choice of what stays (17.9) was asked for
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(3)
+  /// When the email of the third day before the end, and the one of the last day, went to the notifications
+  noticedEndingAt  DateTime? @map("noticed_ending_at") @db.Timestamptz(3)
+  noticedLastDayAt DateTime? @map("noticed_last_day_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([endedAt, endsAt])
+  @@map("trials")
+}
+
+/// The length of the trial that an admin set (task 17.4): one row; with none it is a week
+model TrialSetting {
+  id        Int      @id @default(1)
+  days      Int
+  changedAt DateTime @map("changed_at") @db.Timestamptz(3)
+  changedBy String?  @map("changed_by") @db.Uuid
+  admin     User?    @relation("TrialSettingAdmin", fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@map("trial_settings")
+}
+
 /// A plan an admin gave a user for nothing, with an end or without (task 17.6): the free subscription. It is no subscription at the gateway and counts as no payment. At most one is in force for a user (a partial unique index on `user_id` where `ended_at` is empty, in the migration); it ends when it is taken back, replaced, or its end comes
 model PlanGrant {
   id        String    @id @db.Uuid

@@ -157,8 +157,14 @@ export const subscriptionSchema = z.strictObject({
 
 export type Subscription = z.infer<typeof subscriptionSchema>
 
-/** The signed-in user's subscription, or nothing when they have none that holds a plan. */
-export const mySubscriptionSchema = z.strictObject({ subscription: subscriptionSchema.nullable() })
+/**
+ * The signed-in user's subscription, or nothing when they have none that holds a plan, and the plan an admin gave them that is in force (task 17.6), or
+ * nothing: a given plan is no subscription, so it has nothing to pay at the gateway and nothing to cancel, and the cabinet says where the plan comes from.
+ */
+export const mySubscriptionSchema = z.strictObject({
+  subscription: subscriptionSchema.nullable(),
+  given: z.strictObject({ planId: z.string() }).nullable()
+})
 
 export type MySubscription = z.infer<typeof mySubscriptionSchema>
 
@@ -180,8 +186,11 @@ export const webhookReceivedSchema = z.strictObject({ received: z.literal(true) 
 
 export type WebhookReceived = z.infer<typeof webhookReceivedSchema>
 
-/** The job of the billing, every few minutes: the stored events that no handling took, and the smaller plans whose paid period is ending. */
-export const BILLING_TASK = { Settle: 'settle' } as const
+/**
+ * The jobs of the billing: `settle` every few minutes (the stored events that no handling took, and the smaller plans whose paid period is ending),
+ * and `compare` once a day (the subscriptions against the gateway's, task 17.12).
+ */
+export const BILLING_TASK = { Settle: 'settle', Compare: 'compare' } as const
 
 export const billingJobSchema = z.object({ task: z.enum(BILLING_TASK) })
 export type BillingJob = z.infer<typeof billingJobSchema>

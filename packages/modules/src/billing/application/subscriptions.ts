@@ -124,7 +124,11 @@ export class Subscriptions {
   /** The user's subscription that holds a plan, or nothing. */
   async mine(userId: string): Promise<MySubscription> {
     const [held] = await this.store.heldBy(userId)
-    return { subscription: held === undefined ? null : await this.answerOf(held) }
+    const given = await this.store.givenPlanOf(userId, this.clock.now())
+    return {
+      subscription: held === undefined ? null : await this.answerOf(held),
+      given: given === null ? null : { planId: given }
+    }
   }
 
   /**

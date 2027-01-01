@@ -1,7 +1,7 @@
 import { API_ERROR_CODE, UNPAID_REGIONS, type Account, type Plans, type Subscription } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import BillingRoute from '../../src/app/[locale]/app/settings/billing/page'
-import { browser } from '../../src/components/billing/customer-page-card'
+import { browser } from '../../src/components/plans/checkout-button'
 import { choiceKey, choicesOf } from '../../src/lib/billing/change-terms'
 import { type Asked, json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -62,6 +62,7 @@ const ACTIVE: Subscription = {
   periodEnd: '2027-02-10T12:00:00.000Z',
   next: null
 }
+let listed: Plans = PLANS
 const OPEN = { open: true, unpaidRegions: [...UNPAID_REGIONS] }
 const CLOSED = { open: false, unpaidRegions: [...UNPAID_REGIONS] }
 
@@ -70,12 +71,15 @@ function api(
   subscription: Subscription | null,
   buying = OPEN,
   plan = subscription?.planId ?? 'free',
-  calls: Record<string, () => Response> = {}
+  calls: Record<string, () => Response> = {},
+  given: { planId: string } | null = null,
+  trial: { state: string; days: number; endsAt: string | null } = { state: 'closed', days: 7, endsAt: null }
 ): Asked[] {
   return stubApi({
-    'GET /api/plans': () => json(PLANS),
+    'GET /api/plans': () => json(listed),
+    'GET /api/billing/trial': () => json(trial),
     'GET /api/billing/buying': () => json(buying),
-    'GET /api/billing/subscription': () => json({ subscription }),
+    'GET /api/billing/subscription': () => json({ subscription, given }),
     'GET /api/account/limits': () => json({ plan, limits: LIMITS, botsUsed: 0, runsUsed: 0, runsLeft: 2 }),
     ...calls
   })
@@ -86,6 +90,7 @@ const open = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
 }
 
 beforeEach(() => {
+  listed = PLANS
   mockSession.mockResolvedValue(ANN)
   refresh.mockClear()
 })
@@ -154,7 +159,7 @@ describe('the billing page of the cabinet (task 17.7)', () => {
       OPEN,
       'pro',
       {
-        'PUT /api/billing/subscription': () => json({ subscription: ACTIVE })
+        'PUT /api/billing/subscription': () => json({ subscription: ACTIVE, given: null })
       }
     )
     await open()
@@ -172,7 +177,9 @@ describe('the billing page of the cabinet (task 17.7)', () => {
   })
 
   it('says, before the press, what a bigger plan charges now and what from the next period, and changes at the press', async () => {
-    const asked = api(ACTIVE, OPEN, 'plus', { 'PUT /api/billing/subscription': () => json({ subscription: ACTIVE }) })
+    const asked = api(ACTIVE, OPEN, 'plus', {
+      'PUT /api/billing/subscription': () => json({ subscription: ACTIVE, given: null })
+    })
     await open()
     const submit = screen.getByRole('button', { name: 'Change my plan' })
     expect(submit).toBeDisabled()
@@ -229,7 +236,7 @@ describe('the billing page of the cabinet (task 17.7)', () => {
 
   it('cancels in two presses, the first naming the day the plan ends and doing nothing', async () => {
     const asked = api(ACTIVE, OPEN, 'plus', {
-      'DELETE /api/billing/subscription': () => json({ subscription: { ...ACTIVE, state: 'ending' } })
+      'DELETE /api/billing/subscription': () => json({ subscription: { ...ACTIVE, state: 'ending' }, given: null })
     })
     await open()
 
@@ -331,6 +338,79 @@ describe('the billing page of the cabinet (task 17.7)', () => {
       ])
     }
   )
+
+  it('says that a plan an admin gave is no subscription, with nothing to pay or cancel, and keeps a subscription beside it apart', async () => {
+    api(null, CLOSED, 'pro', {}, { planId: 'pro' })
+    await open()
+
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'An admin gave you the Pro plan. It is no subscription'
+    )
+    expect(screen.queryByRole('button', { name: 'Cancel my plan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Open the gateway’s page' })).not.toBeInTheDocument()
+  })
+
+  it('names a plan that is not built in by the name an admin gave it, and by its id when an admin hid it since', async () => {
+    listed = {
+      plans: [
+        ...PLANS.plans,
+        { id: 'gold', name: 'Gold', limits: LIMITS, prices: { month: usd(5000), year: usd(50000) } }
+      ]
+    }
+    api({ ...ACTIVE, planId: 'gold', price: usd(5000) })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('Gold: $50 a month')
+    expect(screen.getByRole('radio', { name: 'Plus: $3 a month' })).toBeInTheDocument()
+  })
+
+  it('names a plan by its id when the list of plans lacks it, for the subscription, the waiting plan and the plan given', async () => {
+    api({ ...ACTIVE, planId: 'lost', next: { planId: 'gone', period: 'month', price: usd(100) } })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('lost: $3 a month')
+    expect(screen.getByTestId('next-payment')).toHaveTextContent('changes to gone')
+    expect(screen.getByTestId('waiting-change')).toHaveTextContent('then it becomes gone')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel my plan' }))
+    expect(screen.getByTestId('cancel-question')).toHaveTextContent('Cancel your lost plan?')
+  })
+
+  it('says that a trial that runs is no subscription, with the day it ends, and says nothing of one that is not running', async () => {
+    api(null, OPEN, 'pro', {}, null, { state: 'running', days: 7, endsAt: '2027-01-20T12:00:00.000Z' })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'Your Pro plan is a trial that runs until Jan 20, 2027. It is no subscription'
+    )
+    expect(screen.queryByRole('button', { name: 'Cancel my plan' })).not.toBeInTheDocument()
+
+    cleanup()
+    api(null, OPEN, 'free', {}, null, { state: 'available', days: 7, endsAt: null })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('You are on the Free plan.')
+  })
+
+  it('says a plan that is given and not in the list by its id', async () => {
+    api(null, CLOSED, 'lost', {}, { planId: 'lost' })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('An admin gave you the lost plan.')
+  })
+
+  it('asks the cancellation without a day when the gateway told none', async () => {
+    api({ ...ACTIVE, periodEnd: null })
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel my plan' }))
+    expect(screen.getByTestId('cancel-question')).toHaveTextContent('It ends at the end of the paid period: until then')
+  })
+
+  it('has no plan to change to when none is smaller and buying is closed, and changes nothing by a form sent with none chosen', async () => {
+    const asked = api(ACTIVE, CLOSED)
+    await open()
+    expect(screen.getByText('There is no other plan to change to.')).toBeInTheDocument()
+
+    cleanup()
+    api(ACTIVE, OPEN)
+    await open()
+    fireEvent.submit(screen.getByRole('button', { name: 'Change my plan' }).closest('form') as HTMLFormElement)
+    expect(asked.filter(({ method }) => method === 'PUT')).toEqual([])
+  })
 
   it('sends a visitor with no session to the sign-in page', async () => {
     mockSession.mockResolvedValue(null)

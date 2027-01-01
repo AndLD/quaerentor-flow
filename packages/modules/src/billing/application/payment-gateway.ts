@@ -127,6 +127,12 @@ export interface GatewayEvent {
   readonly payment?: GatewayPayment | null
 }
 
+/**
+ * What a payment of a subscription became at the gateway, when it was not kept: given back (`refunded`) or taken back by the buyer's bank
+ * (`disputed`). Both end the paid plan at once, as their webhooks do.
+ */
+export type PaymentLoss = typeof GATEWAY_EVENT.Refunded | typeof GATEWAY_EVENT.Disputed
+
 /** The gateway refused, or could not be reached: nothing was made or changed there, and the caller changes nothing. */
 export class GatewayRefused extends Error {
   constructor(reason: string, options?: { cause: unknown }) {
@@ -152,6 +158,11 @@ export interface PaymentGateway {
   /** The gateway's name, which a subscription records, so that two gateways may serve at once. */
   readonly name: string
   /**
+   * The store this gateway speaks to, test or live (17.15 runs both side by side): what it reads is of that mode only. Nothing for a gateway that is
+   * not set, which reads nothing.
+   */
+  readonly mode: PaymentMode | null
+  /**
    * Makes the price of a plan for a period and answers how the gateway knows it; nothing when no gateway is set, and the price then waits for one
    * (the service runs with no gateway, and a price made so is marked as not known there). It throws `GatewayRefused` when the gateway says no.
    */
@@ -167,6 +178,17 @@ export interface PaymentGateway {
   cancel(subscriptionId: string, when: CancelWhen): Promise<GatewaySubscription>
   /** Reads a subscription as the gateway has it now; nothing when it does not know it. Throws `GatewayRefused`. */
   readSubscription(subscriptionId: string): Promise<GatewaySubscription | null>
+  /**
+   * The gateway's own ids of every subscription its store holds, for the daily comparison (17.12). It throws `GatewayRefused` when the list cannot be
+   * read whole, so that an answer in part is never taken for the whole.
+   */
+  subscriptionIds(): Promise<readonly string[]>
+  /**
+   * The subscriptions that have a payment given back or taken back at the gateway, by the gateway's id of each, for the daily comparison (17.12): a
+   * refund or a dispute whose webhook was lost. A dispute wins over a refund of the same subscription. Throws `GatewayRefused` when it cannot be read
+   * whole.
+   */
+  paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>>
   /**
    * Asks for the address of the customer's own page at the gateway, opened on a subscription, where the customer replaces the card and downloads
    * the invoices (task 17.7); the address holds for a short time, so it is asked for at each press and never kept. The service rests on nothing else

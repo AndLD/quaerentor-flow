@@ -1113,6 +1113,10 @@
         "name": "Eine Admin-Rolle vergeben oder entzogen",
         "tells": "Eine Rolle des Adminbereichs wurde vergeben oder entzogen."
       },
+      "subscriptions_repaired": {
+        "name": "Abos an den Stand des Zahlungsanbieters angeglichen",
+        "tells": "Der tägliche Abgleich mit dem Zahlungsanbieter hat Abos korrigiert, deren Webhook verloren ging, oder ein Abo gefunden, das nur eine Seite kennt."
+      },
       "runs_failing": {
         "name": "Läufe scheitern hintereinander",
         "tells": "Die geplanten Läufe eines Bots sind hintereinander gescheitert, und der Bot ist pausiert."
@@ -1460,6 +1464,9 @@
     "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat.",
     "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen.",
     "buyingClosed": "Der Kauf ist für Ihr Konto noch nicht offen.",
+    "trialUsed": "Dieses Konto hatte seine Testphase schon.",
+    "trialRunning": "Eine Testphase dieses Kontos läuft bereits.",
+    "trialCovered": "Dieses Konto hat Pro oder einen größeren Plan schon, eine Testphase brächte nichts.",
     "subscriptionExists": "Sie haben schon ein Abonnement: Ändern Sie stattdessen seinen Plan.",
     "subscriptionBusy": "Das Abonnement kann jetzt nicht geändert werden: Es endet, oder seine Verlängerung wird erneut versucht.",
     "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut.",
@@ -3583,7 +3590,8 @@
       "plan_prices": "Preise eines Tarifs geändert",
       "sales_request_delete": "Anfrage an den Vertrieb gelöscht",
       "user_plan_give": "Einem Nutzer einen Tarif kostenlos gegeben",
-      "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen"
+      "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen",
+      "billing_compare": "Abos eines Nutzers mit dem Zahlungsanbieter abgeglichen"
     }
   },
   "AdminPosts": {
@@ -3927,6 +3935,7 @@
     "sentParts": "{sent} von {total} Nachrichten gesendet",
     "openToResend": "Öffnen Sie den Lauf, um den Rest zu senden",
     "failedJobs": "{count, plural, one {# fehlgeschlagene Aufgabe} other {# fehlgeschlagene Aufgaben}}",
+    "subscriptionsRepaired": "Korrigiert: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsanbieter bekannt: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# weitere Domain wurde} other {# weitere Domains wurden}} am {day} gesperrt",
     "dataRequestReasons": {
       "not_https": "die Adresse ist nicht HTTPS",
@@ -3995,7 +4004,9 @@
         "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen",
         "payment_failed": "Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte",
         "plan_renewed": "Ihr Tarif wurde verlängert",
-        "plan_ended": "Ihr bezahlter Tarif ist beendet"
+        "plan_ended": "Ihr bezahlter Tarif ist beendet",
+        "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
+        "trial_last_day": "Ihre Testphase von Pro endet heute"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",
@@ -4034,6 +4045,7 @@
         "data_request_blocked": "Eine Datenabfrage wurde blockiert",
         "failed_sign_ins": "Viele fehlgeschlagene Anmeldungen bei einem Konto",
         "roles_changed": "Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen",
+        "subscriptions_repaired": "Abos wurden mit dem Zahlungsanbieter abgeglichen",
         "email_bounces": "Die Zahl der abgewiesenen E-Mails steigt",
         "backup_failed": "Eine Sicherung ist fehlgeschlagen",
         "domain_ending": "Die Domain läuft bald aus",
@@ -4506,6 +4518,16 @@
     "startFree": "Kostenlos starten",
     "choose": "{plan} wählen",
     "paid": "Vielen Dank. Ihr Plan beginnt, sobald der Zahlungsanbieter die Zahlung bestätigt, meist innerhalb einer Minute.",
+    "trial": {
+      "visitor": "Jedes Konto kann Pro einmal ohne Karte testen. Die Testphase beginnt mit einem Klick, sobald der Kauf geöffnet ist.",
+      "closed": "Eine Testphase von Pro für {length} ohne Karte kommt mit der Öffnung des Kaufs.",
+      "availableTitle": "Pro {length} lang testen",
+      "availableLead": "Es wird keine Karte verlangt. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
+      "start": "Testphase starten",
+      "starting": "Wird gestartet…",
+      "running": "Ihre Testphase von Pro läuft bis {time}. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
+      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine."
+    },
     "contactForm": {
       "form": "Vertrieb kontaktieren",
       "name": "Ihr Name",
@@ -4560,6 +4582,8 @@
       "ending": "Sie haben diesen Tarif gekündigt. Er gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
       "free": "Sie sind im Tarif Free. Er kostet nichts.",
       "notSubscription": "Ihr Tarif {plan} stammt nicht aus einem Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "trial": "Ihr Tarif {plan} ist eine Testphase, die bis {when} läuft. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "seePlans": "Tarife ansehen",
       "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet."
     },
@@ -6484,6 +6508,17 @@
   },
   "AdminBuying": {
     "title": "Der Schalter des Kaufs",
+    "trial": {
+      "title": "Die Testphase von Pro",
+      "lead": "Wie viele Tage die Testphase dauert, von {min} bis {max}. Es gilt für Testphasen, die nach dem Speichern beginnen; eine laufende behält ihr Ende.",
+      "days": "Tage",
+      "daysError": "Eine ganze Zahl von Tagen von {min} bis {max}.",
+      "neverChanged": "Noch nicht festgelegt: Eine Testphase dauert {days, plural, one {# Tag} other {# Tage}}.",
+      "changed": "Eine Testphase dauert {days, plural, one {# Tag} other {# Tage}}. Festgelegt von {who} am {when}.",
+      "someone": "jemand",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…"
+    },
     "lead": "Öffnen Sie den Kauf zuerst für ein Tag (der Inhaber und der Prüfer des Zahlungsanbieters), dann für alle.",
     "now": {
       "closed": "Der Kauf ist jetzt geschlossen.",

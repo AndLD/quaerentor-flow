@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common'
-import { alarmKindOf, AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
+import { ALARM_KINDS, alarmKindOf, AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
 import { type AuditedCall, auditedOf, requiredOf } from '../../src/access/index.js'
 import { AlarmSwitches } from '../../src/notifications/application/alarm-switches.js'
 import {
@@ -50,7 +50,7 @@ describe('the switches of the alarm chat, as the API`s routes (I-245)', () => {
     const admin = new AdminAlarmSwitchesController(all)
     const open = new AlarmSwitchesOffController(all)
 
-    expect((await admin.list()).switches).toHaveLength(22)
+    expect((await admin.list()).switches).toHaveLength(ALARM_KINDS.length)
     await expect(open.off()).resolves.toEqual({ off: [] })
     await expect(admin.set('runner_down', { enabled: false }, ADMIN)).resolves.toMatchObject({
       kind: 'runner_down',
