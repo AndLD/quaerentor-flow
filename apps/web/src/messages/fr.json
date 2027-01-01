@@ -844,7 +844,17 @@
     },
     "limitErrorBounded": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
     "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}",
-    "readerLink": "Lecteurs : ce compte dans le bot du service"
+    "readerLink": "Lecteurs : ce compte dans le bot du service",
+    "givePlan": {
+      "title": "Formule",
+      "lead": "Donne une formule à cet utilisateur à la main : la formule sur mesure d’un client, ou une formule payante gratuitement.",
+      "form": "La formule de l’utilisateur",
+      "plan": "Formule",
+      "note": "Les limites relevées pour cet utilisateur restent telles quelles et se règlent dans la carte des limites.",
+      "give": "Donner la formule",
+      "giving": "Envoi…",
+      "given": "C’est fait. L’utilisateur a maintenant cette formule."
+    }
   },
   "AdminBots": {
     "search": "Recherche",
@@ -3527,7 +3537,9 @@
       "alarm_switch_set": "Type de message du chat d’alarme activé ou désactivé",
       "plan_change": "Nom ou visibilité d’une formule modifié",
       "plan_order": "Ordre des formules modifié",
-      "plan_prices": "Prix d’une formule modifiés"
+      "plan_prices": "Prix d’une formule modifiés",
+      "sales_request_delete": "Demande de l’équipe commerciale supprimée",
+      "user_plan_give": "Formule donnée à un utilisateur à la main"
     }
   },
   "AdminPosts": {
@@ -4433,7 +4445,19 @@
     "price": "{month} par mois ou {year} par an",
     "startFree": "Commencer gratuitement",
     "choose": "Choisir {plan}",
-    "contact": "Le contact avec l’équipe commerciale arrive avec les paiements."
+    "contactForm": {
+      "form": "Contacter l’équipe commerciale",
+      "name": "Votre nom",
+      "email": "E-mail",
+      "message": "De quoi avez-vous besoin ?",
+      "hint": "Jusqu’à {max} caractères. Le texte sert seulement à vous répondre, puis il est supprimé.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": "Merci. Nous écrirons à l’adresse e-mail indiquée.",
+      "nameError": "Un nom de 1 à {max} caractères.",
+      "emailError": "Une adresse e-mail, comme nom@exemple.org.",
+      "messageError": "Un message de 1 à {max} caractères."
+    }
   },
   "Checkout": {
     "title": "Paiement",
@@ -6312,6 +6336,15 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. Les nouveaux abonnements de {name} paient ces prix.",
       "error": "Un montant en dollars de 1 à {max}."
+    },
+    "customLead": "La formule convenue avec chaque client : elle n’a pas de prix, et sa carte, avec le formulaire de contact, n’est sur le site que tant que vous l’affichez.",
+    "customNoPrice": "La formule « Contacter l’équipe commerciale » n’a pas de prix : elle est convenue avec chaque client et donnée depuis la page du client.",
+    "requests": {
+      "title": "Demandes de l’équipe commerciale",
+      "lead": "Ce que les visiteurs ont écrit dans le formulaire, les plus anciennes d’abord. Répondez par e-mail, donnez la formule au client sur sa page, puis supprimez la demande : rien n’est gardé plus longtemps que nécessaire.",
+      "none": "Aucune demande n’attend de réponse.",
+      "delete": "Supprimer",
+      "deleteFor": "Supprimer la demande de {name}"
     }
   }
 }

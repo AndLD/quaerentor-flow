@@ -35,6 +35,8 @@ const SAME_AS_ENGLISH = new Set([
   'Site.footer',
   'AdminUsers.plan',
   'AdminDefaults.plans.plan',
+  'AdminUsers.givePlan.title',
+  'AdminUsers.givePlan.plan',
   'AdminMaintenance.status',
   'AdminEmails.columns.status',
   'AdminEmails.statusLabel',

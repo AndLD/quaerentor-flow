@@ -77,7 +77,7 @@ describe("the API's plans and prices (task 17.2)", () => {
     await drop()
   })
 
-  it('shows everyone the three plans with their limits and prices, in order, and the list is never cached', async () => {
+  it('shows everyone the three plans that are shown with their limits and prices, in order, and the list is never cached', async () => {
     const answer = await call(null, 'GET', '/plans')
 
     expect(answer.status).toBe(200)
@@ -98,10 +98,12 @@ describe("the API's plans and prices (task 17.2)", () => {
       expect((await call(user, 'GET', '/admin/plans')).status).toBe(403)
       expect((await call(user, 'PUT', '/admin/plans/plus', { name: 'X', visible: true })).status).toBe(403)
       expect((await call(user, 'PUT', '/admin/plans/plus/prices', { monthCents: 1, yearCents: 1 })).status).toBe(403)
-      expect((await call(user, 'PUT', '/admin/plans-order', { ids: ['pro', 'plus', 'free'] })).status).toBe(403)
+      expect((await call(user, 'PUT', '/admin/plans-order', { ids: ['pro', 'plus', 'free', 'custom'] })).status).toBe(
+        403
+      )
     }
     expect((await call(null, 'GET', '/admin/plans')).status).toBe(401)
-    expect((await adminPlans(OWNER)).map(({ name }) => name)).toEqual(['Free', 'Plus', 'Pro'])
+    expect((await adminPlans(OWNER)).map(({ name }) => name)).toEqual(['Free', 'Plus', 'Pro', 'Contact sales'])
   })
 
   it('reads the catalog for the admin with the limits, the current prices and whether the plan is paid for', async () => {
@@ -110,7 +112,8 @@ describe("the API's plans and prices (task 17.2)", () => {
     expect(plans.map(({ id, paid, position }) => [id, paid, position])).toEqual([
       ['free', false, 1],
       ['plus', true, 2],
-      ['pro', true, 3]
+      ['pro', true, 3],
+      ['custom', false, 4]
     ])
     expect(plans[1]?.prices.month).toMatchObject({ amountCents: 300, currency: 'USD', atGateway: false })
     expect(plans[0]?.prices).toEqual({ month: null, year: null })
@@ -122,7 +125,7 @@ describe("the API's plans and prices (task 17.2)", () => {
     expect(changed.status).toBe(200)
     expect(changed.body).toMatchObject({ plan: { id: 'pro', name: 'Professional', visible: false } })
     expect(await publicIds()).toEqual(['free', 'plus'])
-    expect((await adminPlans(MANAGER)).map(({ id }) => id)).toEqual(['free', 'plus', 'pro'])
+    expect((await adminPlans(MANAGER)).map(({ id }) => id)).toEqual(['free', 'plus', 'pro', 'custom'])
     const log = auditListSchema.parse(
       (await call(OWNER, 'POST', '/admin/audit/search', { action: AUDIT_ACTION.PlanChange, target: 'pro' })).body
     )
@@ -149,20 +152,20 @@ describe("the API's plans and prices (task 17.2)", () => {
   })
 
   it('puts the plans in a new order, refuses a list that does not name each plan once, and the website follows', async () => {
-    const reordered = await call(MANAGER, 'PUT', '/admin/plans-order', { ids: ['free', 'pro', 'plus'] })
+    const reordered = await call(MANAGER, 'PUT', '/admin/plans-order', { ids: ['free', 'pro', 'plus', 'custom'] })
 
     expect(reordered.status).toBe(200)
     expect(await publicIds()).toEqual(['free', 'pro', 'plus'])
     for (const ids of [
-      ['free', 'pro'],
-      ['free', 'free', 'pro'],
-      ['free', 'pro', 'gone']
+      ['free', 'pro', 'custom'],
+      ['free', 'free', 'pro', 'custom'],
+      ['free', 'pro', 'gone', 'custom']
     ]) {
       expect((await call(MANAGER, 'PUT', '/admin/plans-order', { ids })).status).toBe(409)
     }
     expect((await call(MANAGER, 'PUT', '/admin/plans-order', { ids: [] })).status).toBe(400)
     expect(await publicIds()).toEqual(['free', 'pro', 'plus'])
-    await call(MANAGER, 'PUT', '/admin/plans-order', { ids: ['free', 'plus', 'pro'] })
+    await call(MANAGER, 'PUT', '/admin/plans-order', { ids: ['free', 'plus', 'pro', 'custom'] })
     const log = auditListSchema.parse(
       (await call(OWNER, 'POST', '/admin/audit/search', { action: AUDIT_ACTION.PlanOrder })).body
     )

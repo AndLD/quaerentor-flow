@@ -8,10 +8,15 @@ import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/inde
 import { savePlanLimits } from '../service-defaults/index.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
+import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
+import { USER_PLANS, UserPlans } from './application/user-plans.js'
 import { NoPaymentGateway } from './infrastructure/no-payment-gateway.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
+import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
+import { PrismaUserPlanStore } from './infrastructure/prisma-user-plan-store.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
+import { SalesAdminController } from './interfaces/sales-admin.controller.js'
 
 /** The catalog of the plans over a store and a gateway (task 17.2). */
 export const createPlanCatalog = (
@@ -35,15 +40,27 @@ export const createPlanCatalog = (
  */
 @Module({
   imports: [AccountsModule, PlansModule],
-  controllers: [PublicPlansController, AdminPlansController],
+  controllers: [PublicPlansController, AdminPlansController, SalesAdminController],
   providers: [
     { provide: PAYMENT_GATEWAY, useFactory: (): PaymentGateway => new NoPaymentGateway() },
     {
       provide: PLAN_CATALOG,
       useFactory: createPlanCatalog,
       inject: [DATABASE, USER_LIMITS, PAYMENT_GATEWAY, CLOCK]
+    },
+    {
+      provide: SALES_REQUESTS,
+      useFactory: (database: Database, clock: Clock): SalesRequests =>
+        new SalesRequests(new PrismaSalesRequestStore(database), clock, randomUUID),
+      inject: [DATABASE, CLOCK]
+    },
+    {
+      provide: USER_PLANS,
+      useFactory: (database: Database, catalog: PlanCatalog): UserPlans =>
+        new UserPlans(new PrismaUserPlanStore(database), catalog),
+      inject: [DATABASE, PLAN_CATALOG]
     }
   ],
-  exports: [PLAN_CATALOG, PAYMENT_GATEWAY]
+  exports: [PLAN_CATALOG, PAYMENT_GATEWAY, SALES_REQUESTS, USER_PLANS]
 })
 export class BillingModule {}

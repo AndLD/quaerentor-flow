@@ -121,7 +121,11 @@ export const AUDIT_ACTION = {
   /** The order of the plans was changed (task 17.2). */
   PlanOrder: 'plan.order',
   /** The prices of a plan were changed: a new price for each period that changed (task 17.2). */
-  PlanPrices: 'plan.prices'
+  PlanPrices: 'plan.prices',
+  /** A request of the form "Contact sales" was deleted: the entry names no word of it (task 17.10). */
+  SalesRequestDelete: 'sales_request.delete',
+  /** A user was given a plan by hand, a custom one or another (task 17.10). */
+  UserPlanGive: 'user.plan_give'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -164,7 +168,9 @@ export const AUDIT_TARGET = {
   /** A kind of message of the alarm chat, by its name (I-245). */
   AlarmSwitch: 'alarm_switch',
   /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
-  Plan: 'plan'
+  Plan: 'plan',
+  /** A request of the form "Contact sales", by its id (task 17.10). */
+  SalesRequest: 'sales_request'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

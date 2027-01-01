@@ -12,6 +12,7 @@ export {
   type BotShapeLimit,
   DEFAULT_PLAN,
   isLimitValue,
+  isPricedPlan,
   isPaidPlan,
   LIMIT,
   type LimitName,

@@ -10,6 +10,7 @@ export {
   AddressLimitGuard,
   addressLimitsOf,
   DEFAULT_ADDRESS_LIMITS,
+  DEFAULT_SUBMISSIONS_PER_MINUTE,
   LIMIT_KIND,
   LimitedByAddress,
   MAX_ADDRESSES,

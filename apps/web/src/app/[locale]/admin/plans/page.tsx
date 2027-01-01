@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { PlansPanel } from '@/components/admin/plans-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readAdminPlans } from '@/lib/admin/read-admin'
+import { readAdminPlans, readSalesRequests } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -21,11 +21,11 @@ export default async function PlansPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/plans'))
   const timeZone = await adminTimeZone(locale)
-  const { plans } = await readAdminPlans()
+  const [{ plans }, { requests }] = await Promise.all([readAdminPlans(), readSalesRequests()])
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <PlansTitle />
-      <PlansPanel initial={plans} timeZone={timeZone} />
+      <PlansPanel initial={plans} requests={requests} timeZone={timeZone} />
     </div>
   )
 }
