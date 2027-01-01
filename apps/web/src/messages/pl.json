@@ -6622,7 +6622,7 @@
     "subscriptionTitle": "Twoja subskrypcja testowa",
     "subscriptionLead": "Zmień ją, anuluj na koniec okresu albo wyślij to, czego karta testowa nie wywoła.",
     "field": {
-      "plan": "Plan",
+      "plan": "Rodzaj planu",
       "state": "Stan",
       "periodEnd": "Opłacono do",
       "next": "Potem"
@@ -6661,7 +6661,7 @@
     },
     "payload": "Co wysłał sklep",
     "plans": {
-      "free": "Free",
+      "free": "Darmowy",
       "plus": "Plus",
       "pro": "Pro",
       "custom": "Indywidualny"

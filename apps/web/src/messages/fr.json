@@ -6661,7 +6661,7 @@
     },
     "payload": "Ce que la boutique a envoyé",
     "plans": {
-      "free": "Free",
+      "free": "Gratuit",
       "plus": "Plus",
       "pro": "Pro",
       "custom": "Sur mesure"
