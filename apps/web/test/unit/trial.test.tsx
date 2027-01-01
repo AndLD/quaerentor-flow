@@ -6,6 +6,7 @@ import { PlansPage } from '../../src/components/plans/plans-page'
 import { LOCALES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { json, refusal, stubApi } from './api-stub'
+import { readMyTrial } from '../../src/lib/billing/read-trial'
 import { renderIn } from './render'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
@@ -87,6 +88,33 @@ describe('the trial on the plans page (task 17.4)', () => {
     expect(screen.getByTestId('trial-running')).toHaveTextContent('GMT+2')
   })
 
+  it('shows nothing of a running trial that has no end, and keeps the button off while it starts', async () => {
+    const { unmount } = renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Running)} />)
+    expect(screen.queryByTestId('trial-running')).not.toBeInTheDocument()
+    unmount()
+
+    let answer: (response: Response) => void = () => undefined
+    stubApi({ 'POST /api/billing/trial': () => new Promise<Response>((resolve) => (answer = resolve)) })
+    renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Available)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button')).toBeDisabled()
+    })
+    answer(json(trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z')))
+    await waitFor(() => {
+      expect(mockRouter.refresh).toHaveBeenCalled()
+    })
+  })
+
+  it('is read of the API for the person, and an API that does not answer is an error and no guess', async () => {
+    stubApi({ 'GET /api/billing/trial': () => json(trial(TRIAL_STATE.Available)) })
+    expect(await readMyTrial()).toEqual(trial(TRIAL_STATE.Available))
+
+    stubApi({ 'GET /api/billing/trial': () => json({}, 500) })
+    await expect(readMyTrial()).rejects.toThrow('500')
+  })
+
   it('is said in every language, with no word left as a key', () => {
     for (const locale of LOCALES) {
       const { trial: words } = messages[locale].Plans
@@ -114,6 +142,37 @@ describe('the length of the trial in the admin area (task 17.4)', () => {
       expect(screen.getByTestId('trial-changed')).toHaveTextContent('A trial lasts 14 days. Set by root@example.com')
     })
     expect(asked[0]).toMatchObject({ method: 'PUT', path: '/api/admin/billing/trial', body: { days: 14 } })
+  })
+
+  it('shows who set the length and when, and says so of an admin who has no email', () => {
+    const { unmount } = renderIn(
+      'en',
+      <TrialPanel
+        initial={{ days: 3, changedAt: '2027-01-10T12:00:00.000Z', changedBy: { id: 'a', email: null } }}
+        timeZone="UTC"
+      />
+    )
+    expect(screen.getByTestId('trial-changed')).toHaveTextContent('A trial lasts 3 days. Set by someone')
+    unmount()
+
+    renderIn(
+      'en',
+      <TrialPanel
+        initial={{ days: 3, changedAt: '2027-01-10T12:00:00.000Z', changedBy: { id: 'a', email: 'root@example.com' } }}
+        timeZone="UTC"
+      />
+    )
+    expect(screen.getByTestId('trial-changed')).toHaveTextContent('Set by root@example.com')
+  })
+
+  it('says what the API refused with when the length is not saved', async () => {
+    stubApi({ 'PUT /api/admin/billing/trial': () => refusal(API_ERROR_CODE.PermissionMissing, 403) })
+    renderIn('en', <TrialPanel initial={SETTING} timeZone="UTC" />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByTestId('trial-changed')).toHaveTextContent('Not set yet')
   })
 
   it.each(['0', '91', '', '2.5'])('sends nothing for %j days, and says what the length may be', (days) => {
