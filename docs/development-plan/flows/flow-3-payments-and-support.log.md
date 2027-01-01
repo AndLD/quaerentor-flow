@@ -331,3 +331,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decisions of the worker (D1):** a payment below $1.00 is cut at $1.00 and not refused; no plan change while a promo discount lasts; two paid checkouts of one user with one code count two uses; the limit on guessing is in the memory of the API alone
 - **Not verified:** a payment with a code at the gateway's test store; the shapes of its discount calls are from its documentation. The questions are in the log of 17.3 and go to the owner's test payments
 - **Next:** 17.15 (built and reviewed) pushes first, 17.8 fills the place of the discount and pushes after it; then 17.14 and the cut
+
+### 2027-01-02 00:58 — step 3 started
+- **Unit:** 17.14, before its need 17.15 is merged: stacked on the local branch of 17.15, which is built and reviewed · production gets the settings of the test mode alone at the cut, and the live ones stay unset
