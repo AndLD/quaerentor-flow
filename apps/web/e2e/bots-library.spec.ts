@@ -631,10 +631,13 @@ for (const language of LANGUAGES) {
       const crowded = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': mine } })
       const page = await crowded.newPage()
       let refusal: Awaited<ReturnType<typeof page.request.post>> | undefined
-      // The API of these specs lets 300 openings of pages a minute in
-      for (let opened = 0; opened < 1000 && refusal === undefined; opened++) {
-        const answer = await page.request.post('/api/bots-library/search', { data: {} })
-        if (answer.status() === 429) refusal = answer
+      // The API of these specs lets 300 openings of pages in a sliding minute in. They are asked in batches that go together, so that the 300 come within
+      // the minute whatever the speed of one answer is: one after the other, a machine that answers in more than 200 ms never reaches the limit
+      for (let batch = 0; batch < 20 && refusal === undefined; batch++) {
+        const answers = await Promise.all(
+          Array.from({ length: 50 }, () => page.request.post('/api/bots-library/search', { data: {} }))
+        )
+        refusal = answers.find((answer) => answer.status() === 429)
       }
       expect(refusal?.headers()['retry-after']).toMatch(/^[1-9]\d*$/)
       expect(((await refusal?.json()) as { code: string }).code).toBe('too_many_attempts')
