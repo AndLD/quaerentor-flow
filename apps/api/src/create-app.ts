@@ -34,7 +34,9 @@ export async function createApp(
   options: Pick<NestApplicationOptions, 'logger'>,
   services: ApiServices
 ): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule.register(services), options)
+  // The raw body of each request is kept beside the parsed one: the payment gateway's signature is checked on it (task 17.3)
+  const settings: Pick<NestApplicationOptions, 'logger' | 'rawBody'> = { ...options, rawBody: true }
+  const app = await NestFactory.create(AppModule.register(services), settings)
   configureApp(app)
   app.use(requestLog(services.log))
   return app

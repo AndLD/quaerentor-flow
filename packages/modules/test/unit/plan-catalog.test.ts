@@ -24,7 +24,7 @@ const AT = new Date('2027-01-09T10:00:00Z')
 const ADMIN = '00000000-0000-4000-8000-0000000000aa'
 
 /** A gateway that records what it is asked and answers with its own ids, or refuses. */
-class RecordingGateway implements PaymentGateway {
+class RecordingGateway implements Pick<PaymentGateway, 'makePrice'> {
   readonly asked: PriceToMake[] = []
   refuse = false
 
@@ -35,7 +35,7 @@ class RecordingGateway implements PaymentGateway {
   }
 }
 
-function setup(gateway: PaymentGateway = new RecordingGateway()): {
+function setup(gateway: Pick<PaymentGateway, 'makePrice'> = new RecordingGateway()): {
   catalog: PlanCatalog
   store: MemoryCatalog
   saved: { plan: string; limits: unknown }[]

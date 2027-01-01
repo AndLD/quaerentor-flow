@@ -1,0 +1,263 @@
+import { createHmac, randomUUID } from 'node:crypto'
+
+// A stand-in for Creem's REST API and its webhooks, for the tests of the adapter.
+//
+// NOT RECORDED: every shape here is taken from Creem's documentation (docs.creem.io, "Webhooks", "Create checkout", "Upgrade subscription",
+// "Cancel subscription", "Get subscription", "Search products", read on 2027-01-01), not from a call of the test store. They are replaced by the
+// payloads that the test payments of 17.1 record, once the owner has made them (the log of 17.3 lists what waits for them).
+
+/** The products of the test store, by their keys, as 17.1 made them (`deploy/creem/creem.catalog.json`). */
+export const CREEM_PRODUCTS = [
+  { id: 'prod_plus_monthly', external_id: 'plus-monthly', price: 300, billing_period: 'every-month' },
+  { id: 'prod_plus_yearly', external_id: 'plus-yearly', price: 1800, billing_period: 'every-year' },
+  { id: 'prod_pro_monthly', external_id: 'pro-monthly', price: 700, billing_period: 'every-month' },
+  { id: 'prod_pro_yearly', external_id: 'pro-yearly', price: 4200, billing_period: 'every-year' }
+].map((product) => ({
+  ...product,
+  object: 'product',
+  currency: 'USD',
+  billing_type: 'recurring',
+  status: 'active',
+  tax_mode: 'inclusive',
+  mode: 'test'
+}))
+
+type Product = (typeof CREEM_PRODUCTS)[number]
+
+interface Subscription {
+  id: string
+  object: 'subscription'
+  status: string
+  product: Product
+  customer: { id: string; object: 'customer'; email: string; mode: 'test' }
+  current_period_start_date: string
+  current_period_end_date: string
+  canceled_at: string | null
+  metadata: Record<string, unknown>
+  mode: 'test'
+}
+
+interface Checkout {
+  id: string
+  request_id: string
+  product: Product
+  email: string
+  metadata: Record<string, unknown>
+}
+
+/** The kinds of Creem's events that the stub sends, by the service's kind of each (record 0009). */
+export const CREEM_EVENT_OF = {
+  paid: 'subscription.paid',
+  paymentFailed: 'subscription.past_due',
+  cancelled: 'subscription.scheduled_cancel',
+  ended: 'subscription.canceled',
+  refunded: 'refund.created',
+  disputed: 'dispute.created',
+  updated: 'subscription.update'
+} as const
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** A call of the stub to the service, as Creem signs it. */
+export interface CreemDelivery {
+  readonly body: Buffer
+  readonly headers: Readonly<Record<string, string>>
+  readonly eventId: string
+}
+
+/** Creem's API in memory: the products of the test store, the checkouts, the subscriptions, and the signed events of each. */
+export class CreemStub {
+  readonly calls: { method: string; path: string; body: unknown }[] = []
+  readonly checkouts = new Map<string, Checkout>()
+  readonly subscriptions = new Map<string, Subscription>()
+  /** A status and a message that the next call is answered with, instead of its answer. */
+  failNext: { status: number; message: string } | null = null
+
+  constructor(
+    readonly secret: string,
+    private readonly now: () => Date = () => new Date()
+  ) {}
+
+  /** The stub as `fetch`, for the adapter. */
+  readonly send = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
+    const method = init?.method ?? 'GET'
+    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    this.calls.push({ method, path: `${url.pathname}${url.search}`, body })
+    if (new Headers(init?.headers).get('x-api-key') === null) return Promise.resolve(answer(403, { message: 'No key' }))
+    if (this.failNext !== null) {
+      const { status, message } = this.failNext
+      this.failNext = null
+      return Promise.resolve(answer(status, { message }))
+    }
+    return Promise.resolve(this.route(method, url, body as Record<string, unknown>))
+  }
+
+  private route(method: string, url: URL, body: Record<string, unknown>): Response {
+    if (method === 'GET' && url.pathname === '/v1/products/search') {
+      const key = url.searchParams.get('external_id')
+      return answer(200, {
+        items: CREEM_PRODUCTS.filter((product) => key === null || product.external_id === key),
+        pagination: { total_records: 4, total_pages: 1, current_page: 1, next_page: null, prev_page: null }
+      })
+    }
+    if (method === 'POST' && url.pathname === '/v1/checkouts') {
+      const product = CREEM_PRODUCTS.find(({ id }) => id === body['product_id'])
+      if (product === undefined) return answer(404, { message: 'Product not found' })
+      const id = `ch_${randomUUID()}`
+      const customer = body['customer'] as { email: string }
+      this.checkouts.set(id, {
+        id,
+        request_id: String(body['request_id']),
+        product,
+        email: customer.email,
+        metadata: body['metadata'] as Record<string, unknown>
+      })
+      return answer(200, {
+        id,
+        object: 'checkout',
+        mode: 'test',
+        status: 'pending',
+        request_id: body['request_id'],
+        product,
+        checkout_url: `https://creem.io/test/checkout/${product.id}/${id}`,
+        success_url: body['success_url'],
+        metadata: body['metadata']
+      })
+    }
+    const change = /^\/v1\/subscriptions\/([^/]+)\/(upgrade|cancel)$/.exec(url.pathname)
+    if (method === 'POST' && change !== null) {
+      const subscription = this.subscriptions.get(decodeURIComponent(change[1] ?? ''))
+      if (subscription === undefined) return answer(404, { message: 'Subscription not found' })
+      if (change[2] === 'upgrade') {
+        const product = CREEM_PRODUCTS.find(({ id }) => id === body['product_id'])
+        if (product === undefined) return answer(404, { message: 'Product not found' })
+        subscription.product = product
+      } else if (subscription.status !== 'canceled') {
+        subscription.status = body['mode'] === 'immediate' ? 'canceled' : 'scheduled_cancel'
+        subscription.canceled_at = this.now().toISOString()
+      }
+      return answer(200, subscription)
+    }
+    if (method === 'GET' && url.pathname === '/v1/subscriptions') {
+      const subscription = this.subscriptions.get(url.searchParams.get('subscription_id') ?? '')
+      return subscription === undefined ? answer(404, { message: 'Subscription not found' }) : answer(200, subscription)
+    }
+    return answer(404, { message: 'Not found' })
+  }
+
+  /** The buyer pays a checkout: its subscription is made, and the stub answers `checkout.completed` as the documentation shows it. */
+  pay(checkoutId: string): CreemDelivery {
+    const checkout =
+      this.checkouts.get(checkoutId) ?? [...this.checkouts.values()].find((each) => each.request_id === checkoutId)
+    if (checkout === undefined) throw new Error(`No checkout ${checkoutId}`)
+    const now = this.now()
+    const days = checkout.product.billing_period === 'every-year' ? 365 : 30
+    const subscription: Subscription = {
+      id: `sub_${randomUUID()}`,
+      object: 'subscription',
+      status: 'active',
+      product: checkout.product,
+      customer: { id: `cust_${checkout.email}`, object: 'customer', email: checkout.email, mode: 'test' },
+      current_period_start_date: now.toISOString(),
+      current_period_end_date: new Date(now.getTime() + days * DAY_MS).toISOString(),
+      canceled_at: null,
+      metadata: checkout.metadata,
+      mode: 'test'
+    }
+    this.subscriptions.set(subscription.id, subscription)
+    return this.deliver('checkout.completed', {
+      id: checkout.id,
+      object: 'checkout',
+      request_id: checkout.request_id,
+      order: {
+        id: `ord_${randomUUID()}`,
+        object: 'order',
+        amount: checkout.product.price,
+        currency: 'USD',
+        status: 'paid'
+      },
+      product: checkout.product,
+      units: 1,
+      customer: subscription.customer,
+      subscription: { ...subscription, product: checkout.product.id, customer: subscription.customer.id },
+      custom_fields: [],
+      status: 'completed',
+      metadata: checkout.metadata,
+      mode: 'test'
+    })
+  }
+
+  /** The subscription made from a checkout of the service, by the service's id of the checkout. */
+  subscriptionOf(checkoutId: string): Subscription | undefined {
+    return [...this.subscriptions.values()].find((each) => each.metadata['checkoutId'] === checkoutId)
+  }
+
+  /**
+   * What happens next to a subscription, as the documentation shows each event: a payment renews it for a period, a failure leaves it past due,
+   * and a refund and a dispute carry it inside their own object. `at` backdates the event, for the tests of the order.
+   */
+  happen(subscriptionId: string, eventType: string, at?: Date): CreemDelivery {
+    const subscription = this.subscriptions.get(subscriptionId)
+    if (subscription === undefined) throw new Error(`No subscription ${subscriptionId}`)
+    const status = STATUS_AFTER[eventType]
+    if (status !== undefined) subscription.status = status
+    if (eventType === 'subscription.paid') {
+      const days = subscription.product.billing_period === 'every-year' ? 365 : 30
+      subscription.current_period_start_date = subscription.current_period_end_date
+      subscription.current_period_end_date = new Date(
+        new Date(subscription.current_period_end_date).getTime() + days * DAY_MS
+      ).toISOString()
+    }
+    if (eventType === 'refund.created' || eventType === 'dispute.created') {
+      const transaction = { id: `tran_${randomUUID()}`, object: 'transaction', subscription: subscription.id }
+      return this.deliver(
+        eventType,
+        {
+          id: `${eventType === 'refund.created' ? 'ref' : 'disp'}_${randomUUID()}`,
+          object: eventType === 'refund.created' ? 'refund' : 'dispute',
+          ...(eventType === 'refund.created'
+            ? {
+                status: 'succeeded',
+                refund_amount: subscription.product.price,
+                refund_currency: 'USD',
+                reason: 'requested_by_customer'
+              }
+            : { amount: subscription.product.price, currency: 'USD' }),
+          transaction,
+          subscription,
+          checkout: { id: 'ch_any', object: 'checkout', metadata: subscription.metadata },
+          customer: subscription.customer,
+          created_at: (at ?? this.now()).getTime(),
+          mode: 'test'
+        },
+        at
+      )
+    }
+    return this.deliver(eventType, { ...subscription }, at)
+  }
+
+  private deliver(eventType: string, object: Record<string, unknown>, at?: Date): CreemDelivery {
+    const eventId = `evt_${randomUUID()}`
+    const body = Buffer.from(
+      JSON.stringify({ id: eventId, eventType, created_at: (at ?? this.now()).getTime(), object })
+    )
+    return { body, headers: { 'creem-signature': this.sign(body) }, eventId }
+  }
+
+  sign(body: Buffer): string {
+    return createHmac('sha256', this.secret).update(body).digest('hex')
+  }
+}
+
+const STATUS_AFTER: Readonly<Record<string, string>> = {
+  'subscription.paid': 'active',
+  'subscription.past_due': 'past_due',
+  'subscription.scheduled_cancel': 'scheduled_cancel',
+  'subscription.canceled': 'canceled',
+  'subscription.unpaid': 'unpaid'
+}
+
+function answer(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+}

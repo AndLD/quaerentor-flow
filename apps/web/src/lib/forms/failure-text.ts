@@ -139,6 +139,10 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.FetchingChanged]: 'fetchingChanged',
   [API_ERROR_CODE.FetchingUnread]: 'fetchingUnread',
   [API_ERROR_CODE.FetchingBusy]: 'fetchingBusy',
+  [API_ERROR_CODE.BuyingClosed]: 'buyingClosed',
+  [API_ERROR_CODE.SubscriptionExists]: 'subscriptionExists',
+  [API_ERROR_CODE.SubscriptionBusy]: 'subscriptionBusy',
+  [API_ERROR_CODE.GatewayRefused]: 'gatewayRefused',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }

@@ -64,9 +64,10 @@ function PlanAction({ plan, name }: { plan: LandingPlan; name: string }): JSX.El
 /**
  * The plans page: the plans an admin shows, in the order an admin set, each with its limits and its prices as the API lists them (tasks 14.7 and 17.2). The
  * card "Contact sales" is one of them only while an admin shows it, and has a form in place of limits and prices (task 17.10). The built-in plans have their
- * words in every language; a plan that is not one of them has the name an admin gave it.
+ * words in every language; a plan that is not one of them has the name an admin gave it. A buyer whom the gateway sent back after paying is told that the plan follows
+ * (task 17.3).
  */
-export function PlansPage({ plans }: { plans: Plans }): JSX.Element {
+export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolean }): JSX.Element {
   const t = useTranslations('Plans')
   const names = useTranslations('Landing.plans')
   const cards: readonly { id: string; plan: Plan }[] = plans.plans.map((plan) => ({ id: plan.id, plan }))
@@ -76,6 +77,11 @@ export function PlansPage({ plans }: { plans: Plans }): JSX.Element {
         <h1 className="text-3xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('lead')}</p>
       </div>
+      {paid && (
+        <p role="status" data-testid="checkout-done" className="rounded-lg border p-4">
+          {t('paid')}
+        </p>
+      )}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ id, plan }) => {
           const known = LANDING_PLANS.some((each) => each === id)

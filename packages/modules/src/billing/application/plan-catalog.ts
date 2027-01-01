@@ -104,7 +104,7 @@ const adminPriceOf = (price: StoredPrice | null): AdminPrice | null =>
 export class PlanCatalog {
   constructor(
     private readonly store: CatalogStore,
-    private readonly gateway: PaymentGateway,
+    private readonly gateway: Pick<PaymentGateway, 'makePrice'>,
     private readonly limits: PlanLimitsReader,
     private readonly clock: Clock,
     private readonly newId: () => string,

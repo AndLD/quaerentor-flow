@@ -31,12 +31,20 @@ export interface DeletionIdentity {
   readonly cipher: TokenCipher
 }
 
+/**
+ * What the deletion asks of the subscriptions (task 17.3): each one the user holds is cancelled at the gateway at once, so that no renewal is
+ * charged after; it throws when the gateway refuses, and the deletion is then not asked.
+ */
+export interface DeletionSubscriptions {
+  endForDeletion(userId: string): Promise<void>
+}
+
 /** What the deletion asks of the sessions. */
 export type DeletionSessions = Pick<Sessions, 'accessTokenOf' | 'refreshTokenOf' | 'endAll'>
 
 /**
- * The deletion of an account, asked and cancelled (task 12.18). Asking pauses the bots, keeps the deletion and ends the sessions, in this
- * order, each step safe to do again, so that a failure in the middle leaves a state that asking again completes. Throws an
+ * The deletion of an account, asked and cancelled (task 12.18). Asking cancels the subscriptions at once (17.3), pauses the bots, keeps the
+ * deletion and ends the sessions, in this order, each step safe to do again, so that a failure in the middle leaves a state that asking again completes. Throws an
  * `IdentityRefused`, an `IdentityUnavailable` or a `SessionEnded`.
  */
 export class AccountDeletions {
@@ -46,7 +54,8 @@ export class AccountDeletions {
     private readonly sessions: DeletionSessions,
     private readonly identity: DeletionIdentity,
     private readonly clock: Clock,
-    private readonly warnings: Warnings
+    private readonly warnings: Warnings,
+    private readonly subscriptions: DeletionSubscriptions
   ) {}
 
   /**
@@ -56,6 +65,7 @@ export class AccountDeletions {
    */
   async request({ user, secret }: DeletionCaller, password: string | undefined): Promise<Date> {
     await this.proveOwner(user, secret, password)
+    await this.subscriptions.endForDeletion(user.id)
     await this.pauseBots(user)
     const own = await this.sessions.refreshTokenOf(secret)
     const requestedAt = this.clock.now()

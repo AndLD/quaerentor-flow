@@ -22,7 +22,7 @@ const NUMBERS: PlanLimits = {
 }
 const ADMIN = { id: '00000000-0000-4000-8000-0000000000aa' } as User
 
-function controllers(gateway: PaymentGateway = { makePrice: () => Promise.resolve(null) }): {
+function controllers(gateway: Pick<PaymentGateway, 'makePrice'> = { makePrice: () => Promise.resolve(null) }): {
   admin: AdminPlansController
   open: PublicPlansController
   saved: unknown[]

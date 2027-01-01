@@ -7,6 +7,7 @@ import { deletionTokenPlace, openedToken } from '../../../src/account-data/appli
 import { AccountDataController } from '../../../src/account-data/interfaces/account-data.controller.js'
 import { AccountErasureConsumer } from '../../../src/account-data/interfaces/account-erasure.consumer.js'
 import { IDENTITY_REFUSAL, IdentityRefused } from '../../../src/accounts/application/identity-provider.js'
+import { GatewayRefused } from '../../../src/billing/index.js'
 import { USER_DEFAULTS, type User } from '../../../src/accounts/domain/user.js'
 import { accountAnswerOf } from '../../../src/accounts/interfaces/account-answer.js'
 import { InMemoryJobQueue } from '../../../src/queue/index.js'
@@ -89,6 +90,16 @@ describe('the routes of the data of an account', () => {
     await expect(
       controller.request(ann, { headers: {} }, {}, { setHeader: (_name, value) => void cookies.push(String(value)) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'current_password_refused' } })
+    expect(cookies).toEqual([])
+  })
+
+  it('answer a refusal of the gateway to cancel the subscription as 502, and set no cookie (task 17.3)', async () => {
+    const { controller } = routesOf(() => Promise.reject(new GatewayRefused('down')))
+    const cookies: string[] = []
+
+    await expect(
+      controller.request(ann, { headers: {} }, {}, { setHeader: (_name, value) => void cookies.push(String(value)) })
+    ).rejects.toMatchObject({ status: 502, response: { code: 'gateway_refused' } })
     expect(cookies).toEqual([])
   })
 

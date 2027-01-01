@@ -1,19 +1,26 @@
 import { PLAN_PERIOD } from '@quaerentor/contracts'
 import {
   BillingModule,
+  BUYING_SWITCH,
+  BuyingSwitch,
+  createBuyingSwitch,
   createPlanCatalog,
+  createSubscriptions,
   NoPaymentGateway,
   PAYMENT_GATEWAY,
   PLAN_CATALOG,
+  PlanCatalog,
   SALES_REQUESTS,
+  SUBSCRIPTIONS,
   USER_PLANS
 } from '../../src/billing/index.js'
+import { WEBHOOK_WARNINGS as WEBHOOK_WARNINGS_TOKEN } from '../../src/billing/interfaces/webhook.controller.js'
 import type { Database } from '../../src/database/index.js'
 import { UserLimits } from '../../src/plans/index.js'
 
 const NOW = new Date('2027-01-09T10:00:00Z')
 
-describe('the billing module (task 17.2)', () => {
+describe('the billing module (tasks 17.2, 17.3)', () => {
   const providers = Reflect.getMetadata('providers', BillingModule) as {
     provide: symbol
     useFactory: (...services: unknown[]) => unknown
@@ -24,11 +31,27 @@ describe('the billing module (task 17.2)', () => {
     return found
   }
 
-  it('gives a deployment with no gateway set the one that makes no price, so that the service runs with none', async () => {
-    const gateway = factory(PAYMENT_GATEWAY)()
-
-    expect(gateway).toBeInstanceOf(NoPaymentGateway)
-    expect(await (gateway as NoPaymentGateway).makePrice()).toBeNull()
+  it('takes the gateway from the composition root, and makes the switch and the subscriptions over the store (task 17.3)', () => {
+    expect(providers.some(({ provide }) => provide === PAYMENT_GATEWAY)).toBe(false)
+    expect(factory(BUYING_SWITCH)).toBe(createBuyingSwitch)
+    expect(factory(SUBSCRIPTIONS)).toBe(createSubscriptions)
+    const clock = { now: () => NOW }
+    const buying = createBuyingSwitch(
+      {} as Database,
+      { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) },
+      clock
+    )
+    const subscriptions = createSubscriptions(
+      {} as Database,
+      new NoPaymentGateway(),
+      Object.create(PlanCatalog.prototype) as PlanCatalog,
+      buying,
+      { returnUrl: 'https://quaerentor.test/plans' },
+      clock
+    )
+    expect(buying).toBeInstanceOf(BuyingSwitch)
+    expect(subscriptions.hasGateway).toBe(false)
+    expect((factory(WEBHOOK_WARNINGS_TOKEN)() as { warn: unknown }).warn).toBeInstanceOf(Function)
   })
 
   it('makes the catalog over the store, the limits of the defaults and the gateway, and saves the limits where the page Defaults does', async () => {

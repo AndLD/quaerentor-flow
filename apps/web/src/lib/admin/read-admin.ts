@@ -1,6 +1,7 @@
 import type {
   AdminPlans,
   SalesRequests,
+  AdminBuying,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -402,4 +403,10 @@ export async function readReaderBots(): Promise<ReaderBotOptionList> {
 export async function readOutletSettings(): Promise<OutletSettings> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/outlet-settings'), "the service's taking of new sources")
+}
+
+/** The switch of buying with the tags to choose from (task 17.3), asked of the API on the server. */
+export async function readBuying(): Promise<AdminBuying> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
 }

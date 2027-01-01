@@ -122,6 +122,8 @@ export const AUDIT_ACTION = {
   PlanOrder: 'plan.order',
   /** The prices of a plan were changed: a new price for each period that changed (task 17.2). */
   PlanPrices: 'plan.prices',
+  /** The switch of buying was set: closed, open for a tag, or open to everyone (task 17.3). */
+  BuyingSet: 'buying.set',
   /** A request of the form "Contact sales" was deleted: the entry names no word of it (task 17.10). */
   SalesRequestDelete: 'sales_request.delete',
   /** A user was given a plan by hand, a custom one or another (task 17.10). */
@@ -169,6 +171,8 @@ export const AUDIT_TARGET = {
   AlarmSwitch: 'alarm_switch',
   /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
   Plan: 'plan',
+  /** The switch of buying, one for the service (task 17.3). */
+  Buying: 'buying',
   /** A request of the form "Contact sales", by its id (task 17.10). */
   SalesRequest: 'sales_request'
 } as const

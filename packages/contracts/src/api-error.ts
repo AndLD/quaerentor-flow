@@ -263,6 +263,14 @@ export const API_ERROR_CODE = {
   FetchingUnread: 'fetching_unread',
   /** The server has requests that it has not finished (task 28.10). */
   FetchingBusy: 'fetching_busy',
+  /** Buying is closed, or open only for a tag that the user does not hold: no checkout is made (task 17.3). */
+  BuyingClosed: 'buying_closed',
+  /** The user has a subscription that holds a plan already: its plan is changed instead of a second one bought (task 17.3). */
+  SubscriptionExists: 'subscription_exists',
+  /** The subscription cannot be changed now: it is ending, or a renewal of it is tried again (task 17.3). */
+  SubscriptionBusy: 'subscription_busy',
+  /** The payment gateway refused, or could not be reached; nothing was changed (task 17.3). */
+  GatewayRefused: 'gateway_refused',
   Internal: 'internal'
 } as const
 

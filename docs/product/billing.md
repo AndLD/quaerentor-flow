@@ -10,6 +10,8 @@ the plans and the payment are stub pages that show the plans and take no payment
 - A user subscribes to a plan monthly or yearly through a **payment gateway** that is the **seller of record**: it takes the payment, the VAT and
   the sales tax, the refunds and the disputes, so the operator needs no registered business. The service holds no card.
 - Prices are set and paid in **USD**, with the tax included; no local price is shown.
+- **The checkout** is the website's page of a plan: a signed-in user chooses a month or a year at the price shown and is sent to the gateway's own page, which takes the card and is in the browser's language where the gateway has it (it has no Ukrainian, and the page says so). The gateway sends the buyer back to the plans page, which says that the plan begins once the payment is confirmed. An account holds **one subscription** at a time: a user who has one changes its plan instead of buying a second.
+- **Which plan is bigger:** the one whose month costs more; for the same plan, a year is bigger than a month.
 - **A bigger plan,** or a year instead of a month, begins at once: the user pays the difference for what is left of the paid period.
 - **A smaller plan,** or a month instead of a year, begins at the end of the paid period; nothing is given back, and until then the user may take the change back. A cancellation works the same way: the plan stays to the end of the paid period, then the account is on the Free plan.
 - **A renewal that fails** keeps the plan while the gateway tries again, and the user is told to change the card. When the tries end, the account drops to the Free plan ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
