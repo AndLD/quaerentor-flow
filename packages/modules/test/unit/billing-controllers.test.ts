@@ -13,6 +13,7 @@ import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
+import type { Trials } from '../../src/billing/application/trials.js'
 import {
   BILLING_REFUSAL,
   type BillingRefusal,
@@ -201,7 +202,8 @@ describe('the job of the billing (task 17.3)', () => {
           return Promise.resolve()
         }
       }),
-      { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants
+      { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
+      { settle: () => Promise.resolve() } as unknown as Trials
     )
 
     await jobs.schedule()
@@ -212,7 +214,7 @@ describe('the job of the billing (task 17.3)', () => {
     expect(settled).toBe(1)
   })
 
-  it('ends the plans given whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
+  it('ends the plans given and the trials whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
     let run: (() => Promise<void>) | undefined
     const queue = {
       consume: (_queue: unknown, handler: () => Promise<void>) => {
@@ -234,12 +236,18 @@ describe('the job of the billing (task 17.3)', () => {
           steps.push('grants')
           return Promise.reject(new Error('the store is away'))
         }
-      } as unknown as PlanGrants
+      } as unknown as PlanGrants,
+      {
+        settle: () => {
+          steps.push('trials')
+          return Promise.resolve()
+        }
+      } as unknown as Trials
     )
 
     await jobs.onApplicationBootstrap()
 
     await expect(run?.()).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'settle'])
+    expect(steps).toEqual(['grants', 'trials', 'settle'])
   })
 })

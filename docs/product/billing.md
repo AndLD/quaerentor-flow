@@ -39,9 +39,12 @@ the plans and the payment are stub pages that show the plans and take no payment
 
 - A new account may try Pro for **7 days**, without a card. The service runs the trial itself; it is not a subscription at the gateway.
 - **It can be started only once buying is open for that user** ([the switch](#payments)), so that nobody spends it before they can pay. Until then the pricing page and the cabinet say that it comes with the opening. The user starts it by a press, and an account made before the opening has it too.
-- One trial per account. A trial that has begun runs to its end even if buying is closed again.
-- The user gets an email 3 days before the trial ends and on its last day.
-- At its end without a payment the account drops to the Free plan, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)).
+- One trial per account. A trial that has begun runs to its end even if buying is closed again. A person who holds Pro or a bigger plan already has no trial to start.
+- **The length is a week** until an admin with `buying.manage` sets it (from 1 to 90 days) on the page Buying; a change holds for the trials that begin after it, and one that runs keeps its end.
+- The trial is one more source of the [plan of an account](./plans-and-limits.md#the-plans): an account is on the biggest plan it holds, so a trial never lowers a subscription or a plan an admin gave. It is kept by the service in its own record, never at the gateway.
+- The user gets an email 3 days before the trial ends and on its last day (a trial of fewer days is told only on its last day), in their language, by the service's own sender and by their [settings of notifications](./notifications.md); the website's list has the same two notices. A notice is told once and only within its own day.
+- At its end without a payment the account drops to the Free plan within minutes, and the user chooses what stays active ([a smaller plan](./plans-and-limits.md#a-smaller-plan)). Until the user chooses, nothing is paused or deleted by the trial's end itself.
+- An admin tries the trial on the [page of test payments](#payments) at any time, whatever the switch says; it holds the plan while it runs, uses up none of their own, and is told to nobody.
 
 ## Promo codes
 
