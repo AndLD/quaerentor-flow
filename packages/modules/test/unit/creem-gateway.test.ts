@@ -222,6 +222,7 @@ describe('the gateway of a deployment (task 17.3)', () => {
     await expect(none.changePlan()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.customerPage()).rejects.toBeInstanceOf(GatewayRefused)
     expect(() => none.readEvent()).toThrow(EventRefused)
   })
 })
