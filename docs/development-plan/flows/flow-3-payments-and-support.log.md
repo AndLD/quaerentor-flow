@@ -303,3 +303,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **In their checks or pushes, with auto-merge on:** 17.7 (#952, 18 checks green and 2 running), 17.5 (#949, mended, its push runs). 17.9 (#951, a draft) pushes its code for the first time
 - **17.8** (#950) is built and not pushed: last of its row, after 17.5, 17.7 and 17.9; then the discount and the button of the comparison
 - **After 00:10,** by the owner's word of 20:12 with no new question: 17.15 goes on, 17.8 gets its turn, then 17.14 and the cut of `0.3.0` · **Decided by:** orchestrator
+
+### 2027-01-01 20:51 — step 3 ended: partial
+- **Unit:** 17.7, the cabinet's page of the plan and the payments
+- **PRs:** #952 (33868ea4), merged at 20:47 with 21 checks green, its tree equal to its branch's; #948 was its empty claim, merged by mistake
+- **Decisions of the worker (D1):** the page is at `/app/settings/billing`; the amount charged now is said as a bound ("never more than the price of the new plan"), since the exact share is the gateway's and not proved
+- **For the others:** the backend of the end-to-end tests now runs a stand-in of the gateway's API, so the specs of 17.5, 17.8, 17.9 and 17.15 meet it after `harness branch update`
+- **For 17.15:** record what a bigger plan really charges, what the customer's page offers, and how a cancellation made there is read back
+- **Not verified:** a real payment, and the French, German and Polish words by a person
+- **Next:** 17.5 and 17.9, then 17.8
