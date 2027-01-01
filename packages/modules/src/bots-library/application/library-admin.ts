@@ -66,7 +66,7 @@ export const LIBRARY_ADMIN_REFUSAL = {
 } as const
 export type LibraryAdminRefusal = (typeof LIBRARY_ADMIN_REFUSAL)[keyof typeof LIBRARY_ADMIN_REFUSAL]
 
-const NO_COUNT: LibraryCount = { likes: 0, copies: 0, copiers: 0 }
+const NO_COUNT: LibraryCount = { likes: 0, copies: 0, copiers: 0, presses: 0 }
 
 /** The facts that the one rule of the library reads, of a bot as the admins read it. */
 const factsOf = (record: AdminLibraryRecord): BotFacts => ({
@@ -113,6 +113,7 @@ export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCoun
     likes: count.likes,
     copies: count.copies,
     copiers: count.copiers,
+    channelPresses: count.presses,
     snapshotId: (record.snapshots.waiting ?? record.snapshots.public)?.id ?? null,
     review: {
       state: record.review,
@@ -214,11 +215,13 @@ export class LibraryAdmin {
     let likes = 0
     let copies = 0
     let copiers = 0
+    let channelPresses = 0
     for (const id of figures.publicIds) {
       const count = publicCounts.get(id) ?? NO_COUNT
       likes += count.likes
       copies += count.copies
       copiers += count.copiers
+      channelPresses += count.presses
     }
     return {
       bots,
@@ -232,7 +235,8 @@ export class LibraryAdmin {
         changed: figures.changed,
         likes,
         copies,
-        copiers
+        copiers,
+        channelPresses
       },
       total: ordered.length,
       page,

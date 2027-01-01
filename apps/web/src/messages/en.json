@@ -375,7 +375,8 @@
       "copies": "Copies made",
       "copiers": "People who copied",
       "waiting": "Waiting for a review",
-      "changed": "Changed since looked at"
+      "changed": "Changed since looked at",
+      "channelPresses": "Presses of the channel buttons"
     },
     "search": "Search",
     "searching": "Searching…",
@@ -573,7 +574,8 @@
       "boxesOf": "Lists of {name}",
       "position": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
       "listFull": "The list of {language} is full: take a bot out of it first."
-    }
+    },
+    "channelPresses": "Presses of the channel buttons"
   },
   "AdminDeletions": {
     "title": "Deletions",
@@ -1410,7 +1412,8 @@
     "fetcherRefused": "The server was refused.",
     "fetchingChanged": "Another admin saved the servers first.",
     "fetchingUnread": "A source would be left with no server.",
-    "fetchingBusy": "The server has requests that it has not finished."
+    "fetchingBusy": "The server has requests that it has not finished.",
+    "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name."
   },
   "SignIn": {
     "title": "Sign in",
@@ -2548,6 +2551,25 @@
         "takeBack": "Take back the update",
         "takeBackNote": "It deletes the update that waits and nothing else: what everyone sees, the likes, the history and the places stay, and so do your changes in the bot. The button is free again.",
         "sourcesNote": "The library still shows the sources of this bot as they were. A source that you added, took away or marked private reaches it only when you update the bot there."
+      },
+      "channels": {
+        "title": "Telegram channels on the public page",
+        "lead": "Show a Telegram channel of this bot on its page in the bots library, with a button to join it. People need no account to press it, and you need no admin. No other channel of the bot is ever shown.",
+        "none": "This bot has no live Telegram channel to show. A test channel, a channel that is off and the personal digest are never offered.",
+        "show": "Show this channel on the public page",
+        "everyoneSees": "Everyone will see this channel’s name and can join it.",
+        "name": "Name on the page",
+        "nameHintNamed": "Leave it empty to show {address}.",
+        "nameHintPrivate": "The name people see. The service cannot read it from Telegram, so type it.",
+        "nameNeeded": "Type the name that the page shows.",
+        "link": "Invitation link of the channel",
+        "linkHint": "The invitation link of Telegram that joins this private channel: https://t.me/+… or https://t.me/joinchat/… Nothing else is taken.",
+        "linkRefused": "This is not an invitation link of Telegram (https://t.me/+… or https://t.me/joinchat/…).",
+        "anyoneMayJoin": "Anyone who sees the page may then join this private channel.",
+        "anonymousWarning": "This bot is published without its author’s name, but the channel may still tell who the author is.",
+        "pressesNote": "A change reaches the public with the next update of the bot in the library, as the description does; a channel that you switch off is hidden at once. The figures count presses of the button, not people who joined.",
+        "presses": "Presses of the button: {total} in all, {recent} in the last {days} days.",
+        "save": "Save the channels"
       }
     },
     "copied": {
@@ -5363,6 +5385,12 @@
       "lead": "Does this bot break the rules?",
       "link": "Report this bot",
       "subject": "Report of a bot of the bots library: {id}"
+    },
+    "channels": {
+      "title": "Telegram channels of this bot",
+      "join": "Join in Telegram",
+      "joinFor": "Join {name} in Telegram",
+      "counted": "The service counts presses of this button. It keeps a number for each day and nothing about you."
     }
   },
   "PublicBotCopy": {
@@ -5404,7 +5432,8 @@
     "templates": "the post templates",
     "requests": "the data requests",
     "sources": "the sources",
-    "other": "other settings that the public sees"
+    "other": "other settings that the public sees",
+    "public-channels": "the Telegram channels shown on the page"
   },
   "Invitations": {
     "title": "{owner} invites you to the bot “{bot}”",
@@ -6207,6 +6236,11 @@
         "name": "Public profile",
         "text": "The name, picture and text of the bot’s public page",
         "words": "publish visibility profile image library switch"
+      },
+      "cabinet-bot-library-public-channels": {
+        "name": "Telegram channels on the public page",
+        "text": "A button on the public page to join a channel of the bot",
+        "words": "join button public telegram channel presses"
       },
       "cabinet-bot-keys": {
         "name": "Keys of the bot",

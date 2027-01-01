@@ -49,6 +49,8 @@ model BotProfile {
   autoUpdate     Boolean         @default(true) @map("auto_update")
   /// The bot has been public at least once, so a publishing after that is an update for the review (I-199)
   everPublic     Boolean         @default(false) @map("ever_public")
+  /// The Telegram channels of the bot that its user switched on for the public page (I-243): `[{destinationId, address, name, link}]`. What the public sees is the snapshot's list, made of this at an update
+  channels       Json            @default("[]")
   /// Why an admin rejected the last update, which left the public snapshot public; none otherwise (I-199)
   updateReason   String?         @map("update_reason")
   createdAt      DateTime        @map("created_at") @db.Timestamptz(3)
@@ -206,6 +208,8 @@ model BotSnapshot {
   /// What the public may see of the settings, field by field (the module's `SnapshotSettings`), and the sources of the library the bot uses
   settings      Json       @default("{}")
   sources       Json       @default("[]")
+  /// The Telegram channels the page offered to join when the snapshot was made (I-243): `[{id, name, link}]`; the link is the one the button leads to and is never in an answer
+  channels      Json       @default("[]")
 
   @@unique([botId, number])
   @@index([botId, status])
@@ -213,4 +217,19 @@ model BotSnapshot {
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_name_trgm_idx")
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_description_trgm_idx")
   @@map("bot_snapshots")
+}
+
+/// How many times the button that joins a channel of a public bot was pressed on a day (I-243): a number for each channel and day, and no address, cookie or account. Crawlers and previews of links
+/// are not counted. It goes with the bot.
+model BotChannelPress {
+  botId         String   @map("bot_id") @db.Uuid
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The id of the destination of the bot that the channel is
+  destinationId String   @map("destination_id")
+  /// The day, in UTC
+  day           DateTime @db.Date
+  presses       Int
+
+  @@id([botId, destinationId, day])
+  @@map("bot_channel_presses")
 }

@@ -19,6 +19,7 @@ const BOT: PublicBot = {
   author: { name: 'Ann Smith', avatar: null },
   likes: 3,
   promoted: true,
+  channels: [],
   settings: {
     ...publicBot().settings,
     gathers: 'News of Kyiv',

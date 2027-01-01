@@ -82,6 +82,8 @@ export const API_ERROR_CODE = {
   OwnBotLike: 'own_bot_like',
   /** The user has no name, and a bot that names its author needs one: an email never takes its place (task 25.1). */
   AuthorNameMissing: 'author_name_missing',
+  /** A channel that the owner switched on for the public page is not a live Telegram channel of the bot, or its link is not an invitation link of Telegram, or its name is missing (I-243). */
+  PublicChannelRefused: 'public_channel_refused',
   /** The stored settings of a bot hold what this version of the service cannot read, as after going back to an older version (I-179). */
   BotUnreadable: 'bot_unreadable',
   /** A token or a key that its service refused when it was checked. */

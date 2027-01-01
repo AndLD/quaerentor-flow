@@ -203,6 +203,11 @@ export const CABINET_ENTRIES: readonly CabinetEntry[] = [
     anchorIn: 'components/bots/library/public-profile-card.tsx',
     role: Manager
   }),
+  ofBot('/library', {
+    anchor: 'public-channels',
+    anchorIn: 'components/bots/library/public-channels-card.tsx',
+    role: Manager
+  }),
   ofBot('/keys', { role: Manager }),
   ofBot('/runs', { role: Viewer }),
   ofBot('/versions', { role: Viewer, history: true }),

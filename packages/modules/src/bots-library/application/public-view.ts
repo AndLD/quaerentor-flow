@@ -21,6 +21,10 @@ export const publicAuthorName = (name: string): string => clean(name).replace(EM
 /** The path of a stored file, which the service serves itself, so that no address of the storage is ever told. */
 export const publicFilePathOf = (key: string): string => `/${API_PREFIX}/files/${key}`
 
+/** The address of the service that counts the press of the button of a channel and leads on to the channel's link (I-243). */
+export const publicChannelJoinPath = (botId: string, channelId: string): string =>
+  `/${API_PREFIX}/bots-library/bots/${botId}/channels/${encodeURIComponent(channelId)}/join`
+
 /** What the store gives of a public bot. */
 export interface PublicBotRecord {
   readonly id: string
@@ -66,6 +70,12 @@ export function publicBotOf({ id, content, profile, author, likes, lastRunAt }: 
         : null,
     likes,
     promoted: profile.promoted,
+    // Only the channels that the owner chose: the name, and the address of the service that counts the press, never the link that it leads to
+    channels: content.channels.map(({ id: channelId, name }) => ({
+      id: channelId,
+      name,
+      join: publicChannelJoinPath(id, channelId)
+    })),
     settings: publicSettingsOf(content.settings, content.sources)
   }
 }

@@ -375,7 +375,8 @@
       "copies": "Wykonane kopie",
       "copiers": "Osoby, które kopiowały",
       "waiting": "Czekają na sprawdzenie",
-      "changed": "Zmienione od obejrzenia"
+      "changed": "Zmienione od obejrzenia",
+      "channelPresses": "Naciśnięcia przycisków kanałów"
     },
     "search": "Szukaj",
     "searching": "Wyszukiwanie…",
@@ -573,7 +574,8 @@
       "boxesOf": "Listy bota „{name}”",
       "position": "{place}.",
       "listFull": "Lista języka „{language}” jest pełna: najpierw usuń z niej bota."
-    }
+    },
+    "channelPresses": "Naciśnięcia przycisków kanałów"
   },
   "AdminDeletions": {
     "title": "Usunięcia",
@@ -1410,7 +1412,8 @@
     "fetcherRefused": "Serwer został odrzucony.",
     "fetchingChanged": "Inny admin zapisał serwery wcześniej.",
     "fetchingUnread": "Jakieś źródło zostałoby bez serwera.",
-    "fetchingBusy": "Serwer ma żądania, których nie zakończył."
+    "fetchingBusy": "Serwer ma żądania, których nie zakończył.",
+    "publicChannelRefused": "Nie udało się pokazać kanału: musi to być aktywny kanał Telegrama bota, a prywatny wymaga linku zapraszającego Telegrama i nazwy."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -2557,6 +2560,25 @@
         "takeBack": "Wycofaj aktualizację",
         "takeBackNote": "Usuwa oczekującą aktualizację i nic więcej: to, co widzą wszyscy, polubienia, historia i miejsca zostają, a także Twoje zmiany w bocie. Przycisk jest znów wolny.",
         "sourcesNote": "Biblioteka nadal pokazuje źródła tego bota takie, jakie były. Źródło dodane, usunięte albo oznaczone jako prywatne dociera do niej dopiero po zaktualizowaniu tam bota."
+      },
+      "channels": {
+        "title": "Kanały Telegrama na stronie publicznej",
+        "lead": "Pokaż kanał Telegrama tego bota na jego stronie w bibliotece botów, z przyciskiem do dołączenia. Do naciśnięcia go nie potrzeba konta, a ty nie potrzebujesz admina. Żaden inny kanał bota nie jest nigdy pokazywany.",
+        "none": "Ten bot nie ma aktywnego kanału Telegrama do pokazania. Kanały testowe, wyłączone i osobisty skrót nigdy nie są proponowane.",
+        "show": "Pokaż ten kanał na stronie publicznej",
+        "everyoneSees": "Wszyscy zobaczą nazwę tego kanału i będą mogli do niego dołączyć.",
+        "name": "Nazwa na stronie",
+        "nameHintNamed": "Zostaw puste, aby pokazać {address}.",
+        "nameHintPrivate": "Nazwa, którą widzą ludzie. Usługa nie może jej odczytać z Telegrama, więc wpisz ją.",
+        "nameNeeded": "Wpisz nazwę, którą pokaże strona.",
+        "link": "Link zapraszający do kanału",
+        "linkHint": "Link zapraszający Telegrama, który dołącza do tego prywatnego kanału: https://t.me/+… lub https://t.me/joinchat/… Nic innego nie jest przyjmowane.",
+        "linkRefused": "To nie jest link zapraszający Telegrama (https://t.me/+… lub https://t.me/joinchat/…).",
+        "anyoneMayJoin": "Wtedy każdy, kto zobaczy stronę, będzie mógł dołączyć do tego prywatnego kanału.",
+        "anonymousWarning": "Ten bot jest opublikowany bez imienia autora, ale kanał może zdradzać, kim jest autor.",
+        "pressesNote": "Zmiana trafia do publiczności z następną aktualizacją bota w bibliotece, tak jak opis; kanał, który wyłączysz, znika od razu. Liczby to naciśnięcia przycisku, a nie liczba osób, które dołączyły.",
+        "presses": "Naciśnięcia przycisku: {total} łącznie, {recent} w ostatnich {days} dniach.",
+        "save": "Zapisz kanały"
       }
     },
     "sharedWith": "{count, plural, one {Udostępniono # osobie} few {Udostępniono # osobom} many {Udostępniono # osobom} other {Udostępniono # osoby}}"
@@ -5363,6 +5385,12 @@
       "lead": "Czy ten bot łamie zasady?",
       "link": "Zgłoś tego bota",
       "subject": "Zgłoszenie bota z biblioteki botów: {id}"
+    },
+    "channels": {
+      "title": "Kanały Telegrama tego bota",
+      "join": "Dołącz w Telegramie",
+      "joinFor": "Dołącz do {name} w Telegramie",
+      "counted": "Usługa liczy naciśnięcia tego przycisku. Zapisuje tylko liczbę z każdego dnia i nic o tobie."
     }
   },
   "PublicBotCopy": {
@@ -5404,7 +5432,8 @@
     "templates": "szablony postów",
     "requests": "zapytania o dane",
     "sources": "źródła",
-    "other": "inne ustawienia, które widzi publiczność"
+    "other": "inne ustawienia, które widzi publiczność",
+    "public-channels": "kanały Telegrama pokazane na stronie"
   },
   "Invitations": {
     "title": "{owner} zaprasza Cię do bota „{bot}”",
@@ -6207,6 +6236,11 @@
         "name": "Profil publiczny",
         "text": "Nazwa, obraz i tekst publicznej strony bota",
         "words": "publikacja widoczność profil obraz przełącznik"
+      },
+      "cabinet-bot-library-public-channels": {
+        "name": "Kanały Telegrama na stronie publicznej",
+        "text": "Przycisk na stronie publicznej do dołączenia do kanału bota",
+        "words": "dołączyć przycisk publiczna telegram kanał kliknięcia"
       },
       "cabinet-bot-keys": {
         "name": "Klucze bota",

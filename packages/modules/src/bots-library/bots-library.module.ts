@@ -17,6 +17,7 @@ import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
+import { CHANNEL_JOIN, ChannelJoin } from './application/channel-join.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LANDING_LISTS, LandingLists } from './application/landing-lists.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
@@ -28,6 +29,7 @@ import { PICTURE_READERS, PictureReaders } from './application/picture-readers.j
 import { REVIEW_RULES, ReviewRules } from './application/review-rules.js'
 import { PrismaLandingListsStore } from './infrastructure/prisma-landing-lists-store.js'
 import { PrismaReviewSettingsStore } from './infrastructure/prisma-review-settings-store.js'
+import { PrismaChannelPresses } from './infrastructure/prisma-channel-presses.js'
 import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
 import { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
@@ -99,6 +101,12 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       ) =>
         new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock, images, runs, review, notifier),
       inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES, LIBRARY_RUNS, REVIEW_RULES, NOTIFIER]
+    },
+    {
+      provide: CHANNEL_JOIN,
+      useFactory: (library: BotsLibrary, database: Database, clock: Clock, log: Logger) =>
+        new ChannelJoin(library, new PrismaChannelPresses(database), clock, log),
+      inject: [BOTS_LIBRARY, DATABASE, CLOCK, LOGGER]
     },
     {
       provide: LIBRARY_LIKES,

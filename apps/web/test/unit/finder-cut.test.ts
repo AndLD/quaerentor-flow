@@ -120,11 +120,22 @@ describe('the cut of the cabinet’s list (I-246)', () => {
     [
       BOT_STANDING.Editor,
       ['cabinet-bot-search', 'cabinet-bot-draft', 'cabinet-bot-controls'],
-      ['cabinet-bot-channels', 'cabinet-bot-keys', 'cabinet-bot-share', 'cabinet-bot-library-public-profile']
+      [
+        'cabinet-bot-channels',
+        'cabinet-bot-keys',
+        'cabinet-bot-share',
+        'cabinet-bot-library-public-profile',
+        'cabinet-bot-library-public-channels'
+      ]
     ],
     [
       BOT_STANDING.Manager,
-      ['cabinet-bot-channels', 'cabinet-bot-keys', 'cabinet-bot-library-public-profile'],
+      [
+        'cabinet-bot-channels',
+        'cabinet-bot-keys',
+        'cabinet-bot-library-public-profile',
+        'cabinet-bot-library-public-channels'
+      ],
       ['cabinet-bot-share', 'cabinet-bot-delete', 'cabinet-bot-test']
     ],
     [BOT_STANDING.Owner, ['cabinet-bot-channels', 'cabinet-bot-share', 'cabinet-bot-delete', 'cabinet-bot-test'], []]
