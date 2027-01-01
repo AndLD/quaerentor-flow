@@ -205,3 +205,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 17.6
 - **Executor:** session · **Worker:** `local_4c0d962a-d9bf-41e3-b595-15dc9e9c0745` (f3-r4-17-6) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
 - **It begins before its row,** since it makes the one rule of a user's plan (a subscription, a plan given by an admin, then the trial of 17.4), which 17.4 takes from it. The others of the row begin at 14:11, when the 5-hour limit of the usage (88%) is new
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.4
+- **Executor:** session · **Worker:** `local_b37218ac-cb60-46e9-9b36-0a067e282b8b` (f3-r4-17-4) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.5
+- **Executor:** session · **Worker:** `local_ed899573-5302-4356-82e9-e8c52f6350e0` (f3-r4-17-5) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.7
+- **Executor:** session · **Worker:** `local_94712191-a4f8-42c4-abef-880716df45e2` (f3-r4-17-7) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 3 SP
+
+### 2027-01-01 14:12 — step 3 started
+- **Unit:** 17.12
+- **Executor:** session · **Worker:** `local_19a16eca-ed0e-464f-808a-c8b4abd2e119` (f3-r4-17-12) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree · **Estimate:** 2 SP
