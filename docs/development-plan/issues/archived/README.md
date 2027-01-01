@@ -235,4 +235,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-247](./I-247.md) | The address of a fetching server is checked at every connection, and not only when an admin adds it | Unclassified | 2 | — |
 | [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | 1 | — |
 | [I-249](./I-249.md) | A stop of the service closes the workers of its queues, so that a run at work is taken up at once and is not lost by a second stop | Unclassified | 3 | — |
+| [I-250](./I-250.md) | The tests that fail now and then by chance hold every time | Unclassified | 3 | — |
 <!-- issue-queue:end -->
