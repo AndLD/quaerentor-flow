@@ -188,3 +188,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Result:** merged by #938 as be29e8a5; the 21 checks green, the trees the same. The gateway's store is a file that makes itself again with no change; the lowest price, the languages and the field for a discount are proved
 - **Not verified:** everything that needs a subscription, moved to 17.15 and 17.13 by the owner's word. Neither the gateway's command line nor its API makes one without a card
 - **For the next units:** 17.5 binds each code made at the gateway to its product and limits its uses; 17.15 uses the daily products of `creem.test-only.catalog.json` to see a renewal within a day
+
+### 2027-01-01 13:21 — step 3 ended: partial
+- **Unit:** 17.10
+- **Result:** merged by #943 as 30ef49fe; the 21 checks green, the trees the same. The card "Contact sales" is hidden, and stays so until the privacy policy names its form (17.11)
+- **Not verified:** the French, German, Polish and Russian texts by a native reader
+- **For the next units:** it lets an admin write any plan of the catalog on a user, while 17.3 makes the plan follow the subscriptions; 17.6 makes one rule of the two
+- **Left by the worker, with no issue yet:** no notice tells an admin of a new request; the page Plans is the only place
