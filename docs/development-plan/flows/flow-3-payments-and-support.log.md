@@ -236,3 +236,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Result:** merged by #944 as 136b8fc1; the 21 checks green, the trees the same. One rule makes the plan of a user (the biggest of what they hold, else Free); an admin gives a free subscription with an end or none, and takes it back. It replaces the direct write of 17.10
 - **Not verified:** the French, German, Polish and Russian texts by a native reader
 - **Known:** a gift that ends by itself is on the user's card, and not in the audit log
+
+### 2027-01-01 15:13 — decision D0: the empty claim of 17.7 was merged, its code comes by a new pull request
+- **What happened:** #948 was marked ready with auto-merge at 14:44, before its code was pushed. Its claim commit changes no file, so the tests were skipped, and a skipped check counts as passed; the host merged it at 15:11 as 4ac32285. `develop` is unchanged by it
+- **Choice:** the code goes through the whole hook and a new pull request from the same branch. The other workers keep theirs a draft until the code is pushed, and turn on auto-merge only when its tests have begun · **Decided by:** orchestrator
