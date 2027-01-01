@@ -159,6 +159,9 @@ describe('the page of test payments (task 17.15)', () => {
     // The change of the cabinet (17.7), which says what is charged before the press and acts on the test subscription
     expect(screen.getByTestId('waiting-change')).toBeInTheDocument()
 
+    // The test store's customer page, by the cabinet's card
+    expect(screen.getByRole('button', { name: 'Open the gateway’s page' })).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('radio', { name: 'Pro: $42 a year' }))
     expect(screen.getByTestId('change-terms')).toHaveTextContent('It begins at once')
     fireEvent.click(screen.getByRole('button', { name: 'Change my plan' }))

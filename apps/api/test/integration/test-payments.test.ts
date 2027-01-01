@@ -173,6 +173,13 @@ describe('the page of test payments and the test store’s webhook (task 17.15)'
       mySubscriptionSchema.parse((await call(TESTER, 'GET', '/billing/subscription')).body).subscription
     ).toBeNull()
     expect((await call(TESTER, 'DELETE', '/billing/subscription')).status).toBe(404)
+    // The test store's own customer page, for what it offers and a cancellation made there
+    const customerPage = await call(TESTER, 'POST', '/admin/billing/test/customer-page')
+    expect(customerPage.status).toBe(200)
+    expect(customerPage.body).toMatchObject({
+      url: expect.stringMatching(/^https:\/\/creem\.io\/test\/my-orders\//) as unknown
+    })
+    expect((await call(TESTER, 'POST', '/billing/customer-page')).status).toBe(404)
     expect(live.calls).toEqual([])
     expect(adminBuyingSchema.parse((await call(OWNER, 'GET', '/admin/billing/buying')).body).liveStore).toBe(true)
   })

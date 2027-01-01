@@ -18,6 +18,7 @@ import { PendingLabel } from '@/components/account/pending-label'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { CancelCard } from '@/components/billing/cancel-card'
 import { ChangePlanCard } from '@/components/billing/change-plan-card'
+import { CustomerPageCard } from '@/components/billing/customer-page-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { choicesAmong } from '@/lib/billing/change-terms'
@@ -267,6 +268,8 @@ export function TestPaymentsPanel({
       {held !== null && held.state !== SUBSCRIPTION_STATE.Ending && (
         <CancelCard store="test" plan={planName(held.planId)} when={when} />
       )}
+      {/* What the test store's own customer page offers, and a cancellation made there, are among the answers the test payments record */}
+      {held !== null && <CustomerPageCard store="test" />}
       <SettingsCard title={t('trialTitle')} lead={t('trialLead')}>
         {view.trialEndsAt === null ? (
           <div>

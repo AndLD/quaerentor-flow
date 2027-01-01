@@ -333,6 +333,7 @@ describe('the routes of the page of test payments (task 17.15)', () => {
       /^https:/
     )
     await pay()
+    expect((await controller.customerPage(admin)).url).toMatch(/^https:/)
     expect((await controller.change(admin, { planId: 'pro', period: PLAN_PERIOD.Month })).subscription?.planId).toBe(
       'pro'
     )

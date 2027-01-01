@@ -2995,6 +2995,14 @@ export const API_ROUTES = {
       "Cancels the admin's test subscription at the end of its paid period, as a user's; billing.test, audited (task 17.15)",
     response: adminTestPaymentsSchema
   },
+  openTestCustomerPage: {
+    method: 'post',
+    path: '/admin/billing/test/customer-page',
+    operationId: 'openTestCustomerPage',
+    summary:
+      "The address of the test store's customer page for the admin's test subscription, to see what it offers and try a cancellation there; 404 with no test subscription; billing.test, 404 without it (task 17.15)",
+    response: customerPageSchema
+  },
   endTest: {
     method: 'post',
     path: '/admin/billing/test/end',

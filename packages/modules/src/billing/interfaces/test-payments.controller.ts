@@ -25,6 +25,7 @@ import {
   type ChangeSubscription,
   changeSubscriptionSchema,
   type Checkout,
+  type CustomerPage,
   PERMISSION,
   type SendTestEvent,
   sendTestEventSchema,
@@ -110,6 +111,13 @@ export class TestPaymentsController {
   @Audited(AUDIT_ACTION.TestCancel, ownTest())
   cancel(@CurrentUser() admin: User): Answer<AdminTestPayments> {
     return this.payments.cancel(admin.id).then(answerOf)
+  }
+
+  @Post('customer-page')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  customerPage(@CurrentUser() admin: User): Answer<CustomerPage> {
+    return this.payments.customerPage(admin.id).then(answerOf)
   }
 
   @Post('end')

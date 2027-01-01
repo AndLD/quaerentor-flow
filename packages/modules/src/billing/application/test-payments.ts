@@ -1,6 +1,7 @@
 import {
   type AdminTestPayments,
   type Checkout,
+  type CustomerPage,
   EVENT_OUTCOMES,
   type LimitName,
   type Limits,
@@ -204,6 +205,11 @@ export class TestPayments {
   async cancel(userId: string): Promise<Result<AdminTestPayments, BillingRefusal>> {
     const cancelled = await this.subscriptions.cancel(userId)
     return cancelled.ok ? { ok: true, value: await this.view(userId) } : cancelled
+  }
+
+  /** The address of the test store's customer page for the admin's test subscription (17.7's, for the test store). */
+  customerPage(userId: string): Promise<Result<CustomerPage, BillingRefusal>> {
+    return this.subscriptions.customerPage(userId)
   }
 
   /** Ends the admin's test subscription and test trial at once: the account is back on the plan it held without them. */
