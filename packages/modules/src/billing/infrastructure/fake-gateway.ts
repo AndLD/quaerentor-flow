@@ -22,6 +22,7 @@ import {
   type MadeCheckout,
   type MadePrice,
   type PaymentGateway,
+  type PaymentLoss,
   type PlanAndPeriod,
   type PricedPlan,
   type PriceToMake
@@ -98,11 +99,12 @@ export class FakePaymentGateway implements PaymentGateway {
   private readonly checkouts = new Map<string, FakeCheckout>()
   private readonly subscriptions = new Map<string, FakeSubscription>()
   private refusal: string | null = null
+  private readonly losses = new Map<string, PaymentLoss>()
 
   constructor(
     private readonly clock: Clock,
     private readonly secret: string,
-    private readonly mode: PaymentMode = PAYMENT_MODE.Test,
+    readonly mode: PaymentMode = PAYMENT_MODE.Test,
     private readonly pageUrl = 'https://pay.fake.test/checkout'
   ) {}
 
@@ -158,6 +160,14 @@ export class FakePaymentGateway implements PaymentGateway {
     return this.guarded('readSubscription', () => this.subscriptions.get(subscriptionId) ?? null)
   }
 
+  subscriptionIds(): Promise<readonly string[]> {
+    return this.guarded('subscriptionIds', () => [...this.subscriptions.keys()])
+  }
+
+  paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
+    return this.guarded('paymentLosses', () => new Map(this.losses))
+  }
+
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {
     const signature = headers[FAKE_SIGNATURE_HEADER] ?? ''
     const given = /^[0-9a-f]{64}$/i.test(signature) ? Buffer.from(signature, 'hex') : Buffer.alloc(0)
@@ -201,6 +211,10 @@ export class FakePaymentGateway implements PaymentGateway {
    */
   happen(subscriptionId: string, kind: GatewayEventKind, at?: Date): FakeDelivery {
     const subscription = this.known(subscriptionId)
+    // A payment given back or taken back is what the gateway holds from now on, whether or not its webhook is delivered
+    if (kind === GATEWAY_EVENT.Refunded || kind === GATEWAY_EVENT.Disputed) {
+      if (this.losses.get(subscriptionId) !== GATEWAY_EVENT.Disputed) this.losses.set(subscriptionId, kind)
+    }
     const renewed =
       kind === GATEWAY_EVENT.Paid
         ? new Date(subscription.periodEnd.getTime() + PERIOD_DAYS[subscription.plan.period] * DAY_MS)

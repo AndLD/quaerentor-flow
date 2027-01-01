@@ -1,4 +1,4 @@
-import { BUYING, type BuyingPosition } from '@quaerentor/contracts'
+import { BUYING, type BuyingPosition, type PaymentMode } from '@quaerentor/contracts'
 import type {
   BillingStore,
   BillingUnit,
@@ -77,6 +77,34 @@ export class MemoryBilling implements BillingStore {
             each.periodEnd < periodEndBefore
         )
         .slice(0, most)
+    )
+  }
+
+  heldAt(
+    gateway: string,
+    mode: PaymentMode,
+    afterId: string | null,
+    most: number
+  ): Promise<readonly StoredSubscription[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter(
+          (each) =>
+            each.gateway === gateway &&
+            each.mode === mode &&
+            holdsPlan(each.state) &&
+            (afterId === null || each.id > afterId)
+        )
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .slice(0, most)
+    )
+  }
+
+  gatewayIdsOf(gateway: string, mode: PaymentMode): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter((each) => each.gateway === gateway && each.mode === mode)
+        .map((each) => each.gatewaySubscriptionId)
     )
   }
 
