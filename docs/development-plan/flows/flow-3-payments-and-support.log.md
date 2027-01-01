@@ -172,3 +172,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 11:25 — decision D1: I-250 is done, and the contact form waits for its words in the privacy policy
 - **I-250:** its last part merged by #940 as bad0e724, the 21 checks green, the trees the same
 - **17.10 built:** its form takes a name, an email and a message, and the privacy policy does not name it. The card is hidden by default and its form then answers 404, so `0.3.0` may carry it. The text goes to [17.11](../phases/phase-17-payments/17.11.md), which writes a new version of the policy anyway; no admin shows the card before that version is on production · **Decided by:** orchestrator
+
+### 2027-01-01 12:20 — decision D1: nothing of `0.3.0` waits for the test payments
+- **By the owner:** "why do you wait for me to test payments? Can you test them on your own. I want to test just in production, when 0.3.0 release deployed"
+- **Why not by an agent:** a card number on a page of the gateway is not typed by an agent, a published test card neither
+- **Choice:** 17.1 closes with what is proved; 17.3 is merged when it is ready, by the gateway's documentation and, in doubt, by what is safest for the buyer. The open answers are proved by the owner's payments on the page of test payments ([17.15](../phases/phase-17-payments/17.15.md)) after the deployment, and are a condition of the opening of buying ([17.13](../phases/phase-17-payments/17.13.md))
+- **The risk:** an answer that differs from the documentation is found after `0.3.0` and mended in a later release. No buyer meets it, since buying is closed
+- **Replaces** the waiting in the choices of 09:44 and 11:04 · **Decided by:** owner (the tests on production), orchestrator (the order)
