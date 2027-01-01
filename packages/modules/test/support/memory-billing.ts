@@ -9,7 +9,7 @@ import type {
   StoredCheckout
 } from '../../src/billing/application/billing-store.js'
 import type { GatewayEvent } from '../../src/billing/application/payment-gateway.js'
-import { holdsPlan, type StoredSubscription } from '../../src/billing/domain/subscription.js'
+import { holdsPlan, type StoredSubscription } from '../../src/billing/application/subscription-rules.js'
 
 interface KeptEvent extends EventToKeep {
   handledAt: Date | null

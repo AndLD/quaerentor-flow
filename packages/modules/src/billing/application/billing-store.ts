@@ -1,5 +1,5 @@
 import type { BuyingPosition, PaymentMode } from '@quaerentor/contracts'
-import type { StoredSubscription } from '../domain/subscription.js'
+import type { StoredSubscription } from './subscription-rules.js'
 import type { GatewayEvent } from './payment-gateway.js'
 
 /** A checkout the service asked the gateway for: its id, which the gateway hands back with the subscription, the buyer and the price shown. */

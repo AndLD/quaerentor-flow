@@ -63,7 +63,7 @@ export {
   isBigger,
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
-} from './domain/subscription.js'
+} from './application/subscription-rules.js'
 export { CREEM, CREEM_SIGNATURE_HEADER, productKeyOf, planOfProductKey } from './infrastructure/creem-words.js'
 export { CREEM_API_URL, CreemGateway, type CreemSettings } from './infrastructure/creem-gateway.js'
 export {

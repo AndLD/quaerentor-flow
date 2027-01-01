@@ -12,7 +12,7 @@ import type {
   StoredCheckout
 } from '../application/billing-store.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
-import type { EndReason, StoredSubscription } from '../domain/subscription.js'
+import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
 
 type Transaction = Prisma.TransactionClient
 

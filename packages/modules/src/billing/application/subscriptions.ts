@@ -17,7 +17,7 @@ import {
   isBigger,
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
-} from '../domain/subscription.js'
+} from './subscription-rules.js'
 import {
   type BillingStore,
   type BillingUnit,
