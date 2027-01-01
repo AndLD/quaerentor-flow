@@ -4560,3 +4560,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 08:12 — step 10w started
 - **Executor:** session · **Worker:** `local_87ebf16c-f791-4821-b8b4-969efc6b639b` (f6-r72-cut-0-2-17) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
 - It reads and drafts while #935 (a test of I-250) is in CI, and makes `release/0.2.17` once that is merged
+
+### 2027-01-01 08:58 — decision D0: `0.2.17` is cut without #935
+- **Why:** #935 changes one end-to-end test; its checks failed on another test, `outside-door.test.ts` (an upper bound of 1 s on a clock, 1.7 s in CI), which the worker of I-250 mends now. Nothing of the product is in it
+- **Production before the release:** five services up and healthy; 3 users, 16 bots (5 active, 6 paused, 5 deleted), 157 runs; the last migration `20270107130000_starter_sets`; no legal version published by an admin. The runs of the last day: 11:12, 18:06, 19:06, 20:09 and 21:09, all published · **Decided by:** orchestrator
