@@ -6,8 +6,9 @@ import {
   ServiceUnavailableException,
   UnauthorizedException
 } from '@nestjs/common'
-import { API_ERROR_CODE, AUDIT_ACTION, AUDIT_TARGET, BUYING, billingQueue } from '@quaerentor/contracts'
+import { API_ERROR_CODE, AUDIT_ACTION, AUDIT_TARGET, BUYING, billingQueue, PERMISSION } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
+import { requiredOf } from '../../src/access/index.js'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
@@ -22,6 +23,7 @@ import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gatewa
 import { BillingJobs } from '../../src/billing/interfaces/billing.consumer.js'
 import { BillingController } from '../../src/billing/interfaces/billing.controller.js'
 import { AdminBuyingController } from '../../src/billing/interfaces/buying-admin.controller.js'
+import { AdminComparisonController } from '../../src/billing/interfaces/comparison-admin.controller.js'
 import { WebhookController } from '../../src/billing/interfaces/webhook.controller.js'
 import { isMaintenanceExempt } from '../../src/nest/index.js'
 import { MemoryBilling } from '../support/memory-billing.js'
@@ -216,5 +218,34 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       [billingQueue, 'compare', { cron: '47 2 * * *', timeZone: 'UTC' }, { task: 'compare' }]
     ])
     expect(done).toEqual(['settle', 'compare'])
+  })
+})
+
+describe('the comparison of one user’s subscriptions for an admin (task 17.12)', () => {
+  const report = { checked: 1, repaired: 1, serviceOnly: 0, gatewayOnly: 0, unreached: 0 }
+  const controllerOf = (comparison: Partial<Record<'available' | 'compareUser', unknown>>): AdminComparisonController =>
+    new AdminComparisonController(comparison as unknown as SubscriptionComparison)
+
+  it('needs the permission to manage buying, is a line of the audit log, and answers the report', async () => {
+    const controller = controllerOf({ available: true, compareUser: () => Promise.resolve(report) })
+
+    expect(requiredOf(AdminComparisonController, Reflect.get(AdminComparisonController.prototype, 'compare'))).toEqual([
+      PERMISSION.BuyingManage
+    ])
+    expect(await controller.compare(ANN.id)).toEqual(report)
+    const audited = auditedOf(Reflect.get(AdminComparisonController.prototype, 'compare'))
+    expect(audited?.action).toBe(AUDIT_ACTION.BillingCompare)
+    expect(audited?.of({ params: { userId: ANN.id }, body: undefined, answer: undefined, note: {} })).toEqual({
+      type: AUDIT_TARGET.User,
+      id: ANN.id,
+      change: {}
+    })
+  })
+
+  it('is 503 while no gateway is set, and 409 while a pass runs', async () => {
+    await expect(controllerOf({ available: false }).compare(ANN.id)).rejects.toBeInstanceOf(ServiceUnavailableException)
+    await expect(
+      controllerOf({ available: true, compareUser: () => Promise.resolve(null) }).compare(ANN.id)
+    ).rejects.toBeInstanceOf(ConflictException)
   })
 })

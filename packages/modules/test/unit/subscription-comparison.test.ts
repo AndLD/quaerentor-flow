@@ -409,4 +409,71 @@ describe('the daily comparison with the gateway (task 17.12)', () => {
     expect(store.only(ANN.id)).toEqual(kept)
     expect(store.plans.get(ANN.id)).toBe('free')
   })
+
+  it('lets an error that is not the gateway’s refusal through, and is free for the next pass after it', async () => {
+    const { comparison, buy, fake } = setup()
+    await buy()
+    const read = fake.readSubscription.bind(fake)
+    fake.readSubscription = () => Promise.reject(new TypeError('a bug'))
+    await expect(comparison.compareAll()).rejects.toThrow('a bug')
+    fake.readSubscription = read
+    fake.subscriptionIds = () => Promise.reject(new TypeError('another bug'))
+    await expect(comparison.compareAll()).rejects.toThrow('another bug')
+    fake.subscriptionIds = () => Promise.resolve([])
+    fake.paymentLosses = () => Promise.reject(new TypeError('a third bug'))
+    await expect(comparison.compareUser(ANN.id)).rejects.toThrow('a third bug')
+    fake.paymentLosses = () => Promise.resolve(new Map())
+
+    expect(await comparison.compareUser(ANN.id)).toMatchObject({ checked: 1 })
+  })
+
+  it('takes a reading with no end of the period and no plan as the same plan, and a subscription with no end kept as one paid again', async () => {
+    const { comparison, store, fake, buy, later } = setup()
+    const id = await buy()
+    const read = fake.readSubscription.bind(fake)
+    fake.readSubscription = async (each) => {
+      const there = await read(each)
+      return there && { ...there, plan: null, periodEnd: null }
+    }
+    later(1000)
+    expect(await comparison.compareAll()).toMatchObject({ checked: 1, repaired: 0 })
+
+    fake.readSubscription = read
+    const held = store.only(ANN.id)
+    store.subscriptions.set(held.id, { ...held, periodEnd: null })
+    later(1000)
+    fake.happen(id, GATEWAY_EVENT.Updated)
+    expect(await comparison.compareAll()).toMatchObject({ repaired: 1 })
+    expect(store.only(ANN.id).periodEnd).not.toBeNull()
+  })
+
+  it('leaves a reading of another mode than its subscription’s alone, and the subscriptions of another gateway to their own', async () => {
+    const { comparison, store, fake, buy, later } = setup()
+    await buy()
+    const held = store.only(ANN.id)
+    const read = fake.readSubscription.bind(fake)
+    fake.readSubscription = async (each) => {
+      const there = await read(each)
+      return there && { ...there, mode: PAYMENT_MODE.Live, state: SUBSCRIPTION_STATE.Ended }
+    }
+    later(1000)
+    expect(await comparison.compareAll()).toMatchObject({ checked: 1, repaired: 0 })
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+
+    store.subscriptions.set(held.id, { ...held, gateway: 'creem' })
+    expect(await comparison.compareUser(ANN.id)).toMatchObject({ checked: 0 })
+  })
+
+  it('reads the subscriptions a page after another, however many there are', async () => {
+    const { comparison, store, buy, later } = setup()
+    await buy()
+    const held = store.only(ANN.id)
+    for (let each = 0; each < 150; each++) {
+      const id = `00000000-0000-4000-8000-${String(each + 1000).padStart(12, '0')}`
+      store.subscriptions.set(id, { ...held, id, userId: null, gatewaySubscriptionId: `sub_lost_${String(each)}` })
+    }
+    later(1000)
+
+    expect(await comparison.compareAll()).toMatchObject({ checked: 151, serviceOnly: 150, repaired: 0 })
+  })
 })
