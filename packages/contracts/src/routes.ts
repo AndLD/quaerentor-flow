@@ -139,6 +139,7 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
+import { adminTrialSchema, myTrialSchema, setTrialSchema } from './billing/trial.js'
 import {
   adminBuyingSchema,
   buyingStatusSchema,
@@ -2956,6 +2957,39 @@ export const API_ROUTES = {
       'Sets the switch of buying; it holds at once, with no deployment; a tag is named exactly for the position `tagged` (404 when it does not exist); buying.manage, audited (task 17.3)',
     body: setBuyingSchema,
     response: adminBuyingSchema
+  },
+  getMyTrial: {
+    method: 'get',
+    path: '/billing/trial',
+    operationId: 'getMyTrial',
+    summary:
+      "The signed-in user's trial: closed while buying is not open for them (it comes with the opening), available, running until a time, used (an account has one), or covered by a plan they hold already; with the days it lasts (task 17.4)",
+    response: myTrialSchema
+  },
+  startTrial: {
+    method: 'post',
+    path: '/billing/trial',
+    operationId: 'startTrial',
+    summary:
+      "Starts the user's trial of Pro, with no card: 403 buying_closed while buying is not open for the user, by the API too; 409 trial_used when the account had its trial, trial_running when one runs, trial_covered when the user holds Pro or a bigger plan already (task 17.4)",
+    response: myTrialSchema
+  },
+  getTrialSetting: {
+    method: 'get',
+    path: '/admin/billing/trial',
+    operationId: 'getTrialSetting',
+    summary:
+      'The length of the trial in days (a week until an admin sets it), with who changed it last and when; buying.manage (task 17.4)',
+    response: adminTrialSchema
+  },
+  setTrialSetting: {
+    method: 'put',
+    path: '/admin/billing/trial',
+    operationId: 'setTrialSetting',
+    summary:
+      'Sets the length of the trials that begin from now on, from 1 to 90 days; one that runs keeps its end; buying.manage, audited (task 17.4)',
+    body: setTrialSchema,
+    response: adminTrialSchema
   },
   contactSales: {
     method: 'post',
