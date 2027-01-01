@@ -4543,3 +4543,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-250
 - **Status:** merged. #932, squash d33461e2, 21 checks green, the tree of the merge equal to the head of the pull request. Its report comes after
 - **Left of the step:** I-246 (#929, its push with I-243 brought in is running) and the legal texts of I-243
+
+### 2027-01-01 07:52 — step 10v ended: partial
+- **Unit:** I-246
+- **Status:** done. #929, squash 747f3b05, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** a search in the header of the cabinet and of the admin area (an icon on a phone, `/` or Ctrl/⌘+K) in the six languages, which shows only what the user may open; no migration
+- **Left open:** no end-to-end test with a shared bot of each role; every browser gets the whole `Admin` namespace of the messages, also of a user who is no admin; `admin-audit.test.tsx` ("narrows to an action, an admin and an object") failed once under load, `landing-switches.spec.ts` (phone, en) once in a local run
+- **Correction:** `reader-invitation.spec.ts`, named on 2027-01-01 as not in I-250, is in it; its visits are mended by a second pull request, #935
+- **Left of the step:** #934 (the legal texts of I-243) and #935; then the cut
