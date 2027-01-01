@@ -181,6 +181,7 @@ describe('the page of the promo codes (task 17.5)', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /^Code/ }), { target: { value: 'gift' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'It gives' }), { target: { value: PROMO_KIND.Months } })
     expect(screen.queryByRole('combobox', { name: 'It applies to' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('free-months-note')).toHaveTextContent('A free month costs $1 for now')
     fireEvent.change(screen.getByRole('textbox', { name: /^Free months/ }), { target: { value: '2' } })
     fireEvent.click(screen.getByRole('button', { name: 'Make the code' }))
 

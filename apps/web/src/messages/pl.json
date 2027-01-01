@@ -6498,6 +6498,7 @@
     "testNote": "W licznikach są też płatności testowe bramki płatniczej.",
     "zone": "Godziny są w Twojej strefie czasowej: {zone}.",
     "timeError": "Wpisz datę i godzinę.",
-    "amountError": "Wpisz kwotę w dolarach, na przykład 2.50."
+    "amountError": "Wpisz kwotę w dolarach, na przykład 2.50.",
+    "freeMonthsNote": "Darmowy miesiąc na razie kosztuje {lowest}: bramka płatnicza nie przyjmuje płatności niższych, więc darmowe miesiące są ucinane na tej cenie, dopóki płatność testowa nie pokaże, że przyjmuje darmową."
   }
 }

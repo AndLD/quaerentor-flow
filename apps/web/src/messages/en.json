@@ -6498,6 +6498,7 @@
     "testNote": "The counts include the test payments of the payment gateway.",
     "zone": "Times are in your time zone: {zone}.",
     "timeError": "Enter a date and a time.",
-    "amountError": "Enter an amount in dollars, such as 2.50."
+    "amountError": "Enter an amount in dollars, such as 2.50.",
+    "freeMonthsNote": "A free month costs {lowest} for now: the payment gateway takes no payment below that, so the free months are cut there until a test payment shows that it takes a free one."
   }
 }

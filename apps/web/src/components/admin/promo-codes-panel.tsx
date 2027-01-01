@@ -189,7 +189,10 @@ function NewCodeCard({ timeZone, onMade }: { timeZone: string; onMade: (code: Ad
           }}
         />
         {months ? (
-          <p className="self-end text-sm text-muted-foreground">{t('monthsSpan')}</p>
+          <div className="grid gap-1 self-end text-sm text-muted-foreground">
+            <p>{t('monthsSpan')}</p>
+            <p data-testid="free-months-note">{t('freeMonthsNote', { lowest: formatUsd(LOWEST_PAYMENT_CENTS) })}</p>
+          </div>
         ) : (
           <div className="grid content-start gap-1">
             <label htmlFor={spanId} className="text-sm font-medium">

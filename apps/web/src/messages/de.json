@@ -6498,6 +6498,7 @@
     "testNote": "Die Zähler enthalten auch die Testzahlungen des Zahlungsdienstleisters.",
     "zone": "Die Zeiten gelten in Ihrer Zeitzone: {zone}.",
     "timeError": "Geben Sie Datum und Uhrzeit ein.",
-    "amountError": "Geben Sie einen Betrag in Dollar ein, zum Beispiel 2.50."
+    "amountError": "Geben Sie einen Betrag in Dollar ein, zum Beispiel 2.50.",
+    "freeMonthsNote": "Ein Gratismonat kostet vorerst {lowest}: Der Zahlungsdienstleister nimmt keine Zahlung darunter an, daher werden die Gratismonate bei diesem Preis gekappt, bis eine Testzahlung zeigt, dass er eine kostenlose annimmt."
   }
 }

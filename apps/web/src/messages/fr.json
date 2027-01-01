@@ -6498,6 +6498,7 @@
     "testNote": "Les comptes incluent les paiements de test de la passerelle de paiement.",
     "zone": "Les heures sont dans votre fuseau horaire : {zone}.",
     "timeError": "Saisissez une date et une heure.",
-    "amountError": "Saisissez un montant en dollars, par exemple 2.50."
+    "amountError": "Saisissez un montant en dollars, par exemple 2.50.",
+    "freeMonthsNote": "Un mois gratuit coûte {lowest} pour l’instant : la passerelle de paiement ne prend aucun paiement inférieur, donc les mois gratuits sont coupés à ce prix tant qu’un paiement de test ne montre pas qu’elle en prend un gratuit."
   }
 }
