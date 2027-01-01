@@ -5,7 +5,7 @@ import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
 import { ADMIN_URL } from './support/ports'
 
-// What a user is told of their paid plan, and the admins' page of the subscriptions and the payments (task 17.8), in Ukrainian and English, on the desktop
+// What a user is told of their paid plan, and the admins' page of the subscriptions and the payments with the comparison with the gateway (task 17.8), in Ukrainian and English, on the desktop
 // and on the phone. A subscription is brought in as Creem would bring it, by a signed event that the backend makes and posts to the API's webhook, and what
 // happens next to it (a failed renewal, a renewal, an end) the same way (`creemHappen`); the stand-in of Creem's API answers for the rest. The gateway is in
 // its test mode, so every subscription here is a test one and the list of the live ones is empty. Nobody types a card: the service holds none.
@@ -87,7 +87,7 @@ for (const language of LANGUAGES) {
       browser,
       page
     }) => {
-      await adminOf(page, language, ['billing.view'])
+      await adminOf(page, language, ['billing.view', 'buying.manage'])
       const userPage = await (await browser.newContext()).newPage()
       const person = await signedInAccount(userPage, language)
       await subscribe(userPage, person.email)
@@ -105,7 +105,7 @@ for (const language of LANGUAGES) {
 
       await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
       await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.test)
-      await page.getByLabel(page_.userLabel).fill(person.email)
+      await page.getByLabel(page_.userLabel, { exact: true }).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
       const table = page.getByRole('table', { name: page_.table.replace('{mode}', page_.modes.test) })
       await expect(table.getByRole('rowheader', { name: person.email })).toBeVisible()
@@ -122,10 +122,16 @@ for (const language of LANGUAGES) {
       await expect(user).not.toContainText(/card|secret|whsec/i)
       expect(await fitsDevice(page)).toBe(true)
 
+      // The comparison with the gateway (task 17.12): the same read as the daily pass, for this user, and its numbers alone
+      await page.getByRole('button', { name: page_.comparison.run }).click()
+      await expect(page.getByTestId('comparison-report')).toBeVisible()
+      await expect(page.locator('p[role="alert"]')).toHaveCount(0)
+      expect(await fitsDevice(page)).toBe(true)
+
       // The payments: the first payment of the person, at what the gateway says it charged, in the test mode
       await page.getByRole('button', { name: page_.tabs.payments, exact: true }).click()
       await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
-      await page.getByLabel(page_.userLabel).fill(person.email)
+      await page.getByLabel(page_.userLabel, { exact: true }).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
       const payments = page.getByRole('table', { name: page_.payments.table.replace('{mode}', page_.modes.test) })
       await expect(payments.getByRole('rowheader').first()).toBeVisible()
@@ -150,7 +156,7 @@ for (const language of LANGUAGES) {
       await page.getByRole('link', { name: users.billingLink }).click()
 
       await expect(page).toHaveURL(new RegExp(`/${language}/admin/billing\\?user=`))
-      await expect(page.getByLabel(page_.userLabel)).not.toHaveValue('')
+      await expect(page.getByLabel(page_.userLabel, { exact: true })).not.toHaveValue('')
       await page.getByRole('link', { name: page_.backToUser }).click()
       await expect(page).toHaveURL(new RegExp(`/${language}/admin/users/`))
       await userPage.context().close()
