@@ -73,7 +73,11 @@ describe('the defaults of the service for the admin area', () => {
     expect(await admin.read()).toEqual({
       schedule: { times: [...DEFAULT_SCHEDULE_TIMES] },
       newBotSearch: { googleNews: true, bingNews: false },
-      plans: [{ id: 'free', limits: PLANS.free }]
+      plans: [
+        { id: 'free', limits: PLANS.free },
+        { id: 'plus', limits: PLANS.plus },
+        { id: 'pro', limits: PLANS.pro }
+      ]
     })
 
     await admin.changeSchedule({ times: ['06:00', '18:00'] })
@@ -83,7 +87,12 @@ describe('the defaults of the service for the admin area', () => {
     expect(await admin.read()).toEqual({
       schedule: { times: ['06:00', '18:00'] },
       newBotSearch: { googleNews: false, bingNews: true },
-      plans: [{ id: 'free', limits: SAVED }]
+      // The store of this test answers one set of limits for every plan
+      plans: [
+        { id: 'free', limits: SAVED },
+        { id: 'plus', limits: SAVED },
+        { id: 'pro', limits: SAVED }
+      ]
     })
   })
 
