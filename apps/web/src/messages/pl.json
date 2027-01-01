@@ -1458,6 +1458,9 @@
     "fetchingBusy": "Serwer ma żądania, których nie zakończył.",
     "publicChannelRefused": "Nie udało się pokazać kanału: musi to być aktywny kanał Telegrama bota, a prywatny wymaga linku zapraszającego Telegrama i nazwy.",
     "buyingClosed": "Zakup nie jest jeszcze otwarty dla Twojego konta.",
+    "trialUsed": "To konto miało już okres próbny.",
+    "trialRunning": "Okres próbny tego konta już trwa.",
+    "trialCovered": "To konto ma już Pro lub większy plan, więc okres próbny nic by nie dał.",
     "subscriptionExists": "Masz już subskrypcję: zmień zamiast tego jej plan.",
     "subscriptionBusy": "Subskrypcji nie można teraz zmienić: kończy się albo jej odnowienie jest ponawiane.",
     "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później.",
@@ -4485,6 +4488,16 @@
     "startFree": "Zacznij za darmo",
     "choose": "Wybierz plan {plan}",
     "paid": "Dziękujemy. Twój plan zacznie działać, gdy bramka płatności potwierdzi płatność, zwykle w ciągu minuty.",
+    "trial": {
+      "visitor": "Każde konto może raz wypróbować Pro bez karty. Okres próbny zaczyna się jednym naciśnięciem, gdy zakup jest otwarty.",
+      "closed": "Okres próbny Pro na {length} bez karty pojawi się wraz z otwarciem zakupu.",
+      "availableTitle": "Wypróbuj Pro na {length}",
+      "availableLead": "Karta nie jest potrzebna. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
+      "start": "Rozpocznij okres próbny",
+      "starting": "Uruchamianie…",
+      "running": "Twój okres próbny Pro trwa do {time}. Po zakończeniu konto przejdzie na plan Free, chyba że wykupisz subskrypcję.",
+      "used": "Okres próbny Pro został już wykorzystany: konto ma jeden."
+    },
     "contactForm": {
       "form": "Skontaktuj się z nami",
       "name": "Twoje imię",
@@ -6412,6 +6425,17 @@
   },
   "AdminBuying": {
     "title": "Przełącznik zakupu",
+    "trial": {
+      "title": "Okres próbny Pro",
+      "lead": "Ile dni trwa okres próbny, od {min} do {max}. Dotyczy okresów, które zaczną się po zapisaniu; trwający zachowuje swój koniec.",
+      "days": "Dni",
+      "daysError": "Liczba całkowita dni od {min} do {max}.",
+      "neverChanged": "Jeszcze nie ustawiono: okres próbny trwa {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}.",
+      "changed": "Okres próbny trwa {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}. Ustawił {who}, {when}.",
+      "someone": "ktoś",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…"
+    },
     "lead": "Najpierw otwórz zakup dla etykiety (właściciel i recenzent bramki płatności), potem dla wszystkich.",
     "now": {
       "closed": "Zakup jest teraz zamknięty.",

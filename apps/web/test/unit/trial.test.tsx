@@ -1,0 +1,128 @@
+import { API_ERROR_CODE, type AdminTrial, type MyTrial, type Plans, TRIAL_STATE } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import PlansRoute from '../../src/app/[locale]/(site)/plans/page'
+import { TrialPanel } from '../../src/components/admin/trial-panel'
+import { PlansPage } from '../../src/components/plans/plans-page'
+import { LOCALES } from '../../src/i18n/locales'
+import { messages } from '../../src/i18n/messages'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const refresh = jest.fn()
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/plans',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: () => refresh(), prefetch: jest.fn() })
+}))
+jest.mock('next-intl/server', () => ({ getTranslations: () => Promise.resolve((key: string) => key) }))
+jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => ({ value: 'secret' }) }) }))
+
+const PLANS: Plans = { plans: [] }
+const trial = (state: MyTrial['state'], endsAt: string | null = null): MyTrial => ({ state, days: 7, endsAt })
+
+beforeEach(() => {
+  refresh.mockClear()
+})
+
+describe('the trial on the plans page (task 17.4)', () => {
+  it('tells a visitor what the trial is, and a person whom buying is closed for that it comes with the opening', () => {
+    const { unmount } = renderIn('en', <PlansPage plans={PLANS} />)
+    expect(screen.getByTestId('trial-visitor')).toHaveTextContent('try Pro once, with no card')
+    unmount()
+
+    renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Closed)} />)
+
+    expect(screen.getByTestId('trial-closed')).toHaveTextContent('A trial of Pro for 7 days, with no card, comes with the opening of buying.')
+    expect(screen.queryByRole('button', { name: 'Start the trial' })).not.toBeInTheDocument()
+  })
+
+  it('starts the trial by a press where buying is open, and asks the page to read again', async () => {
+    const asked = stubApi({ 'POST /api/billing/trial': () => json(trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z')) })
+    renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Available)} />)
+
+    expect(screen.getByRole('heading', { name: 'Try Pro for 7 days' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
+
+    await waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1)
+    })
+    expect(asked.map(({ method, path }) => `${method} ${path}`)).toEqual(['POST /api/billing/trial'])
+  })
+
+  it('says what the API refused with: the trial had, or buying closed meanwhile', async () => {
+    stubApi({ 'POST /api/billing/trial': () => refusal(API_ERROR_CODE.TrialUsed, 409) })
+    renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Available)} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start the trial' }))
+
+    expect(await screen.findByText('This account had its trial already.')).toBeInTheDocument()
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('says until when a running trial lasts in the time zone of the account, that one was had, and nothing for Pro held', () => {
+    const { unmount } = renderIn(
+      'en',
+      <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z')} timeZone="Europe/Kyiv" />
+    )
+    expect(screen.getByTestId('trial-running')).toHaveTextContent('runs until Jan 17, 2027, 2:00 PM GMT+2')
+    unmount()
+
+    const used = renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Used)} />)
+    expect(screen.getByTestId('trial-used')).toHaveTextContent('an account has one')
+    used.unmount()
+
+    renderIn('en', <PlansPage plans={PLANS} trial={trial(TRIAL_STATE.Covered)} />)
+    expect(screen.queryByTestId(/^trial-/)).not.toBeInTheDocument()
+  })
+
+  it('is asked of the API for a signed-in person by the route, with the time zone of their account', async () => {
+    stubApi({
+      'GET /api/plans': () => json(PLANS),
+      'GET /api/account': () => json({ timeZone: 'Europe/Kyiv' }),
+      'GET /api/billing/trial': () => json(trial(TRIAL_STATE.Running, '2027-01-17T12:00:00.000Z'))
+    })
+
+    renderIn('en', await PlansRoute({ searchParams: Promise.resolve({}) }))
+
+    expect(screen.getByTestId('trial-running')).toHaveTextContent('GMT+2')
+  })
+
+  it('is said in every language, with no word left as a key', () => {
+    for (const locale of LOCALES) {
+      const { trial: words } = messages[locale].Plans
+      expect(Object.keys(words).sort()).toEqual(Object.keys(messages.en.Plans.trial).sort())
+      for (const text of Object.values(words)) expect(text).not.toMatch(/^Plans\./)
+    }
+  })
+})
+
+describe('the length of the trial in the admin area (task 17.4)', () => {
+  const SETTING: AdminTrial = { days: 7, changedAt: null, changedBy: null }
+
+  it('shows the length and that nobody set it, and saves a new one', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/billing/trial': () =>
+        json({ days: 14, changedAt: '2027-01-10T12:00:00.000Z', changedBy: { id: 'a', email: 'root@example.com' } })
+    })
+    renderIn('en', <TrialPanel initial={SETTING} timeZone="UTC" />)
+    expect(screen.getByTestId('trial-changed')).toHaveTextContent('Not set yet: a trial lasts 7 days.')
+
+    fireEvent.change(screen.getByLabelText('Days'), { target: { value: '14' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('trial-changed')).toHaveTextContent('A trial lasts 14 days. Set by root@example.com')
+    })
+    expect(asked[0]).toMatchObject({ method: 'PUT', path: '/api/admin/billing/trial', body: { days: 14 } })
+  })
+
+  it.each(['0', '91', '', '2.5'])('sends nothing for %j days, and says what the length may be', (days) => {
+    const asked = stubApi({})
+    renderIn('en', <TrialPanel initial={SETTING} timeZone="UTC" />)
+
+    fireEvent.change(screen.getByLabelText('Days'), { target: { value: days } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('A whole number of days from 1 to 90.')
+    expect(asked).toEqual([])
+  })
+})
