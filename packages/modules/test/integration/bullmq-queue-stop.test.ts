@@ -1,7 +1,6 @@
 import { AT_STOP, stopSignal, throwIfStopping, type Delivery, type QueueDefinition } from '@quaerentor/kernel'
-import { Queue } from 'bullmq'
-import { Redis } from 'ioredis'
 import { BullMqJobQueue } from '../../src/queue/index.js'
+import { recordOfJob } from '../support/redis-record.js'
 
 // A stop of the process (I-249) against a real Redis: a job at work goes back to the queue at once, is taken up by the next worker in seconds, and is
 // no stall and no try. The queues of two processes are two instances on one prefix.
@@ -71,22 +70,7 @@ describe('the stop of a queue on Redis', () => {
   }
 
   /** What Redis holds of a job: its state, how often it stalled (`stc`) and how many tries it made (`atm`). */
-  async function recordOf(name: string, id: string): Promise<{ state: string; stalled: number; tries: number }> {
-    const redis = new Redis(url, { maxRetriesPerRequest: null })
-    const reader = new Queue(name, { connection: redis, prefix })
-    try {
-      const job = await reader.getJob(id)
-      const fields = await redis.hgetall(`${prefix}:${name}:${id}`)
-      return {
-        state: (await job?.getState()) ?? 'gone',
-        stalled: Number(fields['stc'] ?? 0),
-        tries: Number(fields['atm'] ?? 0)
-      }
-    } finally {
-      await reader.close()
-      redis.disconnect()
-    }
-  }
+  const recordOf = (name: string, id: string): ReturnType<typeof recordOfJob> => recordOfJob(url, prefix, name, id)
 
   beforeEach(() => {
     number += 1
