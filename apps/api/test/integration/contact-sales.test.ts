@@ -191,7 +191,10 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
     const given = await call(MANAGER, 'POST', path, { plan: 'custom', endsAt: null })
 
     expect(given.status).toBe(201)
-    expect(userPlanGrantsSchema.parse(given.body)).toMatchObject({ plan: 'custom', inForce: { plan: 'custom', endsAt: null } })
+    expect(userPlanGrantsSchema.parse(given.body)).toMatchObject({
+      plan: 'custom',
+      inForce: { plan: 'custom', endsAt: null }
+    })
     expect(adminUserDetailSchema.parse((await call(MANAGER, 'GET', `/admin/users/${ANN.id}`)).body).user.plan).toBe(
       'custom'
     )
@@ -217,9 +220,9 @@ describe('the plan "Contact sales" through the API (task 17.10)', () => {
       ).status
     ).toBe(404)
     expect((await call(MANAGER, 'POST', path, { plan: 'pro', endsAt: null, extra: 1 })).status).toBe(400)
-    expect((await call(MANAGER, 'POST', '/admin/users/not-an-id/plan-grants', { plan: 'pro', endsAt: null })).status).toBe(
-      400
-    )
+    expect(
+      (await call(MANAGER, 'POST', '/admin/users/not-an-id/plan-grants', { plan: 'pro', endsAt: null })).status
+    ).toBe(400)
     expect(
       (await call(MANAGER, 'PUT', '/admin/plans/custom/prices', { monthCents: 500, yearCents: 3000 })).status
     ).toBe(409)
