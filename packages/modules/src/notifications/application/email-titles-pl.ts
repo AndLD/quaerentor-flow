@@ -35,6 +35,8 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.DeletionReminder]: 'Twoje konto wkrótce zostanie wymazane',
   [K.PublishRightTaken]: 'Nie możesz już publikować botów w bibliotece botów',
   [K.PublishRightGiven]: 'Możesz znów publikować boty w bibliotece botów',
+  [K.TrialEnding]: 'Twój okres próbny Pro kończy się za 3 dni',
+  [K.TrialLastDay]: 'Twój okres próbny Pro kończy się dzisiaj',
   [K.DeletionCancelled]: 'Usunięcie Twojego konta zostało anulowane',
   [K.DataExportReady]: 'Eksport Twoich danych jest gotowy',
   [K.TermsChanged]: 'Warunki korzystania, polityka prywatności lub informacja o plikach cookie uległy zmianie',

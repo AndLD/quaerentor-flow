@@ -1462,6 +1462,9 @@
     "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées.",
     "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom.",
     "buyingClosed": "L’achat n’est pas encore ouvert pour votre compte.",
+    "trialUsed": "Ce compte a déjà eu son essai.",
+    "trialRunning": "Un essai de ce compte est en cours.",
+    "trialCovered": "Ce compte a déjà Pro ou un plan supérieur : un essai n’apporterait rien.",
     "subscriptionExists": "Vous avez déjà un abonnement : changez plutôt son plan.",
     "subscriptionBusy": "L’abonnement ne peut pas être changé maintenant : il se termine, ou son renouvellement est tenté à nouveau.",
     "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard.",
@@ -3991,7 +3994,9 @@
         "terms_changed": "Les conditions, la politique de confidentialité ou l’information sur les cookies ont changé",
         "terms_change_cancelled": "Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé",
         "problem_replied": "Il y a une réponse à votre problème",
-        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration"
+        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
+        "trial_ending": "Votre essai de Pro se termine dans 3 jours",
+        "trial_last_day": "Votre essai de Pro se termine aujourd’hui"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4490,6 +4495,16 @@
     "startFree": "Commencer gratuitement",
     "choose": "Choisir {plan}",
     "paid": "Merci. Votre plan commence dès que la passerelle de paiement confirme le paiement, d’ordinaire en moins d’une minute.",
+    "trial": {
+      "visitor": "Chaque compte peut essayer Pro une fois, sans carte. L’essai commence d’une pression, quand l’achat est ouvert.",
+      "closed": "Un essai de Pro de {length}, sans carte, arrivera avec l’ouverture de l’achat.",
+      "availableTitle": "Essayez Pro pendant {length}",
+      "availableLead": "Aucune carte n’est demandée. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "start": "Commencer l’essai",
+      "starting": "Démarrage…",
+      "running": "Votre essai de Pro dure jusqu’au {time}. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un."
+    },
     "contactForm": {
       "form": "Contacter l’équipe commerciale",
       "name": "Votre nom",
@@ -6417,6 +6432,17 @@
   },
   "AdminBuying": {
     "title": "L’interrupteur de l’achat",
+    "trial": {
+      "title": "L’essai de Pro",
+      "lead": "Le nombre de jours que dure l’essai, de {min} à {max}. Il vaut pour les essais qui commencent après l’enregistrement ; un essai en cours garde sa fin.",
+      "days": "Jours",
+      "daysError": "Un nombre entier de jours de {min} à {max}.",
+      "neverChanged": "Pas encore défini : un essai dure {days, plural, one {# jour} other {# jours}}.",
+      "changed": "Un essai dure {days, plural, one {# jour} other {# jours}}. Défini par {who} le {when}.",
+      "someone": "quelqu’un",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
     "lead": "Ouvrez d’abord l’achat pour une étiquette (le propriétaire et le vérificateur de la passerelle de paiement), puis à tous.",
     "now": {
       "closed": "L’achat est fermé en ce moment.",

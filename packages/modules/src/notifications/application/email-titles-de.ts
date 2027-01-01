@@ -86,5 +86,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ServiceKeyNearCap]: 'Ein Schlüssel des Dienstes nähert sich seiner Obergrenze',
   [K.ServiceKeySpent]: 'Ein Schlüssel des Dienstes hat seine Obergrenze aufgebraucht',
   [K.AlarmEnded]: 'Ein Alarm des Dienstes ist beendet',
+  [K.TrialEnding]: 'Ihre Testphase von Pro endet in 3 Tagen',
+  [K.TrialLastDay]: 'Ihre Testphase von Pro endet heute',
   [K.DeletionCancelled]: 'Die Löschung Ihres Kontos ist abgebrochen'
 }

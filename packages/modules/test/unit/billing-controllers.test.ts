@@ -15,6 +15,7 @@ import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import type { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
+import type { Trials } from '../../src/billing/application/trials.js'
 import {
   BILLING_REFUSAL,
   type BillingRefusal,
@@ -203,6 +204,7 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
         }
       }),
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
+      { settle: () => Promise.resolve() } as unknown as Trials,
       {
         compareAll: () => {
           done.push('compare')
@@ -253,7 +255,7 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
     ).rejects.toBeInstanceOf(ConflictException)
   })
 
-  it('ends the plans given whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
+  it('ends the plans given and the trials whose end came and settles the subscriptions, and one that fails does not hold the other back', async () => {
     let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
     const queue = {
       consume: (_queue: unknown, handler: typeof run) => {
@@ -276,12 +278,18 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
           return Promise.reject(new Error('the store is away'))
         }
       } as unknown as PlanGrants,
+      {
+        settle: () => {
+          steps.push('trials')
+          return Promise.resolve()
+        }
+      } as unknown as Trials,
       {} as unknown as SubscriptionComparison
     )
 
     await jobs.onApplicationBootstrap()
 
     await expect(run?.({ payload: { task: 'settle' } })).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'settle'])
+    expect(steps).toEqual(['grants', 'trials', 'settle'])
   })
 })
