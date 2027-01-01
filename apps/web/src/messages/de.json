@@ -4558,6 +4558,7 @@
       "free": "Sie sind im Tarif Free. Er kostet nichts.",
       "notSubscription": "Ihr Tarif {plan} stammt nicht aus einem Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "trial": "Ihr Tarif {plan} ist eine Testphase, die bis {when} läuft. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "seePlans": "Tarife ansehen",
       "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet."
     },

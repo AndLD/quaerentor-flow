@@ -4558,6 +4558,7 @@
       "free": "Vous avez la formule Free. Elle ne demande aucun paiement.",
       "notSubscription": "Votre formule {plan} ne vient pas d’un abonnement : il n’y a donc rien à payer ni à résilier ici.",
       "given": "Un administrateur vous a donné la formule {plan}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "trial": "Votre formule {plan} est un essai qui dure jusqu’au {when}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
       "seePlans": "Voir les formules",
       "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte."
     },

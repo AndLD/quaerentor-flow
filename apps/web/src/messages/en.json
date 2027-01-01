@@ -4558,6 +4558,7 @@
       "free": "You are on the Free plan. It needs no payment.",
       "notSubscription": "Your {plan} plan does not come from a subscription, so there is nothing to pay or to cancel here.",
       "given": "An admin gave you the {plan} plan. It is no subscription, so there is nothing to pay or to cancel here.",
+      "trial": "Your {plan} plan is a trial that runs until {when}. It is no subscription, so there is nothing to pay or to cancel here.",
       "seePlans": "See the plans",
       "buyingClosed": "Payments are not open for your account yet."
     },

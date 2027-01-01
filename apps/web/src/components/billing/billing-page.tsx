@@ -82,24 +82,33 @@ function SubscriptionSummary({
 
 /**
  * Where the account's plan comes from, when it is no subscription: the Free plan, a plan an admin gave (17.6), or any other plan that something else
- * gave (the trial of 17.4 adds its own words here). None of them has anything to pay at the gateway or to cancel.
+ * gave or a trial of 17.4 that runs. None of them has anything to pay at the gateway or to cancel.
  */
 function PlanWithoutSubscription({
   plan,
   name,
   given,
+  trialUntil,
   buyingOpen
 }: {
   plan: string
   name: string
   given: boolean
+  /** The day a running trial ends; nothing when none runs. */
+  trialUntil: string | null
   buyingOpen: boolean
 }): JSX.Element {
   const t = useTranslations('Billing.plan')
   return (
     <div className="grid gap-2 text-sm">
       <p data-testid="current-plan" className="text-base font-medium">
-        {given ? t('given', { plan: name }) : plan === 'free' ? t('free') : t('notSubscription', { plan: name })}
+        {given
+          ? t('given', { plan: name })
+          : trialUntil !== null
+            ? t('trial', { plan: name, when: trialUntil })
+            : plan === 'free'
+              ? t('free')
+              : t('notSubscription', { plan: name })}
       </p>
       {buyingOpen ? (
         <Link href={SITE_PATH.Plans} className="tap-line w-fit font-medium underline underline-offset-4">
@@ -121,7 +130,7 @@ export function BillingPage({ view, timeZone }: { view: BillingView; timeZone: s
   const t = useTranslations('Billing')
   const landing = useTranslations('Landing.plans')
   const { day } = useZonedTime(timeZone)
-  const { subscription, given, plans, buying, plan } = view
+  const { subscription, given, trial, plans, buying, plan } = view
   const names = namesOf(plans, landing)
   const when = subscription === null ? null : dayOf(subscription, day)
   return (
@@ -133,6 +142,7 @@ export function BillingPage({ view, timeZone }: { view: BillingView; timeZone: s
             plan={plan}
             name={names[plan] ?? plan}
             given={given !== null}
+            trialUntil={trial.state === 'running' && trial.endsAt !== null ? day(trial.endsAt) : null}
             buyingOpen={buying.open}
           />
         ) : (

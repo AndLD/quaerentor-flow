@@ -72,10 +72,12 @@ function api(
   buying = OPEN,
   plan = subscription?.planId ?? 'free',
   calls: Record<string, () => Response> = {},
-  given: { planId: string } | null = null
+  given: { planId: string } | null = null,
+  trial: { state: string; days: number; endsAt: string | null } = { state: 'closed', days: 7, endsAt: null }
 ): Asked[] {
   return stubApi({
     'GET /api/plans': () => json(listed),
+    'GET /api/billing/trial': () => json(trial),
     'GET /api/billing/buying': () => json(buying),
     'GET /api/billing/subscription': () => json({ subscription, given }),
     'GET /api/account/limits': () => json({ plan, limits: LIMITS, botsUsed: 0, runsUsed: 0, runsLeft: 2 }),
@@ -369,6 +371,20 @@ describe('the billing page of the cabinet (task 17.7)', () => {
     expect(screen.getByTestId('waiting-change')).toHaveTextContent('then it becomes gone')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel my plan' }))
     expect(screen.getByTestId('cancel-question')).toHaveTextContent('Cancel your lost plan?')
+  })
+
+  it('says that a trial that runs is no subscription, with the day it ends, and says nothing of one that is not running', async () => {
+    api(null, OPEN, 'pro', {}, null, { state: 'running', days: 7, endsAt: '2027-01-20T12:00:00.000Z' })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'Your Pro plan is a trial that runs until Jan 20, 2027. It is no subscription'
+    )
+    expect(screen.queryByRole('button', { name: 'Cancel my plan' })).not.toBeInTheDocument()
+
+    cleanup()
+    api(null, OPEN, 'free', {}, null, { state: 'available', days: 7, endsAt: null })
+    await open()
+    expect(screen.getByTestId('current-plan')).toHaveTextContent('You are on the Free plan.')
   })
 
   it('says a plan that is given and not in the list by its id', async () => {

@@ -1,4 +1,4 @@
-import type { BuyingStatus, MySubscription, Plans } from '@quaerentor/contracts'
+import type { BuyingStatus, MySubscription, MyTrial, Plans } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 import { readPlans } from '@/lib/plans/read-plans'
@@ -8,6 +8,8 @@ export interface BillingView {
   readonly subscription: MySubscription['subscription']
   /** The plan an admin gave, in force: no subscription, with nothing to pay or to cancel. */
   readonly given: MySubscription['given']
+  /** The trial of the user (17.4): a running one is a plan that is no subscription either. */
+  readonly trial: MyTrial
   readonly plans: Plans
   readonly buying: BuyingStatus
   /** The id of the plan the account has now, whatever it comes from. */
@@ -20,16 +22,18 @@ export interface BillingView {
  */
 export async function readBilling(): Promise<BillingView> {
   const api = await createServerApi()
-  const [mine, buying, usage, plans] = await Promise.all([
+  const [mine, buying, usage, trial, plans] = await Promise.all([
     api.GET('/billing/subscription'),
     api.GET('/billing/buying'),
     api.GET('/account/limits'),
+    api.GET('/billing/trial'),
     readPlans()
   ])
   const { subscription, given } = await answerOf(mine, 'the subscription')
   return {
     subscription,
     given,
+    trial: await answerOf(trial, 'the trial'),
     plans,
     buying: await answerOf(buying, 'whether buying is open'),
     plan: (await answerOf(usage, 'the limits')).plan

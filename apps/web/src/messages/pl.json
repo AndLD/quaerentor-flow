@@ -4558,6 +4558,7 @@
       "free": "Masz plan Free. Nie wymaga płatności.",
       "notSubscription": "Twój plan {plan} nie pochodzi z subskrypcji, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "given": "Administrator dał Ci plan {plan}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "trial": "Twój plan {plan} to okres próbny trwający do {when}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "seePlans": "Zobacz plany",
       "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta."
     },
