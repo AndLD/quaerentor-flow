@@ -27,7 +27,7 @@ export function TopicsCard({
   const t = useTranslations('Bots.criteria')
   const full = reached(topics.length, limit)
   return (
-    <SettingsCard title={t('topics')} lead={t('topicsLead')}>
+    <SettingsCard id="topics" title={t('topics')} lead={t('topicsLead')}>
       <LanguageHint language={language} />
       {topics.map((topic, index) => (
         <TopicFields

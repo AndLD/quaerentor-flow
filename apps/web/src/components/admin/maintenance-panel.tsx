@@ -99,7 +99,7 @@ export function MaintenancePanel({ initial, timeZone }: { initial: MaintenanceSt
         )}
       </SettingsCard>
       {off && (
-        <SettingsCard title={t('startTitle')} lead={t('startLead')}>
+        <SettingsCard id="start" title={t('startTitle')} lead={t('startLead')}>
           <form
             noValidate
             className="grid gap-4"

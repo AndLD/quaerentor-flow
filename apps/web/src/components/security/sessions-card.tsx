@@ -81,7 +81,7 @@ export function SessionsCard({
     onSuccess: leave
   })
   return (
-    <SettingsCard title={t('sessions.title')} lead={t('sessions.lead')}>
+    <SettingsCard id="sessions" title={t('sessions.title')} lead={t('sessions.lead')}>
       <ul className="grid gap-4">
         {sessions.map((session) => (
           <SessionRow

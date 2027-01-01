@@ -342,3 +342,27 @@
 [data-readonly-area] [type='submit'] {
   display: none;
 }
+
+/* The card that the header's search led to: below the top of the page, and marked for a moment (I-246) */
+main [id] {
+  scroll-margin-top: 1rem;
+}
+[data-landed] {
+  border-radius: var(--radius-lg, 0.5rem);
+  animation: landed 2.2s ease-out;
+}
+@keyframes landed {
+  from {
+    box-shadow: 0 0 0 4px var(--color-ring, currentColor);
+  }
+  to {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-landed] {
+    animation: none;
+    outline: 2px solid var(--color-ring, currentColor);
+    outline-offset: 2px;
+  }
+}

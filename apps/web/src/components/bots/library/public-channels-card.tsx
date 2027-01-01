@@ -79,7 +79,7 @@ export function PublicChannelsCard({
   const refused = offers.some((offer) => problemOf(offer) !== null)
 
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="public-channels" title={t('title')} lead={t('lead')}>
       <div data-testid="public-channels" className="grid gap-4">
         {offers.length === 0 && (
           <p className="text-sm text-muted-foreground" data-testid="no-channels">

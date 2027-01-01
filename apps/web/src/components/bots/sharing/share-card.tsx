@@ -12,7 +12,7 @@ export function ShareCard({ botId, name, guests }: { botId: string; name: string
   const opener = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   return (
-    <SettingsCard title={t('title')} lead={t('lead')}>
+    <SettingsCard id="share" title={t('title')} lead={t('lead')}>
       <p className="text-sm" data-testid="guest-count">
         {t('guests', { count: guests })}
       </p>

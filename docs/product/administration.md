@@ -87,6 +87,13 @@ The four groups of the root level **fold**: all are open at first, and a group t
 (a cookie of the browser, `admin_menu`, which holds only the names of the folded groups, is set when a group is folded or opened and is named in the cookie notice). A folded group that holds the page
 that is open says so beside its heading. The group inside a group only heads its pages and does not fold. A page added to the menu is one entry of the list of pages, with its group.
 
+### The search in the header
+
+The header has a search of the pages and of the settings inside them, which the admin's permissions cut on the server: an entry holds the permissions of its page, read from
+the same list as the menu, and its own where a card asks for more (the switches of the sign-up ask `signup.manage`, the admitting of the waiting list `waitlist.approve`), so that the browser never gets the name of a page that the admin may not open; an admin whose session did not pass the second factor gets none.
+It finds no data (a user, a bot, a post), and the admin area's search never names a page of the cabinet. How it works, by keyboard and on a phone, and its anchors, are in
+[the cabinet's section](./accounts.md#the-search-in-the-header); the pages go on checking for themselves.
+
 - **The dashboard:** the health of the services, each shown by a coloured circle (green, it works; red, it does not) with the word for those who
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
