@@ -22,10 +22,16 @@ export const setBuyingSchema = z
 
 export type SetBuying = z.infer<typeof setBuyingSchema>
 
-/** The switch as the admin area shows it: its position, the tag with its title, and who changed it last and when (nothing before the first change). */
+const buyingTagSchema = z.strictObject({ id: z.uuid(), title: z.string() })
+
+/**
+ * The switch as the admin area shows it: its position, the tag with its title, who changed it last and when (nothing before the first change), and
+ * every tag of the users to choose from, so that the page needs no other permission.
+ */
 export const adminBuyingSchema = z.strictObject({
   position: buyingPositionSchema,
-  tag: z.strictObject({ id: z.uuid(), title: z.string() }).nullable(),
+  tag: buyingTagSchema.nullable(),
+  tags: z.array(buyingTagSchema),
   changedAt: z.iso.datetime().nullable(),
   changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable()
 })

@@ -9,7 +9,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title'), description: t('lead') }
 }
 
-/** The plans with their limits (task 14.7), read from the API at every request. */
-export default async function PlansRoute(): Promise<JSX.Element> {
-  return <PlansPage plans={await readPlans()} />
+/**
+ * The plans with their limits (task 14.7), read from the API at every request; the gateway sends a buyer back here after the payment
+ * (`?checkout=done`, task 17.3), and the page says that the plan follows once the gateway confirms it.
+ */
+export default async function PlansRoute({
+  searchParams
+}: {
+  searchParams: Promise<{ checkout?: string | string[] }>
+}): Promise<JSX.Element> {
+  const paid = (await searchParams).checkout === 'done'
+  return <PlansPage plans={await readPlans()} paid={paid} />
 }

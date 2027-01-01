@@ -366,6 +366,11 @@
     "readersPage": {
       "title": "Czytelnicy",
       "lead": "Osoby bez konta, które dostają wpisy bota w Telegramie przez link z zaproszeniem i Start."
+    },
+    "buying": "Zakup",
+    "buyingPage": {
+      "title": "Zakup",
+      "lead": "Kto może zapłacić za plan. Dopóki zakup jest zamknięty, ceny są pokazane i nikt nie może zapłacić, także przez API; zmiana działa od razu, bez wdrożenia."
     }
   },
   "AdminBotsLibrary": {
@@ -1418,7 +1423,11 @@
     "fetchingChanged": "Inny admin zapisał serwery wcześniej.",
     "fetchingUnread": "Jakieś źródło zostałoby bez serwera.",
     "fetchingBusy": "Serwer ma żądania, których nie zakończył.",
-    "publicChannelRefused": "Nie udało się pokazać kanału: musi to być aktywny kanał Telegrama bota, a prywatny wymaga linku zapraszającego Telegrama i nazwy."
+    "publicChannelRefused": "Nie udało się pokazać kanału: musi to być aktywny kanał Telegrama bota, a prywatny wymaga linku zapraszającego Telegrama i nazwy.",
+    "buyingClosed": "Zakup nie jest jeszcze otwarty dla Twojego konta.",
+    "subscriptionExists": "Masz już subskrypcję: zmień zamiast tego jej plan.",
+    "subscriptionBusy": "Subskrypcji nie można teraz zmienić: kończy się albo jej odnowienie jest ponawiane.",
+    "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -4433,7 +4442,8 @@
     "price": "{month} miesięcznie lub {year} rocznie",
     "startFree": "Zacznij za darmo",
     "choose": "Wybierz plan {plan}",
-    "contact": "Kontakt w sprawie planu pojawi się razem z płatnościami."
+    "contact": "Kontakt w sprawie planu pojawi się razem z płatnościami.",
+    "paid": "Dziękujemy. Twój plan zacznie działać, gdy bramka płatności potwierdzi płatność, zwykle w ciągu minuty."
   },
   "Checkout": {
     "title": "Płatność",
@@ -4442,7 +4452,25 @@
     "later": "Płatności nie są jeszcze otwarte; pojawią się później. Nic nie jest pobierane i nie prosimy o kartę.",
     "free": "Plan darmowy nie wymaga płatności: możesz zacząć od niego już teraz.",
     "seePlans": "Zobacz plany",
-    "startFree": "Zacznij za darmo"
+    "startFree": "Zacznij za darmo",
+    "period": "Zapłać za",
+    "month": "Miesiąc, {price}",
+    "year": "Rok, {price}",
+    "gatewayPage": "Płacisz na stronie naszej bramki płatności, która przyjmuje kartę i podatek; nigdy nie widzimy Twojej karty. Jej strona jest w języku Twojej przeglądarki, jeśli go ma (nie ma ukraińskiego).",
+    "pay": "Przejdź do płatności",
+    "paying": "Otwieranie płatności…",
+    "signInFirst": "Zaloguj się, aby zapłacić za plan.",
+    "signIn": "Zaloguj się",
+    "unpaidTitle": "Skąd płatności nie są przyjmowane",
+    "unpaidLead": "Bramka płatności nie przyjmuje płatności z tych krajów i regionów:",
+    "regions": {
+      "AN": "Antyle Holenderskie",
+      "UA-43": "Krym (region Ukrainy)",
+      "UA-14": "Obwód doniecki (Ukraina)",
+      "UA-09": "Obwód ługański (Ukraina)",
+      "UA-65": "Obwód chersoński (Ukraina)",
+      "UA-23": "Obwód zaporoski (Ukraina)"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Wywołane domeny",
@@ -6000,6 +6028,11 @@
         "text": "Nazwy, kolejność, widoczność, ceny i limity planów",
         "words": "plany ceny cennik subskrypcja miesięcznie rocznie limity widoczność kolejność darmowy plus pro"
       },
+      "admin-buying": {
+        "name": "Zakup",
+        "text": "Przełącznik zakupu: zamknięty, otwarty dla etykiety lub dla wszystkich",
+        "words": "zakup płatność płatności przełącznik otwarty zamknięty etykieta bramka sprzedaż subskrypcje"
+      },
       "admin-notices": {
         "name": "Komunikat",
         "text": "Wyślij komunikat do wszystkich użytkowników",
@@ -6313,5 +6346,36 @@
       "saved": "Zapisano. Nowe subskrypcje planu {name} płacą te ceny.",
       "error": "Kwota w dolarach od 1 do {max}."
     }
+  },
+  "AdminBuying": {
+    "title": "Przełącznik zakupu",
+    "lead": "Najpierw otwórz zakup dla etykiety (właściciel i recenzent bramki płatności), potem dla wszystkich.",
+    "now": {
+      "closed": "Zakup jest teraz zamknięty.",
+      "tagged": "Zakup jest teraz otwarty dla osób z etykietą {tag}.",
+      "everyone": "Zakup jest teraz otwarty dla wszystkich."
+    },
+    "noTagLeft": "(etykietę usunięto: nikt nie może kupić)",
+    "positions": {
+      "closed": {
+        "name": "Zamknięty",
+        "text": "Ceny są pokazane; nikt nie może zapłacić."
+      },
+      "tagged": {
+        "name": "Otwarty dla etykiety",
+        "text": "Zapłacić mogą tylko osoby z wybraną etykietą."
+      },
+      "everyone": {
+        "name": "Otwarty dla wszystkich",
+        "text": "Zapłacić może każdy, kto jest zalogowany."
+      }
+    },
+    "tag": "Etykieta",
+    "noTags": "Nie ma jeszcze etykiety: najpierw utwórz ją na stronie etykiet użytkowników.",
+    "neverChanged": "Nikt go jeszcze nie zmienił: zakup jest zamknięty.",
+    "changed": "Zmienione przez {who}, {when}.",
+    "someone": "administratora, którego konta już nie ma",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…"
   }
 }

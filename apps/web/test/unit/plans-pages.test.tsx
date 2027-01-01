@@ -1,11 +1,14 @@
-import { UNLIMITED, type Plans } from '@quaerentor/contracts'
-import { screen, within } from '@testing-library/react'
+import { API_ERROR_CODE, UNLIMITED, UNPAID_REGIONS, type Plans } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import PlansRoute, { generateMetadata as plansMetadata } from '../../src/app/[locale]/(site)/plans/page'
 import CheckoutRoute, { generateMetadata as checkoutMetadata } from '../../src/app/[locale]/(site)/checkout/page'
+import { browser } from '../../src/components/plans/checkout-button'
 import { checkoutPlanOf } from '../../src/components/plans/checkout-page'
+import { UnpaidRegions } from '../../src/components/plans/unpaid-regions'
+import { readBuyingStatus } from '../../src/lib/billing/read-buying'
 import { PlansPage } from '../../src/components/plans/plans-page'
 import { readPlans } from '../../src/lib/plans/read-plans'
-import { json, stubApi } from './api-stub'
+import { type Asked, json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 jest.mock('next/navigation', () => ({
@@ -13,6 +16,7 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), prefetch: jest.fn() })
 }))
 jest.mock('next-intl/server', () => ({ getTranslations: () => Promise.resolve((key: string) => key) }))
+jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => ({ value: 'secret' }) }) }))
 
 const FREE = {
   bots: 1,
@@ -119,9 +123,18 @@ describe('the plans page', () => {
   it('shows the plans the API lists, and the route is the page of them', async () => {
     stubApi({ 'GET /api/plans': () => json(PLANS) })
 
-    renderIn('en', await PlansRoute())
+    renderIn('en', await PlansRoute({ searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('heading', { level: 1, name: 'Plans' })).toBeInTheDocument()
+    expect(screen.queryByTestId('checkout-done')).not.toBeInTheDocument()
+  })
+
+  it('tells a buyer whom the gateway sent back that the plan follows once the payment is confirmed (task 17.3)', async () => {
+    stubApi({ 'GET /api/plans': () => json(PLANS) })
+
+    renderIn('en', await PlansRoute({ searchParams: Promise.resolve({ checkout: 'done' }) }))
+
+    expect(screen.getByTestId('checkout-done')).toHaveTextContent('as soon as the payment gateway confirms the payment')
   })
 })
 
@@ -133,27 +146,102 @@ describe('the titles of the pages', () => {
 })
 
 describe('the checkout', () => {
+  const CLOSED = { open: false, unpaidRegions: [...UNPAID_REGIONS] }
+  const OPEN = { ...CLOSED, open: true }
+  const ACCOUNT = { id: '00000000-0000-4000-8000-00000000000a' }
+  const api = (
+    buying: typeof CLOSED,
+    signedIn: boolean,
+    checkout = (): Response => json({ url: 'https://pay.test/c/1' })
+  ): Asked[] =>
+    stubApi({
+      'GET /api/plans': () => json(PLANS),
+      'GET /api/billing/buying': () => json(buying),
+      'GET /api/account': () => (signedIn ? json(ACCOUNT) : json({ code: 'unauthenticated', message: 'No' }, 401)),
+      'POST /api/billing/checkout': checkout
+    })
+
   it.each([
     ['en', 'plus', 'You chose the plan Plus.', 'Payments are not open yet'],
     ['uk', 'pro', 'Ви обрали план «Про».', 'Платежі ще не відкрито']
-  ] as const)('names the plan chosen in %s and says that payments come later', async (locale, plan, chosen, later) => {
-    renderIn(locale, await CheckoutRoute({ searchParams: Promise.resolve({ plan }) }))
+  ] as const)(
+    'names the plan chosen in %s and, while buying is closed, says that payments come later',
+    async (locale, plan, chosen, later) => {
+      api(CLOSED, true)
+      renderIn(locale, await CheckoutRoute({ searchParams: Promise.resolve({ plan }) }))
 
-    expect(screen.getByText(chosen)).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(later)
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: locale === 'en' ? 'See the plans' : 'Дивитися плани' })).toHaveAttribute(
-      'href',
-      `/${locale}/plans`
-    )
-  })
+      expect(screen.getByText(chosen)).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent(later)
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      expect(screen.getByTestId('unpaid-regions')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: locale === 'en' ? 'See the plans' : 'Дивитися плани' })).toHaveAttribute(
+        'href',
+        `/${locale}/plans`
+      )
+    }
+  )
 
-  it('names no plan for a value that is not a paid plan', async () => {
+  it('names no plan for a value that is not a paid plan, and offers no payment', async () => {
+    api(OPEN, true)
     renderIn('en', await CheckoutRoute({ searchParams: Promise.resolve({ plan: 'free' }) }))
 
     expect(screen.getByText('No plan is chosen yet.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Go to payment' })).not.toBeInTheDocument()
     expect(checkoutPlanOf(['plus'])).toBeNull()
     expect(checkoutPlanOf(undefined)).toBeNull()
+  })
+
+  it('asks a visitor who is not signed in to sign in first, while buying is open (task 17.3)', async () => {
+    api(OPEN, false)
+    renderIn('en', await CheckoutRoute({ searchParams: Promise.resolve({ plan: 'plus' }) }))
+
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in')
+    expect(screen.queryByRole('button', { name: 'Go to payment' })).not.toBeInTheDocument()
+  })
+
+  it('sends a signed-in buyer to the gateway’s page for the period chosen, at the price shown (task 17.3)', async () => {
+    const asked = api(OPEN, true)
+    const goTo = jest.spyOn(browser, 'goTo').mockImplementation(() => undefined)
+    renderIn('en', await CheckoutRoute({ searchParams: Promise.resolve({ plan: 'plus' }) }))
+
+    fireEvent.click(screen.getByRole('radio', { name: /A year, \$18/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Go to payment' }))
+
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalledWith('https://pay.test/c/1')
+    })
+    expect(asked.find(({ method }) => method === 'POST')?.body).toEqual({ planId: 'plus', period: 'year' })
+    expect(screen.getByText(/we never see your card/)).toBeInTheDocument()
+  })
+
+  it.each([
+    [API_ERROR_CODE.BuyingClosed, 403, 'Buying is not open for your account yet.'],
+    [API_ERROR_CODE.SubscriptionExists, 409, 'You have a subscription already'],
+    [API_ERROR_CODE.GatewayRefused, 502, 'The payment gateway did not answer or refused']
+  ])('says a refusal of the checkout, %s, in its own words (task 17.3)', async (code, status, words) => {
+    api(OPEN, true, () => refusal(code, status))
+    renderIn('en', await CheckoutRoute({ searchParams: Promise.resolve({ plan: 'pro' }) }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to payment' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(words)
+  })
+
+  it('names the countries by the language and the regions of Ukraine by its own words (task 17.3)', () => {
+    renderIn('uk', <UnpaidRegions />)
+
+    const list = screen.getByTestId('unpaid-regions')
+    expect(list).toHaveTextContent('Крим (регіон України)')
+    expect(list).toHaveTextContent('Запорізька область (Україна)')
+    expect(list).toHaveTextContent('Нідерландські Антильські острови')
+    expect(list).toHaveTextContent('Білорусь')
+    expect(list).not.toHaveTextContent('UA-')
+  })
+
+  it('throws for the error page when the API does not say whether buying is open (task 17.3)', async () => {
+    stubApi({ 'GET /api/billing/buying': () => json({ code: 'internal', message: 'Down' }, 503) })
+
+    await expect(readBuyingStatus()).rejects.toThrow('503')
   })
 })
 

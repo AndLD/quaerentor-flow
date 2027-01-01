@@ -366,6 +366,11 @@
     "readersPage": {
       "title": "Lecteurs",
       "lead": "Des personnes sans compte qui reçoivent les publications d’un bot dans Telegram, par un lien d’invitation et Start."
+    },
+    "buying": "Achat",
+    "buyingPage": {
+      "title": "Achat",
+      "lead": "Qui peut payer un plan. Tant que l’achat est fermé, les prix sont affichés et personne ne peut payer, par l’API non plus ; le changement vaut aussitôt, sans déploiement."
     }
   },
   "AdminBotsLibrary": {
@@ -1418,7 +1423,11 @@
     "fetchingChanged": "Un autre admin a enregistré les serveurs avant vous.",
     "fetchingUnread": "Une source resterait sans serveur.",
     "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées.",
-    "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom."
+    "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom.",
+    "buyingClosed": "L’achat n’est pas encore ouvert pour votre compte.",
+    "subscriptionExists": "Vous avez déjà un abonnement : changez plutôt son plan.",
+    "subscriptionBusy": "L’abonnement ne peut pas être changé maintenant : il se termine, ou son renouvellement est tenté à nouveau.",
+    "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -4433,7 +4442,8 @@
     "price": "{month} par mois ou {year} par an",
     "startFree": "Commencer gratuitement",
     "choose": "Choisir {plan}",
-    "contact": "Le contact avec l’équipe commerciale arrive avec les paiements."
+    "contact": "Le contact avec l’équipe commerciale arrive avec les paiements.",
+    "paid": "Merci. Votre plan commence dès que la passerelle de paiement confirme le paiement, d’ordinaire en moins d’une minute."
   },
   "Checkout": {
     "title": "Paiement",
@@ -4442,7 +4452,25 @@
     "later": "Les paiements ne sont pas encore ouverts ; ils arriveront plus tard. Rien n’est facturé et aucune carte n’est demandée.",
     "free": "La formule gratuite ne demande aucun paiement : vous pouvez commencer avec dès maintenant.",
     "seePlans": "Voir les formules",
-    "startFree": "Commencer gratuitement"
+    "startFree": "Commencer gratuitement",
+    "period": "Payer pour",
+    "month": "Un mois, {price}",
+    "year": "Un an, {price}",
+    "gatewayPage": "Vous payez sur la page de notre passerelle de paiement, qui prend la carte et la taxe ; nous ne voyons jamais votre carte. Sa page est dans la langue de votre navigateur quand elle l’a (elle n’a pas l’ukrainien).",
+    "pay": "Aller au paiement",
+    "paying": "Ouverture du paiement…",
+    "signInFirst": "Connectez-vous pour payer le plan.",
+    "signIn": "Se connecter",
+    "unpaidTitle": "Où aucun paiement n’est accepté",
+    "unpaidLead": "La passerelle de paiement n’accepte aucun paiement de ces pays et régions :",
+    "regions": {
+      "AN": "Antilles néerlandaises",
+      "UA-43": "Crimée (une région de l’Ukraine)",
+      "UA-14": "Oblast de Donetsk (Ukraine)",
+      "UA-09": "Oblast de Louhansk (Ukraine)",
+      "UA-65": "Oblast de Kherson (Ukraine)",
+      "UA-23": "Oblast de Zaporijjia (Ukraine)"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Domaines appelés",
@@ -6000,6 +6028,11 @@
         "text": "Noms, ordre, visibilité, prix et limites des formules",
         "words": "formules prix tarifs abonnement mensuel annuel limites visibilité ordre gratuit plus pro"
       },
+      "admin-buying": {
+        "name": "Achat",
+        "text": "L’interrupteur de l’achat : fermé, ouvert à une étiquette ou à tous",
+        "words": "achat paiement payer interrupteur ouvert fermé étiquette passerelle vente abonnements"
+      },
       "admin-notices": {
         "name": "Avis",
         "text": "Envoyer un avis à tous les utilisateurs",
@@ -6313,5 +6346,36 @@
       "saved": "Enregistré. Les nouveaux abonnements de {name} paient ces prix.",
       "error": "Un montant en dollars de 1 à {max}."
     }
+  },
+  "AdminBuying": {
+    "title": "L’interrupteur de l’achat",
+    "lead": "Ouvrez d’abord l’achat pour une étiquette (le propriétaire et le vérificateur de la passerelle de paiement), puis à tous.",
+    "now": {
+      "closed": "L’achat est fermé en ce moment.",
+      "tagged": "L’achat est ouvert en ce moment aux personnes qui ont l’étiquette {tag}.",
+      "everyone": "L’achat est ouvert à tous en ce moment."
+    },
+    "noTagLeft": "(l’étiquette a été supprimée : personne ne peut acheter)",
+    "positions": {
+      "closed": {
+        "name": "Fermé",
+        "text": "Les prix sont affichés ; personne ne peut payer."
+      },
+      "tagged": {
+        "name": "Ouvert à une étiquette",
+        "text": "Seules les personnes qui ont l’étiquette choisie peuvent payer."
+      },
+      "everyone": {
+        "name": "Ouvert à tous",
+        "text": "Toute personne connectée peut payer."
+      }
+    },
+    "tag": "Étiquette",
+    "noTags": "Il n’y a pas encore d’étiquette : créez-en une d’abord sur la page des étiquettes des utilisateurs.",
+    "neverChanged": "Personne ne l’a encore changé : l’achat est fermé.",
+    "changed": "Changé par {who} le {when}.",
+    "someone": "un administrateur dont le compte n’existe plus",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…"
   }
 }

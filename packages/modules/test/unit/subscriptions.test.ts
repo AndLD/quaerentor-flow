@@ -171,6 +171,7 @@ describe('the switch of buying (task 17.3)', () => {
     expect(await buying.forAdmin()).toEqual({
       position: BUYING.Tagged,
       tag: { id: tag.id, title: 'Reviewers' },
+      tags: [{ id: tag.id, title: 'Reviewers' }],
       changedAt: START.toISOString(),
       changedBy: { id: ADMIN, email: null }
     })

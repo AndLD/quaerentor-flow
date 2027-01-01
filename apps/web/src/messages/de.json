@@ -366,6 +366,11 @@
     "readersPage": {
       "title": "Leser",
       "lead": "Menschen ohne Konto, die die Beiträge eines Bots in Telegram erhalten, über einen Einladungslink und Start."
+    },
+    "buying": "Kauf",
+    "buyingPage": {
+      "title": "Kauf",
+      "lead": "Wer einen Plan bezahlen kann. Solange der Kauf geschlossen ist, werden die Preise gezeigt und niemand kann zahlen, auch nicht über die API; die Änderung gilt sofort, ohne Bereitstellung."
     }
   },
   "AdminBotsLibrary": {
@@ -1418,7 +1423,11 @@
     "fetchingChanged": "Ein anderer Admin hat die Server zuerst gespeichert.",
     "fetchingUnread": "Eine Quelle bliebe ohne Server.",
     "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat.",
-    "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen."
+    "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen.",
+    "buyingClosed": "Der Kauf ist für Ihr Konto noch nicht offen.",
+    "subscriptionExists": "Sie haben schon ein Abonnement: Ändern Sie stattdessen seinen Plan.",
+    "subscriptionBusy": "Das Abonnement kann jetzt nicht geändert werden: Es endet, oder seine Verlängerung wird erneut versucht.",
+    "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -4433,7 +4442,8 @@
     "price": "{month} im Monat oder {year} im Jahr",
     "startFree": "Kostenlos starten",
     "choose": "{plan} wählen",
-    "contact": "Der Kontakt zum Vertrieb kommt mit den Zahlungen."
+    "contact": "Der Kontakt zum Vertrieb kommt mit den Zahlungen.",
+    "paid": "Vielen Dank. Ihr Plan beginnt, sobald der Zahlungsanbieter die Zahlung bestätigt, meist innerhalb einer Minute."
   },
   "Checkout": {
     "title": "Kasse",
@@ -4442,7 +4452,25 @@
     "later": "Zahlungen sind noch nicht möglich; sie kommen später. Es wird nichts abgebucht und keine Karte verlangt.",
     "free": "Der kostenlose Tarif braucht keine Zahlung: Sie können jetzt damit beginnen.",
     "seePlans": "Die Tarife ansehen",
-    "startFree": "Kostenlos starten"
+    "startFree": "Kostenlos starten",
+    "period": "Bezahlen für",
+    "month": "Einen Monat, {price}",
+    "year": "Ein Jahr, {price}",
+    "gatewayPage": "Sie zahlen auf der Seite unseres Zahlungsanbieters, der die Karte und die Steuer übernimmt; Ihre Karte sehen wir nie. Seine Seite ist in der Sprache Ihres Browsers, wenn er sie hat (Ukrainisch hat er nicht).",
+    "pay": "Zur Zahlung",
+    "paying": "Die Zahlung wird geöffnet…",
+    "signInFirst": "Melden Sie sich an, um den Plan zu bezahlen.",
+    "signIn": "Anmelden",
+    "unpaidTitle": "Wo keine Zahlung angenommen wird",
+    "unpaidLead": "Der Zahlungsanbieter nimmt keine Zahlung aus diesen Ländern und Regionen an:",
+    "regions": {
+      "AN": "Niederländische Antillen",
+      "UA-43": "Krim (eine Region der Ukraine)",
+      "UA-14": "Oblast Donezk (Ukraine)",
+      "UA-09": "Oblast Luhansk (Ukraine)",
+      "UA-65": "Oblast Cherson (Ukraine)",
+      "UA-23": "Oblast Saporischschja (Ukraine)"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Aufgerufene Domains",
@@ -6000,6 +6028,11 @@
         "text": "Namen, Reihenfolge, Sichtbarkeit, Preise und Limits der Tarife",
         "words": "tarife preise abo monatlich jährlich limits sichtbarkeit reihenfolge kostenlos plus pro"
       },
+      "admin-buying": {
+        "name": "Kauf",
+        "text": "Der Schalter des Kaufs: geschlossen, offen für ein Tag oder für alle",
+        "words": "kauf zahlung bezahlen schalter offen geschlossen tag anbieter verkauf abonnements"
+      },
       "admin-notices": {
         "name": "Hinweis",
         "text": "Einen Hinweis an alle Nutzer senden",
@@ -6313,5 +6346,36 @@
       "saved": "Gespeichert. Neue Abos von {name} zahlen diese Preise.",
       "error": "Ein Betrag in Dollar von 1 bis {max}."
     }
+  },
+  "AdminBuying": {
+    "title": "Der Schalter des Kaufs",
+    "lead": "Öffnen Sie den Kauf zuerst für ein Tag (der Inhaber und der Prüfer des Zahlungsanbieters), dann für alle.",
+    "now": {
+      "closed": "Der Kauf ist jetzt geschlossen.",
+      "tagged": "Der Kauf ist jetzt für die Personen mit dem Tag {tag} offen.",
+      "everyone": "Der Kauf ist jetzt für alle offen."
+    },
+    "noTagLeft": "(das Tag wurde gelöscht: niemand kann kaufen)",
+    "positions": {
+      "closed": {
+        "name": "Geschlossen",
+        "text": "Die Preise werden gezeigt; niemand kann zahlen."
+      },
+      "tagged": {
+        "name": "Offen für ein Tag",
+        "text": "Nur die Personen mit dem gewählten Tag können zahlen."
+      },
+      "everyone": {
+        "name": "Offen für alle",
+        "text": "Alle, die angemeldet sind, können zahlen."
+      }
+    },
+    "tag": "Tag",
+    "noTags": "Es gibt noch kein Tag: Legen Sie zuerst eines auf der Seite der Tags der Nutzer an.",
+    "neverChanged": "Noch niemand hat ihn geändert: Der Kauf ist geschlossen.",
+    "changed": "Geändert von {who} am {when}.",
+    "someone": "einem Admin, dessen Konto nicht mehr besteht",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…"
   }
 }

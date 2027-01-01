@@ -31,10 +31,11 @@ export class BuyingSwitch {
 
   async forAdmin(): Promise<AdminBuying> {
     const { position, tagId, changedAt, changedBy } = await this.store.buying()
-    const tag = tagId === null ? undefined : (await this.tags.all()).find(({ id }) => id === tagId)
+    const tags = (await this.tags.all()).map(({ id, title }) => ({ id, title }))
     return {
       position,
-      tag: tag === undefined ? null : { id: tag.id, title: tag.title },
+      tag: tags.find(({ id }) => id === tagId) ?? null,
+      tags,
       changedAt: changedAt?.toISOString() ?? null,
       changedBy
     }

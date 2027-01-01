@@ -366,6 +366,11 @@
     "readersPage": {
       "title": "Readers",
       "lead": "People with no account who get the posts of a bot in Telegram, by an invitation link and Start."
+    },
+    "buying": "Buying",
+    "buyingPage": {
+      "title": "Buying",
+      "lead": "Who may pay for a plan. While buying is closed, the prices are shown and nobody can pay, by the API too; the change holds at once, with no deployment."
     }
   },
   "AdminBotsLibrary": {
@@ -1418,7 +1423,11 @@
     "fetchingChanged": "Another admin saved the servers first.",
     "fetchingUnread": "A source would be left with no server.",
     "fetchingBusy": "The server has requests that it has not finished.",
-    "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name."
+    "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name.",
+    "buyingClosed": "Buying is not open for your account yet.",
+    "subscriptionExists": "You have a subscription already: change its plan instead.",
+    "subscriptionBusy": "The subscription cannot be changed now: it is ending, or a renewal of it is being tried again.",
+    "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later."
   },
   "SignIn": {
     "title": "Sign in",
@@ -4433,7 +4442,8 @@
     "price": "{month} a month or {year} a year",
     "startFree": "Start free",
     "choose": "Choose {plan}",
-    "contact": "Contacting sales comes with the payments."
+    "contact": "Contacting sales comes with the payments.",
+    "paid": "Thank you. Your plan begins as soon as the payment gateway confirms the payment, usually within a minute."
   },
   "Checkout": {
     "title": "Checkout",
@@ -4442,7 +4452,25 @@
     "later": "Payments are not open yet; they come later. Nothing is charged and no card is asked for.",
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
-    "startFree": "Start free"
+    "startFree": "Start free",
+    "period": "Pay for",
+    "month": "A month, {price}",
+    "year": "A year, {price}",
+    "gatewayPage": "You pay on the page of our payment gateway, which takes the card and the tax; we never see your card. Its page is in your browser’s language where it has one (it has no Ukrainian).",
+    "pay": "Go to payment",
+    "paying": "Opening the payment…",
+    "signInFirst": "Sign in to pay for the plan.",
+    "signIn": "Sign in",
+    "unpaidTitle": "Where no payment is taken",
+    "unpaidLead": "The payment gateway takes no payment from these countries and regions:",
+    "regions": {
+      "AN": "Netherlands Antilles",
+      "UA-43": "Crimea (a region of Ukraine)",
+      "UA-14": "Donetsk region (Ukraine)",
+      "UA-09": "Luhansk region (Ukraine)",
+      "UA-65": "Kherson region (Ukraine)",
+      "UA-23": "Zaporizhzhia region (Ukraine)"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Domains called",
@@ -6000,6 +6028,11 @@
         "text": "Names, order, visibility, prices and limits of the plans",
         "words": "plans prices pricing subscription monthly yearly limits visibility order free plus pro"
       },
+      "admin-buying": {
+        "name": "Buying",
+        "text": "The switch of buying: closed, open for a tag, or open to everyone",
+        "words": "buying payments checkout switch open closed tag gateway sell subscriptions"
+      },
       "admin-notices": {
         "name": "Notice",
         "text": "Send a notice to every user",
@@ -6313,5 +6346,36 @@
       "saved": "Saved. New subscriptions of {name} pay these prices.",
       "error": "An amount in dollars, from 1 to {max}."
     }
+  },
+  "AdminBuying": {
+    "title": "The switch of buying",
+    "lead": "Open buying for a tag first (the owner and the gateway’s reviewer), then to everyone.",
+    "now": {
+      "closed": "Buying is closed now.",
+      "tagged": "Buying is open now for the people with the tag {tag}.",
+      "everyone": "Buying is open to everyone now."
+    },
+    "noTagLeft": "(the tag was deleted: nobody can buy)",
+    "positions": {
+      "closed": {
+        "name": "Closed",
+        "text": "The prices are shown; nobody can pay."
+      },
+      "tagged": {
+        "name": "Open for a tag",
+        "text": "Only the people with the chosen tag can pay."
+      },
+      "everyone": {
+        "name": "Open to everyone",
+        "text": "Everyone who is signed in can pay."
+      }
+    },
+    "tag": "Tag",
+    "noTags": "There is no tag yet: make one on the page of the users’ tags first.",
+    "neverChanged": "Nobody has changed it yet: it is closed.",
+    "changed": "Changed by {who} on {when}.",
+    "someone": "an admin whose account is gone",
+    "save": "Save",
+    "saving": "Saving…"
   }
 }
