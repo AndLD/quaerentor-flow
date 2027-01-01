@@ -1,4 +1,4 @@
-import { BOT_STATE, type Bot, type Run, RUN_TRIGGER } from '@quaerentor/contracts'
+import { BOT_STATE, type Bot, PAUSE_REASON, type Run, RUN_TRIGGER } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
@@ -110,7 +110,7 @@ export default async function BotPage({
           refusal={test[2]}
         />
       )}
-      {edits && <BotControls botId={bot.id} state={bot.state} />}
+      {edits && <BotControls botId={bot.id} state={bot.state} pausedByPlan={bot.pauseReason === PAUSE_REASON.Plan} />}
       {owns && <ShareCard botId={bot.id} name={bot.name} guests={standing.guests} />}
       <SetupCard botId={bot.id} guest={!manages} />
       <CopyCard botId={bot.id} name={bot.name} botLimit={usage.limits.bots} />

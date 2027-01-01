@@ -9,6 +9,7 @@ import {
 } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { localeOf } from '@/i18n/locales'
+import { PLAN_CHOICE_PATH } from '@/lib/session/areas'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
@@ -145,7 +146,10 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       change,
       who,
       act,
-      invitationId
+      invitationId,
+      bots,
+      topics,
+      fixedItems
     } = params
     const invited = oneOf(SHARED_ACCESS, access)
     const answered = oneOf(SHARED_ANSWERS, answer)
@@ -186,6 +190,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       kind === 'shared.manager_acted' &&
         managerDid !== undefined &&
         t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
+      kind === 'account.plan_choice' &&
+        t('planChoiceLine', { bots: Number(bots ?? 0), topics: Number(topics ?? 0), items: Number(fixedItems ?? 0) }),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,
@@ -214,6 +220,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     const toAdminBot = kind === 'admin.placed_bot_changed' && typeof botId === 'string'
     const toInvitation = kind === 'shared.invitation' && typeof invitationId === 'string'
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
+    const toChoice = kind === 'account.plan_choice'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
     const toReview = kind === 'post.awaits_review' && typeof botId === 'string' && typeof runId === 'string'
     return {
@@ -228,7 +235,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         link: { href: `/admin/bots-library?search=${encodeURIComponent(botId)}`, label: t('openAdminBot') }
       }),
       ...(toInvitation && { link: { href: `/app/invitations/${invitationId}`, label: t('openInvitation') } }),
-      ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } })
+      ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } }),
+      ...(toChoice && { link: { href: PLAN_CHOICE_PATH, label: t('openPlanChoice') } })
     }
   }
 }

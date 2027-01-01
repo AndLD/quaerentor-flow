@@ -8,16 +8,26 @@ import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { useRouter } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { PLAN_CHOICE_PATH } from '@/lib/session/areas'
 import { PendingLabel } from '@/components/account/pending-label'
 
 const NOTHING = z.object({})
 
 /** Pausing and resuming a bot, running it now, and previewing its post. */
-export function BotControls({ botId, state }: { botId: string; state: BotState }): JSX.Element {
+export function BotControls({
+  botId,
+  state,
+  pausedByPlan = false
+}: {
+  botId: string
+  state: BotState
+  /** The plan paused the bot (task 17.9): it comes back by the choice of what stays active, not by a press here. */
+  pausedByPlan?: boolean
+}): JSX.Element {
   const t = useTranslations('Bots.control')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -61,19 +71,25 @@ export function BotControls({ botId, state }: { botId: string; state: BotState }
   return (
     <SettingsCard id="controls" title={t('title')}>
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          disabled={toggle.pending}
-          onClick={() => {
-            press('toggle')
-          }}
-        >
-          <PendingLabel
-            pending={toggle.pending}
-            label={paused ? t('resume') : t('pause')}
-            pendingLabel={t('working')}
-          />
-        </Button>
+        {paused && pausedByPlan ? (
+          <Button variant="outline" asChild>
+            <Link href={PLAN_CHOICE_PATH}>{t('chooseWhatStays')}</Link>
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            disabled={toggle.pending}
+            onClick={() => {
+              press('toggle')
+            }}
+          >
+            <PendingLabel
+              pending={toggle.pending}
+              label={paused ? t('resume') : t('pause')}
+              pendingLabel={t('working')}
+            />
+          </Button>
+        )}
         <Button
           disabled={run.pending}
           onClick={() => {
