@@ -139,6 +139,16 @@ export class CreemStub {
       }
       return answer(200, subscription)
     }
+    if (method === 'POST' && url.pathname === '/v1/customers/billing') {
+      const subscription = this.subscriptions.get(String(body['subscription_id'] ?? ''))
+      if (subscription === undefined || subscription.customer.id !== body['customer_id']) {
+        return answer(404, { message: 'Customer not found' })
+      }
+      return answer(200, {
+        customer_portal_link: `https://creem.io/test/my-orders/login/${subscription.customer.id}`,
+        expires_at: new Date(this.now().getTime() + 60 * 60 * 1000).toISOString()
+      })
+    }
     if (method === 'GET' && url.pathname === '/v1/subscriptions') {
       const subscription = this.subscriptions.get(url.searchParams.get('subscription_id') ?? '')
       return subscription === undefined ? answer(404, { message: 'Subscription not found' }) : answer(200, subscription)

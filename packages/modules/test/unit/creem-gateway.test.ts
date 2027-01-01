@@ -118,6 +118,7 @@ describe("Creem's adapter (task 17.3)", () => {
       Promise.resolve(new Response('{"what":1}', { status: 200 }))
     )
     await expect(odd.cancel('x', 'now')).rejects.toThrow('not a subscription')
+    await expect(odd.customerPage('cus_1', 'sub_1')).rejects.toThrow("not the customer's page")
   })
 
   it('asks for the changes and the cancellations in Creem’s words', async () => {

@@ -1,6 +1,7 @@
 import {
   type BuyingStatus,
   type Checkout,
+  type CustomerPage,
   type MySubscription,
   PLAN_PERIOD,
   type Subscription,
@@ -120,6 +121,21 @@ export class Subscriptions {
   async mine(userId: string): Promise<MySubscription> {
     const [held] = await this.store.heldBy(userId)
     return { subscription: held === undefined ? null : await this.answerOf(held) }
+  }
+
+  /**
+   * The address of the customer's own page at the gateway, opened on the user's subscription, where the card is replaced and the invoices are (task
+   * 17.7). Asked at each press, since the address holds for a short time. Refused when the user has no subscription that holds a plan, or the gateway
+   * has no customer for it.
+   */
+  async customerPage(userId: string): Promise<Result<CustomerPage, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (held?.gatewayCustomerId == null) return failed(BILLING_REFUSAL.NotFound)
+    try {
+      return succeeded(await this.gateway.customerPage(held.gatewayCustomerId, held.gatewaySubscriptionId))
+    } catch (error) {
+      return this.refusedBy(error)
+    }
   }
 
   /**
@@ -551,13 +567,24 @@ export class Subscriptions {
 
   private async answerOf(held: StoredSubscription): Promise<Subscription> {
     const next = held.nextPriceId === null ? null : await this.catalog.priceById(held.nextPriceId)
+    const price = await this.catalog.priceById(held.priceId)
+    // A price is retired and never deleted, so a subscription always finds the one it holds; an answer of 0 would say something false
+    if (price === null) throw new Error(`The subscription ${held.id} holds a price that the catalog lacks`)
     return {
       planId: held.planId,
       period: held.period,
       state: held.state,
       mode: held.mode,
+      price: { amountCents: price.amountCents, currency: price.currency },
       periodEnd: held.periodEnd?.toISOString() ?? null,
-      next: next === null ? null : { planId: next.planId, period: next.period }
+      next:
+        next === null
+          ? null
+          : {
+              planId: next.planId,
+              period: next.period,
+              price: { amountCents: next.amountCents, currency: next.currency }
+            }
     }
   }
 }

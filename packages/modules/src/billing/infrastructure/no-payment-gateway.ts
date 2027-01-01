@@ -5,6 +5,7 @@ import {
   type GatewayEvent,
   type GatewaySubscription,
   type MadeCheckout,
+  type MadeCustomerPage,
   type MadePrice,
   type PaymentGateway
 } from '../application/payment-gateway.js'
@@ -35,6 +36,10 @@ export class NoPaymentGateway implements PaymentGateway {
   }
 
   readSubscription(): Promise<GatewaySubscription | null> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  customerPage(): Promise<MadeCustomerPage> {
     return Promise.reject(new GatewayRefused(NOT_SET))
   }
 

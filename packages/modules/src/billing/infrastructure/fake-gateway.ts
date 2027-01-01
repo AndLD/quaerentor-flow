@@ -20,6 +20,7 @@ import {
   type GatewayEventKind,
   type GatewaySubscription,
   type MadeCheckout,
+  type MadeCustomerPage,
   type MadePrice,
   type PaymentGateway,
   type PlanAndPeriod,
@@ -156,6 +157,15 @@ export class FakePaymentGateway implements PaymentGateway {
 
   readSubscription(subscriptionId: string): Promise<GatewaySubscription | null> {
     return this.guarded('readSubscription', () => this.subscriptions.get(subscriptionId) ?? null)
+  }
+
+  customerPage(customerId: string, subscriptionId: string): Promise<MadeCustomerPage> {
+    return this.guarded('customerPage', () => {
+      const subscription = this.known(subscriptionId)
+      if (subscription.customerId !== customerId)
+        throw new GatewayRefused(`the subscription ${subscriptionId} is not of ${customerId}`)
+      return { url: `${this.pageUrl}/customer/${customerId}` }
+    })
   }
 
   readEvent(rawBody: Buffer, headers: Readonly<Record<string, string | undefined>>): GatewayEvent {
