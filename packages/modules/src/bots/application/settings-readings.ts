@@ -27,6 +27,9 @@ export const UNWATCHED_SETTINGS: SettingsReadings = {
 }
 
 /** The name of what the admins are told of a bot, once until it ends. */
+/** How long a bot's unreadable settings are not raised again by this process. */
+const RAISE_AGAIN_MS = 15 * 60_000
+
 export const unreadableAlarmName = (botId: string): string => `bot-unreadable:${botId}`
 
 /**
@@ -35,6 +38,7 @@ export const unreadableAlarmName = (botId: string): string => `bot-unreadable:${
  */
 export class WatchedSettings implements SettingsReadings {
   private readonly logged = new Set<string>()
+  private readonly raisedAt = new Map<string, number>()
 
   constructor(
     private readonly log: Logger,
@@ -50,11 +54,17 @@ export class WatchedSettings implements SettingsReadings {
   }
 
   async unreadable(botId: string, problems: readonly string[]): Promise<void> {
-    if (!this.first(`unreadable:${botId}`)) return
-    this.log.warn(
-      { botId, problems },
-      'the stored settings of a bot cannot be read: it is left out of the schedules and the retention'
-    )
+    if (this.first(`unreadable:${botId}`)) {
+      this.log.warn(
+        { botId, problems },
+        'the stored settings of a bot cannot be read: it is left out of the schedules and the retention'
+      )
+    }
+    // Raised again after a while, which the notifier answers with nothing while the alarm goes on: an alarm that the chat has not heard, since its kind was switched off, is told once it is on (I-245)
+    const now = Date.now()
+    const before = this.raisedAt.get(botId)
+    if (before !== undefined && now - before < RAISE_AGAIN_MS) return
+    this.raisedAt.set(botId, now)
     await this.notifier.raise(unreadableAlarmName(botId), { kind: NOTIFICATION_KIND.BotUnreadable, params: { botId } })
   }
 

@@ -257,6 +257,57 @@ describe('what service.sh tells the alarm chat', () => {
     })
   })
 
+  describe('the switches of the alarm chat (I-245)', () => {
+    // The copy that monitoring.sh keeps of what the website answered: the names of the kinds that are off
+    const copyOff = (...kinds) => writeFileSync(state('alarm-switches'), JSON.stringify({ off: kinds }) + '\n')
+
+    it('sends every kind at the first deployment, which has no copy of the switches yet', () => {
+      deployed(FIRST)
+
+      assert.equal(told().length, 1)
+    })
+
+    it('does not tell a deployment that an admin switched off, and says nothing of the failures and the way back, which are kinds of their own', () => {
+      copyOff('deployed')
+      deployed(FIRST)
+      assert.deepEqual(told(), [])
+
+      deployed(SECOND)
+      assert.deepEqual(told(), [])
+      env.FAKE_UNHEALTHY = THIRD
+      assert.equal(deploy(THIRD).status, 1)
+      assert.equal(told().length, 1)
+      assert.match(told()[0], /DEPLOYMENT FAILED/)
+
+      forget()
+      delete env.FAKE_UNHEALTHY
+      assert.equal(service(['rollback']).status, 0)
+      assert.match(told()[0], /went back to/)
+    })
+
+    it('does not tell a failed deployment or a way back that an admin switched off', () => {
+      deployed(FIRST)
+      deployed(SECOND)
+      forget()
+      copyOff('deployment_failed', 'deployment_taken_back')
+
+      env.FAKE_UNHEALTHY = THIRD
+      assert.equal(deploy(THIRD).status, 1)
+      delete env.FAKE_UNHEALTHY
+      assert.equal(service(['rollback']).status, 0)
+
+      assert.deepEqual(told(), [])
+    })
+
+    it('tells when the copy cannot be read', () => {
+      writeFileSync(state('alarm-switches'), '{"off":["deployed"')
+
+      deployed(FIRST)
+
+      assert.equal(told().length, 1)
+    })
+  })
+
   it('tells a rollback by hand, and nothing when the service is stopped, started or looked at', () => {
     deployed(FIRST)
     deployed(SECOND)

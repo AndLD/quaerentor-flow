@@ -255,6 +255,11 @@
       "title": "Tryb prac serwisowych",
       "lead": "Rozpocznij prace serwisowe od razu albo ogłoś je na wybrany czas. Gdy trwają, każda strona serwisu pokazuje stronę prac serwisowych, a API odrzuca zmiany; panel administratora i logowanie pozostają otwarte. Użytkownicy dowiadują się, gdy prace są ogłoszone, rozpoczęte, zakończone lub odwołane."
     },
+    "alarmChat": "Czat alarmowy",
+    "alarmChatPage": {
+      "title": "Czat alarmowy",
+      "lead": "Wszystkie rodzaje wiadomości, które trafiają na czat alarmowy adminów w Telegramie. Wyłącz rodzaj, a jego początek, przypomnienie i koniec przestaną trafiać na czat. Dzwonek i e-maile adminów mają własne ustawienia. Na początku wszystko jest włączone."
+    },
     "signupPage": {
       "title": "Rejestracja",
       "lead": "Kto może się zarejestrować: trzy przełączniki i osoby, które czekają. Zatwierdzenie wpuszcza osobę ponad limit."
@@ -1013,6 +1018,131 @@
     "making": "Pokazywanie…",
     "cancel": "Anuluj",
     "close": "Zamknij"
+  },
+  "AdminAlarmChat": {
+    "allOn": "Wszystko włączone: czat słyszy wszystko.",
+    "someOff": "Wyłączone rodzaje: {count}.",
+    "subjects": {
+      "people": "Ludzie",
+      "bots": "Boty",
+      "keys": "Klucze usługi",
+      "capacity": "Moc i kolejki",
+      "server": "Serwer",
+      "deployment": "Wdrożenia",
+      "website": "Strona i jej adres"
+    },
+    "severities": {
+      "red": "Czerwone",
+      "yellow": "Żółte",
+      "blue": "Informacja"
+    },
+    "senders": {
+      "api": "Wysyła API",
+      "server": "Wysyłają skrypty serwera",
+      "watch": "Wysyła kontrola z zewnątrz (GitHub)"
+    },
+    "hasEnd": "Ma zielony koniec",
+    "noEnd": "Bez wiadomości o końcu",
+    "neverChanged": "Nigdy nie zmieniano: włączone od początku.",
+    "changed": "Zmienił(a) {who}, {when}.",
+    "someone": "admin, którego konta już nie ma",
+    "on": "Włączone",
+    "off": "Wyłączone",
+    "confirmTitle": "Wyłączyć „{name}”?",
+    "confirmText": "Czat nie usłyszy już tego: {tells} Nikt na czacie nie zostanie powiadomiony, cokolwiek się stanie.",
+    "confirm": "Wyłącz",
+    "switching": "Wyłączanie…",
+    "cancel": "Anuluj",
+    "kinds": {
+      "waitlist_joined": {
+        "name": "Osoba dołączyła do listy oczekujących",
+        "tells": "Osoba dołączyła do listy oczekujących."
+      },
+      "user_cap_reached": {
+        "name": "Osiągnięto limit użytkowników",
+        "tells": "Osiągnięto limit użytkowników; i gdy znów jest miejsce."
+      },
+      "roles_changed": {
+        "name": "Rola admina nadana lub odebrana",
+        "tells": "Rola panelu admina została nadana lub odebrana."
+      },
+      "runs_failing": {
+        "name": "Uruchomienia kończą się porażką z rzędu",
+        "tells": "Zaplanowane uruchomienia bota zakończyły się porażką z rzędu, a bot jest wstrzymany."
+      },
+      "bot_unreadable": {
+        "name": "Ustawień bota nie da się odczytać",
+        "tells": "Ta wersja usługi nie może odczytać zapisanych ustawień bota, więc bot nie ma harmonogramu."
+      },
+      "service_check_failed": {
+        "name": "Klucz lub bot Telegrama nie przechodzi kontroli",
+        "tells": "Jeden z własnych kluczy usługi lub jej bot Telegrama nie przeszedł kontroli; i gdy znów przechodzi."
+      },
+      "service_key_near_cap": {
+        "name": "Klucz blisko swojego limitu",
+        "tells": "Jeden z kluczy usługi zużył większość limitu; i gdy znów jest poniżej ostrzeżenia."
+      },
+      "service_key_spent": {
+        "name": "Klucz wyczerpał limit",
+        "tells": "Jeden z kluczy usługi zużył cały limit; i gdy znów ma zapas."
+      },
+      "runner_down": {
+        "name": "Grupa wykonawców nie ma wykonawcy",
+        "tells": "Uruchomienia jej botów czekają na wykonawcę; i gdy wykonawca wrócił."
+      },
+      "jobs_piling_up": {
+        "name": "Gromadzą się nieudane zadania",
+        "tells": "Nieudane zadania czekają w kolejkach; i gdy znów jest ich mało."
+      },
+      "free_tier_near_limit": {
+        "name": "Darmowy poziom blisko limitu",
+        "tells": "Darmowy poziom, na którym trzyma się usługa, jest prawie wyczerpany; i gdy znów ma zapas."
+      },
+      "services_down": {
+        "name": "Usługa lub strona nie działa",
+        "tells": "Usługa serwera nie działa albo jest niezdrowa, lub strona nie odpowiada; ponownie po sześciu godzinach i gdy wszystko znów działa."
+      },
+      "backup_late": {
+        "name": "Kopia zapasowa się spóźnia",
+        "tells": "Ostatnia kopia zapasowa jest starsza niż 36 godzin; i gdy zapisano nową."
+      },
+      "backup_failed": {
+        "name": "Kopia zapasowa się nie udała",
+        "tells": "Nie udało się zapisać kopii zapasowej."
+      },
+      "disk_full": {
+        "name": "Dysk jest prawie pełny",
+        "tells": "Dysk serwera jest zapełniony w ponad 80%, na czerwono powyżej 95%; i gdy już nie jest."
+      },
+      "certificate_ending": {
+        "name": "Certyfikat nie został odnowiony",
+        "tells": "Certyfikat strony nie został odnowiony na czas; i gdy zostanie odnowiony."
+      },
+      "domain_ending": {
+        "name": "Domena wkrótce wygasa",
+        "tells": "Rejestracja domeny kończy się za mniej niż 30 dni, na czerwono za mniej niż 7; i gdy ją przedłużono."
+      },
+      "restart_wanted": {
+        "name": "Serwer wymaga restartu",
+        "tells": "Aktualizacje Ubuntu czekają na restart serwera; i gdy już nie czekają."
+      },
+      "deployed": {
+        "name": "Wykonano wdrożenie",
+        "tells": "Wydanie zostało wdrożone albo serwer przeszedł z gotowości do pracy. To samo wdrożenie tego samego commitu z samymi nowymi ustawieniami nie jest zgłaszane."
+      },
+      "deployment_failed": {
+        "name": "Wdrożenie się nie udało",
+        "tells": "Wydanie nie zostało przyjęte, bo migracja się nie udała lub nie stało się zdrowe; podano, co działa teraz."
+      },
+      "deployment_taken_back": {
+        "name": "Wdrożenie wycofano",
+        "tells": "Serwer wrócił do poprzedniego wydania."
+      },
+      "site_not_answering": {
+        "name": "Strona nie odpowiada (kontrola z zewnątrz)",
+        "tells": "Kontrola na GitHubie, która działa także przy wyłączonym serwerze, stwierdza, że strona nie odpowiada; i gdy znów odpowiada."
+      }
+    }
   },
   "AdminMaintenance": {
     "stateTitle": "Stan",
@@ -3366,7 +3496,8 @@
       "fetcher_pause": "Serwer pobierania wstrzymano albo znów uruchomiono",
       "fetcher_secret": "Serwerowi pobierania nadano nowy sekret",
       "fetcher_remove": "Usunięto serwer pobierania",
-      "fetcher_reads": "Zapisano, co czytają serwery pobierania"
+      "fetcher_reads": "Zapisano, co czytają serwery pobierania",
+      "alarm_switch_set": "Rodzaj wiadomości czatu alarmowego włączony lub wyłączony"
     }
   },
   "AdminPosts": {

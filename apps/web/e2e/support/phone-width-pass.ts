@@ -118,6 +118,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   '(account)/waiting': [at('waiting', '/waiting')],
   admin: [at('admin', '/admin')],
   'admin/admins': [at('admin', '/admin/admins')],
+  'admin/alarm-chat': [at('admin', '/admin/alarm-chat')],
   'admin/analytics': [at('admin', '/admin/analytics')],
   'admin/audit': [at('admin', '/admin/audit')],
   'admin/bots': [at('admin', '/admin/bots')],
