@@ -143,6 +143,10 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.SubscriptionExists]: 'subscriptionExists',
   [API_ERROR_CODE.SubscriptionBusy]: 'subscriptionBusy',
   [API_ERROR_CODE.GatewayRefused]: 'gatewayRefused',
+  [API_ERROR_CODE.PlanGiven]: 'planGiven',
+  [API_ERROR_CODE.PlanGrantFreePlan]: 'planGrantFreePlan',
+  [API_ERROR_CODE.PlanGrantEndPast]: 'planGrantEndPast',
+  [API_ERROR_CODE.PlanGrantAlreadyPaying]: 'planGrantAlreadyPaying',
   [API_ERROR_CODE.Internal]: 'general',
   [NETWORK_FAILURE]: 'network'
 }

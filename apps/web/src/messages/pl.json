@@ -851,14 +851,37 @@
     "guestsUsed": "Osoby, którym można udostępnić bota: {limit}",
     "readerLink": "Czytelnicy: to konto w bocie serwisu",
     "givePlan": {
-      "title": "Plan",
-      "lead": "Nadaje temu użytkownikowi plan ręcznie: indywidualny plan klienta albo plan płatny za darmo.",
-      "form": "Plan użytkownika",
+      "title": "Plan nadany za darmo",
+      "lead": "Nadaje temu użytkownikowi plan za darmo, z końcem lub bez: darmowa subskrypcja. To nie jest płatność ani subskrypcja w bramce płatności. Może to być też indywidualny plan klienta.",
+      "now": "Plan użytkownika teraz: {plan}.",
+      "loading": "Czytam nadane plany…",
+      "unavailable": "Nie udało się przeczytać nadanych planów.",
+      "none": "Temu użytkownikowi nie nadano teraz żadnego planu.",
+      "inForceNoEnd": "{plan}, nadany {from}, bez końca: trwa, dopóki go nie odbierzesz.",
+      "inForceEnds": "{plan}, nadany {from}, do {end}.",
+      "takeBack": "Odbierz plan",
+      "takingBack": "Odbieram…",
+      "form": "Nadaj plan za darmo",
       "plan": "Plan",
-      "note": "Podwyższone dla tego użytkownika limity zostają, jak były, i ustawia się je w karcie limitów.",
+      "endsLegend": "Na jak długo",
+      "endsNever": "Dopóki go nie odbiorę",
+      "endsAt": "Do określonego czasu",
+      "endsAtLabel": "Kończy się",
+      "zone": "W Twojej strefie czasowej: {zone}.",
+      "endsAtError": "Zapisz czas jako datę i godzinę.",
+      "note": "Plan nadany teraz zajmuje miejsce tego, który obowiązuje. To, co użytkownik płaci bramce, nie jest ruszane, a podwyższone dla niego limity zostają, jak były.",
       "give": "Nadaj plan",
-      "giving": "Nadawanie…",
-      "given": "Gotowe. Użytkownik ma teraz ten plan."
+      "giving": "Nadaję…",
+      "history": "Plany nadane wcześniej",
+      "historyLine": "{plan}: od {from}, {end}, {how}.",
+      "noEnd": "bez końca",
+      "inForce": "obowiązuje",
+      "ended": {
+        "expired": "skończył się sam",
+        "taken-back": "odebrany",
+        "replaced": "zastąpiony innym"
+      },
+      "until": "do {end}"
     }
   },
   "AdminBots": {
@@ -1437,7 +1460,11 @@
     "buyingClosed": "Zakup nie jest jeszcze otwarty dla Twojego konta.",
     "subscriptionExists": "Masz już subskrypcję: zmień zamiast tego jej plan.",
     "subscriptionBusy": "Subskrypcji nie można teraz zmienić: kończy się albo jej odnowienie jest ponawiane.",
-    "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później."
+    "gatewayRefused": "Bramka płatności nie odpowiedziała lub odmówiła; nic nie zmieniono. Spróbuj później.",
+    "planGiven": "Nadano Ci za darmo plan nie mniejszy od tego, więc się go nie kupuje.",
+    "planGrantFreePlan": "Plan darmowy ma każdy użytkownik: nadanie go nic nie daje.",
+    "planGrantEndPast": "Koniec musi być później niż teraz.",
+    "planGrantAlreadyPaying": "Użytkownik już płaci za plan nie mniejszy od tego albo plan indywidualny odebrałby mu to, za co płaci. Najpierw zakończ jego płatność."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -3548,7 +3575,8 @@
       "plan_order": "Zmieniono kolejność planów",
       "plan_prices": "Zmieniono ceny planu",
       "sales_request_delete": "Zapytanie z formularza kontaktowego usunięte",
-      "user_plan_give": "Użytkownikowi ręcznie nadano plan"
+      "user_plan_give": "Użytkownikowi nadano plan za darmo",
+      "user_plan_take_back": "Użytkownikowi odebrano nadany plan"
     }
   },
   "AdminPosts": {
