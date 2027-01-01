@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { PAUSE_REASON } from '@quaerentor/contracts'
 import { type Notice } from '@quaerentor/kernel'
 import { PlanChoices } from '../../src/billing/application/plan-choices.js'
@@ -8,6 +9,11 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { withoutRests } from '../../src/bots/domain/plan-rests.js'
 import type { Limits } from '../../src/plans/index.js'
 import { createTestDatabase } from './support/test-database.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { Bots, type BotOwner } from '../../src/bots/index.js'
+import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
+import { largeLimits } from '../support/plans/no-limits.js'
+import { RecordingQueue } from '../support/memory-runs.js'
 
 const FREE = { bots: 1, topicsPerBot: 2, fixedItemsPerBot: 0, guestsPerBot: 1 } as Limits
 const PRO = { bots: 5, topicsPerBot: 12, fixedItemsPerBot: 5, guestsPerBot: 10 } as Limits
@@ -278,5 +284,49 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
     await choices.settle()
 
     expect(await stateOf(b)).toBe('paused:user')
+  })
+
+  it('keeps a bot the plan paused as the plan paused it: no press resumes it, no pause of the user or of the service takes its reason, and a run keeps the rests it began with', async () => {
+    const ada = await user('pro')
+    const [a, b] = [await bot(ada, 1), await bot(ada, 2)]
+    await follow(ada)
+    await choices.settle()
+    const owned = await bot(ada, 3)
+    const fixture = JSON.parse(
+      readFileSync(new URL('../../../contracts/test/fixtures/owner-configuration.json', import.meta.url), 'utf8')
+    ) as { topics: { id: string }[] }
+    for (const id of [a, b, owned]) {
+      await database.botVersion.update({
+        where: { botId_version: { botId: id, version: 1 } },
+        data: { configuration: fixture as never }
+      })
+    }
+    const service = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(new RecordingQueue()),
+      { now: () => now },
+      randomUUID,
+      largeLimits()
+    )
+    const owner = { id: ada } as BotOwner
+
+    expect(await service.resume(owner, b)).toEqual({ ok: false, error: 'paused-by-plan' })
+    expect(await service.resume(owner, b, true)).toMatchObject({ ok: true })
+    await database.bot.update({ where: { id: b }, data: { state: 'paused', pauseReason: PAUSE_REASON.Plan } })
+    expect(await service.pause(owner, b)).toMatchObject({ ok: true })
+    await service.pauseForFailures(b)
+    await service.pauseWithoutChat(b)
+    expect(await stateOf(b)).toBe('paused:plan')
+    await service.pauseForFailures(a)
+    expect(await stateOf(a)).toBe('paused:failures')
+
+    // A run that began before the rest was made takes the bot whole; one that began after takes it without the topic
+    const topic = fixture.topics[0]?.id ?? ''
+    await database.planRest.create({ data: { botId: owned, kind: 'topic', ref: topic, since: now } })
+
+    const whole = await service.configurationToRun(owned, 1, new Date(now.getTime() - 1000))
+    const cut = await service.configurationToRun(owned, 1, new Date(now.getTime() + 1000))
+    expect(whole?.topics).toHaveLength(fixture.topics.length)
+    expect(cut?.topics.map(({ id }) => id)).not.toContain(topic)
   })
 })
