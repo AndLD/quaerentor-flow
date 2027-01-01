@@ -49,13 +49,3 @@ export type SalesRequest = z.infer<typeof salesRequestSchema>
 export const salesRequestsSchema = z.strictObject({ requests: z.array(salesRequestSchema) })
 
 export type SalesRequests = z.infer<typeof salesRequestsSchema>
-
-/** The plan an admin gives a user: by its id in the catalog. The user's limits are raised apart, on their page. */
-export const giveUserPlanSchema = z.strictObject({ plan: z.string().trim().min(1).max(40) })
-
-export type GiveUserPlan = z.infer<typeof giveUserPlanSchema>
-
-/** What giving a plan answers: the user's plan now. */
-export const userPlanGivenSchema = z.strictObject({ plan: z.string() })
-
-export type UserPlanGiven = z.infer<typeof userPlanGivenSchema>
