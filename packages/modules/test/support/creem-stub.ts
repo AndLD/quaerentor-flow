@@ -73,10 +73,14 @@ export class CreemStub {
   /** A status and a message that the next call is answered with, instead of its answer. */
   failNext: { status: number; message: string } | null = null
 
-  constructor(
-    readonly secret: string,
-    private readonly now: () => Date = () => new Date()
-  ) {}
+  // No parameter property: the end-to-end backend loads this file as Node strips its types, which takes none
+  readonly secret: string
+  private readonly now: () => Date
+
+  constructor(secret: string, now: () => Date = () => new Date()) {
+    this.secret = secret
+    this.now = now
+  }
 
   /** The stub as `fetch`, for the adapter. */
   readonly send = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {

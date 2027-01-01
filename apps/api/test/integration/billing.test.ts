@@ -7,6 +7,7 @@ import {
   BUYING,
   buyingStatusSchema,
   checkoutSchema,
+  customerPageSchema,
   mySubscriptionSchema,
   PAYMENT_MODE,
   PERMISSION,
@@ -323,6 +324,30 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
       code: API_ERROR_CODE.SubscriptionBusy
     })
     expect((await call(null, 'GET', '/billing/subscription')).status).toBe(401)
+  })
+
+  it("tells the price a subscription pays, and opens the customer's own page at the gateway for the one who holds it (task 17.7)", async () => {
+    const erin = await signedIn(url, cognito, 'erin@example.com')
+    expect((await call(erin, 'POST', '/billing/customer-page')).status).toBe(404)
+    expect((await call(null, 'POST', '/billing/customer-page')).status).toBe(401)
+    const id = await buy(erin, 'plus', 'month')
+    expect(await mine(erin)).toMatchObject({ price: { amountCents: 300, currency: 'USD' } })
+
+    const page = await call(erin, 'POST', '/billing/customer-page')
+
+    expect(page.status).toBe(200)
+    expect(customerPageSchema.parse(page.body).url).toContain('https://creem.io/')
+    expect(page.headers.get('cache-control')).toBe('no-store')
+    expect(creem.calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/customers/billing',
+      body: { customer_id: creem.subscriptions.get(id)?.customer.id, subscription_id: id }
+    })
+    creem.failNext = { status: 503, message: 'down' }
+    expect(await call(erin, 'POST', '/billing/customer-page')).toMatchObject({
+      status: 502,
+      body: { code: API_ERROR_CODE.GatewayRefused }
+    })
   })
 
   it('tells a refusal of the gateway as 502 and changes nothing', async () => {
