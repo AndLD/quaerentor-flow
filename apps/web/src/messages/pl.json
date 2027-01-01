@@ -6245,6 +6245,11 @@
         "text": "Wybierz, o czym usługa cię informuje",
         "words": "alerty email dzwonek wiadomości"
       },
+      "cabinet-settings-plan-choice": {
+        "name": "Co pozostaje aktywne",
+        "text": "Wybierz, które boty, tematy i goście pozostają aktywni, gdy plan jest mniejszy",
+        "words": "mniejszy plan okres próbny zakończony wstrzymane limity obniżka zachowaj"
+      },
       "cabinet-bots-library": {
         "name": "Biblioteka botów",
         "text": "Publiczna strona botów udostępnianych przez użytkowników",

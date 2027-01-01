@@ -6245,6 +6245,11 @@
         "text": "Choose what the service tells you",
         "words": "alerts email bell messages"
       },
+      "cabinet-settings-plan-choice": {
+        "name": "What stays active",
+        "text": "Choose which bots, topics and guests stay active when your plan is smaller",
+        "words": "smaller plan trial ended paused limits downgrade keep"
+      },
       "cabinet-bots-library": {
         "name": "Bots library",
         "text": "The public page of bots that users share",

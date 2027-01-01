@@ -6245,6 +6245,11 @@
         "text": "Wählen, worüber der Dienst Sie informiert",
         "words": "hinweise e-mail glocke nachrichten"
       },
+      "cabinet-settings-plan-choice": {
+        "name": "Was aktiv bleibt",
+        "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
+        "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
+      },
       "cabinet-bots-library": {
         "name": "Bot-Bibliothek",
         "text": "Die öffentliche Seite der Bots, die Nutzer teilen",
