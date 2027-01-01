@@ -5,7 +5,7 @@ import type { JSX } from 'react'
 import { UserPanel } from '@/components/admin/user-panel'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readSharedBots, readUser } from '@/lib/admin/read-admin'
+import { readAdminPlans, readSharedBots, readUser } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The way back to the list: an async page cannot use `useTranslations`. */
@@ -37,7 +37,12 @@ export default async function UserPage({
   const { locale, userId } = await params
   const access = await requireAdminPage(locale, adminPageAt('/users'))
   const timeZone = await adminTimeZone(locale)
-  const [detail, shared] = await Promise.all([readUser(userId), readSharedBots(userId)])
+  const mayGivePlan = access.permissions.includes(PERMISSION.PlansManage)
+  const [detail, shared, plans] = await Promise.all([
+    readUser(userId),
+    readSharedBots(userId),
+    mayGivePlan ? readAdminPlans() : Promise.resolve(null)
+  ])
   if (detail === null) notFound()
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
@@ -45,6 +50,7 @@ export default async function UserPage({
       <UserPanel
         detail={detail}
         sharedBots={shared ?? []}
+        catalog={plans?.plans.map(({ id, name }) => ({ id, name })) ?? []}
         timeZone={timeZone}
         rights={{
           manage: access.permissions.includes(PERMISSION.UsersManage),
@@ -52,6 +58,7 @@ export default async function UserPage({
           security: access.permissions.includes(PERMISSION.UsersSecurity),
           library: access.permissions.includes(PERMISSION.BotsLibraryManage),
           botsManage: access.permissions.includes(PERMISSION.BotsManage),
+          plans: mayGivePlan,
           libraryView:
             access.permissions.includes(PERMISSION.BotsLibraryView) ||
             access.permissions.includes(PERMISSION.BotsLibraryManage)

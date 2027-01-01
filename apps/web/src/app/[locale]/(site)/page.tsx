@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
-import { CONTENT_KEY } from '@quaerentor/contracts'
+import { CONTENT_KEY, CUSTOM_PLAN_ID } from '@quaerentor/contracts'
 import { Landing } from '@/components/landing/landing'
 import { type Locale, localeOf } from '@/i18n/locales'
 import { readLandingBots } from '@/lib/bots-library/read-landing-bots'
+import { readPlans } from '@/lib/plans/read-plans'
 import { readSignUpStatus } from '@/lib/session/sign-up-status'
 import { readContentAccessOf } from '@/lib/site/content'
 import { introVideoOf } from '@/lib/site/intro-video'
@@ -21,6 +22,15 @@ async function readLibraryShelf(locale: Locale): Promise<{
   return { access, bots: access === null ? [] : await readLandingBots(locale) }
 }
 
+/** Whether an admin shows the card "Contact sales" (task 17.10); a page that cannot ask shows the other plans only, since a hidden card is the default. */
+async function readContactSalesShown(): Promise<boolean> {
+  try {
+    return (await readPlans()).plans.some(({ id }) => id === CUSTOM_PLAN_ID)
+  } catch {
+    return false
+  }
+}
+
 /** What a search engine shows under the title: the promise's lead. */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Site')
@@ -34,17 +44,19 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function LandingPage(): Promise<JSX.Element> {
   const locale = localeOf(await getLocale())
-  const [status, supportUrl, socialProject, library, words] = await Promise.all([
+  const [status, supportUrl, socialProject, library, words, contactSalesShown] = await Promise.all([
     readSignUpStatus(),
     readSupportUrl(),
     readContentAccessOf(CONTENT_KEY.SocialProject),
     readLibraryShelf(locale),
-    readLandingWords()
+    readLandingWords(),
+    readContactSalesShown()
   ])
   const { questions, testimonials } = landingListsOf(words, locale)
   return (
     <Landing
       status={status}
+      contactSalesShown={contactSalesShown}
       supportUrl={supportUrl}
       socialProject={socialProject}
       botsLibrary={library.access}

@@ -844,7 +844,17 @@
     },
     "limitErrorBounded": "Enter a whole number from {min} to {max}, or leave it empty.",
     "guestsUsed": "People a bot may be shared with: {limit}",
-    "readerLink": "Readers: this account in the service's bot"
+    "readerLink": "Readers: this account in the service's bot",
+    "givePlan": {
+      "title": "Plan",
+      "lead": "Gives this user a plan by hand: the custom plan of a customer of Contact sales, or a paid plan for nothing.",
+      "form": "The plan of the user",
+      "plan": "Plan",
+      "note": "The limits raised for this user stay as they are and are set in the card of the limits.",
+      "give": "Give the plan",
+      "giving": "Giving…",
+      "given": "Done. The user has the plan now."
+    }
   },
   "AdminBots": {
     "search": "Search",
@@ -3527,7 +3537,9 @@
       "alarm_switch_set": "Kind of alarm chat message switched on or off",
       "plan_change": "Name or visibility of a plan changed",
       "plan_order": "Order of the plans changed",
-      "plan_prices": "Prices of a plan changed"
+      "plan_prices": "Prices of a plan changed",
+      "sales_request_delete": "A request of Contact sales deleted",
+      "user_plan_give": "A user given a plan by hand"
     }
   },
   "AdminPosts": {
@@ -4433,7 +4445,19 @@
     "price": "{month} a month or {year} a year",
     "startFree": "Start free",
     "choose": "Choose {plan}",
-    "contact": "Contacting sales comes with the payments."
+    "contactForm": {
+      "form": "Contact sales",
+      "name": "Your name",
+      "email": "Email",
+      "message": "What do you need?",
+      "hint": "Up to {max} characters. It is used only to answer you, and deleted after.",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Thank you. We will write to the email you gave.",
+      "nameError": "A name of 1 to {max} characters.",
+      "emailError": "An email address, such as name@example.org.",
+      "messageError": "A message of 1 to {max} characters."
+    }
   },
   "Checkout": {
     "title": "Checkout",
@@ -6312,6 +6336,15 @@
       "working": "Saving…",
       "saved": "Saved. New subscriptions of {name} pay these prices.",
       "error": "An amount in dollars, from 1 to {max}."
+    },
+    "customLead": "The plan agreed with each customer: it has no price, and its card, with the contact form, is on the website only while you show it.",
+    "customNoPrice": "The plan Contact sales has no price: it is agreed with each customer, and given from the customer’s page.",
+    "requests": {
+      "title": "Requests of Contact sales",
+      "lead": "What visitors wrote through the form, the oldest first. Answer by email, give the customer the plan on their page, and delete the request: nothing is kept longer than needed.",
+      "none": "No request waits for an answer.",
+      "delete": "Delete",
+      "deleteFor": "Delete the request of {name}"
     }
   }
 }

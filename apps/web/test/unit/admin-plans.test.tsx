@@ -1,7 +1,15 @@
-import { type Account, type AdminPlan, type AdminPlans, type OwnAccess, PERMISSION } from '@quaerentor/contracts'
+import {
+  type Account,
+  type AdminPlan,
+  type AdminPlans,
+  type OwnAccess,
+  PERMISSION,
+  type SalesRequests
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import PlansPage from '../../src/app/[locale]/admin/plans/page'
 import { PlansPanel } from '../../src/components/admin/plans-panel'
+import { UserPlanCard } from '../../src/components/admin/user-plan-card'
 import { LOCALES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
@@ -12,12 +20,14 @@ import { renderIn } from './render'
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockAccess = jest.fn<Promise<OwnAccess>, []>()
 const mockRead = jest.fn<Promise<AdminPlans>, []>()
+const mockRequests = jest.fn<Promise<SalesRequests>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/admin/read-admin', () => ({
   ...jest.requireActual<object>('../../src/lib/admin/read-admin'),
-  readAdminPlans: (): Promise<AdminPlans> => mockRead()
+  readAdminPlans: (): Promise<AdminPlans> => mockRead(),
+  readSalesRequests: (): Promise<SalesRequests> => mockRequests()
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/plans',
@@ -94,12 +104,13 @@ describe('the page of the plans (task 17.2)', () => {
   })
 
   it('shows each plan with its place, whether the website shows it, its prices and its limits', () => {
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
       'Free',
       'Plus',
-      'Pro'
+      'Pro',
+      'Requests of Contact sales'
     ])
     expect(within(card('Free')).getByText('Shown on the website')).toBeInTheDocument()
     expect(within(card('Free')).getByText('The free plan has no price to set.')).toBeInTheDocument()
@@ -121,7 +132,7 @@ describe('the page of the plans (task 17.2)', () => {
       }
     }
     const asked = stubApi({ 'PUT /api/admin/plans/plus/prices': () => json({ plan: changed }) })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     fireEvent.change(within(card('Plus')).getByRole('textbox', { name: 'A month, $' }), { target: { value: '4' } })
     fireEvent.click(within(card('Plus')).getByRole('button', { name: 'Save the prices' }))
@@ -137,7 +148,7 @@ describe('the page of the plans (task 17.2)', () => {
 
   it('refuses a price that is no amount before anything is sent, and fills the year with half of twelve months', () => {
     const asked = stubApi({})
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
     const plus = within(card('Plus'))
 
     fireEvent.change(plus.getByRole('textbox', { name: 'A month, $' }), { target: { value: '3,5x' } })
@@ -157,7 +168,7 @@ describe('the page of the plans (task 17.2)', () => {
     stubApi({
       'PUT /api/admin/plans/plus/prices': () => json({ code: 'internal', message: 'The gateway said no' }, 502)
     })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     fireEvent.click(within(card('Plus')).getByRole('button', { name: 'Save the prices' }))
 
@@ -170,7 +181,7 @@ describe('the page of the plans (task 17.2)', () => {
   it('renames and hides a plan', async () => {
     const changed: AdminPlan = { ...(PLANS[1] as AdminPlan), name: 'Plus+', visible: false }
     const asked = stubApi({ 'PUT /api/admin/plans/plus': () => json({ plan: changed }) })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
     const plus = within(card('Plus'))
 
     fireEvent.change(plus.getByRole('textbox', { name: 'Name' }), { target: { value: 'Plus+' } })
@@ -193,7 +204,7 @@ describe('the page of the plans (task 17.2)', () => {
         year: { ...price('00000000-0000-4000-8000-000000000006', 4200, true), since: '2027-01-10T10:00:00.000Z' }
       }
     }
-    renderIn('en', <PlansPanel initial={[bare, newer]} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={[bare, newer]} timeZone={ZONE} />)
 
     expect(screen.queryByTestId('plan-plus-now')).not.toBeInTheDocument()
     expect(within(card('Plus')).getByRole('textbox', { name: 'A month, $' })).toHaveValue('')
@@ -203,7 +214,7 @@ describe('the page of the plans (task 17.2)', () => {
 
   it('refuses an empty name before it sends anything', () => {
     const asked = stubApi({})
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     fireEvent.change(within(card('Plus')).getByRole('textbox', { name: 'Name' }), { target: { value: '  ' } })
     fireEvent.click(within(card('Plus')).getByRole('button', { name: 'Save the name and the visibility' }))
@@ -215,7 +226,7 @@ describe('the page of the plans (task 17.2)', () => {
   it('moves a plan up or down and shows the order the API answers, with the first and the last not movable', async () => {
     const moved = [PLANS[1], PLANS[0], PLANS[2]].map((plan, index) => ({ ...(plan as AdminPlan), position: index + 1 }))
     const asked = stubApi({ 'PUT /api/admin/plans-order': () => json({ plans: moved }) })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     expect(screen.getByRole('button', { name: 'Move Free up' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Move Pro down' })).toBeDisabled()
@@ -225,7 +236,8 @@ describe('the page of the plans (task 17.2)', () => {
       expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
         'Plus',
         'Free',
-        'Pro'
+        'Pro',
+        'Requests of Contact sales'
       ])
     })
     expect(asked).toEqual([{ method: 'PUT', path: '/api/admin/plans-order', body: { ids: ['plus', 'free', 'pro'] } }])
@@ -238,7 +250,7 @@ describe('the page of the plans (task 17.2)', () => {
 
   it('saves the limits of a plan on this page, by the route that plans.manage opens', async () => {
     const asked = stubApi({ 'PUT /api/admin/plans/plus/limits': () => json({ changed: true }) })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
     const plus = within(card('Plus'))
 
     fireEvent.change(plus.getByRole('textbox', { name: 'Bots' }), { target: { value: '6' } })
@@ -260,6 +272,7 @@ describe('the page of the plans (task 17.2)', () => {
     } as Account)
     mockAccess.mockResolvedValue({ roles: [], permissions: [PERMISSION.PlansManage], secondFactor: true })
     mockRead.mockResolvedValue({ plans: PLANS })
+    mockRequests.mockResolvedValue({ requests: [] })
 
     renderIn('en', await PlansPage({ params: Promise.resolve({ locale: 'en' }) }))
 
@@ -271,12 +284,111 @@ describe('the page of the plans (task 17.2)', () => {
 
   it('answers a refusal of the API for a plan that is gone', async () => {
     stubApi({ 'PUT /api/admin/plans/plus': () => refusal('not_found', 404) })
-    renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     fireEvent.click(within(card('Plus')).getByRole('button', { name: 'Save the name and the visibility' }))
 
     await waitFor(() => {
       expect(within(card('Plus')).getByRole('alert')).toBeInTheDocument()
+    })
+  })
+})
+
+const CUSTOM: AdminPlan = {
+  id: 'custom',
+  name: 'Contact sales',
+  position: 4,
+  visible: false,
+  paid: false,
+  limits: LIMITS,
+  prices: { month: null, year: null }
+}
+const REQUEST = {
+  id: '00000000-0000-4000-8000-0000000000a1',
+  name: 'Dana <b>Bold</b>',
+  email: 'dana@example.org',
+  message: 'Forty bots\nfor a newsroom <script>alert(1)</script>',
+  createdAt: '2027-01-10T09:00:00.000Z'
+}
+
+describe('the plan "Contact sales" in the admin area (task 17.10)', () => {
+  it('has a card with no price to set, which says that the plan is agreed with each customer, and its switch', () => {
+    renderIn('en', <PlansPanel requests={[]} initial={[...PLANS, CUSTOM]} timeZone={ZONE} />)
+
+    const custom = card('Contact sales')
+    expect(within(custom).getByText('Hidden from the website')).toBeInTheDocument()
+    expect(within(custom).getAllByText(/agreed with each customer/).length).toBeGreaterThan(0)
+    expect(within(custom).queryByRole('textbox', { name: 'A month, $' })).not.toBeInTheDocument()
+    expect(within(custom).getByRole('checkbox', { name: 'Show this plan on the website' })).not.toBeChecked()
+  })
+
+  it('lists the requests as text and deletes one, keeping the others', async () => {
+    const other = { ...REQUEST, id: '00000000-0000-4000-8000-0000000000a2', name: 'Eli' }
+    const asked = stubApi({
+      [`DELETE /api/admin/sales-requests/${REQUEST.id}`]: () => json({ requests: [other] })
+    })
+    renderIn('en', <PlansPanel requests={[REQUEST, other]} initial={PLANS} timeZone={ZONE} />)
+    const requests = card('Requests of Contact sales')
+
+    expect(within(requests).getByText('Dana <b>Bold</b>', { exact: false })).toBeInTheDocument()
+    expect(requests.querySelector('script, b')).toBeNull()
+    expect(within(requests).getAllByRole('link', { name: 'dana@example.org' })[0]).toHaveAttribute(
+      'href',
+      'mailto:dana%40example.org'
+    )
+    fireEvent.click(within(requests).getByRole('button', { name: 'Delete the request of Dana <b>Bold</b>' }))
+
+    await waitFor(() => {
+      expect(within(requests).queryByText('Dana <b>Bold</b>', { exact: false })).not.toBeInTheDocument()
+    })
+    expect(within(requests).getByText('Eli', { exact: false })).toBeInTheDocument()
+    expect(asked).toEqual([{ method: 'DELETE', path: `/api/admin/sales-requests/${REQUEST.id}`, body: undefined }])
+  })
+
+  it('says that no request waits when there is none', () => {
+    renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
+
+    expect(within(card('Requests of Contact sales')).getByText('No request waits for an answer.')).toBeInTheDocument()
+  })
+
+  it('gives a user a plan of the catalog by hand, and tells the page which', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/users/00000000-0000-4000-8000-0000000000b1/plan': () => json({ plan: 'custom' })
+    })
+    const given = jest.fn<void, [string]>()
+    renderIn(
+      'en',
+      <UserPlanCard
+        userId="00000000-0000-4000-8000-0000000000b1"
+        plan="free"
+        plans={[...PLANS, CUSTOM].map(({ id, name }) => ({ id, name }))}
+        onGiven={given}
+      />
+    )
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Plan' }), { target: { value: 'custom' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Give the plan' }))
+
+    await waitFor(() => {
+      expect(given).toHaveBeenCalledWith('custom')
+    })
+    expect(asked).toEqual([
+      { method: 'PUT', path: '/api/admin/users/00000000-0000-4000-8000-0000000000b1/plan', body: { plan: 'custom' } }
+    ])
+    expect(screen.getByRole('status')).toHaveTextContent('Done. The user has the plan now.')
+  })
+
+  it('names a plan the catalog lacks, and answers a refusal of the API', async () => {
+    stubApi({ 'PUT /api/admin/users/00000000-0000-4000-8000-0000000000b1/plan': () => refusal('not_found', 404) })
+    renderIn(
+      'en',
+      <UserPlanCard userId="00000000-0000-4000-8000-0000000000b1" plan="old" plans={[]} onGiven={jest.fn()} />
+    )
+
+    expect(screen.getByRole('option', { name: 'old' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Give the plan' }))
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument()
     })
   })
 })
