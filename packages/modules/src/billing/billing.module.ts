@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { Logger, Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
+import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
@@ -13,13 +13,17 @@ import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
+import { TRIALS, Trials } from './application/trials.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
+import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
+import { TrialController } from './interfaces/trial.controller.js'
+import { AdminTrialController } from './interfaces/trial-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
@@ -83,7 +87,9 @@ export const createSubscriptions = (
     PlanGrantsController,
     BillingController,
     WebhookController,
-    AdminBuyingController
+    AdminBuyingController,
+    TrialController,
+    AdminTrialController
   ],
   providers: [
     {
@@ -110,8 +116,15 @@ export const createSubscriptions = (
       useFactory: (database: Database, catalog: PlanCatalog, clock: Clock): PlanGrants =>
         new PlanGrants(new PrismaPlanGrantStore(database), catalog, clock, randomUUID),
       inject: [DATABASE, PLAN_CATALOG, CLOCK]
+    },
+    {
+      provide: TRIALS,
+      // The account is on the plan it holds without the trial when this runs; the choice of what stays active (17.9) is asked for here
+      useFactory: (database: Database, buying: BuyingSwitch, notifier: Notifier, clock: Clock): Trials =>
+        new Trials(new PrismaTrialStore(database), buying, notifier, () => Promise.resolve(), clock, randomUUID),
+      inject: [DATABASE, BUYING_SWITCH, NOTIFIER, CLOCK]
     }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS]
+  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, PLAN_GRANTS, TRIALS]
 })
 export class BillingModule {}

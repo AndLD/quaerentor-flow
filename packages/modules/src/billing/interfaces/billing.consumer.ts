@@ -3,6 +3,7 @@ import { BILLING_TASK, billingQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
 import { PLAN_GRANTS, type PlanGrants } from '../application/plan-grants.js'
+import { TRIALS, type Trials } from '../application/trials.js'
 import { SUBSCRIPTIONS, type Subscriptions } from '../application/subscriptions.js'
 
 /** How often the job of the billing runs: every five minutes, so that a smaller plan is asked of the gateway well within its lead. */
@@ -17,7 +18,8 @@ export class BillingJobs implements OnApplicationBootstrap {
   constructor(
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(SUBSCRIPTIONS) private readonly subscriptions: Subscriptions,
-    @Inject(PLAN_GRANTS) private readonly grants: PlanGrants
+    @Inject(PLAN_GRANTS) private readonly grants: PlanGrants,
+    @Inject(TRIALS) private readonly trials: Trials
   ) {}
 
   /** Keeps the job in the queue, which the API does at its start (record 0004). */
@@ -30,12 +32,12 @@ export class BillingJobs implements OnApplicationBootstrap {
   }
 
   /**
-   * One run of the job: the subscriptions are settled, and the plans given whose end came are ended (17.6), so that a gift ends by itself when nobody
+   * One run of the job: the subscriptions are settled, and the plans given whose end came are ended (17.6), and so are the trials whose time has come (17.4), so that a gift or a trial ends by itself when nobody
    * looks. The two are independent: one that fails does not hold the other back, and the run fails afterwards so that the queue tries it again.
    */
   async run(): Promise<void> {
     const failures: unknown[] = []
-    for (const work of [() => this.grants.endOverdue(), () => this.subscriptions.settle()]) {
+    for (const work of [() => this.grants.endOverdue(), () => this.trials.settle(), () => this.subscriptions.settle()]) {
       await work().catch((error: unknown) => failures.push(error))
     }
     if (failures.length > 0) throw failures[0]
