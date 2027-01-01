@@ -40,7 +40,7 @@ is updated in the change that starts or finishes it.
 | 18 | Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry | 23 | C1–C3 | ⬜ Not started |
 | 19 | Environments and domains: a hosted development environment identical to production, a deployment per environment, free domains for both, and development closed to the public | 11 | C1–C3 | ⬜ Not started |
 | 20 | Referral program: partners, their links carrying a promo code, the tracking of clicks, sign-ups and payments, and the partners' rewards | 14 | C2–C3 | ⬜ Not started |
-| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | 🟡 In progress |
+| 21 | The first result: a new user sees a real post of their bot, on the page and in a private chat of Telegram, before they bring any key or channel, and only then prepares the bot for real work | 50 | C1–C3 | ✅ Done |
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ✅ Done |
 | 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
 | 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 17 | C2–C3 | ✅ Done |
@@ -57,7 +57,7 @@ every pull request that files or finishes an issue would rewrite it, and two suc
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
 
 <!-- plan-releases:start -->
-Current release: `0.2.3` (🟡 developing). Next: `0.2.17` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
+Current release: `0.2.3` (🟡 developing). Next: `0.3.0` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
 <!-- plan-releases:end -->
 
 ---
@@ -99,11 +99,11 @@ Before the service for many users takes its first invited testers (`0.2.0`):
 - The CI runs every check of every workspace (10.7).
 - Users' tokens are stored encrypted and never returned (11.2); every admin endpoint is guarded by a permission (13.1).
 - The website answers only over HTTPS (16.2); the database is backed up and a restore was tried (16.4).
-- The owner accepts the core in part (16.6); the full acceptance is 16.9, after `0.3.2`.
+- The owner accepts the core in part (16.6); the full acceptance (16.9) was closed by the owner's word on 2027-01-01, without a walk through it ([log](./phases/phase-16-service-hosting/16.9.log.md)).
 
 Before the owner's real channel is published by the service: the owner has said that `0.1.1` is out of support, and production moves from `packages/bot` with no run missed or doubled (16.5).
 
-Before the first group of the waiting list is let in (after `0.3.2`): the owner has accepted the whole service (16.9), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
+Before the first group of the waiting list is let in (after `0.3.2`): the owner has accepted the whole service (16.9, closed by their word on 2027-01-01), the privacy policy and the terms are published and accepted at the sign-up (14.5), with the operator's name and address filled in, and the emails go out by the service's own sender or Cognito's limit is known to hold (16.7).
 
 Before each next group, whose size the owner chooses: the group before has used the service for about a week, and the owner has looked at how many got a first post, what failed, and how much of the free tiers was used (21.7, 13.7).
 
