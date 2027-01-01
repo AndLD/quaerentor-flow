@@ -46,6 +46,8 @@ model Bot {
   botInvitations BotInvitation[]
   /// The times the bot was handed over (task 22.6)
   handovers      BotHandover[]
+  /// The topics and fixed items the plan leaves out for now (task 17.9)
+  planRests      PlanRest[]     @relation("PlanRestOfBot")
 
   @@index([userId])
   @@index([tagKeys], type: Gin)
@@ -110,6 +112,8 @@ model BotGuest {
   restsSince    DateTime? @map("rests_since") @db.Timestamptz(3)
   /// An editor's choice to be told what goes wrong with the bot, off at first (task 22.5)
   notifyTrouble Boolean   @default(false) @map("notify_trouble")
+  /// The owner's choice, when their plan shrank, that this guest keeps the access before the ones who came first (task 17.9)
+  keepFirst     Boolean   @default(false) @map("keep_first")
 
   @@id([botId, userId])
   @@index([userId])

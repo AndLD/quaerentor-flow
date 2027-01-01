@@ -161,7 +161,7 @@ export const sharedBotSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   state: z.enum(['active', 'paused']),
-  pauseReason: z.enum(['user', 'failures', 'blocked', 'no_chat', 'handover']).optional(),
+  pauseReason: z.enum(['user', 'failures', 'blocked', 'no_chat', 'handover', 'plan']).optional(),
   version: z.number().int(),
   updatedAt: z.iso.datetime(),
   access: guestAccessLevelSchema,

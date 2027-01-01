@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { BILLING_TASK, billingQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
+import { PLAN_CHOICES, type PlanChoices } from '../application/plan-choices.js'
 import { PLAN_GRANTS, type PlanGrants } from '../application/plan-grants.js'
 import { TRIALS, type Trials } from '../application/trials.js'
 import { SUBSCRIPTIONS, type Subscriptions } from '../application/subscriptions.js'
@@ -19,7 +20,8 @@ export class BillingJobs implements OnApplicationBootstrap {
     @Inject(JOB_QUEUE) private readonly queue: JobQueue,
     @Inject(SUBSCRIPTIONS) private readonly subscriptions: Subscriptions,
     @Inject(PLAN_GRANTS) private readonly grants: PlanGrants,
-    @Inject(TRIALS) private readonly trials: Trials
+    @Inject(TRIALS) private readonly trials: Trials,
+    @Inject(PLAN_CHOICES) private readonly choices: PlanChoices
   ) {}
 
   /** Keeps the job in the queue, which the API does at its start (record 0004). */
@@ -40,7 +42,9 @@ export class BillingJobs implements OnApplicationBootstrap {
     for (const work of [
       () => this.grants.endOverdue(),
       () => this.trials.settle(),
-      () => this.subscriptions.settle()
+      () => this.subscriptions.settle(),
+      // Last: what the three before lowered is applied, and what the plan allows again is given back (17.9)
+      () => this.choices.settle()
     ]) {
       await work().catch((error: unknown) => failures.push(error))
     }

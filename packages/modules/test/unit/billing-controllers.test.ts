@@ -12,6 +12,7 @@ import { auditedOf } from '../../src/access/interfaces/audited.js'
 import type { Sessions, User } from '../../src/accounts/index.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
+import type { PlanChoices } from '../../src/billing/application/plan-choices.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
 import type { Trials } from '../../src/billing/application/trials.js'
 import {
@@ -201,7 +202,8 @@ describe('the job of the billing (task 17.3)', () => {
         }
       }),
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
-      { settle: () => Promise.resolve() } as unknown as Trials
+      { settle: () => Promise.resolve() } as unknown as Trials,
+      { settle: () => Promise.resolve() } as unknown as PlanChoices
     )
 
     await jobs.schedule()
@@ -240,12 +242,18 @@ describe('the job of the billing (task 17.3)', () => {
           steps.push('trials')
           return Promise.resolve()
         }
-      } as unknown as Trials
+      } as unknown as Trials,
+      {
+        settle: () => {
+          steps.push('choices')
+          return Promise.resolve()
+        }
+      } as unknown as PlanChoices
     )
 
     await jobs.onApplicationBootstrap()
 
     await expect(run?.()).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'trials', 'settle'])
+    expect(steps).toEqual(['grants', 'trials', 'settle', 'choices'])
   })
 })
