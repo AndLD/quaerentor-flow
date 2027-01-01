@@ -263,3 +263,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Stopped by the orchestrator:** 17.5 and 17.12 (built, before their turn), 17.8 (built without the lists and totals of 15:22, which it had not read yet), 17.9 (written, 4 files not committed). Their commits and files are in their worktrees
 - **Going on:** the pushes of 17.4 and 17.7, whose workers only wait for them
 - **After 19:10:** 17.12 and 17.5 push by turns; 17.8 adds the lists and totals; 17.9 ends its review; 17.15 starts once 17.5 and 17.7 are merged · **Decided by:** orchestrator, by the owner's stop of 95%
+
+### 2027-01-01 16:35 — decision D0: the stopped workers may push after 19:10
+- **By the owner:** "Yes, go on and push", to the question whether 17.5, 17.8, 17.9 and 17.12 may go on and push their branches after 19:10 · **Decided by:** owner
