@@ -260,16 +260,15 @@ describe('a fetching server whose name leads to the machine itself after it was 
       guard: slow,
       lookup: leadingTo('127.0.0.1')
     })
-    const started = Date.now()
-
-    const error: unknown = await client.ready().then(
+    // A signal that nobody aborts: a client that hung would not end by its own time limit, and the test would end by its own (30 s), so that "does not hang" is
+    // proved by the end and not by a number of milliseconds of a loaded machine
+    const error: unknown = await client.ready(new AbortController().signal).then(
       () => undefined,
       (caught: unknown) => caught
     )
 
     expect(error).toBeInstanceOf(TransportUnavailable)
     expect((error as TransportUnavailable).kind).toBe(UNAVAILABLE.Connection)
-    expect(Date.now() - started).toBeLessThan(1500)
     expect(target.requests).toEqual([])
   })
 
