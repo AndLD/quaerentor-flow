@@ -249,3 +249,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 17.9
 - **Executor:** session · **Worker:** `local_cd39224a-1c58-47b7-b0d1-b2a0d4ef8845` (f3-r5-17-9) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree, stacked on the branch of 17.4 · **Estimate:** 3 SP
 - **Before their row,** since what they need is built and only waits for its tests and its merge. 17.15 waits for 17.5 and 17.7. Usage at the start: 5-hour 52% (resets 19:10), weekly 40%
+
+### 2027-01-01 15:22 — decision D1: what the admins see of the payments in `0.3.0`
+- **The question:** 17.8 said only "the subscriptions and payments seen by admins"
+- **Choice:** the page of 17.8 has a list of the subscriptions with filters (the state, the next payment), a list of the payments (the amount, the date, the result), and three totals of the live mode: the paying users, the expected income of a month, the failed payments still open. Invoices and refunds stay at the gateway
+- **The estimate** of 17.8 may grow past its 3 SP; its worker writes the scope into the task · **Decided by:** owner
