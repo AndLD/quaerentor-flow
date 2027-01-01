@@ -133,8 +133,12 @@ describe("Creem's adapter (task 17.3)", () => {
     const { body, headers } = stub.pay('c2')
     const subscriptionId = gateway.readEvent(body, headers).subscription?.subscriptionId ?? ''
 
-    await gateway.changePlan(subscriptionId, { planId: 'pro', period: PLAN_PERIOD.Month }, 'difference')
-    await gateway.changePlan(subscriptionId, { planId: 'plus', period: PLAN_PERIOD.Month }, 'none')
+    const priced = { currency: 'USD', period: PLAN_PERIOD.Month }
+    await gateway.changePlan(subscriptionId, { ...priced, planId: 'pro', amountCents: 700 }, 'difference')
+    await gateway.changePlan(subscriptionId, { ...priced, planId: 'plus', amountCents: 300 }, 'none')
+    await expect(
+      gateway.changePlan(subscriptionId, { ...priced, planId: 'pro', amountCents: 600 }, 'difference')
+    ).rejects.toThrow('not the one the service shows')
     await gateway.cancel(subscriptionId, 'periodEnd')
 
     expect(

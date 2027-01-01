@@ -16,6 +16,7 @@ import {
   type MadePrice,
   type PaymentGateway,
   type PlanAndPeriod,
+  type PricedPlan,
   type PriceToMake
 } from '../application/payment-gateway.js'
 import {
@@ -105,19 +106,12 @@ export class CreemGateway implements PaymentGateway {
   }
 
   async startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout> {
-    const product = await this.productOf(checkout)
-    if (
-      product.price !== checkout.amountCents ||
-      product.currency !== checkout.currency ||
-      product.billing_period !== BILLING_PERIOD[checkout.period]
-    ) {
-      throw new GatewayRefused(`the store's price of ${productKeyOf(checkout)} is not the one the service shows`)
-    }
+    const product = await this.pricedProductOf(checkout)
     const answer = checkoutAnswerSchema.parse(
       await this.call('POST', '/v1/checkouts', {
         request_id: checkout.checkoutId,
         product_id: product.id,
-        customer: { email: checkout.email },
+        ...(checkout.email !== null && { customer: { email: checkout.email } }),
         success_url: checkout.returnUrl,
         metadata: { [CHECKOUT_ID_KEY]: checkout.checkoutId }
       })
@@ -125,8 +119,8 @@ export class CreemGateway implements PaymentGateway {
     return { url: answer.checkout_url, mode: modeOf(answer.mode, this.settings.environment) }
   }
 
-  async changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription> {
-    const product = await this.productOf(plan)
+  async changePlan(subscriptionId: string, plan: PricedPlan, charge: ChangeCharge): Promise<GatewaySubscription> {
+    const product = await this.pricedProductOf(plan)
     return this.subscriptionAnswer(
       await this.call('POST', `/v1/subscriptions/${encodeURIComponent(subscriptionId)}/upgrade`, {
         product_id: product.id,
@@ -177,6 +171,19 @@ export class CreemGateway implements PaymentGateway {
       mode: modeOf(object.mode, this.settings.environment),
       subscription: subscriptionOfEvent(eventType, object, this.settings.environment, kind)
     }
+  }
+
+  /** The product of a plan at the price the service shows: refused when the store sells it at another price, currency or period. */
+  private async pricedProductOf(plan: PricedPlan): Promise<CreemProduct> {
+    const product = await this.productOf(plan)
+    if (
+      product.price !== plan.amountCents ||
+      product.currency !== plan.currency ||
+      product.billing_period !== BILLING_PERIOD[plan.period]
+    ) {
+      throw new GatewayRefused(`the store's price of ${productKeyOf(plan)} is not the one the service shows`)
+    }
+    return product
   }
 
   /** The product of a plan and a period, by its key: refused when the store has none, or only an archived one. */

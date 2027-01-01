@@ -19,6 +19,9 @@ type Transaction = Prisma.TransactionClient
 /** The states that hold a plan: every one but the ended one. */
 const HOLDING = { not: 'ended' } as const
 
+/** The longest a transaction of the billing may take. */
+const TRANSACTION_MS = 20_000
+
 /** The one row of the switch of buying. */
 const SWITCH_ID = 1
 
@@ -111,6 +114,14 @@ class PrismaBillingUnit implements BillingUnit {
     return rows.map(subscriptionOf)
   }
 
+  async accountOpen(userId: string): Promise<boolean> {
+    const user = await this.transaction.user.findUnique({
+      where: { id: userId },
+      select: { deletion: { select: { userId: true } } }
+    })
+    return user !== null && user.deletion === null
+  }
+
   async setUserPlan(userId: string, planId: string): Promise<void> {
     await this.transaction.user.updateMany({ where: { id: userId }, data: { plan: planId } })
   }
@@ -159,9 +170,9 @@ export class PrismaBillingStore implements BillingStore {
     return rows.map(subscriptionOf)
   }
 
-  async withNextDue(periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
+  async withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
     const rows = await this.database.subscription.findMany({
-      where: { state: HOLDING, nextPriceId: { not: null }, periodEnd: { lt: periodEndBefore } },
+      where: { state: 'active', nextPriceId: { not: null }, periodEnd: { gt: periodEndAfter, lt: periodEndBefore } },
       orderBy: { periodEnd: 'asc' },
       take: most
     })
@@ -169,7 +180,10 @@ export class PrismaBillingStore implements BillingStore {
   }
 
   transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
-    return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction)))
+    // The catalog is read on the way, on another connection, and a lock may be waited for: more than Prisma's 5 seconds
+    return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction)), {
+      timeout: TRANSACTION_MS
+    })
   }
 
   async buying(): Promise<StoredBuying> {

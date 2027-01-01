@@ -28,14 +28,21 @@ export interface PlanAndPeriod {
   readonly period: PlanPeriod
 }
 
-/** A checkout to be made: the service's id of it, which the gateway hands back with every event of the subscription it makes, and the price asked. */
-export interface CheckoutToMake extends PlanAndPeriod {
-  /** The service's id of the checkout: the gateway keeps it with the subscription, and the service finds its buyer by it. */
-  readonly checkoutId: string
-  /** The amount the service shows, in cents: the gateway refuses a checkout whose own price differs, so the buyer is never charged more than told. */
+/**
+ * A plan for a period at the price the service shows, in cents: the gateway refuses a checkout or a change whose own price differs, so the buyer is
+ * never charged more than told.
+ */
+export interface PricedPlan extends PlanAndPeriod {
   readonly amountCents: number
   readonly currency: string
-  readonly email: string
+}
+
+/** A checkout to be made: the service's id of it, which the gateway hands back with every event of the subscription it makes, and the price asked. */
+export interface CheckoutToMake extends PricedPlan {
+  /** The service's id of the checkout: the gateway keeps it with the subscription, and the service finds its buyer by it. */
+  readonly checkoutId: string
+  /** The buyer's email, which the gateway's page fills in; nothing for an account that has none. */
+  readonly email: string | null
   /** Where the buyer comes back to after paying. */
   readonly returnUrl: string
 }
@@ -133,8 +140,11 @@ export interface PaymentGateway {
   makePrice(price: PriceToMake): Promise<MadePrice | null>
   /** Makes the page where the buyer pays for a plan; throws `GatewayRefused`, also when the gateway's price is not the one asked. */
   startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout>
-  /** Changes the plan or the period of a subscription at once, charging the difference or nothing; throws `GatewayRefused`. */
-  changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription>
+  /**
+   * Changes the plan or the period of a subscription at once, charging the difference or nothing; throws `GatewayRefused`, also when the gateway's
+   * price of the plan is not the one given.
+   */
+  changePlan(subscriptionId: string, plan: PricedPlan, charge: ChangeCharge): Promise<GatewaySubscription>
   /** Cancels a subscription at once or at the end of the paid period; asking again is harmless. Throws `GatewayRefused`. */
   cancel(subscriptionId: string, when: CancelWhen): Promise<GatewaySubscription>
   /** Reads a subscription as the gateway has it now; nothing when it does not know it. Throws `GatewayRefused`. */

@@ -217,19 +217,31 @@ describe.each([
 
     const bigger = await harness.gateway.changePlan(
       subscriptionId,
-      { planId: 'pro', period: PLAN_PERIOD.Month },
+      { planId: 'pro', period: PLAN_PERIOD.Month, amountCents: 700, currency: 'USD' },
       CHANGE_CHARGE.Difference
     )
     const smaller = await harness.gateway.changePlan(
       subscriptionId,
-      { planId: 'plus', period: PLAN_PERIOD.Month },
+      { planId: 'plus', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' },
       CHANGE_CHARGE.None
     )
 
     expect(bigger.plan).toEqual({ planId: 'pro', period: PLAN_PERIOD.Month })
     expect(smaller.plan).toEqual({ planId: 'plus', period: PLAN_PERIOD.Month })
     await expect(
-      harness.gateway.changePlan(subscriptionId, { planId: 'gold', period: PLAN_PERIOD.Month }, CHANGE_CHARGE.None)
+      harness.gateway.changePlan(
+        subscriptionId,
+        { planId: 'gold', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' },
+        CHANGE_CHARGE.None
+      )
+    ).rejects.toBeInstanceOf(GatewayRefused)
+    // A price other than the gateway's is refused, so a change is never charged at a price the buyer was not shown
+    await expect(
+      harness.gateway.changePlan(
+        subscriptionId,
+        { planId: 'pro', period: PLAN_PERIOD.Year, amountCents: 4100, currency: 'USD' },
+        CHANGE_CHARGE.Difference
+      )
     ).rejects.toBeInstanceOf(GatewayRefused)
   })
 

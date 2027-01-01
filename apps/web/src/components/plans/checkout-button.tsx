@@ -25,7 +25,8 @@ export const browser = {
 export function CheckoutButton({ planId, prices }: { planId: string; prices: Plan['prices'] }): JSX.Element {
   const t = useTranslations('Checkout')
   const name = useId()
-  const [period, setPeriod] = useState<PlanPeriod>('month')
+  // The first period the plan has a price for: a plan sold by the year alone starts at the year
+  const [period, setPeriod] = useState<PlanPeriod>(prices.month === null ? 'year' : 'month')
   const api = createApiClient()
   const form = useApiForm({
     schema: startCheckoutSchema,

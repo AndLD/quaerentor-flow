@@ -234,9 +234,14 @@ describe('the subscriptions in the store (task 17.3)', () => {
     })
 
     expect(
-      (await store.withNextDue(new Date(now.getTime() + 60 * 60_000), 10)).map((each) => each.gatewaySubscriptionId)
+      (await store.withNextDue(now, new Date(now.getTime() + 60 * 60_000), 10)).map(
+        (each) => each.gatewaySubscriptionId
+      )
     ).toEqual(['sub_waiting'])
-    expect(await store.withNextDue(now, 10)).toEqual([])
+    expect(await store.withNextDue(now, now, 10)).toEqual([])
+    expect(
+      await store.withNextDue(new Date(now.getTime() + 60 * 60_000), new Date(now.getTime() + 120 * 60_000), 10)
+    ).toEqual([])
     expect(await store.unhandledEvents(new Date(now.getTime() + 60_000), 10)).toEqual([])
   })
 })

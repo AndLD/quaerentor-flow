@@ -61,6 +61,8 @@ export interface BillingUnit {
   saveSubscription(subscription: StoredSubscription): Promise<void>
   /** The subscriptions of a user that hold a plan. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
+  /** Whether an account is there and not being deleted. */
+  accountOpen(userId: string): Promise<boolean>
   /** Sets the plan of a user, whose limits follow it; nothing for a user who is not there any more. */
   setUserPlan(userId: string, planId: string): Promise<void>
 }
@@ -74,8 +76,8 @@ export interface BillingStore {
   unhandledEvents(receivedBefore: Date, most: number): Promise<readonly EventKey[]>
   /** The subscriptions of a user that hold a plan, newest first. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
-  /** The subscriptions that hold a plan with a smaller plan waiting whose paid period ends before a time, at most a number of them. */
-  withNextDue(periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]>
+  /** The active subscriptions with a smaller plan waiting whose paid period ends between two times, at most a number of them. */
+  withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]>
   /** Runs a piece of work in one transaction. */
   transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T>
   buying(): Promise<StoredBuying>

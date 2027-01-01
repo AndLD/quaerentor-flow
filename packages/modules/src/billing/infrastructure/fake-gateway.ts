@@ -23,6 +23,7 @@ import {
   type MadePrice,
   type PaymentGateway,
   type PlanAndPeriod,
+  type PricedPlan,
   type PriceToMake
 } from '../application/payment-gateway.js'
 
@@ -127,9 +128,11 @@ export class FakePaymentGateway implements PaymentGateway {
     })
   }
 
-  changePlan(subscriptionId: string, plan: PlanAndPeriod, charge: ChangeCharge): Promise<GatewaySubscription> {
+  changePlan(subscriptionId: string, plan: PricedPlan, charge: ChangeCharge): Promise<GatewaySubscription> {
     return this.guarded(`changePlan ${plan.planId} ${plan.period} ${charge}`, () => {
-      if (!this.prices.has(keyOf(plan))) throw new GatewayRefused(`no product ${keyOf(plan)}`)
+      if (this.prices.get(keyOf(plan)) !== plan.amountCents) {
+        throw new GatewayRefused(`the price of ${keyOf(plan)} is not the one the service shows`)
+      }
       return this.put({ ...this.known(subscriptionId), plan: { planId: plan.planId, period: plan.period } })
     })
   }
@@ -176,7 +179,7 @@ export class FakePaymentGateway implements PaymentGateway {
     if (checkout === undefined) throw new Error(`No checkout ${checkoutId}`)
     const subscription = this.put({
       subscriptionId: `sub_${randomUUID()}`,
-      customerId: `cus_${checkout.email}`,
+      customerId: `cus_${checkout.email ?? checkout.checkoutId}`,
       plan: { planId: checkout.planId, period: checkout.period },
       state: SUBSCRIPTION_STATE.Active,
       periodEnd: new Date(this.clock.now().getTime() + PERIOD_DAYS[checkout.period] * DAY_MS),

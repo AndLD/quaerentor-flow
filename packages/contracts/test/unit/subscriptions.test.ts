@@ -25,7 +25,8 @@ describe('the regions where no payment is taken (task 17.3)', () => {
   it('hold the 32 of the gateway, each once, with the four regions of Ukraine and Crimea', () => {
     expect(UNPAID_REGIONS).toHaveLength(32)
     expect(new Set(UNPAID_REGIONS).size).toBe(32)
-    for (const region of ['UA-43', 'UA-14', 'UA-09', 'UA-65', 'UA-23', 'RU', 'BY']) expect(UNPAID_REGIONS).toContain(region)
+    for (const region of ['UA-43', 'UA-14', 'UA-09', 'UA-65', 'UA-23', 'RU', 'BY'])
+      expect(UNPAID_REGIONS).toContain(region)
     expect(buyingStatusSchema.safeParse({ open: true, unpaidRegions: ['XX'] }).success).toBe(false)
   })
 })

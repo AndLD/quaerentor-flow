@@ -113,7 +113,7 @@ model Subscription {
   lastEventAt           DateTime   @map("last_event_at") @db.Timestamptz(3)
   startedAt             DateTime   @map("started_at") @db.Timestamptz(3)
   endedAt               DateTime?  @map("ended_at") @db.Timestamptz(3)
-  /// `gateway`, `refund`, `dispute` or `deletion`
+  /// `gateway`, `refund`, `dispute`, `deletion` or `duplicate`
   endReason             String?    @map("end_reason")
 
   @@unique([gateway, gatewaySubscriptionId])

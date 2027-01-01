@@ -50,6 +50,7 @@ interface Setup {
   readonly fake: FakePaymentGateway
   readonly tags: Tags
   readonly buying: BuyingSwitch
+  readonly catalog: MemoryCatalog
   readonly warnings: string[]
   readonly deliver: (delivery: FakeDelivery) => Promise<EventOutcome | null>
   readonly open: () => Promise<void>
@@ -111,6 +112,7 @@ function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
     fake,
     tags,
     buying,
+    catalog,
     warnings,
     deliver,
     open,
@@ -219,6 +221,51 @@ describe('the checkout (task 17.3)', () => {
       ok: false,
       error: BILLING_REFUSAL.SubscriptionExists
     })
+  })
+
+  it('ends at once, and cancels at the gateway, a second checkout that was paid while the first holds a plan', async () => {
+    const { subscriptions, fake, open, deliver, store, warnings } = setup()
+    await open()
+    await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })
+    await subscriptions.startCheckout(ANN, { planId: 'pro', period: PLAN_PERIOD.Month })
+    const [first = '', second = ''] = fake.checkoutIds()
+
+    await deliver(fake.pay(first))
+    await deliver(fake.pay(second))
+
+    const rows = [...store.subscriptions.values()]
+    expect(rows.map(({ planId, state, endReason }) => [planId, state, endReason])).toEqual([
+      ['plus', 'active', null],
+      ['pro', 'ended', 'duplicate']
+    ])
+    expect(store.plans.get(ANN.id)).toBe('plus')
+    expect(fake.calls.at(-1)).toBe('cancel now')
+    expect(warnings.join()).toContain('refund its payment')
+  })
+
+  it('ends at once a checkout paid after its account asked to be deleted', async () => {
+    const { subscriptions, fake, open, deliver, store } = setup()
+    await open()
+    await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })
+    store.deleting.add(ANN.id)
+
+    await deliver(fake.pay(fake.checkoutIds()[0] ?? ''))
+
+    expect(store.only(ANN.id)).toMatchObject({ state: 'ended', endReason: END_REASON.Deletion })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    expect(fake.calls.at(-1)).toBe('cancel now')
+  })
+
+  it('gives no plan for an event whose mode is not its checkout’s', async () => {
+    const { subscriptions, fake, open, deliver, store } = setup()
+    await open()
+    await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month })
+    const checkoutId = fake.checkoutIds()[0] ?? ''
+    const kept = store.checkouts.get(checkoutId)
+    if (kept !== undefined) store.checkouts.set(checkoutId, { ...kept, mode: PAYMENT_MODE.Live })
+
+    expect(await deliver(fake.pay(checkoutId))).toBe(EVENT_OUTCOME.NoBuyer)
+    expect(store.subscriptions.size).toBe(0)
   })
 
   it('is refused with no gateway set, and nothing is sold', async () => {
@@ -462,7 +509,7 @@ describe('the changes of a plan (task 17.3)', () => {
     await open()
     await buy('pro', PLAN_PERIOD.Month)
     await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
-    later(30 * DAY_MS)
+    later(30 * DAY_MS - 60_000)
     fake.refuseWith('down')
 
     await subscriptions.settle()
@@ -471,11 +518,74 @@ describe('the changes of a plan (task 17.3)', () => {
     expect(warnings.join()).toContain('down')
   })
 
+  it('asks nothing once the paid period has ended: the renewal was charged at the bigger plan, which holds for that period', async () => {
+    const { subscriptions, fake, open, buy, store, later } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    later(30 * DAY_MS + 60_000)
+
+    await subscriptions.settle()
+
+    expect(fake.calls.filter((call) => call.startsWith('changePlan'))).toEqual([])
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'pro', nextPriceId: 'plus-month' })
+  })
+
+  it('takes the current price of the smaller plan when the waiting one was retired since', async () => {
+    const { subscriptions, fake, open, buy, store, later, catalog } = setup()
+    await open()
+    await buy('pro', PLAN_PERIOD.Month)
+    await subscriptions.change(ANN.id, { planId: 'plus', period: PLAN_PERIOD.Month })
+    await catalog.replacePrices(
+      'plus',
+      [{ id: 'plus-month-2', period: 'month', amountCents: 400, gateway: null, gatewayPriceId: null }],
+      ADMIN,
+      START
+    )
+    fake.sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 400)
+    later(30 * DAY_MS - 60_000)
+
+    await subscriptions.settle()
+
+    expect(store.only(ANN.id)).toMatchObject({ planId: 'plus', priceId: 'plus-month-2', nextPriceId: null })
+  })
+
+  it('charges one change when two come at once', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    await buy('plus', PLAN_PERIOD.Month)
+
+    const answers = await Promise.all([
+      subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Month }),
+      subscriptions.change(ANN.id, { planId: 'pro', period: PLAN_PERIOD.Month })
+    ])
+
+    expect(answers.every(({ ok }) => ok)).toBe(true)
+    expect(fake.calls.filter((call) => call.startsWith('changePlan'))).toEqual(['changePlan pro month difference'])
+    expect(store.only(ANN.id).planId).toBe('pro')
+  })
+
+  it('keeps the user’s cancellation over an event the gateway made before it', async () => {
+    const { subscriptions, fake, open, buy, store, later, deliver } = setup()
+    await open()
+    const id = await buy()
+    later(60_000)
+    const before = fake.happen(id, GATEWAY_EVENT.Paid, new Date(START.getTime() + 30_000))
+    await subscriptions.cancel(ANN.id)
+
+    expect(await deliver(before)).toBe(EVENT_OUTCOME.Older)
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Ending)
+  })
+
   it('a plan the gateway tells that the subscription does not pay becomes its price, the current one of that plan', async () => {
     const { fake, open, buy, store, later, deliver } = setup()
     await open()
     const id = await buy('plus', PLAN_PERIOD.Month)
-    await fake.changePlan(id, { planId: 'pro', period: PLAN_PERIOD.Year }, 'difference')
+    await fake.changePlan(
+      id,
+      { planId: 'pro', period: PLAN_PERIOD.Year, amountCents: 4200, currency: 'USD' },
+      'difference'
+    )
 
     later(1000)
     await deliver(fake.happen(id, GATEWAY_EVENT.Updated))
@@ -520,6 +630,18 @@ describe('the cancellation (task 17.3)', () => {
     expect(store.plans.get(ANN.id)).toBe('free')
     await subscriptions.endForDeletion(ANN.id)
     expect(fake.calls.filter((call) => call === 'cancel now')).toHaveLength(1)
+  })
+
+  it('goes on with the deletion when the gateway refuses to cancel a subscription that it ended already', async () => {
+    const { subscriptions, fake, open, buy, store } = setup()
+    await open()
+    const id = await buy()
+    await fake.cancel(id, 'now')
+    fake.cancel = (): Promise<never> => Promise.reject(new GatewayRefused('already cancelled'))
+
+    await subscriptions.endForDeletion(ANN.id)
+
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Deletion })
   })
 
   it('stops the deletion when the gateway refuses, and the subscription is kept', async () => {

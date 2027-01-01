@@ -15,8 +15,10 @@ export const END_REASON = {
   Gateway: 'gateway',
   Refund: 'refund',
   Dispute: 'dispute',
-  /** The user asked to delete the account: cancelled at once. */
-  Deletion: 'deletion'
+  /** The user asked to delete the account: cancelled at once (and a checkout paid after that). */
+  Deletion: 'deletion',
+  /** A second checkout of an account that holds a subscription was paid: ended at once, its payment given back by an admin. */
+  Duplicate: 'duplicate'
 } as const
 export type EndReason = (typeof END_REASON)[keyof typeof END_REASON]
 

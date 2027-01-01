@@ -27,6 +27,8 @@ export class MemoryBilling implements BillingStore {
   readonly events = new Map<string, KeptEvent>()
   readonly subscriptions = new Map<string, StoredSubscription>()
   readonly plans = new Map<string, string>()
+  /** The accounts erased or being deleted. */
+  readonly deleting = new Set<string>()
   private switch: StoredBuying = { position: BUYING.Closed, tagId: null, changedAt: null, changedBy: null }
 
   keepCheckout(checkout: StoredCheckout): Promise<void> {
@@ -55,14 +57,15 @@ export class MemoryBilling implements BillingStore {
     return Promise.resolve(this.held(userId))
   }
 
-  withNextDue(periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
+  withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
     return Promise.resolve(
       [...this.subscriptions.values()]
         .filter(
           (each) =>
-            holdsPlan(each.state) &&
+            each.state === 'active' &&
             each.nextPriceId !== null &&
             each.periodEnd !== null &&
+            each.periodEnd > periodEndAfter &&
             each.periodEnd < periodEndBefore
         )
         .slice(0, most)
@@ -98,6 +101,7 @@ export class MemoryBilling implements BillingStore {
         return Promise.resolve()
       },
       heldBy: (userId) => Promise.resolve(this.held(userId, subscriptions)),
+      accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
       setUserPlan: (userId, planId) => {
         plans.set(userId, planId)
         return Promise.resolve()
