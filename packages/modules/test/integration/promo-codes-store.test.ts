@@ -3,7 +3,7 @@ import { BUYING, PERMISSION, PLAN_PERIOD, PROMO_KIND, PROMO_SPAN, type CreatePro
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { PromoCodes } from '../../src/billing/application/promo-codes.js'
-import { PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
+import { PROMO_HOLD_GRACE_MS, PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
 import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
 import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { PrismaBillingStore } from '../../src/billing/infrastructure/prisma-billing-store.js'
@@ -171,7 +171,7 @@ describe('the promo codes in the store (task 17.5)', () => {
     const [ann, bob] = [await person(), await person()] as const
     expect((await checkout(ann, 'left')).ok).toBe(true)
     expect(await checkout(bob, 'left')).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
-    later(PROMO_RESERVATION_MS)
+    later(PROMO_RESERVATION_MS + PROMO_HOLD_GRACE_MS)
     expect((await checkout(bob, 'left')).ok).toBe(true)
     // The gateway refusing the checkout gives its use back
     await promos.create(codeOf({ code: 'GIVEBACK', maxUses: 1 }), admin)

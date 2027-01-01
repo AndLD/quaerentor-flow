@@ -70,6 +70,28 @@ const codeOf = ({ admin, ...row }: CodeRow): StoredPromoCode => ({
   createdBy: admin
 })
 
+/**
+ * The people, other than one, whose unpaid checkouts hold a use of a code now: one for each person, and one for each hold whose person's account is
+ * erased (they are no one, so each is its own).
+ */
+async function holdersOf(
+  database: Pick<Transaction, 'promoUse'>,
+  codeId: string,
+  now: Date,
+  except: string | null
+): Promise<number> {
+  const held = { codeId, state: RESERVED, reservedUntil: { gt: now } }
+  const [people, erased] = await Promise.all([
+    database.promoUse.findMany({
+      where: { ...held, userId: { not: except } },
+      distinct: ['userId'],
+      select: { userId: true }
+    }),
+    database.promoUse.count({ where: { ...held, userId: null } })
+  ])
+  return people.length + erased
+}
+
 /** What one reservation reads and writes, in one transaction of PostgreSQL. */
 class PrismaPromoUnit implements PromoUnit {
   constructor(private readonly transaction: Transaction) {}
@@ -87,13 +109,9 @@ class PrismaPromoUnit implements PromoUnit {
     const [uses, usedByUser, holders] = await Promise.all([
       this.transaction.promoUse.count({ where: { codeId, state: USED, mode: { in: [...USES_COUNTED] } } }),
       this.transaction.promoUse.count({ where: { codeId, state: USED, userId } }),
-      this.transaction.promoUse.findMany({
-        where: { codeId, state: RESERVED, reservedUntil: { gt: now }, NOT: { userId } },
-        distinct: ['userId'],
-        select: { userId: true }
-      })
+      holdersOf(this.transaction, codeId, now, userId)
     ])
-    return { uses, usedByUser: usedByUser > 0, reservedByOthers: holders.length }
+    return { uses, usedByUser: usedByUser > 0, reservedByOthers: holders }
   }
 
   async reserve(reservation: PromoReservation): Promise<void> {
@@ -177,12 +195,8 @@ export class PrismaPromoStore implements PromoStore {
   private async withCounts(row: CodeRow, now: Date): Promise<PromoCodeRow> {
     const [uses, holders] = await Promise.all([
       this.database.promoUse.count({ where: { codeId: row.id, state: USED, mode: { in: [...USES_COUNTED] } } }),
-      this.database.promoUse.findMany({
-        where: { codeId: row.id, state: RESERVED, reservedUntil: { gt: now } },
-        distinct: ['userId'],
-        select: { userId: true }
-      })
+      holdersOf(this.database, row.id, now, null)
     ])
-    return { ...codeOf(row), uses, reserved: holders.length }
+    return { ...codeOf(row), uses, reserved: holders }
   }
 }

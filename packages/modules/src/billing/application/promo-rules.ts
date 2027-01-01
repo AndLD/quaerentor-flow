@@ -20,6 +20,9 @@ const MONTHS_OF_A_YEAR = 12
 /** How long a checkout holds one of a code's uses while it waits for its payment; the gateway's discount of that checkout ends then too. */
 export const PROMO_RESERVATION_MS = 60 * 60 * 1000
 
+/** How long after the gateway's discount ends a checkout still holds its use: a payment made at the last moment may be confirmed late (a retried webhook). */
+export const PROMO_HOLD_GRACE_MS = 15 * 60 * 1000
+
 /** What a code does, and nothing else of it. */
 export interface PromoRule {
   readonly kind: PromoKind

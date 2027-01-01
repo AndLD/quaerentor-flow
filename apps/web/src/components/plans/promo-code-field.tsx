@@ -2,7 +2,7 @@
 
 import { type CheckedPromoCode, type PlanPeriod } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useId, useState } from 'react'
+import { type JSX, useEffect, useId, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,6 +41,11 @@ export function PromoCodeField({
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
+  // The period the buyer has now: an answer for another one came late, and says nothing of this checkout
+  const shown = useRef(period)
+  useEffect(() => {
+    shown.current = period
+  }, [period])
 
   async function apply(): Promise<void> {
     const code = text.trim()
@@ -49,6 +54,7 @@ export function PromoCodeField({
     setPending(true)
     try {
       const { data, error } = await api.POST('/billing/promo-code', { body: { planId, period, code } })
+      if (shown.current !== period) return
       if (data === undefined) setFailure(failureOf(error))
       else onApplied({ code, checked: data })
     } catch {

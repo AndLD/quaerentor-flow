@@ -125,6 +125,27 @@ describe('the promo code on the checkout', () => {
     }
   )
 
+  it('ignores an answer that comes after the buyer changed the period, since it says nothing of this checkout', async () => {
+    let answer: (response: Response) => void = () => undefined
+    const asked = open({
+      'POST /api/billing/promo-code': () => new Promise<Response>((resolve) => (answer = resolve))
+    })
+    renderIn('en', <CheckoutButton planId="plus" prices={PRICES} />)
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your code' }), { target: { value: 'spring' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    fireEvent.click(screen.getByRole('radio', { name: /A year/ }))
+    answer(checked(150, 1))
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument()
+    })
+    expect(screen.queryByTestId('promo-applied')).not.toBeInTheDocument()
+  })
+
   it('says when the answer did not come', async () => {
     open({})
     renderIn('en', <CheckoutButton planId="plus" prices={PRICES} />)

@@ -13,6 +13,7 @@ import {
   discountEnd,
   discountOf,
   normalizeCode,
+  PROMO_HOLD_GRACE_MS,
   PROMO_RESERVATION_MS,
   type PromoRule,
   stateOf,
@@ -116,6 +117,16 @@ export class PromoGuessLimit {
     return this.timesOf(userId, now).length < MOST_MISSES_PER_USER && this.all.length < MOST_MISSES_IN_ALL
   }
 
+  /** Takes back the newest miss of the user: the code they tried was right. */
+  forgive(userId: string, now: number): void {
+    const times = this.timesOf(userId, now)
+    const last = times.pop()
+    if (last === undefined) return
+    this.perUser.set(userId, times)
+    const at = this.all.lastIndexOf(last)
+    if (at >= 0) this.all.splice(at, 1)
+  }
+
   /** Counts a wrong code of the user. */
   miss(userId: string, now: number): void {
     const times = this.timesOf(userId, now)
@@ -200,10 +211,10 @@ export class PromoCodes {
 
   /** What a code would do to a price, told before the checkout; it holds no use. */
   async check(userId: string, text: string, price: PricePaid): Promise<Result<CheckedPromoCode, PromoRefusal>> {
-    const looked = await this.look(userId, text, () => Promise.resolve(null))
+    const looked = await this.look(userId, text, (code) => Promise.resolve(this.discountFor(code, price)))
     if (!looked.ok) return looked
-    const { code } = looked.value
-    const discounted = discountOf(code, price.period, price.amountCents, this.lowestPaymentCents)
+    const { code, made: discounted } = looked.value
+    if (discounted === null) return failed(PROMO_REFUSAL.Invalid)
     return succeeded({
       kind: code.kind,
       value: code.value,
@@ -228,19 +239,29 @@ export class PromoCodes {
   ): Promise<Result<ReservedPromo, PromoRefusal>> {
     const now = this.clock.now()
     const looked = await this.look(userId, text, async (code, unit) => {
-      const reservedUntil = new Date(
-        Math.min(now.getTime() + PROMO_RESERVATION_MS, code.expiresAt?.getTime() ?? Infinity)
-      )
+      // A code that takes nothing off this price (it is the lowest the gateway takes already) holds no use
+      const discounted = this.discountFor(code, price)
+      if (discounted === null) return null
+      // The gateway's discount ends first, and the hold a little after it, so that a payment made at the last moment and confirmed late still
+      // has its use
+      const endsAt = new Date(Math.min(now.getTime() + PROMO_RESERVATION_MS, code.expiresAt?.getTime() ?? Infinity))
+      const reservedUntil = new Date(endsAt.getTime() + PROMO_HOLD_GRACE_MS)
       await unit.reserve({ id: checkoutId, codeId: code.id, userId, createdAt: now, reservedUntil })
-      return reservedUntil
+      return { discounted, endsAt }
     })
     if (!looked.ok) return looked
-    const { code, made: reservedUntil } = looked.value
-    const discounted = discountOf(code, price.period, price.amountCents, this.lowestPaymentCents)
+    if (looked.value.made === null) return failed(PROMO_REFUSAL.Invalid)
+    const { discounted, endsAt } = looked.value.made
     return succeeded({
       discounted,
-      discount: { offCents: discounted.offCents, payments: discounted.payments, expiresAt: reservedUntil }
+      discount: { offCents: discounted.offCents, payments: discounted.payments, expiresAt: endsAt }
     })
+  }
+
+  /** What a code does to a price, or nothing when it takes nothing off it. */
+  private discountFor(code: StoredPromoCode, price: PricePaid): Discounted | null {
+    const discounted = discountOf(code, price.period, price.amountCents, this.lowestPaymentCents)
+    return discounted.offCents < 1 ? null : discounted
   }
 
   /** Gives back the use a checkout held, when its gateway refused to make it. */
@@ -258,7 +279,7 @@ export class PromoCodes {
 
   /**
    * Looks a typed code up, under the limit on guessing, in a transaction that holds the code, and works on it when the code may give a use now: it
-   * works, its uses with those held by others are not all taken, and this user has not used it. A code that does not is counted against the user.
+   * works, its uses with those held by others are not all taken, and this user has not used it. The try is counted against the user until the code proves right.
    */
   private async look<T>(
     userId: string,
@@ -267,12 +288,11 @@ export class PromoCodes {
   ): Promise<Result<{ code: StoredPromoCode; made: T }, PromoRefusal>> {
     const now = this.clock.now()
     if (!this.guesses.allows(userId, now.getTime())) return failed(PROMO_REFUSAL.TooManyGuesses)
+    // The try is counted before anything is awaited, so that requests sent together are counted together, and taken back when the code was right
+    this.guesses.miss(userId, now.getTime())
     const name = normalizeCode(text)
     const found = name === null ? null : await this.store.byCode(name)
-    const refused = (why: PromoRefusal): Result<never, PromoRefusal> => {
-      this.guesses.miss(userId, now.getTime())
-      return failed(why)
-    }
+    const refused = (why: PromoRefusal): Result<never, PromoRefusal> => failed(why)
     if (found === null) return refused(PROMO_REFUSAL.Invalid)
     return this.store.transaction(async (unit) => {
       await unit.lock(found.id)
@@ -283,7 +303,9 @@ export class PromoCodes {
       if (stateOf(code, now, tallies.uses + tallies.reservedByOthers) !== PROMO_STATE.Active) {
         return refused(PROMO_REFUSAL.Invalid)
       }
-      return succeeded({ code, made: await work(code, unit) })
+      const made = await work(code, unit)
+      this.guesses.forgive(userId, now.getTime())
+      return succeeded({ code, made })
     })
   }
 }

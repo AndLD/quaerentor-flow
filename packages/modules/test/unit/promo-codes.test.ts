@@ -17,7 +17,7 @@ import {
   PROMO_REFUSAL,
   PromoCodes
 } from '../../src/billing/application/promo-codes.js'
-import { PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
+import { PROMO_HOLD_GRACE_MS, PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
 import { BILLING_REFUSAL, type BillingRefusal, Subscriptions } from '../../src/billing/application/subscriptions.js'
 import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { MemoryBilling } from '../support/memory-billing.js'
@@ -308,7 +308,7 @@ describe('a checkout with a promo code', () => {
     expect((await buy(ANN, 'SPRING', false)).ok).toBe(true)
     // Held while the checkout may still be paid
     expect(await buy(BOB, 'SPRING', false)).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
-    later(PROMO_RESERVATION_MS)
+    later(PROMO_RESERVATION_MS + PROMO_HOLD_GRACE_MS)
     expect((await buy(BOB, 'SPRING', false)).ok).toBe(true)
   })
 
@@ -358,6 +358,48 @@ describe('a checkout with a promo code', () => {
     expect(await buy(ANN, 'SPRING', false)).toEqual({ ok: false, error: BILLING_REFUSAL.PromoUsed })
     // At the price shown the same user may buy again
     expect((await buy(ANN, undefined, false)).ok).toBe(true)
+  })
+})
+
+describe('the limits and the edges of the promo codes (review of 17.5)', () => {
+  const price = { period: PLAN_PERIOD.Month, amountCents: 300 }
+
+  it('counts wrong codes sent together as many tries as there are, and takes one back when a code is right', async () => {
+    const { promos, make } = setup()
+    await make()
+    const wrong = await Promise.all(
+      Array.from({ length: 20 }, (_, each) => promos.check(ANN.id, `WRONG${String(each)}`, price))
+    )
+    expect(wrong.filter((answer) => !answer.ok && answer.error === PROMO_REFUSAL.Invalid)).toHaveLength(
+      MOST_MISSES_PER_USER
+    )
+    expect(wrong.filter((answer) => !answer.ok && answer.error === PROMO_REFUSAL.TooManyGuesses)).toHaveLength(
+      20 - MOST_MISSES_PER_USER
+    )
+    // A user who is right is not counted: thirty checks of a good code, one after another, are all answered
+    for (let each = 0; each < 30; each += 1) expect((await promos.check(BOB.id, 'SPRING', price)).ok).toBe(true)
+  })
+
+  it('takes a code as no code for a price it takes nothing off, at the lowest the gateway takes', async () => {
+    const { promos, make, open, buy } = setup({ lowest: 300 })
+    await open()
+    await make()
+    expect(await promos.check(ANN.id, 'SPRING', price)).toEqual({ ok: false, error: PROMO_REFUSAL.Invalid })
+    expect(await buy(ANN, 'SPRING', false)).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
+    expect((await promos.list()).codes[0]).toMatchObject({ reserved: 0 })
+  })
+
+  it('holds a use a little after the gateway’s discount ends, so that a late confirmation still finds it', async () => {
+    const { fake, promoStore, make, open, buy, later } = setup()
+    await open()
+    await make({ maxUses: 1 })
+    const started = await buy(ANN, 'SPRING', false)
+    if (!started.ok) throw new Error(started.error)
+    const endsAt = fake.discounts.get(started.checkoutId)?.expiresAt.getTime() ?? 0
+    expect(promoStore.uses.get(started.checkoutId)?.reservedUntil.getTime()).toBe(endsAt + PROMO_HOLD_GRACE_MS)
+    later(PROMO_RESERVATION_MS + 1000)
+    // The discount has ended at the gateway, and the use is still held
+    expect(await buy(BOB, 'SPRING', false)).toEqual({ ok: false, error: BILLING_REFUSAL.PromoInvalid })
   })
 })
 
