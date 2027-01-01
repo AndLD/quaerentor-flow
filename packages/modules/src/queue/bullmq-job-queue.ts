@@ -6,6 +6,7 @@ import {
   runInContext,
   runUntilStop,
   StopRequested,
+  throwIfStopping,
   type AtStop,
   type ConsumeOptions,
   type DeadLetter,
@@ -53,7 +54,7 @@ async function within(work: Promise<unknown>, ms: number): Promise<void> {
 /** A job that a handler of this process has now. */
 interface AtWork {
   readonly job: Job
-  readonly token: string
+  readonly token: string | undefined
   readonly atStop: AtStop
   /** Settles when its handler ends, however it ends. */
   readonly ended: Promise<void>
@@ -62,6 +63,8 @@ interface AtWork {
   leave: () => void
   /** Set before the job is put back, so that the late end of its handler touches nothing. */
   handedBack: boolean
+  /** The putting back of the job, made once however many ends ask for it. */
+  giving?: Promise<void>
   /** Whether the stop has left the job: a handler that ends with `StopRequested` after that gives it back. */
   released: boolean
 }
@@ -164,16 +167,12 @@ export class BullMqJobQueue implements JobQueue {
     handle: (delivery: Delivery<Payload>) => Promise<void>,
     { concurrency = 1, atStop = AT_STOP.GiveBack }: ConsumeOptions = {}
   ): Promise<void> {
-    const worker = new Worker(
-      definition.name,
-      (job, token) => this.work(definition, handle, job, token ?? '', atStop),
-      {
-        connection: this.connection,
-        prefix: this.prefix,
-        concurrency,
-        settings: { backoffStrategy: waitBeforeRetry }
-      }
-    )
+    const worker = new Worker(definition.name, (job, token) => this.work(definition, handle, job, token, atStop), {
+      connection: this.connection,
+      prefix: this.prefix,
+      concurrency,
+      settings: { backoffStrategy: waitBeforeRetry }
+    })
     this.workers.push(worker)
     await worker.waitUntilReady()
   }
@@ -273,7 +272,7 @@ export class BullMqJobQueue implements JobQueue {
     definition: QueueDefinition<Payload>,
     handle: (delivery: Delivery<Payload>) => Promise<void>,
     job: Job,
-    token: string,
+    token: string | undefined,
     atStop: AtStop
   ): Promise<void> {
     let end = (): void => undefined
@@ -292,38 +291,39 @@ export class BullMqJobQueue implements JobQueue {
       released: false
     }
     this.atWork.add(entry)
-    const handling = (async (): Promise<void> => {
-      // A job that a worker took as the stop began is not started
-      if (this.stopping.signal.aborted) throw new StopRequested()
-      await runUntilStop(this.stopping.signal, () => deliver(definition, handle, job))
-    })()
+    // A job that a worker took as the stop began is not started: the first point of a stop ends it. `deliver` fails only with an error
+    const handling = runUntilStop(this.stopping.signal, async () => {
+      throwIfStopping()
+      await deliver(definition, handle, job)
+    })
     // Never rejects: it settles with the error of the handler, if any
     const finished = handling.then(
       () => undefined,
-      (error: unknown) => error ?? new Error('a handler failed with nothing')
+      (error: unknown) => error as Error
     )
     void finished.then(async (error) => {
       this.atWork.delete(entry)
       end()
       // A handler that the stop left behind and that ends at a point where its work may be taken up again: the job goes back now
-      if (entry.released && error instanceof StopRequested) await this.giveBack(entry)
+      if (entry.released && !entry.handedBack && error instanceof StopRequested) await this.giveBack(entry)
     })
     const result = await Promise.race([finished, entry.left.then(() => LEFT)])
-    if (result === LEFT) throw new WaitingError()
-    if (result === undefined) {
-      if (entry.handedBack) throw new WaitingError()
-      return
-    }
-    if (result instanceof StopRequested || entry.handedBack) {
+    // The stop has put the job back already, or is putting it back
+    if (result === LEFT || entry.handedBack) throw new WaitingError()
+    if (result instanceof StopRequested) {
       await this.giveBack(entry)
       throw new WaitingError()
     }
-    throw result instanceof Error ? result : new Error(describeError(result))
+    if (result instanceof Error) throw result
   }
 
   /** Puts a job at work back to the queue, at the front of its line, with no stall and no try counted. A job whose lock is lost stays as it is. */
-  private async giveBack(entry: AtWork): Promise<void> {
-    if (entry.handedBack) return
+  private giveBack(entry: AtWork): Promise<void> {
+    entry.giving ??= this.moveBack(entry)
+    return entry.giving
+  }
+
+  private async moveBack(entry: AtWork): Promise<void> {
     entry.handedBack = true
     const id = String(entry.job.id)
     try {

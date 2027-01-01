@@ -128,7 +128,7 @@ export class PacedPublisher implements NetworkPublisher {
   private async turn(token: string, chat: string): Promise<void> {
     const { chat: target } = telegramTargetOf(chat)
     // By the bot's id, not its token, and by the chat, not its topic: the topics of one group share the group's limit
-    const [botId = token] = token.split(':')
+    const botId = token.replace(/:.*$/s, '')
     const key = `${botId}:${target}`
     const now = this.clock.now().getTime()
     const recent = (this.sent.get(key) ?? []).filter((at) => at > now - GROUP_WINDOW_MS)
