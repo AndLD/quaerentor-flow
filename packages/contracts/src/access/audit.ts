@@ -115,7 +115,13 @@ export const AUDIT_ACTION = {
   FetcherRemove: 'fetcher.remove',
   FetcherReads: 'fetcher.reads',
   /** A kind of message of the alarm chat was switched on or off (I-245). */
-  AlarmSwitchSet: 'alarm_switch.set'
+  AlarmSwitchSet: 'alarm_switch.set',
+  /** A plan's name or visibility was changed (task 17.2). */
+  PlanChange: 'plan.change',
+  /** The order of the plans was changed (task 17.2). */
+  PlanOrder: 'plan.order',
+  /** The prices of a plan were changed: a new price for each period that changed (task 17.2). */
+  PlanPrices: 'plan.prices'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -156,7 +162,9 @@ export const AUDIT_TARGET = {
   /** A fetching server, by its name, and the list of them as a whole for what they read (task 28.10). */
   FetchingServer: 'fetching_server',
   /** A kind of message of the alarm chat, by its name (I-245). */
-  AlarmSwitch: 'alarm_switch'
+  AlarmSwitch: 'alarm_switch',
+  /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
+  Plan: 'plan'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

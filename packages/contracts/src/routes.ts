@@ -140,6 +140,13 @@ import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftS
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
 import {
+  adminPlansSchema,
+  changePlanSchema,
+  planChangedSchema,
+  planOrderSchema,
+  setPlanPricesSchema
+} from './plans/catalog.js'
+import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
   userServiceKeysSchema,
@@ -890,7 +897,7 @@ export const API_ROUTES = {
     path: '/plans',
     operationId: 'listPlans',
     summary:
-      'The plans the service defines with the limits each gives, in the order the website shows them; open to everyone (task 14.7)',
+      'The plans the service shows, in the order an admin set, with the name, the limits and the price of a month and of a year of each; a plan an admin hid is left out; open to everyone (tasks 14.7, 17.2)',
     response: plansSchema
   },
   getLimits: {
@@ -2825,6 +2832,49 @@ export const API_ROUTES = {
     path: '/admin/defaults/plans/{planId}',
     operationId: 'changePlanLimits',
     summary: 'Sets the limits of a plan, which hold for the next use of them; defaults.manage; 404',
+    body: planLimitsSchema,
+    response: defaultsChangedSchema
+  },
+  listAdminPlans: {
+    method: 'get',
+    path: '/admin/plans',
+    operationId: 'listAdminPlans',
+    summary:
+      'Every plan of the catalog, hidden ones included, in the order the website shows them, with its limits, its visibility and the current price of each period; plans.manage',
+    response: adminPlansSchema
+  },
+  changePlan: {
+    method: 'put',
+    path: '/admin/plans/{planId}',
+    operationId: 'changePlan',
+    summary: "Sets a plan's name and whether the website shows it; plans.manage, audited; 404",
+    body: changePlanSchema,
+    response: planChangedSchema
+  },
+  changePlanOrder: {
+    method: 'put',
+    path: '/admin/plans-order',
+    operationId: 'changePlanOrder',
+    summary:
+      'Puts the plans in a new order, each plan of the catalog named once (409 when the list does not name them all); plans.manage, audited',
+    body: planOrderSchema,
+    response: adminPlansSchema
+  },
+  changePlanPrices: {
+    method: 'put',
+    path: '/admin/plans/{planId}/prices',
+    operationId: 'changePlanPrices',
+    summary:
+      'Sets the price of a month and of a year of a paid plan: each period that changed gets a new price, made at the gateway through the port, and applies only to subscriptions that begin from now, while the ones that exist keep theirs (Q29); the free plan has no price (409); 502 when the gateway refuses, and then nothing changes; plans.manage, audited; 404',
+    body: setPlanPricesSchema,
+    response: planChangedSchema
+  },
+  changePlanCatalogLimits: {
+    method: 'put',
+    path: '/admin/plans/{planId}/limits',
+    operationId: 'changePlanCatalogLimits',
+    summary:
+      'Sets the limits of a plan as the page Plans does, the same store as the page Defaults: they hold for the next use of them; plans.manage, audited; 404',
     body: planLimitsSchema,
     response: defaultsChangedSchema
   },

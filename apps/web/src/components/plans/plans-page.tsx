@@ -1,12 +1,24 @@
-import { type Limits, type Plans, UNLIMITED } from '@quaerentor/contracts'
+import { type Limits, type Plan, type Plans, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
+import { formatUsd } from '@/lib/plans/money'
 import { CHECKOUT_PLANS, LANDING_PLANS, PLAN_LIMIT_ROWS, SITE_PATH } from '@/lib/site/pages'
 
 type LandingPlan = (typeof LANDING_PLANS)[number]
+
+/** The price of a plan for a month and for a year, in dollars; nothing for a plan that has none (the free plan's). */
+function Prices({ prices }: { prices: Plan['prices'] }): JSX.Element | null {
+  const t = useTranslations('Plans')
+  if (prices.month === null || prices.year === null) return null
+  return (
+    <p data-testid="plan-price" className="text-sm font-semibold">
+      {t('price', { month: formatUsd(prices.month.amountCents), year: formatUsd(prices.year.amountCents) })}
+    </p>
+  )
+}
 
 /** The limits a plan gives, each with its name, a number of days with its unit, and "no limit" for the ones that have none. */
 function LimitList({ limits }: { limits: Limits }): JSX.Element {
@@ -49,12 +61,17 @@ function PlanAction({ plan, name }: { plan: LandingPlan; name: string }): JSX.El
 }
 
 /**
- * The plans page (task 14.7), a stub that phase 17's billing replaces: the plans of the landing page in their order, each with the limits
- * the code defines for it (those the API lists) or the line that its limits come with the payments.
+ * The plans page: the plans an admin shows, in the order an admin set, each with its limits and its prices as the API lists them (tasks 14.7 and 17.2), and
+ * the card of the plan that comes with the contact form, which is not a plan of the store yet. The built-in plans have their words in every language; a plan
+ * that is not one of them has the name an admin gave it.
  */
 export function PlansPage({ plans }: { plans: Plans }): JSX.Element {
   const t = useTranslations('Plans')
   const names = useTranslations('Landing.plans')
+  const cards: readonly { id: string; plan: Plan | null }[] = [
+    ...plans.plans.map((plan) => ({ id: plan.id, plan })),
+    { id: 'custom', plan: null }
+  ]
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -62,25 +79,24 @@ export function PlansPage({ plans }: { plans: Plans }): JSX.Element {
         <p className="text-muted-foreground">{t('lead')}</p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {LANDING_PLANS.map((plan) => {
-          const defined = plans.plans.find((candidate) => candidate.id === plan)
-          const name = names(`${plan}.title`)
+        {cards.map(({ id, plan }) => {
+          const known = LANDING_PLANS.some((each) => each === id)
+          const name = known ? names(`${id as LandingPlan}.title`) : (plan?.name ?? id)
           return (
-            <li key={plan}>
+            <li key={id}>
               <Card className="h-full gap-4 py-5">
                 <CardHeader>
                   <h2 className="text-lg font-semibold">{name}</h2>
-                  <CardDescription>{names(`${plan}.text`)}</CardDescription>
+                  {known && <CardDescription>{names(`${id as LandingPlan}.text`)}</CardDescription>}
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                  {defined === undefined ? (
-                    plan === 'custom' ? null : (
-                      <p className="text-sm text-muted-foreground">{t('soon')}</p>
-                    )
-                  ) : (
-                    <LimitList limits={defined.limits} />
+                  {plan !== null && (
+                    <div className="grid gap-3">
+                      <Prices prices={plan.prices} />
+                      <LimitList limits={plan.limits} />
+                    </div>
                   )}
-                  <PlanAction plan={plan} name={name} />
+                  <PlanAction plan={id as LandingPlan} name={name} />
                 </CardContent>
               </Card>
             </li>

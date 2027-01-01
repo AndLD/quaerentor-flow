@@ -111,21 +111,22 @@ describe("the API's defaults of the service in the admin area", () => {
 
     const read = serviceDefaultsSchema.parse((await call(OWNER, 'GET', '/admin/defaults')).body)
     expect(read.schedule).toEqual({ times: ['09:00'] })
-    expect(read.plans).toEqual([
-      {
-        id: 'free',
-        limits: {
-          bots: 1,
-          topicsPerBot: 2,
-          runsPer24Hours: 2,
-          fixedItemsPerBot: 0,
-          retentionDays: 14,
-          dataRequestTestsPerDay: 20,
-          sentenceLength: 500,
-          guestsPerBot: 1
-        }
+    // The three plans of the catalog (task 17.2), each with the limits the code starts it with
+    expect(read.plans.map(({ id }) => id)).toEqual(['free', 'plus', 'pro'])
+    expect(read.plans[0]).toEqual({
+      id: 'free',
+      limits: {
+        bots: 1,
+        topicsPerBot: 2,
+        runsPer24Hours: 2,
+        fixedItemsPerBot: 0,
+        retentionDays: 14,
+        dataRequestTestsPerDay: 20,
+        sentenceLength: 500,
+        guestsPerBot: 1
       }
-    ])
+    })
+    expect(read.plans.map(({ limits }) => limits.bots)).toEqual([1, 2, 5])
   })
 
   it('gives a new bot the schedule that an admin set, and changes no bot that exists', async () => {
@@ -163,7 +164,7 @@ describe("the API's defaults of the service in the admin area", () => {
 
     expect((await call(OWNER, 'PUT', '/admin/defaults/plans/free', limits)).body).toEqual({ changed: true })
     expect(usageSchema.parse((await call(ANN, 'GET', '/account/limits')).body)).toMatchObject({ limits, runsLeft: 6 })
-    expect(plansSchema.parse((await call(ANN, 'GET', '/plans')).body).plans).toEqual([{ id: 'free', limits }])
+    expect(plansSchema.parse((await call(ANN, 'GET', '/plans')).body).plans[0]).toMatchObject({ id: 'free', limits })
     expect((await createBot(ANN)).status).toBe(200)
     expect((await createBot(ANN)).status).toBe(200)
 
