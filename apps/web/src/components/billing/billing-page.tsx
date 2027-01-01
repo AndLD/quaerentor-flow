@@ -81,23 +81,25 @@ function SubscriptionSummary({
 }
 
 /**
- * Where the account's plan comes from, when it is no subscription: the Free plan, or a plan that something else gave (a given plan, a trial), which has
- * nothing to pay at the gateway and nothing to cancel. The given plan (17.6) and the trial (17.4) add their own words here.
+ * Where the account's plan comes from, when it is no subscription: the Free plan, a plan an admin gave (17.6), or any other plan that something else
+ * gave (the trial of 17.4 adds its own words here). None of them has anything to pay at the gateway or to cancel.
  */
 function PlanWithoutSubscription({
   plan,
   name,
+  given,
   buyingOpen
 }: {
   plan: string
   name: string
+  given: boolean
   buyingOpen: boolean
 }): JSX.Element {
   const t = useTranslations('Billing.plan')
   return (
     <div className="grid gap-2 text-sm">
       <p data-testid="current-plan" className="text-base font-medium">
-        {plan === 'free' ? t('free') : t('notSubscription', { plan: name })}
+        {given ? t('given', { plan: name }) : plan === 'free' ? t('free') : t('notSubscription', { plan: name })}
       </p>
       {buyingOpen ? (
         <Link href={SITE_PATH.Plans} className="tap-line w-fit font-medium underline underline-offset-4">
@@ -119,7 +121,7 @@ export function BillingPage({ view, timeZone }: { view: BillingView; timeZone: s
   const t = useTranslations('Billing')
   const landing = useTranslations('Landing.plans')
   const { day } = useZonedTime(timeZone)
-  const { subscription, plans, buying, plan } = view
+  const { subscription, given, plans, buying, plan } = view
   const names = namesOf(plans, landing)
   const when = subscription === null ? null : dayOf(subscription, day)
   return (
@@ -127,7 +129,12 @@ export function BillingPage({ view, timeZone }: { view: BillingView; timeZone: s
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <SettingsCard id="plan" title={t('plan.title')} lead={t('plan.lead')}>
         {subscription === null ? (
-          <PlanWithoutSubscription plan={plan} name={names[plan] ?? plan} buyingOpen={buying.open} />
+          <PlanWithoutSubscription
+            plan={plan}
+            name={names[plan] ?? plan}
+            given={given !== null}
+            buyingOpen={buying.open}
+          />
         ) : (
           <SubscriptionSummary subscription={subscription} names={names} day={day} />
         )}

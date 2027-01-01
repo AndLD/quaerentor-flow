@@ -6,6 +6,8 @@ import { readPlans } from '@/lib/plans/read-plans'
 /** What the billing page of the cabinet shows (task 17.7): where the plan comes from, the plans to choose from, and whether buying is open. */
 export interface BillingView {
   readonly subscription: MySubscription['subscription']
+  /** The plan an admin gave, in force: no subscription, with nothing to pay or to cancel. */
+  readonly given: MySubscription['given']
   readonly plans: Plans
   readonly buying: BuyingStatus
   /** The id of the plan the account has now, whatever it comes from. */
@@ -24,9 +26,10 @@ export async function readBilling(): Promise<BillingView> {
     api.GET('/account/limits'),
     readPlans()
   ])
-  const { subscription } = await answerOf(mine, 'the subscription')
+  const { subscription, given } = await answerOf(mine, 'the subscription')
   return {
     subscription,
+    given,
     plans,
     buying: await answerOf(buying, 'whether buying is open'),
     plan: (await answerOf(usage, 'the limits')).plan

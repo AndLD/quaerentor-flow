@@ -70,12 +70,13 @@ function api(
   subscription: Subscription | null,
   buying = OPEN,
   plan = subscription?.planId ?? 'free',
-  calls: Record<string, () => Response> = {}
+  calls: Record<string, () => Response> = {},
+  given: { planId: string } | null = null
 ): Asked[] {
   return stubApi({
     'GET /api/plans': () => json(PLANS),
     'GET /api/billing/buying': () => json(buying),
-    'GET /api/billing/subscription': () => json({ subscription }),
+    'GET /api/billing/subscription': () => json({ subscription, given }),
     'GET /api/account/limits': () => json({ plan, limits: LIMITS, botsUsed: 0, runsUsed: 0, runsLeft: 2 }),
     ...calls
   })
@@ -154,7 +155,7 @@ describe('the billing page of the cabinet (task 17.7)', () => {
       OPEN,
       'pro',
       {
-        'PUT /api/billing/subscription': () => json({ subscription: ACTIVE })
+        'PUT /api/billing/subscription': () => json({ subscription: ACTIVE, given: null })
       }
     )
     await open()
@@ -172,7 +173,9 @@ describe('the billing page of the cabinet (task 17.7)', () => {
   })
 
   it('says, before the press, what a bigger plan charges now and what from the next period, and changes at the press', async () => {
-    const asked = api(ACTIVE, OPEN, 'plus', { 'PUT /api/billing/subscription': () => json({ subscription: ACTIVE }) })
+    const asked = api(ACTIVE, OPEN, 'plus', {
+      'PUT /api/billing/subscription': () => json({ subscription: ACTIVE, given: null })
+    })
     await open()
     const submit = screen.getByRole('button', { name: 'Change my plan' })
     expect(submit).toBeDisabled()
@@ -229,7 +232,7 @@ describe('the billing page of the cabinet (task 17.7)', () => {
 
   it('cancels in two presses, the first naming the day the plan ends and doing nothing', async () => {
     const asked = api(ACTIVE, OPEN, 'plus', {
-      'DELETE /api/billing/subscription': () => json({ subscription: { ...ACTIVE, state: 'ending' } })
+      'DELETE /api/billing/subscription': () => json({ subscription: { ...ACTIVE, state: 'ending' }, given: null })
     })
     await open()
 
@@ -331,6 +334,17 @@ describe('the billing page of the cabinet (task 17.7)', () => {
       ])
     }
   )
+
+  it('says that a plan an admin gave is no subscription, with nothing to pay or cancel, and keeps a subscription beside it apart', async () => {
+    api(null, CLOSED, 'pro', {}, { planId: 'pro' })
+    await open()
+
+    expect(screen.getByTestId('current-plan')).toHaveTextContent(
+      'An admin gave you the Pro plan. It is no subscription'
+    )
+    expect(screen.queryByRole('button', { name: 'Cancel my plan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Open the gateway’s page' })).not.toBeInTheDocument()
+  })
 
   it('sends a visitor with no session to the sign-in page', async () => {
     mockSession.mockResolvedValue(null)

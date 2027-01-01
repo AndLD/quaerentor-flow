@@ -4542,6 +4542,7 @@
       "ending": "Sie haben diesen Tarif gekündigt. Er gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
       "free": "Sie sind im Tarif Free. Er kostet nichts.",
       "notSubscription": "Ihr Tarif {plan} stammt nicht aus einem Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
       "seePlans": "Tarife ansehen",
       "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet."
     },

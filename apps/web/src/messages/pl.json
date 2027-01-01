@@ -4542,6 +4542,7 @@
       "ending": "Anulowano ten plan. Obowiązuje do końca opłaconego okresu{known, select, yes { ({when})} other {}}, potem konto przechodzi na plan Free. Nic więcej nie zostanie pobrane.",
       "free": "Masz plan Free. Nie wymaga płatności.",
       "notSubscription": "Twój plan {plan} nie pochodzi z subskrypcji, więc nie ma tu nic do zapłacenia ani do anulowania.",
+      "given": "Administrator dał Ci plan {plan}. To nie subskrypcja, więc nie ma tu nic do zapłacenia ani do anulowania.",
       "seePlans": "Zobacz plany",
       "buyingClosed": "Płatności nie są jeszcze otwarte dla Twojego konta."
     },
