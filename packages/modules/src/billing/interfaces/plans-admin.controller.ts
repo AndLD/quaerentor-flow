@@ -36,6 +36,9 @@ import { CATALOG_FAILURE, type CatalogFailure, PLAN_CATALOG, type PlanCatalog } 
 
 const CHANGED: DefaultsChanged = { changed: true }
 
+/** The limits of a plan as a body: written here so that the decorator's metadata of the parameter needs no import that the build erases. */
+type LimitsBody = { readonly [Name in keyof PlanLimits]: number }
+
 /** The refusal as the route tells it. */
 function refusalOf(failure: CatalogFailure): HttpException {
   switch (failure) {
@@ -74,10 +77,11 @@ export class AdminPlansController {
     id: null,
     change: { ...(body as PlanOrder) }
   }))
-  async reorder(@Body(new ZodValidationPipe(planOrderSchema)) order: PlanOrder): Promise<AdminPlans> {
-    const result = await this.catalog.reorder(order.ids)
-    if (!result.ok) throw refusalOf(result.error)
-    return result.value
+  reorder(@Body(new ZodValidationPipe(planOrderSchema)) { ids }: PlanOrder): Answer<AdminPlans> {
+    return this.catalog.reorder(ids).then((result) => {
+      if (!result.ok) throw refusalOf(result.error)
+      return result.value
+    })
   }
 
   @Put('plans/:planId')
@@ -86,11 +90,11 @@ export class AdminPlansController {
     id: params['planId'] ?? null,
     change: { ...(body as ChangePlan) }
   }))
-  async change(
+  change(
     @Param('planId') planId: string,
-    @Body(new ZodValidationPipe(changePlanSchema)) change: ChangePlan
-  ): Promise<PlanChanged> {
-    return answerOf(await this.catalog.change(planId, change))
+    @Body(new ZodValidationPipe(changePlanSchema)) { name, visible }: ChangePlan
+  ): Answer<PlanChanged> {
+    return this.catalog.change(planId, { name, visible }).then(answerOf)
   }
 
   @Put('plans/:planId/prices')
@@ -99,12 +103,12 @@ export class AdminPlansController {
     id: params['planId'] ?? null,
     change: { ...(body as SetPlanPrices) }
   }))
-  async setPrices(
+  setPrices(
     @Param('planId') planId: string,
-    @Body(new ZodValidationPipe(setPlanPricesSchema)) prices: SetPlanPrices,
+    @Body(new ZodValidationPipe(setPlanPricesSchema)) { monthCents, yearCents }: SetPlanPrices,
     @CurrentUser() admin: User
-  ): Promise<PlanChanged> {
-    return answerOf(await this.catalog.setPrices(planId, prices, admin.id))
+  ): Answer<PlanChanged> {
+    return this.catalog.setPrices(planId, { monthCents, yearCents }, admin.id).then(answerOf)
   }
 
   @Put('plans/:planId/limits')
@@ -113,11 +117,13 @@ export class AdminPlansController {
     id: `plan:${params['planId'] ?? ''}`,
     change: { ...(body as PlanLimits) }
   }))
-  async changeLimits(
+  changeLimits(
     @Param('planId') planId: string,
-    @Body(new ZodValidationPipe(planLimitsSchema)) limits: PlanLimits
-  ): Promise<DefaultsChanged> {
-    answerOf(await this.catalog.changeLimits(planId, limits))
-    return CHANGED
+    @Body(new ZodValidationPipe(planLimitsSchema)) limits: LimitsBody
+  ): Answer<DefaultsChanged> {
+    return this.catalog.changeLimits(planId, limits).then((result) => {
+      answerOf(result)
+      return CHANGED
+    })
   }
 }

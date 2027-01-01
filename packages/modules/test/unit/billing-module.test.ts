@@ -1,0 +1,76 @@
+import { PLAN_PERIOD } from '@quaerentor/contracts'
+import {
+  BillingModule,
+  createPlanCatalog,
+  NoPaymentGateway,
+  PAYMENT_GATEWAY,
+  PLAN_CATALOG
+} from '../../src/billing/index.js'
+import type { Database } from '../../src/database/index.js'
+import { UserLimits } from '../../src/plans/index.js'
+
+const NOW = new Date('2027-01-09T10:00:00Z')
+
+describe('the billing module (task 17.2)', () => {
+  const providers = Reflect.getMetadata('providers', BillingModule) as {
+    provide: symbol
+    useFactory: (...services: unknown[]) => unknown
+  }[]
+  const factory = (token: symbol): ((...services: unknown[]) => unknown) => {
+    const found = providers.find(({ provide }) => provide === token)?.useFactory
+    if (found === undefined) throw new Error('no such provider')
+    return found
+  }
+
+  it('gives a deployment with no gateway set the one that makes no price, so that the service runs with none', async () => {
+    const gateway = factory(PAYMENT_GATEWAY)()
+
+    expect(gateway).toBeInstanceOf(NoPaymentGateway)
+    expect(await (gateway as NoPaymentGateway).makePrice()).toBeNull()
+  })
+
+  it('makes the catalog over the store, the limits of the defaults and the gateway, and saves the limits where the page Defaults does', async () => {
+    const upserts: unknown[] = []
+    const database = {
+      plan: {
+        findMany: () =>
+          Promise.resolve([
+            { id: 'plus', name: 'Plus', position: 1, visible: true, updatedAt: NOW, prices: [] },
+            { id: 'an-old-plan', name: 'Old', position: 2, visible: true, updatedAt: NOW, prices: [] }
+          ])
+      },
+      serviceDefaults: {
+        findUnique: () => Promise.resolve(null),
+        upsert: (change: unknown) => {
+          upserts.push(change)
+          return Promise.resolve()
+        }
+      }
+    } as unknown as Database
+    const limits = new UserLimits(
+      {
+        recordOf: () => Promise.resolve(null),
+        countBots: () => Promise.resolve(0),
+        countRuns: () => Promise.resolve(0),
+        saveOverride: () => Promise.resolve(true)
+      },
+      { now: () => NOW }
+    )
+    const catalog = createPlanCatalog(database, limits, new NoPaymentGateway(), { now: () => NOW })
+
+    const { plans } = await catalog.listPublic()
+    // A plan the code does not know reads as the default plan's limits, so that no row of the table can break the list
+    expect(plans.map(({ id, limits: each }) => [id, each.bots])).toEqual([
+      ['plus', 2],
+      ['an-old-plan', 1]
+    ])
+    expect(await catalog.currentPrice('plus', PLAN_PERIOD.Month)).toBeNull()
+    const saved = await catalog.changeLimits('plus', {
+      ...(plans[0]?.limits as never as Record<string, number>),
+      bots: 9
+    } as never)
+    expect(saved.ok).toBe(true)
+    expect(upserts).toMatchObject([{ create: { planLimits: { plus: { bots: 9 } }, updatedAt: NOW } }])
+    expect(factory(PLAN_CATALOG)).toBe(createPlanCatalog)
+  })
+})

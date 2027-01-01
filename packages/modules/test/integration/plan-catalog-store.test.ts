@@ -77,6 +77,7 @@ describe('the catalog of the plans in the store (task 17.2)', () => {
     expect(now?.year?.id).toBe((await store.plans())[1]?.prices.year?.id)
     const held = await store.priceById(old?.id ?? '')
     expect(held).toMatchObject({ amountCents: 300, period: 'month', planId: 'plus' })
+    await expect(store.priceById(randomUUID())).resolves.toBeNull()
     // Two prices of the month are in the table, and exactly one of them is current
     const rows = await database.planPrice.findMany({
       where: { planId: 'plus', period: 'month' },

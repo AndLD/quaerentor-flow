@@ -1,10 +1,11 @@
+import { AUDIT_ACTION, AUDIT_TARGET, type PlanLimits } from '@quaerentor/contracts'
+import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { BadGatewayException, ConflictException, NotFoundException } from '@nestjs/common'
 import { GatewayRefused, type PaymentGateway } from '../../src/billing/application/payment-gateway.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { AdminPlansController } from '../../src/billing/interfaces/plans-admin.controller.js'
 import { PublicPlansController } from '../../src/billing/interfaces/public-plans.controller.js'
 import type { User } from '../../src/accounts/index.js'
-import type { PlanLimits } from '@quaerentor/contracts'
 import { PLANS } from '../../src/plans/index.js'
 import { MemoryCatalog } from '../support/memory-catalog.js'
 
@@ -77,5 +78,45 @@ describe('the routes of the plans (task 17.2)', () => {
       BadGatewayException
     )
     expect((await admin.list()).plans[1]?.prices.month?.amountCents).toBe(300)
+  })
+})
+
+describe('the audit lines of the plans', () => {
+  const handlers = AdminPlansController.prototype
+  const audit = (handler: 'change' | 'reorder' | 'setPrices' | 'changeLimits'): ReturnType<typeof auditedOf> =>
+    auditedOf(Reflect.get(handlers, handler))
+  const call = { params: { planId: 'plus' }, body: {}, answer: undefined, note: {} }
+
+  it('name each change with the plan it was done to and what was set', () => {
+    expect(audit('change')?.action).toBe(AUDIT_ACTION.PlanChange)
+    expect(audit('change')?.of({ ...call, body: { name: 'Plus+', visible: false } })).toEqual({
+      type: AUDIT_TARGET.Plan,
+      id: 'plus',
+      change: { name: 'Plus+', visible: false }
+    })
+    expect(audit('setPrices')?.action).toBe(AUDIT_ACTION.PlanPrices)
+    expect(audit('setPrices')?.of({ ...call, body: { monthCents: 400, yearCents: 2400 } })).toEqual({
+      type: AUDIT_TARGET.Plan,
+      id: 'plus',
+      change: { monthCents: 400, yearCents: 2400 }
+    })
+    expect(audit('reorder')?.action).toBe(AUDIT_ACTION.PlanOrder)
+    expect(audit('reorder')?.of({ ...call, params: {}, body: { ids: ['plus', 'free'] } })).toEqual({
+      type: AUDIT_TARGET.Plan,
+      id: null,
+      change: { ids: ['plus', 'free'] }
+    })
+    expect(audit('changeLimits')?.action).toBe(AUDIT_ACTION.DefaultsPlanLimits)
+    expect(audit('changeLimits')?.of({ ...call, body: NUMBERS })).toEqual({
+      type: AUDIT_TARGET.Defaults,
+      id: 'plan:plus',
+      change: NUMBERS
+    })
+  })
+
+  it('have no plan when the call names none', () => {
+    expect(audit('change')?.of({ ...call, params: {}, body: { name: 'X', visible: true } })).toMatchObject({ id: null })
+    expect(audit('setPrices')?.of({ ...call, params: {}, body: {} })).toMatchObject({ id: null })
+    expect(audit('changeLimits')?.of({ ...call, params: {}, body: NUMBERS })).toMatchObject({ id: 'plan:' })
   })
 })

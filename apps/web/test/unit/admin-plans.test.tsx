@@ -184,6 +184,23 @@ describe('the page of the plans (task 17.2)', () => {
     expect(within(card('Plus+')).getByText('Hidden from the website')).toBeInTheDocument()
   })
 
+  it('shows a paid plan with no price as empty fields, and the later of the two moments as the time of the prices', () => {
+    const bare: AdminPlan = { ...(PLANS[1] as AdminPlan), prices: { month: null, year: null } }
+    const newer: AdminPlan = {
+      ...(PLANS[2] as AdminPlan),
+      prices: {
+        month: price('00000000-0000-4000-8000-000000000005', 700, true),
+        year: { ...price('00000000-0000-4000-8000-000000000006', 4200, true), since: '2027-01-10T10:00:00.000Z' }
+      }
+    }
+    renderIn('en', <PlansPanel initial={[bare, newer]} timeZone={ZONE} />)
+
+    expect(screen.queryByTestId('plan-plus-now')).not.toBeInTheDocument()
+    expect(within(card('Plus')).getByRole('textbox', { name: 'A month, $' })).toHaveValue('')
+    expect(within(card('Plus')).getByRole('textbox', { name: 'A year, $' })).toHaveValue('')
+    expect(screen.getByTestId('plan-pro-now')).toHaveTextContent('Jan 10, 2027')
+  })
+
   it('refuses an empty name before it sends anything', () => {
     const asked = stubApi({})
     renderIn('en', <PlansPanel initial={PLANS} timeZone={ZONE} />)
