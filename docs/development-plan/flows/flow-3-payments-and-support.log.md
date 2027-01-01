@@ -293,3 +293,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Result:** merged by #947 as 8ffbb7d3; the 21 checks green. Once a day the subscriptions are compared with the gateway's and repaired by the webhook's own handler, a lost refund and a lost dispute too
 - **Not verified:** the gateway's real list of subscriptions and the states of its transactions; the French, German and Polish texts by a native reader
 - **For the next units:** 17.15 records both shapes from a real payment; the button for one user goes to the page of 17.8
+
+### 2027-01-01 20:12 — decision D0: after a pause for the usage the pushes and merges of `0.3.0` go on without a question
+- **By the owner:** "Yes, finish them", to the question "If I pause workers at 95%, may I finish their pushes and merges for 0.3.0 after the reset without asking again?"
+- **How:** a worker that auto mode still refuses ends its turn, and the orchestrator, to whom the word was given, makes that push or merge itself. The checks stay as they are: the whole hook, the 21 checks green, no administrator's bypass · **Decided by:** owner
