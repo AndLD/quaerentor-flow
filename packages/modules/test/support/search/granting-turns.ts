@@ -12,12 +12,16 @@ export interface Grant {
  * loaded machine makes long and unlike from one request to the next (a pause of 100 ms was measured as 94 between two starts).
  */
 export class GrantingTurns implements Turns {
+  /** How many asks for a turn were made, the granted and the others. */
+  asks = 0
+
   constructor(
     private readonly turns: Turns,
     private readonly granted: Grant[]
   ) {}
 
   async take(ask: TurnAsk): Promise<TurnAnswer> {
+    this.asks += 1
     const answer = await this.turns.take(ask)
     if (answer.granted) this.granted.push({ address: answer.address, at: ask.now })
     return answer
