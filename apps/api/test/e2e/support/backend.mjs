@@ -386,6 +386,8 @@ try {
       // Every spec's browser comes from one address and opens the library's pages again and again (I-198)
       LIBRARY_PAGES_PER_MINUTE: '300',
       LIBRARY_REQUESTS_PER_MINUTE: '100000',
+      // Every spec's browser comes from one address and sends the contact form of the plan Contact sales (17.10)
+      PUBLIC_FORMS_PER_MINUTE: '100',
       // Every spec's browser comes from one address, whose limit of test runs would stop the later ones
       TEST_RUNS_PER_ADDRESS_A_DAY: '100',
       // Every spec of a wider search is one of the service's day

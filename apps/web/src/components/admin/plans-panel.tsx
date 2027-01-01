@@ -3,8 +3,10 @@
 import {
   type AdminPlan,
   changePlanSchema,
+  CUSTOM_PLAN_ID,
   MOST_PLAN_NAME,
   planOrderSchema,
+  type SalesRequest,
   setPlanPricesSchema,
   suggestedYearCents
 } from '@quaerentor/contracts'
@@ -14,6 +16,7 @@ import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { PlanLimitsForm } from '@/components/admin/defaults/plan-limits-form'
+import { SalesRequestsCard } from '@/components/admin/sales-requests-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
@@ -25,7 +28,16 @@ import { useZonedTime } from '@/lib/time/use-zoned-time'
  * The plans of the service (task 17.2): each in a card with its place in the order, its name and whether the website shows it, its prices for a month
  * and a year, and its limits. A changed price is a new price that applies only to subscriptions that begin from now.
  */
-export function PlansPanel({ initial, timeZone }: { initial: readonly AdminPlan[]; timeZone: string }): JSX.Element {
+export function PlansPanel({
+  initial,
+  requests,
+  timeZone
+}: {
+  initial: readonly AdminPlan[]
+  /** The requests of the form "Contact sales" that wait for an answer (task 17.10). */
+  requests: readonly SalesRequest[]
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminPlans')
   const [api] = useState(() => createApiClient())
   const [plans, setPlans] = useState(initial)
@@ -63,6 +75,7 @@ export function PlansPanel({ initial, timeZone }: { initial: readonly AdminPlan[
         />
       ))}
       <p className="text-sm text-muted-foreground">{t('orderNote')}</p>
+      <SalesRequestsCard initial={requests} timeZone={timeZone} />
     </div>
   )
 }
@@ -89,7 +102,7 @@ function PlanCard({
     <SettingsCard
       title={plan.name}
       id={`plan-${plan.id}`}
-      lead={t(plan.paid ? 'paidLead' : 'freeLead', { id: plan.id })}
+      lead={t(plan.paid ? 'paidLead' : plan.id === CUSTOM_PLAN_ID ? 'customLead' : 'freeLead', { id: plan.id })}
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground">{t('place', { position: plan.position })}</span>
@@ -120,7 +133,11 @@ function PlanCard({
         </Button>
       </div>
       <DetailsForm plan={plan} onChanged={onChanged} />
-      {plan.paid ? <PricesForm plan={plan} timeZone={timeZone} onChanged={onChanged} /> : <p>{t('noPrice')}</p>}
+      {plan.paid ? (
+        <PricesForm plan={plan} timeZone={timeZone} onChanged={onChanged} />
+      ) : (
+        <p>{t(plan.id === CUSTOM_PLAN_ID ? 'customNoPrice' : 'noPrice')}</p>
+      )}
       <PlanLimitsForm id={plan.id} name={plan.name} limits={plan.limits} page="plans" />
     </SettingsCard>
   )

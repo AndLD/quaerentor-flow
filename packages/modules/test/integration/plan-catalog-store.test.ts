@@ -42,18 +42,20 @@ describe('the catalog of the plans in the store (task 17.2)', () => {
     await drop()
   })
 
-  it('has the three plans of the specification from the migration, in order, with the prices of Plus and Pro and none for Free', async () => {
+  it('has the plans of the specification from the migration, in order, with the prices of Plus and Pro and none for Free and for the hidden Contact sales', async () => {
     const plans = await store.plans()
 
     expect(plans.map(({ id, name, position, visible }) => [id, name, position, visible])).toEqual([
       ['free', 'Free', 1, true],
       ['plus', 'Plus', 2, true],
-      ['pro', 'Pro', 3, true]
+      ['pro', 'Pro', 3, true],
+      ['custom', 'Contact sales', 4, false]
     ])
     expect(plans.map(({ prices }) => [prices.month?.amountCents ?? null, prices.year?.amountCents ?? null])).toEqual([
       [null, null],
       [300, 1800],
-      [700, 4200]
+      [700, 4200],
+      [null, null]
     ])
     // A year is half of twelve months
     expect([1800 * 2, 4200 * 2]).toEqual([300 * 12, 700 * 12])
@@ -120,13 +122,14 @@ describe('the catalog of the plans in the store (task 17.2)', () => {
   it('names, hides and orders the plans, and keeps the order whole', async () => {
     expect(await store.update('pro', { name: 'Professional', visible: false }, at(40))).toBe(true)
     expect(await store.update('gone', { name: 'Gone', visible: true }, at(40))).toBe(false)
-    await store.reorder(['pro', 'plus', 'free'], at(41))
+    await store.reorder(['pro', 'plus', 'free', 'custom'], at(41))
 
     const plans = await store.plans()
     expect(plans.map(({ id, position, name, visible }) => [id, position, name, visible])).toEqual([
       ['pro', 1, 'Professional', false],
       ['plus', 2, 'Plus', true],
-      ['free', 3, 'Free', true]
+      ['free', 3, 'Free', true],
+      ['custom', 4, 'Contact sales', false]
     ])
     expect((await catalog().listPublic()).plans.map(({ id }) => id)).toEqual(['plus', 'free'])
   })

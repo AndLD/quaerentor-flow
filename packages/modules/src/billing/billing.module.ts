@@ -10,14 +10,19 @@ import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tag
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_GATEWAY, type PaymentGateway } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
+import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import { type BillingSettings, SUBSCRIPTIONS, Subscriptions } from './application/subscriptions.js'
+import { USER_PLANS, UserPlans } from './application/user-plans.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
+import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
+import { PrismaUserPlanStore } from './infrastructure/prisma-user-plan-store.js'
 import { BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
+import { SalesAdminController } from './interfaces/sales-admin.controller.js'
 import { WEBHOOK_WARNINGS, WebhookController } from './interfaces/webhook.controller.js'
 
 /** The token of the settings of the billing that the composition root gives: where the buyer comes back to. */
@@ -73,6 +78,7 @@ export const createSubscriptions = (
   controllers: [
     PublicPlansController,
     AdminPlansController,
+    SalesAdminController,
     BillingController,
     WebhookController,
     AdminBuyingController
@@ -90,8 +96,20 @@ export const createSubscriptions = (
       inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK]
     },
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
-    { provide: BILLING_JOBS, useClass: BillingJobs }
+    { provide: BILLING_JOBS, useClass: BillingJobs },
+    {
+      provide: SALES_REQUESTS,
+      useFactory: (database: Database, clock: Clock): SalesRequests =>
+        new SalesRequests(new PrismaSalesRequestStore(database), clock, randomUUID),
+      inject: [DATABASE, CLOCK]
+    },
+    {
+      provide: USER_PLANS,
+      useFactory: (database: Database, catalog: PlanCatalog): UserPlans =>
+        new UserPlans(new PrismaUserPlanStore(database), catalog),
+      inject: [DATABASE, PLAN_CATALOG]
+    }
   ],
-  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS]
+  exports: [PLAN_CATALOG, SUBSCRIPTIONS, BILLING_JOBS, SALES_REQUESTS, USER_PLANS]
 })
 export class BillingModule {}

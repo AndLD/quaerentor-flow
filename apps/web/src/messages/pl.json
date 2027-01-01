@@ -849,7 +849,17 @@
     },
     "limitErrorBounded": "Wpisz liczbę całkowitą od {min} do {max} albo zostaw pole puste.",
     "guestsUsed": "Osoby, którym można udostępnić bota: {limit}",
-    "readerLink": "Czytelnicy: to konto w bocie serwisu"
+    "readerLink": "Czytelnicy: to konto w bocie serwisu",
+    "givePlan": {
+      "title": "Plan",
+      "lead": "Nadaje temu użytkownikowi plan ręcznie: indywidualny plan klienta albo plan płatny za darmo.",
+      "form": "Plan użytkownika",
+      "plan": "Plan",
+      "note": "Podwyższone dla tego użytkownika limity zostają, jak były, i ustawia się je w karcie limitów.",
+      "give": "Nadaj plan",
+      "giving": "Nadawanie…",
+      "given": "Gotowe. Użytkownik ma teraz ten plan."
+    }
   },
   "AdminBots": {
     "search": "Szukaj",
@@ -3536,7 +3546,9 @@
       "alarm_switch_set": "Rodzaj wiadomości czatu alarmowego włączony lub wyłączony",
       "plan_change": "Zmieniono nazwę lub widoczność planu",
       "plan_order": "Zmieniono kolejność planów",
-      "plan_prices": "Zmieniono ceny planu"
+      "plan_prices": "Zmieniono ceny planu",
+      "sales_request_delete": "Zapytanie z formularza kontaktowego usunięte",
+      "user_plan_give": "Użytkownikowi ręcznie nadano plan"
     }
   },
   "AdminPosts": {
@@ -4442,8 +4454,20 @@
     "price": "{month} miesięcznie lub {year} rocznie",
     "startFree": "Zacznij za darmo",
     "choose": "Wybierz plan {plan}",
-    "contact": "Kontakt w sprawie planu pojawi się razem z płatnościami.",
-    "paid": "Dziękujemy. Twój plan zacznie działać, gdy bramka płatności potwierdzi płatność, zwykle w ciągu minuty."
+    "paid": "Dziękujemy. Twój plan zacznie działać, gdy bramka płatności potwierdzi płatność, zwykle w ciągu minuty.",
+    "contactForm": {
+      "form": "Skontaktuj się z nami",
+      "name": "Twoje imię",
+      "email": "E-mail",
+      "message": "Czego potrzebujesz?",
+      "hint": "Do {max} znaków. Tekst służy tylko do odpowiedzi, a potem jest usuwany.",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…",
+      "sent": "Dziękujemy. Napiszemy na podany adres e-mail.",
+      "nameError": "Imię od 1 do {max} znaków.",
+      "emailError": "Adres e-mail, na przykład name@example.org.",
+      "messageError": "Wiadomość od 1 do {max} znaków."
+    }
   },
   "Checkout": {
     "title": "Płatność",
@@ -6345,6 +6369,15 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Nowe subskrypcje planu {name} płacą te ceny.",
       "error": "Kwota w dolarach od 1 do {max}."
+    },
+    "customLead": "Plan uzgadniany z każdym klientem: nie ma ceny, a jego karta z formularzem kontaktowym jest na stronie tylko wtedy, gdy ją pokazujesz.",
+    "customNoPrice": "Plan „Skontaktuj się z nami” nie ma ceny: uzgadnia się go z każdym klientem i nadaje ze strony klienta.",
+    "requests": {
+      "title": "Zapytania z formularza kontaktowego",
+      "lead": "To, co odwiedzający napisali w formularzu, od najstarszych. Odpowiedz e-mailem, nadaj klientowi plan na jego stronie i usuń zapytanie: nic nie jest przechowywane dłużej, niż trzeba.",
+      "none": "Żadne zapytanie nie czeka na odpowiedź.",
+      "delete": "Usuń",
+      "deleteFor": "Usuń zapytanie od {name}"
     }
   },
   "AdminBuying": {

@@ -10,7 +10,9 @@ import {
   PAYMENT_GATEWAY,
   PLAN_CATALOG,
   PlanCatalog,
-  SUBSCRIPTIONS
+  SALES_REQUESTS,
+  SUBSCRIPTIONS,
+  USER_PLANS
 } from '../../src/billing/index.js'
 import { WEBHOOK_WARNINGS as WEBHOOK_WARNINGS_TOKEN } from '../../src/billing/interfaces/webhook.controller.js'
 import type { Database } from '../../src/database/index.js'
@@ -95,5 +97,48 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
     expect(saved.ok).toBe(true)
     expect(upserts).toMatchObject([{ create: { planLimits: { plus: { bots: 9 } }, updatedAt: NOW } }])
     expect(factory(PLAN_CATALOG)).toBe(createPlanCatalog)
+  })
+
+  it('makes the requests of Contact sales and the gift of a plan over the store', async () => {
+    const created: unknown[] = []
+    const updated: unknown[] = []
+    const database = {
+      salesRequest: {
+        count: () => Promise.resolve(0),
+        create: (made: unknown) => {
+          created.push(made)
+          return Promise.resolve()
+        }
+      },
+      user: {
+        updateMany: (change: unknown) => {
+          updated.push(change)
+          return Promise.resolve({ count: 1 })
+        }
+      },
+      plan: {
+        findMany: () =>
+          Promise.resolve([
+            { id: 'custom', name: 'Contact sales', position: 1, visible: false, updatedAt: NOW, prices: [] }
+          ])
+      }
+    } as unknown as Database
+    const requests = factory(SALES_REQUESTS)(database, { now: () => NOW }) as {
+      send(form: unknown): Promise<{ ok: boolean }>
+    }
+    const catalog = createPlanCatalog(
+      database,
+      new UserLimits({} as never, { now: () => NOW }),
+      new NoPaymentGateway(),
+      {
+        now: () => NOW
+      }
+    )
+    const plans = factory(USER_PLANS)(database, catalog) as { give(id: string, plan: string): Promise<{ ok: boolean }> }
+
+    expect((await requests.send({ name: 'Dana', email: 'dana@example.org', message: 'Hi' })).ok).toBe(true)
+    expect(created).toHaveLength(1)
+    expect((await plans.give('00000000-0000-4000-8000-000000000001', 'custom')).ok).toBe(true)
+    expect(updated).toEqual([{ where: { id: '00000000-0000-4000-8000-000000000001' }, data: { plan: 'custom' } }])
   })
 })

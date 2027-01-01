@@ -9,7 +9,7 @@ const TEXT = {
   uk: {
     plans: 'Плани',
     checkout: 'Оформлення',
-    names: ['Безкоштовний', 'Плюс', 'Про', 'Зв’язатися з відділом продажів'],
+    names: ['Безкоштовний', 'Плюс', 'Про'],
     limits: { Боти: '1', 'Теми бота': '2', 'Запуски за 24 години': '2', 'Постійні матеріали бота': '0' },
     retention: ['Скільки днів зберігається допис', '14 днів'],
     choose: 'Обрати: Плюс',
@@ -23,7 +23,7 @@ const TEXT = {
   en: {
     plans: 'Plans',
     checkout: 'Checkout',
-    names: ['Free', 'Plus', 'Pro', 'Contact sales'],
+    names: ['Free', 'Plus', 'Pro'],
     limits: { Bots: '1', 'Topics of a bot': '2', 'Runs in 24 hours': '2', 'Fixed items of a bot': '0' },
     retention: ['Days a post is kept', '14 days'],
     choose: 'Choose Plus',

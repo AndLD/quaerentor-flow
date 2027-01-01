@@ -28,7 +28,7 @@ export const adminPlanSchema = z.strictObject({
   /** The place of the plan in the order the website shows, from 1. */
   position: z.number().int().min(1),
   visible: z.boolean(),
-  /** Whether the plan is paid for: the free plan has no price to set. */
+  /** Whether the plan has prices that an admin sets (Plus and Pro): neither the free plan nor the custom plan of "Contact sales" has one. */
   paid: z.boolean(),
   limits: limitsSchema,
   prices: z.strictObject({ month: adminPriceSchema.nullable(), year: adminPriceSchema.nullable() })

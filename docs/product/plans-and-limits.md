@@ -6,7 +6,7 @@ What a user may do is set by their **plan**, and an admin may raise a **limit** 
 
 ## The plans
 
-Four plans. The admins edit each of them on the page [Plans](./administration.md#the-pages-of-the-admin-area) (`plans.manage`): its name, its limits, its prices, whether it is shown, and its order. Free, Plus and Pro are kept by the service as a catalog, with a price of a month and of a year for the two paid ones; **Contact sales** is not in the catalog of plans yet.
+Four plans. The admins edit each of them on the page [Plans](./administration.md#the-pages-of-the-admin-area) (`plans.manage`): its name, its limits, its prices, whether it is shown, and its order. Free, Plus, Pro and **Contact sales** are kept by the service as a catalog, with a price of a month and of a year for the two paid ones; Contact sales has none, and an admin may hide or show each plan.
 
 | Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period | Longest sentence |
 | ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- | ---------------- |
@@ -20,8 +20,7 @@ Four plans. The admins edit each of them on the page [Plans](./administration.md
 - The **longest sentence** is the most characters of the text that a bot is [set up from](#the-test-mode) (I-227). Every plan starts with 500, so nobody notices the change; an admin may set another number for a plan and raise it for one user. **Unlike the other limits it has no "unlimited"**: 4000 characters is the most for a plan, a user and a preset, and the contract and both admin forms refuse more (and fewer than 3, the shortest sentence that is taken).
 - The **guests of a bot** are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included. Like the longest sentence it has **no "unlimited"**: from 0 (no sharing) to 100 for a plan, a user and a preset. The numbers in the table are those of the code; an admin sets others, and the guests of a plan are one of them. What happens when a plan is smaller than the guests a bot has is in [sharing a bot](./bots.md#sharing-a-bot): the oldest guests keep the access, the others rest.
 - A year costs 50% of twelve months.
-- **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer
-  a **custom plan**, and may give a user a plan for free.
+- **Contact sales** is a card **hidden by default**. An admin with `plans.manage` shows it with the same switch that shows any plan (the page Plans), and then the plans page and the landing page carry its card with a **contact form**: a name, an email and a message (at most 100, 320 and 2000 characters), open to visitors and limited in how often one address may send it. What a visitor writes is kept only until an admin has read and answered it and deleted the request on the page Plans. An admin then gives that customer a **custom plan** from the user's page (the limits raised for that user, set in the card of their limits, are what makes it custom: the plan itself gives what the Free plan does), and may give a user any plan for free. The plan has no price.
 - A user who pays nothing is on the Free plan.
 
 ## How the limits are counted

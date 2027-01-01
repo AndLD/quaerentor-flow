@@ -1,8 +1,9 @@
-import { type Limits, type Plan, type Plans, UNLIMITED } from '@quaerentor/contracts'
+import { CUSTOM_PLAN_ID, type Limits, type Plan, type Plans, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
+import { ContactSalesForm } from '@/components/plans/contact-sales-form'
 import { Link } from '@/i18n/navigation'
 import { formatUsd } from '@/lib/plans/money'
 import { CHECKOUT_PLANS, LANDING_PLANS, PLAN_LIMIT_ROWS, SITE_PATH } from '@/lib/site/pages'
@@ -40,7 +41,7 @@ function LimitList({ limits }: { limits: Limits }): JSX.Element {
   )
 }
 
-/** What a plan card ends with: the start for the free plan, the choice for the paid ones, a line for the plan that comes with the contact form. */
+/** What a plan card ends with: the start for the free plan, the choice for the paid ones, the contact form for the plan that is agreed with each customer (task 17.10). */
 function PlanAction({ plan, name }: { plan: LandingPlan; name: string }): JSX.Element {
   const t = useTranslations('Plans')
   if (plan === 'free') {
@@ -57,21 +58,19 @@ function PlanAction({ plan, name }: { plan: LandingPlan; name: string }): JSX.El
       </Button>
     )
   }
-  return <p className="text-sm text-muted-foreground">{t('contact')}</p>
+  return <ContactSalesForm />
 }
 
 /**
- * The plans page: the plans an admin shows, in the order an admin set, each with its limits and its prices as the API lists them (tasks 14.7 and 17.2), and
- * the card of the plan that comes with the contact form, which is not a plan of the store yet. The built-in plans have their words in every language; a plan
- * that is not one of them has the name an admin gave it. A buyer whom the gateway sent back after paying is told that the plan follows (task 17.3).
+ * The plans page: the plans an admin shows, in the order an admin set, each with its limits and its prices as the API lists them (tasks 14.7 and 17.2). The
+ * card "Contact sales" is one of them only while an admin shows it, and has a form in place of limits and prices (task 17.10). The built-in plans have their
+ * words in every language; a plan that is not one of them has the name an admin gave it. A buyer whom the gateway sent back after paying is told that the plan follows
+ * (task 17.3).
  */
 export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolean }): JSX.Element {
   const t = useTranslations('Plans')
   const names = useTranslations('Landing.plans')
-  const cards: readonly { id: string; plan: Plan | null }[] = [
-    ...plans.plans.map((plan) => ({ id: plan.id, plan })),
-    { id: 'custom', plan: null }
-  ]
+  const cards: readonly { id: string; plan: Plan }[] = plans.plans.map((plan) => ({ id: plan.id, plan }))
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -86,7 +85,7 @@ export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolea
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ id, plan }) => {
           const known = LANDING_PLANS.some((each) => each === id)
-          const name = known ? names(`${id as LandingPlan}.title`) : (plan?.name ?? id)
+          const name = known ? names(`${id as LandingPlan}.title`) : plan.name
           return (
             <li key={id}>
               <Card className="h-full gap-4 py-5">
@@ -95,7 +94,7 @@ export function PlansPage({ plans, paid = false }: { plans: Plans; paid?: boolea
                   {known && <CardDescription>{names(`${id as LandingPlan}.text`)}</CardDescription>}
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col justify-between gap-4">
-                  {plan !== null && (
+                  {id !== CUSTOM_PLAN_ID && (
                     <div className="grid gap-3">
                       <Prices prices={plan.prices} />
                       <LimitList limits={plan.limits} />

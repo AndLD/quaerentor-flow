@@ -150,6 +150,13 @@ import {
   webhookReceivedSchema
 } from './billing/subscriptions.js'
 import {
+  contactSalesSchema,
+  contactSalesSentSchema,
+  giveUserPlanSchema,
+  salesRequestsSchema,
+  userPlanGivenSchema
+} from './plans/sales.js'
+import {
   adminPlansSchema,
   changePlanSchema,
   planChangedSchema,
@@ -2954,6 +2961,39 @@ export const API_ROUTES = {
       'Sets the switch of buying; it holds at once, with no deployment; a tag is named exactly for the position `tagged` (404 when it does not exist); buying.manage, audited (task 17.3)',
     body: setBuyingSchema,
     response: adminBuyingSchema
+  },
+  contactSales: {
+    method: 'post',
+    path: '/plans/contact',
+    operationId: 'contactSales',
+    summary:
+      'A visitor asks the service to get in touch about the plan "Contact sales": the name, the email and a message, each cut to length; open, limited by address like the open routes of the library (429 with Retry-After) and 429 again while many requests wait for an answer; the answer says nothing of what was sent',
+    body: contactSalesSchema,
+    response: contactSalesSentSchema
+  },
+  listSalesRequests: {
+    method: 'get',
+    path: '/admin/sales-requests',
+    operationId: 'listSalesRequests',
+    summary: 'The requests of the form "Contact sales" that wait for an answer, the oldest first; plans.manage',
+    response: salesRequestsSchema
+  },
+  deleteSalesRequest: {
+    method: 'delete',
+    path: '/admin/sales-requests/{requestId}',
+    operationId: 'deleteSalesRequest',
+    summary:
+      "Deletes a request once it is answered, so that no visitor's name, email or message is kept longer than needed; plans.manage, audited; 404",
+    response: salesRequestsSchema
+  },
+  giveUserPlan: {
+    method: 'put',
+    path: '/admin/users/{userId}/plan',
+    operationId: 'giveUserPlan',
+    summary:
+      'Gives a user a plan of the catalog by hand, the custom plan of a customer of "Contact sales" or a paid one for free; the user\'s raised limits stay as they are and are set apart; plans.manage, audited; 404 for a user or a plan that is not there',
+    body: giveUserPlanSchema,
+    response: userPlanGivenSchema
   },
   retryDeadLetter: {
     method: 'post',

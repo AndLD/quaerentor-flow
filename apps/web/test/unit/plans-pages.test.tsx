@@ -8,6 +8,8 @@ import { UnpaidRegions } from '../../src/components/plans/unpaid-regions'
 import { readBuyingStatus } from '../../src/lib/billing/read-buying'
 import { PlansPage } from '../../src/components/plans/plans-page'
 import { readPlans } from '../../src/lib/plans/read-plans'
+import { LOCALES } from '../../src/i18n/locales'
+import { messages } from '../../src/i18n/messages'
 import { type Asked, json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -56,6 +58,9 @@ const PLANS: Plans = {
   ]
 }
 
+const CONTACT_SALES = { id: 'custom', name: 'Contact sales', limits: FREE, prices: NO_PRICES }
+const WITH_CONTACT: Plans = { plans: [...PLANS.plans, CONTACT_SALES] }
+
 describe('the plans page', () => {
   it.each([
     ['en', ['Free', 'Plus', 'Pro', 'Contact sales'], 'Bots', '14 days', 'Choose Plus', 'Start free'],
@@ -70,7 +75,7 @@ describe('the plans page', () => {
   ] as const)(
     'shows the four plans in %s, the limits of the free one and the way on for each',
     (locale, names, bots, days, choose, start) => {
-      renderIn(locale, <PlansPage plans={PLANS} />)
+      renderIn(locale, <PlansPage plans={WITH_CONTACT} />)
 
       expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(names)
       const free = screen.getAllByRole('listitem')[0]
@@ -99,7 +104,7 @@ describe('the plans page', () => {
     if (free === undefined || plus === undefined || pro === undefined) throw new Error('no plans')
     const team = { ...plus, id: 'team', name: 'Team' }
 
-    renderIn('en', <PlansPage plans={{ plans: [pro, free, team] }} />)
+    renderIn('en', <PlansPage plans={{ plans: [pro, free, team, CONTACT_SALES] }} />)
 
     expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
       'Pro',
@@ -135,6 +140,83 @@ describe('the plans page', () => {
     renderIn('en', await PlansRoute({ searchParams: Promise.resolve({ checkout: 'done' }) }))
 
     expect(screen.getByTestId('checkout-done')).toHaveTextContent('as soon as the payment gateway confirms the payment')
+  })
+})
+
+describe('the card "Contact sales" (task 17.10)', () => {
+  const fill = (name: string, email: string, message: string): void => {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: name } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: email } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'What do you need?' }), { target: { value: message } })
+  }
+
+  it('is not on the page while the API does not list it, and then there is no form at all', () => {
+    renderIn('en', <PlansPage plans={PLANS} />)
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
+      'Free',
+      'Plus',
+      'Pro'
+    ])
+    expect(screen.queryByRole('form', { name: 'Contact sales' })).not.toBeInTheDocument()
+  })
+
+  it('shows a form in place of limits and prices once it is listed, and sends what was written', async () => {
+    const asked = stubApi({ 'POST /api/plans/contact': () => json({ sent: true }) })
+    renderIn('en', <PlansPage plans={WITH_CONTACT} />)
+    const card = screen.getByRole('heading', { level: 2, name: 'Contact sales' }).closest('li') as HTMLElement
+
+    expect(within(card).queryByRole('definition')).not.toBeInTheDocument()
+    expect(within(card).queryByTestId('plan-price')).not.toBeInTheDocument()
+    fill('Dana', 'dana@example.org', 'Forty bots for a newsroom.')
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Thank you. We will write to the email you gave.')
+    expect(asked).toEqual([
+      {
+        method: 'POST',
+        path: '/api/plans/contact',
+        body: { name: 'Dana', email: 'dana@example.org', message: 'Forty bots for a newsroom.' }
+      }
+    ])
+    expect(screen.queryByRole('textbox', { name: 'Your name' })).not.toBeInTheDocument()
+  })
+
+  it('sends nothing for an empty field or an address that is none, and says which field is wrong', () => {
+    const asked = stubApi({})
+    renderIn('en', <PlansPage plans={WITH_CONTACT} />)
+
+    fill('', 'not an address', '')
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    expect(asked).toEqual([])
+    expect(screen.getByText('A name of 1 to 100 characters.')).toBeInTheDocument()
+    expect(screen.getByText('An email address, such as name@example.org.')).toBeInTheDocument()
+    expect(screen.getByText('A message of 1 to 2000 characters.')).toBeInTheDocument()
+  })
+
+  it('keeps what was written and tells the visitor when the API refuses, for example for too many sendings', async () => {
+    stubApi({ 'POST /api/plans/contact': () => refusal('too_many_attempts', 429) })
+    renderIn('en', <PlansPage plans={WITH_CONTACT} />)
+
+    fill('Dana', 'dana@example.org', 'Hello')
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveValue('Dana')
+  })
+
+  it('has its words in every language', () => {
+    const texts = (value: unknown): string[] =>
+      typeof value === 'string' ? [value] : Object.values(value as Record<string, unknown>).flatMap(texts)
+    for (const locale of LOCALES) {
+      expect(Object.keys(messages[locale].Plans.contactForm).sort()).toEqual(
+        Object.keys(messages.en.Plans.contactForm).sort()
+      )
+      expect(texts(messages[locale].Plans.contactForm).every((text) => text.trim() !== '')).toBe(true)
+    }
   })
 })
 
