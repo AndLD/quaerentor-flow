@@ -437,3 +437,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 05:27 — decision D0: 18.1 is built and pushes first
 - **18.1** (#957): the contracts of both halves of the module `support`, one migration (`20270120120000_support`) and the list of the files that 18.2 and 18.3 own; one review by Opus with no defect. It has the turn of the whole tests, since row 9 waits for it. 18.7, 18.8 and I-253 are still written · **Decided by:** orchestrator
+
+### 2027-01-02 05:29 — decision D0: 18.8 is built and pushes beside 18.1
+- **18.8** (#958): one address of support, `SUPPORT_EMAIL` or else the contact of the legal pages, read from `GET /api/legal`. No review by Opus, since it handles a public address alone
+- **For the cut of `0.3.1`:** `SUPPORT_EMAIL` stays unset, and the secret `LEGAL_CONTACT_EMAIL` is changed to the address of support before the deployment; the steps and the look are in the log of 18.8 · **Decided by:** orchestrator
