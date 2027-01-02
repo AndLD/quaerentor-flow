@@ -434,3 +434,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Found** by the checks of #956, which brings `main` back after `0.3.0`: one of the three workers of `packages/modules` ended at its heap's limit of 4 GB, with every test that ran green; the check is run again
 - **Measured on the owner's machine, with three workers as in the CI:** 4.7 GB for the biggest and 13.9 GB together without a limit, 2.3 and 6.4 GB with one of 1.5 GB, in 312 and 290 seconds, 5170 tests passed in both. With the nine workers of that machine one run takes 17 GB either way
 - **Choice:** `workerIdleMemoryLimit` in `jest.service.mjs`, a pull request of its own (`chore/test-worker-memory`), since it would stop the merges of `0.3.1` · **Decided by:** orchestrator
+
+### 2027-01-02 05:27 — decision D0: 18.1 is built and pushes first
+- **18.1** (#957): the contracts of both halves of the module `support`, one migration (`20270120120000_support`) and the list of the files that 18.2 and 18.3 own; one review by Opus with no defect. It has the turn of the whole tests, since row 9 waits for it. 18.7, 18.8 and I-253 are still written · **Decided by:** orchestrator
