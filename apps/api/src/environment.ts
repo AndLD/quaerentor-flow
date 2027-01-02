@@ -33,6 +33,11 @@ export const environmentSchema = z.object({
   LEGAL_OPERATOR_NAME: z.string().default(''),
   LEGAL_CONTACT_EMAIL: z.string().default(''),
   LEGAL_OPERATOR_ADDRESS: z.string().default(''),
+  /**
+   * The address of support (task 18.8), which "Report this bot", the service's Telegram bot and the page "Report a problem" name. Empty, it is
+   * the contact of the legal pages. A public value.
+   */
+  SUPPORT_EMAIL: z.string().trim().default(''),
   /** The limits of the sign-up by address and by email in an hour (I-153), beside the user pool's own. */
   ...signUpLimitEnvironment,
   /** The proxies in front of the API, whose word about a request's address is taken (I-161); the defaults fit one edge proxy. */

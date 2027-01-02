@@ -48,6 +48,6 @@ By default the **critical** and the **high** incidents at once, and a short line
 ## The address of support
 
 People write to **one address**, never to one admin: from "Report this bot" of a [public bot](./bots-library.md), from the service's Telegram bot, which gives it to a [reader](./readers.md), and wherever a page names a contact. The deployment sets
-it; until it does, it is the contact of the legal pages.
+it (`SUPPORT_EMAIL`); until it does, it is the contact of the legal pages. It is read from one place, so that a page never names the other.
 
 What comes by email stays in the mailbox, and is not on the admins' page.

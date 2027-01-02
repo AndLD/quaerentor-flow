@@ -38,7 +38,7 @@ const ann = { id: 'a', email: 'ann@example.com', language: 'en' } as Account
 beforeEach(() => {
   mockPage.mockImplementation(firstLegalView)
   mockSession.mockResolvedValue(ann)
-  mockNotice.mockResolvedValue({ owner: OWNER, versions })
+  mockNotice.mockResolvedValue({ owner: OWNER, support: null, versions })
   mockAcceptance.mockResolvedValue({ accepted: false, published: true, versions })
 })
 
@@ -74,7 +74,7 @@ describe('the pages of the terms of use and of the privacy policy', () => {
   })
 
   it('say that the service is not open yet while the API names no owner', async () => {
-    mockNotice.mockResolvedValue({ owner: null, versions })
+    mockNotice.mockResolvedValue({ owner: null, support: null, versions })
     renderIn('en', await TermsPage({ params: params('en') }))
 
     expect(screen.getByRole('status')).toHaveTextContent('not open yet')

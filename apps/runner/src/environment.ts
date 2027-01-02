@@ -7,6 +7,7 @@ import {
   type StageConcurrency
 } from '@quaerentor/kernel'
 import { errorReportingEnvironment } from '@quaerentor/modules/errors'
+import { supportAddressOf } from '@quaerentor/modules/accounts'
 import type { ServiceBotSettings } from '@quaerentor/modules/nest'
 import { type RunSettings, runSettingsEnvironment, runSettingsOf } from '@quaerentor/modules/runs'
 import { z } from 'zod'
@@ -61,6 +62,7 @@ export const environmentSchema = z.object({
   LEGAL_CONTACT_EMAIL: z.string().trim().default(''),
   /** Sentry's EU region for the errors of the code (record 0010), and the version that the image carries; with no address nothing is reported. */
   ...errorReportingEnvironment,
+  SUPPORT_EMAIL: z.string().trim().default(''),
   LOG_LEVEL: logLevelSchema
 })
 
@@ -72,7 +74,7 @@ export const serviceBotOf = (environment: z.infer<typeof environmentSchema>): Se
     environment.SERVICE_TELEGRAM_POLL === 'on' ||
     (environment.SERVICE_TELEGRAM_POLL === '' && environment.RUNNER_GROUP === DEFAULT_RUNNER_GROUP),
   siteUrl: environment.SITE_URL,
-  contact: environment.LEGAL_CONTACT_EMAIL
+  contact: supportAddressOf(environment.SUPPORT_EMAIL, environment.LEGAL_CONTACT_EMAIL) ?? ''
 })
 
 /** The settings of the runs of this runner: the environment of the runs, and the age of the clean-up of the candidates while it is on. */

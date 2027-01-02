@@ -11,6 +11,7 @@ export {
 export * from './run-terms.js'
 export * from './library-terms.js'
 export * from './notification-terms.js'
+export * from './incident-terms.js'
 export * from './limit-terms.js'
 export { PostBlockKind, type PostBlock } from './items/post-block.js'
 export * from './bots-library-terms.js'

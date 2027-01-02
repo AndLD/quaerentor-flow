@@ -147,6 +147,7 @@ export * from './library-terms.js'
 export * from './feed-sources.js'
 export * from './bots-library-terms.js'
 export * from './notification-terms.js'
+export * from './incident-terms.js'
 export { isBlockedDomain, outletDomainOf } from './domain-names.js'
 export { normalizedAddress } from './library-addresses.js'
 export {

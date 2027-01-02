@@ -15,7 +15,7 @@ import { createApiClient } from '@/lib/api/client'
 import { firstLegalView, type LegalView, ownLegalContent } from './legal-content'
 
 /** What the page says when the API does not answer: no owner, so that it says the service is not open yet. */
-const UNKNOWN: LegalNotice = { owner: null, versions: LEGAL_VERSIONS }
+const UNKNOWN: LegalNotice = { owner: null, support: null, versions: LEGAL_VERSIONS }
 
 /** Who answers for the service and the versions in force, asked of the API on the server at every request. */
 export async function readLegalNotice(): Promise<LegalNotice> {
@@ -26,6 +26,14 @@ export async function readLegalNotice(): Promise<LegalNotice> {
   } catch {
     return UNKNOWN
   }
+}
+
+/**
+ * The address of support, the one place the pages read it from (task 18.8): the deployment's own, else the contact of the legal pages, none where
+ * neither is set or the API does not answer.
+ */
+export async function readSupportAddress(): Promise<string | null> {
+  return (await readLegalNotice()).support
 }
 
 /**
