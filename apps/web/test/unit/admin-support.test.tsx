@@ -310,7 +310,7 @@ describe('the board of support (task 18.4)', () => {
       'en',
       <SupportIncidentPanel
         incident={incident()}
-        sentryUrl="https://de.sentry.io/organizations/o42/issues/?project=7&query=id%3Aabc123"
+        sentryUrl="https://de.sentry.io/issues/?project=7&query=id%3Aabc123"
         canManage={false}
         timeZone={ZONE}
       />
@@ -384,7 +384,7 @@ describe('the board of support (task 18.4)', () => {
 
   it('finds the event of an incident in the project of the service’s Sentry address, and nowhere else', () => {
     expect(sentryEventUrl('https://key@o42.ingest.de.sentry.io/7', 'abc123')).toBe(
-      'https://de.sentry.io/organizations/o42/issues/?project=7&query=id%3Aabc123'
+      'https://de.sentry.io/issues/?project=7&query=id%3Aabc123'
     )
     expect(sentryEventUrl('https://key@o42.ingest.de.sentry.io/7', null)).toBeNull()
     expect(sentryEventUrl(undefined, 'abc123')).toBeNull()
@@ -400,7 +400,7 @@ describe('the board of support (task 18.4)', () => {
 
     expect(screen.getByTestId('incident-sentry')).toHaveAttribute(
       'href',
-      'https://de.sentry.io/organizations/o42/issues/?project=7&query=id%3Aabc123'
+      'https://de.sentry.io/issues/?project=7&query=id%3Aabc123'
     )
     expect(screen.getByRole('button', { name: 'Save the severity' })).toBeInTheDocument()
   })

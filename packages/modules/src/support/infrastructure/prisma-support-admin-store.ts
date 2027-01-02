@@ -110,15 +110,13 @@ export class PrismaSupportAdminStore implements SupportAdminStore {
 
   setStatus(reportId: string, status: ReportStatus, at: Date): Promise<ReportStatus | null> {
     return this.database.$transaction(async (transaction) => {
-      // The row is locked by the update below; the status it had is read in the same transaction
-      const current = await transaction.supportReport.findUnique({
-        where: { id: reportId },
-        select: { status: true, closedAt: true }
-      })
-      if (current === null) return null
+      // The row is held from the read, so that a user's message that opens the report is either before this change or after it
+      const [current] = await transaction.$queryRaw<{ status: string; closed_at: Date | null }[]>`
+        select status, closed_at from support_reports where id = ${reportId}::uuid for update`
+      if (current === undefined) return null
       await transaction.supportReport.update({
         where: { id: reportId },
-        data: { status, updatedAt: at, closedAt: isClosedReport(status) ? (current.closedAt ?? at) : null }
+        data: { status, updatedAt: at, closedAt: isClosedReport(status) ? (current.closed_at ?? at) : null }
       })
       return reportStatusSchema.parse(current.status)
     })

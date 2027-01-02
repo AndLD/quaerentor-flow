@@ -1380,7 +1380,7 @@ export const API_ROUTES = {
     path: '/admin/support/reports/search',
     operationId: 'searchSupportReports',
     summary:
-      "The users' reports for the admins' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 404 without them",
+      "The users' reports for the admins' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 403 without them",
     body: supportReportFilterSchema,
     response: supportReportListSchema
   },
@@ -1389,7 +1389,7 @@ export const API_ROUTES = {
     path: '/admin/support/reports/{reportId}',
     operationId: 'getSupportReport',
     summary:
-      'One report with its whole conversation, its pictures, its page, browser, bot and run and the account that sent it; support.view or support.manage, 404 without them or for no such report',
+      'One report with its whole conversation, its pictures, its page, browser, bot and run and the account that sent it; support.view or support.manage, 403 without them, 404 for no such report',
     response: supportReportSchema
   },
   answerSupportReport: {
@@ -1415,7 +1415,7 @@ export const API_ROUTES = {
     path: '/admin/support/incidents/search',
     operationId: 'searchSupportIncidents',
     summary:
-      "The incidents for the admins' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 404 without them",
+      "The incidents for the admins' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 403 without them",
     body: supportIncidentFilterSchema,
     response: supportIncidentListSchema
   },
@@ -1424,7 +1424,7 @@ export const API_ROUTES = {
     path: '/admin/support/incidents/{incidentId}',
     operationId: 'getSupportIncident',
     summary:
-      'One incident with its counter, its severity, the id of its event at Sentry and the users and bots it hit (at most 50); support.view or support.manage, 404 without them or for no such incident',
+      'One incident with its counter, its severity, the id of its event at Sentry and the users and bots it hit (at most 50); support.view or support.manage, 403 without them, 404 for no such incident',
     response: supportIncidentSchema
   },
   setSupportIncidentSeverity: {
