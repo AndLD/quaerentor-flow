@@ -599,3 +599,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Looked at:** five services healthy at 0.3.1, two migrations applied, the role at 51 names, the new tables empty, 7 active and 11 paused bots as before, no line of level 40 or more in the whole logs since the start, the policy of 2027-01-02 and the address of support in six languages, Sentry set in the three services and reached from the server; the release before is `v0.3.0`
 - **Not verified:** a real error in Sentry, a real email, the bot's answer in Telegram, a run of a bot on 0.3.1 (the first is at 18:06)
 - **Left:** the subscription of the delivery reports at SNS. The automatic check of the orchestrator's session refused the command that plans it; nothing was planned or changed, and the owner is asked
+
+### 2027-01-02 15:54 — decision D3: the delivery reports of the emails reach the service
+- **Approved by:** the owner on 2027-01-02, "Yes, run it", after they asked what it is for and what it costs; they signed in to AWS again, since the sign-in of 12:48 had ended within about three hours
+- **Done:** a plan of the subscription alone showed 1 to add, 0 to change, 0 to destroy, and was applied as saved; SNS shows the subscription confirmed, and the API answered the confirmation with 200
+- **Not verified:** a report of a real email, since none was sent yet
