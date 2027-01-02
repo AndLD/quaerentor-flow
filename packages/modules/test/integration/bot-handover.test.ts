@@ -4,7 +4,7 @@ import type { JobQueue, Logger, Notice, Notifier } from '@quaerentor/kernel'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { botInvitationEmailQueue } from '@quaerentor/contracts'
 import { InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
-import { createEmailLog } from '../../src/notifications/index.js'
+import { createEmailCounts, createEmailLog, createEmailSwitches } from '../../src/notifications/index.js'
 import type { Email, EmailSender } from '@quaerentor/kernel'
 import { settingsUnchangedSince } from '../../src/bot-versions/index.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
@@ -339,6 +339,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
   describe('the email and the notice of the offer', () => {
     const sent: Email[] = []
     const sender: EmailSender = {
+      provider: 'ses',
       delivers: true,
       send: (email) => {
         sent.push(email)
@@ -349,7 +350,16 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     it('say that the owner offers the bot, that no token and no key goes with it, and tell the account of the address in the cabinet', async () => {
       sent.length = 0
       const links = new InvitationLinks(new FakeCipher(), SITE)
-      const mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
+      const mails = new InvitationMails(
+        store,
+        links,
+        notifier,
+        sender,
+        createEmailLog(database, clock),
+        createEmailSwitches(database, clock),
+        createEmailCounts(database, createEmailSwitches(database, clock), notifier, clock, silent, sender),
+        silent
+      )
       for (const [address, keeps] of [
         ['bea@example.com', 'viewer'],
         ['nobody@example.org', 'none']

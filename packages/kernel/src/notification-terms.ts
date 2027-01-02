@@ -101,6 +101,8 @@ export const NOTIFICATION_KIND = {
   /** The daily comparison of the subscriptions with the gateway's brought some to its state, or found one that only one side knows (task 17.12). */
   SubscriptionsRepaired: 'admin.subscriptions_repaired',
   EmailBouncesRising: 'admin.email_bounces',
+  /** The emails of a month passed the number an admin set: the count, the provider and the cost are the parameters (I-253). */
+  EmailsCountHigh: 'admin.emails_count_high',
   BackupFailed: 'admin.backup_failed',
   DomainEnding: 'admin.domain_ending',
   Deployed: 'admin.deployed',
@@ -219,6 +221,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.RolesChanged]: G.Admin,
   [K.SubscriptionsRepaired]: G.Admin,
   [K.EmailBouncesRising]: G.Admin,
+  [K.EmailsCountHigh]: G.Admin,
   [K.BackupFailed]: G.Admin,
   [K.DomainEnding]: G.Admin,
   [K.Deployed]: G.Admin,
@@ -248,12 +251,18 @@ export const NOTIFICATION_KINDS_OF: Readonly<Record<NotificationGroup, readonly 
 }
 
 /**
- * What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down.
+ * What cannot be switched off (Q21): the security events, an account blocked, the erasure of the account, a payment that failed or a plan that ended, the terms changed, a planned maintenance, and for the admins a service down.
  * An admin's notice to everyone is the one event of the service's group that a person may switch off.
  */
 const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   ...NOTIFICATION_KINDS_OF[G.Security],
   K.AccountBlocked,
+  // The erasure of the account and the money (I-253): what the admins' switches never stop, a person's unsubscribe of their group never stops either
+  K.DeletionScheduled,
+  K.DeletionReminder,
+  K.DeletionCancelled,
+  K.PaymentFailed,
+  K.PlanEnded,
   K.TermsChanged,
   K.TermsChangeCancelled,
   ...NOTIFICATION_KINDS_OF[G.Service].filter((kind) => kind !== K.AdminNotice),

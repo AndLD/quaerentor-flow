@@ -41,7 +41,7 @@ const settings: NotificationSettings = {
       app: true,
       email: true,
       telegram: null,
-      events: [{ kind: 'run.failed', locked: false, app: true, email: true, telegram: null }]
+      events: [{ kind: 'run.failed', locked: false, app: true, email: true, emailOff: false, telegram: null }]
     }
   ]
 }

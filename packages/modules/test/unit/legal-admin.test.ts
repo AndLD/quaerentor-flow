@@ -18,6 +18,7 @@ interface Told {
   kind: NotificationKind
   params: NoticeParams
   key: string
+  email?: boolean | undefined
 }
 
 interface Setup {
@@ -31,13 +32,14 @@ interface Setup {
 const setup = (): Setup => {
   const clock = { now: () => NOW }
   const told: Told[] = []
+  const choices = new Map<string, boolean>()
   const tellFails = { value: false }
   const logged = jest.fn<Logger['error']>()
   const logger: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
   const notices = {
-    tellAll: (kind: NotificationKind, params: NoticeParams, key: string): Promise<number> => {
+    tellAll: (kind: NotificationKind, params: NoticeParams, key: string, email?: boolean): Promise<number> => {
       if (tellFails.value) return Promise.reject(new Error('the queue is down'))
-      told.push({ kind, params, key })
+      told.push({ kind, params, key, email })
       return Promise.resolve(3)
     }
   }
@@ -45,7 +47,12 @@ const setup = (): Setup => {
     new LegalVersionBook(new MemoryLegalVersions(), clock),
     {
       acceptedCounts: () => Promise.resolve(new Map([[acceptanceKey('terms', LEGAL_VERSIONS.terms), 4]])),
-      activeUsers: () => Promise.resolve(6)
+      activeUsers: () => Promise.resolve(6),
+      rememberEmailChoice: (document, version, choice) => {
+        choices.set(`${document}:${version}`, choice)
+        return Promise.resolve()
+      },
+      emailChoiceOf: (document, version) => Promise.resolve(choices.get(`${document}:${version}`) ?? null)
     },
     clock,
     new LegalChangeNotices(notices, logger)
@@ -249,5 +256,52 @@ describe('the audit and the wiring of the legal pages in the admin area', () => 
 
     expect(pages).toBeInstanceOf(LegalAdminPages)
     expect(await pages.read()).toMatchObject({ activeUsers: 3, documents: [{ versions: [{ acceptedBy: 1 }] }, {}, {}] })
+  })
+})
+
+describe('the box "Also by email" of a legal version (I-253)', () => {
+  const effective = '2027-01-08T00:00:00.000Z'
+
+  it('hands the box of the form to the telling of the version, and the cancellation follows the box the version was published with', async () => {
+    const { controller, told } = setup()
+
+    await controller.publish(
+      'terms',
+      { texts: textsOf('T2'), summary: SUMMARY, effectiveAt: effective, alsoByEmail: true },
+      admin
+    )
+    await controller.cancel('terms', '2027-01-08')
+
+    expect(told.map(({ kind, email }) => [kind, email])).toEqual([
+      [NOTIFICATION_KIND.TermsChanged, true],
+      [NOTIFICATION_KIND.TermsChangeCancelled, true]
+    ])
+  })
+
+  it('sends no email when the box was cleared, and follows the switch when the form had no box', async () => {
+    const { controller, told } = setup()
+
+    await controller.publish(
+      'privacy',
+      { texts: textsOf('P2'), summary: SUMMARY, effectiveAt: effective, alsoByEmail: false },
+      admin
+    )
+    await controller.publish('cookies', { texts: textsOf('C2'), summary: SUMMARY, effectiveAt: effective }, admin)
+    await controller.cancel('privacy', '2027-01-08')
+    await controller.cancel('cookies', '2027-01-08')
+
+    expect(told.map(({ email }) => email)).toEqual([false, undefined, false, undefined])
+  })
+
+  it('keeps the box in the line of the audit log', () => {
+    const audited = auditedOf(Reflect.get(LegalAdminController.prototype, 'publish'))
+    const line = audited?.of({
+      params: { document: 'terms' },
+      body: { texts: textsOf('T2'), summary: SUMMARY, alsoByEmail: true },
+      answer: { version: '2027-01-08', effectiveAt: effective },
+      note: {}
+    })
+
+    expect(line).toMatchObject({ change: { alsoByEmail: true } })
   })
 })

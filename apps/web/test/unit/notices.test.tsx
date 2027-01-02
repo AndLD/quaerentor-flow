@@ -1,4 +1,4 @@
-import type { Account, Notification, OwnAccess } from '@quaerentor/contracts'
+import type { Account, EmailSending, Notification, OwnAccess } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import NoticesPage from '../../src/app/[locale]/admin/notices/page'
@@ -32,11 +32,21 @@ const access = (permissions: string[]): OwnAccess =>
   ({ roles: [{ id: USER, name: 'keepers' }], permissions, secondFactor: true }) as OwnAccess
 const page = (locale = 'en'): Promise<{ locale: string }> => Promise.resolve({ locale })
 const SEND = 'POST /api/admin/notices'
+const SENDING: EmailSending = {
+  alsoByEmail: false,
+  reach: 12,
+  sentThisMonth: 40,
+  provider: 'ses',
+  confirmAbove: 100,
+  emailsSent: true
+}
 
 beforeEach(() => {
   mockSession.mockResolvedValue(ann)
   mockAccess.mockResolvedValue(access([PERMISSION.NoticesSend]))
-  mockGet.mockResolvedValue({ data: { users: 12 }, response: { status: 200 } })
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve({ data: path === '/admin/emails/sending' ? SENDING : { users: 12 }, response: { status: 200 } })
+  )
 })
 
 /** Writes the text of a language: its tab is opened first, since the editor shows one language at a time. */
@@ -71,8 +81,63 @@ describe('the notice to every user in the admin area', () => {
     expect(asked[0]?.body).toEqual({
       id: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown,
       uk: 'Завтра технічні роботи',
-      en: 'Maintenance tomorrow'
+      en: 'Maintenance tomorrow',
+      alsoByEmail: false
     })
+  })
+
+  it('shows the box "Also by email" from the switch, with the people and the month’s emails, and sends it with the notice (I-253)', async () => {
+    const asked = stubApi({ [SEND]: () => json({ users: 12 }) })
+    renderIn('en', await NoticesPage({ params: page() }))
+
+    write('Завтра технічні роботи', 'Maintenance tomorrow')
+
+    const box = await screen.findByRole('checkbox', { name: 'Also by email' })
+    expect(box).not.toBeChecked()
+    expect(screen.getByText(/up to 12 people/)).toBeInTheDocument()
+    expect(screen.getByText(/40 emails were given to ses/)).toBeInTheDocument()
+    expect(screen.getByText(/no email is sent for this/)).toBeInTheDocument()
+    fireEvent.click(box)
+    expect(screen.getByText(/each person who has not switched it off/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Send to 12 people' }))
+
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect((asked[0]?.body as { alsoByEmail?: boolean }).alsoByEmail).toBe(true)
+  })
+
+  it('asks once more when the emails would be more than a hundred, and says when the service sends none', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path === '/admin/emails/sending' ? { ...SENDING, alsoByEmail: true, reach: 300 } : { users: 300 },
+        response: { status: 200 }
+      })
+    )
+    const asked = stubApi({ [SEND]: () => json({ users: 300 }) })
+    renderIn('en', await NoticesPage({ params: page() }))
+    write('Завтра технічні роботи', 'Maintenance tomorrow')
+
+    const send = await screen.findByRole('button', { name: 'Send to 300 people' })
+    expect(send).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I confirm that 300 emails may go out' }))
+    expect(send).toBeEnabled()
+    fireEvent.click(send)
+
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect((asked[0]?.body as { alsoByEmail?: boolean }).alsoByEmail).toBe(true)
+  })
+
+  it('says that no email goes out while the service only logs them', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path === '/admin/emails/sending' ? { ...SENDING, emailsSent: false } : { users: 12 },
+        response: { status: 200 }
+      })
+    )
+    stubApi({})
+    renderIn('en', await NoticesPage({ params: page() }))
+    write('Завтра технічні роботи', 'Maintenance tomorrow')
+
+    expect(await screen.findByText(/does not send emails yet/)).toBeInTheDocument()
   })
 
   it('sends the Russian text too when it is written, and previews it', async () => {
@@ -89,7 +154,8 @@ describe('the notice to every user in the admin area', () => {
       id: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown,
       uk: 'Завтра технічні роботи',
       en: 'Maintenance tomorrow',
-      ru: 'Завтра технические работы'
+      ru: 'Завтра технические работы',
+      alsoByEmail: false
     })
   })
 

@@ -1,4 +1,4 @@
-import type { LegalAdmin, LegalDocument, LegalTexts } from '@quaerentor/contracts'
+import type { EmailSending, LegalAdmin, LegalDocument, LegalTexts } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
@@ -15,11 +15,13 @@ export interface LegalInForce {
 export function LegalPanel({
   legal,
   inForce,
-  timeZone
+  timeZone,
+  sending = null
 }: {
   legal: LegalAdmin
   inForce: readonly LegalInForce[]
   timeZone: string
+  sending?: EmailSending | null
 }): JSX.Element {
   const t = useTranslations('AdminLegal')
   return (
@@ -42,6 +44,7 @@ export function LegalPanel({
             start={inForce.find((entry) => entry.document === document)?.texts}
             accepted={accepted}
             activeUsers={legal.activeUsers}
+            sending={sending}
           />
         </SettingsCard>
       ))}

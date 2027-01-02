@@ -3,6 +3,7 @@
 import {
   ASKED_SITE_LANGUAGES,
   type BotLanguage,
+  type EmailSending,
   LEGAL_SCHEDULE_DAYS,
   type LegalDocument,
   type LegalTexts,
@@ -13,6 +14,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { ConfirmedAction } from '@/components/admin/confirmed-action'
+import { EmailAlsoBox, emailBoxBody, emailBoxReady, initialEmailBox } from '@/components/admin/email-also-box'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
@@ -54,12 +56,15 @@ export function PublishLegalForm({
   document,
   start,
   accepted,
-  activeUsers
+  activeUsers,
+  sending = null
 }: {
   document: LegalDocument
   start: LegalTexts | undefined
   accepted: boolean
   activeUsers: number
+  /** What the box "Also by email" shows (I-253). */
+  sending?: EmailSending | null
 }): JSX.Element {
   const t = useTranslations('AdminLegal.editor')
   const router = useRouter()
@@ -77,6 +82,7 @@ export function PublishLegalForm({
   const [at, setAt] = useState('')
   const [published, setPublished] = useState<string | null>(null)
   const [unreadable, setUnreadable] = useState(false)
+  const [box, setBox] = useState(() => initialEmailBox(sending))
   const form = useApiForm({
     schema: publishLegalSchema,
     send: (body) => api.POST('/admin/legal/{document}', { params: { path: { document } }, body }),
@@ -113,7 +119,12 @@ export function PublishLegalForm({
       ])
     )
     const effectiveAt = instantOf(at)
-    const body = { texts, summary: summaries, ...(effectiveAt !== undefined && { effectiveAt }) }
+    const body = {
+      texts,
+      summary: summaries,
+      ...(effectiveAt !== undefined && { effectiveAt }),
+      ...emailBoxBody(sending, box)
+    }
     // The tab of the first language whose text or summary the schema refuses, so that the field is on the screen
     const refused = publishLegalSchema.safeParse(body)
     const refusedAt = refused.success
@@ -213,6 +224,7 @@ export function PublishLegalForm({
           setAt(event.target.value)
         }}
       />
+      <EmailAlsoBox sending={sending} box={box} disabled={form.pending} onChange={setBox} />
       {unreadable && (
         <p role="alert" className="text-sm text-destructive">
           {t('unreadable')}
@@ -228,6 +240,7 @@ export function PublishLegalForm({
         question={t(accepted ? 'confirmAccepted' : 'confirmTold', { users: activeUsers })}
         confirmLabel={t('publishNow')}
         pending={form.pending}
+        disabled={!emailBoxReady(sending, box)}
         failure={form.failure}
         onConfirm={publish}
       />

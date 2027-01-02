@@ -43,6 +43,7 @@ export const ALARM_KINDS = [
     severity: SEVERITY.Yellow,
     ends: false
   },
+  { id: 'emails_count_high', sender: SENDER.Api, subject: SUBJECT.Capacity, severity: SEVERITY.Yellow, ends: false },
   { id: 'runs_failing', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'bot_unreadable', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'service_check_failed', sender: SENDER.Api, subject: SUBJECT.Keys, severity: SEVERITY.Red, ends: true },

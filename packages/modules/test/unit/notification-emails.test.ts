@@ -17,7 +17,9 @@ import { createEmailSender } from '../../src/notifications/infrastructure/create
 import { LoggedEmailSender } from '../../src/notifications/infrastructure/logged-email-sender.js'
 import { SesEmailSender } from '../../src/notifications/infrastructure/ses-email-sender.js'
 import {
+  createEmailCounts,
   createEmailEvents,
+  createEmailSwitches,
   createEmailLog,
   createNotificationEmails,
   createUnsubscribeLinks
@@ -26,7 +28,13 @@ import { createNotificationChoices, createNotifications } from '../../src/notifi
 import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
-import { MemoryEmailLog, MemoryRecipients, RecordingSender } from '../support/notifications/memory-emails.js'
+import {
+  type EmailControls,
+  emailControls,
+  MemoryEmailLog,
+  MemoryRecipients,
+  RecordingSender
+} from '../support/notifications/memory-emails.js'
 import { changedRecord } from '../support/changed-record.js'
 
 const ann = '00000000-0000-4000-8000-0000000000a1'
@@ -55,6 +63,7 @@ interface SetUp {
   choices: NotificationChoices
   emails: NotificationEmails
   out: Spy
+  controls: EmailControls
 }
 
 function setUp(delivers = true): SetUp {
@@ -73,8 +82,19 @@ function setUp(delivers = true): SetUp {
     [bob]: { email: 'bob@example.com', language: 'en' }
   })
   const out = spyLogger()
-  const emails = new NotificationEmails(recipients, sender, log, links, choices.whoWants, SITE, out.logger)
-  return { sender, store, log, links, choices, emails, out }
+  const controls = emailControls(out.logger, { now: () => new Date('2026-12-21T10:00:00Z') })
+  const emails = new NotificationEmails(
+    recipients,
+    sender,
+    log,
+    links,
+    choices.whoWants,
+    controls.switches,
+    controls.counts,
+    SITE,
+    out.logger
+  )
+  return { sender, store, log, links, choices, emails, out, controls }
 }
 
 describe('the email of a notification', () => {
@@ -619,6 +639,8 @@ describe('what SES tells of the emails', () => {
     const out = spyLogger()
     const events = new EmailEvents(
       setUpped.log,
+      setUpped.controls.counts,
+      setUpped.controls.switches,
       verifier,
       (url) => (confirmed.push(url), Promise.resolve()),
       out.logger
@@ -731,6 +753,15 @@ describe('the parts of the emails over a store', () => {
       SITE
     )
     const out = spyLogger().logger
+    const switches = createEmailSwitches(database, clock)
+    const counts = createEmailCounts(
+      database,
+      switches,
+      { raise: () => Promise.resolve() },
+      clock,
+      out,
+      new RecordingSender()
+    )
 
     expect(log).toBeInstanceOf(EmailLog)
     expect(links.read(links.tokenOf(ann, 'account'))).toEqual({ userId: ann, group: 'account' })
@@ -741,18 +772,21 @@ describe('the parts of the emails over a store', () => {
         log,
         links,
         { whoWants: (ids) => Promise.resolve(ids) },
+        switches,
+        counts,
         SITE,
         out
       )
     ).toBeInstanceOf(NotificationEmails)
-    expect(createEmailEvents(log, out, 'arn:aws:sns:eu-central-1:123456789012:events', clock)).toBeInstanceOf(
-      EmailEvents
-    )
+    expect(
+      createEmailEvents(log, counts, switches, out, 'arn:aws:sns:eu-central-1:123456789012:events', clock)
+    ).toBeInstanceOf(EmailEvents)
   })
 
   it('make the choices know whether the service sends emails', async () => {
     const database = {
       notificationChoice: { findMany: () => Promise.resolve([]) },
+      emailSettings: { findUnique: () => Promise.resolve(null) },
       role: { findMany: () => Promise.resolve([]) }
     } as never
     const clock = { now: () => new Date() }

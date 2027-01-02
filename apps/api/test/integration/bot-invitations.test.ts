@@ -46,6 +46,7 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
   const mails: Email[] = []
   // The service sends emails or not, as 16.7 will decide for production: a test switches it
   const sender = {
+    provider: 'ses',
     delivers: false,
     send: (email: Email) => {
       mails.push(email)

@@ -3,6 +3,7 @@ import type { JSX } from 'react'
 import { MaintenancePanel } from '@/components/admin/maintenance-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
+import { readEmailSending } from '@/lib/admin/read-admin'
 import { readMaintenance } from '@/lib/site/maintenance'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -28,7 +29,7 @@ export default async function MaintenancePage({
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <MaintenanceTitle />
-      <MaintenancePanel initial={await readMaintenance()} timeZone={timeZone} />
+      <MaintenancePanel initial={await readMaintenance()} timeZone={timeZone} sending={await readEmailSending()} />
     </div>
   )
 }
