@@ -498,6 +498,7 @@ export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
 export * from './support/reports.js'
 export * from './support/incidents.js'
+export * from './support/support-admin.js'
 export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,

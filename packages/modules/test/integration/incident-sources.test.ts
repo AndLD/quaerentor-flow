@@ -219,6 +219,8 @@ describe('each source of incidents, from the module that tells of it to the stor
       deleteClosed: (before) => prisma.deleteClosed(before),
       cleanup: () => prisma.cleanup(),
       setCleanup: (cleanup, adminId, at) => prisma.setCleanup(cleanup, adminId, at),
+      setSeverity: (id, severity) => prisma.setSeverity(id, severity),
+      hitsOf: (id, limit) => prisma.hitsOf(id, limit),
       list: (query) => prisma.list(query),
       find: (id) => prisma.find(id)
     }

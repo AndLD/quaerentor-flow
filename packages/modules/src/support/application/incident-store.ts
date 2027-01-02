@@ -49,6 +49,16 @@ export interface IncidentQuery {
   readonly limit: number
 }
 
+/** A user and a bot that an incident hit, for the admins' link to them (task 18.4). */
+export interface StoredIncidentReach {
+  readonly userId: string
+  readonly email: string | null
+  readonly name: string | null
+  readonly bot: { readonly id: string; readonly name: string } | null
+  readonly firstAt: Date
+  readonly lastAt: Date
+}
+
 /** The incidents' store (task 18.3). */
 export interface IncidentStore {
   /**
@@ -69,6 +79,10 @@ export interface IncidentStore {
   /** The clean-up as an admin set it; on, with the specification's days, while none did. */
   cleanup(): Promise<IncidentCleanup>
   setCleanup(cleanup: IncidentCleanup, adminId: string, at: Date): Promise<IncidentCleanup>
+  /** Sets the severity by hand (the rules leave it alone from then on); the incident, or nothing for none. */
+  setSeverity(id: string, severity: IncidentSeverity): Promise<StoredIncident | null>
+  /** The users and bots the incident hit, the last hit first, at most `limit`. */
+  hitsOf(id: string, limit: number): Promise<StoredIncidentReach[]>
   list(query: IncidentQuery): Promise<StoredIncident[]>
   find(id: string): Promise<StoredIncident | null>
 }

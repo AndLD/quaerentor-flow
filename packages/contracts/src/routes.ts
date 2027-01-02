@@ -100,6 +100,18 @@ import {
   reportListSchema,
   reportSchema
 } from './support/reports.js'
+import {
+  answerReportSchema,
+  incidentCleanupSchema,
+  setIncidentSeveritySchema,
+  setReportStatusSchema,
+  supportIncidentFilterSchema,
+  supportIncidentListSchema,
+  supportIncidentSchema,
+  supportReportFilterSchema,
+  supportReportListSchema,
+  supportReportSchema
+} from './support/support-admin.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -1362,6 +1374,83 @@ export const API_ROUTES = {
     summary:
       "A picture of a report's message, only to the user of the report and to an admin who holds support.view or support.manage with the second factor (`private, no-store`); 404 for a name that is not `<id>.jpg`, a file that is not there, or a picture that the person may not read (as for a file that does not exist), 503 files_unavailable",
     response: { file: AVATAR_CONTENT_TYPE }
+  },
+  searchSupportReports: {
+    method: 'post',
+    path: '/admin/support/reports/search',
+    operationId: 'searchSupportReports',
+    summary:
+      'The users\' reports for the admins\' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 404 without them',
+    body: supportReportFilterSchema,
+    response: supportReportListSchema
+  },
+  getSupportReport: {
+    method: 'get',
+    path: '/admin/support/reports/{reportId}',
+    operationId: 'getSupportReport',
+    summary:
+      'One report with its whole conversation, its pictures, its page, browser, bot and run and the account that sent it; support.view or support.manage, 404 without them or for no such report',
+    response: supportReportSchema
+  },
+  answerSupportReport: {
+    method: 'post',
+    path: '/admin/support/reports/{reportId}/messages',
+    operationId: 'answerSupportReport',
+    summary:
+      "Answers a report in the name of the service's support, never of an admin: the text is never logged, and the audit entry names the report only; support.manage, audited; 422 report_secret for a text that looks like a key or a token, 404 for no such report",
+    body: answerReportSchema,
+    response: supportReportSchema
+  },
+  setSupportReportStatus: {
+    method: 'put',
+    path: '/admin/support/reports/{reportId}/status',
+    operationId: 'setSupportReportStatus',
+    summary:
+      'Sets the status of a report: new, in progress, resolved or won\'t fix (a closed one takes the time of its closing, which the user\'s 14 days count from); support.manage, audited; 404 for no such report',
+    body: setReportStatusSchema,
+    response: supportReportSchema
+  },
+  searchSupportIncidents: {
+    method: 'post',
+    path: '/admin/support/incidents/search',
+    operationId: 'searchSupportIncidents',
+    summary:
+      'The incidents for the admins\' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 404 without them',
+    body: supportIncidentFilterSchema,
+    response: supportIncidentListSchema
+  },
+  getSupportIncident: {
+    method: 'get',
+    path: '/admin/support/incidents/{incidentId}',
+    operationId: 'getSupportIncident',
+    summary:
+      'One incident with its counter, its severity, the id of its event at Sentry and the users and bots it hit (at most 50); support.view or support.manage, 404 without them or for no such incident',
+    response: supportIncidentSchema
+  },
+  setSupportIncidentSeverity: {
+    method: 'put',
+    path: '/admin/support/incidents/{incidentId}/severity',
+    operationId: 'setSupportIncidentSeverity',
+    summary:
+      'Sets the severity of an incident by hand; the rules leave it alone from then on (the language model never sets it); support.manage, audited; 404 for no such incident',
+    body: setIncidentSeveritySchema,
+    response: supportIncidentSchema
+  },
+  getIncidentCleanup: {
+    method: 'get',
+    path: '/admin/support/cleanup',
+    operationId: 'getIncidentCleanup',
+    summary: 'The clean-up of the closed incidents: whether it is on, and after how many days of their end; support.view or support.manage',
+    response: incidentCleanupSchema
+  },
+  setIncidentCleanup: {
+    method: 'put',
+    path: '/admin/support/cleanup',
+    operationId: 'setIncidentCleanup',
+    summary:
+      'Switches the clean-up of the closed incidents on or off and sets its days (1 to 3650); off, every incident is kept; an open one is never deleted; support.manage, audited',
+    body: incidentCleanupSchema,
+    response: incidentCleanupSchema
   },
   startTestRun: {
     method: 'post',
