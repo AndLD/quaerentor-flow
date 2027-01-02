@@ -302,7 +302,7 @@
     "emails": "Emails",
     "emailsPage": {
       "title": "Emails",
-      "lead": "The emails the service sent, the newest first, and what became of them: delivered, bounced or complained of. The log has no address and no text."
+      "lead": "The emails the service sends: which kinds go out, how many went out in the month and what they cost, and the log of what was sent with its bounces and complaints. The log has no address and no text."
     },
     "analytics": "Analytics",
     "analyticsPage": {
@@ -1204,6 +1204,10 @@
       "site_not_answering": {
         "name": "The website does not answer (the check from outside)",
         "tells": "The check on GitHub, which works when the server is off, finds the website not answering; and when it answers again."
+      },
+      "emails_count_high": {
+        "name": "The emails of a month passed the number set",
+        "tells": "The count of the emails given to the provider passed the number an admin set; once a month."
       }
     }
   },
@@ -4089,7 +4093,8 @@
         "service_key_spent": "A key of the service has used its cap",
         "alarm_ended": "An alarm of the service has ended",
         "bot_awaits_library_review": "A bot waits for your review before the bots library",
-        "placed_bot_changed": "A bot that you promoted or put on the landing page was changed"
+        "placed_bot_changed": "A bot that you promoted or put on the landing page was changed",
+        "emails_count_high": "The emails of this month passed the number set"
       }
     },
     "ended": {
@@ -4207,7 +4212,8 @@
       "changeCard": "Change the card",
       "openBilling": "Plan and payments",
       "withDiscount": "Discount {code} applied."
-    }
+    },
+    "emailsCountHigh": "{count} emails this month, the limit is {limit}; provider {provider}, about {estimate} dollars."
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -4237,7 +4243,8 @@
       "title": "Bots shared with you",
       "lead": "What goes wrong with a bot is told to its owner. As an editor or a manager you may be told the same for a bot shared with you, by the channels you chose above. It is off at first.",
       "troubleOn": "Tell me what goes wrong with {bot}"
-    }
+    },
+    "emailOff": "The service does not send this email now, whatever you choose here."
   },
   "AdminNotices": {
     "writeTitle": "Write the notice",
@@ -6937,5 +6944,80 @@
     "save": "Save the choice",
     "saving": "Saving…",
     "saved": "Saved. What you left out is paused and comes back when your plan allows it."
+  },
+  "AdminEmailAlso": {
+    "legend": "The emails of this sending",
+    "label": "Also by email",
+    "facts": "It reaches up to {reach, plural, one {# person} other {# people}}. This month {sent, plural, one {# email was} other {# emails were}} given to {provider}.",
+    "notSent": "The service does not send emails yet, so none goes out whatever the box says.",
+    "goes": "The email is sent to each person who has not switched it off, as well as the notification on the website.",
+    "stays": "Only the notification on the website; no email is sent for this.",
+    "confirm": "I confirm that {count, plural, one {# email} other {# emails}} may go out"
+  },
+  "AdminEmailCount": {
+    "title": "The emails of the month",
+    "lead": "What was given to the provider ({provider}) in this month and the twelve before, by kind, with what bounced or was complained of. It is kept as sums by day with no person in it, so no clean-up of the log lowers it.",
+    "notSent": "The service only logs its emails until it has an email sender, so nothing is counted yet.",
+    "codesCounted": "The codes of the accounts are sent by the user pool through SES, and are counted from SES’s events (under the kind “codes”).",
+    "codesNotCounted": "The codes of the accounts are sent by the user pool with Cognito’s own sender, which is free: they are not in the count.",
+    "price": "Price of 1,000 emails",
+    "priceValue": "{price} for 1,000 emails",
+    "warnAt": "The admins are warned at",
+    "thisMonth": "This month",
+    "thisMonthValue": "{sent, plural, one {# email} other {# emails}}, about {estimate}",
+    "noneYet": "No email yet",
+    "none": "No email has been counted yet.",
+    "months": "Emails by month and provider",
+    "kinds": "Emails of the month by kind",
+    "byKind": "{month} by kind ({provider})",
+    "columns": {
+      "month": "Month",
+      "provider": "Provider",
+      "kind": "Kind",
+      "sent": "Given to the provider",
+      "bounced": "Bounced",
+      "complained": "Complained of",
+      "estimate": "Estimate"
+    }
+  },
+  "AdminEmailSwitches": {
+    "title": "Which emails the service sends",
+    "lead": "A kind that is off is sent to nobody, whatever a person chose; the notification on the website stays as it is. A kind that is on still follows each person’s own choice.",
+    "notSent": "The service does not send emails yet: these switches hold from the day it does.",
+    "alwaysSent": "Always sent",
+    "on": "On",
+    "off": "Off",
+    "kindsOf": "{count, plural, one {# kind} other {# kinds}}",
+    "groups": {
+      "everyone": {
+        "name": "To every user",
+        "tells": "A maintenance, a new version of a legal text, an admin’s notice. One event sends as many emails as there are users, so these are off at first. A single sending may differ from this switch by its box “Also by email”."
+      },
+      "one": {
+        "name": "To one person",
+        "tells": "A run, a key, a source, an invitation, a plan, an answer of support and the others that concern one person."
+      },
+      "always": {
+        "name": "Always sent",
+        "tells": "The codes of the accounts, the security events, a blocked account, the erasure of an account, the approval from the waiting list, and a payment that failed or a plan that ended."
+      }
+    },
+    "others": {
+      "approval": "The approval from the waiting list",
+      "bot-invitation": "An invitation to a bot",
+      "codes": "The codes of the accounts (sent by the user pool)"
+    },
+    "settingsTitle": "The count and its warning",
+    "settingsLead": "The price and the number are used by the estimate and by the warning that goes to the bell and the alarm chat once a month.",
+    "price": "Price of 1,000 emails, in US dollars",
+    "priceHint": "At most four decimals, up to {largest}. Amazon SES asks 0.10 by use.",
+    "priceError": "Enter a price of at most four decimals.",
+    "warnAt": "Warn the admins when a month passes",
+    "warnAtHint": "A number of emails; the warning comes once in a month.",
+    "warnAtError": "Enter a whole number of at least 1.",
+    "save": "Save",
+    "saving": "Saving…",
+    "codesBySes": "The user pool sends the codes through SES",
+    "codesBySesHint": "Tick it once the pool’s sender is SES (the identity guide, step 11): the codes are then counted from SES’s events."
   }
 }

@@ -42,7 +42,11 @@ const publishedAudited = ({ params, body, answer }: AuditedCall): AuditedTarget 
   return {
     type: AUDIT_TARGET.Legal,
     id: `${params['document'] ?? ''}:${published.version}`,
-    change: { effectiveAt: published.effectiveAt, summary: (body as PublishLegal).summary }
+    change: {
+      effectiveAt: published.effectiveAt,
+      summary: (body as PublishLegal).summary,
+      ...((body as PublishLegal).alsoByEmail !== undefined && { alsoByEmail: (body as PublishLegal).alsoByEmail })
+    }
   }
 }
 
@@ -71,7 +75,14 @@ export class LegalAdminController {
     @CurrentUser() admin: User
   ): Promise<LegalPublished> {
     try {
-      return await this.legal.publish(documentOf(document), admin.id, body.texts, body.summary, body.effectiveAt)
+      return await this.legal.publish(
+        documentOf(document),
+        admin.id,
+        body.texts,
+        body.summary,
+        body.effectiveAt,
+        body.alsoByEmail
+      )
     } catch (error) {
       if (error instanceof LegalVersionRefused) {
         throw error.reason === 'too_far'

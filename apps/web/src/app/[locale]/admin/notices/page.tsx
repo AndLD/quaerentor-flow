@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { NoticePanel } from '@/components/admin/notice-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readNoticeAudience } from '@/lib/admin/read-admin'
+import { readEmailSending, readNoticeAudience } from '@/lib/admin/read-admin'
 import { requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -21,10 +21,11 @@ export default async function NoticesPage({ params }: { params: Promise<{ locale
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/notices'))
   const audience = await readNoticeAudience()
+  const sending = await readEmailSending()
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <NoticesTitle />
-      <NoticePanel audience={audience} />
+      <NoticePanel audience={audience} sending={sending} />
     </div>
   )
 }

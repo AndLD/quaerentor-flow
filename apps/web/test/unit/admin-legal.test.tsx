@@ -113,6 +113,14 @@ const legal: LegalAdmin = {
     }
   ]
 }
+const SENDING = {
+  alsoByEmail: false,
+  reach: 10,
+  sentThisMonth: 3,
+  provider: 'ses',
+  confirmAbove: 100,
+  emailsSent: true
+}
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
   renderIn(locale, await LegalPage({ params: page(locale) }))
@@ -127,7 +135,9 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access([PERMISSION.LegalManage]))
-  mockGet.mockResolvedValue({ data: legal, response: { status: 200 } })
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve({ data: path === '/admin/emails/sending' ? SENDING : legal, response: { status: 200 } })
+  )
 })
 
 describe('the page of the legal pages in the admin area (task 14.11)', () => {
@@ -222,6 +232,71 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     expect(body.summary).toEqual({ uk: 'Змінено', en: 'Changed' })
     expect(body.effectiveAt).toBeUndefined()
     expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('shows the box "Also by email" filled in from the switch, and sends what it shows with the version (I-253)', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path === '/admin/emails/sending' ? { ...SENDING, alsoByEmail: true } : legal,
+        response: { status: 200 }
+      })
+    )
+    const asked = stubApi({
+      'POST /api/admin/legal/privacy': () =>
+        json({ document: 'privacy', version: '2026-12-24', effectiveAt: '2026-12-24T09:00:00.000Z' })
+    })
+    await show()
+    const privacy = card('Privacy policy')
+    fireEvent.click(within(privacy).getByRole('button', { name: 'Write a new version' }))
+    const form = within(privacy).getByRole('form', { name: 'A new version' })
+    openTab(form, 'English')
+    fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
+    openTab(form, 'Українська')
+    fireEvent.change(within(form).getByLabelText('What changed, in Українська'), { target: { value: 'Змінено' } })
+
+    const box = within(form).getByRole('checkbox', { name: 'Also by email' })
+    expect(box).toBeChecked()
+    expect(within(form).getByText(/up to 10 people/)).toBeInTheDocument()
+    fireEvent.click(box)
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+
+    await screen.findByRole('status')
+    expect((asked[0]?.body as { alsoByEmail?: boolean }).alsoByEmail).toBe(false)
+  })
+
+  it('asks once more before more than a hundred emails go out, and not for a version that sends none', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path === '/admin/emails/sending' ? { ...SENDING, alsoByEmail: true, reach: 250 } : legal,
+        response: { status: 200 }
+      })
+    )
+    const asked = stubApi({
+      'POST /api/admin/legal/privacy': () =>
+        json({ document: 'privacy', version: '2026-12-24', effectiveAt: '2026-12-24T09:00:00.000Z' })
+    })
+    await show()
+    const privacy = card('Privacy policy')
+    fireEvent.click(within(privacy).getByRole('button', { name: 'Write a new version' }))
+    const form = within(privacy).getByRole('form', { name: 'A new version' })
+    openTab(form, 'English')
+    fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
+    openTab(form, 'Українська')
+    fireEvent.change(within(form).getByLabelText('What changed, in Українська'), { target: { value: 'Змінено' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+
+    expect(within(form).getByRole('button', { name: 'Yes, publish it' })).toBeDisabled()
+    fireEvent.click(within(form).getByRole('checkbox', { name: 'I confirm that 250 emails may go out' }))
+    expect(within(form).getByRole('button', { name: 'Yes, publish it' })).toBeEnabled()
+    // Clearing the box takes the question away
+    fireEvent.click(within(form).getByRole('checkbox', { name: 'Also by email' }))
+    expect(within(form).queryByRole('checkbox', { name: /I confirm that/ })).not.toBeInTheDocument()
+    expect(within(form).getByRole('button', { name: 'Yes, publish it' })).toBeEnabled()
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+
+    await screen.findByRole('status')
+    expect((asked[0]?.body as { alsoByEmail?: boolean }).alsoByEmail).toBe(false)
   })
 
   it('sends the time a version takes effect, and tells why the API refused it', async () => {

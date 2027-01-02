@@ -27,6 +27,10 @@ export interface LegalAdminStore {
   acceptedCounts(): Promise<ReadonlyMap<string, number>>
   /** The accounts that are asked to accept: the active ones. */
   activeUsers(): Promise<number>
+  /** Keeps the box "Also by email" of the form that published a version, for its cancellation (I-253). */
+  rememberEmailChoice(document: string, version: string, choice: boolean): Promise<void>
+  /** The box that the version was published with; none when the form had none, and for a version before I-253. */
+  emailChoiceOf(document: string, version: string): Promise<boolean | null>
 }
 
 export const acceptanceKey = (document: string, version: string): string => `${document}\u0000${version}`
@@ -73,7 +77,8 @@ export class LegalAdminPages {
     admin: string,
     texts: LegalTexts,
     summary: LegalSummary,
-    effectiveAt: string | undefined
+    effectiveAt: string | undefined,
+    alsoByEmail?: boolean
   ): Promise<LegalPublished> {
     const published = await this.book.publish(
       document,
@@ -83,14 +88,17 @@ export class LegalAdminPages {
       effectiveAt === undefined ? undefined : new Date(effectiveAt)
     )
     const entry = await this.entryOf(document, published.version)
-    if (entry !== undefined) await this.changes.published(document, entry)
+    if (alsoByEmail !== undefined) await this.store.rememberEmailChoice(document, published.version, alsoByEmail)
+    if (entry !== undefined) await this.changes.published(document, entry, alsoByEmail)
     return published
   }
 
   async cancel(document: LegalDocument, version: string): Promise<LegalCancelResult> {
     const entry = await this.entryOf(document, version)
     const result = await this.book.cancel(document, version)
-    if (result === 'cancelled' && entry !== undefined) await this.changes.cancelled(document, entry)
+    if (result === 'cancelled' && entry !== undefined) {
+      await this.changes.cancelled(document, entry, (await this.store.emailChoiceOf(document, version)) ?? undefined)
+    }
     return result
   }
 

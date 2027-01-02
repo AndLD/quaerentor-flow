@@ -8,4 +8,6 @@ export interface Maintenance {
   readonly startTold: boolean
   /** When an admin set it: what tells it from another one set for the same time. */
   readonly setAt: Date
+  /** The box "Also by email" of the form that set it (I-253): every stage follows it; none follows the switch of the emails to every user. */
+  readonly emailChoice: boolean | null
 }

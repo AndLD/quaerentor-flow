@@ -41,7 +41,9 @@ export class NotificationChoices {
     private readonly repository: ChoiceRepository,
     private readonly isAdmin: (userId: string) => Promise<boolean>,
     /** Whether the service sends its emails now: the settings page says when it does not. */
-    private readonly emailsSent: boolean
+    private readonly emailsSent: boolean,
+    /** The kinds whose email an admin's switch stops (I-253): the settings page says that these are not sent now, whatever the person chose. */
+    private readonly emailOff: () => Promise<ReadonlySet<NotificationKind>> = () => Promise.resolve(new Set())
   ) {}
 
   /** The users among `userIds` who want a notification of the kind by the channel: what cannot be switched off reaches all of them. */
@@ -52,7 +54,11 @@ export class NotificationChoices {
   }
 
   async settingsOf(userId: string): Promise<NotificationSettings> {
-    const [choices, admin] = await Promise.all([this.repository.choicesOf([userId]), this.isAdmin(userId)])
+    const [choices, admin, off] = await Promise.all([
+      this.repository.choicesOf([userId]),
+      this.isAdmin(userId),
+      this.emailOff()
+    ])
     const of = (channel: NotificationChannel): ChannelChoices => choicesOf(choices, userId, channel)
     const groups = Object.values(NOTIFICATION_GROUP).filter((group) => admin || group !== NOTIFICATION_GROUP.Admin)
     return {
@@ -63,6 +69,7 @@ export class NotificationChoices {
           locked: isLockedNotification(kind),
           app: isNotificationOn(kind, NOTIFICATION_CHANNEL.App, of(NOTIFICATION_CHANNEL.App)),
           email: isNotificationOn(kind, NOTIFICATION_CHANNEL.Email, of(NOTIFICATION_CHANNEL.Email)),
+          emailOff: off.has(kind),
           telegram: isCarriedByTelegram(kind)
             ? isNotificationOn(kind, NOTIFICATION_CHANNEL.Telegram, of(NOTIFICATION_CHANNEL.Telegram))
             : null

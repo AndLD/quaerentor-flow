@@ -8,10 +8,12 @@ import {
   NOTIFICATION_CHANNEL,
   type NotificationKind
 } from '@quaerentor/kernel'
+import type { EmailCounts } from './email-counts.js'
 import type { EmailLog } from './email-log.js'
 import type { EmailRecipients } from './email-recipients.js'
 import { renderEmail } from './email-render.js'
 import { emailLanguageOf } from './email-titles.js'
+import type { EmailSwitches } from './email-switches.js'
 import type { WhoWants } from './notification-choices.js'
 import type { UnsubscribeLinks } from './unsubscribe-links.js'
 
@@ -25,6 +27,8 @@ export class NotificationEmails {
     private readonly log: EmailLog,
     private readonly links: UnsubscribeLinks,
     private readonly whoWants: WhoWants,
+    private readonly switches: Pick<EmailSwitches, 'allows'>,
+    private readonly counts: Pick<EmailCounts, 'sent'>,
     private readonly siteUrl: string,
     private readonly logger: Logger
   ) {}
@@ -35,7 +39,9 @@ export class NotificationEmails {
    * job is done, and a failure of the log does not send a second email. When the sender's answer is lost on the way, a second email is possible
    * and accepted.
    */
-  async send({ userId, template, params }: EmailJob): Promise<void> {
+  async send({ userId, template, params, byEmail }: EmailJob): Promise<void> {
+    // The admins' switch of the kind's group, and the box of the sending that made the job: a kind that is off is sent to nobody, whatever a person chose
+    if (!(await this.switches.allows(template, byEmail))) return
     const isNotification = template !== EMAIL_TEMPLATE.Approval
     if (isNotification && (await this.whoWants([userId], template, NOTIFICATION_CHANNEL.Email)).length === 0) return
     const recipient = await this.recipients.find(userId)
@@ -70,6 +76,8 @@ export class NotificationEmails {
         'an email was sent, and the log of the emails did not take it'
       )
     }
+    // The count takes what the provider took, whatever becomes of the log; it never throws. It follows the log, so that an event of SES for this email finds its row
+    await this.counts.sent(template)
   }
 
   private unsubscribeOf(userId: string, kind: NotificationKind, language: string): { page: string; oneClick: string } {

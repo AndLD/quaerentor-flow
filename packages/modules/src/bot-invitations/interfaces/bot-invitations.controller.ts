@@ -89,10 +89,9 @@ export class BotInvitationsController {
 
   @Get('bots/:botId/invitations')
   list(@Param('botId') botId: string): Answer<BotInvitationList> {
-    return this.invitations.ofBot(botId).then((waiting) => ({
-      invitations: waiting.map(answerOf),
-      emailGoesOut: this.invitations.emailGoesOut()
-    }))
+    return Promise.all([this.invitations.ofBot(botId), this.invitations.emailGoesOut()]).then(
+      ([waiting, emailGoesOut]) => ({ invitations: waiting.map(answerOf), emailGoesOut })
+    )
   }
 
   @Post('bots/:botId/invitations')
@@ -117,7 +116,7 @@ export class BotInvitationsController {
     return this.invitations.handOver(owner, botId, body).then((made) => this.answered(made, owner.language))
   }
 
-  private answered(made: Awaited<ReturnType<Service['invite']>>, language: string): Invited {
+  private async answered(made: Awaited<ReturnType<Service['invite']>>, language: string): Promise<Invited> {
     if (made === INVITE_REFUSAL.OwnAddress) {
       throw new ConflictException({
         code: API_ERROR_CODE.InvitationOwnAddress,
@@ -140,7 +139,7 @@ export class BotInvitationsController {
     return {
       invitation: answerOf(made),
       link: this.invitations.linkOfNew(made, emailLanguageOf(language)),
-      emailGoesOut: this.invitations.emailGoesOut()
+      emailGoesOut: await this.invitations.emailGoesOut()
     }
   }
 

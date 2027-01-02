@@ -135,6 +135,10 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       repaired,
       serviceOnly,
       gatewayOnly,
+      count,
+      limit,
+      provider,
+      estimate,
       source,
       service,
       channel,
@@ -230,6 +234,13 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
           repaired: Number(repaired ?? 0),
           serviceOnly: Number(serviceOnly ?? 0),
           gatewayOnly: Number(gatewayOnly ?? 0)
+        }),
+      kind === 'admin.emails_count_high' &&
+        t('emailsCountHigh', {
+          count: Number(count ?? 0),
+          limit: Number(limit ?? 0),
+          provider: String(provider ?? ''),
+          estimate: Number(estimate ?? 0)
         }),
       kind === 'post.awaits_review' && reminder === 'true' && t('stillWaits'),
       kind === 'post.awaits_review' &&

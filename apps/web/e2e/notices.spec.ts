@@ -65,6 +65,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByText(uk)).toBeVisible()
       await expect(page.getByText(en)).toBeVisible()
       await noOverflow(page)
+      // The box "Also by email" is filled in from the switch of the emails to every user, which is off at first (I-253)
+      await expect(page.getByTestId('email-also-box')).toBeVisible()
+      await expect(page.getByTestId('email-also-box').getByRole('checkbox')).not.toBeChecked()
       await page.getByRole('button', { name: /^(Надіслати|Send to)/ }).click()
 
       await expect(page.getByRole('status')).toContainText(text.sent)
@@ -76,6 +79,32 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(item).toContainText(language === 'uk' ? uk : en)
       await expect(item).not.toContainText(language === 'uk' ? en : uk)
       await noOverflow(person)
+    })
+
+    test('switches the emails to every user on and off again on the page Emails, which the API holds and the audit log records (I-253)', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['emails.view', 'emails.manage', 'audit.view'])
+      await page.goto(`/${language}/admin/emails`)
+      const box = page.getByTestId('email-group-everyone').getByRole('switch')
+      const enabledOf = async (): Promise<boolean | null | undefined> =>
+        (
+          (await (await page.request.get('/api/admin/emails/kinds')).json()) as {
+            groups: { group: string; enabled: boolean | null }[]
+          }
+        ).groups.find(({ group }) => group === 'everyone')?.enabled
+
+      await box.click()
+      await expect(box).toBeChecked()
+      expect(await enabledOf()).toBe(true)
+
+      await box.click()
+      await expect(box).not.toBeChecked()
+      expect(await enabledOf()).toBe(false)
+      const audit = await page.request.post('/api/admin/audit/search', {
+        data: { action: 'email_switch.set', target: 'everyone' }
+      })
+      expect(((await audit.json()) as { entries: unknown[] }).entries.length).toBeGreaterThanOrEqual(2)
     })
 
     test('is closed to an admin without notices.send', async ({ page }) => {

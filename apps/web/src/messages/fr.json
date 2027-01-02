@@ -302,7 +302,7 @@
     "emails": "E-mails",
     "emailsPage": {
       "title": "E-mails",
-      "lead": "Les e-mails envoyés par le service, les plus récents d’abord, et ce qu’il en est advenu : remis, rejetés ou signalés comme indésirables. Le journal ne contient ni adresse ni texte."
+      "lead": "Les e-mails du service : quels types partent, combien sont partis dans le mois et ce qu’ils coûtent, et le journal de ce qui a été envoyé avec rebonds et plaintes. Le journal ne contient ni adresse ni texte."
     },
     "analytics": "Statistiques d’audience",
     "analyticsPage": {
@@ -1204,6 +1204,10 @@
       "site_not_answering": {
         "name": "Le site ne répond pas (contrôle extérieur)",
         "tells": "Le contrôle de GitHub, qui fonctionne même serveur éteint, constate que le site ne répond pas ; et quand il répond de nouveau."
+      },
+      "emails_count_high": {
+        "name": "Les e-mails d’un mois au-delà du nombre fixé",
+        "tells": "Le nombre d’e-mails remis au prestataire a dépassé celui qu’un admin a fixé ; une fois par mois."
       }
     }
   },
@@ -4089,7 +4093,8 @@
         "service_key_spent": "Une clé du service a atteint son plafond",
         "alarm_ended": "Une alarme du service est terminée",
         "bot_awaits_library_review": "Un bot attend votre relecture avant la bibliothèque de bots",
-        "placed_bot_changed": "Un bot que vous avez mis en avant ou placé sur la page d’accueil a été modifié"
+        "placed_bot_changed": "Un bot que vous avez mis en avant ou placé sur la page d’accueil a été modifié",
+        "emails_count_high": "Les e-mails de ce mois ont dépassé le nombre fixé"
       }
     },
     "ended": {
@@ -4207,7 +4212,8 @@
       "changeCard": "Changer de carte",
       "openBilling": "Formule et paiements",
       "withDiscount": "Remise {code} appliquée."
-    }
+    },
+    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars."
   },
   "NotificationSettings": {
     "title": "Paramètres des notifications",
@@ -4237,7 +4243,8 @@
       "title": "Bots partagés avec vous",
       "lead": "Ce qui tourne mal avec un bot est dit à son propriétaire. En tant qu’éditeur ou gestionnaire, vous pouvez l’apprendre aussi pour un bot partagé avec vous, par les canaux choisis plus haut. C’est désactivé au départ.",
       "troubleOn": "Me dire ce qui tourne mal avec {bot}"
-    }
+    },
+    "emailOff": "Le service n’envoie pas cet e-mail pour l’instant, quel que soit votre choix ici."
   },
   "AdminNotices": {
     "writeTitle": "Rédiger l’avis",
@@ -6937,5 +6944,80 @@
     "save": "Enregistrer le choix",
     "saving": "Enregistrement…",
     "saved": "Enregistré. Ce que vous avez laissé de côté est en pause et revient quand votre offre le permet."
+  },
+  "AdminEmailAlso": {
+    "legend": "Les e-mails de cet envoi",
+    "label": "Aussi par e-mail",
+    "facts": "Il touche jusqu’à {reach, plural, one {# personne} other {# personnes}}. Ce mois-ci, {sent, plural, one {# e-mail a été remis} other {# e-mails ont été remis}} à {provider}.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : aucun ne part, quoi que dise la case.",
+    "goes": "L’e-mail part à chaque personne qui ne l’a pas désactivé, en plus de la notification sur le site.",
+    "stays": "Seulement la notification sur le site ; aucun e-mail n’est envoyé pour cela.",
+    "confirm": "Je confirme que {count, plural, one {# e-mail peut partir} other {# e-mails peuvent partir}}"
+  },
+  "AdminEmailCount": {
+    "title": "Les e-mails du mois",
+    "lead": "Ce qui a été remis au prestataire ({provider}) ce mois-ci et les douze précédents, par type, avec ce qui a rebondi ou fait l’objet d’une plainte. C’est conservé en sommes par jour sans aucune personne, donc aucun nettoyage du journal ne le réduit.",
+    "notSent": "Le service ne fait que journaliser ses e-mails tant qu’il n’a pas d’expéditeur : rien n’est encore compté.",
+    "codesCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs via SES, et comptés d’après les événements de SES (sous le type « codes »).",
+    "codesNotCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs avec l’expéditeur propre de Cognito, gratuit : ils ne sont pas dans le compte.",
+    "price": "Prix de 1 000 e-mails",
+    "priceValue": "{price} pour 1 000 e-mails",
+    "warnAt": "Les admins sont prévenus à",
+    "thisMonth": "Ce mois-ci",
+    "thisMonthValue": "{sent, plural, one {# e-mail} other {# e-mails}}, environ {estimate}",
+    "noneYet": "Aucun e-mail pour l’instant",
+    "none": "Aucun e-mail n’a encore été compté.",
+    "months": "E-mails par mois et par prestataire",
+    "kinds": "E-mails du mois par type",
+    "byKind": "{month} par type ({provider})",
+    "columns": {
+      "month": "Mois",
+      "provider": "Prestataire",
+      "kind": "Type",
+      "sent": "Remis au prestataire",
+      "bounced": "Rebonds",
+      "complained": "Plaintes",
+      "estimate": "Estimation"
+    }
+  },
+  "AdminEmailSwitches": {
+    "title": "Quels e-mails le service envoie",
+    "lead": "Un type désactivé n’est envoyé à personne, quel que soit le choix d’une personne ; la notification sur le site reste telle quelle. Un type activé suit toujours le choix de chaque personne.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : ces interrupteurs valent dès le jour où il le fera.",
+    "alwaysSent": "Toujours envoyé",
+    "on": "Activé",
+    "off": "Désactivé",
+    "kindsOf": "{count, plural, one {# type} other {# types}}",
+    "groups": {
+      "everyone": {
+        "name": "À tous les utilisateurs",
+        "tells": "Une maintenance, une nouvelle version d’un texte juridique, un avis d’un admin. Un événement envoie autant d’e-mails qu’il y a d’utilisateurs, donc ils sont d’abord désactivés. Un envoi isolé peut différer de cet interrupteur par sa case « Aussi par e-mail »."
+      },
+      "one": {
+        "name": "À une personne",
+        "tells": "Une exécution, une clé, une source, une invitation, une offre, une réponse du support et le reste qui concerne une personne."
+      },
+      "always": {
+        "name": "Toujours envoyé",
+        "tells": "Les codes des comptes, les événements de sécurité, un compte bloqué, l’effacement d’un compte, l’approbation depuis la liste d’attente, ainsi qu’un paiement échoué et une offre terminée."
+      }
+    },
+    "others": {
+      "approval": "L’approbation depuis la liste d’attente",
+      "bot-invitation": "Une invitation à un bot",
+      "codes": "Les codes des comptes (envoyés par le groupe d’utilisateurs)"
+    },
+    "settingsTitle": "Le compte et son avertissement",
+    "settingsLead": "Le prix et le nombre servent à l’estimation et à l’avertissement qui va une fois par mois à la cloche et au chat d’alarme.",
+    "price": "Prix de 1 000 e-mails, en dollars américains",
+    "priceHint": "Au plus quatre décimales, jusqu’à {largest}. Amazon SES demande 0,10 à l’usage.",
+    "priceError": "Saisissez un prix d’au plus quatre décimales.",
+    "warnAt": "Prévenir les admins quand un mois dépasse",
+    "warnAtHint": "Un nombre d’e-mails ; l’avertissement vient une fois par mois.",
+    "warnAtError": "Saisissez un nombre entier d’au moins 1.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "codesBySes": "Le groupe d’utilisateurs envoie les codes via SES",
+    "codesBySesHint": "Cochez dès que l’expéditeur du groupe est SES (guide d’identité, étape 11) : les codes sont alors comptés d’après les événements de SES."
   }
 }

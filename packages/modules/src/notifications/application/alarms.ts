@@ -48,6 +48,13 @@ const ALARMS: Partial<Record<NotificationKind, Alarm>> = {
     words: ({ repaired, serviceOnly, gatewayOnly }) =>
       `The daily comparison with the payment gateway: ${String(repaired)} subscriptions brought to its state, ${String(serviceOnly)} known to the service only, ${String(gatewayOnly)} known to the gateway only.`
   },
+  [NOTIFICATION_KIND.EmailsCountHigh]: {
+    kind: 'emails_count_high',
+    circle: CIRCLE.yellow,
+    subject: '✉️',
+    words: ({ count, limit, provider }) =>
+      `The emails of this month passed ${String(limit)}: ${String(count)} were given to ${String(provider)}.`
+  },
   [NOTIFICATION_KIND.FreeTierNearLimit]: {
     kind: 'free_tier_near_limit',
     circle: CIRCLE.yellow,

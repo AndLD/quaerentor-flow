@@ -81,6 +81,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Subskrypcje porównano z bramką płatności',
   [K.RolesChanged]: 'Rola w panelu administratora została nadana lub odebrana',
   [K.EmailBouncesRising]: 'Rośnie liczba odrzuconych e-maili',
+  [K.EmailsCountHigh]: 'E-maili w tym miesiącu jest więcej niż ustawiona liczba',
   [K.BackupFailed]: 'Kopia zapasowa się nie udała',
   [K.DomainEnding]: 'Domena zbliża się do końca ważności',
   [K.Deployed]: 'Wdrożono nową wersję',

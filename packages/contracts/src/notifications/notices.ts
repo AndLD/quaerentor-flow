@@ -17,7 +17,9 @@ export const sendNoticeSchema = z.strictObject({
   ru: noticeTextSchema.optional(),
   fr: noticeTextSchema.optional(),
   de: noticeTextSchema.optional(),
-  pl: noticeTextSchema.optional()
+  pl: noticeTextSchema.optional(),
+  /** The box "Also by email" (I-253): none follows the switch of the emails to every user; true sends the emails of this notice, false sends none. */
+  alsoByEmail: z.boolean().optional()
 })
 export type SendNotice = z.infer<typeof sendNoticeSchema>
 
