@@ -6517,6 +6517,11 @@
         "name": "What stays active",
         "text": "Choose which bots, topics and guests stay active when your plan is smaller",
         "words": "smaller plan trial ended paused limits downgrade keep"
+      },
+      "admin-billing": {
+        "name": "Billing",
+        "text": "The subscriptions and the payments of the users, with the totals of the live mode",
+        "words": "billing subscriptions payments totals income paying users renewal failed refund dispute discount promo gateway compare live test"
       }
     }
   },

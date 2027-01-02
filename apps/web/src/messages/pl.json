@@ -6517,6 +6517,11 @@
         "name": "Co pozostaje aktywne",
         "text": "Wybierz, które boty, tematy i goście pozostają aktywni, gdy plan jest mniejszy",
         "words": "mniejszy plan okres próbny zakończony wstrzymane limity obniżka zachowaj"
+      },
+      "admin-billing": {
+        "name": "Rozliczenia",
+        "text": "Subskrypcje i płatności użytkowników, z sumami trybu rzeczywistego",
+        "words": "rozliczenia subskrypcje płatności sumy dochód płacący odnowienie nieudane zwrot spór rabat kod promocyjny bramka porównanie rzeczywisty testowy"
       }
     }
   },

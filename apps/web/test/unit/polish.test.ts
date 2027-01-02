@@ -23,6 +23,8 @@ const polish = flat(written.pl)
 
 /** Texts that Polish writes as English does: names, units and words that both languages share. */
 const SAME_AS_ENGLISH = new Set([
+  'AdminBilling.columns.plan',
+  'AdminBilling.planLabel',
   'Finder.entries.cabinet-settings-telegram.name',
   'Finder.entries.cabinet-bot-channels-digest.name',
   'Finder.entries.cabinet-bot-post.name',

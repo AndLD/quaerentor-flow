@@ -4030,7 +4030,7 @@
         "terms_change_cancelled": "Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé",
         "problem_replied": "Il y a une réponse à votre problème",
         "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
-        "payment_failed": "Un paiement de votre formule a échoué : changez de carte",
+        "payment_failed": "Un paiement de votre formule a échoué : changez de carte",
         "plan_renewed": "Votre formule est renouvelée",
         "plan_ended": "Votre formule payante est terminée",
         "trial_ending": "Votre essai de Pro se termine dans 3 jours",
@@ -4195,7 +4195,7 @@
     "planChoiceLine": "Mis en pause par l’offre — bots : {bots}, sujets : {topics}, éléments fixes : {items}",
     "openPlanChoice": "Choisir ce qui reste actif",
     "billing": {
-      "paymentFailed": "{plan} : la passerelle de paiement réessaie, et votre formule est conservée en attendant.",
+      "paymentFailed": "{plan} : la passerelle de paiement réessaie, et votre formule est conservée en attendant.",
       "renewedUntil": "{plan} est payée jusqu’au {time}.",
       "ended": {
         "payment_failed": "Le renouvellement n’a pas abouti après toutes les tentatives.",
@@ -6517,6 +6517,11 @@
         "name": "Ce qui reste actif",
         "text": "Choisissez les bots, sujets et invités qui restent actifs quand votre offre est plus petite",
         "words": "offre plus petite essai terminé pause limites rétrograder garder"
+      },
+      "admin-billing": {
+        "name": "Facturation",
+        "text": "Les abonnements et les paiements des utilisateurs, avec les totaux du mode réel",
+        "words": "facturation abonnements paiements totaux revenu payants renouvellement échoué remboursement litige remise code promo passerelle comparer réel test"
       }
     }
   },
@@ -6698,15 +6703,15 @@
   },
   "AdminBilling": {
     "title": "Facturation des utilisateurs",
-    "lead": "Les abonnements et les paiements des utilisateurs, pour les aider. Lecture seule : le service ne garde aucune carte, et aucune clé de la passerelle n’est affichée.",
+    "lead": "Les abonnements et les paiements des utilisateurs, pour les aider. Lecture seule : le service ne garde aucune carte, et aucune clé de la passerelle n’est affichée.",
     "modeLabel": "Mode des paiements",
     "modes": {
       "live": "Réel",
       "test": "Test"
     },
     "modeNote": {
-      "live": "Paiements réels : de l’argent réel, encaissé par la passerelle de paiement.",
-      "test": "Paiements de test : les essais d’un admin en mode test de la passerelle, sans argent réel, comptés nulle part."
+      "live": "Paiements réels : de l’argent réel, encaissé par la passerelle de paiement.",
+      "test": "Paiements de test : les essais d’un admin en mode test de la passerelle, sans argent réel, comptés nulle part."
     },
     "stateLabel": "État",
     "anyState": "Tout état",
@@ -6749,7 +6754,7 @@
       "duplicate": "Un second paiement pour le compte"
     },
     "user": {
-      "lead": "Formule actuelle : {plan}. Le réel et le test sont séparés.",
+      "lead": "Formule actuelle : {plan}. Le réel et le test sont séparés.",
       "noSubscriptions": "Aucun abonnement dans ce mode.",
       "subscriptions": "Abonnements, {mode}",
       "events": "Événements de la passerelle, {mode}"
@@ -6796,7 +6801,7 @@
     "endsOn": "Se termine le {day}",
     "totals": {
       "title": "Totaux du mode réel",
-      "lead": "Paiements réels seulement : un paiement de test, une formule donnée par un admin et un essai ne comptent nulle part.",
+      "lead": "Paiements réels seulement : un paiement de test, une formule donnée par un admin et un essai ne comptent nulle part.",
       "payingUsers": {
         "name": "Utilisateurs qui paient",
         "counts": "Utilisateurs qui ont une formule par un abonnement réel, y compris celui qui se termine, puisqu’il est payé jusqu’à la fin de sa période."
@@ -6835,9 +6840,9 @@
       "atTheGateway": "Le montant est celui que la passerelle dit avoir prélevé. Quand un événement ne le dit pas, la liste indique qu’il est inconnu."
     },
     "discount": {
-      "percent": "Remise {code} : −{value} %",
-      "amount": "Remise {code} : −{value}",
-      "freeMonths": "Remise {code} : {value, plural, one {# mois offert} other {# mois offerts}}",
+      "percent": "Remise {code} : −{value} %",
+      "amount": "Remise {code} : −{value}",
+      "freeMonths": "Remise {code} : {value, plural, one {# mois offert} other {# mois offerts}}",
       "left": "{count, plural, one {pour # paiement de plus} other {pour # paiements de plus}}"
     },
     "comparison": {
@@ -6845,7 +6850,7 @@
       "lead": "Lit maintenant les abonnements de cet utilisateur auprès de la passerelle de paiement, comme la comparaison quotidienne, et met le service dans l’état de la passerelle. Ce que la passerelle ne renseigne pas reste comme il était.",
       "run": "Comparer maintenant",
       "running": "Comparaison…",
-      "report": "Lus : {checked} · mis à l’état de la passerelle : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly} · sans réponse : {unreached}"
+      "report": "Lus : {checked} · mis à l’état de la passerelle : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly} · sans réponse : {unreached}"
     }
   },
   "AdminPromoCodes": {
