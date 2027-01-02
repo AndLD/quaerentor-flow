@@ -23,7 +23,7 @@ const body = {
   context: { page: '/app', browser: '', botId: null, runId: null }
 } as never
 
-const statusOf = async (call: () => Promise<unknown>): Promise<{ status: number; code?: unknown }> => {
+const statusOf = async (call: () => unknown): Promise<{ status: number; code?: unknown }> => {
   try {
     await call()
   } catch (error) {
