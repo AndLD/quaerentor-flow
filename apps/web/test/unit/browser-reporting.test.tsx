@@ -92,6 +92,13 @@ describe('the reports of the website’s pages (task 18.7)', () => {
     expect(sent.join('\n')).toContain('nobody caught it')
   })
 
+  it('start once, however many times the page asks', () => {
+    const second = startBrowserReporting({ dsn: DSN, version: '0.3.1', transport })
+
+    expect(second).not.toThrow()
+    reportFromBrowser(errorOf(`${ORIGIN}/_next/static/chunks/c.js`, 'still reporting'))
+  })
+
   it('start once the page shows, for the address the component is given, and stop when the page goes away', () => {
     stop()
     const { container, unmount } = render(<ErrorReporting dsn={DSN} version="0.3.1" />)

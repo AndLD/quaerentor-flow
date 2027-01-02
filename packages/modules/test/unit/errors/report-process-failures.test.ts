@@ -48,6 +48,27 @@ describe('the reports of a process that fails', () => {
   })
 })
 
+describe('the process that ends', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('ends with the code 1 by Node.js’ own exit when no other is given', async () => {
+    let handler: ((error: unknown) => void) | undefined
+    jest.spyOn(process, 'on').mockImplementation(((event: string, listener: (error: unknown) => void) => {
+      if (event === 'uncaughtException') handler = listener
+      return process
+    }) as typeof process.on)
+    const exit = jest.spyOn(process, 'exit').mockImplementation((() => undefined) as typeof process.exit)
+
+    reportProcessFailures(NO_ERROR_REPORTER, logger)
+    handler?.(new Error('nobody caught it'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(exit).toHaveBeenCalledWith(1)
+  })
+})
+
 describe('the settings of the reports', () => {
   const schema = z.object(errorReportingEnvironment)
 

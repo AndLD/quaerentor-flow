@@ -210,3 +210,67 @@ describe('what the review of the cleaning found (task 18.7)', () => {
     expect(reportEnvironment(undefined)).toBe('development')
   })
 })
+
+describe('the shapes of events and errors that a report meets (task 18.7)', () => {
+  it('keeps every field that is allowed when it is there, and invents none when it is not', () => {
+    const full = {
+      event_id: 'e',
+      timestamp: 1,
+      platform: 'node',
+      level: 'error',
+      release: '1',
+      environment: 'production',
+      sdk: { name: 'sdk' },
+      tags: { correlation_id: 'c' },
+      exception: {
+        values: [
+          {
+            type: 'Error',
+            value: 'v',
+            stacktrace: {
+              frames: [{ filename: 'a.js', function: 'f', module: 'm', lineno: 1, colno: 2, in_app: true }]
+            }
+          }
+        ]
+      }
+    }
+
+    expect(reducedEvent(full)).toEqual(full)
+    expect(reducedEvent({})).toEqual({ tags: {} })
+    expect(reducedEvent({ exception: { values: [{}, { stacktrace: { frames: [{}] } }] } })).toEqual({
+      tags: {},
+      exception: { values: [{}, { stacktrace: { frames: [{}] } }] }
+    })
+  })
+
+  it('reads the stack of Firefox and Safari, and an error that has no stack', () => {
+    const browser = new Error('x')
+    browser.stack = 'run@https://site.example/_next/a.js:10:20\nnoise line'
+    expect(errorForReport(browser).stack).toBe('Error: x\nrun@https://site.example/_next/a.js:10:20')
+
+    const bare = new Error('y')
+    delete bare.stack
+    expect(errorForReport(bare).stack).toBe('Error: y')
+  })
+
+  it('tells a store error by its code alone when it names no query, and by its query alone when it has no code', () => {
+    const named = (message: string, code?: string): Error => {
+      const error = Object.assign(new Error(message), code === undefined ? {} : { code })
+      error.name = 'PrismaClientInitializationError'
+      return error
+    }
+
+    expect(errorForReport(named('cannot reach the store at postgres://u:p@h/db', 'P1001')).message).toBe(
+      'PrismaClientInitializationError (P1001)'
+    )
+    expect(errorForReport(named('Invalid `prisma.user.findMany()` invocation')).message).toBe(
+      'PrismaClientInitializationError at prisma.user.findMany'
+    )
+  })
+
+  it('takes the name of an error that has none', () => {
+    const error = new Error('z')
+    error.name = ''
+    expect(errorForReport(error).name).toBe('Error')
+  })
+})

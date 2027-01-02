@@ -64,4 +64,31 @@ describe('the reports of the website’s server (task 18.7)', () => {
     )
     expect(readWebEnvironment({ SENTRY_DSN: DSN }).SENTRY_DSN).toBe(DSN)
   })
+
+  it('never let a failure of its own reach the caller, and flush with nothing to send', async () => {
+    const reporter = new WebServerErrorReporter({ dsn: DSN, version: '0.3.1', transport })
+    Object.assign(reporter, {
+      client: {
+        captureException: () => {
+          throw new Error('the client broke')
+        },
+        flush: () => Promise.reject(new Error('the client broke'))
+      }
+    })
+
+    expect(reporter.report(new Error('x'), 'request', 'req-1')).toBeNull()
+    await expect(reporter.flush()).resolves.toBeUndefined()
+  })
+
+  it('make the server’s reporter once from the settings, with Sentry’s own way of sending when none is given', async () => {
+    process.env['SENTRY_DSN'] = DSN
+    try {
+      jest.resetModules()
+      const { webServerReporter: made } = await import('../../src/lib/errors/server-reporter')
+      expect(made()?.constructor.name).toBe('WebServerErrorReporter')
+      expect(made()).toBe(made())
+    } finally {
+      delete process.env['SENTRY_DSN']
+    }
+  })
 })
