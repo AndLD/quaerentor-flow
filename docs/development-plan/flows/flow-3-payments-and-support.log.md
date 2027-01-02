@@ -339,3 +339,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **17.14** is built on the local branch of 17.15 and committed (#954, a draft with an empty claim); it pushes after #953, beside 17.8. The edge needed no change, and nothing is done by hand on the server
 - **What only the owner can do:** make the webhook endpoint of the gateway's test store and put its secret into their own file (section 6 of `docs/operations/payments.md` on that branch), since the command prints the secret
 - **If it is not done by the cut,** `0.3.0` is deployed with no store set: the prices are shown, buying is closed, and the page of test payments says that there is no store. The two names are sent later and the workflow Deploy is run once more for the same version · **Decided by:** orchestrator
+
+### 2027-01-02 02:27 — step 3 ended: partial
+- **Unit:** 17.15, the page of test payments in the gateway's test store
+- **PRs:** #953 (82b619e2), merged at 02:24 with 21 checks green, its tree equal to its branch's
+- **Decisions of the worker (D1):** the uses of a promo code count in the live mode only, so a test payment takes no use; opening the test store's customer page is audited
+- **For the cut:** the migration `20270119120000_test_payments` is the newest that the API requires: it adds `users.plan_without_tests` and puts `billing.test` in the super-admin role. The API refuses to start when one value of a store's pair is set without the other
+- **Not verified:** a payment in the gateway's test store, which is the owner's on production after the release; the prefix of a live key
+- **Next:** 17.8 and 17.14 take `develop` in and push, two at once at most; then the cut
