@@ -398,7 +398,7 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
       return found
     }
     const clock: Clock = { now: () => at }
-    const sender: EmailSender = { delivers: true, send: () => Promise.resolve({ messageId: null }) }
+    const sender: EmailSender = { provider: 'ses', delivers: true, send: () => Promise.resolve({ messageId: null }) }
     const notifier = {} as Notifier
     const queue = {} as JobQueue
 

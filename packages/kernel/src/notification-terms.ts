@@ -101,6 +101,8 @@ export const NOTIFICATION_KIND = {
   /** The daily comparison of the subscriptions with the gateway's brought some to its state, or found one that only one side knows (task 17.12). */
   SubscriptionsRepaired: 'admin.subscriptions_repaired',
   EmailBouncesRising: 'admin.email_bounces',
+  /** The emails of a month passed the number an admin set: the count, the provider and the cost are the parameters (I-253). */
+  EmailsCountHigh: 'admin.emails_count_high',
   BackupFailed: 'admin.backup_failed',
   DomainEnding: 'admin.domain_ending',
   Deployed: 'admin.deployed',
@@ -219,6 +221,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.RolesChanged]: G.Admin,
   [K.SubscriptionsRepaired]: G.Admin,
   [K.EmailBouncesRising]: G.Admin,
+  [K.EmailsCountHigh]: G.Admin,
   [K.BackupFailed]: G.Admin,
   [K.DomainEnding]: G.Admin,
   [K.Deployed]: G.Admin,

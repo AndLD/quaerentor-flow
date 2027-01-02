@@ -116,6 +116,9 @@ export const AUDIT_ACTION = {
   FetcherReads: 'fetcher.reads',
   /** A kind of message of the alarm chat was switched on or off (I-245). */
   AlarmSwitchSet: 'alarm_switch.set',
+  /** The switch of the emails to every user, or to one person, was set; and the price, the warning of the count or the provider of the codes (I-253). */
+  EmailSwitchSet: 'email_switch.set',
+  EmailSettingsSet: 'email_settings.set',
   /** A plan's name or visibility was changed (task 17.2). */
   PlanChange: 'plan.change',
   /** The order of the plans was changed (task 17.2). */
@@ -190,6 +193,9 @@ export const AUDIT_TARGET = {
   FetchingServer: 'fetching_server',
   /** A kind of message of the alarm chat, by its name (I-245). */
   AlarmSwitch: 'alarm_switch',
+  /** A group of the kinds of email (`everyone` or `one`), and the settings of the emails as a whole (I-253). */
+  EmailSwitch: 'email_switch',
+  EmailSettings: 'email_settings',
   /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
   Plan: 'plan',
   /** The switch of buying, one for the service (task 17.3). */

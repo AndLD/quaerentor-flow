@@ -8,10 +8,12 @@ import {
   NOTIFICATION_CHANNEL,
   type NotificationKind
 } from '@quaerentor/kernel'
+import type { EmailCounts } from './email-counts.js'
 import type { EmailLog } from './email-log.js'
 import type { EmailRecipients } from './email-recipients.js'
 import { renderEmail } from './email-render.js'
 import { emailLanguageOf } from './email-titles.js'
+import type { EmailSwitches } from './email-switches.js'
 import type { WhoWants } from './notification-choices.js'
 import type { UnsubscribeLinks } from './unsubscribe-links.js'
 
@@ -25,6 +27,8 @@ export class NotificationEmails {
     private readonly log: EmailLog,
     private readonly links: UnsubscribeLinks,
     private readonly whoWants: WhoWants,
+    private readonly switches: Pick<EmailSwitches, 'allows'>,
+    private readonly counts: Pick<EmailCounts, 'sent'>,
     private readonly siteUrl: string,
     private readonly logger: Logger
   ) {}
@@ -35,7 +39,9 @@ export class NotificationEmails {
    * job is done, and a failure of the log does not send a second email. When the sender's answer is lost on the way, a second email is possible
    * and accepted.
    */
-  async send({ userId, template, params }: EmailJob): Promise<void> {
+  async send({ userId, template, params, byEmail }: EmailJob): Promise<void> {
+    // The admins' switch of the kind's group, and the box of the sending that made the job: a kind that is off is sent to nobody, whatever a person chose
+    if (!(await this.switches.allows(template, byEmail))) return
     const isNotification = template !== EMAIL_TEMPLATE.Approval
     if (isNotification && (await this.whoWants([userId], template, NOTIFICATION_CHANNEL.Email)).length === 0) return
     const recipient = await this.recipients.find(userId)
@@ -61,6 +67,8 @@ export class NotificationEmails {
       this.logger.info({ template }, 'an email was not sent: the service has no sender yet')
       return
     }
+    // The count takes what the provider took, whatever becomes of the log; it never throws
+    await this.counts.sent(template)
     try {
       await this.log.record(userId, template, messageId)
     } catch (error) {

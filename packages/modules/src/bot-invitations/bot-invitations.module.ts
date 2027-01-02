@@ -7,7 +7,13 @@ import { BOT_GUESTS, BOTS, type BotGuests, type Bots, BotsModule } from '../bots
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
-import { createEmailLog, EMAIL_SENDER, EMAIL_SITE_URL } from '../notifications/index.js'
+import {
+  createEmailCounts,
+  createEmailLog,
+  createEmailSwitches,
+  EMAIL_SENDER,
+  EMAIL_SITE_URL
+} from '../notifications/index.js'
 import { BOT_HANDOVER, BotHandover } from './application/bot-handover.js'
 import { BOT_INVITATIONS, BotInvitations } from './application/bot-invitations.js'
 import { BotGifts, ManagerNotices } from './application/manager-notices.js'
@@ -125,15 +131,19 @@ const giftsProvider = {
         sender: EmailSender,
         clock: Clock,
         log: Logger
-      ): InvitationMails =>
-        new InvitationMails(
+      ): InvitationMails => {
+        const switches = createEmailSwitches(database, clock)
+        return new InvitationMails(
           new PrismaInvitationStore(database),
           links,
           notifier,
           sender,
           createEmailLog(database, clock),
+          switches,
+          createEmailCounts(database, switches, notifier, clock, log, sender),
           log
-        ),
+        )
+      },
       inject: [DATABASE, INVITATION_LINKS, NOTIFIER, EMAIL_SENDER, CLOCK, LOGGER]
     },
     {

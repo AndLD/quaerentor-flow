@@ -80,6 +80,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Les abonnements ont été comparés à la passerelle de paiement',
   [K.RolesChanged]: 'Un rôle de l’espace d’administration a été donné ou retiré',
   [K.EmailBouncesRising]: 'Les rebonds d’e-mails augmentent',
+  [K.EmailsCountHigh]: 'Les e-mails de ce mois ont dépassé le nombre fixé',
   [K.BackupFailed]: 'Une sauvegarde a échoué',
   [K.DomainEnding]: 'Le domaine arrive à échéance',
   [K.Deployed]: 'Une nouvelle version est déployée',

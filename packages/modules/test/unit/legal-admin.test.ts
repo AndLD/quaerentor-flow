@@ -45,7 +45,9 @@ const setup = (): Setup => {
     new LegalVersionBook(new MemoryLegalVersions(), clock),
     {
       acceptedCounts: () => Promise.resolve(new Map([[acceptanceKey('terms', LEGAL_VERSIONS.terms), 4]])),
-      activeUsers: () => Promise.resolve(6)
+      activeUsers: () => Promise.resolve(6),
+      rememberEmailChoice: () => Promise.resolve(),
+      emailChoiceOf: () => Promise.resolve(null)
     },
     clock,
     new LegalChangeNotices(notices, logger)

@@ -273,7 +273,7 @@ export class Notifications implements Notifier {
     }
   }
 
-  private async store(everyone: readonly string[], { kind, params, key }: Notice): Promise<void> {
+  private async store(everyone: readonly string[], { kind, params, key, email }: Notice): Promise<void> {
     // Those who switched this kind off for the website are not told in it
     const recipients = await this.whoWants(everyone, kind, NOTIFICATION_CHANNEL.App)
     const at = this.clock.now()
@@ -296,7 +296,12 @@ export class Notifications implements Notifier {
     if (!isEmailedApart(kind)) {
       await Promise.all(
         everyone.map((userId) =>
-          this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+          this.mail(userId, {
+            kind,
+            ...(params && { params }),
+            key: key ?? this.newId(),
+            ...(email !== undefined && { email })
+          }).catch((error: unknown) => {
             this.log.warn({ error, kind }, 'an email was not handed on')
           })
         )

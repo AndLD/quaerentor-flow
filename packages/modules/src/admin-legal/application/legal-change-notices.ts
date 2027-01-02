@@ -36,23 +36,24 @@ export class LegalChangeNotices {
   ) {}
 
   /** Every active account is told, once, by the channels it chose: the page, the summary of the changes and the time the version takes effect. */
-  published(document: LegalDocument, entry: PublishedLegalVersion): Promise<boolean> {
-    return this.tell(NOTIFICATION_KIND.TermsChanged, 'published', document, entry)
+  published(document: LegalDocument, entry: PublishedLegalVersion, email?: boolean): Promise<boolean> {
+    return this.tell(NOTIFICATION_KIND.TermsChanged, 'published', document, entry, email)
   }
 
   /** Every active account is told that the version is cancelled and the texts in force stay. */
-  cancelled(document: LegalDocument, entry: PublishedLegalVersion): Promise<boolean> {
-    return this.tell(NOTIFICATION_KIND.TermsChangeCancelled, 'cancelled', document, entry)
+  cancelled(document: LegalDocument, entry: PublishedLegalVersion, email?: boolean): Promise<boolean> {
+    return this.tell(NOTIFICATION_KIND.TermsChangeCancelled, 'cancelled', document, entry, email)
   }
 
   private async tell(
     kind: NotificationKind,
     stage: string,
     document: LegalDocument,
-    entry: PublishedLegalVersion
+    entry: PublishedLegalVersion,
+    email?: boolean
   ): Promise<boolean> {
     try {
-      await this.notices.tellAll(kind, paramsOf(document, entry), keyOf(stage, document, entry))
+      await this.notices.tellAll(kind, paramsOf(document, entry), keyOf(stage, document, entry), email)
       return true
     } catch (error) {
       this.logger.error({ error: String(error), kind, document }, 'The users could not be told of the legal version')

@@ -8,6 +8,11 @@ export interface Notice {
   readonly params?: NoticeParams
   /** Names the event, so that the same event told again adds nothing; a notice without one is new each time. */
   readonly key?: string
+  /**
+   * What one sending chose of its email (I-253): true sends the email whatever the switch of its group says, false sends none, and none of it follows
+   * the switch. Only a sending to every user has it, from the box "Also by email" of its form.
+   */
+  readonly email?: boolean
 }
 
 /** How an event becomes a notification (record 0002). Neither call fails the work that raised the event. */

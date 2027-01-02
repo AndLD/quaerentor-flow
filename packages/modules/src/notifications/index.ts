@@ -20,7 +20,9 @@ export { emailEventsOf, type EmailEventsSettings } from './infrastructure/email-
 export { emailLanguageOf, titleOf, type EmailLanguage } from './application/email-titles.js'
 export { SERVICE_NAME } from './application/email-render.js'
 export { EmailLog } from './application/email-log.js'
-export { createEmailLog } from './email-services.js'
+export { EMAIL_COUNTS, type EmailCounts } from './application/email-counts.js'
+export { EMAIL_SWITCHES, type EmailSwitches } from './application/email-switches.js'
+export { createEmailCounts, createEmailLog, createEmailSwitches } from './email-services.js'
 export {
   ALARM_SWITCHES,
   AlarmSwitches,

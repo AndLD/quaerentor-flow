@@ -12,7 +12,7 @@ import { EmailConsumer } from '../../src/notifications/interfaces/email.consumer
 import { BullMqJobQueue } from '../../src/queue/index.js'
 import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
-import { MemoryEmailLog, MemoryRecipients } from '../support/notifications/memory-emails.js'
+import { emailControls, MemoryEmailLog, MemoryRecipients } from '../support/notifications/memory-emails.js'
 
 const ann = '00000000-0000-4000-8000-0000000000a1'
 const SITE = 'https://news.example'
@@ -38,6 +38,7 @@ async function emailsOver(queue: BullMqJobQueue, answers: Answer[]): Promise<Set
   const log = new EmailLog(store, { now: () => new Date('2026-12-27T10:00:00Z') }, () => randomBytes(8).toString('hex'))
   const errors = jest.fn()
   const logger: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: errors }
+  const controls = emailControls(logger, { now: () => new Date('2026-12-27T10:00:00Z') })
   const sender = new SesEmailSender(
     {
       send: (command) => {
@@ -54,6 +55,8 @@ async function emailsOver(queue: BullMqJobQueue, answers: Answer[]): Promise<Set
     log,
     new UnsubscribeLinks(new SymmetricSecretCipher(randomBytes(32).toString('base64url')), SITE),
     new NotificationChoices(new MemoryChoices(), () => Promise.resolve(false), true).whoWants,
+    controls.switches,
+    controls.counts,
     SITE,
     logger
   )

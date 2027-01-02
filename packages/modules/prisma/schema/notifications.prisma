@@ -75,3 +75,37 @@ model EmailLog {
   @@index([status, at])
   @@map("email_log")
 }
+
+/// The switches and the settings of the emails (I-253); one row, with this id. With no row the emails to every user are off, those to one person on, and the rest are the defaults of the columns
+model EmailSettings {
+  id             Int      @id
+  /// The emails to every user (a maintenance, a new legal version, an admin's notice)
+  everyoneOn     Boolean  @default(false) @map("everyone_on")
+  /// The emails to one person
+  oneOn          Boolean  @default(true) @map("one_on")
+  /// The price of 1,000 emails that the estimate uses, in hundredths of a cent (US dollars times 10,000)
+  pricePer1000E4 Int      @default(1000) @map("price_per_1000_e4")
+  /// The number of emails of a month at which the admins are warned
+  warnAt         Int      @default(3000) @map("warn_at")
+  /// Whether the user pool sends the codes through SES, so that they are counted from SES's events
+  codesBySes     Boolean  @default(false) @map("codes_by_ses")
+  updatedAt      DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("email_settings")
+}
+
+/// The emails given to a provider by day and kind, and what bounced or was complained of (I-253): sums with no person in them, so that the clean-up of the log and the erasure of an account do not lower them
+model EmailCount {
+  /// The day, in UTC
+  day        DateTime @db.Date
+  provider   String
+  /// The kind of the email (the contracts' `EMAIL_KINDS`)
+  kind       String
+  sent       Int      @default(0)
+  bounced    Int      @default(0)
+  complained Int      @default(0)
+
+  @@id([day, provider, kind])
+  @@index([provider, day])
+  @@map("email_counts")
+}

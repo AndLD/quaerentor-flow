@@ -15,13 +15,18 @@ import { NOTIFICATION_CHOICES, NotificationChoices } from './application/notific
 import { NOTIFICATION_EMAILS } from './application/notification-emails.js'
 import { UNSUBSCRIBE_LINKS } from './application/unsubscribe-links.js'
 import {
+  createEmailCounts,
   createEmailEvents,
   createEmailLog,
+  createEmailSwitches,
   createNotificationEmails,
   createUnsubscribeLinks
 } from './email-services.js'
+import { EMAIL_COUNTS } from './application/email-counts.js'
+import { EMAIL_SWITCHES } from './application/email-switches.js'
 import { EmailConsumer } from './interfaces/email.consumer.js'
 import { EmailEventsController } from './interfaces/email-events.controller.js'
+import { EmailAdminController } from './interfaces/email-admin.controller.js'
 import { EmailLogController } from './interfaces/email-log.controller.js'
 import { UnsubscribeController } from './interfaces/unsubscribe.controller.js'
 import { ALARM_SWITCHES, AlarmSwitches } from './application/alarm-switches.js'
@@ -50,10 +55,12 @@ export const createNotificationChoices = (
   sender?: EmailSender
 ): NotificationChoices => {
   const access = createAccessControl(database, clock)
+  const switches = createEmailSwitches(database, clock)
   return new NotificationChoices(
     new PrismaChoiceRepository(database),
     async (userId) => (await access.permissionsOf(userId)).length > 0,
-    sender?.delivers ?? false
+    sender?.delivers ?? false,
+    () => switches.offKinds()
   )
 }
 
@@ -76,10 +83,10 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
         { userId: notification.userId, notification: notificationAnswerOf(notification) },
         { id: `notify-${notification.id}` }
       ),
-    (userId, { kind, params, key }) =>
+    (userId, { kind, params, key, email }) =>
       queue.send(
         emailQueue,
-        { userId, template: kind, params: { ...params } },
+        { userId, template: kind, params: { ...params }, ...(email !== undefined && { byEmail: email }) },
         emailSendOptions(`email-${userId}-${key}`)
       ),
     (userId, { kind, params, key }) =>
@@ -105,13 +112,33 @@ const CHAT_NOTICE_RETRY = { attempts: 4, backoffMs: 5_000 }
 
 const emailProviders = [
   { provide: EMAIL_LOG, useFactory: createEmailLog, inject: [DATABASE, CLOCK] },
+  { provide: EMAIL_SWITCHES, useFactory: createEmailSwitches, inject: [DATABASE, CLOCK] },
+  {
+    provide: EMAIL_COUNTS,
+    useFactory: createEmailCounts,
+    inject: [DATABASE, EMAIL_SWITCHES, NOTIFIER, CLOCK, LOGGER, EMAIL_SENDER]
+  },
   { provide: UNSUBSCRIBE_LINKS, useFactory: createUnsubscribeLinks, inject: [IDENTITY, EMAIL_SITE_URL] },
   {
     provide: NOTIFICATION_EMAILS,
     useFactory: createNotificationEmails,
-    inject: [DATABASE, EMAIL_SENDER, EMAIL_LOG, UNSUBSCRIBE_LINKS, NOTIFICATION_CHOICES, EMAIL_SITE_URL, LOGGER]
+    inject: [
+      DATABASE,
+      EMAIL_SENDER,
+      EMAIL_LOG,
+      UNSUBSCRIBE_LINKS,
+      NOTIFICATION_CHOICES,
+      EMAIL_SWITCHES,
+      EMAIL_COUNTS,
+      EMAIL_SITE_URL,
+      LOGGER
+    ]
   },
-  { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER, EMAIL_EVENTS_TOPIC, CLOCK] }
+  {
+    provide: EMAIL_EVENTS,
+    useFactory: createEmailEvents,
+    inject: [EMAIL_LOG, EMAIL_COUNTS, EMAIL_SWITCHES, LOGGER, EMAIL_EVENTS_TOPIC, CLOCK]
+  }
 ]
 
 /** The notice to every user (task 15.6): the active accounts are told through the notifications, which keep each person's choices. */
@@ -138,6 +165,7 @@ const providers = [
     UnsubscribeController,
     EmailEventsController,
     EmailLogController,
+    EmailAdminController,
     NoticesController,
     SharedBotNoticesController,
     AlarmSwitchesOffController,
@@ -160,7 +188,7 @@ const providers = [
     NotificationsGateway,
     NotifyConsumer
   ],
-  exports: [NOTIFIER, NOTICES]
+  exports: [NOTIFIER, NOTICES, EMAIL_SWITCHES, EMAIL_COUNTS]
 })
 export class NotificationsModule {}
 

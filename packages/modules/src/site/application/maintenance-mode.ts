@@ -71,7 +71,11 @@ export class MaintenanceMode {
    * Starts a maintenance at once, or announces it for a time to come. The users are told: of a start at once by the next look of `settle`
    * (at once, here), of an announced one now. A failure to tell is logged and never fails what was saved.
    */
-  async start({ startsAt, expectedEnd }: StartMaintenance): Promise<MaintenanceState | MaintenanceRefusal> {
+  async start({
+    startsAt,
+    expectedEnd,
+    alsoByEmail
+  }: StartMaintenance): Promise<MaintenanceState | MaintenanceRefusal> {
     const now = this.clock.now()
     if ((await this.repository.read()) !== null) return MAINTENANCE_REFUSAL.Exists
     const requested = startsAt == null ? null : new Date(startsAt)
@@ -82,7 +86,13 @@ export class MaintenanceMode {
     // A start in the past is refused, but only when it is clearly a mistake: a minute's slack is "now"
     const past = requested !== null && requested.getTime() < now.getTime() - AT_ONCE_MS
     if (tooFar || past || (end !== null && end.getTime() <= start.getTime())) return MAINTENANCE_REFUSAL.Time
-    const maintenance: Maintenance = { startsAt: start, expectedEnd: end, startTold: false, setAt: now }
+    const maintenance: Maintenance = {
+      startsAt: start,
+      expectedEnd: end,
+      startTold: false,
+      setAt: now,
+      emailChoice: alsoByEmail ?? null
+    }
     await this.repository.save(maintenance)
     if (atOnce) await this.settle()
     else await this.tell(NOTIFICATION_KIND.MaintenanceAnnounced, 'announced', maintenance)
@@ -127,7 +137,12 @@ export class MaintenanceMode {
   /** Tells every user a stage of the maintenance; false, logged, when it could not be done. */
   private async tell(kind: NotificationKind, stage: string, maintenance: Maintenance): Promise<boolean> {
     try {
-      await this.notices.tellAll(kind, paramsOf(maintenance), keyOf(stage, maintenance))
+      await this.notices.tellAll(
+        kind,
+        paramsOf(maintenance),
+        keyOf(stage, maintenance),
+        maintenance.emailChoice ?? undefined
+      )
       return true
     } catch (error) {
       this.logger.error({ error: String(error), kind }, 'The users could not be told of the maintenance')
