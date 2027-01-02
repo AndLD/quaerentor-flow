@@ -534,3 +534,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:29 — decision D0: 16.7 is merged and both changes in AWS are made
 - **16.7** (#964) is merged as 1fe5a736 with 21 checks green. The pool has its configuration set (1 to change) and the mailbox's user is there (2 to add), each planned from `develop` and as the owner approved it; the details are in the log of 16.7. Nothing of AWS is left before the cut
 - **After the deployment:** the subscription of the topic needs the owner's sign-in, which lasts until about 15:00 · **Decided by:** orchestrator
+
+### 2027-01-02 11:36 — decision D0: 18.9 is built and pushes beside 18.3
+- **18.9** (#965): the privacy policy of 2027-01-02 in six languages, one review by Opus; the incidents' ids of a user are added to it in its turn. The terms and the cookie notice stay
+- **For the cut of `0.3.1`:** the policy says that Sentry's project stores no IP address, so the owner turns that switch on before the cut; the connector does not show it · **Decided by:** orchestrator
