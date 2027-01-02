@@ -79,7 +79,7 @@ flowchart LR
   updates; the limit is checked and the run recorded in one transaction that locks the user's and the bot's rows (record 0002).
 - **Every outside service is behind a port** of the application layer, and its SDK is imported only by its adapter: `WebSearch`,
   `FeedReader`, `GuardedFetcher`, `LanguageModel`, `NetworkPublisher`, `AlarmChannel`, `EmailSender`, `IdentityProvider`, `JobQueue`,
-  `FileStorage`, `SecretCipher`, `ErrorReporter`, `PaymentGateway` (the table of record 0002 names the module and the adapter of each).
+  `FileStorage`, `SecretCipher`, `ErrorReporter`, `PaymentGateway` (the table of record 0002 names the module and the adapter of each). `ErrorReporter` reports only errors, with the correlation id, the version and the part and nothing of a person: the adapter (`@sentry/node` and `@sentry/browser`, v11) is built from a client of its own with no integration and every category of `dataCollection` named off, and rebuilds each event from an allow-list before it leaves (`reducedEvent` of the kernel); a new SDK option that collects more is therefore never sent.
   The catalog with each port's SDKs and the folders of its adapter is `eslint/ports.mjs`; the lint rule
   `local/outside-sdk-only-in-its-adapter` refuses an import of one anywhere else, and an SDK of a provider that no port names everywhere.
   `local/no-insensitive-equals` refuses Prisma's `equals` with `mode: 'insensitive'`, a pattern to PostgreSQL: an account is found by its exact email
