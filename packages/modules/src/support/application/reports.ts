@@ -12,7 +12,7 @@ import {
   type ReportAllowance,
   type ReportList
 } from '@quaerentor/contracts'
-import { failed, type Clock, type Result, succeeded } from '@quaerentor/kernel'
+import { failed, type Clock, NOTIFICATION_KIND, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import { avatarBytesOf, FileStorageUnavailable, type FileStorage } from '../../accounts/index.js'
 import { rollingWindowStart } from '../../plans/index.js'
 import { reopenableSince, reopenableUntil } from '../domain/report-reopening.js'
@@ -73,6 +73,8 @@ export class Reports {
     private readonly files: FileStorage,
     private readonly clock: Clock,
     private readonly warnings: ReportWarnings,
+    /** The admins of support are told of a new report (task 18.5). */
+    private readonly notifier: Pick<Notifier, 'tellAdmins'>,
     private readonly newId: () => string = randomUUID
   ) {}
 
@@ -120,6 +122,12 @@ export class Reports {
       await this.discard(pictures)
       throw error
     }
+    // What the admins hear is the report's kind and its id: no name, no email and no word of the text. The notifier fails nothing
+    await this.notifier.tellAdmins({
+      kind: NOTIFICATION_KIND.ReportCreated,
+      params: { reportId: id, kind: input.kind },
+      key: `${NOTIFICATION_KIND.ReportCreated}:${id}`
+    })
     return this.read(userId, id).then((report) => succeeded(this.present(report)))
   }
 

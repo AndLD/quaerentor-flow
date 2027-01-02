@@ -40,9 +40,8 @@ describe('the switches of the alarm chat in the store (I-245)', () => {
 
     expect(on).toEqual({ kind: 'runner_down', enabled: true, changedAt: at(2), changedBy: 'ann@example.com' })
     await expect(store.all()).resolves.toEqual([on])
-    await expect(store.off()).resolves.toEqual([])
     await store.set('disk_full', false, ann, at(2))
-    await expect(store.off()).resolves.toEqual(['disk_full'])
+    await expect(store.all()).resolves.toEqual([on, expect.objectContaining({ kind: 'disk_full', enabled: false })])
     await store.set('disk_full', true, ann, at(2))
   })
 
@@ -50,7 +49,6 @@ describe('the switches of the alarm chat in the store (I-245)', () => {
     await database.alarmSwitch.create({ data: { kind: 'a_kind_of_the_future', enabled: false, changedAt: at(3) } })
 
     await expect(store.all()).resolves.toHaveLength(2)
-    await expect(store.off()).resolves.toEqual([])
   })
 
   it('forgets who changed a kind when their account is erased, and keeps the switch', async () => {

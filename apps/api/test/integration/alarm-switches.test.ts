@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import {
   ALARM_KIND_IDS,
+  ALARM_KINDS_OFF_AT_FIRST,
   alarmSwitchesOffSchema,
   alarmSwitchesSchema,
   AUDIT_ACTION,
@@ -93,11 +94,10 @@ describe("the API's switches of the alarm chat (I-245)", () => {
     expect(answer.status).toBe(200)
     const { switches } = alarmSwitchesSchema.parse(answer.body)
     expect(switches.map(({ kind }) => kind)).toEqual(ALARM_KIND_IDS)
-    expect(
-      switches.every(({ enabled, changedAt, changedBy }) => enabled && changedAt === null && changedBy === null)
-    ).toBe(true)
+    expect(switches.every(({ changedAt, changedBy }) => changedAt === null && changedBy === null)).toBe(true)
+    expect(switches.filter(({ enabled }) => !enabled).map(({ kind }) => kind)).toEqual(ALARM_KINDS_OFF_AT_FIRST)
     expect(answer.headers.get('cache-control')).toBe('no-store')
-    expect(await off()).toEqual([])
+    expect(await off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
   })
 
   it('is closed to an admin who holds every permission but alarms.manage, to a user and to a visitor', async () => {
@@ -107,7 +107,7 @@ describe("the API's switches of the alarm chat (I-245)", () => {
     }
     expect((await call(null, 'GET', '/admin/alarm-switches')).status).toBe(401)
     expect((await set(null, 'runner_down', false)).status).toBe(401)
-    expect(await off()).toEqual([])
+    expect(await off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
   })
 
   it('switches a kind off and on for an admin with the permission, and shows who did it last and when', async () => {
@@ -120,13 +120,13 @@ describe("the API's switches of the alarm chat (I-245)", () => {
       enabled: false,
       changedBy: 'manager@example.com'
     })
-    expect(switches.filter(({ enabled }) => !enabled)).toHaveLength(1)
+    expect(switches.filter(({ enabled }) => !enabled)).toHaveLength(1 + ALARM_KINDS_OFF_AT_FIRST.length)
 
     expect((await set(OWNER, 'runner_down', true)).body).toMatchObject({
       enabled: true,
       changedBy: 'owner@example.com'
     })
-    expect(await off()).toEqual([])
+    expect(await off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
   })
 
   it('refuses a name that is not on the list with 404, and a body that is not one flag with 400', async () => {
@@ -164,7 +164,9 @@ describe("the API's switches of the alarm chat (I-245)", () => {
 
     expect(answer.status).toBe(200)
     expect(answer.headers.get('cache-control')).toBe('no-store')
-    expect(answer.body).toEqual({ off: ['waitlist_joined', 'disk_full', 'site_not_answering'] })
+    expect(answer.body).toEqual({
+      off: ['waitlist_joined', 'disk_full', 'site_not_answering', ...ALARM_KINDS_OFF_AT_FIRST]
+    })
     // A user reads the same, and nothing about who changed what
     expect((await call(ANN, 'GET', '/alarm-switches')).body).toEqual(answer.body)
   })
@@ -176,7 +178,7 @@ describe("the API's switches of the alarm chat (I-245)", () => {
       data: { kind: 'a_kind_of_the_future', enabled: false, changedAt: new Date() }
     })
 
-    expect(await off()).toEqual([])
+    expect(await off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
   })
 
   it('has no route that opens more than the names: nothing else is answered at the open address', async () => {

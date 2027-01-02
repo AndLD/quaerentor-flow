@@ -283,6 +283,8 @@ export {
 } from './notifications/settings.js'
 export {
   ALARM_KIND_IDS,
+  ALARM_KINDS_OFF_AT_FIRST,
+  alarmKindIsOnAtFirst,
   ALARM_KINDS,
   ALARM_SENDER,
   ALARM_SEVERITY,

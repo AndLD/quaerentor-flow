@@ -28,6 +28,8 @@ export interface IncidentSignal {
   readonly place: string
   readonly userId?: string
   readonly botId?: string
+  /** A kind of the alarm chat of its own already tells of this failure (the runs failing in a row): the chat is not told of it as an incident too. */
+  readonly alarmed?: boolean
   /** Sentry's issue of the same error (task 18.7), when Sentry has one. */
   readonly sentryIssue?: string
   /** When it was seen. */

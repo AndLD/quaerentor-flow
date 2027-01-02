@@ -1,4 +1,5 @@
 import { REPORT_AUTHOR, REPORT_KIND, REPORT_RULES, REPORT_STATUS } from '@quaerentor/contracts'
+import { type Notice, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
 import { ImageRefused } from '../../src/accounts/index.js'
 import { REPORT_FAILURE, Reports } from '../../src/support/application/reports.js'
@@ -83,19 +84,27 @@ const stored = (id: string, texts: string[]): StoredReport => ({
   }))
 })
 
-function reportsOf(): { reports: Reports; store: StubStore; files: MemoryFiles; warnings: string[] } {
+function reportsOf(): {
+  reports: Reports
+  store: StubStore
+  files: MemoryFiles
+  warnings: string[]
+  told: Notice[]
+} {
   const store = new StubStore()
   const files = new MemoryFiles()
   const warnings: string[] = []
+  const told: Notice[] = []
   let next = 0
   const reports = new Reports(
     store,
     files,
     { now: () => at },
     { warn: (message) => void warnings.push(message) },
+    { tellAdmins: (notice) => Promise.resolve(void told.push(notice)) },
     () => `00000000-0000-4000-8000-0000000002${String(next++).padStart(2, '0')}`
   )
-  return { reports, store, files, warnings }
+  return { reports, store, files, warnings, told }
 }
 
 describe('the reports of a user (task 18.2)', () => {
@@ -153,6 +162,33 @@ describe('the reports of a user (task 18.2)', () => {
       expect(key).toMatch(/^support\/[0-9a-f-]{36}\.jpg$/)
       expect(files.files.get(key)?.contentType).toBe('image/jpeg')
     }
+  })
+
+  it('tells the admins of a new report by its id and its kind, with no name and no word of the text, and of no report that was refused', async () => {
+    const { reports, store, told } = reportsOf()
+    const text = 'Maria Ivanova cannot pay: maria@example.com'
+
+    const result = await reports.create(USER, { kind: REPORT_KIND.Payment, text, pictures: [], context })
+    store.write = REPORT_WRITE.Used
+    await reports.create(USER, { kind: REPORT_KIND.Problem, text: 'Another', pictures: [], context })
+    await reports.create(USER, {
+      kind: REPORT_KIND.Problem,
+      text: 'my key is sk-abcdefghijklmnopqrstuvwxyz0123456789',
+      pictures: [],
+      context
+    })
+
+    const id = store.written[0]?.id
+    expect(result.ok).toBe(true)
+    expect(told).toEqual([
+      {
+        kind: NOTIFICATION_KIND.ReportCreated,
+        params: { reportId: id, kind: REPORT_KIND.Payment },
+        key: `${NOTIFICATION_KIND.ReportCreated}:${id ?? ''}`
+      }
+    ])
+    expect(JSON.stringify(told)).not.toContain('Maria')
+    expect(JSON.stringify(told)).not.toContain('example.com')
   })
 
   it('refuses a picture that is no JPEG of an avatar size before anything is kept', async () => {

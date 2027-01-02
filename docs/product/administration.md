@@ -320,7 +320,7 @@ user cap, a role given or taken, runs failing in a row, the settings of a bot th
 it, a runner group with no runner, failed jobs piling up, a free tier near its limit), **the server's scripts** (a service or the website not working, the backup late or
 failed, the disk, the certificate, the domain, a restart that Ubuntu's updates want, a deployment made, failed or taken back) and **the watch from outside**
 (`site-watch.yml`, on GitHub: the website does not answer). The page shows **every kind, grouped by its subject**, each with what it tells, its severity, who sends it,
-its **switch**, and who changed it last and when. **All are on at first**, so that nothing changes at the release. **A kind that is red asks for a confirmation** before it
+its **switch**, and who changed it last and when. **All are on at first** but the medium and the low [incidents](./support.md#what-reaches-the-alarm-chat), so that nothing changes at the release; the kinds of support are in the group "Support and incidents". **A kind that is red asks for a confirmation** before it
 is switched off, which says what the chat will no longer hear; switching on again asks nothing. Each change is a line of the audit log (`alarm_switch.set`, the kind and the flag).
 
 - **What a switch holds:** the kind's beginning, its reminder (after six hours, for what goes on) and its green end, together. It holds **for the chat alone**: the bell and the

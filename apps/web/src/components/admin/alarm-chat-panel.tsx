@@ -34,7 +34,8 @@ const SUBJECT_ANCHOR = {
   [ALARM_SUBJECT.Capacity]: 'subject-capacity',
   [ALARM_SUBJECT.Server]: 'subject-server',
   [ALARM_SUBJECT.Deployment]: 'subject-deployment',
-  [ALARM_SUBJECT.Website]: 'subject-website'
+  [ALARM_SUBJECT.Website]: 'subject-website',
+  [ALARM_SUBJECT.Support]: 'subject-support'
 } as const satisfies Record<AlarmSubject, string>
 
 /**

@@ -1,6 +1,8 @@
 import { API_ROUTES } from '../../src/routes.js'
 import {
   ALARM_KIND_IDS,
+  ALARM_KINDS_OFF_AT_FIRST,
+  alarmKindIsOnAtFirst,
   alarmKindOf,
   alarmKindSchema,
   alarmSwitchesOffSchema,
@@ -27,5 +29,14 @@ describe('the kinds of the alarm chat', () => {
     expect(() => alarmSwitchesOffSchema.parse({ off: ['other'] })).toThrow('Invalid')
     expect(API_ROUTES.getAlarmSwitchesOff.path).toBe('/alarm-switches')
     expect(API_ROUTES.setAlarmSwitch.path).toBe('/admin/alarm-switches/{kind}')
+  })
+
+  it('has the medium and the low incidents off at first, and every other kind on', () => {
+    expect(ALARM_KINDS_OFF_AT_FIRST).toEqual(['incident_medium', 'incident_low'])
+    expect(ALARM_KIND_IDS.filter((id) => !alarmKindIsOnAtFirst(id))).toEqual(ALARM_KINDS_OFF_AT_FIRST)
+    expect(alarmKindIsOnAtFirst('incident_critical')).toBe(true)
+    expect(alarmKindIsOnAtFirst('report_new')).toBe(true)
+    expect(alarmKindOf('report_new').ends).toBe(false)
+    expect(alarmKindOf('incident_high').ends).toBe(true)
   })
 })

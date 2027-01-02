@@ -1094,7 +1094,8 @@
       "capacity": "Kapazität und Warteschlangen",
       "server": "Der Server",
       "deployment": "Bereitstellungen",
-      "website": "Die Website und ihre Adresse"
+      "website": "Die Website und ihre Adresse",
+      "support": "Support und Vorfälle"
     },
     "severities": {
       "red": "Rot",
@@ -1108,7 +1109,7 @@
     },
     "hasEnd": "Hat ein grünes Ende",
     "noEnd": "Keine Endmeldung",
-    "neverChanged": "Nie geändert: von Anfang an an.",
+    "neverChanged": "Nie geändert: wie am Anfang.",
     "changed": "Geändert von {who}, {when}.",
     "someone": "einem Admin, dessen Konto nicht mehr besteht",
     "on": "An",
@@ -1214,6 +1215,26 @@
       "emails_count_high": {
         "name": "Die E-Mails eines Monats über der eingestellten Zahl",
         "tells": "Die Zahl der an den Anbieter übergebenen E-Mails hat die Zahl überschritten, die ein Admin eingestellt hat; einmal im Monat."
+      },
+      "incident_critical": {
+        "name": "Ein kritischer Vorfall",
+        "tells": "Ein Vorfall, bei dem der Dienst ausfällt oder viele Nutzer betroffen sind: einmal beim Beginn und einmal beim Schließen; die Seite des Adminbereichs zeigt ihn."
+      },
+      "incident_high": {
+        "name": "Ein hoher Vorfall",
+        "tells": "Ein Vorfall, der alle Bots eines Nutzers ausfallen lässt: einmal beim Beginn oder beim Aufstieg auf diese Stufe und einmal beim Schließen."
+      },
+      "incident_medium": {
+        "name": "Ein mittlerer Vorfall",
+        "tells": "Ein Vorfall, der einen Bot ausfallen lässt: einmal beim Beginn oder beim Aufstieg auf diese Stufe und einmal beim Schließen. Anfangs aus: Die Adminseite zeigt ihn."
+      },
+      "incident_low": {
+        "name": "Ein geringer Vorfall",
+        "tells": "Jeder andere Vorfall: einmal beim Beginn oder beim Aufstieg auf diese Stufe und einmal beim Schließen. Anfangs aus: Die Adminseite zeigt ihn."
+      },
+      "report_new": {
+        "name": "Ein neuer Bericht",
+        "tells": "Ein Nutzer hat aus dem Konto einen Bericht gesendet: seine Art und ein Link, ohne Namen und ohne ein Wort seines Textes."
       }
     }
   },
@@ -4087,6 +4108,7 @@
         "source_failing": "Eine Quelle schlägt fehl",
         "jobs_piling_up": "Fehlgeschlagene Aufgaben häufen sich",
         "incident": "Ein Vorfall",
+        "report_created": "Ein neuer Bericht",
         "free_tier_near_limit": "Ein kostenloser Tarif nähert sich seinem Limit",
         "resource_near_limit": "Eine Ressource nähert sich ihrem Limit",
         "data_request_blocked": "Eine Datenabfrage wurde blockiert",
@@ -4119,7 +4141,8 @@
         "runner_down": "Eine Runner-Gruppe hat wieder einen Runner",
         "service_check_failed": "Ein Schlüssel oder der Bot des Dienstes besteht die Prüfung wieder",
         "service_key_near_cap": "Ein Schlüssel des Dienstes liegt wieder unter der Warnschwelle seiner Obergrenze",
-        "service_key_spent": "Ein Schlüssel des Dienstes hat wieder Platz"
+        "service_key_spent": "Ein Schlüssel des Dienstes hat wieder Platz",
+        "incident": "Ein Vorfall ist geschlossen"
       }
     },
     "settingsLink": "Einstellungen für Benachrichtigungen",
@@ -6318,6 +6341,11 @@
         "name": "Die Website und ihre Adresse",
         "text": "Alarme zur Website und ihrer Adresse, nicht erreichbar oder Zertifikat",
         "words": "domain zertifikat tls erreichbarkeit"
+      },
+      "admin-alarm-chat-subject-support": {
+        "name": "Support und Vorfälle",
+        "text": "Alarme zu Vorfällen und neuen Berichten von Nutzern",
+        "words": "support vorfall bericht kritisch hoch"
       },
       "cabinet": {
         "name": "Übersicht",

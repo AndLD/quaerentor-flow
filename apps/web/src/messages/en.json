@@ -1094,7 +1094,8 @@
       "capacity": "Capacity and queues",
       "server": "The server",
       "deployment": "Deployments",
-      "website": "The website and its address"
+      "website": "The website and its address",
+      "support": "Support and incidents"
     },
     "severities": {
       "red": "Red",
@@ -1108,7 +1109,7 @@
     },
     "hasEnd": "Has a green end",
     "noEnd": "No end message",
-    "neverChanged": "Never changed: on since the start.",
+    "neverChanged": "Never changed: as it was at the start.",
     "changed": "Changed by {who}, {when}.",
     "someone": "an admin whose account is gone",
     "on": "On",
@@ -1214,6 +1215,26 @@
       "emails_count_high": {
         "name": "The emails of a month passed the number set",
         "tells": "The count of the emails given to the provider passed the number an admin set; once a month."
+      },
+      "incident_critical": {
+        "name": "A critical incident",
+        "tells": "An incident of the service that is down or hits many users, once when it begins and once when it closes; the page of the admin area has it."
+      },
+      "incident_high": {
+        "name": "A high incident",
+        "tells": "An incident that fails all the bots of a user, once when it begins or rises to this severity, and once when it closes."
+      },
+      "incident_medium": {
+        "name": "A medium incident",
+        "tells": "An incident that fails one bot, once when it begins or rises to this severity, and once when it closes. Off at first: the admin page holds it."
+      },
+      "incident_low": {
+        "name": "A low incident",
+        "tells": "Every other incident, once when it begins or rises to this severity, and once when it closes. Off at first: the admin page holds it."
+      },
+      "report_new": {
+        "name": "A new report",
+        "tells": "A user sent a report from the cabinet: its kind and a link, with no name and no word of its text."
       }
     }
   },
@@ -4087,6 +4108,7 @@
         "source_failing": "A source is failing",
         "jobs_piling_up": "Failed jobs are piling up",
         "incident": "An incident",
+        "report_created": "A new report",
         "free_tier_near_limit": "A free tier is near its limit",
         "resource_near_limit": "A resource is near its limit",
         "data_request_blocked": "A data request was blocked",
@@ -4119,7 +4141,8 @@
         "runner_down": "A runner group has a runner again",
         "service_check_failed": "A key or the bot of the service passes its check again",
         "service_key_near_cap": "A key of the service is below its cap’s warning again",
-        "service_key_spent": "A key of the service has room again"
+        "service_key_spent": "A key of the service has room again",
+        "incident": "An incident is closed"
       }
     },
     "settingsLink": "Notification settings",
@@ -6318,6 +6341,11 @@
         "name": "The website and its address",
         "text": "Alarms about the website and its address: down or certificate",
         "words": "domain tls certificate uptime"
+      },
+      "admin-alarm-chat-subject-support": {
+        "name": "Support and incidents",
+        "text": "Alarms about incidents and new reports of users",
+        "words": "support incident report critical high"
       },
       "cabinet": {
         "name": "Overview",

@@ -109,6 +109,7 @@ export const EMAIL_KIND_GROUP_OF: Readonly<Record<EmailKind, EmailKindGroup>> = 
   [K.SourceFailing]: G.One,
   [K.JobsPilingUp]: G.One,
   [K.Incident]: G.One,
+  [K.ReportCreated]: G.One,
   [K.FreeTierNearLimit]: G.One,
   [K.ResourceNearLimit]: G.One,
   [K.DataRequestBlocked]: G.One,
