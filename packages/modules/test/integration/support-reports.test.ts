@@ -73,7 +73,13 @@ describe('the reports of the users', () => {
     }
     now = at
     files = new MemoryFiles()
-    reports = new Reports(new PrismaReportStore(database), files, { now: () => now }, { warn: () => undefined })
+    reports = new Reports(
+      new PrismaReportStore(database),
+      files,
+      { now: () => now },
+      { warn: () => undefined },
+      { tellAdmins: () => Promise.resolve() }
+    )
   })
 
   afterEach(async () => {

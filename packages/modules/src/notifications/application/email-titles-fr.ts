@@ -73,6 +73,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Une source échoue',
   [K.JobsPilingUp]: 'Des tâches en échec s’accumulent',
   [K.Incident]: 'Un incident',
+  [K.ReportCreated]: 'Un nouveau signalement',
   [K.FreeTierNearLimit]: 'Une offre gratuite approche de sa limite',
   [K.ResourceNearLimit]: 'Une ressource approche de sa limite',
   [K.DataRequestBlocked]: 'Une demande de données a été bloquée',

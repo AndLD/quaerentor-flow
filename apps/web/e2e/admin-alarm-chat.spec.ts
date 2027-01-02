@@ -1,4 +1,4 @@
-import { ALARM_KIND_IDS, ALARM_KINDS, ALARM_SEVERITY } from '@quaerentor/contracts'
+import { ALARM_KIND_IDS, ALARM_KINDS, ALARM_SEVERITY, alarmKindIsOnAtFirst } from '@quaerentor/contracts'
 import { expect, type Page, test } from '@playwright/test'
 import { messages } from '../src/i18n/messages'
 import { type AccountLanguage } from './support/account'
@@ -10,7 +10,10 @@ import { fitsDevice } from './support/device-width'
 // each spec of a language and a device takes a kind of its own; the chat of the e2e service is not set, so what a switch holds is read from the API.
 
 const LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const satisfies readonly AccountLanguage[]
-const YELLOW = ALARM_KINDS.filter(({ severity }) => severity === ALARM_SEVERITY.Yellow).map(({ id }) => id)
+// A kind that is off at first is switched on by its first press, so the specs that switch off take kinds that are on
+const YELLOW = ALARM_KINDS.filter(
+  ({ id, severity }) => severity === ALARM_SEVERITY.Yellow && alarmKindIsOnAtFirst(id)
+).map(({ id }) => id)
 const RED = ALARM_KINDS.filter(({ severity }) => severity === ALARM_SEVERITY.Red).map(({ id }) => id)
 
 interface Switches {
@@ -23,9 +26,7 @@ for (const [at, language] of LANGUAGES.entries()) {
   const red = RED[at % RED.length] ?? 'runner_down'
 
   test.describe(`the alarm chat of the admin area in ${language}`, () => {
-    test('has every kind of the list with its switch, all on at first, and nothing cut at the width of the device', async ({
-      page
-    }) => {
+    test('has every kind of the list with its switch, and nothing cut at the width of the device', async ({ page }) => {
       await adminOf(page, language, ['alarms.manage'])
       await page.goto(`/${language}/admin/alarm-chat`)
 

@@ -334,6 +334,7 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     ru: 'Накапливаются неудавшиеся задачи'
   },
   [K.Incident]: { en: 'An incident', uk: 'Інцидент', ru: 'Инцидент' },
+  [K.ReportCreated]: { en: 'A new report', uk: 'Нове звернення', ru: 'Новое обращение' },
   [K.FreeTierNearLimit]: {
     en: 'A free tier is near its limit',
     uk: 'Безкоштовний тариф майже вичерпано',

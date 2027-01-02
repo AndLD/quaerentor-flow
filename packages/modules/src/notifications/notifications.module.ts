@@ -76,7 +76,12 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
     (permission) => access.holdersOf(permission),
     createNotificationChoices(database, clock).whoWants,
     // The queue's ids have no colon
-    (id, text) => queue.send(alarmQueue, { text }, { id: `alarm-${id.replaceAll(':', '-')}`, retry: ALARM_RETRY }),
+    (id, text, path) =>
+      queue.send(
+        alarmQueue,
+        { text, ...(path !== undefined && { path }) },
+        { id: `alarm-${id.replaceAll(':', '-')}`, retry: ALARM_RETRY }
+      ),
     (notification) =>
       queue.send(
         notifyQueue,

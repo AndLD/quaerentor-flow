@@ -13,6 +13,6 @@ export class AlarmConsumer implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    await this.queue.consume(alarmQueue, ({ payload }) => this.channel.send(payload.text))
+    await this.queue.consume(alarmQueue, ({ payload }) => this.channel.send(payload.text, payload.path))
   }
 }
