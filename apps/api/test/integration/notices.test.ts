@@ -113,6 +113,8 @@ describe('the notice of an admin to every user', () => {
   })
 
   it('reaches every user once, in the list and by email in the language of the account, as each chose', async () => {
+    // The emails to every user are off at first (I-253): an admin switches them on, and this suite reads what each person chose
+    await call(OWNER, 'PUT', '/admin/emails/switches/everyone', { enabled: true })
     await call(BOB, 'PUT', '/notifications/settings', {
       scope: 'event',
       kind: 'service.notice',
