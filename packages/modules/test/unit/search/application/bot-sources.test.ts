@@ -1,11 +1,12 @@
 import { MemoryBotKeys } from '../../../support/memory-bot-keys.js'
 import { RunKeys, SERVICE_KEY_HELD } from '../../../../src/service-keys/index.js'
 import { keysAre } from '../../../support/key-check.js'
-import type { BotConfiguration } from '@quaerentor/contracts'
+import { type BotConfiguration, bingNewsSourceOf, googleNewsSourceOf, type Source } from '@quaerentor/contracts'
 import { type FoundItems, type Logger, RUN_TRIGGER } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../../../src/accounts/index.js'
 import { BotSources } from '../../../../src/search/application/bot-sources.js'
 import type { ItemSearcher } from '../../../../src/search/application/item-searcher.js'
+import { searchBudgetOf, type SourceSettings } from '../../../../src/search/domain/source-settings.js'
 import { type OutletsOfBots, SearchFailed } from '../../../../src/search/index.js'
 import { FakeCipher } from '../../../support/fake-cipher.js'
 import { MemoryKeys } from '../../../support/memory-keys.js'
@@ -107,6 +108,68 @@ describe("a bot's sources for a run", () => {
     expect(keysOf).toHaveLength(ownerConfiguration.sources.sources.filter((source) => source.enabled).length)
     // A scheduled run never takes the service's key, whatever it is told
     expect((await sources.forRun({ ...BOT, wider: 'uk' }, withoutTavily, 1)).key).toBeNull()
+  })
+
+  describe('a bot stored with the budget of a new one (I-256)', () => {
+    const stored: BotConfiguration['sources'] = {
+      ...withoutTavily,
+      sources: [
+        { ...googleNewsSourceOf('uk'), searchesPerRun: 1, maxCandidates: 30 } as Source,
+        { ...bingNewsSourceOf('uk'), enabled: false },
+        { ...googleNewsSourceOf('uk'), id: 'google-roomy', searchesPerRun: 40, maxCandidates: 240 } as Source
+      ]
+    }
+    const WINDOW = { from: new Date('2026-12-01T05:00:00Z'), to: new Date('2026-12-02T05:00:00Z') }
+    const asked: SourceSettings[] = []
+    const reading = {
+      searcherOf: (settings: SourceSettings): ItemSearcher => {
+        asked.push(settings)
+        return { search: () => Promise.resolve([]) }
+      }
+    }
+    const sourcesOf = (): BotSources =>
+      new BotSources(
+        runKeysOf(new UserKeys(new MemoryKeys(), new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
+        reading,
+        NO_OUTLETS,
+        log
+      )
+
+    beforeEach(() => {
+      asked.length = 0
+    })
+
+    it('asks its source for every query of the run, as a bot saved now would, and lowers no budget that a user set', async () => {
+      const run = await sourcesOf().forRun(BOT, stored, 11)
+
+      expect(asked.map((settings) => searchBudgetOf(settings))).toEqual([11, 40])
+      expect(asked.map(({ maxCandidates }) => maxCandidates)).toEqual([220, 240])
+      await expect(run.sources.search('q', WINDOW)).resolves.toEqual([])
+      expect(run.sources.failures()).toEqual([])
+    })
+
+    it('leaves the stored settings as they are, so that the page still shows what the user saved', async () => {
+      await sourcesOf().forRun(BOT, stored, 11)
+
+      expect(stored.sources[0]).toMatchObject({ searchesPerRun: 1, maxCandidates: 30 })
+    })
+
+    it('gives the search of a wider test run no more than the one search it has, whatever the queries', async () => {
+      const sources = new BotSources(
+        new RunKeys(
+          { open: () => Promise.resolve(null) },
+          { hasRoom: () => Promise.resolve(true) },
+          () => () => Promise.resolve(new Response('{}'))
+        ),
+        reading,
+        NO_OUTLETS,
+        log
+      )
+
+      await sources.forRun({ ...BOT, trigger: RUN_TRIGGER.Test, web: true, wider: 'uk' }, stored, 11)
+
+      expect(asked.find(({ kind }) => kind === 'tavily')).toMatchObject({ searchesPerRun: 1, maxCandidates: 30 })
+    })
   })
 
   describe('with the option to leave out media from Russia (I-94)', () => {
