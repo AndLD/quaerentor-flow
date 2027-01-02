@@ -12,6 +12,7 @@ export {
   type AtStop,
   type ConsumeOptions,
   type DeadLetter,
+  type DeadLetterSeen,
   type Delivery,
   type JobQueue,
   type QueueCounts,

@@ -4,6 +4,7 @@ import {
   PassingFailure,
   runInContext,
   type DeadLetter,
+  type DeadLetterSeen,
   type Delivery,
   type JobQueue,
   type LogContext,
@@ -36,6 +37,7 @@ interface State {
 /** The `JobQueue` of the unit tests of the modules: nothing waits, a test runs the sent jobs with `runPending()`. */
 export class InMemoryJobQueue implements JobQueue {
   private readonly states = new Map<string, State>()
+  private deadLettered: (letter: DeadLetterSeen) => void = () => undefined
 
   send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, { id, retry }: SendOptions): Promise<void> {
     const state = this.state(queue.name)
@@ -117,14 +119,19 @@ export class InMemoryJobQueue implements JobQueue {
     return Promise.resolve({ used: 0, limit: null })
   }
 
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void {
+    this.deadLettered = listener
+  }
+
   /** Runs every sent job of the consumed queues, with its retries, and those that the handlers send meanwhile. */
   async runPending(): Promise<void> {
     for (;;) {
-      const state = [...this.states.values()].find((candidate) => candidate.handle && candidate.waiting.length > 0)
+      const [name, state] =
+        [...this.states.entries()].find(([, candidate]) => candidate.handle && candidate.waiting.length > 0) ?? []
       const job = state?.waiting.shift()
-      if (!state?.handle || !job) return
+      if (name === undefined || !state?.handle || !job) return
       state.active.add(job.id)
-      await this.run(state, job, state.handle)
+      await this.run(name, state, job, state.handle)
       state.active.delete(job.id)
     }
   }
@@ -143,6 +150,7 @@ export class InMemoryJobQueue implements JobQueue {
   }
 
   private async run(
+    name: string,
     state: State,
     job: Waiting,
     handle: (job: Waiting, attempt: number) => Promise<void>
@@ -156,9 +164,19 @@ export class InMemoryJobQueue implements JobQueue {
           const reason = describeError(error)
           state.dead.push({ id: job.id, payload: job.payload, reason, failedAt: new Date() })
           state.failed.set(job.id, job)
+          this.tellDeadLetter(name, error)
           return
         }
       }
+    }
+  }
+
+  /** Tells the watcher of a dead letter; what it throws stays with it. */
+  private tellDeadLetter(queue: string, error: unknown): void {
+    try {
+      this.deadLettered({ queue, kind: error instanceof Error ? error.name : 'Error', at: new Date() })
+    } catch {
+      // The watcher's failure fails nothing of the queue
     }
   }
 

@@ -10,6 +10,7 @@ import {
   type AtStop,
   type ConsumeOptions,
   type DeadLetter,
+  type DeadLetterSeen,
   type Delivery,
   type JobQueue,
   type LogContext,
@@ -103,9 +104,16 @@ async function deliver<Payload>(
     await runInContext({ correlationId: id, ...context }, () => handle({ id, payload, attempt: job.attemptsMade + 1 }))
   } catch (error) {
     if (error instanceof PassingFailure) throw error
-    throw new UnrecoverableError(describeError(error))
+    const unrecoverable = new UnrecoverableError(describeError(error))
+    // The failure's own class names the dead letter (task 18.3)
+    unrecoverable.cause = error
+    throw unrecoverable
   }
 }
+
+/** The name of the error that failed a job for good: its own, not that of the wrapper that tells BullMQ not to try it again. */
+const nameOfFailure = (error: Error): string =>
+  error instanceof UnrecoverableError && error.cause instanceof Error ? error.cause.name : error.name
 
 /** The adapter of `JobQueue` on BullMQ and Redis: the only code that imports them (record 0004). */
 export class BullMqJobQueue implements JobQueue {
@@ -119,6 +127,7 @@ export class BullMqJobQueue implements JobQueue {
   /** The ids of the jobs the stop gave back, and of those it left held. */
   private readonly givenBack = new Set<string>()
   private readonly held = new Set<string>()
+  private deadLettered: (letter: DeadLetterSeen) => void = () => undefined
 
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis; `stopWaitMs` is how long a stop lets the jobs at work end. */
   constructor(
@@ -221,6 +230,10 @@ export class BullMqJobQueue implements JobQueue {
     return job !== undefined
   }
 
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void {
+    this.deadLettered = listener
+  }
+
   async memory(): Promise<QueueMemory> {
     const info = await this.connection.info('memory')
     const bytes = (name: string): number => Number(new RegExp(`^${name}:(\\d+)`, 'm').exec(info)?.[1])
@@ -314,7 +327,22 @@ export class BullMqJobQueue implements JobQueue {
       await this.giveBack(entry)
       throw new WaitingError()
     }
-    if (result instanceof Error) throw result
+    if (result instanceof Error) {
+      // The last try, or a failure that is tried no more: the job is a dead letter once it is thrown
+      if (result instanceof UnrecoverableError || job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
+        this.tellDeadLetter(definition.name, result)
+      }
+      throw result
+    }
+  }
+
+  /** Tells the watcher of a dead letter; what it throws stays with it. */
+  private tellDeadLetter(queue: string, error: Error): void {
+    try {
+      this.deadLettered({ queue, kind: nameOfFailure(error), at: new Date() })
+    } catch {
+      // The watcher's failure fails nothing of the queue
+    }
   }
 
   /** Puts a job at work back to the queue, at the front of its line, with no stall and no try counted. A job whose lock is lost stays as it is. */

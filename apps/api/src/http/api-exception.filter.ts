@@ -1,10 +1,48 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
+import { type Clock, INCIDENT_SOURCE, type IncidentReporter, NO_INCIDENTS } from '@quaerentor/kernel'
 import { UnreadableBotError } from '@quaerentor/modules/bots'
 import { ZodError } from 'zod'
 
 interface Reply {
   status(code: number): { json(body: ApiError): void }
+}
+
+/** What the filter reads of a request for its incident: the pattern of its route, never its address, and the ids it carries. */
+interface FailedRequest {
+  readonly method?: string
+  readonly route?: { readonly path?: unknown }
+  readonly params?: Record<string, unknown>
+  readonly user?: { readonly id?: unknown }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/** What a word of a fingerprint may not hold, put out of a route's pattern. */
+const NOT_OF_A_FINGERPRINT = /[^\w.:/{}-]/g
+
+const idOf = (value: unknown): string | undefined =>
+  typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : undefined
+
+/**
+ * The incident of a request that failed with an error of the server (task 18.3): the error's class at the method and the pattern of the route,
+ * with the signed-in user and the bot of the route, when there are. Never the address, the body or a value of the query.
+ */
+export function incidentOfRequest(
+  exception: unknown,
+  request: FailedRequest,
+  at: Date
+): Parameters<IncidentReporter['report']>[0] {
+  const path = typeof request.route?.path === 'string' ? request.route.path : 'unmatched'
+  const userId = idOf(request.user?.id)
+  const botId = idOf(request.params?.botId)
+  return {
+    source: INCIDENT_SOURCE.Request,
+    kind: exception instanceof Error ? exception.name.replace(NOT_OF_A_FINGERPRINT, '_') : 'Error',
+    place: `${request.method ?? 'ANY'}:${path}`.replace(NOT_OF_A_FINGERPRINT, '_'),
+    ...(userId !== undefined && { userId }),
+    ...(botId !== undefined && { botId }),
+    at
+  }
 }
 
 /** The codes of the statuses that the pages tell apart; any other refusal is `request_refused`. */
@@ -26,8 +64,20 @@ function codeOf(response: unknown): ApiErrorCode | undefined {
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name)
 
+  /** Without a reporter, as in a test of the shape of the errors, a failed request tells of no incident. */
+  constructor(
+    private readonly incidents: IncidentReporter = NO_INCIDENTS,
+    private readonly clock: Pick<Clock, 'now'> = { now: () => new Date() }
+  ) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, body } = this.describe(exception)
+    if (body.code === API_ERROR_CODE.Internal) {
+      // The reporter waits for nothing and never throws: the answer goes out as it would have
+      this.incidents.report(
+        incidentOfRequest(exception, host.switchToHttp().getRequest<FailedRequest>(), this.clock.now())
+      )
+    }
     host.switchToHttp().getResponse<Reply>().status(status).json(body)
   }
 

@@ -41,3 +41,23 @@ export interface IncidentSignal {
 export interface IncidentReporter {
   report(signal: IncidentSignal): void
 }
+
+/** The reporter that reports nowhere: what a module takes where no composition gives it one, as in a test of another matter. */
+export const NO_INCIDENTS: IncidentReporter = { report: () => undefined }
+
+/**
+ * What the user's own setup causes, which is no incident (the specification's page on support): the user is told of it, as they were before.
+ * Each is decided by a kind of error that the code already has, where the failure is seen; this is the one list of them.
+ */
+export const OWN_FAULT = {
+  /** The provider refused the user's or the bot's own key: the key's state was found `invalid` in the run. */
+  KeyInvalid: 'key_invalid',
+  /** The quota of the user's or the bot's own key is used up: the key's state was found `quota_used_up` in the run. */
+  QuotaUsedUp: 'quota_used_up',
+  /** The user has no key of a provider that the bot needs: `SearchFailed` or `WritingFailed` with no key. */
+  NoKey: 'no_key',
+  /** The channel refused the bot, its token or its rights, or put it out: `MessageNotSent` with its access lost, its token refused or it blocked. */
+  ChannelRefused: 'channel_refused'
+} as const
+
+export type OwnFault = (typeof OWN_FAULT)[keyof typeof OWN_FAULT]

@@ -58,7 +58,7 @@ import { ServiceBotModule } from '@quaerentor/modules/service-bot'
 import { TelegramBotsModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeModule } from '@quaerentor/modules/test-mode'
-import { SupportModule } from '@quaerentor/modules/support'
+import { incidentReporterProvider, SupportModule } from '@quaerentor/modules/support'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -157,6 +157,8 @@ export class AppModule {
       { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic },
       { provide: PAYMENT_GATEWAY, useValue: gateways.live },
       { provide: TEST_PAYMENT_GATEWAY, useValue: gateways.test },
+      // The reporter of incidents (task 18.3), which also tells of the dead letters of this process's queue
+      incidentReporterProvider,
       // The buyer comes back to the plans page, which says that the plan follows once the gateway tells the payment; an admin to the page of test payments
       {
         provide: BILLING_SETTINGS,
