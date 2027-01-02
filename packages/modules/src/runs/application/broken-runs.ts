@@ -1,5 +1,6 @@
 import {
   type Clock,
+  INCIDENT_SOURCE,
   type JobQueue,
   type Logger,
   RUN_STATE,
@@ -17,8 +18,12 @@ import {
   type StageRecord,
   stageOfState
 } from '../domain/run-flow.js'
-import type { Runs } from './runs.js'
+import type { RunFailureCause, Runs } from './runs.js'
 import type { StoredRun } from './stored-run.js'
+
+/** The incidents of the runs that broke off (task 18.3): one not taken on in time, and a stage that stopped without ending. */
+const NOT_TAKEN_ON: RunFailureCause = { source: INCIDENT_SOURCE.Run, kind: 'not_taken_on_in_time' }
+const STOPPED: RunFailureCause = { source: INCIDENT_SOURCE.Run, kind: 'stopped_without_ending' }
 
 /** What the publishing knows of a run that broke off in it. */
 export interface BrokenPublishing {
@@ -83,7 +88,13 @@ export class BrokenRuns {
     // Too late to publish what it found: the run is begun only to be failed
     if ((await this.runs.begin(run.id, next)) === null) return
     this.log.error({ runId: run.id, stage: next }, 'a run that broke off long ago is failed')
-    await this.runs.fail(run.id, next, `the run broke off before its ${next} and was not taken on in time`)
+    await this.runs.fail(
+      run.id,
+      next,
+      `the run broke off before its ${next} and was not taken on in time`,
+      undefined,
+      NOT_TAKEN_ON
+    )
   }
 
   private async end(run: StoredRun, stage: RunStage, { attempts, resendJob }: StageRecord): Promise<void> {
@@ -99,7 +110,7 @@ export class BrokenRuns {
         return
       }
     }
-    await this.runs.fail(run.id, stage, `the run broke off: its ${stage} stopped without ending`, attempts)
+    await this.runs.fail(run.id, stage, `the run broke off: its ${stage} stopped without ending`, attempts, STOPPED)
   }
 
   private async held(run: StoredRun, jobs: readonly string[], stage: RunStage): Promise<boolean> {

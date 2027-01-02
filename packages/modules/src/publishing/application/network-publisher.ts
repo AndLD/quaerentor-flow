@@ -1,3 +1,4 @@
+import { OWN_FAULT, type OwnFault } from '@quaerentor/kernel'
 import type { DeliveryMessage } from '../domain/delivery.js'
 
 /** Why the network did not take a message. */
@@ -26,6 +27,11 @@ export class MessageNotSent extends Error {
   ) {
     super(reason)
     this.name = 'MessageNotSent'
+  }
+
+  /** The channel refused the bot, its token or its rights, or put it out: the user's own setup, which is no incident (task 18.3). */
+  get fault(): OwnFault | undefined {
+    return this.accessLost || this.botRefused || this.blocked ? OWN_FAULT.ChannelRefused : undefined
   }
 }
 

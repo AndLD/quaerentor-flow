@@ -26,15 +26,15 @@ Without a report, the service detects:
 Each becomes an **incident** on the admin page, with a notification ([notifications](./notifications.md#for-the-admins)).
 
 - **The same failure is one incident,** with a counter, its first and last time, and the users and bots it hit. It closes by itself after 24 hours with no repeat, and opens again when it comes back within a week; later it is a new one.
-- **What a user's own setup causes is no incident:** a wrong key, a used-up limit of their own key, a channel that refuses the bot. The user is told, as they are now.
+- **What a user's own setup causes is no incident:** a wrong key, a used-up limit of their own key, a key they have not saved, a channel that refuses the bot. The user is told, as they are now.
 - **The clean-up:** a closed incident is deleted 90 days after its end. An admin changes the number of days, or switches the clean-up off, and then every incident is kept. An open one is never deleted.
 
 ## Severity
 
 The severity of an incident is given by rules:
 
-- **critical:** the service is down, or many users are hit;
-- **high:** all of one user's bots are failing;
+- **critical:** the service is down (its database or its sign-in cannot be reached), or many users are hit;
+- **high:** all of one user's bots are failing, when they have two or more that are not paused;
 - **medium:** one bot is failing;
 - **low:** the rest.
 
