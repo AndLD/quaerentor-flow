@@ -392,3 +392,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner:** the webhook endpoint of the test store is made, with its twelve events at `/api/billing/webhook/test`, and `CREEM_TEST_API_KEY` and `CREEM_TEST_WEBHOOK_SECRET` are sent to the environment `production` by their own command. No agent saw a value
 - **Checked:** the two names are there, and no `CREEM_LIVE_*`, so buying stays closed. `0.3.0` is deployed with the test store set; the second deployment of the decision of 01:18 is not needed
 - **Until the deployment** the endpoint has no route on production, and nothing pays in the test store before it · **Decided by:** owner (the step), orchestrator (the check)
+
+### 2027-01-02 04:05 — step 3 ended: done
+- **Unit:** 17.8, what a user is told of a paid plan, and the admins' page of the subscriptions, the payments and the totals
+- **PRs:** #950 (b63f9b65), merged at 04:01 with 21 checks green, its tree equal to its branch's. All 13 units of the step are merged
+- **Not verified:** real payloads of the gateway; the French, German, Polish and Russian words by a person
+
+### 2027-01-02 04:05 — step 4 started
+- **Unit:** the cut of `0.3.0`, by its own session in the worktree `cut-0-3-0-716292`, from `develop` at b63f9b65
+- **Gate:** 5-hour 78% (new at 05:10), weekly 69% · the merge into `main` and the deployment are the orchestrator's, by the owner's word
