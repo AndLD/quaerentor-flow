@@ -27,6 +27,9 @@ const labelOf = (user: { name: string | null; email: string | null }): string =>
   user.name !== null && user.name.trim() !== '' ? user.name : user.email === null ? '?' : maskEmail(user.email)
 const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(at))
 
+/** How many pictures of the reports are read from the storage at once. */
+const PICTURES_AT_ONCE = 4
+
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
 const SECRET_TRACE = { hint: true, createdAt: true, updatedAt: true } as const
 
@@ -85,7 +88,22 @@ export class PrismaDataExportReader implements DataExportReader {
     private readonly files: Pick<FileStorage, 'get'> = { get: () => Promise.resolve(null) }
   ) {}
 
-  read(userId: string, at: Date): Promise<DataExport> {
+  async read(userId: string, at: Date): Promise<DataExport> {
+    // The keys of the pictures of the reports, in the order the file holds them: the files are read after the transaction, which holds no connection while the storage answers
+    const pictureKeys: string[] = []
+    const data = await this.readRows(userId, at, pictureKeys)
+    if (data.supportReports === undefined) return data
+    const bytes = await this.picturesOf(pictureKeys)
+    let next = 0
+    for (const report of data.supportReports) {
+      for (const message of report.messages) {
+        for (const picture of message.pictures) picture.data = bytes[next++] ?? null
+      }
+    }
+    return data
+  }
+
+  private readRows(userId: string, at: Date, pictureKeys: string[]): Promise<DataExport> {
     return this.database.$transaction(
       async (transaction) => {
         const user = await transaction.user.findUniqueOrThrow({
@@ -306,7 +324,7 @@ export class PrismaDataExportReader implements DataExportReader {
             }
           }),
           ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
-          ...(reports.length > 0 && { supportReports: await this.exportedReports(reports) }),
+          ...(reports.length > 0 && { supportReports: this.exportedReports(reports, pictureKeys) }),
           ...(user.botIdeas.length > 0 && {
             botIdeas: user.botIdeas.map(({ createdAt, sentence }) => ({ askedAt: iso(createdAt), sentence }))
           }),
@@ -577,31 +595,44 @@ export class PrismaDataExportReader implements DataExportReader {
     )
   }
 
-  /** The reports as the export gives them, each picture as its bytes in base64, or none where the file is gone. */
-  private exportedReports(reports: readonly ReportRow[]): Promise<NonNullable<DataExport['supportReports']>> {
-    return Promise.all(
-      reports.map(async ({ kind, status, createdAt, updatedAt, closedAt, messages, ...report }) => ({
-        ...report,
-        kind: reportKindSchema.parse(kind),
-        status: reportStatusSchema.parse(status),
-        createdAt: iso(createdAt),
-        updatedAt: iso(updatedAt),
-        closedAt: isoOrNull(closedAt),
-        messages: await Promise.all(
-          messages.map(async (message) => ({
-            author: reportAuthorSchema.parse(message.author),
-            text: message.text,
-            createdAt: iso(message.createdAt),
-            pictures: await Promise.all(
-              message.pictures.map(async ({ key }) => ({
-                contentType: AVATAR_CONTENT_TYPE,
-                data: Buffer.from((await this.files.get(key)) ?? []).toString('base64') || null
-              }))
-            )
-          }))
-        )
+  /** The reports as the export gives them; each picture waits for its bytes, and its key is noted in `pictureKeys`. */
+  private exportedReports(
+    reports: readonly ReportRow[],
+    pictureKeys: string[]
+  ): NonNullable<DataExport['supportReports']> {
+    return reports.map(({ kind, status, createdAt, updatedAt, closedAt, messages, ...report }) => ({
+      ...report,
+      kind: reportKindSchema.parse(kind),
+      status: reportStatusSchema.parse(status),
+      createdAt: iso(createdAt),
+      updatedAt: iso(updatedAt),
+      closedAt: isoOrNull(closedAt),
+      messages: messages.map((message) => ({
+        author: reportAuthorSchema.parse(message.author),
+        text: message.text,
+        createdAt: iso(message.createdAt),
+        pictures: message.pictures.map(({ key }) => {
+          pictureKeys.push(key)
+          return { contentType: AVATAR_CONTENT_TYPE, data: null as string | null }
+        })
       }))
-    )
+    }))
+  }
+
+  /** The pictures in base64, a few at a time; one that is gone, or that the storage does not give, is none: it never fails the export. */
+  private async picturesOf(keys: readonly string[]): Promise<(string | null)[]> {
+    const found: (string | null)[] = []
+    for (let from = 0; from < keys.length; from += PICTURES_AT_ONCE) {
+      found.push(
+        ...(await Promise.all(
+          keys.slice(from, from + PICTURES_AT_ONCE).map(async (key) => {
+            const bytes = await this.files.get(key).catch(() => null)
+            return bytes === null || bytes.length === 0 ? null : Buffer.from(bytes).toString('base64')
+          })
+        ))
+      )
+    }
+    return found
   }
 }
 

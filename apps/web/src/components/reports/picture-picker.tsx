@@ -11,11 +11,14 @@ import { reportImageOf } from '@/lib/avatar/avatar-image'
 export function PicturePicker({
   pictures,
   disabled,
-  onChange
+  onChange,
+  onReading
 }: {
   pictures: readonly string[]
   disabled: boolean
   onChange: (pictures: string[]) => void
+  /** Told when a picture is being drawn, so that the form is not sent without it. */
+  onReading: (reading: boolean) => void
 }): JSX.Element {
   const t = useTranslations('Reports')
   // The number of pictures there were when a file was refused: the warning goes once the pictures change, as a cleared form's do
@@ -28,6 +31,7 @@ export function PicturePicker({
     const files = [...(input.files ?? [])].slice(0, REPORT_RULES.picturesPerMessage - pictures.length)
     setRefusedAt(null)
     setReading(true)
+    onReading(true)
     try {
       const drawn = await Promise.all(files.map((file) => reportImageOf(file)))
       onChange([...pictures, ...drawn])
@@ -35,6 +39,7 @@ export function PicturePicker({
       setRefusedAt(pictures.length)
     } finally {
       setReading(false)
+      onReading(false)
     }
     // The same file may be chosen again
     input.value = ''

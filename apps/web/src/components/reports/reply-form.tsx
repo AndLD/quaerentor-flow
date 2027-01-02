@@ -29,6 +29,8 @@ export function ReplyForm({
   const [text, setText] = useState('')
   const [pictures, setPictures] = useState<string[]>([])
   const [warned, setWarned] = useState(false)
+  // A picture that is being drawn is not yet in the form: it is sent when it is
+  const [reading, setReading] = useState(false)
 
   const form = useApiForm({
     schema: createReportMessageSchema,
@@ -48,7 +50,7 @@ export function ReplyForm({
       onSubmit={(event) => {
         event.preventDefault()
         setWarned(secret)
-        if (!secret) void form.run({ text, pictures })
+        if (!secret && !reading) void form.run({ text, pictures })
       }}
     >
       <TextAreaField
@@ -65,14 +67,16 @@ export function ReplyForm({
           setWarned(false)
         }}
       />
-      {picturesKept && <PicturePicker pictures={pictures} disabled={form.pending} onChange={setPictures} />}
+      {picturesKept && (
+        <PicturePicker pictures={pictures} disabled={form.pending} onChange={setPictures} onReading={setReading} />
+      )}
       {warned && (
         <p role="alert" className="text-sm text-destructive">
           {t('form.secretRefused')}
         </p>
       )}
       <SubmitButton
-        pending={form.pending}
+        pending={form.pending || reading}
         label={t(reopens ? 'reply.reopen' : 'reply.send')}
         pendingLabel={t('form.sending')}
       />

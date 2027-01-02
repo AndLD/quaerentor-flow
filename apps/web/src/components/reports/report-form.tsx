@@ -41,6 +41,8 @@ export function ReportForm({
   const [text, setText] = useState('')
   const [pictures, setPictures] = useState<string[]>([])
   const [warned, setWarned] = useState(false)
+  // A picture that is being drawn is not yet in the form: it is sent when it is
+  const [reading, setReading] = useState(false)
   // The browser is the person's own, known once the page is in it
   const browser = useSyncExternalStore(
     () => () => undefined,
@@ -64,7 +66,7 @@ export function ReportForm({
       onSubmit={(event) => {
         event.preventDefault()
         setWarned(secret)
-        if (secret) return
+        if (secret || reading) return
         void form.run({
           kind,
           text,
@@ -102,7 +104,7 @@ export function ReportForm({
         }}
       />
       {picturesKept ? (
-        <PicturePicker pictures={pictures} disabled={form.pending} onChange={setPictures} />
+        <PicturePicker pictures={pictures} disabled={form.pending} onChange={setPictures} onReading={setReading} />
       ) : (
         <p className="text-sm text-muted-foreground">{t('picture.unavailable')}</p>
       )}
@@ -129,7 +131,7 @@ export function ReportForm({
             {t('form.used', { count: REPORT_RULES.reportsPerDay })}
           </p>
         )}
-        <SubmitButton pending={form.pending} label={t('form.send')} pendingLabel={t('form.sending')} />
+        <SubmitButton pending={form.pending || reading} label={t('form.send')} pendingLabel={t('form.sending')} />
         {left > 0 && left < REPORT_RULES.reportsPerDay && (
           <p className="text-sm text-muted-foreground">{t('form.left', { count: left })}</p>
         )}

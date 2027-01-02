@@ -20,6 +20,12 @@ describe('the text that looks like a key or a token (task 18.2)', () => {
     ['a private key', '-----BEGIN RSA PRIVATE KEY-----\nMIIE'],
     ['a header of authorization', 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345'],
     ['a long word of letters and digits with no mark', 'the key is 9fQ2xLmZ7pRt4KsVw8YbN3cHd6JgAe5U'],
+    [
+      'the token of a bot in the address of its API',
+      'https://api.telegram.org/bot123456789:AAHk3-x9Qw-abc-def-ghi/getMe'
+    ],
+    ['a key of Tavily', 'tvly-abcdefghijklmnopqrstuvwxyz'],
+    ['the password in the address of a database', 'postgresql://user:hunter2@db.example.com/app'],
     ['a hash of 32 hexadecimal digits', 'the file d41d8cd98f00b204e9800998ecf8427e']
   ])('takes %s for one', (_name, text) => {
     expect(looksLikeSecret(text)).toBe(true)
@@ -30,6 +36,7 @@ describe('the text that looks like a key or a token (task 18.2)', () => {
     ['an id of a run with its hyphens', 'Run 9d4e3c2a-1b0f-4e8d-9a7c-5f6e7d8c9b0a failed'],
     ['a long word of letters only', 'Pneumonoultramicroscopicsilicovolcanoconiosis is the longest'],
     ['a long number', 'The order 123456789012345678901234567890123 is not there'],
+    ['a long link of an article', 'https://news.google.com/articles/CBMiWkFVX3lxTE1fQ1pPcW5iSGxWdjN4TlRUYk9wZGhvRXR6'],
     ['an address of a page', 'https://example.com/news/the-article-about-bikes-2026'],
     ['text in Ukrainian', 'Бот не знаходить новин про велосипеди вже третій день поспіль']
   ])('takes %s for none', (_name, text) => {

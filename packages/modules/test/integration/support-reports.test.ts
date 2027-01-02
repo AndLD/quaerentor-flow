@@ -274,6 +274,11 @@ describe('the reports of the users', () => {
     expect(JSON.stringify(bob)).not.toContain('The run fails')
     // A user with no report has no such part, and a picture whose file is gone is in the file as missing
     expect(dataExportSchema.parse(await reader.read(ADMIN, now))).not.toHaveProperty('supportReports')
+    // A storage that gives no answer fails no export either: the pictures are missing in it
+    files.failing.add('get')
+    const down = dataExportSchema.parse(await reader.read(ANN, now))
+    expect(down.supportReports?.[0]?.messages[0]?.pictures).toEqual([{ contentType: 'image/jpeg', data: null }])
+    files.failing.delete('get')
     files.files.clear()
     const lost = dataExportSchema.parse(await reader.read(ANN, now))
     expect(lost.supportReports?.[0]?.messages[0]?.pictures).toEqual([{ contentType: 'image/jpeg', data: null }])

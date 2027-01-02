@@ -120,6 +120,20 @@ describe('the reports of a user (task 18.2)', () => {
     expect(JSON.stringify(warnings)).not.toContain('sk-')
   })
 
+  it('refuses a key in the page or the browser of the context too, whatever route brought it', async () => {
+    const { reports, store } = reportsOf()
+
+    const result = await reports.create(USER, {
+      kind: REPORT_KIND.Problem,
+      text: 'It fails',
+      pictures: [],
+      context: { ...context, page: '/app/AIzaSyA1234567890abcdefghijklmnopqrstuv' }
+    })
+
+    expect(result).toEqual({ ok: false, error: REPORT_FAILURE.Secret })
+    expect(store.written).toEqual([])
+  })
+
   it('keeps each picture under a key of its own, in its place, and writes the report with them', async () => {
     const { reports, store, files } = reportsOf()
 
