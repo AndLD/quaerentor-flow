@@ -1,5 +1,6 @@
 import { logLevelSchema, portSchema } from '@quaerentor/kernel'
 import { fileStorageEnvironment, identityEnvironment, signUpLimitEnvironment } from '@quaerentor/modules/accounts'
+import { errorReportingEnvironment } from '@quaerentor/modules/errors'
 import { paymentGatewayEnvironment } from '@quaerentor/modules/billing'
 import { addressLimitEnvironment, proxyTrustEnvironment } from '@quaerentor/modules/http'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
@@ -63,5 +64,7 @@ export const environmentSchema = z.object({
    * with no live store nothing is sold, and with no test store the page of test payments buys nothing.
    */
   ...paymentGatewayEnvironment,
+  /** Sentry's EU region for the errors of the code (record 0010), and the version that the image carries; with no address nothing is reported. */
+  ...errorReportingEnvironment,
   LOG_LEVEL: logLevelSchema
 })

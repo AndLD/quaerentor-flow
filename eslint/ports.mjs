@@ -33,7 +33,12 @@ export const PORTS = [
     sdks: [/^@aws-sdk\/client-s3($|\/)/, /^@aws-sdk\/s3-/],
     adapters: [infrastructureOf('accounts', 'site')]
   },
-  { port: 'ErrorReporter', sdks: [/^@sentry\//], adapters: [new RegExp(`${MODULES}/errors/`)] },
+  {
+    port: 'ErrorReporter',
+    sdks: [/^@sentry\//],
+    // The API's and the runner's adapter, and the website's own (its server and its browser side): the website imports no module of the service
+    adapters: [new RegExp(`${MODULES}/errors/`), /^apps\/web\/src\/lib\/errors\//]
+  },
   {
     port: 'PaymentGateway',
     sdks: [/^@paddle\//, /^creem($|\/)/, /^@creem_io\//],

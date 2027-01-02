@@ -36,6 +36,7 @@ export const OPTIONAL = Object.freeze([
   'LOG_LEVEL',
   'SEARCH_CONSOLE_CODE',
   'SEARCH_INDEXING',
+  'SENTRY_DSN',
   'SERVICE_CANDIDATES_CLEANUP_DAYS',
   'SERVICE_CANDIDATES_CLEANUP_ENABLED',
   'SES_ACCESS_KEY_ID',
@@ -48,6 +49,9 @@ export const OPTIONAL = Object.freeze([
   'UMAMI_SCRIPT_URL',
   'UMAMI_WEBSITE_ID'
 ])
+
+// The address of a project in Sentry's EU region, as isEuSentryDsn of the kernel (packages/kernel/src/error-reporting.ts) takes it
+const EU_SENTRY_DSN = /^https:\/\/[A-Za-z0-9]{8,64}@([a-z0-9-]+\.)+ingest\.de\.sentry\.io\/\d{1,20}$/
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
 const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
@@ -64,6 +68,7 @@ const CREEM_TEST_KEY_PREFIX = 'creem_test_'
 /** The values of Telegram, pasted by hand the same way. */
 const PASTED = Object.freeze([
   ...ALARM,
+  'SENTRY_DSN',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
   'COGNITO_ADMIN_ACCESS_KEY_ID',
@@ -170,6 +175,10 @@ export function serviceValues(exampleText, env) {
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.UMAMI_WEBSITE_ID)
   )
     throw new Error('UMAMI_WEBSITE_ID is the UUID of the site in Umami')
+  // The errors of the code go to Sentry's EU region only (record 0010): the three processes refuse any other address at their start, so the deployment
+  // refuses it first, and never prints it
+  if (env.SENTRY_DSN && !EU_SENTRY_DSN.test(env.SENTRY_DSN))
+    throw new Error('SENTRY_DSN is an address of Sentry’s EU region: https://<key>@<host>.ingest.de.sentry.io/<project id>')
   if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
   if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
     throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')

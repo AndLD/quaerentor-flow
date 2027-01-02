@@ -1,11 +1,14 @@
 import { jest } from '@jest/globals'
 import {
+  currentContext,
   LOG_LEVEL,
   PassingFailure,
+  REPORT_PLACE,
   runInContext,
   stageQueueName,
   STAGE,
   type Delivery,
+  type ErrorReporter,
   type QueueDefinition
 } from '@quaerentor/kernel'
 import { createLogger } from '../../src/logging/index.js'
@@ -159,6 +162,39 @@ describe('the queue on Redis', () => {
       ['job-2', 'no reason'],
       ['job-3', 'not a message']
     ])
+  })
+
+  it('reports a lasting failure with the correlation id of its work, and a passing one not', async () => {
+    const reports: { error: unknown; place: string; correlationId: string | undefined }[] = []
+    const reporter: ErrorReporter = {
+      report: (error, place) => {
+        reports.push({ error, place, correlationId: currentContext().correlationId })
+        return null
+      },
+      flush: () => Promise.resolve()
+    }
+    const reported = new BullMqJobQueue(
+      process.env['TEST_REDIS_URL'] ?? '',
+      `test-reported-${String(number)}`,
+      undefined,
+      reporter
+    )
+    const jobs = definition('reported')
+    await reported.consume(jobs, ({ payload }) =>
+      Promise.reject(payload.text === 'passing' ? new PassingFailure('overloaded') : new Error('the code failed'))
+    )
+
+    await runInContext({ correlationId: 'req-7' }, () => reported.send(jobs, { text: 'lasting' }, { id: 'job-1' }))
+    await reported.send(jobs, { text: 'passing' }, { id: 'job-2' })
+    await eventually(
+      () => reported.deadLetters(jobs),
+      (letters) => letters.length === 2
+    )
+    await reported.close()
+
+    expect(reports).toHaveLength(1)
+    expect(reports[0]).toMatchObject({ place: REPORT_PLACE.Job, correlationId: 'req-7' })
+    expect((reports[0]?.error as Error).message).toBe('the code failed')
   })
 
   it('keeps one repeated job per id, which can be changed, run and removed', async () => {

@@ -1,4 +1,4 @@
-import { systemClock } from '@quaerentor/kernel'
+import { NO_ERROR_REPORTER, systemClock } from '@quaerentor/kernel'
 import { createFileStorage, createIdentity, DEFAULT_SIGN_UP_LIMITS } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
 import { AddressLimit, PROXIES_IN_FRONT } from '@quaerentor/modules/http'
@@ -19,6 +19,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   files: createFileStorage(NO_FILES),
   clock: systemClock,
   log: { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined },
+  reporter: NO_ERROR_REPORTER,
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
   serviceBotName: '',

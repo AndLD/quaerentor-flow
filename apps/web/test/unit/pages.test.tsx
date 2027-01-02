@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { Children, isValidElement, type JSX, type ReactNode } from 'react'
+import { ErrorReporting } from '../../src/components/errors/error-reporting'
 import { ConsentProvider } from '../../src/components/consent/consent-provider'
 import { LegalFooter } from '../../src/components/legal/legal-footer'
 import UnknownPage from '../../src/app/[locale]/(site)/[...rest]/page'
@@ -14,6 +15,7 @@ import { renderIn } from './render'
 let mockSupportUrl: string | null = null
 let mockUmami: { scriptUrl: string; websiteId: string } | null = null
 let mockConsentCookie: string | undefined
+let mockReporting: { dsn: string; version: string } | null = null
 
 /** The element of a component inside the tree of a layout, without rendering its document and provider. */
 function elementOf(node: ReactNode, type: unknown): ReactNode {
@@ -32,6 +34,7 @@ let mockSearchSettings: { origin: string; token: string | null } | null = null
 jest.mock('../../src/lib/site/search', () => ({ readSearchSettings: () => Promise.resolve(mockSearchSettings) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
+jest.mock('../../src/lib/errors/read-reporting', () => ({ readReporting: () => Promise.resolve(mockReporting) }))
 // The messages of the request are the shipped ones until an admin sets a text (task 14.10)
 jest.mock('next-intl/server', () => ({
   getMessages: () => Promise.resolve(messages.uk),
@@ -83,7 +86,7 @@ describe('the pages of the shell', () => {
 
   it('offers to try again after an error', () => {
     const reset = jest.fn()
-    renderIn('uk', <ErrorPage reset={reset} />)
+    renderIn('uk', <ErrorPage error={new Error('broken')} reset={reset} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Спробувати ще раз' }))
 
@@ -124,6 +127,17 @@ describe('the root layout', () => {
       { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
       { media: '(prefers-color-scheme: dark)', color: '#0d1321' }
     ])
+  })
+
+  it('starts the reports of errors only once Sentry is set, with its address and the version (task 18.7)', async () => {
+    const page = (): Promise<JSX.Element> =>
+      LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'en' }) })
+    expect(elementOf(await page(), ErrorReporting)).toBeNull()
+
+    mockReporting = { dsn: 'https://0123456789abcdef@o1.ingest.de.sentry.io/2', version: '0.3.1' }
+    const started = elementOf(await page(), ErrorReporting)
+    expect(isValidElement(started) && started.props).toEqual(mockReporting)
+    mockReporting = null
   })
 
   it('sets the language of the document', async () => {
