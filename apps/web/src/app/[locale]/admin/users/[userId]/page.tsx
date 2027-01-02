@@ -28,6 +28,16 @@ function ToTheirReader({ userId }: { userId: string }): JSX.Element {
   )
 }
 
+/** The way to the billing page, filtered to this user's subscriptions and payments (task 17.8). */
+function ToTheirBilling({ userId }: { userId: string }): JSX.Element {
+  const t = useTranslations('AdminUsers')
+  return (
+    <Link href={`/admin/billing?user=${userId}`} className="tap-line text-sm underline-offset-4 hover:underline">
+      {t('billingLink')}
+    </Link>
+  )
+}
+
 /** A user's page (task 13.3): their bots and usage, the block, and the limits an admin raised for them. */
 export default async function UserPage({
   params
@@ -65,6 +75,7 @@ export default async function UserPage({
         }}
       />
       {access.permissions.includes(PERMISSION.ReadersView) && <ToTheirReader userId={userId} />}
+      {access.permissions.includes(PERMISSION.BillingView) && <ToTheirBilling userId={userId} />}
     </div>
   )
 }

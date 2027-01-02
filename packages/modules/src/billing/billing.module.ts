@@ -10,6 +10,8 @@ import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
+import { ADMIN_BILLING, AdminBilling } from './application/admin-billing.js'
+import { BillingNotices, NO_NOTICES } from './application/billing-notices.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
 import { PAYMENT_MODE, PERMISSION } from '@quaerentor/contracts'
 import {
@@ -36,6 +38,7 @@ import {
 } from './application/subscriptions.js'
 import { TEST_PAYMENTS, TestPayments } from './application/test-payments.js'
 import { PLAN_GRANTS, PlanGrants } from './application/plan-grants.js'
+import { PrismaAdminBillingStore } from './infrastructure/prisma-admin-billing-store.js'
 import { afterTrialEnd, PLAN_CHOICES, PlanChoices, reportedTo } from './application/plan-choices.js'
 import { TRIALS, Trials } from './application/trials.js'
 import type { BillingScope } from './application/billing-store.js'
@@ -48,6 +51,7 @@ import { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store
 import { PrismaTrialStore } from './infrastructure/prisma-trial-store.js'
 import { BILLING_JOB_WARNINGS, BILLING_JOBS, BillingJobs } from './interfaces/billing.consumer.js'
 import { BillingController } from './interfaces/billing.controller.js'
+import { BillingAdminController } from './interfaces/billing-admin.controller.js'
 import { AdminComparisonController } from './interfaces/comparison-admin.controller.js'
 import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
@@ -116,7 +120,9 @@ export const createSubscriptions = (
   buying: Pick<BuyingSwitch, 'isOpenFor'>,
   settings: StoreSettings,
   clock: Clock,
-  promos: PromoCodes | null = null
+  promos: PromoCodes | null = null,
+  /** What the users are told through: only the live store tells them; a test payment is nobody's and tells none (17.8, 17.15). */
+  notifier: Notifier | null = null
 ): Subscriptions =>
   new Subscriptions(
     new PrismaBillingStore(database, scopeOf(gateway, settings.mode)),
@@ -127,7 +133,8 @@ export const createSubscriptions = (
     clock,
     randomUUID,
     new Logger(Subscriptions.name),
-    promos
+    promos,
+    notifier === null ? NO_NOTICES : new BillingNotices(notifier, new Logger(BillingNotices.name))
   )
 
 /** The daily comparison of the subscriptions with the gateway's over the store, the gateway and the handlers of the webhook (task 17.12). */
@@ -163,6 +170,7 @@ export const createSubscriptionComparison = (
     WebhookController,
     TestPaymentsController,
     AdminBuyingController,
+    BillingAdminController,
     PromoController,
     AdminPromoCodesController,
     TrialController,
@@ -191,7 +199,8 @@ export const createSubscriptionComparison = (
         buying: BuyingSwitch,
         settings: BillingSettings,
         clock: Clock,
-        promos: PromoCodes
+        promos: PromoCodes,
+        notifier: Notifier
       ): Subscriptions =>
         createSubscriptions(
           database,
@@ -200,9 +209,10 @@ export const createSubscriptionComparison = (
           buying,
           { mode: PAYMENT_MODE.Live, returnUrl: settings.returnUrl },
           clock,
-          promos
+          promos,
+          notifier
         ),
-      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, PROMO_CODES]
+      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, PROMO_CODES, NOTIFIER]
     },
     {
       provide: TEST_SUBSCRIPTIONS,
@@ -283,6 +293,11 @@ export const createSubscriptionComparison = (
     { provide: WEBHOOK_WARNINGS, useFactory: () => new Logger(WebhookController.name) },
     { provide: BILLING_JOB_WARNINGS, useFactory: () => new Logger(BillingJobs.name) },
     { provide: BILLING_JOBS, useClass: BillingJobs },
+    {
+      provide: ADMIN_BILLING,
+      useFactory: (database: Database): AdminBilling => new AdminBilling(new PrismaAdminBillingStore(database)),
+      inject: [DATABASE]
+    },
     {
       provide: SALES_REQUESTS,
       useFactory: (database: Database, clock: Clock): SalesRequests =>

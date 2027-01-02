@@ -13,9 +13,11 @@ import type {
   StoredCheckout,
   StoredEvent
 } from '../application/billing-store.js'
+import type { StoredPayment } from '../application/billing-payments.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
 import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
 import { followPlan } from './plan-sources.js'
+import { discountsOf } from './prisma-subscription-discounts.js'
 
 type Transaction = Prisma.TransactionClient
 
@@ -117,6 +119,11 @@ class PrismaBillingUnit implements BillingUnit {
     await this.transaction.subscription.upsert({ where: { id }, create: subscription, update: data })
   }
 
+  async savePayment(payment: StoredPayment): Promise<void> {
+    // `ON CONFLICT DO NOTHING` with no target: the event's own id and the payment's transaction each keep it to one row
+    await this.transaction.billingPayment.createMany({ data: [payment], skipDuplicates: true })
+  }
+
   async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     const rows = await this.transaction.subscription.findMany({
       where: { userId, state: HOLDING, mode: this.scope.mode },
@@ -137,6 +144,30 @@ class PrismaBillingUnit implements BillingUnit {
     })
   }
 
+  async discountCodeOf(subscriptionId: string): Promise<string | null> {
+    const row = await this.transaction.subscription.findUnique({
+      where: { id: subscriptionId },
+      select: {
+        id: true,
+        gateway: true,
+        gatewaySubscriptionId: true,
+        mode: true,
+        period: true,
+        price: { select: { amountCents: true } }
+      }
+    })
+    if (row === null) return null
+    const found = await discountsOf(this.transaction, [
+      {
+        ...row,
+        mode: row.mode as PaymentMode,
+        period: row.period as PlanPeriod,
+        priceCents: row.price.amountCents
+      }
+    ])
+    return found.get(subscriptionId)?.code ?? null
+  }
+
   async accountOpen(userId: string): Promise<boolean> {
     const user = await this.transaction.user.findUnique({
       where: { id: userId },
@@ -151,7 +182,7 @@ class PrismaBillingUnit implements BillingUnit {
 }
 
 /**
- * The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `subscriptions` and `buying_switch`, as one store of the
+ * The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `billing_payments`, `subscriptions` and `buying_switch`, as one store of the
  * gateway reads them (its scope: the subscriptions of its mode, the events and the waiting plans of its gateway).
  */
 export class PrismaBillingStore implements BillingStore {

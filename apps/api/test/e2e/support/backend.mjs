@@ -213,6 +213,25 @@ try {
     }
     throw new Error('The API made no subscription of the event')
   }
+
+  /**
+   * What happens next at Creem to a subscription (a failed renewal, a renewal, an end), as the signed event that Creem sends, posted to the API's webhook;
+   * it answers once the API has handled every event it stored, so that what the event told the user is there when the spec looks.
+   */
+  const happenAtCreem = async (subscriptionId, eventType) => {
+    const { body, headers } = creem.happen(subscriptionId, eventType)
+    const sent = await fetch(`http://127.0.0.1:${API_PORT}/api/billing/webhook`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body
+    })
+    if (!sent.ok) throw new Error(`The webhook answered ${String(sent.status)}`)
+    for (let tries = 0; tries < 100; tries += 1) {
+      if ((await db.billingEvent.count({ where: { handledAt: null } })) === 0) return
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    throw new Error('The API did not handle the event')
+  }
   const admin = createServer((request, response) => {
     const query = new URL(request.url ?? '/', 'http://localhost').searchParams
     const token = query.get('sentBy')
@@ -306,6 +325,14 @@ try {
     if (subscriber !== null) {
       subscribeAtCreem(subscriber, query.get('plan') ?? 'plus', query.get('period') ?? 'month').then(
         (id) => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id })),
+        (error) => response.writeHead(500).end(String(error))
+      )
+      return
+    }
+    const happening = query.get('creemHappen')
+    if (happening !== null) {
+      happenAtCreem(happening, query.get('event') ?? 'subscription.past_due').then(
+        () => response.writeHead(204).end(),
         (error) => response.writeHead(500).end(String(error))
       )
       return

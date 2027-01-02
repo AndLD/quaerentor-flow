@@ -142,6 +142,7 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
     also: [PERMISSION.UsersLimits]
   }),
   admin('/plans'),
+  admin('/billing'),
   admin('/buying'),
   admin('/test-payments'),
   admin('/promo-codes'),

@@ -51,6 +51,12 @@ export const NOTIFICATION_KIND = {
   ProblemReplied: 'account.problem_replied',
   /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
   SetupReminder: 'account.setup_reminder',
+  /** A renewal of the paid plan failed and the gateway tries again, with the way to change the card (task 17.8). */
+  PaymentFailed: 'account.payment_failed',
+  /** The paid plan was renewed for another period (task 17.8). */
+  PlanRenewed: 'account.plan_renewed',
+  /** The paid plan ended: the tries of a failed renewal ran out, the cancellation's end came, or a refund or a dispute ended it (task 17.8). */
+  PlanEnded: 'account.plan_ended',
   /** The trial of Pro ends in three days, and on its last day (task 17.4); the title of each says which. */
   TrialEnding: 'account.trial_ending',
   TrialLastDay: 'account.trial_last_day',
@@ -173,6 +179,9 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.TermsChangeCancelled]: G.Account,
   [K.ProblemReplied]: G.Account,
   [K.SetupReminder]: G.Account,
+  [K.PaymentFailed]: G.Account,
+  [K.PlanRenewed]: G.Account,
+  [K.PlanEnded]: G.Account,
   [K.TrialEnding]: G.Account,
   [K.TrialLastDay]: G.Account,
   [K.PlanChoice]: G.Account,

@@ -53,6 +53,25 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
       { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
       clock
     )
+    // The live store tells the users of their plan through the notifier it is given; a store given none (the test store) tells nobody (17.8)
+    const telling = createSubscriptions(
+      {} as Database,
+      new NoPaymentGateway(),
+      Object.create(PlanCatalog.prototype) as PlanCatalog,
+      buying,
+      { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
+      clock,
+      null,
+      {
+        tell: () => Promise.resolve(),
+        tellAdmins: () => Promise.resolve(),
+        raise: () => Promise.resolve(),
+        end: () => Promise.resolve(),
+        tellOngoing: () => Promise.resolve(),
+        settle: () => Promise.resolve()
+      }
+    )
+    expect(telling.hasGateway).toBe(false)
     expect(buying).toBeInstanceOf(BuyingSwitch)
     expect(subscriptions.hasGateway).toBe(false)
     expect((factory(WEBHOOK_WARNINGS_TOKEN)() as { warn: unknown }).warn).toBeInstanceOf(Function)

@@ -374,7 +374,25 @@ export class CreemStub {
         at
       )
     }
-    return this.deliver(eventType, { ...subscription }, at)
+    // The documentation's subscription object carries its last transaction (NOT RECORDED: 17.15 records the real one)
+    const last = eventType === 'subscription.paid' ? this.lastTransaction(subscription) : {}
+    return this.deliver(eventType, { ...subscription, ...last }, at)
+  }
+
+  private lastTransaction(subscription: Subscription): Record<string, unknown> {
+    const id = `tran_${randomUUID()}`
+    return {
+      last_transaction_id: id,
+      last_transaction: {
+        id,
+        object: 'transaction',
+        amount: subscription.product.price,
+        amount_paid: subscription.product.price,
+        currency: 'USD',
+        status: 'paid',
+        type: 'invoice'
+      }
+    }
   }
 
   private deliver(eventType: string, object: Record<string, unknown>, at?: Date): CreemDelivery {

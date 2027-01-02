@@ -372,6 +372,7 @@
       "title": "Zakup",
       "lead": "Kto może zapłacić za plan. Dopóki zakup jest zamknięty, ceny są pokazane i nikt nie może zapłacić, także przez API; zmiana działa od razu, bez wdrożenia."
     },
+    "billing": "Rozliczenia",
     "testPayments": "Płatności testowe",
     "testPaymentsPage": {
       "title": "Płatności testowe",
@@ -893,7 +894,8 @@
         "replaced": "zastąpiony innym"
       },
       "until": "do {end}"
-    }
+    },
+    "billingLink": "Rozliczenia tego użytkownika"
   },
   "AdminBots": {
     "search": "Szukaj",
@@ -4028,6 +4030,9 @@
         "terms_change_cancelled": "Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana",
         "problem_replied": "Jest odpowiedź na Twój problem",
         "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji",
+        "payment_failed": "Płatność za Twój plan nie przeszła: zmień kartę",
+        "plan_renewed": "Twój plan został odnowiony",
+        "plan_ended": "Twój płatny plan się zakończył",
         "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
         "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj",
         "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
@@ -4188,7 +4193,21 @@
       "secret_removed": "{who} usunął(-ęła) klucz zapytania o dane"
     },
     "planChoiceLine": "Wstrzymane przez plan — boty: {bots}, tematy: {topics}, stałe pozycje: {items}",
-    "openPlanChoice": "Wybierz, co pozostaje aktywne"
+    "openPlanChoice": "Wybierz, co pozostaje aktywne",
+    "billing": {
+      "paymentFailed": "{plan}: bramka płatności próbuje ponownie, a Twój plan na razie zostaje.",
+      "renewedUntil": "{plan} jest opłacony do {time}.",
+      "ended": {
+        "payment_failed": "Odnowienie nie przeszło po wszystkich próbach.",
+        "cancelled": "Anulowano plan i opłacony okres się skończył.",
+        "refund": "Płatność została zwrócona.",
+        "dispute": "Płatność została zakwestionowana.",
+        "other": "Bramka płatności zakończyła subskrypcję."
+      },
+      "changeCard": "Zmień kartę",
+      "openBilling": "Plan i płatności",
+      "withDiscount": "Zastosowano rabat {code}."
+    }
   },
   "NotificationSettings": {
     "title": "Ustawienia powiadomień",
@@ -6498,6 +6517,11 @@
         "name": "Co pozostaje aktywne",
         "text": "Wybierz, które boty, tematy i goście pozostają aktywni, gdy plan jest mniejszy",
         "words": "mniejszy plan okres próbny zakończony wstrzymane limity obniżka zachowaj"
+      },
+      "admin-billing": {
+        "name": "Rozliczenia",
+        "text": "Subskrypcje i płatności użytkowników, z sumami trybu rzeczywistego",
+        "words": "rozliczenia subskrypcje płatności sumy dochód płacący odnowienie nieudane zwrot spór rabat kod promocyjny bramka porównanie rzeczywisty testowy"
       }
     }
   },
@@ -6675,6 +6699,158 @@
       "dataRequestTestsPerDay": "Testy zapytań o dane w 24 godziny",
       "sentenceLength": "Najdłuższe zdanie bota",
       "guestsPerBot": "Osoby, którym udostępniono bota"
+    }
+  },
+  "AdminBilling": {
+    "title": "Rozliczenia użytkowników",
+    "lead": "Subskrypcje i płatności użytkowników, aby im pomagać. Tylko do odczytu: usługa nie przechowuje karty i nie pokazuje żadnego klucza bramki.",
+    "modeLabel": "Tryb płatności",
+    "modes": {
+      "live": "Na żywo",
+      "test": "Testowy"
+    },
+    "modeNote": {
+      "live": "Płatności na żywo: prawdziwe pieniądze, pobierane przez bramkę płatności.",
+      "test": "Płatności testowe: własne próby admina w trybie testowym bramki, bez prawdziwych pieniędzy, nigdzie nieliczone."
+    },
+    "stateLabel": "Stan",
+    "anyState": "Dowolny stan",
+    "search": "Szukaj",
+    "searching": "Szukam…",
+    "none": "Żadna subskrypcja nie pasuje.",
+    "table": "Subskrypcje, {mode}",
+    "more": "Pokaż starsze",
+    "loading": "Wczytywanie…",
+    "open": "Otwórz",
+    "opening": "Otwieranie…",
+    "erased": "Wymazane konto",
+    "columns": {
+      "user": "Użytkownik",
+      "plan": "Plan",
+      "state": "Stan",
+      "startedAt": "Początek",
+      "mode": "Tryb",
+      "gateway": "W bramce",
+      "open": "Szczegóły",
+      "nextPayment": "Następna płatność",
+      "waiting": "Mniejszy plan, który czeka"
+    },
+    "periods": {
+      "month": "miesiąc",
+      "year": "rok"
+    },
+    "next": "Potem {plan} ({period})",
+    "states": {
+      "active": "Aktywna",
+      "pastDue": "Odnowienie nie przeszło, bramka próbuje ponownie",
+      "ending": "Anulowana, trwa do końca okresu",
+      "ended": "Zakończona"
+    },
+    "endReasons": {
+      "gateway": "Zakończona przez bramkę",
+      "refund": "Zwrócona",
+      "dispute": "Zakwestionowana",
+      "deletion": "Konto usunięte",
+      "duplicate": "Druga płatność za konto"
+    },
+    "user": {
+      "lead": "Plan teraz: {plan}. Tryb na żywo i testowy są osobno.",
+      "noSubscriptions": "W tym trybie nie ma subskrypcji.",
+      "subscriptions": "Subskrypcje, {mode}",
+      "events": "Zdarzenia bramki, {mode}"
+    },
+    "event": {
+      "at": "Czas",
+      "kind": "Zdarzenie",
+      "gatewayKind": "Nazwa w bramce",
+      "outcome": "Co z nim się stało",
+      "subscription": "Subskrypcja",
+      "waits": "Czeka na zadanie",
+      "kinds": {
+        "paid": "Płatność pobrana",
+        "paymentFailed": "Płatność nie przeszła",
+        "cancelled": "Anulowana",
+        "ended": "Zakończona",
+        "refunded": "Zwrócona",
+        "disputed": "Zakwestionowana",
+        "updated": "Zmieniona",
+        "other": "Inne"
+      },
+      "outcomes": {
+        "applied": "Zastosowano",
+        "older": "Starsze niż to, co znane, pominięto",
+        "no-buyer": "Nie znamy kupującego",
+        "nothing": "Nic do zrobienia"
+      }
+    },
+    "gatewayNote": "Fakturę i zwrot pieniędzy robi się w bramce płatności, nie tutaj.",
+    "tabsLabel": "Co pokazać",
+    "tabs": {
+      "subscriptions": "Subskrypcje",
+      "payments": "Płatności"
+    },
+    "backToUser": "Wróć do użytkownika",
+    "userLabel": "Użytkownik",
+    "userHint": "Identyfikator użytkownika lub co najmniej {min} litery jego e-maila.",
+    "userError": "Wpisz identyfikator użytkownika lub co najmniej {min} litery jego e-maila.",
+    "periodLabel": "Okres",
+    "anyPeriod": "Dowolny okres",
+    "planLabel": "Plan",
+    "planHint": "Identyfikator planu, na przykład plus.",
+    "unknownAmount": "Nieznane",
+    "endsOn": "Kończy się {day}",
+    "totals": {
+      "title": "Sumy trybu na żywo",
+      "lead": "Tylko płatności na żywo: płatność testowa, plan dany przez admina i okres próbny nigdzie się nie liczą.",
+      "payingUsers": {
+        "name": "Płacący użytkownicy",
+        "counts": "Użytkownicy, którzy mają plan z subskrypcji na żywo, także taką, która się kończy, bo jest opłacona do końca okresu."
+      },
+      "monthlyIncome": {
+        "name": "Oczekiwany przychód miesiąca",
+        "counts": "Utrzymana cena każdej subskrypcji na żywo, która się odnowi, roczna przez dwanaście, bez tych, które się kończą."
+      },
+      "failedOpen": {
+        "name": "Nieudane płatności, wciąż otwarte",
+        "counts": "Odnowienia na żywo, które nie przeszły i które bramka próbuje ponownie."
+      }
+    },
+    "payments": {
+      "at": "Czas",
+      "reason": "Za co",
+      "result": "Wynik",
+      "amount": "Pobrana kwota",
+      "reasons": {
+        "first": "Pierwsza płatność",
+        "renewal": "Odnowienie",
+        "difference": "Różnica za większy plan"
+      },
+      "results": {
+        "paid": "Opłacona",
+        "failed": "Nieudana",
+        "refunded": "Zwrócona",
+        "disputed": "Zakwestionowana"
+      },
+      "resultLabel": "Wynik",
+      "anyResult": "Dowolny wynik",
+      "fromLabel": "Od dnia",
+      "toLabel": "Do dnia",
+      "none": "Żadna płatność nie pasuje.",
+      "table": "Płatności, {mode}",
+      "atTheGateway": "Kwota jest tą, którą bramka podaje jako pobraną. Gdy zdarzenie jej nie podaje, lista mówi, że jest nieznana."
+    },
+    "discount": {
+      "percent": "Rabat {code}: −{value}%",
+      "amount": "Rabat {code}: −{value}",
+      "freeMonths": "Rabat {code}: {value, plural, one {# miesiąc za darmo} few {# miesiące za darmo} many {# miesięcy za darmo} other {# miesiąca za darmo}}",
+      "left": "{count, plural, one {jeszcze na # płatność} few {jeszcze na # płatności} many {jeszcze na # płatności} other {jeszcze na # płatności}}"
+    },
+    "comparison": {
+      "title": "Porównaj z bramką",
+      "lead": "Odczytuje teraz subskrypcje tego użytkownika w bramce płatności, jak codzienne porównanie, i doprowadza usługę do stanu bramki. To, na co bramka nie odpowie, zostaje bez zmian.",
+      "run": "Porównaj teraz",
+      "running": "Porównuję…",
+      "report": "Odczytano: {checked} · doprowadzono do stanu bramki: {repaired} · znane tylko usłudze: {serviceOnly} · znane tylko bramce: {gatewayOnly} · bez odpowiedzi: {unreached}"
     }
   },
   "AdminPromoCodes": {

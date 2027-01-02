@@ -372,6 +372,7 @@
       "title": "Kauf",
       "lead": "Wer einen Plan bezahlen kann. Solange der Kauf geschlossen ist, werden die Preise gezeigt und niemand kann zahlen, auch nicht über die API; die Änderung gilt sofort, ohne Bereitstellung."
     },
+    "billing": "Abrechnung",
     "testPayments": "Testzahlungen",
     "testPaymentsPage": {
       "title": "Testzahlungen",
@@ -893,7 +894,8 @@
         "replaced": "durch einen anderen ersetzt"
       },
       "until": "bis {end}"
-    }
+    },
+    "billingLink": "Abrechnung dieses Nutzers"
   },
   "AdminBots": {
     "search": "Suchen",
@@ -4028,6 +4030,9 @@
         "terms_change_cancelled": "Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt",
         "problem_replied": "Es gibt eine Antwort auf Ihr Problem",
         "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen",
+        "payment_failed": "Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte",
+        "plan_renewed": "Ihr Tarif wurde verlängert",
+        "plan_ended": "Ihr bezahlter Tarif ist beendet",
         "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
         "trial_last_day": "Ihre Testphase von Pro endet heute",
         "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
@@ -4188,7 +4193,21 @@
       "secret_removed": "{who} hat einen Schlüssel einer Datenabfrage entfernt"
     },
     "planChoiceLine": "Vom Tarif pausiert — Bots: {bots}, Themen: {topics}, feste Funde: {items}",
-    "openPlanChoice": "Auswählen, was aktiv bleibt"
+    "openPlanChoice": "Auswählen, was aktiv bleibt",
+    "billing": {
+      "paymentFailed": "{plan}: Der Zahlungsanbieter versucht es erneut, Ihr Tarif bleibt solange bestehen.",
+      "renewedUntil": "{plan} ist bezahlt bis {time}.",
+      "ended": {
+        "payment_failed": "Die Verlängerung ist auch nach allen Versuchen nicht durchgegangen.",
+        "cancelled": "Sie haben den Tarif gekündigt, und der bezahlte Zeitraum ist zu Ende.",
+        "refund": "Eine Zahlung wurde erstattet.",
+        "dispute": "Eine Zahlung wurde angefochten.",
+        "other": "Der Zahlungsanbieter hat das Abonnement beendet."
+      },
+      "changeCard": "Karte ändern",
+      "openBilling": "Tarif und Zahlungen",
+      "withDiscount": "Rabatt {code} angewendet."
+    }
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -6498,6 +6517,11 @@
         "name": "Was aktiv bleibt",
         "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
         "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
+      },
+      "admin-billing": {
+        "name": "Abrechnung",
+        "text": "Die Abos und die Zahlungen der Nutzer, mit den Summen des Echtmodus",
+        "words": "abrechnung abos zahlungen summen einnahmen zahlende verlängerung fehlgeschlagen erstattung streit rabatt aktionscode anbieter abgleich echt test"
       }
     }
   },
@@ -6675,6 +6699,158 @@
       "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden",
       "sentenceLength": "Längster Satz eines Bots",
       "guestsPerBot": "Personen, mit denen ein Bot geteilt wird"
+    }
+  },
+  "AdminBilling": {
+    "title": "Abrechnung der Nutzer",
+    "lead": "Die Abonnements und Zahlungen der Nutzer, um ihnen zu helfen. Nur lesen: Der Dienst speichert keine Karte, und kein Schlüssel des Zahlungsanbieters wird angezeigt.",
+    "modeLabel": "Modus der Zahlungen",
+    "modes": {
+      "live": "Live",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Live-Zahlungen: echtes Geld, vom Zahlungsanbieter eingezogen.",
+      "test": "Testzahlungen: eigene Versuche eines Admins im Testmodus des Zahlungsanbieters, ohne echtes Geld, nirgends mitgezählt."
+    },
+    "stateLabel": "Status",
+    "anyState": "Jeder Status",
+    "search": "Suchen",
+    "searching": "Suche läuft …",
+    "none": "Kein Abonnement passt.",
+    "table": "Abonnements, {mode}",
+    "more": "Ältere anzeigen",
+    "loading": "Wird geladen …",
+    "open": "Öffnen",
+    "opening": "Wird geöffnet …",
+    "erased": "Gelöschtes Konto",
+    "columns": {
+      "user": "Nutzer",
+      "plan": "Tarif",
+      "state": "Status",
+      "startedAt": "Beginn",
+      "mode": "Modus",
+      "gateway": "Beim Zahlungsanbieter",
+      "open": "Details",
+      "nextPayment": "Nächste Zahlung",
+      "waiting": "Kleinerer Tarif, der wartet"
+    },
+    "periods": {
+      "month": "Monat",
+      "year": "Jahr"
+    },
+    "next": "Danach {plan} ({period})",
+    "states": {
+      "active": "Aktiv",
+      "pastDue": "Verlängerung fehlgeschlagen, neuer Versuch läuft",
+      "ending": "Gekündigt, gilt bis zum Ende des Zeitraums",
+      "ended": "Beendet"
+    },
+    "endReasons": {
+      "gateway": "Vom Zahlungsanbieter beendet",
+      "refund": "Erstattet",
+      "dispute": "Angefochten",
+      "deletion": "Konto gelöscht",
+      "duplicate": "Eine zweite Zahlung für das Konto"
+    },
+    "user": {
+      "lead": "Aktueller Tarif: {plan}. Live und Test sind getrennt.",
+      "noSubscriptions": "Kein Abonnement in diesem Modus.",
+      "subscriptions": "Abonnements, {mode}",
+      "events": "Ereignisse des Zahlungsanbieters, {mode}"
+    },
+    "event": {
+      "at": "Zeit",
+      "kind": "Ereignis",
+      "gatewayKind": "Name beim Zahlungsanbieter",
+      "outcome": "Was daraus wurde",
+      "subscription": "Abonnement",
+      "waits": "Wartet auf den Job",
+      "kinds": {
+        "paid": "Zahlung eingezogen",
+        "paymentFailed": "Zahlung fehlgeschlagen",
+        "cancelled": "Gekündigt",
+        "ended": "Beendet",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten",
+        "updated": "Geändert",
+        "other": "Sonstiges"
+      },
+      "outcomes": {
+        "applied": "Angewendet",
+        "older": "Älter als das Bekannte, übergangen",
+        "no-buyer": "Kein Käufer bekannt",
+        "nothing": "Nichts zu tun"
+      }
+    },
+    "gatewayNote": "Eine Rechnung und eine Erstattung gibt es beim Zahlungsanbieter, nicht hier.",
+    "tabsLabel": "Was aufgelistet wird",
+    "tabs": {
+      "subscriptions": "Abonnements",
+      "payments": "Zahlungen"
+    },
+    "backToUser": "Zurück zum Nutzer",
+    "userLabel": "Nutzer",
+    "userHint": "Die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "userError": "Schreiben Sie die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "periodLabel": "Zeitraum",
+    "anyPeriod": "Jeder Zeitraum",
+    "planLabel": "Tarif",
+    "planHint": "Die ID des Tarifs, zum Beispiel plus.",
+    "unknownAmount": "Unbekannt",
+    "endsOn": "Endet am {day}",
+    "totals": {
+      "title": "Summen des Live-Modus",
+      "lead": "Nur Live-Zahlungen: eine Testzahlung, ein von einem Admin gegebener Tarif und eine Testphase zählen nirgends.",
+      "payingUsers": {
+        "name": "Zahlende Nutzer",
+        "counts": "Nutzer, die einen Tarif über ein Live-Abonnement haben, auch eines, das endet, da es bis zum Ende seines Zeitraums bezahlt ist."
+      },
+      "monthlyIncome": {
+        "name": "Erwartetes Einkommen eines Monats",
+        "counts": "Der gehaltene Preis jedes Live-Abonnements, das sich verlängert, ein jährliches durch zwölf, ohne die endenden."
+      },
+      "failedOpen": {
+        "name": "Fehlgeschlagene Zahlungen, noch offen",
+        "counts": "Live-Verlängerungen, die fehlgeschlagen sind und die der Zahlungsanbieter erneut versucht."
+      }
+    },
+    "payments": {
+      "at": "Zeit",
+      "reason": "Wofür",
+      "result": "Ergebnis",
+      "amount": "Abgebuchter Betrag",
+      "reasons": {
+        "first": "Erste Zahlung",
+        "renewal": "Verlängerung",
+        "difference": "Differenz für einen größeren Tarif"
+      },
+      "results": {
+        "paid": "Bezahlt",
+        "failed": "Fehlgeschlagen",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten"
+      },
+      "resultLabel": "Ergebnis",
+      "anyResult": "Jedes Ergebnis",
+      "fromLabel": "Ab Tag",
+      "toLabel": "Bis Tag",
+      "none": "Keine Zahlung passt.",
+      "table": "Zahlungen, {mode}",
+      "atTheGateway": "Der Betrag ist der, den der Zahlungsanbieter als abgebucht nennt. Nennt ein Ereignis ihn nicht, steht in der Liste, dass er unbekannt ist."
+    },
+    "discount": {
+      "percent": "Rabatt {code}: −{value} %",
+      "amount": "Rabatt {code}: −{value}",
+      "freeMonths": "Rabatt {code}: {value, plural, one {# Monat gratis} other {# Monate gratis}}",
+      "left": "{count, plural, one {noch für # Zahlung} other {noch für # Zahlungen}}"
+    },
+    "comparison": {
+      "title": "Mit dem Zahlungsdienst abgleichen",
+      "lead": "Liest jetzt die Abos dieses Nutzers beim Zahlungsdienst, wie der tägliche Abgleich, und bringt den Dienst auf den Stand des Zahlungsdienstes. Was der Zahlungsdienst nicht beantwortet, bleibt, wie es war.",
+      "run": "Jetzt abgleichen",
+      "running": "Abgleich läuft…",
+      "report": "Gelesen: {checked} · auf den Stand des Zahlungsdienstes gebracht: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsdienst bekannt: {gatewayOnly} · ohne Antwort: {unreached}"
     }
   },
   "AdminPromoCodes": {

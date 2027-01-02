@@ -213,6 +213,21 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Нагадування в Telegram завершити налаштування',
     ru: 'Напоминание в Telegram завершить настройку'
   },
+  [K.PaymentFailed]: {
+    en: 'A payment for your plan failed: change your card',
+    uk: 'Платіж за ваш план не пройшов: змініть картку',
+    ru: 'Платёж за ваш план не прошёл: смените карту'
+  },
+  [K.PlanRenewed]: {
+    en: 'Your plan is renewed',
+    uk: 'Ваш план продовжено',
+    ru: 'Ваш план продлён'
+  },
+  [K.PlanEnded]: {
+    en: 'Your paid plan has ended',
+    uk: 'Ваш платний план завершився',
+    ru: 'Ваш платный план закончился'
+  },
   [K.NewDeviceSignIn]: {
     en: 'A sign-in from a new device',
     uk: 'Вхід із нового пристрою',

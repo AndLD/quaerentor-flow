@@ -124,6 +124,17 @@ export const GATEWAY_EVENT = {
 } as const
 export type GatewayEventKind = (typeof GATEWAY_EVENT)[keyof typeof GATEWAY_EVENT]
 
+/**
+ * What an event says of a payment, in the service's words: what the gateway says was charged, given back or disputed, and never the price of a plan
+ * in its place. An event that does not tell it says so with nothing (`null`), which the admins' page shows as not known.
+ */
+export interface GatewayPayment {
+  readonly amountCents: number | null
+  readonly currency: string | null
+  /** The gateway's id of the payment itself, which two events of one payment (its checkout and its subscription) share, so that it is counted once; nothing where the event names none. */
+  readonly transactionId?: string | null
+}
+
 /** An event of the gateway whose signature held, in the service's words. */
 export interface GatewayEvent {
   /** The gateway's id of the event: a delivery that comes again carries the same one. */
@@ -136,6 +147,8 @@ export interface GatewayEvent {
   readonly mode: PaymentMode
   /** The subscription as the event tells it; nothing for an event that concerns none. */
   readonly subscription: GatewaySubscription | null
+  /** The payment the event is about (a payment taken, a renewal that failed, a refund, a dispute); nothing for an event that is no payment's. */
+  readonly payment?: GatewayPayment | null
 }
 
 /** A call as the gateway would make it to the service's route of webhooks: the raw body and the headers that sign it. */

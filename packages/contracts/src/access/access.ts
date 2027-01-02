@@ -43,6 +43,8 @@ export const PERMISSION = {
    * a test plan holds for the admin's own account alone. The super-admin role alone holds it at first (task 17.15).
    */
   BillingTest: 'billing.test',
+  /** Reads the subscriptions and the payments of the users, with no card and no secret; the super-admin role alone holds it at first (task 17.8). */
+  BillingView: 'billing.view',
   QueuesManage: 'queues.manage',
   RunnersManage: 'runners.manage',
   MaintenanceManage: 'maintenance.manage',
@@ -131,6 +133,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.BuyingManage]: PERMISSION_SECTION.Service,
   [PERMISSION.PromosManage]: PERMISSION_SECTION.Service,
   [PERMISSION.BillingTest]: PERMISSION_SECTION.Service,
+  [PERMISSION.BillingView]: PERMISSION_SECTION.Service,
   [PERMISSION.QueuesManage]: PERMISSION_SECTION.Service,
   [PERMISSION.RunnersManage]: PERMISSION_SECTION.Service,
   [PERMISSION.MaintenanceManage]: PERMISSION_SECTION.Service,

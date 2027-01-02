@@ -22,6 +22,7 @@ import {
   type LucideIcon,
   NewspaperIcon,
   PencilLineIcon,
+  ReceiptTextIcon,
   RadioTowerIcon,
   SlidersHorizontalIcon,
   TicketPercentIcon,
@@ -79,6 +80,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     icon: UserCogIcon
   },
   { path: '/users', label: 'users', group: ADMIN_GROUP.Users, permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  {
+    path: '/billing',
+    label: 'billing',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.BillingView],
+    icon: ReceiptTextIcon
+  },
   {
     path: '/readers',
     label: 'readers',

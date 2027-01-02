@@ -3,6 +3,7 @@
 import {
   type BotLanguage,
   DATA_REQUEST_REASON,
+  isPlanEndCause,
   LEGAL_DOCUMENTS,
   type Notification,
   textInLanguage
@@ -44,6 +45,13 @@ const LEGAL_KINDS = ['account.terms_changed', 'account.terms_change_cancelled'] 
 
 const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[number] =>
   LEGAL_DOCUMENTS.some((document) => document === value)
+
+/** The plans that have their own words on the landing page; any other plan is named by its id. */
+const NAMED_PLANS = ['free', 'plus', 'pro', 'custom'] as const
+
+type NamedPlan = (typeof NAMED_PLANS)[number]
+
+const isNamedPlan = (value: string): value is NamedPlan => NAMED_PLANS.some((plan) => plan === value)
 
 /** What the words of a notification of sharing a bot name (task 22.3): the access an invitation gives, its answer, and what became of an access. */
 const SHARED_ACCESS = ['viewer', 'editor', 'manager', 'owner'] as const
@@ -112,6 +120,7 @@ export interface NotificationWords {
 /** The words of a notification: its kind's text, and under it what its parameters name. */
 export function useNotificationWords(timeZone: string): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
+  const plans = useTranslations('Landing.plans')
   const locale = useLocale()
   const { time } = useZonedTime(timeZone)
   return ({ kind, params }) => {
@@ -150,6 +159,10 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       who,
       act,
       invitationId,
+      plan,
+      cause,
+      periodEnd,
+      discount,
       bots,
       topics,
       fixedItems
@@ -158,6 +171,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     const answered = oneOf(SHARED_ANSWERS, answer)
     const changed = oneOf(SHARED_CHANGES, change)
     const managerDid = oneOf(MANAGER_ACTS, act)
+    const planName = typeof plan === 'string' ? (isNamedPlan(plan) ? plans(`${plan}.title`) : plan) : undefined
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const legal = LEGAL_KINDS.some((legalKind) => legalKind === kind)
@@ -203,6 +217,14 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
+      kind === 'account.payment_failed' && planName !== undefined && t('billing.paymentFailed', { plan: planName }),
+      kind === 'account.plan_renewed' &&
+        planName !== undefined &&
+        typeof periodEnd === 'string' &&
+        t('billing.renewedUntil', { plan: planName, time: time(periodEnd) }),
+      // The code of the promo discount the renewal was taken under, which the notice's parameters hold when there was one
+      kind === 'account.plan_renewed' && typeof discount === 'string' && t('billing.withDiscount', { code: discount }),
+      kind === 'account.plan_ended' && isPlanEndCause(cause) && t(`billing.ended.${cause}`),
       kind === 'admin.subscriptions_repaired' &&
         t('subscriptionsRepaired', {
           repaired: Number(repaired ?? 0),
@@ -228,6 +250,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     const toLanding = kind === 'bot.library_on_landing'
     const toAdminBot = kind === 'admin.placed_bot_changed' && typeof botId === 'string'
     const toInvitation = kind === 'shared.invitation' && typeof invitationId === 'string'
+    const toCard = kind === 'account.payment_failed'
+    const toBilling = kind === 'account.plan_ended'
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
     const toChoice = kind === 'account.plan_choice'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
@@ -243,6 +267,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       ...(toAdminBot && {
         link: { href: `/admin/bots-library?search=${encodeURIComponent(botId)}`, label: t('openAdminBot') }
       }),
+      ...(toCard && { link: { href: '/app/settings/billing', label: t('billing.changeCard') } }),
+      ...(toBilling && { link: { href: '/app/settings/billing', label: t('billing.openBilling') } }),
       ...(toInvitation && { link: { href: `/app/invitations/${invitationId}`, label: t('openInvitation') } }),
       ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } }),
       ...(toChoice && { link: { href: PLAN_CHOICE_PATH, label: t('openPlanChoice') } })

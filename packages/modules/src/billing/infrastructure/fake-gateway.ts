@@ -76,7 +76,11 @@ const eventSchema = z.strictObject({
   kind: z.enum(Object.values(GATEWAY_EVENT) as [GatewayEventKind, ...GatewayEventKind[]]),
   occurredAt: z.iso.datetime(),
   mode: z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live]),
-  subscription: subscriptionSchema.nullable()
+  subscription: subscriptionSchema.nullable(),
+  payment: z
+    .strictObject({ amountCents: z.number().int().nullable(), currency: z.string().nullable() })
+    .nullable()
+    .optional()
 })
 
 /** The state an event of a kind leaves a subscription in at the fake. */
@@ -230,6 +234,7 @@ export class FakePaymentGateway implements PaymentGateway {
     }
     return {
       ...event,
+      payment: event.payment ?? null,
       gatewayKind: event.kind,
       occurredAt: new Date(occurredAt),
       subscription: subscription && {
@@ -309,10 +314,21 @@ export class FakePaymentGateway implements PaymentGateway {
         kind,
         occurredAt: (at ?? this.clock.now()).toISOString(),
         mode: subscription.mode,
-        subscription: { ...subscription, periodEnd: subscription.periodEnd.toISOString() }
+        subscription: { ...subscription, periodEnd: subscription.periodEnd.toISOString() },
+        payment: this.paymentOf(kind, subscription)
       })
     )
     return { body, headers: { [FAKE_SIGNATURE_HEADER]: this.sign(body) }, eventId }
+  }
+
+  /** What the fake says of the payment of an event: what it charged for a payment taken, a refund and a dispute, and nothing for a failed renewal. */
+  private paymentOf(
+    kind: GatewayEventKind,
+    subscription: FakeSubscription
+  ): { amountCents: number | null; currency: string | null } | null {
+    if (kind === GATEWAY_EVENT.PaymentFailed) return { amountCents: null, currency: null }
+    const charged = kind === GATEWAY_EVENT.Paid || kind === GATEWAY_EVENT.Refunded || kind === GATEWAY_EVENT.Disputed
+    return charged ? { amountCents: this.prices.get(keyOf(subscription.plan)) ?? null, currency: 'USD' } : null
   }
 
   /** The signature of a body with the fake's secret, for a test that sends a body of its own. */

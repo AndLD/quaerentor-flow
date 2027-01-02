@@ -10,6 +10,7 @@ import { z } from 'zod'
 import {
   GATEWAY_EVENT,
   type GatewayEventKind,
+  type GatewayPayment,
   type GatewaySubscription,
   type PlanAndPeriod
 } from '../application/payment-gateway.js'
@@ -249,4 +250,63 @@ export function subscriptionOfEvent(
       metadata: metadata.success ? metadata.data : checkout.success ? checkout.data.metadata : null
     }
   )
+}
+
+const moneyOfSchema = z.looseObject({
+  id: z.string().optional(),
+  amount: z.number().optional(),
+  amount_paid: z.number().optional(),
+  currency: z.string().optional()
+})
+
+const moneyOf = (value: unknown, transactionId: string | null): GatewayPayment => {
+  const parsed = moneyOfSchema.safeParse(value)
+  if (!parsed.success) return { amountCents: null, currency: null, transactionId }
+  return {
+    amountCents: parsed.data.amount_paid ?? parsed.data.amount ?? null,
+    currency: parsed.data.currency ?? null,
+    transactionId: transactionId ?? parsed.data.id ?? null
+  }
+}
+
+const textOf = (value: unknown): string | null => {
+  if (typeof value === 'string') return value
+  const reference = z.looseObject({ id: z.string() }).safeParse(value)
+  return reference.success ? reference.data.id : null
+}
+
+/**
+ * What an event says was charged, given back or disputed: the one place that reads it, so that what the test payments of 17.15 show is changed here
+ * alone (the list is in the log of 17.3). NOT RECORDED, from the documentation: a payment taken is `order.amount_paid` (else `order.amount`) of
+ * `checkout.completed` and `last_transaction.amount_paid` (else `.amount`) of `subscription.paid`; a refund is `refund_amount` in `refund_currency`;
+ * a dispute is `amount` in `currency`. A failed renewal names no amount, and what an event does not tell is `null`: never the price of the plan.
+ * Nothing for an event that is no payment's.
+ */
+export function paymentOfEvent(
+  eventType: string,
+  object: Readonly<Record<string, unknown>>,
+  kind: GatewayEventKind
+): GatewayPayment | null {
+  if (kind === GATEWAY_EVENT.PaymentFailed) return { amountCents: null, currency: null, transactionId: null }
+  if (kind === GATEWAY_EVENT.Refunded) {
+    const refund = z
+      .looseObject({ refund_amount: z.number().optional(), refund_currency: z.string().optional() })
+      .safeParse(object)
+    return {
+      amountCents: refund.success ? (refund.data.refund_amount ?? null) : null,
+      currency: refund.success ? (refund.data.refund_currency ?? null) : null,
+      transactionId: textOf(object['transaction']) ?? textOf(object['id'])
+    }
+  }
+  if (kind === GATEWAY_EVENT.Disputed) {
+    return { ...moneyOf(object, null), transactionId: textOf(object['transaction']) ?? textOf(object['id']) }
+  }
+  if (kind !== GATEWAY_EVENT.Paid) return null
+  if (eventType === 'checkout.completed') {
+    const order = object['order']
+    const reference =
+      typeof order === 'object' && order !== null ? (order as Record<string, unknown>)['transaction'] : null
+    return moneyOf(order, textOf(reference))
+  }
+  return moneyOf(object['last_transaction'], textOf(object['last_transaction_id']))
 }

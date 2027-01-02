@@ -50,6 +50,7 @@ import {
   productKeyOf,
   soldByKey,
   subscriptionOf,
+  paymentOfEvent,
   subscriptionOfEvent,
   TEST_DAILY_KEY
 } from './creem-words.js'
@@ -346,7 +347,15 @@ export class CreemGateway implements PaymentGateway {
     if (mode !== this.settings.environment || (subscription !== null && subscription.mode !== mode)) {
       throw new EventRefused(`an event of the other mode reached the ${this.settings.environment} route`)
     }
-    return { id, kind, gatewayKind: eventType, occurredAt: new Date(createdAt), mode, subscription }
+    return {
+      id,
+      kind,
+      gatewayKind: eventType,
+      occurredAt: new Date(createdAt),
+      mode,
+      subscription,
+      payment: paymentOfEvent(eventType, object, kind)
+    }
   }
 
   async testEvent(subscriptionId: string, kind: TestEventKind, at: Date): Promise<SignedCall> {

@@ -372,6 +372,7 @@
       "title": "Buying",
       "lead": "Who may pay for a plan. While buying is closed, the prices are shown and nobody can pay, by the API too; the change holds at once, with no deployment."
     },
+    "billing": "Billing",
     "testPayments": "Test payments",
     "testPaymentsPage": {
       "title": "Test payments",
@@ -893,7 +894,8 @@
         "replaced": "replaced by another"
       },
       "until": "until {end}"
-    }
+    },
+    "billingLink": "Billing of this user"
   },
   "AdminBots": {
     "search": "Search",
@@ -4028,6 +4030,9 @@
         "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
         "problem_replied": "There is a reply to your problem",
         "setup_reminder": "A reminder in Telegram to finish your setup",
+        "payment_failed": "A payment for your plan failed: change your card",
+        "plan_renewed": "Your plan is renewed",
+        "plan_ended": "Your paid plan has ended",
         "trial_ending": "Your trial of Pro ends in 3 days",
         "trial_last_day": "Your trial of Pro ends today",
         "plan_choice": "Your plan became smaller: choose what stays active"
@@ -4188,7 +4193,21 @@
       "secret_removed": "{who} took a key of a data request away"
     },
     "planChoiceLine": "Paused by the plan — bots: {bots}, topics: {topics}, fixed items: {items}",
-    "openPlanChoice": "Choose what stays active"
+    "openPlanChoice": "Choose what stays active",
+    "billing": {
+      "paymentFailed": "{plan}: the payment gateway tries again, and your plan stays meanwhile.",
+      "renewedUntil": "{plan} is paid until {time}.",
+      "ended": {
+        "payment_failed": "The renewal did not go through after all the tries.",
+        "cancelled": "You cancelled the plan, and the paid period is over.",
+        "refund": "A payment was refunded.",
+        "dispute": "A payment was disputed.",
+        "other": "The payment gateway ended the subscription."
+      },
+      "changeCard": "Change the card",
+      "openBilling": "Plan and payments",
+      "withDiscount": "Discount {code} applied."
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -6498,6 +6517,11 @@
         "name": "What stays active",
         "text": "Choose which bots, topics and guests stay active when your plan is smaller",
         "words": "smaller plan trial ended paused limits downgrade keep"
+      },
+      "admin-billing": {
+        "name": "Billing",
+        "text": "The subscriptions and the payments of the users, with the totals of the live mode",
+        "words": "billing subscriptions payments totals income paying users renewal failed refund dispute discount promo gateway compare live test"
       }
     }
   },
@@ -6675,6 +6699,158 @@
       "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
       "sentenceLength": "Longest sentence of a bot",
       "guestsPerBot": "People a bot is shared with"
+    }
+  },
+  "AdminBilling": {
+    "title": "Billing of the users",
+    "lead": "The subscriptions and the payments of the users, to help them. Read only: the service holds no card, and nothing of the gateway’s keys is shown.",
+    "modeLabel": "Mode of the payments",
+    "modes": {
+      "live": "Live",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Live payments: real money, taken by the payment gateway.",
+      "test": "Test payments: an admin’s own tries in the gateway’s test mode, with no real money, counted nowhere."
+    },
+    "stateLabel": "State",
+    "anyState": "Any state",
+    "search": "Search",
+    "searching": "Searching…",
+    "none": "No subscription matches.",
+    "table": "Subscriptions, {mode}",
+    "more": "Show older",
+    "loading": "Loading…",
+    "open": "Open",
+    "opening": "Opening…",
+    "erased": "Erased account",
+    "columns": {
+      "user": "User",
+      "plan": "Plan",
+      "state": "State",
+      "startedAt": "Started",
+      "mode": "Mode",
+      "gateway": "At the gateway",
+      "open": "Details",
+      "nextPayment": "Next payment",
+      "waiting": "Smaller plan that waits"
+    },
+    "periods": {
+      "month": "month",
+      "year": "year"
+    },
+    "next": "Then {plan} ({period})",
+    "states": {
+      "active": "Active",
+      "pastDue": "Renewal failed, tried again",
+      "ending": "Cancelled, runs to the end of the period",
+      "ended": "Ended"
+    },
+    "endReasons": {
+      "gateway": "Ended by the gateway",
+      "refund": "Refunded",
+      "dispute": "Disputed",
+      "deletion": "Account deleted",
+      "duplicate": "A second payment for the account"
+    },
+    "user": {
+      "lead": "Plan held now: {plan}. Live and test are kept apart.",
+      "noSubscriptions": "No subscription in this mode.",
+      "subscriptions": "Subscriptions, {mode}",
+      "events": "Events of the gateway, {mode}"
+    },
+    "event": {
+      "at": "Time",
+      "kind": "Event",
+      "gatewayKind": "The gateway’s name",
+      "outcome": "What became of it",
+      "subscription": "Subscription",
+      "waits": "Waits for the job",
+      "kinds": {
+        "paid": "Payment taken",
+        "paymentFailed": "Payment failed",
+        "cancelled": "Cancelled",
+        "ended": "Ended",
+        "refunded": "Refunded",
+        "disputed": "Disputed",
+        "updated": "Changed",
+        "other": "Other"
+      },
+      "outcomes": {
+        "applied": "Applied",
+        "older": "Older than what is known, left out",
+        "no-buyer": "No buyer known",
+        "nothing": "Nothing to act on"
+      }
+    },
+    "gatewayNote": "An invoice and a refund are made at the gateway, not here.",
+    "tabsLabel": "What to list",
+    "tabs": {
+      "subscriptions": "Subscriptions",
+      "payments": "Payments"
+    },
+    "backToUser": "Back to the user",
+    "userLabel": "User",
+    "userHint": "The user’s id, or at least {min} letters of their email.",
+    "userError": "Write the user’s id, or at least {min} letters of their email.",
+    "periodLabel": "Period",
+    "anyPeriod": "Any period",
+    "planLabel": "Plan",
+    "planHint": "The plan’s id, for example plus.",
+    "unknownAmount": "Not known",
+    "endsOn": "Ends {day}",
+    "totals": {
+      "title": "Totals of the live mode",
+      "lead": "Live payments only: a test payment, a plan an admin gave and a trial count nowhere.",
+      "payingUsers": {
+        "name": "Paying users",
+        "counts": "Users who hold a plan by a live subscription, one that is ending included, since it is paid to the end of its period."
+      },
+      "monthlyIncome": {
+        "name": "Income expected of a month",
+        "counts": "The price held of each live subscription that will renew, a yearly one by a twelfth, the ending ones left out."
+      },
+      "failedOpen": {
+        "name": "Failed payments still open",
+        "counts": "Live renewals that failed and that the gateway tries again."
+      }
+    },
+    "payments": {
+      "at": "Time",
+      "reason": "What for",
+      "result": "Result",
+      "amount": "Amount charged",
+      "reasons": {
+        "first": "First payment",
+        "renewal": "Renewal",
+        "difference": "Difference of a bigger plan"
+      },
+      "results": {
+        "paid": "Paid",
+        "failed": "Failed",
+        "refunded": "Refunded",
+        "disputed": "Disputed"
+      },
+      "resultLabel": "Result",
+      "anyResult": "Any result",
+      "fromLabel": "From day",
+      "toLabel": "To day",
+      "none": "No payment matches.",
+      "table": "Payments, {mode}",
+      "atTheGateway": "The amount is what the gateway says it charged. Where an event does not tell it, the list says it is not known."
+    },
+    "discount": {
+      "percent": "Discount {code}: {value}% off",
+      "amount": "Discount {code}: {value} off",
+      "freeMonths": "Discount {code}: {value, plural, one {# month free} other {# months free}}",
+      "left": "{count, plural, one {for # more payment} other {for # more payments}}"
+    },
+    "comparison": {
+      "title": "Compare with the gateway",
+      "lead": "Reads this user’s subscriptions at the payment gateway now, as the daily comparison does, and brings the service to the gateway’s state. What the gateway does not answer for is left as it was.",
+      "run": "Compare now",
+      "running": "Comparing…",
+      "report": "Read: {checked} · brought to the gateway’s state: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly} · not answered: {unreached}"
     }
   },
   "AdminPromoCodes": {

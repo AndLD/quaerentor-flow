@@ -2,6 +2,8 @@ import type {
   AdminPlans,
   SalesRequests,
   AdminBuying,
+  BillingList,
+  BillingTotals,
   AdminTestPayments,
   AdminPromoCodes,
   AdminTrial,
@@ -424,6 +426,21 @@ export async function readTestPayments(): Promise<AdminTestPayments> {
 export async function readBuying(): Promise<AdminBuying> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
+}
+
+/** The first page of the live subscriptions for the admins' page of billing (task 17.8), of one user when the page is opened from theirs, asked on the server. */
+export async function readBilling(user: string | null = null): Promise<BillingList> {
+  const api = await createServerApi()
+  return answerOf(
+    await api.POST('/admin/billing/search', { body: { mode: 'live', ...(user !== null && { user }) } }),
+    'the subscriptions'
+  )
+}
+
+/** The totals of the live mode at the top of the page of billing (task 17.8), asked of the API on the server. */
+export async function readBillingTotals(): Promise<BillingTotals> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/totals'), 'the totals of billing')
 }
 
 /** The promo codes with their states and uses (task 17.5), asked of the API on the server. */
