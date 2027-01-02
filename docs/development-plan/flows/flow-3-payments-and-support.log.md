@@ -542,3 +542,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:48 — decision D0: I-256 is built and pushes beside 18.9
 - **I-256** (#966): one rule in the contracts for the searches of a source, applied where a bot is made or saved and where a run reads its sources, so the bots that have the small number are mended without a migration; a bot of an idea and a stored one search with every query, and both tests fail without the fix
 - **Gate:** 5-hour 42% (new at 15:10), weekly 88%, the stop at 98% · 18.3 (#963) is in the checks of the host · **Decided by:** orchestrator
+
+### 2027-01-02 11:54 — decision D0: Sentry's switch against IP addresses is on
+- **The owner** turned on "Prevent Storing of IP Addresses" in the project `quaerentor`, and keeps the rule that no address is stored; the connector does not show the switch, so it is by their word. `SENTRY_DSN` can be set with the cut of `0.3.1`, and the sentence of the policy (18.9) is true · **Decided by:** owner
