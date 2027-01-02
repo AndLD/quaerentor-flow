@@ -21,12 +21,22 @@ export const DAY_MS = 24 * 60 * 60 * 1000
 export class Told {
   readonly notices: { userId: string; notice: Notice }[] = []
   fails = false
+  private gate: Promise<void> | null = null
 
-  tell(userId: string, notice: Notice): Promise<void> {
-    if (this.fails) return Promise.reject(new Error('the notifier is down'))
+  /** Makes each notice wait, as a notifier that is slow does, until the returned function is called. */
+  hold(): () => void {
+    let release = (): void => undefined
+    this.gate = new Promise((resolve) => {
+      release = resolve
+    })
+    return release
+  }
+
+  async tell(userId: string, notice: Notice): Promise<void> {
+    if (this.fails) throw new Error('the notifier is down')
+    await this.gate
     const again = notice.key !== undefined && this.notices.some((each) => each.notice.key === notice.key)
     if (!again) this.notices.push({ userId, notice })
-    return Promise.resolve()
   }
 
   kinds(): string[] {

@@ -189,6 +189,22 @@ describe('the notices of the events, once each (task 17.8)', () => {
     expect(told.notices[2]?.notice.params).toEqual({ plan: 'plus', cause: PLAN_END_CAUSE.PaymentFailed })
   })
 
+  it('marks an event handled before its notice is told, so a reader that waits for the mark only finds the notice later (I-262)', async () => {
+    const { fake, store, told, deliver, buy } = setup()
+    const id = await buy()
+    await deliver(fake.happen(id, GATEWAY_EVENT.PaymentFailed))
+    const release = told.hold()
+
+    const handling = deliver(fake.happen(id, GATEWAY_EVENT.Ended))
+    // What the integration test waited for: no event is left unhandled
+    while ([...store.events.values()].some(({ handledAt }) => handledAt === null)) await Promise.resolve()
+
+    expect(told.kinds()).toEqual([NOTIFICATION_KIND.PaymentFailed])
+    release()
+    await handling
+    expect(told.kinds()).toEqual([NOTIFICATION_KIND.PaymentFailed, NOTIFICATION_KIND.PlanEnded])
+  })
+
   it('tells the end of a cancellation once it reaches its end, and of a refund at once', async () => {
     const { fake, told, deliver, buy } = setup()
     const id = await buy()
