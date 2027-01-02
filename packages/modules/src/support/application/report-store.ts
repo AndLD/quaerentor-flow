@@ -1,4 +1,13 @@
-import type { ReportAuthor, ReportContext, ReportKind, ReportStatus } from '@quaerentor/contracts'
+import {
+  CLOSED_REPORT_STATUSES,
+  type ReportAuthor,
+  type ReportContext,
+  type ReportKind,
+  type ReportStatus
+} from '@quaerentor/contracts'
+
+/** Whether a status is one that an admin closed a report with. */
+export const isClosedReport = (status: ReportStatus): boolean => CLOSED_REPORT_STATUSES.includes(status)
 
 /** A picture of a message as the store keeps it: its key in the file storage, and its place in the message. */
 export interface StoredReportPicture {

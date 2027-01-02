@@ -270,9 +270,9 @@ describe('the reports of a user (task 18.2)', () => {
 describe('the days a closed report may be opened again', () => {
   it('counts them from the closing', () => {
     const closed = new Date(at.getTime() - 13 * DAY_MS)
-    expect(reopenableUntil(closed, at)?.toISOString()).toBe(new Date(closed.getTime() + 14 * DAY_MS).toISOString())
-    expect(reopenableUntil(new Date(at.getTime() - 14 * DAY_MS), at)).toBeNull()
-    expect(reopenableUntil(null, at)).toBeNull()
-    expect(reopenableSince(at).toISOString()).toBe(new Date(at.getTime() - 14 * DAY_MS).toISOString())
+    expect(reopenableUntil(closed, at, 14)?.toISOString()).toBe(new Date(closed.getTime() + 14 * DAY_MS).toISOString())
+    expect(reopenableUntil(new Date(at.getTime() - 14 * DAY_MS), at, 14)).toBeNull()
+    expect(reopenableUntil(null, at, 14)).toBeNull()
+    expect(reopenableSince(at, 14).toISOString()).toBe(new Date(at.getTime() - 14 * DAY_MS).toISOString())
   })
 })

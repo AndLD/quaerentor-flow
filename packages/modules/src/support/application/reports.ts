@@ -159,7 +159,11 @@ export class Reports {
         reportId,
         { id: this.newId(), text: input.text, pictures } satisfies NewReportMessage,
         at,
-        { perDay: REPORT_RULES.messagesPerDay, since: rollingWindowStart(at), reopenSince: reopenableSince(at) }
+        {
+          perDay: REPORT_RULES.messagesPerDay,
+          since: rollingWindowStart(at),
+          reopenSince: reopenableSince(at, REPORT_RULES.reopenDays)
+        }
       )
     } catch (error) {
       await this.discard(pictures)
@@ -246,7 +250,8 @@ export class Reports {
       botId: report.botId,
       runId: report.runId,
       closedAt: report.closedAt?.toISOString() ?? null,
-      reopenableUntil: reopenableUntil(report.closedAt, this.clock.now())?.toISOString() ?? null,
+      reopenableUntil:
+        reopenableUntil(report.closedAt, this.clock.now(), REPORT_RULES.reopenDays)?.toISOString() ?? null,
       messages: report.messages.map((message) => ({
         id: message.id,
         author: message.author,

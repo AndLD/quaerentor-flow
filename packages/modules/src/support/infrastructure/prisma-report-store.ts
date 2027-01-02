@@ -7,6 +7,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import {
+  isClosedReport,
   type NewReport,
   type NewReportMessage,
   REPORT_WRITE,
@@ -15,7 +16,6 @@ import {
   type StoredReport,
   type StoredReportSummary
 } from '../application/report-store.js'
-import { isClosedReport } from '../domain/report-reopening.js'
 
 type Transaction = Parameters<Parameters<Database['$transaction']>[0]>[0]
 
