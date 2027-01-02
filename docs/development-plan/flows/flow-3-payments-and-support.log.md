@@ -478,3 +478,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 07:29 — decision D0: 18.7 is pushed, and 18.2 takes its turn
 - **18.7** (#961) is pushed after the hook had refused it for its coverage, its lint and a boundary of the web; one check of the host is red and its worker mends it. **I-253** (#960) was refused for a test that expects the notices by email and for its coverage, and runs the hook again
 - **Gate:** 5-hour 87% (new at 10:10), weekly 82% · **Decided by:** orchestrator
+
+### 2027-01-02 07:48 — step 5b ended: done
+- **Unit:** I-253 · **Result:** #960 is merged as e3ed13ce with 21 checks green and the tree that was tested
+- **For the cut of `0.3.1`, in this order:** the migration note names `email_settings`, `email_counts`, `email_choice` on `site_maintenance` and `legal_versions`, and the permission `emails.manage`; the pool's configuration set (1 to change, 0 to add, 0 to destroy); the deployment with the sender's values, which turns the service's own emails on; the tick of the codes on the page Emails; the switches of the emails to everyone stay off until the owner turns them on
