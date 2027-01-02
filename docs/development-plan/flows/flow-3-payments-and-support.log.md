@@ -592,3 +592,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2027-01-02:** "Add these tasks/fixes to new 0.3.3 release in flow 3", five points about the admin area and the search of the header
 - **Choice:** each is an issue, I-257 to I-261 (8 SP), in the steps 11 and 12 after `0.3.2`. The number of bots from a sentence is raised for a user by a number and is never unlimited, since it guards the service's own keys; the group of the menu is named "Payments"
 - **Nothing is started:** the owner's word covers `0.3.1` alone, so `0.3.2` and `0.3.3` wait for theirs
+
+### 2027-01-02 15:41 — decision D3: `0.3.1` is on production
+- **Approved by:** the owner on 2027-01-02, start and cut without asking; the release's #970 had 21 checks green and its migration note was read whole against the orchestrator's list
+- **Before the merge:** no run at work, the 50 names of the super-admin role, the sender's values and the address of support set for the environment `production`; **merged** into `main` by merge commit 0bbd42d1, the deployment ended green at 15:41
+- **Looked at:** five services healthy at 0.3.1, two migrations applied, the role at 51 names, the new tables empty, 7 active and 11 paused bots as before, no line of level 40 or more in the whole logs since the start, the policy of 2027-01-02 and the address of support in six languages, Sentry set in the three services and reached from the server; the release before is `v0.3.0`
+- **Not verified:** a real error in Sentry, a real email, the bot's answer in Telegram, a run of a bot on 0.3.1 (the first is at 18:06)
+- **Left:** the subscription of the delivery reports at SNS. The automatic check of the orchestrator's session refused the command that plans it; nothing was planned or changed, and the owner is asked
