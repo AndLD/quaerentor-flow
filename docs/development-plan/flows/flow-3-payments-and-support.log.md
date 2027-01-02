@@ -490,3 +490,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 08:13 — stop: usage
 - **Gate:** 5-hour 94% (new at 10:10), weekly 83%. 18.2 is stopped while it adds tests for its coverage, its files as they are in its worktree and its commits not pushed; 18.3 waits with its two commits. Both go on at 10:11, by themselves
+
+### 2027-01-02 10:11 — decision D0: 18.2 and 18.3 go on
+- **Gate:** 5-hour 0%, weekly 83% (new at 2027-01-05 09:00) · 18.2 finishes its coverage and pushes; 18.3 takes in 18.7 and pushes beside it · **Decided by:** orchestrator
