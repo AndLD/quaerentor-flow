@@ -9,7 +9,7 @@ import { startBrowserReporting } from '@/lib/errors/browser-reporter'
  */
 export function ErrorReporting({ dsn, version }: { dsn: string; version: string }): JSX.Element | null {
   useEffect(() => {
-    startBrowserReporting({ dsn, version })
+    return startBrowserReporting({ dsn, version })
   }, [dsn, version])
   return null
 }

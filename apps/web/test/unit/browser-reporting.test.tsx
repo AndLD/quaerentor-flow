@@ -1,18 +1,14 @@
 import { render } from '@testing-library/react'
-import { createTransport } from '@sentry/browser'
+import * as Sentry from '@sentry/browser'
 import { ErrorReporting } from '../../src/components/errors/error-reporting'
-import {
-  reportFromBrowser,
-  startBrowserReporting,
-  stopBrowserReportingForTests
-} from '../../src/lib/errors/browser-reporter'
+import { reportFromBrowser, startBrowserReporting } from '../../src/lib/errors/browser-reporter'
 
 const DSN = 'https://0123456789abcdef0123456789abcdef@o123456.ingest.de.sentry.io/4500000000000000'
 const ORIGIN = window.location.origin
 
 const sent: string[] = []
-const transport = (options: Parameters<typeof createTransport>[0]): ReturnType<typeof createTransport> =>
-  createTransport(options, (request) => {
+const transport = (options: Parameters<typeof Sentry.createTransport>[0]): ReturnType<typeof Sentry.createTransport> =>
+  Sentry.createTransport(options, (request) => {
     sent.push(typeof request.body === 'string' ? request.body : new TextDecoder().decode(request.body))
     return Promise.resolve({ statusCode: 200 })
   })
@@ -29,14 +25,16 @@ const flushed = async (): Promise<void> => {
 }
 
 describe('the reports of the website’s pages (task 18.7)', () => {
+  let stop = (): void => undefined
+
   beforeEach(() => {
     sent.length = 0
     document.cookie = ''
-    startBrowserReporting({ dsn: DSN, version: '0.3.1', transport })
+    stop = startBrowserReporting({ dsn: DSN, version: '0.3.1', transport })
   })
 
   afterEach(() => {
-    stopBrowserReportingForTests()
+    stop()
   })
 
   it('send an error of the site’s own script, with a correlation id, the version and the part, and nothing of the visitor', async () => {
@@ -92,18 +90,18 @@ describe('the reports of the website’s pages (task 18.7)', () => {
     expect(sent.join('\n')).toContain('nobody caught it')
   })
 
-  it('start once the page shows, and only where the component is given an address', () => {
-    stopBrowserReportingForTests()
-    const { container } = render(<ErrorReporting dsn={DSN} version="0.3.1" />)
+  it('start once the page shows, for the address the component is given, and stop when the page goes away', () => {
+    stop()
+    const { container, unmount } = render(<ErrorReporting dsn={DSN} version="0.3.1" />)
 
     expect(container).toBeEmptyDOMElement()
-    reportFromBrowser(errorOf(`${ORIGIN}/a.js`, 'after start'))
+    expect(Sentry.getClient()?.getDsn()?.host).toBe('o123456.ingest.de.sentry.io')
+    unmount()
   })
 })
 
 describe('the page before the reports start', () => {
   it('reports nothing', async () => {
-    stopBrowserReportingForTests()
     sent.length = 0
     reportFromBrowser(errorOf(`${ORIGIN}/a.js`, 'too early'))
     await flushed()
