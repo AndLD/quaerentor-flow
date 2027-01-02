@@ -7,10 +7,13 @@ import { cn } from '@/lib/utils'
 /** The messages of a report in the order they were written: the person's own, and the answers of the support, which name no admin. */
 export function ReportConversation({
   messages,
-  timeZone
+  timeZone,
+  authors
 }: {
   messages: readonly ReportMessage[]
   timeZone: string
+  /** The words that name the two sides where the reader is not the person who wrote: the admins' board says "the user" and "the support" (task 18.4). */
+  authors?: { readonly user: string; readonly admin: string }
 }): JSX.Element {
   const t = useTranslations('Reports')
   const { time } = useZonedTime(timeZone)
@@ -24,7 +27,9 @@ export function ReportConversation({
             className={cn('grid min-w-0 gap-2 rounded-md border p-3', own ? 'bg-background' : 'bg-accent/40')}
           >
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{t(own ? 'author.user' : 'author.admin')}</span>
+              <span className="font-medium text-foreground">
+                {authors === undefined ? t(own ? 'author.user' : 'author.admin') : own ? authors.user : authors.admin}
+              </span>
               {' · '}
               <time dateTime={message.createdAt}>{time(message.createdAt)}</time>
             </p>

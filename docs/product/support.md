@@ -10,7 +10,7 @@ How a user reports a problem, and how the service finds problems no one reports.
 - **What goes with it:** the page it was sent from, the bot and the run if there is one, and the browser. The user sees the list before they send it. A key or a token is never in it.
 - **It is a conversation:** the user and the admins write in turn, with up to **3 pictures** in a message. The admins do it on a page of the admin area. There is no outside help desk.
 - A report has a status: new, in progress, resolved or won't fix. An admin closes it; the user may open it again within **14 days**, by one more message.
-- The user is told of each answer and each change of the status, in the app and by email. The email leads to the page: an answer to the email itself does not reach the conversation, and it says so.
+- The user is told of each answer and each change of the status, in the app and by email. The email leads to the page of the report, holds no word of the answer (only the new status, when there is one), and says that an answer to the email itself does not reach the conversation. An answer that also sets the status tells once; a status set to what it was tells no one. Both emails are of the group to one person, on at first.
 - **The reports are deleted with the account,** with their pictures, and are in its export. No time deletes a report before that, a closed one too; the [privacy policy](./website.md#the-legal-pages) says so, with what goes with a report and who reads it.
 
 ## An incident
@@ -39,6 +39,15 @@ The severity of an incident is given by rules:
 - **low:** the rest.
 
 **Many users** are 3 or more within an hour. An incident that reaches more users is raised to the severity of the rule. An admin may change it by hand. The language model never sets it; a summary by a model is in the [backlog](./backlog.md).
+
+## The admins' board
+
+The admins read the support on one page, "Support" (`/admin/support`), in the group "Users" of the admin area. `support.view` reads it and `support.manage` changes what is on it; an admin with neither finds no page and no route there.
+
+- **Reports:** the list, the last changed first, filtered by status and kind, each row with the account that sent it. A report opens at `/admin/support/reports/{id}` with the account (and its link to the user's page), the page, the browser, the bot (linked) and the run it came from, the whole conversation with its pictures, the **status** (new, in progress, resolved, won't fix) and the **answer**. An answer is the service's support's: **no admin is named to the user**, and a text that looks like a key or a token is refused as the user's is. A closed status takes the time of its closing, from which the user's 14 days run. An answer carries text only, and may set the status with it (the user is told once).
+- **Incidents:** the list, the last seen first, filtered by status and severity, with the counter and how many users and bots each hit. An incident opens at `/admin/support/incidents/{id}` with its times, the users and bots it hit (linked, the last 50), a link that finds its event in the project of Sentry's EU region (the project read from `SENTRY_DSN`, the organization that of the admin signed in to Sentry, so none is in the code; none while Sentry is off), and its **severity**, which an admin may set by hand: the rules leave it alone from then on.
+- **The clean-up** card sets the switch and the days of [the clean-up](#an-incident); with it off every incident is kept.
+- Each answer, status, severity and clean-up change is a line of the audit log, naming the report or the incident and never a word of an answer. The admin who handles a report is not kept: one admin works the board, and a second one would use the columns that are there.
 
 ## What reaches the alarm chat
 

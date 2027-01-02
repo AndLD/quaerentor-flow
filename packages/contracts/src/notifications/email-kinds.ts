@@ -75,6 +75,7 @@ export const EMAIL_KIND_GROUP_OF: Readonly<Record<EmailKind, EmailKindGroup>> = 
   [K.TermsChanged]: G.Everyone,
   [K.TermsChangeCancelled]: G.Everyone,
   [K.ProblemReplied]: G.One,
+  [K.ReportStatusChanged]: G.One,
   [K.SetupReminder]: G.One,
   [K.PaymentFailed]: G.Always,
   [K.PlanRenewed]: G.One,

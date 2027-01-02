@@ -1,5 +1,10 @@
 import type {
   AdminPlans,
+  IncidentCleanup,
+  SupportIncident,
+  SupportIncidentList,
+  SupportReport,
+  SupportReportList,
   SalesRequests,
   AdminBuying,
   BillingList,
@@ -84,6 +89,40 @@ export async function readSalesRequests(): Promise<SalesRequests> {
 export async function readAlarmSwitches(): Promise<AlarmSwitches> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/alarm-switches'), 'the switches of the alarm chat')
+}
+
+/** The newest reports of the users for the admins' board of support (task 18.4), asked of the API on the server. */
+export async function readSupportReports(): Promise<SupportReportList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/support/reports/search', { body: {} }), 'the reports of the users')
+}
+
+/** The newest incidents for the board (task 18.4), asked of the API on the server. */
+export async function readSupportIncidents(): Promise<SupportIncidentList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/support/incidents/search', { body: {} }), 'the incidents')
+}
+
+/** The clean-up of the closed incidents (task 18.4), asked of the API on the server. */
+export async function readIncidentCleanup(): Promise<IncidentCleanup> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/support/cleanup'), 'the clean-up of the incidents')
+}
+
+/** One report with its conversation (task 18.4), asked of the API on the server; nothing when there is no such report. */
+export async function readSupportReport(reportId: string): Promise<SupportReport | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/support/reports/{reportId}', { params: { path: { reportId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the report')
+}
+
+/** One incident with the users and bots it hit (task 18.4), asked of the API on the server; nothing when there is no such incident. */
+export async function readSupportIncident(incidentId: string): Promise<SupportIncident | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/support/incidents/{incidentId}', { params: { path: { incidentId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the incident')
 }
 
 /** The catalog of the public content with each entry's state, asked of the API on the server. */

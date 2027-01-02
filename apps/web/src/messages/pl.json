@@ -383,6 +383,11 @@
     "promoCodesPage": {
       "title": "Kody promocyjne",
       "lead": "Rabaty i darmowe miesiące, które kupujący wpisuje przed płatnością. Kody i ich użycia przechowuje serwis; bramka płatnicza dostaje tylko jednorazowy rabat do każdej płatności."
+    },
+    "support": "Wsparcie",
+    "supportPage": {
+      "title": "Wsparcie",
+      "lead": "Zgłoszenia użytkowników i incydenty, które serwis znalazł sam: czytaj rozmowy, odpowiadaj, ustawiaj status lub wagę i wybieraj, jak długo zostają zamknięte incydenty."
     }
   },
   "AdminBotsLibrary": {
@@ -3649,7 +3654,11 @@
       "test_payment_end": "Zakończono test",
       "test_payment_event": "Wysłano zdarzenie testowe",
       "test_payment_trial": "Rozpoczęto testowy okres próbny",
-      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego"
+      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego",
+      "support_answer": "Odpowiedź na zgłoszenie",
+      "support_report_status": "Status zgłoszenia ustawiony",
+      "support_incident_severity": "Waga incydentu ustawiona ręcznie",
+      "support_cleanup": "Czyszczenie zamkniętych incydentów ustawione"
     }
   },
   "AdminPosts": {
@@ -4065,7 +4074,8 @@
         "plan_ended": "Twój płatny plan się zakończył",
         "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
         "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj",
-        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
+        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne",
+        "report_status": "Status Twojego zgłoszenia się zmienił"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4241,7 +4251,21 @@
       "openBilling": "Plan i płatności",
       "withDiscount": "Zastosowano rabat {code}."
     },
-    "emailsCountHigh": "{count} e-maili w tym miesiącu, limit to {limit}; dostawca {provider}, około {estimate} dolarów."
+    "emailsCountHigh": "{count} e-maili w tym miesiącu, limit to {limit}; dostawca {provider}, około {estimate} dolarów.",
+    "openReport": "Otwórz zgłoszenie",
+    "openIncident": "Otwórz incydent",
+    "reportStatus": {
+      "new": "Status: Nowe",
+      "in_progress": "Status: W toku",
+      "resolved": "Status: Rozwiązane",
+      "wont_fix": "Status: Nie będzie poprawiane"
+    },
+    "incidentSeverity": {
+      "critical": "Waga: Krytyczna",
+      "high": "Waga: Wysoka",
+      "medium": "Waga: Średnia",
+      "low": "Waga: Niska"
+    }
   },
   "NotificationSettings": {
     "title": "Ustawienia powiadomień",
@@ -6572,6 +6596,16 @@
         "name": "Zgłoś problem",
         "text": "Napisz do wsparcia o problemie, pomyśle, płatności lub pytaniu",
         "words": "wsparcie pomoc problem błąd pomysł płatność pytanie"
+      },
+      "admin-support": {
+        "name": "Wsparcie",
+        "text": "Zgłoszenia użytkowników i incydenty, z odpowiedziami, statusami i wagą",
+        "words": "wsparcie zgłoszenia incydenty pomoc odpowiedź status waga sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Czyszczenie zamkniętych incydentów",
+        "text": "Ile dni zostaje zamknięty incydent, albo czyszczenie wyłączone",
+        "words": "incydenty czyszczenie usuwanie dni przechowywanie"
       }
     }
   },
@@ -7130,5 +7164,99 @@
       "bot": "Zgłoś problem z tym botem"
     },
     "byEmail": "Możesz też napisać na <address></address>. Odpowiedź przyjdzie e-mailem i nie pojawi się na tej stronie."
+  },
+  "AdminSupport": {
+    "back": "Wróć do tablicy",
+    "statusLabel": "Status",
+    "kindLabel": "Rodzaj",
+    "severityLabel": "Waga",
+    "anyStatus": "Dowolny status",
+    "anyKind": "Dowolny rodzaj",
+    "anySeverity": "Dowolna waga",
+    "filter": "Pokaż",
+    "filtering": "Pokazuję…",
+    "reports": {
+      "title": "Zgłoszenia",
+      "lead": "Co napisali użytkownicy, ostatnio zmienione na początku. Otwórz zgłoszenie, aby przeczytać rozmowę i odpowiedzieć.",
+      "none": "Żadne zgłoszenie nie pasuje.",
+      "userWroteLast": "Ostatni napisał użytkownik",
+      "supportWroteLast": "Ostatnie napisało wsparcie"
+    },
+    "incidents": {
+      "title": "Incydenty",
+      "lead": "Awarie, które serwis znalazł sam, ostatnio widziane na początku.",
+      "none": "Żaden incydent nie pasuje.",
+      "counts": "Razy: {count} · Użytkownicy: {users} · Boty: {bots}"
+    },
+    "incidentStatus": {
+      "open": "Otwarty",
+      "closed": "Zamknięty"
+    },
+    "severity": {
+      "critical": "Krytyczna",
+      "high": "Wysoka",
+      "medium": "Średnia",
+      "low": "Niska"
+    },
+    "source": {
+      "request": "Żądanie",
+      "run": "Uruchomienie",
+      "stage": "Etap",
+      "job": "Zadanie",
+      "empty_runs": "Puste uruchomienia",
+      "items_drop": "Pozycji ubyło"
+    },
+    "cleanup": {
+      "title": "Czyszczenie zamkniętych incydentów",
+      "lead": "Zamknięty incydent jest usuwany tyle dni po zakończeniu. Przy wyłączonym czyszczeniu zostają wszystkie incydenty. Otwarty incydent nie jest usuwany nigdy.",
+      "on": "Usuwaj zamknięte incydenty",
+      "days": "Dni po zakończeniu",
+      "daysError": "Wpisz liczbę całkowitą dni od 1 do 3650.",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "saved": "Zapisano.",
+      "stateOn": "Czyszczenie jest włączone: zamknięty incydent jest usuwany {days} dni po zakończeniu.",
+      "stateOff": "Czyszczenie jest wyłączone: zostają wszystkie incydenty."
+    },
+    "report": {
+      "account": "Konto",
+      "closedAt": "Zamknięto {when}",
+      "conversation": "Rozmowa",
+      "author": {
+        "user": "Użytkownik",
+        "admin": "Wsparcie"
+      },
+      "statusTitle": "Status",
+      "statusLead": "Ustaw status zgłoszenia. Użytkownik jeszcze o tym nie wie.",
+      "statusSave": "Zapisz status",
+      "statusSaving": "Zapisuję…",
+      "answerTitle": "Odpowiedź",
+      "answerLead": "Użytkownik czyta odpowiedź jako odpowiedź wsparcia: żaden admin nie jest wymieniony. Nigdy nie pisz klucza ani tokenu.",
+      "answerLabel": "Twoja odpowiedź",
+      "answerError": "Napisz odpowiedź, do {max} znaków.",
+      "answerSend": "Wyślij odpowiedź",
+      "answerSending": "Wysyłam…",
+      "alsoStatus": "Ustaw status razem z odpowiedzią",
+      "keepStatus": "Zostaw status bez zmian"
+    },
+    "incident": {
+      "byHand": "Ustawiona ręcznie: reguły jej nie ruszają",
+      "byRules": "Według reguł",
+      "count": "Razy zauważony",
+      "first": "Pierwszy raz",
+      "last": "Ostatni raz",
+      "closed": "Zamknięty",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry nie ma dla niego zdarzenia.",
+      "sentryOpen": "Znajdź zdarzenie w Sentry",
+      "severityTitle": "Waga",
+      "severityLead": "Zmień wagę ręcznie. Od tej pory reguły jej nie ruszają.",
+      "severitySave": "Zapisz wagę",
+      "severitySaving": "Zapisuję…",
+      "reachTitle": "Użytkownicy i boty, których dotknął",
+      "reachLead": "Ostatni użytkownicy i boty, których dotknął, z czasem ostatniego razu.",
+      "reachNone": "Nie wymieniono żadnego użytkownika ani bota.",
+      "noBot": "bez bota"
+    }
   }
 }

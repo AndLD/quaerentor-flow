@@ -44,6 +44,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana',
   [K.ProblemReplied]: 'Jest odpowiedź na Twój problem',
+  [K.ReportStatusChanged]: 'Status Twojego zgłoszenia się zmienił',
   [K.SetupReminder]: 'Przypomnienie w Telegramie o dokończeniu konfiguracji',
   [K.PaymentFailed]: 'Płatność za Twój plan nie przeszła: zmień kartę',
   [K.PlanRenewed]: 'Twój plan został odnowiony',

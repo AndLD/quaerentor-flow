@@ -40,6 +40,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt',
   [K.ProblemReplied]: 'Es gibt eine Antwort auf Ihr Problem',
+  [K.ReportStatusChanged]: 'Der Status Ihrer Meldung hat sich geändert',
   [K.SetupReminder]: 'Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen',
   [K.PaymentFailed]: 'Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte',
   [K.PlanRenewed]: 'Ihr Tarif wurde verlängert',

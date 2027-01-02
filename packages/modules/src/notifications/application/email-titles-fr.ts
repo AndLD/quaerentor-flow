@@ -43,6 +43,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé',
   [K.ProblemReplied]: 'Il y a une réponse à votre problème',
+  [K.ReportStatusChanged]: 'Le statut de votre signalement a changé',
   [K.SetupReminder]: 'Un rappel dans Telegram pour terminer votre configuration',
   [K.PaymentFailed]: 'Un paiement de votre formule a échoué : changez de carte',
   [K.PlanRenewed]: 'Votre formule est renouvelée',

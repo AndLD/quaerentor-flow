@@ -383,6 +383,11 @@
     "promoCodesPage": {
       "title": "Promo-Codes",
       "lead": "Rabatte und Gratismonate, die Käufer vor der Bezahlung eingeben. Der Dienst verwaltet die Codes und ihre Verwendungen; der Zahlungsdienstleister erhält nur einen einmaligen Rabatt für jede Bezahlung."
+    },
+    "support": "Support",
+    "supportPage": {
+      "title": "Support",
+      "lead": "Die Meldungen der Nutzer und die Vorfälle, die der Dienst selbst gefunden hat: Verläufe lesen, antworten, Status oder Schweregrad setzen und festlegen, wie lange geschlossene Vorfälle erhalten bleiben."
     }
   },
   "AdminBotsLibrary": {
@@ -3649,7 +3654,11 @@
       "test_payment_end": "Test beendet",
       "test_payment_event": "Testereignis gesendet",
       "test_payment_trial": "Testphase begonnen",
-      "test_payment_customer_page": "Kundenseite des Testshops geöffnet"
+      "test_payment_customer_page": "Kundenseite des Testshops geöffnet",
+      "support_answer": "Meldung beantwortet",
+      "support_report_status": "Status einer Meldung gesetzt",
+      "support_incident_severity": "Schweregrad eines Vorfalls von Hand gesetzt",
+      "support_cleanup": "Aufräumen geschlossener Vorfälle eingestellt"
     }
   },
   "AdminPosts": {
@@ -4065,7 +4074,8 @@
         "plan_ended": "Ihr bezahlter Tarif ist beendet",
         "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
         "trial_last_day": "Ihre Testphase von Pro endet heute",
-        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
+        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt",
+        "report_status": "Der Status Ihrer Meldung hat sich geändert"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",
@@ -4241,7 +4251,21 @@
       "openBilling": "Tarif und Zahlungen",
       "withDiscount": "Rabatt {code} angewendet."
     },
-    "emailsCountHigh": "{count} E-Mails in diesem Monat, die Grenze ist {limit}; Anbieter {provider}, etwa {estimate} Dollar."
+    "emailsCountHigh": "{count} E-Mails in diesem Monat, die Grenze ist {limit}; Anbieter {provider}, etwa {estimate} Dollar.",
+    "openReport": "Die Meldung öffnen",
+    "openIncident": "Den Vorfall öffnen",
+    "reportStatus": {
+      "new": "Status: Neu",
+      "in_progress": "Status: In Bearbeitung",
+      "resolved": "Status: Gelöst",
+      "wont_fix": "Status: Wird nicht behoben"
+    },
+    "incidentSeverity": {
+      "critical": "Schweregrad: Kritisch",
+      "high": "Schweregrad: Hoch",
+      "medium": "Schweregrad: Mittel",
+      "low": "Schweregrad: Niedrig"
+    }
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -6572,6 +6596,16 @@
         "name": "Ein Problem melden",
         "text": "Dem Support ein Problem, eine Idee, eine Zahlung oder eine Frage schreiben",
         "words": "support hilfe problem fehler idee zahlung frage"
+      },
+      "admin-support": {
+        "name": "Support",
+        "text": "Meldungen der Nutzer und Vorfälle, mit Antworten, Status und Schweregrad",
+        "words": "support meldungen vorfälle hilfe antwort status schweregrad sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Aufräumen geschlossener Vorfälle",
+        "text": "Wie viele Tage ein geschlossener Vorfall erhalten bleibt, oder das Aufräumen ausgeschaltet",
+        "words": "vorfälle aufräumen löschen tage aufbewahrung"
       }
     }
   },
@@ -7130,5 +7164,99 @@
       "bot": "Ein Problem mit diesem Bot melden"
     },
     "byEmail": "Sie können auch an <address></address> schreiben. Die Antwort kommt per E-Mail und erscheint nicht auf dieser Seite."
+  },
+  "AdminSupport": {
+    "back": "Zurück zur Übersicht",
+    "statusLabel": "Status",
+    "kindLabel": "Art",
+    "severityLabel": "Schweregrad",
+    "anyStatus": "Jeder Status",
+    "anyKind": "Jede Art",
+    "anySeverity": "Jeder Schweregrad",
+    "filter": "Anzeigen",
+    "filtering": "Wird angezeigt…",
+    "reports": {
+      "title": "Meldungen",
+      "lead": "Was die Nutzer geschrieben haben, zuletzt geänderte zuerst. Öffnen Sie eine Meldung, um den Verlauf zu lesen und zu antworten.",
+      "none": "Keine Meldung passt.",
+      "userWroteLast": "Zuletzt schrieb der Nutzer",
+      "supportWroteLast": "Zuletzt schrieb der Support"
+    },
+    "incidents": {
+      "title": "Vorfälle",
+      "lead": "Störungen, die der Dienst selbst gefunden hat, zuletzt gesehene zuerst.",
+      "none": "Kein Vorfall passt.",
+      "counts": "Anzahl: {count} · Nutzer: {users} · Bots: {bots}"
+    },
+    "incidentStatus": {
+      "open": "Offen",
+      "closed": "Geschlossen"
+    },
+    "severity": {
+      "critical": "Kritisch",
+      "high": "Hoch",
+      "medium": "Mittel",
+      "low": "Niedrig"
+    },
+    "source": {
+      "request": "Anfrage",
+      "run": "Lauf",
+      "stage": "Stufe",
+      "job": "Job",
+      "empty_runs": "Leere Läufe",
+      "items_drop": "Einträge eingebrochen"
+    },
+    "cleanup": {
+      "title": "Aufräumen geschlossener Vorfälle",
+      "lead": "Ein geschlossener Vorfall wird so viele Tage nach seinem Ende gelöscht. Ist das Aufräumen ausgeschaltet, bleibt jeder Vorfall erhalten. Ein offener Vorfall wird nie gelöscht.",
+      "on": "Geschlossene Vorfälle löschen",
+      "days": "Tage nach dem Ende",
+      "daysError": "Geben Sie eine ganze Zahl von Tagen zwischen 1 und 3650 ein.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "stateOn": "Aufräumen ist an: Ein geschlossener Vorfall wird {days} Tage nach seinem Ende gelöscht.",
+      "stateOff": "Aufräumen ist aus: Jeder Vorfall bleibt erhalten."
+    },
+    "report": {
+      "account": "Konto",
+      "closedAt": "Geschlossen {when}",
+      "conversation": "Verlauf",
+      "author": {
+        "user": "Der Nutzer",
+        "admin": "Der Support"
+      },
+      "statusTitle": "Status",
+      "statusLead": "Setzen Sie den Status der Meldung. Der Nutzer erfährt davon noch nichts.",
+      "statusSave": "Status speichern",
+      "statusSaving": "Wird gespeichert…",
+      "answerTitle": "Antwort",
+      "answerLead": "Der Nutzer liest die Antwort als Antwort des Supports: Kein Admin wird genannt. Schreiben Sie nie einen Schlüssel oder ein Token.",
+      "answerLabel": "Ihre Antwort",
+      "answerError": "Schreiben Sie die Antwort, bis zu {max} Zeichen.",
+      "answerSend": "Antwort senden",
+      "answerSending": "Wird gesendet…",
+      "alsoStatus": "Den Status mit der Antwort setzen",
+      "keepStatus": "Status unverändert lassen"
+    },
+    "incident": {
+      "byHand": "Von Hand gesetzt: Die Regeln lassen ihn in Ruhe",
+      "byRules": "Nach den Regeln",
+      "count": "Anzahl der Fälle",
+      "first": "Zuerst gesehen",
+      "last": "Zuletzt gesehen",
+      "closed": "Geschlossen",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry hat dazu kein Ereignis.",
+      "sentryOpen": "Ereignis in Sentry suchen",
+      "severityTitle": "Schweregrad",
+      "severityLead": "Ändern Sie den Schweregrad von Hand. Die Regeln lassen ihn dann in Ruhe.",
+      "severitySave": "Schweregrad speichern",
+      "severitySaving": "Wird gespeichert…",
+      "reachTitle": "Betroffene Nutzer und Bots",
+      "reachLead": "Die zuletzt betroffenen Nutzer und Bots, jeweils mit dem letzten Mal.",
+      "reachNone": "Kein Nutzer oder Bot genannt.",
+      "noBot": "kein Bot"
+    }
   }
 }
