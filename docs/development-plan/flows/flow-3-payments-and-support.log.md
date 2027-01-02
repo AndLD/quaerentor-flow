@@ -613,3 +613,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 16:11 — decision D1: I-262 goes into `0.3.2`
 - **By the owner, on 2027-01-02:** "I think you should add it to 0.3.2". It stands in step 7 (14 SP now), since it is to be settled before buying is opened. Nothing is started
+
+### 2027-01-02 17:45 — running
+- **Session:** the orchestrator of `0.3.0` and `0.3.1` · **Mode:** seamless · **Steps:** 7 and 8, by steps
+- **By the owner, on 2027-01-02:** "Start 0.3.2 and cut of now, do not wait for reset now, but max weekly limit is 98% for this. Use steps mode for this, not waves". As with `0.3.0` and `0.3.1`, the word for the cut covers the merge into `main` and the deployment
+- **Usage:** 5-hour 14% (new at 20:10), weekly 94% (new on 2027-01-05 at 09:00)
+
+### 2027-01-02 17:45 — decision D0: the map of the flow is switched off
+- The flow goes on by steps, by the owner's word; one worker builds the five ids of step 7 one after the other · **Decided by:** orchestrator
+
+### 2027-01-02 17:45 — decision D1: the order of step 7, and what of 16.14 is in it
+- **Order:** I-251, I-262, I-252, 17.11, so that the short ones are merged if the weekly limit stops the work, and 17.11 finds the link it needs
+- **16.14** has no code left: its sitting in Google's console follows the deployment, since Google reads the site with I-251 and 18.9 on it. The cut does not wait for it, as the releases file says of the review of the brand
+- **Decided by:** orchestrator
