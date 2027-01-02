@@ -65,7 +65,11 @@ export const supportReportSchema = supportReportRowSchema.extend({
 export type SupportReport = z.infer<typeof supportReportSchema>
 
 /** An admin's answer: text only, never a key or a token. The user reads it as the service's support. */
-export const answerReportSchema = z.strictObject({ text: z.string().trim().min(1).max(REPORT_TEXT_MAX) })
+export const answerReportSchema = z.strictObject({
+  text: z.string().trim().min(1).max(REPORT_TEXT_MAX),
+  /** The status to set with the answer: the user is told of both once. */
+  status: reportStatusSchema.optional()
+})
 export type AnswerReport = z.infer<typeof answerReportSchema>
 
 export const setReportStatusSchema = z.strictObject({ status: reportStatusSchema })

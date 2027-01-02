@@ -11,6 +11,9 @@ import { type EmailLanguage, emailLanguageOf, titleOf } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
 
+/** The word of a name in a list, or the name itself for one that is not on it. */
+const pick = (names: Readonly<Record<string, string>>, key: string): string => names[key] ?? key
+
 /** The words of the emails that are not a notification, and of what every email says around its event, in the languages written so far. */
 const WRITTEN = {
   uk: {
@@ -22,6 +25,13 @@ const WRITTEN = {
     openLanding: 'Відкрити головну сторінку',
     openAdminBot: 'Відкрити бота в бібліотеці ботів адмінки',
     settings: 'Налаштувати сповіщення',
+    openReport: 'Відкрити звернення',
+    openIncident: 'Відкрити інцидент',
+    noReply: 'Відповідь на цей лист до нас не доходить. Пишіть на сторінці звернення.',
+    reportStatus: (status: string): string =>
+      `Статус: ${pick({ new: 'Нове', in_progress: 'У роботі', resolved: 'Вирішено', wont_fix: 'Виправляти не будемо' }, status)}`,
+    incidentSeverity: (severity: string): string =>
+      `Серйозність: ${pick({ critical: 'Критична', high: 'Висока', medium: 'Середня', low: 'Низька' }, severity)}`,
     from: (time: string): string => `З ${time}`,
     expectedEnd: (time: string): string => `очікуване завершення ${time}`,
     documents: { terms: 'Умови користування', privacy: 'Політика приватності', cookies: 'Сповіщення про cookie' },
@@ -40,6 +50,13 @@ const WRITTEN = {
     openLanding: 'Open the landing page',
     openAdminBot: 'Open the bot in the admin’s bots library',
     settings: 'Choose the notifications',
+    openReport: 'Open the report',
+    openIncident: 'Open the incident',
+    noReply: 'An answer to this email does not reach us. Write on the page of the report.',
+    reportStatus: (status: string): string =>
+      `Status: ${pick({ new: 'New', in_progress: 'In progress', resolved: 'Resolved', wont_fix: 'Won’t fix' }, status)}`,
+    incidentSeverity: (severity: string): string =>
+      `Severity: ${pick({ critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' }, severity)}`,
     from: (time: string): string => `From ${time}`,
     expectedEnd: (time: string): string => `expected end ${time}`,
     documents: { terms: 'Terms of use', privacy: 'Privacy policy', cookies: 'Cookie notice' },
@@ -59,6 +76,13 @@ const WRITTEN = {
     openLanding: 'Открыть главную страницу',
     openAdminBot: 'Открыть бота в библиотеке ботов админки',
     settings: 'Настроить уведомления',
+    openReport: 'Открыть обращение',
+    openIncident: 'Открыть инцидент',
+    noReply: 'Ответ на это письмо до нас не доходит. Пишите на странице обращения.',
+    reportStatus: (status: string): string =>
+      `Статус: ${pick({ new: 'Новое', in_progress: 'В работе', resolved: 'Решено', wont_fix: 'Исправлять не будем' }, status)}`,
+    incidentSeverity: (severity: string): string =>
+      `Серьёзность: ${pick({ critical: 'Критическая', high: 'Высокая', medium: 'Средняя', low: 'Низкая' }, severity)}`,
     from: (time: string): string => `С ${time}`,
     expectedEnd: (time: string): string => `ожидаемое завершение ${time}`,
     documents: {
@@ -84,6 +108,13 @@ const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
   openLanding: 'Die Startseite öffnen',
   openAdminBot: 'Den Bot in der Bot-Bibliothek des Admin-Bereichs öffnen',
   settings: 'Benachrichtigungen wählen',
+  openReport: 'Die Meldung öffnen',
+  openIncident: 'Den Vorfall öffnen',
+  noReply: 'Eine Antwort auf diese E-Mail erreicht uns nicht. Schreiben Sie auf der Seite der Meldung.',
+  reportStatus: (status: string): string =>
+    `Status: ${pick({ new: 'Neu', in_progress: 'In Bearbeitung', resolved: 'Gelöst', wont_fix: 'Wird nicht behoben' }, status)}`,
+  incidentSeverity: (severity: string): string =>
+    `Schweregrad: ${pick({ critical: 'Kritisch', high: 'Hoch', medium: 'Mittel', low: 'Niedrig' }, severity)}`,
   from: (time: string): string => `Ab ${time}`,
   expectedEnd: (time: string): string => `voraussichtliches Ende ${time}`,
   documents: { terms: 'Nutzungsbedingungen', privacy: 'Datenschutzerklärung', cookies: 'Cookie-Hinweis' },
@@ -105,6 +136,13 @@ const FRENCH_WORDS: (typeof WRITTEN)['en'] = {
   openLanding: 'Ouvrir la page d’accueil',
   openAdminBot: 'Ouvrir le bot dans la bibliothèque de bots de l’administration',
   settings: 'Choisir les notifications',
+  openReport: 'Ouvrir le signalement',
+  openIncident: 'Ouvrir l’incident',
+  noReply: 'Une réponse à cet e-mail ne nous parvient pas. Écrivez sur la page du signalement.',
+  reportStatus: (status: string): string =>
+    `Statut\u202f: ${pick({ new: 'Nouveau', in_progress: 'En cours', resolved: 'Résolu', wont_fix: 'Ne sera pas corrigé' }, status)}`,
+  incidentSeverity: (severity: string): string =>
+    `Gravité\u202f: ${pick({ critical: 'Critique', high: 'Élevée', medium: 'Moyenne', low: 'Faible' }, severity)}`,
   from: (time: string): string => `À partir de ${time}`,
   expectedEnd: (time: string): string => `fin prévue ${time}`,
   documents: {
@@ -130,6 +168,13 @@ const POLISH_WORDS: (typeof WRITTEN)['en'] = {
   openLanding: 'Otwórz stronę główną',
   openAdminBot: 'Otwórz bota w bibliotece botów administratora',
   settings: 'Wybierz powiadomienia',
+  openReport: 'Otwórz zgłoszenie',
+  openIncident: 'Otwórz incydent',
+  noReply: 'Odpowiedź na ten e-mail do nas nie dociera. Napisz na stronie zgłoszenia.',
+  reportStatus: (status: string): string =>
+    `Status: ${pick({ new: 'Nowe', in_progress: 'W toku', resolved: 'Rozwiązane', wont_fix: 'Nie będzie poprawiane' }, status)}`,
+  incidentSeverity: (severity: string): string =>
+    `Waga: ${pick({ critical: 'Krytyczna', high: 'Wysoka', medium: 'Średnia', low: 'Niska' }, severity)}`,
   from: (time: string): string => `Od ${time}`,
   expectedEnd: (time: string): string => `przewidywany koniec ${time}`,
   documents: { terms: 'Warunki korzystania', privacy: 'Polityka prywatności', cookies: 'Informacja o plikach cookie' },
@@ -240,6 +285,14 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
         ? dataRequestDetail(params, lang)
         : DETAIL_PARAMS.map((name) => params[name])),
     typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined,
+    // The status of a report, and the severity of an incident, in the person's language
+    typeof params['status'] === 'string' &&
+    (template === NOTIFICATION_KIND.ProblemReplied || template === NOTIFICATION_KIND.ReportStatusChanged)
+      ? words.reportStatus(params['status'])
+      : undefined,
+    template === NOTIFICATION_KIND.Incident && typeof params['severity'] === 'string'
+      ? words.incidentSeverity(params['severity'])
+      : undefined,
     // A maintenance says when it starts and when it is expected to end
     ...maintenanceDetail(template, params, lang, words),
     // A new version of a legal page says which page, from when, and what changed
@@ -256,32 +309,48 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const onLanding = template === NOTIFICATION_KIND.BotLibraryOnLanding
   // A bot of the places that was changed is opened on the admin's page of the bots library, found by its id
   const placed = template === NOTIFICATION_KIND.PlacedBotChanged && typeof botId === 'string'
-  const open = placed
-    ? `${siteUrl}/${lang}/admin/bots-library?search=${encodeURIComponent(botId)}`
-    : post
-      ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}`
-      : recommended
-        ? `${siteUrl}/${lang}/bots-library/${botId}`
-        : onLanding
-          ? `${siteUrl}/${lang}`
-          : `${siteUrl}/${lang}/${area}`
+  // A report that was answered or moved is opened at its page, and the email says that an answer to it does not reach the conversation; it holds no word of the answer
+  const { reportId, incidentId } = params
+  const reported =
+    (template === NOTIFICATION_KIND.ProblemReplied || template === NOTIFICATION_KIND.ReportStatusChanged) &&
+    typeof reportId === 'string'
+  // An incident is opened at its page in the admin area
+  const incident = template === NOTIFICATION_KIND.Incident && typeof incidentId === 'string'
+  const open = reported
+    ? `${siteUrl}/${lang}/app/reports/${reportId}`
+    : incident
+      ? `${siteUrl}/${lang}/admin/support/incidents/${incidentId}`
+      : placed
+        ? `${siteUrl}/${lang}/admin/bots-library?search=${encodeURIComponent(botId)}`
+        : post
+          ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}`
+          : recommended
+            ? `${siteUrl}/${lang}/bots-library/${botId}`
+            : onLanding
+              ? `${siteUrl}/${lang}`
+              : `${siteUrl}/${lang}/${area}`
   const lines = [
     { text: title, strong: true },
     ...(approval ? [{ text: words.approvalBody }] : []),
     ...(post ? [{ text: waitsText(words, params, reminder) }] : []),
+    ...(reported ? [{ text: words.noReply }] : []),
     ...(detail === '' ? [] : [{ text: detail }])
   ]
   const links = [
     {
-      label: placed
-        ? words.openAdminBot
-        : post
-          ? words.openPost
-          : recommended
-            ? words.openBot
-            : onLanding
-              ? words.openLanding
-              : words.open,
+      label: reported
+        ? words.openReport
+        : incident
+          ? words.openIncident
+          : placed
+            ? words.openAdminBot
+            : post
+              ? words.openPost
+              : recommended
+                ? words.openBot
+                : onLanding
+                  ? words.openLanding
+                  : words.open,
       url: open
     },
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),

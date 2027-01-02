@@ -33,10 +33,10 @@ describe('the admins’ board of support (task 18.4)', () => {
     expect(Reflect.getMetadata('exports', SupportAdminModule)).toEqual([SUPPORT_ADMIN_REPORTS])
     const [store, reports] = Reflect.getMetadata('providers', SupportAdminModule) as [
       { useFactory: (database: unknown) => unknown },
-      { useFactory: (store: unknown, clock: unknown) => unknown }
+      { useFactory: (store: unknown, clock: unknown, notifier: unknown) => unknown }
     ]
     expect(store.useFactory({})).toBeInstanceOf(PrismaSupportAdminStore)
-    expect(reports.useFactory({}, { now: () => new Date() })).toBeInstanceOf(SupportAdminReports)
+    expect(reports.useFactory({}, { now: () => new Date() }, {})).toBeInstanceOf(SupportAdminReports)
   })
 
   it('asks support.view or support.manage of every read, and support.manage of every change', () => {

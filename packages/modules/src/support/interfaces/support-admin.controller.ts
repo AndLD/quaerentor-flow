@@ -76,10 +76,15 @@ export class SupportAdminController {
   @Post('reports/:reportId/messages')
   @Requires(PERMISSION.SupportManage)
   @Header('Cache-Control', 'no-store')
-  @Audited(AUDIT_ACTION.SupportAnswer, ({ params }) => ({
-    type: AUDIT_TARGET.SupportReport,
-    id: params['reportId'] ?? null
-  }))
+  @Audited(AUDIT_ACTION.SupportAnswer, ({ params, body }) => {
+    const { status } = body as AnswerReport
+    // Only the status set with the answer, never a word of it
+    return {
+      type: AUDIT_TARGET.SupportReport,
+      id: params['reportId'] ?? null,
+      ...(status !== undefined && { change: { status } })
+    }
+  })
   answer(
     @CurrentUser() admin: User,
     @Param('reportId', ParseUUIDPipe) reportId: string,

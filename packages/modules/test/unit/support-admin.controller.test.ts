@@ -133,6 +133,11 @@ describe('the routes of the admins’ board of support (task 18.4)', () => {
       id: ID
     })
     expect(audited('answer')?.of(call({}))).toMatchObject({ id: null })
+    expect(audited('answer')?.of(call({ reportId: ID }, { text: 'a secret answer', status: 'resolved' }))).toEqual({
+      type: AUDIT_TARGET.SupportReport,
+      id: ID,
+      change: { status: 'resolved' }
+    })
     expect(audited('setStatus')?.action).toBe(AUDIT_ACTION.SupportReportStatus)
     expect(audited('setStatus')?.of(call({ reportId: ID }, { status: 'resolved' }))).toEqual({
       type: AUDIT_TARGET.SupportReport,

@@ -239,6 +239,38 @@ describe("the API's board of support (task 18.4)", () => {
     ])
   })
 
+  it('tells the user of an answer and of a status change in the app, once for an answer that sets the status, with the report’s id and no word of the answer', async () => {
+    const id = await report()
+    const told = async (): Promise<{ kind: string; params: Record<string, unknown> }[]> =>
+      (
+        (await call(ANN, 'POST', '/notifications/search', {})).body as {
+          items: { kind: string; params: Record<string, unknown> }[]
+        }
+      ).items.filter(({ params }) => params['reportId'] === id)
+
+    await call(OWNER, 'POST', `/admin/support/reports/${id}/messages`, { text: 'A private answer' })
+    await call(OWNER, 'PUT', `/admin/support/reports/${id}/status`, { status: 'in_progress' })
+    await call(OWNER, 'POST', `/admin/support/reports/${id}/messages`, { text: 'Fixed it', status: 'resolved' })
+    // A status set to what it is tells no one
+    await call(OWNER, 'PUT', `/admin/support/reports/${id}/status`, { status: 'resolved' })
+
+    const notices = await told()
+    expect(notices.map(({ kind, params }) => [kind, params['status'] ?? null]).sort()).toEqual(
+      [
+        ['account.problem_replied', null],
+        ['account.problem_replied', 'resolved'],
+        ['account.report_status', 'in_progress']
+      ].sort()
+    )
+    expect(JSON.stringify(notices)).not.toMatch(/private answer|Fixed it/)
+    const log = auditListSchema.parse(
+      (await call(OWNER, 'POST', '/admin/audit/search', { action: AUDIT_ACTION.SupportAnswer, target: id })).body
+    )
+    const changes = log.entries.map(({ change }) => change)
+    expect(changes).toHaveLength(2)
+    expect(changes).toEqual(expect.arrayContaining([{}, { status: 'resolved' }]))
+  })
+
   it('lists the incidents with their reach, sets a severity by hand that the rules then leave, and audits it', async () => {
     const id = await incident()
     const bot = randomUUID()

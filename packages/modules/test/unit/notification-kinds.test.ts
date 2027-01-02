@@ -21,9 +21,7 @@ const SERVER_TELLS: readonly NotificationKind[] = [
 ]
 
 /** The task or issue that will send each of the others; its entry goes when the sender is written. */
-const SENT_BY: Partial<Record<NotificationKind, string>> = {
-  [NOTIFICATION_KIND.ProblemReplied]: '18.6'
-}
+const SENT_BY: Partial<Record<NotificationKind, string>> = {}
 
 const sent = (): Set<string> => {
   const names = new Set<string>()

@@ -273,6 +273,28 @@ describe('the board of support (task 18.4)', () => {
     expect(screen.getByLabelText('Your answer')).toHaveValue('')
   })
 
+  it('sets the status with the answer, and shows it', async () => {
+    const answered = report({ status: 'resolved', closedAt: AT, lastAuthor: 'admin' })
+    const asked = stubApi({ [`POST /api/admin/support/reports/${REPORT_ID}/messages`]: () => json(answered, 201) })
+    renderIn('en', <SupportReportPanel report={report()} canManage timeZone={ZONE} />)
+
+    fireEvent.change(screen.getByLabelText('Your answer'), { target: { value: 'Fixed' } })
+    fireEvent.change(screen.getByLabelText('Set the status with the answer'), { target: { value: 'resolved' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send the answer' }))
+
+    await waitFor(() => {
+      expect(screen.getByText(/^Closed /)).toBeInTheDocument()
+    })
+    expect(asked).toEqual([
+      {
+        method: 'POST',
+        path: `/api/admin/support/reports/${REPORT_ID}/messages`,
+        body: { text: 'Fixed', status: 'resolved' }
+      }
+    ])
+    expect(screen.getByLabelText('Set the status with the answer')).toHaveValue('')
+  })
+
   it('does not send an answer that looks like a key, and says so', () => {
     const asked = stubApi({})
     renderIn('en', <SupportReportPanel report={report()} canManage timeZone={ZONE} />)

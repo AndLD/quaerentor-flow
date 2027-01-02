@@ -4074,7 +4074,8 @@
         "plan_ended": "Votre formule payante est terminée",
         "trial_ending": "Votre essai de Pro se termine dans 3 jours",
         "trial_last_day": "Votre essai de Pro se termine aujourd’hui",
-        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
+        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif",
+        "report_status": "Le statut de votre signalement a changé"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4250,7 +4251,21 @@
       "openBilling": "Formule et paiements",
       "withDiscount": "Remise {code} appliquée."
     },
-    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars."
+    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars.",
+    "openReport": "Ouvrir le signalement",
+    "openIncident": "Ouvrir l’incident",
+    "reportStatus": {
+      "new": "Statut : Nouveau",
+      "in_progress": "Statut : En cours",
+      "resolved": "Statut : Résolu",
+      "wont_fix": "Statut : Ne sera pas corrigé"
+    },
+    "incidentSeverity": {
+      "critical": "Gravité : Critique",
+      "high": "Gravité : Élevée",
+      "medium": "Gravité : Moyenne",
+      "low": "Gravité : Faible"
+    }
   },
   "NotificationSettings": {
     "title": "Paramètres des notifications",
@@ -7220,7 +7235,9 @@
       "answerLabel": "Votre réponse",
       "answerError": "Rédigez la réponse, en {max} caractères au plus.",
       "answerSend": "Envoyer la réponse",
-      "answerSending": "Envoi…"
+      "answerSending": "Envoi…",
+      "alsoStatus": "Définir le statut avec la réponse",
+      "keepStatus": "Laisser le statut tel quel"
     },
     "incident": {
       "byHand": "Défini à la main : les règles n’y touchent plus",

@@ -4074,7 +4074,8 @@
         "plan_ended": "Twój płatny plan się zakończył",
         "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
         "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj",
-        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
+        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne",
+        "report_status": "Status Twojego zgłoszenia się zmienił"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4250,7 +4251,21 @@
       "openBilling": "Plan i płatności",
       "withDiscount": "Zastosowano rabat {code}."
     },
-    "emailsCountHigh": "{count} e-maili w tym miesiącu, limit to {limit}; dostawca {provider}, około {estimate} dolarów."
+    "emailsCountHigh": "{count} e-maili w tym miesiącu, limit to {limit}; dostawca {provider}, około {estimate} dolarów.",
+    "openReport": "Otwórz zgłoszenie",
+    "openIncident": "Otwórz incydent",
+    "reportStatus": {
+      "new": "Status: Nowe",
+      "in_progress": "Status: W toku",
+      "resolved": "Status: Rozwiązane",
+      "wont_fix": "Status: Nie będzie poprawiane"
+    },
+    "incidentSeverity": {
+      "critical": "Waga: Krytyczna",
+      "high": "Waga: Wysoka",
+      "medium": "Waga: Średnia",
+      "low": "Waga: Niska"
+    }
   },
   "NotificationSettings": {
     "title": "Ustawienia powiadomień",
@@ -7220,7 +7235,9 @@
       "answerLabel": "Twoja odpowiedź",
       "answerError": "Napisz odpowiedź, do {max} znaków.",
       "answerSend": "Wyślij odpowiedź",
-      "answerSending": "Wysyłam…"
+      "answerSending": "Wysyłam…",
+      "alsoStatus": "Ustaw status razem z odpowiedzią",
+      "keepStatus": "Zostaw status bez zmian"
     },
     "incident": {
       "byHand": "Ustawiona ręcznie: reguły jej nie ruszają",

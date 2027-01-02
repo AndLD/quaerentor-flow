@@ -4074,7 +4074,8 @@
         "plan_ended": "Your paid plan has ended",
         "trial_ending": "Your trial of Pro ends in 3 days",
         "trial_last_day": "Your trial of Pro ends today",
-        "plan_choice": "Your plan became smaller: choose what stays active"
+        "plan_choice": "Your plan became smaller: choose what stays active",
+        "report_status": "The status of your report changed"
       },
       "security": {
         "new_device": "A sign-in from a new device",
@@ -4250,7 +4251,21 @@
       "openBilling": "Plan and payments",
       "withDiscount": "Discount {code} applied."
     },
-    "emailsCountHigh": "{count} emails this month, the limit is {limit}; provider {provider}, about {estimate} dollars."
+    "emailsCountHigh": "{count} emails this month, the limit is {limit}; provider {provider}, about {estimate} dollars.",
+    "openReport": "Open the report",
+    "openIncident": "Open the incident",
+    "reportStatus": {
+      "new": "Status: New",
+      "in_progress": "Status: In progress",
+      "resolved": "Status: Resolved",
+      "wont_fix": "Status: Won’t fix"
+    },
+    "incidentSeverity": {
+      "critical": "Severity: Critical",
+      "high": "Severity: High",
+      "medium": "Severity: Medium",
+      "low": "Severity: Low"
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -7220,7 +7235,9 @@
       "answerLabel": "Your answer",
       "answerError": "Write the answer, in up to {max} characters.",
       "answerSend": "Send the answer",
-      "answerSending": "Sending…"
+      "answerSending": "Sending…",
+      "alsoStatus": "Set the status with the answer",
+      "keepStatus": "Leave the status as it is"
     },
     "incident": {
       "byHand": "Set by hand: the rules leave it alone",
