@@ -557,3 +557,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 12:12 — step 5 started
 - **Unit:** 18.5
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.5` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 12:32 — decision D0: 18.5 is built and pushes; 18.9 and I-256 are in the checks of the host
+- **18.5** (#967): five kinds of the alarm chat, once for an incident and once more when it rises; a new report is told with its id and kind alone. No review by Opus: no new permission, and the messages hold ids, kinds and classes of errors only
+- **Gate:** 5-hour 58% (new at 15:10), weekly 90% · **Decided by:** orchestrator
