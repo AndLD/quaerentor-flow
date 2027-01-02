@@ -1607,6 +1607,15 @@ export {
   startingSearchSourcesOf,
   type StartingSearch
 } from './bots/google-news-source.js'
+export {
+  CANDIDATES_PER_QUERY,
+  MAX_CANDIDATES,
+  searchesOfPlan,
+  type SearchPlan,
+  withSearchBudgetOf,
+  withSearchBudgets,
+  withSearchBudgetsOf
+} from './bots/search-budget.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,

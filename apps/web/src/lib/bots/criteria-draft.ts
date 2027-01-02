@@ -3,7 +3,8 @@ import {
   type BotLanguage,
   type Source,
   SOURCE_KIND,
-  type SourceKind
+  type SourceKind,
+  withSearchBudgetsOf
 } from '@quaerentor/contracts'
 import { linesOf, textOfLines } from '@/lib/forms/lines'
 import { SEARCH_SERVICES } from './default-sources'
@@ -52,10 +53,6 @@ export interface CriteriaDraft {
   readonly sources: readonly SourceDraft[]
   readonly blocked: string
 }
-
-/** The candidates a run takes for each query of a source, and the most of all its queries: what the owner's bot uses. */
-const CANDIDATES_PER_QUERY = 20
-const MAX_CANDIDATES = 240
 
 type Topic = BotConfiguration['topics'][number]
 
@@ -108,29 +105,18 @@ export function searchesOf({ topics }: CriteriaDraft): number {
   return topics.flatMap(({ sections }) => sections).reduce((sum, { queries }) => sum + linesOf(queries).length, 0)
 }
 
-/**
- * A source as it is saved. A run whose queries are more than a source's budget of searches fails, so the budget grows with the queries, and
- * the candidates with it, so that each query keeps a fair share; neither ever goes down.
- */
-function withBudgetOf(source: Source, searches: number): Source {
-  const maxCandidates = Math.max(source.maxCandidates, Math.min(MAX_CANDIDATES, searches * CANDIDATES_PER_QUERY))
-  return source.kind === SOURCE_KIND.Rss
-    ? { ...source, maxCandidates }
-    : { ...source, maxCandidates, searchesPerRun: Math.max(source.searchesPerRun, searches) }
-}
-
 function savedSourcesOf(configuration: BotConfiguration, draft: CriteriaDraft): Source[] {
-  const saved = draft.sources.flatMap(({ id, kind, enabled }): Source[] => {
+  return draft.sources.flatMap(({ id, kind, enabled }): Source[] => {
     const own = configuration.sources.sources.find((source) => source.id === id)
     if (own !== undefined) return [{ ...own, enabled }]
     return enabled && kind !== SOURCE_KIND.Rss ? [SEARCH_SERVICES[kind](configuration.language)] : []
   })
-  return saved.map((source) => withBudgetOf(source, searchesOf(draft)))
 }
 
 /** The configuration with the criteria of the editor; what the editor does not show stays as it is. */
 export function withCriteria(configuration: BotConfiguration, draft: CriteriaDraft): BotConfiguration {
-  return {
+  // The budget of a source of search is the contracts' rule, as the API applies it to every bot it saves (I-256)
+  return withSearchBudgetsOf({
     ...configuration,
     description: draft.description.trim(),
     topics: draft.topics.map(({ id, name, inParts, sections }) => ({
@@ -153,7 +139,7 @@ export function withCriteria(configuration: BotConfiguration, draft: CriteriaDra
       sources: savedSourcesOf(configuration, draft),
       blocked: linesOf(draft.blocked).map(blockedSiteOf)
     }
-  }
+  })
 }
 
 /** The field of a section (`words`, say) among the problems: parts of two topics may have the same id. */

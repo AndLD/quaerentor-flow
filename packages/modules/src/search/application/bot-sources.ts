@@ -1,4 +1,10 @@
-import { API_KEY_PROVIDER, type BotConfiguration, type BotLanguage, WIDER_SOURCE_ID } from '@quaerentor/contracts'
+import {
+  API_KEY_PROVIDER,
+  type BotConfiguration,
+  type BotLanguage,
+  WIDER_SOURCE_ID,
+  withSearchBudgetOf
+} from '@quaerentor/contracts'
 import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
@@ -58,7 +64,12 @@ export class BotSources {
   ) {}
 
   async forRun(bot: BotOfRun, sources: BotConfiguration['sources'], queries: number): Promise<SourcesOfRun> {
-    let enabled = sources.sources.filter((source) => source.enabled) as SourceSettings[]
+    // The bot's own sources that search have the budget that a bot saved now would give them for the searches of this run, so that a bot stored before (I-256) with the
+    // budget of a new one searches as the others do. A budget that a user set is never lowered; the feeds are read as they are stored, and the wider run's source below is
+    // added as it is
+    let enabled = sources.sources
+      .map((source) => (source.kind === SourceKind.Rss ? source : withSearchBudgetOf(source, queries)))
+      .filter((source) => source.enabled) as SourceSettings[]
     // A test run spends the service's key only as a wider run, the bot's own sources of Tavily included (I-141)
     const webless = bot.trigger === RUN_TRIGGER.Test && bot.web !== true
     if (webless) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)

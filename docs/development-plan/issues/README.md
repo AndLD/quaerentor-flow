@@ -35,4 +35,5 @@ the `Reported:` line of the issue that holds it.
 | [I-252](./I-252.md) | An admin makes invitation links that lead a new person past the waiting list | Unclassified | C3 | 5 | ⬜ | — |
 | [I-254](./I-254.md) | The website tells browsers to come by HTTPS alone (HSTS), once the new name has worked for a week | Unclassified | C1 | 1 | ⬜ | — |
 | [I-255](./I-255.md) | Five more tests fail now and then by chance, and their causes are not known | Unclassified | C2 | 2 | ⬜ | — |
+| [I-256](./I-256.md) | A bot made from a described idea searches no news until its criteria are saved by hand | Unclassified | C2 | 3 | 🟡 | — |
 <!-- issue-queue:end -->
