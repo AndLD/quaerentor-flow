@@ -69,7 +69,7 @@ const failed = async (run: () => unknown): Promise<unknown> => {
 /** The service of the controllers, each call of it answering what a test says. */
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- the type is what the fakes below say
 const service = () => ({
-  emailGoesOut: jest.fn(() => false),
+  emailGoesOut: jest.fn(() => Promise.resolve(false)),
   ofBot: jest.fn(() => Promise.resolve([stored])),
   invite: jest.fn((): Promise<unknown> => Promise.resolve(stored)),
   handOver: jest.fn((): Promise<unknown> => Promise.resolve({ ...stored, access: 'owner', keeps: 'editor' })),
@@ -389,7 +389,7 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
     expect(send).toHaveBeenCalledWith(payload)
   })
 
-  it('makes its services from what the process gives it', () => {
+  it('makes its services from what the process gives it', async () => {
     type Provider = { provide: unknown; useFactory?: (...services: unknown[]) => unknown }
     const providers = Reflect.getMetadata('providers', BotInvitationsModule) as Provider[]
     const factory = (token: unknown): NonNullable<Provider['useFactory']> => {
@@ -406,10 +406,28 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
     expect(links).toBeInstanceOf(InvitationLinks)
     const handover = factory(BOT_HANDOVER)({}, {}, {}, {}, notifier, clock, silent)
     expect(handover).toBeInstanceOf(BotHandover)
-    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent, handover)
+    const settings = { row: null as { oneOn: boolean } | null }
+    const database = { emailSettings: { findUnique: () => Promise.resolve(settings.row) } }
+    const invitations = factory(BOT_INVITATIONS)(
+      database,
+      {},
+      {},
+      links,
+      notifier,
+      queue,
+      clock,
+      sender,
+      silent,
+      handover
+    )
     expect(invitations).toBeInstanceOf(BotInvitations)
-    // The service asks the sender at each call whether it sends emails
-    expect((invitations as BotInvitations).emailGoesOut()).toBe(true)
+    // The service asks the sender and the switch of the emails to one person at each call whether an invitation's email goes out
+    await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(true)
+    settings.row = { oneOn: false }
+    await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(false)
+    settings.row = null
+    delete (database as { emailSettings?: unknown }).emailSettings
+    await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(false)
     expect(factory(INVITATION_MAILS)({}, links, notifier, sender, clock, silent)).toBeInstanceOf(InvitationMails)
     const runner = (Reflect.getMetadata('providers', BotInvitationsRunnerModule) as Provider[]).find(
       ({ provide }) => provide === INVITATION_UPKEEP

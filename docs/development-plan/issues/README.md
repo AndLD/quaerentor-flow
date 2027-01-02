@@ -33,7 +33,6 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-251](./I-251.md) | The legal pages no longer say that they are a draft | Unclassified | C1 | 1 | ⬜ | — |
 | [I-252](./I-252.md) | An admin makes invitation links that lead a new person past the waiting list | Unclassified | C3 | 5 | ⬜ | — |
-| [I-253](./I-253.md) | An admin chooses which emails the service sends, those to every user above all, and sees how many went out this month | Unclassified | C3 | 5 | 🟡 | — |
 | [I-254](./I-254.md) | The website tells browsers to come by HTTPS alone (HSTS), once the new name has worked for a week | Unclassified | C1 | 1 | ⬜ | — |
 | [I-255](./I-255.md) | Five more tests fail now and then by chance, and their causes are not known | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

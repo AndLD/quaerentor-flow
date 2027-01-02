@@ -248,7 +248,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
 
       expect(queued.map((job) => (job.payload as { email: boolean }).email)).toEqual([false, false])
       expect(sent).toEqual([])
-      expect(service.emailGoesOut()).toBe(false)
+      await expect(service.emailGoesOut()).resolves.toBe(false)
       expect(first).not.toBe(second)
     })
 
