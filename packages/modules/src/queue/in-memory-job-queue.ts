@@ -1,9 +1,12 @@
 import {
   currentContext,
   describeError,
+  failureKindOf,
+  ownFaultOf,
   PassingFailure,
   runInContext,
   type DeadLetter,
+  type DeadLetterSeen,
   type Delivery,
   type JobQueue,
   type LogContext,
@@ -22,6 +25,8 @@ interface Waiting {
 }
 
 interface State {
+  /** The queue's name, which the watch of the dead letters tells. */
+  readonly name: string
   readonly ids: Set<string>
   /** The ids of the jobs that a handler works now. */
   readonly active: Set<string>
@@ -36,6 +41,7 @@ interface State {
 /** The `JobQueue` of the unit tests of the modules: nothing waits, a test runs the sent jobs with `runPending()`. */
 export class InMemoryJobQueue implements JobQueue {
   private readonly states = new Map<string, State>()
+  private deadLettered: (letter: DeadLetterSeen) => void = () => undefined
 
   send<Payload>(queue: QueueDefinition<Payload>, payload: Payload, { id, retry }: SendOptions): Promise<void> {
     const state = this.state(queue.name)
@@ -117,6 +123,10 @@ export class InMemoryJobQueue implements JobQueue {
     return Promise.resolve({ used: 0, limit: null })
   }
 
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void {
+    this.deadLettered = listener
+  }
+
   /** Runs every sent job of the consumed queues, with its retries, and those that the handlers send meanwhile. */
   async runPending(): Promise<void> {
     for (;;) {
@@ -156,9 +166,20 @@ export class InMemoryJobQueue implements JobQueue {
           const reason = describeError(error)
           state.dead.push({ id: job.id, payload: job.payload, reason, failedAt: new Date() })
           state.failed.set(job.id, job)
+          this.tellDeadLetter(state.name, error)
           return
         }
       }
+    }
+  }
+
+  /** Tells the watcher of a dead letter; what it throws stays with it. */
+  private tellDeadLetter(queue: string, error: unknown): void {
+    if (ownFaultOf(error) !== undefined) return
+    try {
+      this.deadLettered({ queue, kind: failureKindOf(error), at: new Date() })
+    } catch {
+      // The watcher's failure fails nothing of the queue
     }
   }
 
@@ -166,6 +187,7 @@ export class InMemoryJobQueue implements JobQueue {
     const existing = this.states.get(name)
     if (existing) return existing
     const state: State = {
+      name,
       ids: new Set(),
       active: new Set(),
       waiting: [],

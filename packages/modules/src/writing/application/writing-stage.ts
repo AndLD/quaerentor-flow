@@ -9,6 +9,8 @@ import {
   type Clock,
   type Logger,
   describeError,
+  OWN_FAULT,
+  type OwnFault,
   PassingFailure,
   publishes,
   sendsPost,
@@ -30,6 +32,7 @@ import {
   readersOfRun,
   type RunTarget,
   type Runs,
+  stageFailureOf,
   type StoredRun,
   testWritingLaterWait,
   type TopicGate,
@@ -130,6 +133,7 @@ export class WritingStage {
     if (run === null) return
     let key: string | null = null
     let named: (reason: string) => string = (reason) => reason
+    let faultOfKey: () => OwnFault | undefined = () => undefined
     let configuration: BotConfiguration | null = null
     try {
       configuration = await this.bots.configurationToRun(run.botId, run.botVersion, run.createdAt)
@@ -138,10 +142,11 @@ export class WritingStage {
       const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)
       if (opened === null) {
         if (run.trigger === RUN_TRIGGER.Test) throw new ServiceKeysExhausted(API_KEY_PROVIDER.Gemini)
-        throw new WritingFailed("the bot's user has no key of Gemini")
+        throw new WritingFailed("the bot's user has no key of Gemini", OWN_FAULT.NoKey)
       }
       key = opened.key
       named = opened.named ?? named
+      faultOfKey = opened.fault ?? faultOfKey
       const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
       // A preview and a test run keep their posts to be shown, and take no item
       const preview = !sendsPost(run.trigger)
@@ -205,7 +210,10 @@ export class WritingStage {
       }
       const reason = clean(error instanceof WritingFailed ? error.reason : keyNamed(error, named, describeError(error)))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
-      await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
+      // What the user's own key or setup failed is no incident: the user is told of it, as before
+      const own =
+        error instanceof WritingFailed ? error.fault : error instanceof LanguageModelFailed ? faultOfKey() : undefined
+      await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`, undefined, stageFailureOf(error, own))
     }
   }
 
