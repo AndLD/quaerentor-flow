@@ -157,6 +157,7 @@ export default defineConfig({
         E2E_FILES_PORT: String(PORTS.files),
         E2E_ADMIN_PORT: String(PORTS.admin),
         E2E_CREEM_PORT: String(PORTS.creem),
+        E2E_CREEM_TEST_PORT: String(PORTS.creemTest),
         E2E_RUNNER_HEALTH_PORT: String(PORTS.runnerHealth)
       },
       gracefulShutdown: { signal: 'SIGTERM', timeout: 60000 },

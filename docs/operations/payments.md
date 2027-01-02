@@ -22,6 +22,21 @@ It must say `"environment": "test"` and `"api_url": "https://test-api.creem.io"`
 - **Live:** `CREEM_LIVE_API_KEY`, the owner's alone, set only for the commands of section 3 and for production's deployment ([17.14](../development-plan/phases/phase-17-payments/17.14.md)).
 - **The webhook's secret** of each endpoint: `creem webhooks secret <id>`; the service checks `creem-signature`, an HMAC-SHA256 of the raw body with it.
 
+### The settings of the API: two stores side by side
+
+The API takes each store on its own ([17.15](../development-plan/phases/phase-17-payments/17.15.md)), and nothing passes from one to the other:
+
+| Setting | What it is |
+| ------- | ---------- |
+| `CREEM_LIVE_API_KEY`, `CREEM_LIVE_WEBHOOK_SECRET` | the live store's key and the secret of its endpoint, both or none; with none buying stays closed whatever the switch says |
+| `CREEM_TEST_API_KEY`, `CREEM_TEST_WEBHOOK_SECRET` | the test store's key and the secret of its endpoint, both or none; with none the page of test payments buys nothing |
+| `CREEM_LIVE_API_URL`, `CREEM_TEST_API_URL` | left empty in a deployment: Creem's own addresses; only the tests' stand-in sets them |
+
+- **The endpoint of each store** points at its own address: the live store's at `<site>/api/billing/webhook`, the test store's at `<site>/api/billing/webhook/test`. Each route checks its own store's secret alone, so an event signed for one store is refused (401) at the other's, and an event whose object says the other mode is refused too.
+- **Refused at the start:** a key of the test store (`creem_test_…`) in the live place, a live key in the test place, one value of a pair without the other, and one secret for both endpoints. The check of the prefix is not proved for a live key, which no one has seen yet: a key it takes wrongly stops the API with the name of the value.
+- **Production may have the test store alone** before the gateway's review: the page of test payments works, and nothing is sold.
+- Each store is a gateway of its own to the service (`creem` and `creem-test`): its subscriptions, checkouts and events are kept with its name, and the jobs and the daily comparison read each store's own.
+
 ## 3. The store as a file
 
 The products are [`deploy/creem/creem.catalog.json`](../../deploy/creem/creem.catalog.json): Plus and Pro, monthly and yearly, in USD with the tax inside, each with its `external_id` (`plus-monthly`, `plus-yearly`, `pro-monthly`, `pro-yearly`), which the service uses to name them. The prices there are the ones of [the plans](../product/plans-and-limits.md); a changed price is a new version at the gateway and reaches new checkouts only.
@@ -39,10 +54,10 @@ creem catalog apply --file creem.catalog.json --environment=test
 No tunnel is needed: the command line takes the store's events and sends them, signed, to a local address.
 
 ```bash
-creem listen --environment=test --forward-to http://localhost:3000/api/billing/webhook
+creem listen --environment=test --forward-to http://localhost:3000/api/billing/webhook/test
 ```
 
-The path is the one that 17.3 gives the API. `listen` makes a temporary endpoint and deletes it at the end; `--webhook <id>` reuses an endpoint of the CLI's kind instead. Such an endpoint also keeps its events while nothing listens: `creem webhooks pending <id> --environment=test` reads them, `creem webhooks ack <id>` marks one read.
+The path is the test store's route (17.15); the secret `listen` signs with goes into `CREEM_TEST_WEBHOOK_SECRET`. `listen` makes a temporary endpoint and deletes it at the end; `--webhook <id>` reuses an endpoint of the CLI's kind instead. Such an endpoint also keeps its events while nothing listens: `creem webhooks pending <id> --environment=test` reads them, `creem webhooks ack <id>` marks one read.
 
 Production has an ordinary endpoint (`--delivery-mode http`) at its own address, made in [17.14](../development-plan/phases/phase-17-payments/17.14.md).
 

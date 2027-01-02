@@ -16,6 +16,7 @@ import type { SubscriptionComparison } from '../../src/billing/application/subsc
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import type { PlanChoices } from '../../src/billing/application/plan-choices.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
+import type { TestPayments } from '../../src/billing/application/test-payments.js'
 import type { Trials } from '../../src/billing/application/trials.js'
 import {
   BILLING_REFUSAL,
@@ -34,6 +35,12 @@ import { MemoryBilling } from '../support/memory-billing.js'
 const ANN = { id: '00000000-0000-4000-8000-00000000000a', email: 'ann@example.com', access: 'active' } as User
 const refused = (error: BillingRefusal): Promise<{ ok: false; error: BillingRefusal }> =>
   Promise.resolve({ ok: false as const, error })
+
+/** The ending of the tests of the admins who may test no more, which finds none. */
+const TESTS_ENDED = { endWithoutPermission: (): Promise<number> => Promise.resolve(0) } as unknown as TestPayments
+
+/** What the job only noted. */
+const warned: string[] = []
 
 /** Subscriptions whose every answer a test sets. */
 function subscriptionsThat(answers: Partial<Record<keyof Subscriptions, unknown>>): Subscriptions {
@@ -125,7 +132,9 @@ describe('the route of the webhook (task 17.3)', () => {
       }
     })
     const webhook = (answers: object): WebhookController =>
-      new WebhookController(subscriptionsThat(answers), { warn: (message) => void warnings.push(message) })
+      new WebhookController(subscriptionsThat(answers), subscriptionsThat({ hasGateway: false }), {
+        warn: (message: string) => void warnings.push(message)
+      })
     const request = (rawBody: Buffer | undefined, headers: Record<string, string | string[]> = {}): never =>
       ({ rawBody, headers }) as never
 
@@ -166,7 +175,7 @@ describe('the admin route of the switch of buying (task 17.3)', () => {
 
   it('sets the switch, refuses a tag that is not there with 404, and is audited with the setting', async () => {
     const controller = new AdminBuyingController(
-      new BuyingSwitch(new MemoryBilling(), tags, { now: () => new Date(0) })
+      new BuyingSwitch(new MemoryBilling(), tags, { now: () => new Date(0) }, true)
     )
 
     expect((await controller.read()).position).toBe(BUYING.Closed)
@@ -198,23 +207,34 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       }
     } as unknown as JobQueue
     const done: string[] = []
-    const jobs = new BillingJobs(
-      queue,
+    const settling = (store: string): Subscriptions =>
       subscriptionsThat({
         settle: () => {
-          done.push('settle')
+          done.push(`settle ${store}`)
           return Promise.resolve()
         }
-      }),
+      })
+    const jobs = new BillingJobs(
+      queue,
+      settling('live'),
+      settling('test'),
       { endOverdue: () => Promise.resolve(0) } as unknown as PlanGrants,
       { settle: () => Promise.resolve() } as unknown as Trials,
       { settle: () => Promise.resolve() } as unknown as PlanChoices,
       {
         compareAll: () => {
-          done.push('compare')
+          done.push('compare live')
           return Promise.resolve(null)
         }
-      } as unknown as SubscriptionComparison
+      } as unknown as SubscriptionComparison,
+      {
+        compareAll: () => {
+          done.push('compare test')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
     )
 
     await jobs.schedule()
@@ -226,7 +246,75 @@ describe('the job of the billing (tasks 17.3 and 17.12)', () => {
       [billingQueue, 'settle', { cron: '*/5 * * * *', timeZone: 'UTC' }, { task: 'settle' }],
       [billingQueue, 'compare', { cron: '47 2 * * *', timeZone: 'UTC' }, { task: 'compare' }]
     ])
-    expect(done).toEqual(['settle', 'compare'])
+    // The live store and the test store, each in its turn (17.15)
+    expect(done).toEqual(['settle live', 'settle test', 'compare test', 'compare live'])
+  })
+})
+
+describe('the daily comparison of both stores (tasks 17.12, 17.15)', () => {
+  it('notes a failure of the test store’s comparison and still compares the live store, so that a retry never compares it twice', async () => {
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
+    const queue = {
+      consume: (_queue: unknown, handler: typeof run) => {
+        run = handler
+        return Promise.resolve()
+      }
+    } as unknown as JobQueue
+    const compared: string[] = []
+    const jobs = new BillingJobs(
+      queue,
+      subscriptionsThat({}),
+      subscriptionsThat({}),
+      {} as unknown as PlanGrants,
+      {} as unknown as Trials,
+      {} as unknown as PlanChoices,
+      {
+        compareAll: () => {
+          compared.push('live')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison,
+      { compareAll: () => Promise.reject(new Error('the test store is away')) } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
+    )
+    await jobs.onApplicationBootstrap()
+
+    await run?.({ payload: { task: 'compare' } })
+    expect(compared).toEqual(['live'])
+    expect(warned).toContain('The test store was not compared: the test store is away')
+  })
+
+  it('compares the test store even when the live store’s comparison failed, and fails the run after', async () => {
+    let run: ((delivery: { payload: { task: string } }) => Promise<void>) | undefined
+    const queue = {
+      consume: (_queue: unknown, handler: typeof run) => {
+        run = handler
+        return Promise.resolve()
+      }
+    } as unknown as JobQueue
+    const compared: string[] = []
+    const jobs = new BillingJobs(
+      queue,
+      subscriptionsThat({}),
+      subscriptionsThat({}),
+      {} as unknown as PlanGrants,
+      {} as unknown as Trials,
+      {} as unknown as PlanChoices,
+      { compareAll: () => Promise.reject(new Error('the live store is away')) } as unknown as SubscriptionComparison,
+      {
+        compareAll: () => {
+          compared.push('test')
+          return Promise.resolve(null)
+        }
+      } as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
+    )
+    await jobs.onApplicationBootstrap()
+
+    await expect(run?.({ payload: { task: 'compare' } })).rejects.toThrow('the live store is away')
+    expect(compared).toEqual(['test'])
   })
 })
 
@@ -276,6 +364,12 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
           return Promise.resolve()
         }
       }),
+      subscriptionsThat({
+        settle: () => {
+          steps.push('settle the test store')
+          return Promise.reject(new Error('the test store is away'))
+        }
+      }),
       {
         endOverdue: () => {
           steps.push('grants')
@@ -294,12 +388,15 @@ describe('the comparison of one user’s subscriptions for an admin (task 17.12)
           return Promise.resolve()
         }
       } as unknown as PlanChoices,
-      {} as unknown as SubscriptionComparison
+      {} as unknown as SubscriptionComparison,
+      {} as unknown as SubscriptionComparison,
+      TESTS_ENDED,
+      { warn: (message: string) => void warned.push(message) }
     )
 
     await jobs.onApplicationBootstrap()
 
     await expect(run?.({ payload: { task: 'settle' } })).rejects.toThrow('the store is away')
-    expect(steps).toEqual(['grants', 'trials', 'settle', 'choices'])
+    expect(steps).toEqual(['grants', 'trials', 'settle', 'settle the test store', 'choices'])
   })
 })

@@ -8,6 +8,7 @@ import {
   LibraryBigIcon,
   ChartColumnIcon,
   EyeIcon,
+  FlaskConicalIcon,
   GlobeIcon,
   GavelIcon,
   WrenchIcon,
@@ -214,6 +215,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Service,
     permissions: [PERMISSION.BuyingManage],
     icon: CreditCardIcon
+  },
+  {
+    path: '/test-payments',
+    label: 'testPayments',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.BillingTest],
+    icon: FlaskConicalIcon
   },
   {
     path: '/promo-codes',

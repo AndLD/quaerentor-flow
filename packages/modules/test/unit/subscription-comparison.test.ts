@@ -52,8 +52,8 @@ function setup(options: { gateway?: 'fake' | 'none'; mode?: 'test' | 'live' } = 
     store,
     gateway,
     prices,
-    new BuyingSwitch(store, tags, clock),
-    { returnUrl: 'https://quaerentor.test/plans' },
+    new BuyingSwitch(store, tags, clock, true),
+    { mode: options.mode ?? PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
     clock,
     () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
     { warn: (message) => void warnings.push(message) }
@@ -255,7 +255,8 @@ describe('the daily comparison with the gateway (task 17.12)', () => {
       amountCents: 300,
       currency: 'USD',
       email: null,
-      returnUrl: 'https://quaerentor.test/plans'
+      returnUrl: 'https://quaerentor.test/plans',
+      testOffer: null
     })
     fake.pay('made-elsewhere')
     later(1000)

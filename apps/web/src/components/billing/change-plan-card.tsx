@@ -9,8 +9,8 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
-import { type PlanChoice, choiceKey } from '@/lib/billing/change-terms'
-import { useApiForm } from '@/lib/forms/use-api-form'
+import { type BillingStoreOfCard, type PlanChoice, choiceKey } from '@/lib/billing/change-terms'
+import { type ApiOutcome, useApiForm } from '@/lib/forms/use-api-form'
 import { formatUsd } from '@/lib/plans/money'
 
 /** What the subscription is and what it waits for, as the card needs it: the words are made on the page, in the person's time zone. */
@@ -24,6 +24,8 @@ export interface ChangePlanProps {
   readonly when: string | null
   /** The plan that waits for that day, if one does: it may be taken back. */
   readonly waiting: { readonly planId: string; readonly period: PlanPeriod; amountCents: number } | null
+  /** The store of the subscription: the user's own, or the admin's test one on the page of test payments (task 17.15). */
+  readonly store?: BillingStoreOfCard
 }
 
 /**
@@ -31,7 +33,7 @@ export interface ChangePlanProps {
  * a bigger one begins at once and the gateway charges the difference for the days left of the paid period (never more than the new price), a smaller
  * one charges nothing now and begins when the paid period ends, and until then it may be taken back.
  */
-export function ChangePlanCard({ choices, names, held, when, waiting }: ChangePlanProps): JSX.Element {
+export function ChangePlanCard({ choices, names, held, when, waiting, store = 'live' }: ChangePlanProps): JSX.Element {
   const t = useTranslations('Billing.change')
   const router = useRouter()
   const group = useId()
@@ -39,7 +41,11 @@ export function ChangePlanCard({ choices, names, held, when, waiting }: ChangePl
   const [api] = useState(() => createApiClient())
   const form = useApiForm({
     schema: changeSubscriptionSchema,
-    send: (body) => api.PUT('/billing/subscription', { body }),
+    // Either answer only makes the page read itself again
+    send: (body): Promise<ApiOutcome> =>
+      store === 'test'
+        ? api.PUT('/admin/billing/test/subscription', { body })
+        : api.PUT('/billing/subscription', { body }),
     onSuccess: () => {
       setPicked(null)
       router.refresh()

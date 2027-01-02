@@ -17,6 +17,9 @@ import type { BillingWarnings, Subscriptions } from './subscriptions.js'
 /** The token of `SubscriptionComparison` among the providers. */
 export const SUBSCRIPTION_COMPARISON = Symbol('SubscriptionComparison')
 
+/** The token of the comparison of the gateway's test store (17.15): each store is compared with its own subscriptions alone. */
+export const TEST_SUBSCRIPTION_COMPARISON = Symbol('TestSubscriptionComparison')
+
 /** How many subscriptions the store gives at a time: the pass reads them a page after another, so that none is held in memory whole. */
 const PAGE_SIZE = 100
 

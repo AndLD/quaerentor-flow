@@ -34,7 +34,9 @@ export const adminBuyingSchema = z.strictObject({
   tag: buyingTagSchema.nullable(),
   tags: z.array(buyingTagSchema),
   changedAt: z.iso.datetime().nullable(),
-  changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable()
+  changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable(),
+  /** Whether the gateway's live store is set: with none, buying stays closed whatever the switch says (task 17.15). */
+  liveStore: z.boolean()
 })
 
 export type AdminBuying = z.infer<typeof adminBuyingSchema>
@@ -85,7 +87,8 @@ export type UnpaidRegion = z.infer<typeof unpaidRegionSchema>
 
 /**
  * Whether the person may buy now, and where no payment is taken: the website and the cabinet ask it before they offer a checkout. `open` is false
- * for everyone while buying is closed, and for a person without the chosen tag (or not signed in) while it is open for a tag.
+ * for everyone while buying is closed or no live store of the gateway is set, and for a person without the chosen tag (or not signed in) while it
+ * is open for a tag.
  */
 export const buyingStatusSchema = z.strictObject({
   open: z.boolean(),

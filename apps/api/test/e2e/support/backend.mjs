@@ -21,8 +21,9 @@ import { RedisContainer } from '@testcontainers/redis'
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
 import { preSignUpWith } from '../../../../../deploy/terraform/identity/pre-sign-up/index.mjs'
 import { CognitoStub } from '../../../../../packages/modules/test/support/accounts/cognito-stub.ts'
-import { CREEM_PRODUCTS, CreemStub } from '../../../../../packages/modules/test/support/creem-stub.ts'
+import { CREEM_PRODUCTS } from '../../../../../packages/modules/test/support/creem-stub.ts'
 import { RunServices } from './run-services.mjs'
+import { startCreemStandIn } from './creem-stand-in.mjs'
 import { S3Stub } from '../../../../../packages/modules/test/support/accounts/s3-stub.ts'
 
 const API_PORT = process.env.E2E_API_PORT ?? '3101'
@@ -31,10 +32,10 @@ const FILES_PORT = Number(process.env.E2E_FILES_PORT ?? '3104')
 // The address the browser opens the site at, which a sign-in with Google comes back to
 const SITE_URL = process.env.E2E_SITE_URL ?? 'http://localhost:3100'
 const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? '3105')
-// The stand-in of Creem's API (task 17.7), which the API's calls to Creem's test store are sent to while no key of the real test store is given
-const CREEM_PORT = process.env.E2E_CREEM_PORT ?? '3107'
-const CREEM_SECRET = 'whsec_of_the_specs'
-const REAL_TEST_STORE = Boolean(process.env.CREEM_TEST_API_KEY)
+// The stand-ins of Creem's live store (task 17.7) and of its test store (task 17.15), each with the secret of its own webhook
+const CREEM_PORT = Number(process.env.E2E_CREEM_PORT ?? '3107')
+const CREEM_TEST_PORT = Number(process.env.E2E_CREEM_TEST_PORT ?? '3109')
+const CREEM_SECRETS = { live: 'whsec_e2e_live', test: 'whsec_e2e_test' }
 const RUNNER_HEALTH_PORT = process.env.E2E_RUNNER_HEALTH_PORT ?? '3106'
 /** The service's own Telegram bot of the stubs. */
 const SERVICE_BOT = { name: 'flow_e2e_bot', token: '555:service-bot-of-the-specs' }
@@ -45,8 +46,6 @@ const REDIS_IMAGE = 'docker.io/library/redis:8-alpine'
 const API_ENTRY = fileURLToPath(new URL('../../../dist/main.js', import.meta.url))
 // The outside API of the specs' data requests (local-data-api.mjs): loaded into the API's process of the specs only
 const LOCAL_DATA_API = new URL('./local-data-api.mjs', import.meta.url).href
-// Creem's address, sent to the stand-in (creem-route.mjs), loaded into the API's process of the specs only
-const CREEM_ROUTE = new URL('./creem-route.mjs', import.meta.url).href
 const RUNNER_ENTRY = fileURLToPath(new URL('../../../../runner/dist/main.js', import.meta.url))
 
 const stoppers = []
@@ -128,9 +127,9 @@ try {
   stoppers.push(() => db.$disconnect())
   const queue = new BullMqJobQueue(redis.getConnectionUrl())
   stoppers.push(() => queue.close())
-  // Creem's API as the documentation shows it, in memory (task 17.7): a spec brings a subscription in by a signed event, as Creem would, and then
-  // changes and cancels it on the page; the calls that the API makes to Creem's test store land here. Nothing of it is the real store's
-  const creem = new CreemStub(CREEM_SECRET)
+  // Creem's two stores as the documentation shows them, in memory (tasks 17.7, 17.15), each a stand-in of its own with its own secret: a spec brings a
+  // subscription in by a signed event, as Creem would, and changes and cancels it on the page; the page of a checkout pays it with no field of a card and
+  // sends the event to the API's route of that store. Nothing of it is a real store's
   /**
    * The store of the stand-in sells each product at the price the service's catalog has now, as a store kept in step with the catalog would (the file
    * `deploy/creem` says how it is kept): the specs of the plans change a price and put it back, and the adapter refuses a price that its store does not
@@ -152,26 +151,23 @@ try {
     }
     return JSON.stringify(found)
   }
-  const creemServer = createServer((request, response) => {
-    const chunks = []
-    request.on('data', (chunk) => chunks.push(chunk))
-    request.on('end', () => {
-      const body = Buffer.concat(chunks).toString('utf8')
-      creem
-        .send(`http://creem.stub${request.url}`, {
-          method: request.method,
-          headers: request.headers,
-          ...(body !== '' && { body })
-        })
-        .then(async (answer) =>
-          response
-            .writeHead(answer.status, { 'content-type': 'application/json' })
-            .end(await withCatalogPrices(request.url, await answer.text()))
-        )
-    })
+  const creemLive = await startCreemStandIn({
+    port: CREEM_PORT,
+    mode: 'live',
+    secret: CREEM_SECRETS.live,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook`,
+    answerOf: withCatalogPrices
   })
-  await new Promise((resolve) => creemServer.listen(Number(CREEM_PORT), '127.0.0.1', resolve))
-  stoppers.push(() => new Promise((resolve) => creemServer.close(resolve)))
+  stoppers.push(() => creemLive.stop())
+  const creemTest = await startCreemStandIn({
+    port: CREEM_TEST_PORT,
+    mode: 'test',
+    secret: CREEM_SECRETS.test,
+    webhookUrl: `http://127.0.0.1:${API_PORT}/api/billing/webhook/test`,
+    answerOf: withCatalogPrices
+  })
+  stoppers.push(() => creemTest.stop())
+  const creem = creemLive.stub
   /**
    * An account buys a plan at Creem as a buyer would: a checkout of the service, paid there, and the signed event that Creem sends, posted to the API's
    * webhook; the answer is the subscription's id at Creem, once the API has made the subscription.
@@ -199,7 +195,7 @@ try {
         userId: user.id,
         priceId: price.id,
         gateway: 'creem',
-        mode: 'test',
+        mode: 'live',
         createdAt: new Date()
       }
     })
@@ -499,20 +495,13 @@ try {
       COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret',
       COGNITO_DOMAIN: cognito.url,
       SITE_URL,
-      // Creem's test store (task 17.3) on the owner's machine only, when its key is in the environment: the checkout opens the gateway's page, and no
-      // webhook reaches this API (no endpoint points at it), so its secret may be any. With no key the API has no gateway and sells nothing
-      // With none the calls of the gateway's adapter go to the stand-in of Creem's API above, with a key and a secret made up for the specs
-      ...(!REAL_TEST_STORE && {
-        CREEM_API_KEY: 'creem_test_of_the_specs',
-        CREEM_WEBHOOK_SECRET: CREEM_SECRET,
-        CREEM_ENVIRONMENT: 'test',
-        E2E_CREEM_PORT: CREEM_PORT
-      }),
-      ...(process.env.CREEM_TEST_API_KEY && {
-        CREEM_API_KEY: process.env.CREEM_TEST_API_KEY,
-        CREEM_WEBHOOK_SECRET: process.env.CREEM_TEST_WEBHOOK_SECRET || 'no-webhook-reaches-the-e2e-api',
-        CREEM_ENVIRONMENT: 'test'
-      }),
+      // Creem's live store and its test store (tasks 17.3, 17.15) are the stand-ins above: no spec reaches Creem, and no card is typed anywhere
+      CREEM_LIVE_API_KEY: 'creem_e2e_live',
+      CREEM_LIVE_WEBHOOK_SECRET: CREEM_SECRETS.live,
+      CREEM_LIVE_API_URL: creemLive.url,
+      CREEM_TEST_API_KEY: 'creem_test_e2e',
+      CREEM_TEST_WEBHOOK_SECRET: CREEM_SECRETS.test,
+      CREEM_TEST_API_URL: creemTest.url,
       FILES_ENDPOINT: files.url,
       FILES_REGION: files.region,
       FILES_BUCKET: files.bucket,
@@ -543,7 +532,7 @@ try {
       SESSIONS_KEY: randomBytes(32).toString('base64url'),
       LOG_LEVEL: 'warn'
     },
-    ['--import', LOCAL_DATA_API, '--import', CREEM_ROUTE]
+    ['--import', LOCAL_DATA_API]
   )
   await apiIsReady()
   // The service's own keys of the test mode, as the operator's command adds them

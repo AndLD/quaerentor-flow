@@ -5,7 +5,11 @@ import {
   PLAN_PERIOD,
   type PaymentMode,
   SUBSCRIPTION_STATE,
-  type SubscriptionState
+  type SubscriptionState,
+  TEST_DAILY_PRODUCTS,
+  TEST_EVENT,
+  type TestEventKind,
+  testOfferSchema
 } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import { z } from 'zod'
@@ -21,6 +25,7 @@ import {
   type GatewayEvent,
   type GatewayEventKind,
   type GatewaySubscription,
+  MADE_HERE,
   type MadeCheckout,
   type MadeCustomerPage,
   type MadePrice,
@@ -28,7 +33,8 @@ import {
   type PaymentLoss,
   type PlanAndPeriod,
   type PricedPlan,
-  type PriceToMake
+  type PriceToMake,
+  type SignedCall
 } from '../application/payment-gateway.js'
 
 /** The name of the fake gateway, which a subscription made through it records. */
@@ -61,7 +67,8 @@ const subscriptionSchema = z.strictObject({
   ]),
   periodEnd: z.iso.datetime().nullable(),
   checkoutId: z.string().nullable(),
-  mode: z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
+  mode: z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live]),
+  testOffer: testOfferSchema.nullable().default(null)
 })
 
 const eventSchema = z.strictObject({
@@ -84,6 +91,15 @@ const STATE_AFTER: Partial<Record<GatewayEventKind, SubscriptionState>> = {
   [GATEWAY_EVENT.Ended]: SUBSCRIPTION_STATE.Ended
 }
 
+/** The kind of event that each event made for a test subscription is sent as. */
+const KIND_OF_TEST_EVENT: Readonly<Record<TestEventKind, GatewayEventKind>> = {
+  [TEST_EVENT.Renewal]: GATEWAY_EVENT.Paid,
+  [TEST_EVENT.Failed]: GATEWAY_EVENT.PaymentFailed,
+  [TEST_EVENT.TriesEnded]: GATEWAY_EVENT.Ended,
+  [TEST_EVENT.Refund]: GATEWAY_EVENT.Refunded,
+  [TEST_EVENT.Dispute]: GATEWAY_EVENT.Disputed
+}
+
 /** A subscription as the fake keeps it: with a plan and the end of its period, always. */
 interface FakeSubscription extends GatewaySubscription {
   readonly plan: PlanAndPeriod
@@ -100,7 +116,6 @@ interface FakeCheckout extends CheckoutToMake {
  * a real gateway does, and lets a test pay a checkout, renew, fail and refund, each as a signed delivery to the service's route.
  */
 export class FakePaymentGateway implements PaymentGateway {
-  readonly name = FAKE_GATEWAY
   readonly lowestPaymentCents = LOWEST_PRICE_CENTS
   /** Set by a test; as Creem's adapter it refuses a change of a discounted subscription until that is proved. */
   changesWhileDiscounted = false
@@ -117,7 +132,9 @@ export class FakePaymentGateway implements PaymentGateway {
     private readonly clock: Clock,
     private readonly secret: string,
     readonly mode: PaymentMode = PAYMENT_MODE.Test,
-    private readonly pageUrl = 'https://pay.fake.test/checkout'
+    private readonly pageUrl = 'https://pay.fake.test/checkout',
+    /** A fake of the test store and one of the live store beside it are two gateways, each with its own name. */
+    readonly name = FAKE_GATEWAY
   ) {}
 
   /** Puts a product in the fake's store: the plan of a period at a price in cents. */
@@ -134,13 +151,20 @@ export class FakePaymentGateway implements PaymentGateway {
   makePrice(price: PriceToMake): Promise<MadePrice> {
     return this.guarded('makePrice', () => {
       this.prices.set(keyOf(price), price.amountCents)
-      return { gateway: FAKE_GATEWAY, gatewayPriceId: `price_${price.priceId}` }
+      return { gateway: this.name, gatewayPriceId: `price_${price.priceId}` }
     })
   }
 
   startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout> {
     return this.guarded('startCheckout', () => {
-      if (this.prices.get(keyOf(checkout)) !== checkout.amountCents) {
+      if (checkout.testOffer !== null) {
+        const daily = TEST_DAILY_PRODUCTS.find(
+          ({ offer, planId }) => offer === checkout.testOffer && planId === checkout.planId
+        )
+        if (this.mode !== PAYMENT_MODE.Test || daily === undefined) {
+          throw new GatewayRefused(`no daily product of the test store sells ${checkout.planId}`)
+        }
+      } else if (this.prices.get(keyOf(checkout)) !== checkout.amountCents) {
         throw new GatewayRefused(`the price of ${keyOf(checkout)} is not the one the service shows`)
       }
       if (checkout.discount !== undefined) {
@@ -205,6 +229,9 @@ export class FakePaymentGateway implements PaymentGateway {
     const parsed = eventSchema.safeParse(safeJson(rawBody))
     if (!parsed.success) throw new EventRefused('the body is not an event')
     const { subscription, occurredAt, ...event } = parsed.data
+    if (event.mode !== this.mode || (subscription !== null && subscription.mode !== this.mode)) {
+      throw new EventRefused(`an event of the other mode reached the ${this.mode} route`)
+    }
     return {
       ...event,
       payment: event.payment ?? null,
@@ -226,32 +253,43 @@ export class FakePaymentGateway implements PaymentGateway {
       customerId: `cus_${checkout.checkoutId}`,
       plan: { planId: checkout.planId, period: checkout.period },
       state: SUBSCRIPTION_STATE.Active,
-      periodEnd: new Date(this.clock.now().getTime() + PERIOD_DAYS[checkout.period] * DAY_MS),
+      periodEnd: new Date(
+        this.clock.now().getTime() + (checkout.testOffer === null ? PERIOD_DAYS[checkout.period] : 1) * DAY_MS
+      ),
       checkoutId,
-      mode: checkout.mode
+      mode: checkout.mode,
+      testOffer: checkout.testOffer
     })
-    return this.deliver(GATEWAY_EVENT.Paid, subscription)
+    return this.deliver(GATEWAY_EVENT.Paid, subscription, undefined, `evt_${randomUUID()}`)
   }
 
   /**
    * What happens next to a subscription, as a signed delivery: `paid` renews it for a period from the end of the last one, and the other kinds
    * leave it in their state. `at` backdates the event, for the tests of the order.
    */
-  happen(subscriptionId: string, kind: GatewayEventKind, at?: Date): FakeDelivery {
+  happen(subscriptionId: string, kind: GatewayEventKind, at?: Date, eventId = `evt_${randomUUID()}`): FakeDelivery {
     const subscription = this.known(subscriptionId)
+    const days = subscription.testOffer === null ? PERIOD_DAYS[subscription.plan.period] : 1
     // A payment given back or taken back is what the gateway holds from now on, whether or not its webhook is delivered
     if (kind === GATEWAY_EVENT.Refunded || kind === GATEWAY_EVENT.Disputed) {
       if (this.losses.get(subscriptionId) !== GATEWAY_EVENT.Disputed) this.losses.set(subscriptionId, kind)
     }
     const renewed =
-      kind === GATEWAY_EVENT.Paid
-        ? new Date(subscription.periodEnd.getTime() + PERIOD_DAYS[subscription.plan.period] * DAY_MS)
-        : subscription.periodEnd
+      kind === GATEWAY_EVENT.Paid ? new Date(subscription.periodEnd.getTime() + days * DAY_MS) : subscription.periodEnd
     return this.deliver(
       kind,
       this.put({ ...subscription, state: STATE_AFTER[kind] ?? subscription.state, periodEnd: renewed }),
-      at
+      at,
+      eventId
     )
+  }
+
+  testEvent(subscriptionId: string, kind: TestEventKind, at: Date): Promise<SignedCall> {
+    return this.guarded(`testEvent ${kind}`, () => {
+      if (this.mode !== PAYMENT_MODE.Test) throw new GatewayRefused('events are made for the test store only')
+      const { body, headers } = this.happen(subscriptionId, KIND_OF_TEST_EVENT[kind], at, `${MADE_HERE}${randomUUID()}`)
+      return { body, headers }
+    })
   }
 
   /** The id of the subscription a checkout made, once it is paid. */
@@ -264,8 +302,12 @@ export class FakePaymentGateway implements PaymentGateway {
     return [...this.checkouts.keys()]
   }
 
-  private deliver(kind: GatewayEventKind, subscription: FakeSubscription, at?: Date): FakeDelivery {
-    const eventId = `evt_${randomUUID()}`
+  private deliver(
+    kind: GatewayEventKind,
+    subscription: FakeSubscription,
+    at: Date | undefined,
+    eventId: string
+  ): FakeDelivery {
     const body = Buffer.from(
       JSON.stringify({
         id: eventId,

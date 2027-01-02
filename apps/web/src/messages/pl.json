@@ -373,6 +373,11 @@
       "lead": "Kto może zapłacić za plan. Dopóki zakup jest zamknięty, ceny są pokazane i nikt nie może zapłacić, także przez API; zmiana działa od razu, bez wdrożenia."
     },
     "billing": "Rozliczenia",
+    "testPayments": "Płatności testowe",
+    "testPaymentsPage": {
+      "title": "Płatności testowe",
+      "lead": "Kupuj, zmieniaj i kończ plany w sklepie testowym bramki, bez prawdziwych pieniędzy i niezależnie od przełącznika zakupów. Plan testowy obowiązuje na Twoim własnym koncie, dopóki go nie zakończysz."
+    },
     "promoCodes": "Kody promocyjne",
     "promoCodesPage": {
       "title": "Kody promocyjne",
@@ -3607,7 +3612,14 @@
       "user_plan_take_back": "Użytkownikowi odebrano nadany plan",
       "promo_code_create": "Utworzono kod promocyjny",
       "promo_code_change": "Zmieniono kod promocyjny",
-      "billing_compare": "Subskrypcje użytkownika porównane z bramką płatności"
+      "billing_compare": "Subskrypcje użytkownika porównane z bramką płatności",
+      "test_payment_checkout": "Utworzono płatność testową",
+      "test_payment_change": "Zmieniono plan testowy",
+      "test_payment_cancel": "Anulowano subskrypcję testową na koniec okresu",
+      "test_payment_end": "Zakończono test",
+      "test_payment_event": "Wysłano zdarzenie testowe",
+      "test_payment_trial": "Rozpoczęto testowy okres próbny",
+      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego"
     }
   },
   "AdminPosts": {
@@ -6211,6 +6223,11 @@
         "text": "Przełącznik zakupu: zamknięty, otwarty dla etykiety lub dla wszystkich",
         "words": "zakup płatność płatności przełącznik otwarty zamknięty etykieta bramka sprzedaż subskrypcje"
       },
+      "admin-test-payments": {
+        "name": "Płatności testowe",
+        "text": "Plany kupione i zakończone w sklepie testowym bramki, bez prawdziwych pieniędzy",
+        "words": "płatności testowe piaskownica bramka karta odnowienie zwrot spór okres próbny subskrypcja"
+      },
       "admin-promo-codes": {
         "name": "Kody promocyjne",
         "text": "Tworzenie rabatów i darmowych miesięcy do płatności oraz ich wyłączanie",
@@ -6589,7 +6606,95 @@
     "changed": "Zmienione przez {who}, {when}.",
     "someone": "administratora, którego konta już nie ma",
     "save": "Zapisz",
-    "saving": "Zapisywanie…"
+    "saving": "Zapisywanie…",
+    "noLiveStore": "Nie skonfigurowano prawdziwego sklepu bramki: zakupy pozostają zamknięte, niezależnie od przełącznika."
+  },
+  "AdminTestPayments": {
+    "testMode": "Tryb testowy: nie pobiera się prawdziwych pieniędzy i nie obciąża żadnej karty.",
+    "cards": "Na stronie sklepu testowego wpisz kartę testową: {succeeds} jest opłacona, {declined} jest odrzucona, {noFunds} nie ma środków. Dowolna przyszła data i dowolny CVC.",
+    "returned": "Wracasz ze sklepu testowego. Plan zacznie się, gdy sklep zgłosi płatność.",
+    "refresh": "Odczytaj ponownie",
+    "noStore": "Nie skonfigurowano sklepu testowego: nic tu nie można kupić.",
+    "planTitle": "Twój plan",
+    "planLead": "Plan testowy obowiązuje tylko na Twoim koncie, według tej samej zasady co plan użytkownika.",
+    "planNow": "Twój plan teraz: {plan}",
+    "planAfter": "Po zakończeniu testu wracasz na: {plan}",
+    "lowerAfter": "Tam niżej niż teraz: {limits}. Koniec testu niczego Twojego nie wstrzymuje.",
+    "end": "Zakończ test teraz",
+    "working": "Trwa…",
+    "buyTitle": "Kup plan testowy",
+    "buyLead": "Te same plany i ceny co dla użytkownika oraz codzienne produkty sklepu testowego, które odnawiają się w ciągu dnia.",
+    "offer": {
+      "month": "{plan}, miesięcznie",
+      "year": "{plan}, rocznie",
+      "daily": "{plan}, codziennie (tylko sklep testowy)",
+      "dailyAfterTrial": "{plan}, codziennie po jednodniowym okresie próbnym (tylko sklep testowy)"
+    },
+    "price": {
+      "month": "{price} miesięcznie",
+      "year": "{price} rocznie",
+      "day": "{price} dziennie",
+      "dayAfterTrial": "{price} dziennie, po {days, plural, one {# dniu} few {# dniach} many {# dniach} other {# dnia}} okresu próbnego"
+    },
+    "lower": "Niżej niż Twój plan teraz: {limits}",
+    "buy": "Kup: {offer}",
+    "subscriptionTitle": "Twoja subskrypcja testowa",
+    "subscriptionLead": "Zmień ją, anuluj na koniec okresu albo wyślij to, czego karta testowa nie wywoła.",
+    "field": {
+      "plan": "Rodzaj planu",
+      "state": "Stan",
+      "periodEnd": "Opłacono do",
+      "next": "Potem"
+    },
+    "state": {
+      "active": "Aktywna",
+      "pastDue": "Odnowienie nie powiodło się; ponawianie",
+      "ending": "Kończy się z końcem okresu",
+      "ended": "Zakończona"
+    },
+    "unknown": "nie podano",
+    "sendTitle": "Wyślij to, czego karta testowa nie wywoła",
+    "send": {
+      "renewal": "Odnowienie",
+      "failed": "Nieudane odnowienie",
+      "triesEnded": "Koniec prób",
+      "refund": "Zwrot",
+      "dispute": "Spór"
+    },
+    "trialTitle": "Testowy okres próbny",
+    "trialLead": "Okres próbny Pro dla Twojego konta, niezależnie od przełącznika; niczego nie zużywa i nikt nie jest o nim powiadamiany.",
+    "startTrial": "Rozpocznij testowy okres próbny",
+    "trialRunning": "Testowy okres próbny trwa do {when}.",
+    "eventsTitle": "Zdarzenia Twoich subskrypcji testowych",
+    "eventsLead": "Co wysłał sklep testowy i co zrobiła z tym usługa, najnowsze najpierw; nie pokazuje się niczego osobistego.",
+    "noEvents": "Jeszcze brak zdarzeń.",
+    "eventKind": "odczytane jako: {kind}",
+    "madeHere": "utworzone tutaj",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "zastosowane",
+      "older": "starsze niż znane",
+      "no-buyer": "nie znaleziono kupującego",
+      "nothing": "nic do zrobienia",
+      "waiting": "jeszcze nieobsłużone"
+    },
+    "payload": "Co wysłał sklep",
+    "plans": {
+      "free": "Darmowy",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Indywidualny"
+    },
+    "limit": {
+      "bots": "Boty",
+      "topicsPerBot": "Tematy w bocie",
+      "runsPer24Hours": "Uruchomienia w 24 godziny",
+      "fixedItemsPerBot": "Stałe pozycje w bocie",
+      "retentionDays": "Przechowywanie, dni",
+      "dataRequestTestsPerDay": "Testy zapytań o dane w 24 godziny",
+      "sentenceLength": "Najdłuższe zdanie bota",
+      "guestsPerBot": "Osoby, którym udostępniono bota"
+    }
   },
   "AdminBilling": {
     "title": "Rozliczenia użytkowników",

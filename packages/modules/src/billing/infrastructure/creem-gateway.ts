@@ -1,5 +1,14 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { LOWEST_PRICE_CENTS, PAYMENT_MODE, PLAN_PERIOD, type PaymentMode } from '@quaerentor/contracts'
+import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import {
+  LOWEST_PRICE_CENTS,
+  PAYMENT_MODE,
+  type PaymentMode,
+  PLAN_PERIOD,
+  TEST_DAILY_PRODUCTS,
+  TEST_EVENT,
+  type TestEventKind,
+  type TestOffer
+} from '@quaerentor/contracts'
 import { describeError } from '@quaerentor/kernel'
 import { z } from 'zod'
 import {
@@ -14,6 +23,7 @@ import {
   GatewayRefused,
   type GatewayEvent,
   type GatewaySubscription,
+  MADE_HERE,
   type MadeCheckout,
   type MadeCustomerPage,
   type MadePrice,
@@ -21,13 +31,16 @@ import {
   type PaymentLoss,
   type PlanAndPeriod,
   type PricedPlan,
-  type PriceToMake
+  type PriceToMake,
+  type SignedCall
 } from '../application/payment-gateway.js'
 import {
   BILLING_PERIOD,
   CHECKOUT_ID_KEY,
-  CREEM,
+  CREEM_GATEWAY,
   CREEM_SIGNATURE_HEADER,
+  type CreemSubscription,
+  DAILY_PERIOD,
   type CreemProduct,
   creemEventSchema,
   creemProductSchema,
@@ -35,9 +48,11 @@ import {
   kindOfEvent,
   modeOf,
   productKeyOf,
+  soldByKey,
   subscriptionOf,
   paymentOfEvent,
-  subscriptionOfEvent
+  subscriptionOfEvent,
+  TEST_DAILY_KEY
 } from './creem-words.js'
 
 /** Where Creem's API answers, by the environment: test and live are separate stores with their own keys and data. */
@@ -125,13 +140,32 @@ const errorSchema = z.looseObject({ message: z.union([z.string(), z.array(z.stri
 
 const digestOf = (secret: string, body: Buffer): Buffer => createHmac('sha256', secret).update(body).digest()
 
+/** The kind of Creem's event that each event made for a test subscription is sent as, and the status it leaves the subscription in. */
+const TEST_EVENT_OF: Readonly<Record<TestEventKind, { eventType: string; status?: string }>> = {
+  [TEST_EVENT.Renewal]: { eventType: 'subscription.paid', status: 'active' },
+  [TEST_EVENT.Failed]: { eventType: 'subscription.past_due', status: 'past_due' },
+  [TEST_EVENT.TriesEnded]: { eventType: 'subscription.unpaid', status: 'unpaid' },
+  [TEST_EVENT.Refund]: { eventType: 'refund.created' },
+  [TEST_EVENT.Dispute]: { eventType: 'dispute.created' }
+}
+
+/** The end of the period that a renewal of a product begins after another, by the product's billing period at Creem. */
+function renewedEnd(end: Date, billingPeriod: string | undefined): Date {
+  const next = new Date(end)
+  if (billingPeriod === DAILY_PERIOD) next.setUTCDate(next.getUTCDate() + 1)
+  else if (billingPeriod === BILLING_PERIOD[PLAN_PERIOD.Year]) next.setUTCFullYear(next.getUTCFullYear() + 1)
+  else next.setUTCMonth(next.getUTCMonth() + 1)
+  return next
+}
+
 /**
  * The adapter of Creem (record 0009): the only code that knows Creem's API, its names and its states. It speaks to Creem's REST API with `fetch`,
  * names a product by its key (`external_id`, fixed by 17.1) and never by its id, which differs between test and live, and checks each webhook's
  * signature on the raw body.
  */
 export class CreemGateway implements PaymentGateway {
-  readonly name = CREEM
+  /** `creem` for the live store and `creem-test` for the test store: each store is a gateway of its own to the service (17.15). */
+  readonly name: string
   /** Creem takes no price below $1.00 (17.1): the service cuts a discount there. */
   readonly lowestPaymentCents = LOWEST_PRICE_CENTS
   readonly changesWhileDiscounted = PLAN_CHANGE_WHILE_DISCOUNTED
@@ -142,6 +176,7 @@ export class CreemGateway implements PaymentGateway {
     private readonly settings: CreemSettings,
     private readonly send: typeof fetch = fetch
   ) {
+    this.name = CREEM_GATEWAY[settings.environment]
     this.apiUrl = settings.apiUrl ?? CREEM_API_URL[settings.environment]
     this.mode = settings.environment
   }
@@ -158,11 +193,14 @@ export class CreemGateway implements PaymentGateway {
         `the store sells ${productKeyOf(plan)} at ${String(product.price)} ${String(product.currency)}, not ${String(price.amountCents)} ${price.currency}: change creem.catalog.json and apply it first`
       )
     }
-    return { gateway: CREEM, gatewayPriceId: product.id }
+    return { gateway: this.name, gatewayPriceId: product.id }
   }
 
   async startCheckout(checkout: CheckoutToMake): Promise<MadeCheckout> {
-    const product = await this.pricedProductOf(checkout)
+    const product =
+      checkout.testOffer === null
+        ? await this.pricedProductOf(checkout)
+        : await this.dailyProductOf(checkout.testOffer, checkout.planId)
     const discountCode =
       checkout.discount === undefined ? null : await this.makeDiscount(product, checkout, checkout.discount)
     const answer = checkoutAnswerSchema.parse(
@@ -175,7 +213,10 @@ export class CreemGateway implements PaymentGateway {
         metadata: { [CHECKOUT_ID_KEY]: checkout.checkoutId }
       })
     )
-    return { url: answer.checkout_url, mode: modeOf(answer.mode, this.settings.environment) }
+    const mode = modeOf(answer.mode, this.settings.environment)
+    if (mode !== this.settings.environment)
+      throw new GatewayRefused(`the store answered a checkout of the ${mode} mode`)
+    return { url: answer.checkout_url, mode }
   }
 
   /**
@@ -208,7 +249,9 @@ export class CreemGateway implements PaymentGateway {
   }
 
   async changePlan(subscriptionId: string, plan: PricedPlan, charge: ChangeCharge): Promise<GatewaySubscription> {
-    const product = await this.pricedProductOf(plan)
+    // A subscription of a daily product of the test store changes to the daily product of the other plan, so that it goes on renewing every day
+    const daily = await this.dailyOfferOf(subscriptionId)
+    const product = daily === null ? await this.pricedProductOf(plan) : await this.dailyProductOf(daily, plan.planId)
     return this.subscriptionAnswer(
       await this.call('POST', `/v1/subscriptions/${encodeURIComponent(subscriptionId)}/upgrade`, {
         product_id: product.id,
@@ -224,13 +267,8 @@ export class CreemGateway implements PaymentGateway {
   }
 
   async readSubscription(subscriptionId: string): Promise<GatewaySubscription | null> {
-    const answer = await this.call(
-      'GET',
-      `/v1/subscriptions?subscription_id=${encodeURIComponent(subscriptionId)}`,
-      undefined,
-      true
-    )
-    return answer === null ? null : this.subscriptionAnswer(answer)
+    const found = await this.storedSubscription(subscriptionId)
+    return found === null ? null : subscriptionOf(found, this.settings.environment)
   }
 
   /** The ids of the subscriptions of the store, from its list of subscriptions, every page; a page that cannot be read refuses the whole. */
@@ -303,15 +341,89 @@ export class CreemGateway implements PaymentGateway {
     if (!event.success) throw new EventRefused('the body is not an event')
     const { id, eventType, created_at: createdAt, object } = event.data
     const kind = kindOfEvent(eventType)
+    const subscription = subscriptionOfEvent(eventType, object, this.settings.environment, kind)
+    const mode = modeOf(object.mode, this.settings.environment)
+    // The secret holds, but the event says another mode: a test event never reaches the live handling, nor the other way round
+    if (mode !== this.settings.environment || (subscription !== null && subscription.mode !== mode)) {
+      throw new EventRefused(`an event of the other mode reached the ${this.settings.environment} route`)
+    }
     return {
       id,
       kind,
       gatewayKind: eventType,
       occurredAt: new Date(createdAt),
-      mode: modeOf(object.mode, this.settings.environment),
-      subscription: subscriptionOfEvent(eventType, object, this.settings.environment, kind),
+      mode,
+      subscription,
       payment: paymentOfEvent(eventType, object, kind)
     }
+  }
+
+  async testEvent(subscriptionId: string, kind: TestEventKind, at: Date): Promise<SignedCall> {
+    if (this.settings.environment !== PAYMENT_MODE.Test)
+      throw new GatewayRefused('events are made for the test store only')
+    const found = await this.storedSubscription(subscriptionId)
+    if (found === null) throw new GatewayRefused(`the test store has no subscription ${subscriptionId}`)
+    const { eventType, status } = TEST_EVENT_OF[kind]
+    const subscription: CreemSubscription = { ...found, ...(status !== undefined && { status }) }
+    if (kind === TEST_EVENT.Renewal) {
+      const end = subscription.current_period_end_date
+      const product = typeof subscription.product === 'object' ? subscription.product : null
+      const from = end === null || end === undefined ? at : new Date(end)
+      subscription['current_period_start_date'] = from.toISOString()
+      subscription.current_period_end_date = renewedEnd(from, product?.billing_period).toISOString()
+    }
+    const id = `${MADE_HERE}${randomUUID()}`
+    const object =
+      kind === TEST_EVENT.Refund || kind === TEST_EVENT.Dispute
+        ? {
+            id: `${MADE_HERE}${kind}-${randomUUID()}`,
+            object: kind === TEST_EVENT.Refund ? 'refund' : 'dispute',
+            ...(kind === TEST_EVENT.Refund && { status: 'succeeded', reason: 'requested_by_customer' }),
+            subscription,
+            customer: subscription.customer,
+            metadata: subscription.metadata,
+            created_at: at.getTime(),
+            mode: PAYMENT_MODE.Test
+          }
+        : subscription
+    const body = Buffer.from(JSON.stringify({ id, eventType, created_at: at.getTime(), object }))
+    return { body, headers: { [CREEM_SIGNATURE_HEADER]: digestOf(this.settings.webhookSecret, body).toString('hex') } }
+  }
+
+  /** The daily product of the test store that sells a plan as an offer; refused in the live store, and for a plan the offer has no product of. */
+  private async dailyProductOf(offer: TestOffer, planId: string): Promise<CreemProduct> {
+    const key = TEST_DAILY_KEY[offer][planId]
+    const told = TEST_DAILY_PRODUCTS.find((each) => each.offer === offer && each.planId === planId)
+    if (this.settings.environment !== PAYMENT_MODE.Test || key === undefined || told === undefined) {
+      throw new GatewayRefused(`no daily product of the test store sells ${planId}`)
+    }
+    const product = await this.productByKey(key)
+    if (product.price !== told.amountCents || product.billing_period !== DAILY_PERIOD) {
+      throw new GatewayRefused(`the test store's price of ${key} is not the one the service shows`)
+    }
+    return product
+  }
+
+  /** The offer of the daily product that a subscription of the test store pays for; nothing for a plan's own product, and always in live. */
+  private async dailyOfferOf(subscriptionId: string): Promise<TestOffer | null> {
+    if (this.settings.environment !== PAYMENT_MODE.Test) return null
+    const product = (await this.storedSubscription(subscriptionId))?.product
+    if (typeof product !== 'object' || product === null) return null
+    return soldByKey(product.external_id, this.settings.environment)?.testOffer ?? null
+  }
+
+  /** A subscription as Creem answers it, in its own shape; nothing when Creem does not know it. */
+  private async storedSubscription(subscriptionId: string): Promise<CreemSubscription | null> {
+    const answer = await this.call(
+      'GET',
+      `/v1/subscriptions?subscription_id=${encodeURIComponent(subscriptionId)}`,
+      undefined,
+      true
+    )
+    if (answer === null) return null
+    const found = creemSubscriptionSchema.safeParse(answer)
+    if (!found.success) throw new GatewayRefused('the answer is not a subscription')
+    return found.data
   }
 
   /** The product of a plan at the price the service shows: refused when the store sells it at another price, currency or period. */
@@ -328,8 +440,11 @@ export class CreemGateway implements PaymentGateway {
   }
 
   /** The product of a plan and a period, by its key: refused when the store has none, or only an archived one. */
-  private async productOf(plan: PlanAndPeriod): Promise<CreemProduct> {
-    const key = productKeyOf(plan)
+  private productOf(plan: PlanAndPeriod): Promise<CreemProduct> {
+    return this.productByKey(productKeyOf(plan))
+  }
+
+  private async productByKey(key: string): Promise<CreemProduct> {
     const answer = productsSchema.parse(
       await this.call('GET', `/v1/products/search?external_id=${encodeURIComponent(key)}&status=active&page_size=10`)
     )

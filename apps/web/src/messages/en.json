@@ -373,6 +373,11 @@
       "lead": "Who may pay for a plan. While buying is closed, the prices are shown and nobody can pay, by the API too; the change holds at once, with no deployment."
     },
     "billing": "Billing",
+    "testPayments": "Test payments",
+    "testPaymentsPage": {
+      "title": "Test payments",
+      "lead": "Buy, change and end plans in the gateway’s test store, with no real money and whatever the switch of buying says. A test plan holds for your own account until you end it."
+    },
     "promoCodes": "Promo codes",
     "promoCodesPage": {
       "title": "Promo codes",
@@ -3607,7 +3612,14 @@
       "user_plan_take_back": "The plan given to a user taken back",
       "promo_code_create": "A promo code made",
       "promo_code_change": "A promo code changed",
-      "billing_compare": "A user’s subscriptions compared with the gateway’s"
+      "billing_compare": "A user’s subscriptions compared with the gateway’s",
+      "test_payment_checkout": "Test checkout made",
+      "test_payment_change": "Test plan changed",
+      "test_payment_cancel": "Test subscription cancelled at the end of its period",
+      "test_payment_end": "Test ended",
+      "test_payment_event": "Test event sent",
+      "test_payment_trial": "Test trial begun",
+      "test_payment_customer_page": "Test store’s customer page opened"
     }
   },
   "AdminPosts": {
@@ -6211,6 +6223,11 @@
         "text": "The switch of buying: closed, open for a tag, or open to everyone",
         "words": "buying payments checkout switch open closed tag gateway sell subscriptions"
       },
+      "admin-test-payments": {
+        "name": "Test payments",
+        "text": "Plans bought and ended in the gateway’s test store, with no real money",
+        "words": "test payments sandbox gateway card renewal refund dispute trial subscription"
+      },
       "admin-promo-codes": {
         "name": "Promo codes",
         "text": "Make discounts and free months for the checkout, and switch them off",
@@ -6589,7 +6606,95 @@
     "changed": "Changed by {who} on {when}.",
     "someone": "an admin whose account is gone",
     "save": "Save",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "noLiveStore": "No live store of the gateway is set: buying stays closed whatever the switch says."
+  },
+  "AdminTestPayments": {
+    "testMode": "Test mode: no real money is taken and no card is charged.",
+    "cards": "On the test store’s page, type a test card: {succeeds} is paid, {declined} is declined, {noFunds} has no funds. Any future date and any CVC.",
+    "returned": "You are back from the test store. The plan begins once the store tells the payment.",
+    "refresh": "Read again",
+    "noStore": "No test store is set: nothing can be bought here.",
+    "planTitle": "Your plan",
+    "planLead": "A test plan holds for your account alone, by the same rule as a user’s plan.",
+    "planNow": "Your plan now: {plan}",
+    "planAfter": "When the test ends you are back on: {plan}",
+    "lowerAfter": "Lower there than now: {limits}. Nothing of yours is paused by the end of a test.",
+    "end": "End the test now",
+    "working": "Working…",
+    "buyTitle": "Buy a test plan",
+    "buyLead": "The same plans and prices as a user’s, and the test store’s daily products, which renew within a day.",
+    "offer": {
+      "month": "{plan}, monthly",
+      "year": "{plan}, yearly",
+      "daily": "{plan}, daily (test store only)",
+      "dailyAfterTrial": "{plan}, daily after a day’s trial (test store only)"
+    },
+    "price": {
+      "month": "{price} a month",
+      "year": "{price} a year",
+      "day": "{price} a day",
+      "dayAfterTrial": "{price} a day, after a trial of {days, plural, one {# day} other {# days}}"
+    },
+    "lower": "Lower than your plan now: {limits}",
+    "buy": "Buy: {offer}",
+    "subscriptionTitle": "Your test subscription",
+    "subscriptionLead": "Change it, cancel it at the end of its period, or send what a test card cannot bring.",
+    "field": {
+      "plan": "Plan",
+      "state": "State",
+      "periodEnd": "Paid until",
+      "next": "Then"
+    },
+    "state": {
+      "active": "Active",
+      "pastDue": "A renewal failed; tried again",
+      "ending": "Ends at the end of the period",
+      "ended": "Ended"
+    },
+    "unknown": "not told",
+    "sendTitle": "Send what a test card cannot bring",
+    "send": {
+      "renewal": "A renewal",
+      "failed": "A failed renewal",
+      "triesEnded": "The end of the tries",
+      "refund": "A refund",
+      "dispute": "A dispute"
+    },
+    "trialTitle": "Test trial",
+    "trialLead": "A trial of Pro for your account, whatever the switch says; it uses up nothing and is told to nobody.",
+    "startTrial": "Begin a test trial",
+    "trialRunning": "A test trial runs until {when}.",
+    "eventsTitle": "Events of your test subscriptions",
+    "eventsLead": "What the test store sent and what the service made of it, the newest first; nothing personal is shown.",
+    "noEvents": "No event yet.",
+    "eventKind": "read as: {kind}",
+    "madeHere": "made here",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "applied",
+      "older": "older than what was known",
+      "no-buyer": "no buyer known",
+      "nothing": "nothing to do",
+      "waiting": "not handled yet"
+    },
+    "payload": "What the store sent",
+    "plans": {
+      "free": "Free",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Custom"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Topics in a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items in a bot",
+      "retentionDays": "Retention, days",
+      "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
+      "sentenceLength": "Longest sentence of a bot",
+      "guestsPerBot": "People a bot is shared with"
+    }
   },
   "AdminBilling": {
     "title": "Billing of the users",

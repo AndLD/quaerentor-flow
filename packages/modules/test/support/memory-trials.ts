@@ -65,6 +65,15 @@ export class MemoryTrials implements TrialStore {
     return Promise.resolve(ended)
   }
 
+  endTests(userId: string, at: Date): Promise<number> {
+    const running = [...this.trials.values()].filter(
+      (trial) => trial.userId === userId && trial.kind === 'test' && trial.endedAt === null && trial.endsAt > at
+    )
+    for (const trial of running) this.trials.set(trial.id, { ...trial, endedAt: at })
+    if (running.length > 0) this.follow(userId, at)
+    return Promise.resolve(running.length)
+  }
+
   running(at: Date, most: number): Promise<readonly StoredTrial[]> {
     return Promise.resolve(
       [...this.trials.values()]

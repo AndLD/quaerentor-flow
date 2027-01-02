@@ -9,6 +9,7 @@ import {
   type MadeCustomerPage,
   type MadePrice,
   type PaymentGateway,
+  type SignedCall,
   type PaymentLoss
 } from '../application/payment-gateway.js'
 
@@ -58,5 +59,9 @@ export class NoPaymentGateway implements PaymentGateway {
 
   readEvent(): GatewayEvent {
     throw new EventRefused(NOT_SET)
+  }
+
+  testEvent(): Promise<SignedCall> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
   }
 }

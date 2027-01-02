@@ -1,4 +1,4 @@
-import { PLAN_PERIOD } from '@quaerentor/contracts'
+import { PAYMENT_MODE, PLAN_PERIOD } from '@quaerentor/contracts'
 import {
   BillingModule,
   BUYING_SWITCH,
@@ -15,7 +15,6 @@ import {
   PlanGrants,
   PLAN_CHOICES,
   PlanChoices,
-  SUBSCRIPTIONS,
   TRIALS,
   Trials
 } from '../../src/billing/index.js'
@@ -39,20 +38,30 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
   it('takes the gateway from the composition root, and makes the switch and the subscriptions over the store (task 17.3)', () => {
     expect(providers.some(({ provide }) => provide === PAYMENT_GATEWAY)).toBe(false)
     expect(factory(BUYING_SWITCH)).toBe(createBuyingSwitch)
-    expect(factory(SUBSCRIPTIONS)).toBe(createSubscriptions)
     const clock = { now: () => NOW }
     const buying = createBuyingSwitch(
       {} as Database,
       { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) },
-      clock
+      clock,
+      new NoPaymentGateway()
     )
     const subscriptions = createSubscriptions(
       {} as Database,
       new NoPaymentGateway(),
       Object.create(PlanCatalog.prototype) as PlanCatalog,
       buying,
-      { returnUrl: 'https://quaerentor.test/plans' },
+      { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
+      clock
+    )
+    // The live store tells the users of their plan through the notifier it is given; a store given none (the test store) tells nobody (17.8)
+    const telling = createSubscriptions(
+      {} as Database,
+      new NoPaymentGateway(),
+      Object.create(PlanCatalog.prototype) as PlanCatalog,
+      buying,
+      { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
       clock,
+      null,
       {
         tell: () => Promise.resolve(),
         tellAdmins: () => Promise.resolve(),
@@ -62,6 +71,7 @@ describe('the billing module (tasks 17.2, 17.3)', () => {
         settle: () => Promise.resolve()
       }
     )
+    expect(telling.hasGateway).toBe(false)
     expect(buying).toBeInstanceOf(BuyingSwitch)
     expect(subscriptions.hasGateway).toBe(false)
     expect((factory(WEBHOOK_WARNINGS_TOKEN)() as { warn: unknown }).warn).toBeInstanceOf(Function)

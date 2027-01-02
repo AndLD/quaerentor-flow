@@ -30,7 +30,7 @@ export interface PlanGrantUnit {
   lockUser(userId: string): Promise<boolean>
   /** The gift in force for a user, whatever its end: one that ran out and was not ended yet by the job is found. */
   inForce(userId: string): Promise<StoredGrant | null>
-  /** The subscriptions of a user that hold a plan. */
+  /** The subscriptions of a user that hold a plan and are paid with real money: a test one pays nothing (17.15). */
   subscriptionsOf(userId: string): Promise<readonly StoredSubscription[]>
   /** Makes or replaces a gift, by its id. */
   save(grant: StoredGrant): Promise<void>

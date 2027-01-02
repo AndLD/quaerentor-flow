@@ -1,4 +1,11 @@
-import { PAYMENT_MODE, PLAN_PERIOD, type PaymentMode, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import {
+  PAYMENT_MODE,
+  PLAN_PERIOD,
+  type PaymentMode,
+  SUBSCRIPTION_STATE,
+  TEST_OFFER,
+  type TestOffer
+} from '@quaerentor/contracts'
 import { z } from 'zod'
 import {
   GATEWAY_EVENT,
@@ -12,8 +19,17 @@ import {
 // file. Each rule marked "not proved" rests on Creem's documentation alone, until the test payments of 17.1 show what Creem does; the list of
 // them is in the log of 17.3.
 
-/** The name of the gateway, which a subscription records. */
+/** The name of the gateway, which a subscription of the live store records. */
 export const CREEM = 'creem'
+
+/**
+ * The name each store of Creem is known by in the service (17.15): the test store is a gateway of its own, so that its subscriptions, checkouts and
+ * events are never found by the ids or the handling of the live one, even where the two stores gave the same id.
+ */
+export const CREEM_GATEWAY: Readonly<Record<PaymentMode, string>> = {
+  [PAYMENT_MODE.Live]: CREEM,
+  [PAYMENT_MODE.Test]: 'creem-test'
+}
 
 /** The header of Creem's signature: an HMAC-SHA256 of the raw body with the endpoint's secret, in hex. */
 export const CREEM_SIGNATURE_HEADER = 'creem-signature'
@@ -29,6 +45,39 @@ export const productKeyOf = ({ planId, period }: PlanAndPeriod): string => `${pl
 
 /** The billing period of Creem that a period of the service is sold with. */
 export const BILLING_PERIOD = { [PLAN_PERIOD.Month]: 'every-month', [PLAN_PERIOD.Year]: 'every-year' } as const
+
+/** The billing period of the daily products of the test store. */
+export const DAILY_PERIOD = 'every-day'
+
+/**
+ * The keys of the daily products of the test store alone (`creem.test-only.catalog.json`, 17.1), by the offer and the plan they give in the
+ * service. A live store never sells them, and their keys are read as a plan only by the adapter of the test store.
+ */
+export const TEST_DAILY_KEY: Readonly<Record<TestOffer, Readonly<Record<string, string>>>> = {
+  [TEST_OFFER.Daily]: { plus: 'test-daily-small', pro: 'test-daily-big' },
+  [TEST_OFFER.DailyAfterTrial]: { pro: 'test-daily-trial' }
+}
+
+/** What a product of the store sells in the service's words: a plan for a period, and the daily product of the test store it is, if any. */
+export interface SoldProduct {
+  readonly plan: PlanAndPeriod
+  readonly testOffer: TestOffer | null
+}
+
+/**
+ * What a product's key sells: a plan's own product in either store, and a daily product of the test store only in the test store (a daily product
+ * gives its plan for a month in the service's words; its period at the gateway is a day). Nothing for a key the service does not sell.
+ */
+export function soldByKey(key: string | null | undefined, environment: PaymentMode): SoldProduct | null {
+  const plan = planOfProductKey(key)
+  if (plan !== null) return { plan, testOffer: null }
+  if (environment !== PAYMENT_MODE.Test) return null
+  for (const [offer, keys] of Object.entries(TEST_DAILY_KEY) as [TestOffer, Readonly<Record<string, string>>][]) {
+    const planId = Object.keys(keys).find((id) => keys[id] === key)
+    if (planId !== undefined) return { plan: { planId, period: PLAN_PERIOD.Month }, testOffer: offer }
+  }
+  return null
+}
 
 /** The plan and the period a product's key names; nothing for a product the service does not sell (the daily products of the test store). */
 export function planOfProductKey(key: string | null | undefined): PlanAndPeriod | null {
@@ -153,10 +202,12 @@ export function subscriptionOf(
       : (parts.product ?? subscription.product ?? null)
   const metadata = subscription.metadata ?? parts.metadata ?? null
   const checkoutId = metadata?.[CHECKOUT_ID_KEY]
+  const sold = typeof product === 'object' && product !== null ? soldByKey(product.external_id, environment) : null
   return {
     subscriptionId: subscription.id,
     customerId: idOf(subscription.customer ?? parts.customer),
-    plan: typeof product === 'object' && product !== null ? planOfProductKey(product.external_id) : null,
+    plan: sold?.plan ?? null,
+    testOffer: sold?.testOffer ?? null,
     state:
       (kind === null ? undefined : STATE_OF_KIND[kind]) ??
       STATE_OF_STATUS[subscription.status ?? ''] ??

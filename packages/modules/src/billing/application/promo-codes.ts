@@ -36,7 +36,7 @@ export type PromoRefusal = (typeof PROMO_REFUSAL)[keyof typeof PROMO_REFUSAL]
 
 /** A code as the store counts it. */
 export interface PromoCodeRow extends StoredPromoCode {
-  /** Payments that used it (every mode: each use keeps its own, so the test ones can be left out by one change of `USES_COUNTED`). */
+  /** Payments that used it, the live ones alone (`USES_COUNTED`): a test payment's use counts nowhere (17.15). */
   readonly uses: number
   /** The people whose checkouts hold a use of it now and are not paid yet. */
   readonly reserved: number

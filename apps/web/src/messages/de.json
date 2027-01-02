@@ -373,6 +373,11 @@
       "lead": "Wer einen Plan bezahlen kann. Solange der Kauf geschlossen ist, werden die Preise gezeigt und niemand kann zahlen, auch nicht über die API; die Änderung gilt sofort, ohne Bereitstellung."
     },
     "billing": "Abrechnung",
+    "testPayments": "Testzahlungen",
+    "testPaymentsPage": {
+      "title": "Testzahlungen",
+      "lead": "Kaufen, ändern und beenden Sie Pläne im Testshop des Zahlungsanbieters, ohne echtes Geld und unabhängig vom Schalter für Käufe. Ein Testplan gilt für Ihr eigenes Konto, bis Sie ihn beenden."
+    },
     "promoCodes": "Promo-Codes",
     "promoCodesPage": {
       "title": "Promo-Codes",
@@ -3607,7 +3612,14 @@
       "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen",
       "promo_code_create": "Promo-Code angelegt",
       "promo_code_change": "Promo-Code geändert",
-      "billing_compare": "Abos eines Nutzers mit dem Zahlungsanbieter abgeglichen"
+      "billing_compare": "Abos eines Nutzers mit dem Zahlungsanbieter abgeglichen",
+      "test_payment_checkout": "Test-Checkout erstellt",
+      "test_payment_change": "Testplan geändert",
+      "test_payment_cancel": "Testabo zum Ende des Zeitraums gekündigt",
+      "test_payment_end": "Test beendet",
+      "test_payment_event": "Testereignis gesendet",
+      "test_payment_trial": "Testphase begonnen",
+      "test_payment_customer_page": "Kundenseite des Testshops geöffnet"
     }
   },
   "AdminPosts": {
@@ -6211,6 +6223,11 @@
         "text": "Der Schalter des Kaufs: geschlossen, offen für ein Tag oder für alle",
         "words": "kauf zahlung bezahlen schalter offen geschlossen tag anbieter verkauf abonnements"
       },
+      "admin-test-payments": {
+        "name": "Testzahlungen",
+        "text": "Pläne, die im Testshop des Zahlungsanbieters gekauft und beendet werden, ohne echtes Geld",
+        "words": "testzahlungen sandbox zahlungsanbieter karte verlängerung erstattung streitfall testphase abonnement"
+      },
       "admin-promo-codes": {
         "name": "Promo-Codes",
         "text": "Rabatte und Gratismonate für die Bezahlung anlegen und abschalten",
@@ -6589,7 +6606,95 @@
     "changed": "Geändert von {who} am {when}.",
     "someone": "einem Admin, dessen Konto nicht mehr besteht",
     "save": "Speichern",
-    "saving": "Wird gespeichert…"
+    "saving": "Wird gespeichert…",
+    "noLiveStore": "Kein Live-Shop des Zahlungsanbieters ist eingerichtet: Käufe bleiben geschlossen, was auch immer der Schalter sagt."
+  },
+  "AdminTestPayments": {
+    "testMode": "Testmodus: Es wird kein echtes Geld genommen und keine Karte belastet.",
+    "cards": "Geben Sie auf der Seite des Testshops eine Testkarte ein: {succeeds} wird bezahlt, {declined} wird abgelehnt, {noFunds} hat keine Deckung. Jedes künftige Datum und jede Prüfnummer.",
+    "returned": "Sie sind aus dem Testshop zurück. Der Plan beginnt, sobald der Shop die Zahlung meldet.",
+    "refresh": "Neu laden",
+    "noStore": "Kein Testshop ist eingerichtet: Hier kann nichts gekauft werden.",
+    "planTitle": "Ihr Plan",
+    "planLead": "Ein Testplan gilt nur für Ihr Konto, nach derselben Regel wie der Plan eines Nutzers.",
+    "planNow": "Ihr Plan jetzt: {plan}",
+    "planAfter": "Wenn der Test endet, sind Sie wieder auf: {plan}",
+    "lowerAfter": "Dort niedriger als jetzt: {limits}. Das Ende eines Tests pausiert nichts von Ihnen.",
+    "end": "Test jetzt beenden",
+    "working": "Wird ausgeführt…",
+    "buyTitle": "Einen Testplan kaufen",
+    "buyLead": "Dieselben Pläne und Preise wie für Nutzer und die täglichen Produkte des Testshops, die sich innerhalb eines Tages verlängern.",
+    "offer": {
+      "month": "{plan}, monatlich",
+      "year": "{plan}, jährlich",
+      "daily": "{plan}, täglich (nur Testshop)",
+      "dailyAfterTrial": "{plan}, täglich nach einem Tag Testphase (nur Testshop)"
+    },
+    "price": {
+      "month": "{price} pro Monat",
+      "year": "{price} pro Jahr",
+      "day": "{price} pro Tag",
+      "dayAfterTrial": "{price} pro Tag, nach {days, plural, one {# Tag} other {# Tagen}} Testphase"
+    },
+    "lower": "Niedriger als Ihr Plan jetzt: {limits}",
+    "buy": "Kaufen: {offer}",
+    "subscriptionTitle": "Ihr Testabo",
+    "subscriptionLead": "Ändern Sie es, kündigen Sie es zum Ende des Zeitraums oder senden Sie, was eine Testkarte nicht auslösen kann.",
+    "field": {
+      "plan": "Plan",
+      "state": "Status",
+      "periodEnd": "Bezahlt bis",
+      "next": "Danach"
+    },
+    "state": {
+      "active": "Aktiv",
+      "pastDue": "Verlängerung fehlgeschlagen; wird erneut versucht",
+      "ending": "Endet zum Ende des Zeitraums",
+      "ended": "Beendet"
+    },
+    "unknown": "nicht gemeldet",
+    "sendTitle": "Senden, was eine Testkarte nicht auslösen kann",
+    "send": {
+      "renewal": "Eine Verlängerung",
+      "failed": "Eine fehlgeschlagene Verlängerung",
+      "triesEnded": "Das Ende der Versuche",
+      "refund": "Eine Erstattung",
+      "dispute": "Einen Streitfall"
+    },
+    "trialTitle": "Test-Testphase",
+    "trialLead": "Eine Testphase von Pro für Ihr Konto, was auch immer der Schalter sagt; sie verbraucht nichts und wird niemandem mitgeteilt.",
+    "startTrial": "Test-Testphase beginnen",
+    "trialRunning": "Eine Test-Testphase läuft bis {when}.",
+    "eventsTitle": "Ereignisse Ihrer Testabos",
+    "eventsLead": "Was der Testshop gesendet hat und was der Dienst daraus gemacht hat, die neuesten zuerst; nichts Persönliches wird gezeigt.",
+    "noEvents": "Noch kein Ereignis.",
+    "eventKind": "gelesen als: {kind}",
+    "madeHere": "hier erstellt",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "angewendet",
+      "older": "älter als das Bekannte",
+      "no-buyer": "kein Käufer bekannt",
+      "nothing": "nichts zu tun",
+      "waiting": "noch nicht verarbeitet"
+    },
+    "payload": "Was der Shop gesendet hat",
+    "plans": {
+      "free": "Kostenlos",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Individuell"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Themen je Bot",
+      "runsPer24Hours": "Läufe in 24 Stunden",
+      "fixedItemsPerBot": "Feste Einträge je Bot",
+      "retentionDays": "Aufbewahrung, Tage",
+      "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden",
+      "sentenceLength": "Längster Satz eines Bots",
+      "guestsPerBot": "Personen, mit denen ein Bot geteilt wird"
+    }
   },
   "AdminBilling": {
     "title": "Abrechnung der Nutzer",

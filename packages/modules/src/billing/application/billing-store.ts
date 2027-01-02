@@ -48,6 +48,29 @@ export interface StoredBuying {
   readonly changedBy: { readonly id: string; readonly email: string | null } | null
 }
 
+/**
+ * The part of the store one `Subscriptions` reads (17.15): the subscriptions of its mode, and the events and the waiting plans of its gateway, so
+ * that the live store's subscriptions never see a test one, nor the other way round.
+ */
+export interface BillingScope {
+  readonly gateway: string
+  readonly mode: PaymentMode
+}
+
+/** A stored event as the page of test payments shows it (17.15): what the gateway sent, and what the service made of it. */
+export interface StoredEvent {
+  readonly id: string
+  readonly gatewayKind: string
+  readonly kind: string
+  readonly occurredAt: Date
+  readonly receivedAt: Date
+  readonly outcome: EventOutcome | null
+  /** The body as the gateway sent it (or as the service made it, for an event made for a test). */
+  readonly rawBody: string
+  /** The event in the service's words. */
+  readonly event: GatewayEvent
+}
+
 /** What one handling of an event may read and write, in one transaction of the store. */
 export interface BillingUnit {
   /** Holds a subscription for the rest of the transaction and reads it as it is now; it throws for one that is not there. */
@@ -62,7 +85,7 @@ export interface BillingUnit {
   subscription(gateway: string, gatewaySubscriptionId: string): Promise<StoredSubscription | null>
   /** Makes or replaces a subscription, by its id. */
   saveSubscription(subscription: StoredSubscription): Promise<void>
-  /** The subscriptions of a user that hold a plan. */
+  /** The subscriptions of a user that hold a plan, in the store's mode. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
   /**
    * A payment confirmed a checkout: the use of a promo code that the checkout held becomes a use of it, with the subscription it made and the mode of
@@ -87,13 +110,18 @@ export interface BillingStore {
   keepCheckout(checkout: StoredCheckout): Promise<void>
   /** Stores an event once; false when an event of that id was stored before (a delivery that came again). */
   keepEvent(event: EventToKeep): Promise<boolean>
-  /** The events received before a time that no handling took yet, oldest first, at most a number of them. */
+  /** The events of the store's gateway received before a time that no handling took yet, oldest first, at most a number of them. */
   unhandledEvents(receivedBefore: Date, most: number): Promise<readonly EventKey[]>
-  /** The subscriptions of a user that hold a plan, newest first. */
+  /** The subscriptions of a user that hold a plan in the store's mode, newest first. */
   heldBy(userId: string): Promise<readonly StoredSubscription[]>
+  /**
+   * The events of the store's gateway that concern a user: of a subscription of theirs there, or of a checkout of theirs there; newest first, at
+   * most a number of them (17.15).
+   */
+  eventsOf(userId: string, most: number): Promise<readonly StoredEvent[]>
   /** The plan an admin gave a user, while it is in force at a time (17.6), or nothing. */
   givenPlanOf(userId: string, at: Date): Promise<string | null>
-  /** The active subscriptions with a smaller plan waiting whose paid period ends between two times, at most a number of them. */
+  /** The active subscriptions of the store's gateway with a smaller plan waiting whose paid period ends between two times, at most a number of them. */
   withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]>
   /**
    * The subscriptions of a gateway in a mode that hold a plan, in the order of their ids and after the given id (from the start for none), at most a

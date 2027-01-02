@@ -95,7 +95,7 @@ model Subscription {
   gateway               String
   gatewaySubscriptionId String     @map("gateway_subscription_id")
   gatewayCustomerId     String?    @map("gateway_customer_id")
-  /// `test` or `live`, from its first event (17.15)
+  /// `test` or `live`, from its first event (17.15); the test store is a gateway of its own (`creem-test`), so a test subscription is never found by the live one's ids
   mode                  String
   /// The price it pays, which a later change of the catalog never reaches
   priceId               String     @map("price_id") @db.Uuid
@@ -113,7 +113,7 @@ model Subscription {
   lastEventAt           DateTime   @map("last_event_at") @db.Timestamptz(3)
   startedAt             DateTime   @map("started_at") @db.Timestamptz(3)
   endedAt               DateTime?  @map("ended_at") @db.Timestamptz(3)
-  /// `gateway`, `refund`, `dispute`, `deletion` or `duplicate`
+  /// `gateway`, `refund`, `dispute`, `deletion`, `duplicate` or `test-ended`
   endReason             String?    @map("end_reason")
 
   @@unique([gateway, gatewaySubscriptionId])

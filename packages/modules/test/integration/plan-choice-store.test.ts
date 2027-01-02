@@ -34,7 +34,16 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
   const user = async (plan = 'free'): Promise<string> => {
     const id = randomUUID()
     await database.user.create({
-      data: { id, email: `${id}@example.com`, language: 'en', timeZone: 'Europe/Kyiv', createdAt: now, plan }
+      // A plan written by hand is held with no test of the page of test payments (17.15), so both columns say it
+      data: {
+        id,
+        email: `${id}@example.com`,
+        language: 'en',
+        timeZone: 'Europe/Kyiv',
+        createdAt: now,
+        plan,
+        planWithoutTests: plan
+      }
     })
     return id
   }
@@ -149,6 +158,23 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
     expect(synced).toEqual([])
   })
 
+  it('notes no shrink when a test of the page of test payments begins or ends, so that it pauses nothing (17.15)', async () => {
+    const admin = await user()
+    const bots = [await bot(admin, 1), await bot(admin, 2), await bot(admin, 3)]
+    const trial = randomUUID()
+    await database.trial.create({
+      data: { id: trial, userId: admin, kind: 'test', startedAt: now, endsAt: new Date(now.getTime() + 86_400_000) }
+    })
+    expect(await follow(admin)).toBe('pro')
+
+    await database.trial.update({ where: { id: trial }, data: { endedAt: now } })
+    expect(await follow(admin)).toBe('free')
+
+    expect(await database.planChoice.count({ where: { userId: admin } })).toBe(0)
+    expect(await Promise.all(bots.map(stateOf))).toEqual(['active', 'active', 'active'])
+    expect((await database.user.findUniqueOrThrow({ where: { id: admin } })).planWithoutTests).toBe('free')
+  })
+
   it('notes a shrink by the rule of the plan whatever made it, and applies the default: the oldest bot and its first topics stay', async () => {
     const ada = await user('pro')
     const [a, b, c] = [await bot(ada, 1), await bot(ada, 2), await bot(ada, 3)]
@@ -228,7 +254,7 @@ describe('what stays active when a plan shrinks, over PostgreSQL (task 17.9)', (
     await choices.settle()
     expect(await stateOf(b)).toBe('paused:plan')
 
-    await database.user.update({ where: { id: ada }, data: { plan: 'pro' } })
+    await database.user.update({ where: { id: ada }, data: { plan: 'pro', planWithoutTests: 'pro' } })
     await choices.settle()
 
     expect(await Promise.all([a, b].map(stateOf))).toEqual(['active', 'active'])

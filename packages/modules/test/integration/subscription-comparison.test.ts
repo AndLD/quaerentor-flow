@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { BUYING, PLAN_PERIOD, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import { BUYING, PAYMENT_MODE, PLAN_PERIOD, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
 import { type Notice, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { CANCEL_WHEN, GATEWAY_EVENT } from '../../src/billing/application/payment-gateway.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { SubscriptionComparison } from '../../src/billing/application/subscription-comparison.js'
 import { Subscriptions } from '../../src/billing/application/subscriptions.js'
-import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
+import { FAKE_GATEWAY, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { PrismaBillingStore } from '../../src/billing/infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from '../../src/billing/infrastructure/prisma-catalog-store.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
@@ -61,7 +61,7 @@ describe('the daily comparison with the gateway, in the store (task 17.12)', () 
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    store = new PrismaBillingStore(database)
+    store = new PrismaBillingStore(database, { gateway: FAKE_GATEWAY, mode: PAYMENT_MODE.Test })
     await database.user.create({
       data: { id: admin, email: 'admin@example.com', language: 'en', timeZone: 'Europe/Kyiv', createdAt: now }
     })
@@ -82,8 +82,8 @@ describe('the daily comparison with the gateway, in the store (task 17.12)', () 
       store,
       fake,
       catalog,
-      new BuyingSwitch(store, tags, clock),
-      { returnUrl: 'https://quaerentor.test/plans' },
+      new BuyingSwitch(store, tags, clock, true),
+      { mode: PAYMENT_MODE.Test, returnUrl: 'https://quaerentor.test/plans' },
       clock,
       randomUUID,
       { warn }
@@ -176,7 +176,8 @@ describe('the daily comparison with the gateway, in the store (task 17.12)', () 
       amountCents: 300,
       currency: 'USD',
       email: null,
-      returnUrl: 'https://quaerentor.test/plans'
+      returnUrl: 'https://quaerentor.test/plans',
+      testOffer: null
     })
     fake.pay('made-elsewhere')
     const kept = await database.subscription.findMany({ orderBy: { id: 'asc' } })
