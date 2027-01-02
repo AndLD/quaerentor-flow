@@ -63,7 +63,9 @@ export const PERMISSION = {
   RolesManage: 'roles.manage',
   AdminsManage: 'admins.manage',
   PromoManage: 'promo.manage',
+  /** Reads the users' reports with their pictures, and the incidents, on the admins' board of support (record 0010, task 18.4). */
   SupportView: 'support.view',
+  /** Answers a report and changes its status and the admin who handles it; changes an incident's severity and the clean-up of the incidents. */
   SupportManage: 'support.manage',
   ReferralsManage: 'referrals.manage'
 } as const

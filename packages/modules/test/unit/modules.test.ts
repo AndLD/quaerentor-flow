@@ -13,6 +13,7 @@ import { SiteModule } from '../../src/site/index.js'
 import { OperationsModule } from '../../src/operations/index.js'
 import { ServiceBotModule } from '../../src/service-bot/index.js'
 import { RunKeysModule } from '../../src/service-keys/index.js'
+import { SupportModule } from '../../src/support/index.js'
 
 describe('the modules', () => {
   it('each export their Nest module from their public entry', () => {
@@ -31,7 +32,8 @@ describe('the modules', () => {
       SiteModule,
       OperationsModule,
       RunKeysModule,
-      ServiceBotModule
+      ServiceBotModule,
+      SupportModule
     ]
 
     expect(exported.map((module) => module.name)).toEqual([
@@ -49,7 +51,8 @@ describe('the modules', () => {
       'SiteModule',
       'OperationsModule',
       'RunKeysModule',
-      'ServiceBotModule'
+      'ServiceBotModule',
+      'SupportModule'
     ])
   })
 })

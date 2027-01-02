@@ -58,6 +58,7 @@ import { ServiceBotModule } from '@quaerentor/modules/service-bot'
 import { TelegramBotsModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeModule } from '@quaerentor/modules/test-mode'
+import { SupportModule } from '@quaerentor/modules/support'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -96,7 +97,8 @@ import type { ApiServices } from './services.js'
     ReadersModule,
     TelegramBotsModule,
     TestModeModule,
-    BotIdeasModule
+    BotIdeasModule,
+    SupportModule
   ],
   controllers: [HealthController, OpenApiController]
 })
