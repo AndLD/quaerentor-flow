@@ -29,14 +29,17 @@ async function opened(locale: Locale, item: Notification): Promise<HTMLElement> 
   return within(screen.getByRole('dialog')).getByRole('listitem')
 }
 
+/** The text as the element gives it: every kind of space, the French narrow one too, is one plain space. */
+const plain = (text: string): string => text.replace(/\s/g, ' ')
+
 describe('the notices of billing in the bell (task 17.8)', () => {
   it.each(LOCALES)('tells a failed renewal with the plan and the way to change the card, in %s', async (locale) => {
     const words = messages[locale].Notifications
     const item = await opened(locale, notification('account.payment_failed', { plan: 'plus', period: 'month' }))
 
-    expect(item).toHaveTextContent(words.kinds.account.payment_failed)
+    expect(item).toHaveTextContent(plain(words.kinds.account.payment_failed))
     expect(item).toHaveTextContent(
-      words.billing.paymentFailed.replace('{plan}', messages[locale].Landing.plans.plus.title)
+      plain(words.billing.paymentFailed.replace('{plan}', messages[locale].Landing.plans.plus.title))
     )
     expect(within(item).getByRole('link', { name: words.billing.changeCard })).toHaveAttribute(
       'href',
