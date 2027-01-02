@@ -93,6 +93,13 @@ import {
   siteVideoFileSchema
 } from './site/intro-videos.js'
 import { botIdeaSchema, createBotIdeaSchema, ideaAllowanceSchema } from './bots/bot-idea.js'
+import {
+  createReportMessageSchema,
+  createReportSchema,
+  reportAllowanceSchema,
+  reportListSchema,
+  reportSchema
+} from './support/reports.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -1255,6 +1262,55 @@ export const API_ROUTES = {
     operationId: 'getBotIdea',
     summary: 'What has become of an idea: thinking, a proposal, a question back, a refusal or a failure',
     response: botIdeaSchema
+  },
+  getReportAllowance: {
+    method: 'get',
+    path: '/support/reports/allowance',
+    operationId: 'getReportAllowance',
+    summary:
+      'How many new reports the signed-in user has left in their window of 24 hours, of how many, and whether pictures can be kept (the file storage is set)',
+    response: reportAllowanceSchema
+  },
+  createReport: {
+    method: 'post',
+    path: '/support/reports',
+    operationId: 'createReport',
+    summary:
+      "Sends a report of the signed-in user to the admins of support: its kind, its text, up to three JPEGs and the context the form listed (the page as a path, the browser, the user's own bot and run); the text is never logged; 422 report_secret for a text that looks like a key or a token, 422 image_refused for a picture that is no JPEG of an avatar's size, 429 reports_used for the 10 of a day, 503 files_unavailable for pictures where no file storage is set",
+    body: createReportSchema,
+    response: reportSchema
+  },
+  listReports: {
+    method: 'get',
+    path: '/support/reports',
+    operationId: 'listReports',
+    summary: "The signed-in user's own reports, the last changed first; never another user's",
+    response: reportListSchema
+  },
+  getReport: {
+    method: 'get',
+    path: '/support/reports/{reportId}',
+    operationId: 'getReport',
+    summary:
+      "One of the signed-in user's reports with its conversation; 404 for a report that is another user's, as for one that does not exist",
+    response: reportSchema
+  },
+  createReportMessage: {
+    method: 'post',
+    path: '/support/reports/{reportId}/messages',
+    operationId: 'createReportMessage',
+    summary:
+      "One more message of the signed-in user to their report, with up to three pictures; a closed report is opened again by it within 14 days of its closing; 404 for a report that is not the user's, 409 report_closed after the 14 days, 422 report_secret or image_refused, 429 report_messages_used, 503 files_unavailable",
+    body: createReportMessageSchema,
+    response: reportSchema
+  },
+  getReportPicture: {
+    method: 'get',
+    path: '/files/support/{name}',
+    operationId: 'getReportPicture',
+    summary:
+      "A picture of a report's message, only to the user of the report and to an admin who holds support.view or support.manage with the second factor (`private, no-store`); 404 for a name that is not `<id>.jpg`, a file that is not there, or a picture that the person may not read (as for a file that does not exist), 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
   },
   startTestRun: {
     method: 'post',

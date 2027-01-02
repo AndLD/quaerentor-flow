@@ -1,6 +1,14 @@
 import { storedSourcesOf } from '../../bot-versions/index.js'
-import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
-import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
+import {
+  AVATAR_CONTENT_TYPE,
+  DATA_EXPORT_FORMAT,
+  type DataExport,
+  reportAuthorSchema,
+  reportKindSchema,
+  reportStatusSchema,
+  UNLIMITED
+} from '@quaerentor/contracts'
+import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf, type FileStorage } from '../../accounts/index.js'
 import { maskEmail } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotChannelPress, BotProfile } from '../../generated/prisma/client.js'
@@ -71,7 +79,11 @@ const exportedProfile = (
  * the store. Every query names the columns it takes: a record of a key or a token is never selected.
  */
 export class PrismaDataExportReader implements DataExportReader {
-  constructor(private readonly database: Database) {}
+  /** The files give the pictures of the user's reports; without them (no storage) the pictures are in the file as missing, with their place. */
+  constructor(
+    private readonly database: Database,
+    private readonly files: Pick<FileStorage, 'get'> = { get: () => Promise.resolve(null) }
+  ) {}
 
   read(userId: string, at: Date): Promise<DataExport> {
     return this.database.$transaction(
@@ -160,6 +172,32 @@ export class PrismaDataExportReader implements DataExportReader {
           where: { userId },
           orderBy: [{ at: 'asc' }, { id: 'asc' }],
           select: { kind: true, params: true, at: true, readAt: true }
+        })
+        // The user's reports to the support (task 18.2), with the conversation; the admin who handles one is not named, and no admin is in a message
+        const reports = await transaction.supportReport.findMany({
+          where: { userId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          select: {
+            id: true,
+            kind: true,
+            status: true,
+            page: true,
+            browser: true,
+            botId: true,
+            runId: true,
+            createdAt: true,
+            updatedAt: true,
+            closedAt: true,
+            messages: {
+              orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+              select: {
+                author: true,
+                text: true,
+                createdAt: true,
+                pictures: { orderBy: { position: 'asc' }, select: { key: true } }
+              }
+            }
+          }
         })
         // Sharing (task 22.5): who the user's bots are shared with, the bots shared with them, and what they made on those; no invitation, which holds an address of someone who may have no account
         const guestsOfBots = await transaction.botGuest.findMany({
@@ -268,6 +306,7 @@ export class PrismaDataExportReader implements DataExportReader {
             }
           }),
           ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
+          ...(reports.length > 0 && { supportReports: await this.exportedReports(reports) }),
           ...(user.botIdeas.length > 0 && {
             botIdeas: user.botIdeas.map(({ createdAt, sentence }) => ({ askedAt: iso(createdAt), sentence }))
           }),
@@ -537,4 +576,51 @@ export class PrismaDataExportReader implements DataExportReader {
       { isolationLevel: 'RepeatableRead', ...LONG_TRANSACTION }
     )
   }
+
+  /** The reports as the export gives them, each picture as its bytes in base64, or none where the file is gone. */
+  private exportedReports(reports: readonly ReportRow[]): Promise<NonNullable<DataExport['supportReports']>> {
+    return Promise.all(
+      reports.map(async ({ kind, status, createdAt, updatedAt, closedAt, messages, ...report }) => ({
+        ...report,
+        kind: reportKindSchema.parse(kind),
+        status: reportStatusSchema.parse(status),
+        createdAt: iso(createdAt),
+        updatedAt: iso(updatedAt),
+        closedAt: isoOrNull(closedAt),
+        messages: await Promise.all(
+          messages.map(async (message) => ({
+            author: reportAuthorSchema.parse(message.author),
+            text: message.text,
+            createdAt: iso(message.createdAt),
+            pictures: await Promise.all(
+              message.pictures.map(async ({ key }) => ({
+                contentType: AVATAR_CONTENT_TYPE,
+                data: Buffer.from((await this.files.get(key)) ?? []).toString('base64') || null
+              }))
+            )
+          }))
+        )
+      }))
+    )
+  }
+}
+
+/** A report as the export reads it, with its messages and the keys of their pictures. */
+interface ReportRow {
+  readonly id: string
+  readonly kind: string
+  readonly status: string
+  readonly page: string
+  readonly browser: string
+  readonly botId: string | null
+  readonly runId: string | null
+  readonly createdAt: Date
+  readonly updatedAt: Date
+  readonly closedAt: Date | null
+  readonly messages: readonly {
+    readonly author: string
+    readonly text: string
+    readonly createdAt: Date
+    readonly pictures: readonly { readonly key: string }[]
+  }[]
 }
