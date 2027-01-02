@@ -41,8 +41,8 @@ function Owner({ owner }: { owner: LegalOwner | null }): JSX.Element {
 }
 
 /**
- * A legal page (tasks 14.5 and 14.11): who answers for the service, the text in the page's language and the version in force. The text is a
- * draft for the owner to read; it says so, and never that a lawyer has checked it.
+ * A legal page (tasks 14.5 and 14.11): who answers for the service, the text in the page's language and the version in force. No page says that a
+ * lawyer has checked it.
  */
 export function LegalPage({
   content,
@@ -62,7 +62,6 @@ export function LegalPage({
         <p className="text-muted-foreground">{content.lead}</p>
       </header>
       <Owner owner={owner} />
-      <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{t('draft')}</p>
       {content.sections.map((section) => (
         <section key={section.heading} className="flex flex-col gap-3">
           <h2 className="text-xl">{section.heading}</h2>
