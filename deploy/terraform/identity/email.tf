@@ -8,6 +8,8 @@ locals {
   mail_from_domain = "mail.${var.email_domain}"
   pool_ses         = var.pool_email_sender == "SES"
   subscribes       = local.ses && var.email_events_secret != ""
+  support_mailbox  = local.ses && var.support_mailbox_sender
+  support_address  = "${var.support_sender}@${var.email_domain}"
 }
 
 data "aws_caller_identity" "current" {}
@@ -48,6 +50,12 @@ resource "aws_sesv2_configuration_set" "events" {
   # An address that bounced or complained is not mailed again by the account
   suppression_options {
     suppressed_reasons = ["BOUNCE", "COMPLAINT"]
+  }
+
+  lifecycle {
+    # SES gives every set a delivery_options block (max_delivery_seconds = 0) that the code does not name: each plan would take it out. It is left alone, so
+    # that a plan of production shows the one change that is meant
+    ignore_changes = [delivery_options]
   }
 }
 
@@ -152,4 +160,36 @@ resource "aws_iam_access_key" "email_sender" {
   count = local.ses ? 1 : 0
 
   user = aws_iam_user.email_sender[0].name
+}
+
+# The owner's mailbox sends as the address of support (task 16.7, docs/product/support.md) through SES's SMTP server, by a user of its own: it may send from that one
+# address through the domain's identity and do nothing else, and has no console. Its access key is NOT made here, so that no secret is in the state: the guide (section 12a)
+# says how the owner makes it, turns it into the SMTP password, and takes it back. Off by default; the domain's identity is the one above.
+resource "aws_iam_user" "support_mailbox" {
+  count = local.support_mailbox ? 1 : 0
+
+  name = "${local.name}-support-mailbox"
+
+  # The key is made by the owner, outside Terraform: a destroy of the user takes the keys that it holds with it, and does not stop at them
+  force_destroy = true
+}
+
+# SMTP sends by SendRawEmail alone, so that is the one action. No configuration set: the mailbox's emails are not the service's events
+resource "aws_iam_user_policy" "support_mailbox" {
+  count = local.support_mailbox ? 1 : 0
+
+  name = "send-as-support-from-the-mailbox"
+  user = aws_iam_user.support_mailbox[0].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "ses:SendRawEmail"
+      Resource = aws_sesv2_email_identity.domain[0].arn
+      Condition = {
+        StringEquals = { "ses:FromAddress" = local.support_address }
+      }
+    }]
+  })
 }

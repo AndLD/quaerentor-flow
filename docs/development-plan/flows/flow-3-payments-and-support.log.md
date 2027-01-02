@@ -530,3 +530,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:26 — step 5b started
 - **Unit:** I-256
 - **Executor:** session · **Worker:** `local_9086c917-c544-419e-bba3-cb095fc20ea8` (f3-i-256) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 11:29 — decision D0: 16.7 is merged and both changes in AWS are made
+- **16.7** (#964) is merged as 1fe5a736 with 21 checks green. The pool has its configuration set (1 to change) and the mailbox's user is there (2 to add), each planned from `develop` and as the owner approved it; the details are in the log of 16.7. Nothing of AWS is left before the cut
+- **After the deployment:** the subscription of the topic needs the owner's sign-in, which lasts until about 15:00 · **Decided by:** orchestrator
