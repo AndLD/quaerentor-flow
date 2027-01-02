@@ -8,6 +8,9 @@ import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
 
+/** The address of support that the tests' deployment sets: made up, like every value here. */
+export const TEST_SUPPORT = 'support@example.test'
+
 /** The owner that the legal pages name in the tests: made up, like every value here. */
 export const TEST_OWNER = { name: 'Test Owner', address: '1 Test Street, Test City', email: 'owner@example.test' }
 
@@ -23,6 +26,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   telegramApiUrl: 'http://localhost:9',
   serviceBotName: '',
   legalOwner: TEST_OWNER,
+  supportAddress: TEST_SUPPORT,
   signUpLimits: DEFAULT_SIGN_UP_LIMITS,
   proxies: PROXIES_IN_FRONT,
   addressLimit: new AddressLimit(systemClock),

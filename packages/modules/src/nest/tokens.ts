@@ -73,7 +73,7 @@ export interface ServiceBotSettings {
   readonly token: string
   readonly polls: boolean
   readonly siteUrl: string
-  /** The service's contact (`LEGAL_CONTACT_EMAIL`), which the bot gives a reader who writes to it; empty where none is set */
+  /** The address of support (`SUPPORT_EMAIL`, else `LEGAL_CONTACT_EMAIL`), which the bot gives a reader who writes to it; empty where none is set */
   readonly contact: string
 }
 

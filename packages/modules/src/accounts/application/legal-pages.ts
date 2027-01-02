@@ -18,6 +18,20 @@ export const LEGAL_PAGES = Symbol('LegalPages')
 /** The token of the operator's details among the providers: the deployment's, or none. */
 export const LEGAL_OPERATOR = Symbol('LegalOperator')
 
+/** The token of the address of support among the providers: the deployment's own or the contact of the legal pages, or none (task 18.8). */
+export const SUPPORT_ADDRESS = Symbol('SupportAddress')
+
+/**
+ * The address of support: the setting of its own where the deployment has one, else the contact of the legal pages, else none. The API and the
+ * runners both choose it here, so that no place names the contact of the legal pages where it means support.
+ */
+export function supportAddressOf(support: string, legalContact: string): string | null {
+  const own = support.trim()
+  const contact = legalContact.trim()
+  if (own !== '') return own
+  return contact === '' ? null : contact
+}
+
 /** An acceptance as the store keeps it. */
 export interface NewAcceptance {
   readonly id: string
@@ -90,7 +104,8 @@ export class LegalPages {
     private readonly owner: LegalOwner | null,
     private readonly acceptances: LegalAcceptanceRepository,
     private readonly versions: LegalVersionBook,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly support: string | null
   ) {}
 
   get published(): boolean {
@@ -98,7 +113,7 @@ export class LegalPages {
   }
 
   async notice(): Promise<LegalNotice> {
-    return { owner: this.owner, versions: await this.versions.inForce() }
+    return { owner: this.owner, support: this.support, versions: await this.versions.inForce() }
   }
 
   /** The version in force of a page, with its text when an admin published it. */

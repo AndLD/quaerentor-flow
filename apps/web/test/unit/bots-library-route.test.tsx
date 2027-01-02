@@ -9,7 +9,7 @@ import { renderIn } from './render'
 
 const ID = '00000000-0000-4000-8000-0000000000b1'
 let mockAccess: ContentAccessKind | null = null
-let mockOwner: { name: string; email: string; address: null } | null = null
+let mockSupport: string | null = null
 let mockBot: { bot: Partial<PublicBot>; runs: unknown[] } | Error | null = null
 
 jest.mock('../../src/lib/site/content', () => ({
@@ -29,7 +29,7 @@ jest.mock('../../src/lib/bots-library/likes', () => ({
   readLikeViewer: () => Promise.resolve({ kind: 'visitor' })
 }))
 jest.mock('../../src/lib/legal/read-legal', () => ({
-  readLegalNotice: () => Promise.resolve({ owner: mockOwner, versions: {} })
+  readSupportAddress: () => Promise.resolve(mockSupport)
 }))
 jest.mock('../../src/lib/bots-library/read-public-bot', () => ({
   readPublicBot: () => (mockBot instanceof Error ? Promise.reject(mockBot) : Promise.resolve(mockBot))
@@ -52,7 +52,7 @@ const page = (
 
 beforeEach(() => {
   mockAccess = null
-  mockOwner = { name: 'Owner', email: 'owner@example.com', address: null }
+  mockSupport = 'support@example.com'
   mockBot = { bot: { name: 'Kyiv news', description: 'Daily news.' }, runs: [] }
 })
 
@@ -83,17 +83,17 @@ describe('the page of a public bot in the route of the public content (task 25.4
     expect(await generateMetadata(page('bots-library', ID))).toEqual({ title: 'Kyiv news', description: 'Daily news.' })
   })
 
-  it('has the link that reports the bot, to the email of the legal pages, or to the terms where they name none', async () => {
+  it('has the link that reports the bot, to the address of support', async () => {
     mockAccess = 'visible'
     renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
     expect(screen.getByRole('link', { name: 'Report this bot' }).getAttribute('href')).toContain(
-      'mailto:owner@example.com?subject='
+      'mailto:support@example.com?subject='
     )
   })
 
-  it('leads the link that reports it to the terms of use where the legal pages name no owner', async () => {
+  it('leads the link that reports it to the terms of use where no address of support is set', async () => {
     mockAccess = 'visible'
-    mockOwner = null
+    mockSupport = null
     renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
     expect(screen.getByRole('link', { name: 'Report this bot' })).toHaveAttribute('href', '/en/terms')
   })
