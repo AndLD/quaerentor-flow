@@ -457,6 +457,8 @@ export {
 export * from './admin/outlet-settings.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
+export * from './support/reports.js'
+export * from './support/incidents.js'
 export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,
