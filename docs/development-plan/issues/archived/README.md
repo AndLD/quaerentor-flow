@@ -241,4 +241,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-251](./I-251.md) | The legal pages no longer say that they are a draft | Unclassified | 1 | — |
 | [I-253](./I-253.md) | An admin chooses which emails the service sends, those to every user above all, and sees how many went out this month | Unclassified | 5 | — |
 | [I-256](./I-256.md) | A bot made from a described idea searches no news until its criteria are saved by hand | Unclassified | 3 | — |
+| [I-262](./I-262.md) | The notice that a plan ended was missing once in a test, and nobody knows whether it was late or lost | Unclassified | 2 | — |
 <!-- issue-queue:end -->

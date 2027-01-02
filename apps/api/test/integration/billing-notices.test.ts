@@ -95,6 +95,23 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   ): Promise<{ kind: string; params: Record<string, unknown> }[]> =>
     (await told(user)).filter((notice) => notice.kind === kind)
 
+  /**
+   * What a user is told once `count` notices of the kind are there (I-262). An event is marked handled when its change is kept, and its notice is told
+   * after that, so a reader that waits only for the mark can read before the notice: it is late, never lost. Fewer than `count` after the wait is a failure.
+   */
+  async function toldWhen(
+    user: SignedInUser,
+    kind: string,
+    count: number
+  ): Promise<{ kind: string; params: Record<string, unknown> }[]> {
+    let found = await toldOf(user, kind)
+    for (let tries = 0; tries < 100 && found.length < count; tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      found = await toldOf(user, kind)
+    }
+    return found
+  }
+
   async function adminWith(email: string, permissions: string[]): Promise<SignedInUser> {
     const user = await signedInWithSecondFactor(url, cognito, email)
     const role = roleSchema.parse(
@@ -154,6 +171,8 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     await happen('subscription.past_due', 2)
     await happen('subscription.past_due')
 
+    await toldWhen(ANN, 'account.payment_failed', 1)
+
     expect(await told(ANN)).toMatchObject([
       { kind: 'account.payment_failed', params: { plan: 'plus', period: 'month' } }
     ])
@@ -162,7 +181,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   it('tells the renewal that mends it once, a delivery that came twice included', async () => {
     await happen('subscription.paid', 2)
 
-    expect(await toldOf(ANN, 'account.plan_renewed')).toHaveLength(1)
+    expect(await toldWhen(ANN, 'account.plan_renewed', 1)).toHaveLength(1)
     expect(await toldOf(ANN, 'account.payment_failed')).toHaveLength(1)
   })
 
@@ -170,7 +189,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     await happen('subscription.past_due')
     await happen('subscription.canceled')
 
-    const [ended] = await toldOf(ANN, 'account.plan_ended')
+    const [ended] = await toldWhen(ANN, 'account.plan_ended', 1)
 
     expect(ended).toMatchObject({ kind: 'account.plan_ended', params: { plan: 'plus', cause: 'payment_failed' } })
     expect(await told(BOB)).toEqual([])

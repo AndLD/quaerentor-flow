@@ -39,5 +39,4 @@ the `Reported:` line of the issue that holds it.
 | [I-259](./I-259.md) | The page of the outside sources opens folded, and a fetching server is added in a window | Unclassified | C2 | 2 | ⬜ | — |
 | [I-260](./I-260.md) | Two sections of the admins' bots library open folded | Unclassified | C1 | 1 | ⬜ | — |
 | [I-261](./I-261.md) | The pages of the payments stand in a group of their own in the admin menu | Unclassified | C1 | 1 | ⬜ | — |
-| [I-262](./I-262.md) | The notice that a plan ended was missing once in a test, and nobody knows whether it was late or lost | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
