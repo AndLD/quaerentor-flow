@@ -17,7 +17,8 @@
       "message": "Throw away what you typed?",
       "discard": "Throw it away",
       "keep": "Keep editing"
-    }
+    },
+    "reports": "My reports"
   },
   "Site": {
     "cabinet": "Cabinet",
@@ -1494,7 +1495,11 @@
     "planGrantEndPast": "The end must be later than now.",
     "planGrantAlreadyPaying": "The user pays for a plan as big as this one already, or would lose what they pay for by the custom plan. End what they pay first.",
     "planChoiceRefused": "That is more than your plan allows, or names something your account does not have. Reload the page and choose again.",
-    "botPausedByPlan": "Your plan paused this bot and has no room for it now: choose what stays active."
+    "botPausedByPlan": "Your plan paused this bot and has no room for it now: choose what stays active.",
+    "reportSecret": "The text looks like it holds a key or a token. Take it out and send it again.",
+    "reportsUsed": "You have sent the most reports there are in a day. Try again tomorrow.",
+    "reportMessagesUsed": "You have written the most messages there are in a day. Try again tomorrow.",
+    "reportClosed": "This report was closed too long ago to be opened again. Send a new one."
   },
   "SignIn": {
     "title": "Sign in",
@@ -6529,6 +6534,16 @@
         "name": "Billing",
         "text": "The subscriptions and the payments of the users, with the totals of the live mode",
         "words": "billing subscriptions payments totals income paying users renewal failed refund dispute discount promo gateway compare live test"
+      },
+      "cabinet-reports": {
+        "name": "My reports",
+        "text": "Your reports to the support and their answers",
+        "words": "support help problem report answer question idea"
+      },
+      "cabinet-reports-new": {
+        "name": "Report a problem",
+        "text": "Write to the support about a problem, an idea, a payment or a question",
+        "words": "support help problem report bug idea feature payment question"
       }
     }
   },
@@ -7019,5 +7034,73 @@
     "saving": "Saving…",
     "codesBySes": "The user pool sends the codes through SES",
     "codesBySesHint": "Tick it once the pool’s sender is SES (the identity guide, step 11): the codes are then counted from SES’s events."
+  },
+  "Reports": {
+    "title": "My reports",
+    "lead": "Your reports to the support and the answers to them.",
+    "report": "Report a problem",
+    "back": "Back to the cabinet",
+    "backToList": "Back to my reports",
+    "none": "You have sent no reports yet.",
+    "answered": "There is an answer",
+    "kind": {
+      "problem": "A problem",
+      "idea": "An idea",
+      "payment": "A payment",
+      "question": "A question"
+    },
+    "status": {
+      "new": "New",
+      "in_progress": "In progress",
+      "resolved": "Resolved",
+      "wont_fix": "Won’t fix"
+    },
+    "author": {
+      "user": "You",
+      "admin": "Support"
+    },
+    "form": {
+      "kind": "What is it about",
+      "text": "Your message",
+      "textHint": "An answer usually comes within {days} working days.",
+      "textError": "Write what happened or what you wish, in up to {max} characters.",
+      "lead": "Tell us what happened or what you wish. An answer usually comes within {days} working days.",
+      "secret": "This looks like a key or a token. Take it out: the support never needs one.",
+      "secretRefused": "The message was not sent: it looks like it holds a key or a token. Take it out and send it again.",
+      "send": "Send",
+      "sending": "Sending…",
+      "used": "You have sent the most reports there are in a day ({count}). Try again tomorrow.",
+      "left": "Reports you can still send today: {count}"
+    },
+    "context": {
+      "title": "What goes with your message",
+      "lead": "The support sees this to find the problem. No key or token is ever in it.",
+      "page": "Page",
+      "bot": "Bot",
+      "run": "Run",
+      "browser": "Browser"
+    },
+    "picture": {
+      "add": "Add pictures (up to {count})",
+      "full": "{count} pictures is the most there is in one message.",
+      "alt": "Picture {number}",
+      "remove": "Remove picture {number}",
+      "notAnImage": "This file is not a picture that can be used. Choose another one.",
+      "unavailable": "Pictures cannot be attached now."
+    },
+    "reply": {
+      "label": "Your message",
+      "reopenLabel": "Open this report again",
+      "reopenHint": "One more message opens the report again.",
+      "send": "Send",
+      "reopen": "Open again",
+      "tooLate": "This report was closed more than {days} days ago, so it cannot be opened again.",
+      "newReport": "Send a new report"
+    },
+    "link": {
+      "run": "Report a problem with this run",
+      "bot": "Report a problem with this bot"
+    },
+    "byEmail": "You can also write to <address></address>. What you write there is answered by email and does not appear on this page."
   }
 }

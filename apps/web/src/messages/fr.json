@@ -17,7 +17,8 @@
       "message": "Abandonner ce que vous avez saisi ?",
       "discard": "Abandonner",
       "keep": "Continuer la modification"
-    }
+    },
+    "reports": "Mes signalements"
   },
   "Site": {
     "cabinet": "Espace personnel",
@@ -1494,7 +1495,11 @@
     "planGrantEndPast": "La fin doit être après maintenant.",
     "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement.",
     "planChoiceRefused": "C’est plus que ce que votre offre permet, ou cela nomme ce que votre compte n’a pas. Rechargez la page et choisissez à nouveau.",
-    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif."
+    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif.",
+    "reportSecret": "Le texte semble contenir une clé ou un jeton. Retirez-le et envoyez de nouveau.",
+    "reportsUsed": "Vous avez envoyé le nombre maximal de signalements par jour. Réessayez demain.",
+    "reportMessagesUsed": "Vous avez écrit le nombre maximal de messages par jour. Réessayez demain.",
+    "reportClosed": "Ce signalement a été clos il y a trop longtemps pour être rouvert. Envoyez-en un nouveau."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -6529,6 +6534,16 @@
         "name": "Facturation",
         "text": "Les abonnements et les paiements des utilisateurs, avec les totaux du mode réel",
         "words": "facturation abonnements paiements totaux revenu payants renouvellement échoué remboursement litige remise code promo passerelle comparer réel test"
+      },
+      "cabinet-reports": {
+        "name": "Mes signalements",
+        "text": "Vos signalements au support et les réponses",
+        "words": "support aide problème signalement réponse question idée"
+      },
+      "cabinet-reports-new": {
+        "name": "Signaler un problème",
+        "text": "Écrire au support à propos d’un problème, d’une idée, d’un paiement ou d’une question",
+        "words": "support aide problème erreur idée paiement question"
       }
     }
   },
@@ -7019,5 +7034,73 @@
     "saving": "Enregistrement…",
     "codesBySes": "Le groupe d’utilisateurs envoie les codes via SES",
     "codesBySesHint": "Cochez dès que l’expéditeur du groupe est SES (guide d’identité, étape 11) : les codes sont alors comptés d’après les événements de SES."
+  },
+  "Reports": {
+    "title": "Mes signalements",
+    "lead": "Vos signalements au support et les réponses.",
+    "report": "Signaler un problème",
+    "back": "Retour à l’espace",
+    "backToList": "Retour à mes signalements",
+    "none": "Vous n’avez encore envoyé aucun signalement.",
+    "answered": "Il y a une réponse",
+    "kind": {
+      "problem": "Un problème",
+      "idea": "Une idée",
+      "payment": "Un paiement",
+      "question": "Une question"
+    },
+    "status": {
+      "new": "Nouveau",
+      "in_progress": "En cours",
+      "resolved": "Résolu",
+      "wont_fix": "Ne sera pas corrigé"
+    },
+    "author": {
+      "user": "Vous",
+      "admin": "Support"
+    },
+    "form": {
+      "kind": "De quoi s’agit-il",
+      "text": "Votre message",
+      "textHint": "Une réponse arrive en général sous {days} jours ouvrés.",
+      "textError": "Écrivez ce qui s’est passé ou ce que vous souhaitez, en {max} caractères au plus.",
+      "lead": "Dites-nous ce qui s’est passé ou ce que vous souhaitez. Une réponse arrive en général sous {days} jours ouvrés.",
+      "secret": "Cela ressemble à une clé ou à un jeton. Retirez-le : le support n’en a jamais besoin.",
+      "secretRefused": "Le message n’a pas été envoyé : il semble contenir une clé ou un jeton. Retirez-le et envoyez-le de nouveau.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "used": "Vous avez envoyé le nombre maximal de signalements par jour ({count}). Réessayez demain.",
+      "left": "Signalements que vous pouvez encore envoyer aujourd’hui : {count}"
+    },
+    "context": {
+      "title": "Ce qui accompagne votre message",
+      "lead": "Le support le voit pour trouver le problème. Jamais de clé ni de jeton.",
+      "page": "Page",
+      "bot": "Bot",
+      "run": "Exécution",
+      "browser": "Navigateur"
+    },
+    "picture": {
+      "add": "Ajouter des images (jusqu’à {count})",
+      "full": "{count} images, c’est le maximum dans un message.",
+      "alt": "Image {number}",
+      "remove": "Retirer l’image {number}",
+      "notAnImage": "Ce fichier n’est pas une image utilisable. Choisissez-en un autre.",
+      "unavailable": "Les images ne peuvent pas être jointes pour le moment."
+    },
+    "reply": {
+      "label": "Votre message",
+      "reopenLabel": "Rouvrir ce signalement",
+      "reopenHint": "Un message de plus rouvre le signalement.",
+      "send": "Envoyer",
+      "reopen": "Rouvrir",
+      "tooLate": "Ce signalement a été clos il y a plus de {days} jours : il ne peut plus être rouvert.",
+      "newReport": "Envoyer un nouveau signalement"
+    },
+    "link": {
+      "run": "Signaler un problème avec cette exécution",
+      "bot": "Signaler un problème avec ce bot"
+    },
+    "byEmail": "Vous pouvez aussi écrire à <address></address>. La réponse arrive par e-mail et n’apparaît pas sur cette page."
   }
 }

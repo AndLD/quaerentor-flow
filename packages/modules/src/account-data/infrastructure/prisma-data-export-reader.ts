@@ -1,6 +1,14 @@
 import { storedSourcesOf } from '../../bot-versions/index.js'
-import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
-import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
+import {
+  AVATAR_CONTENT_TYPE,
+  DATA_EXPORT_FORMAT,
+  type DataExport,
+  reportAuthorSchema,
+  reportKindSchema,
+  reportStatusSchema,
+  UNLIMITED
+} from '@quaerentor/contracts'
+import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf, type FileStorage } from '../../accounts/index.js'
 import { maskEmail } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotChannelPress, BotProfile } from '../../generated/prisma/client.js'
@@ -18,6 +26,9 @@ const raised = <Name extends string>(
 const labelOf = (user: { name: string | null; email: string | null }): string =>
   user.name !== null && user.name.trim() !== '' ? user.name : user.email === null ? '?' : maskEmail(user.email)
 const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(at))
+
+/** How many pictures of the reports are read from the storage at once. */
+const PICTURES_AT_ONCE = 4
 
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
 const SECRET_TRACE = { hint: true, createdAt: true, updatedAt: true } as const
@@ -71,9 +82,28 @@ const exportedProfile = (
  * the store. Every query names the columns it takes: a record of a key or a token is never selected.
  */
 export class PrismaDataExportReader implements DataExportReader {
-  constructor(private readonly database: Database) {}
+  /** The files give the pictures of the user's reports; without them (no storage) the pictures are in the file as missing, with their place. */
+  constructor(
+    private readonly database: Database,
+    private readonly files: Pick<FileStorage, 'get'> = { get: () => Promise.resolve(null) }
+  ) {}
 
-  read(userId: string, at: Date): Promise<DataExport> {
+  async read(userId: string, at: Date): Promise<DataExport> {
+    // The keys of the pictures of the reports, in the order the file holds them: the files are read after the transaction, which holds no connection while the storage answers
+    const pictureKeys: string[] = []
+    const data = await this.readRows(userId, at, pictureKeys)
+    if (data.supportReports === undefined) return data
+    const bytes = await this.picturesOf(pictureKeys)
+    let next = 0
+    for (const report of data.supportReports) {
+      for (const message of report.messages) {
+        for (const picture of message.pictures) picture.data = bytes[next++] ?? null
+      }
+    }
+    return data
+  }
+
+  private readRows(userId: string, at: Date, pictureKeys: string[]): Promise<DataExport> {
     return this.database.$transaction(
       async (transaction) => {
         const user = await transaction.user.findUniqueOrThrow({
@@ -160,6 +190,32 @@ export class PrismaDataExportReader implements DataExportReader {
           where: { userId },
           orderBy: [{ at: 'asc' }, { id: 'asc' }],
           select: { kind: true, params: true, at: true, readAt: true }
+        })
+        // The user's reports to the support (task 18.2), with the conversation; the admin who handles one is not named, and no admin is in a message
+        const reports = await transaction.supportReport.findMany({
+          where: { userId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          select: {
+            id: true,
+            kind: true,
+            status: true,
+            page: true,
+            browser: true,
+            botId: true,
+            runId: true,
+            createdAt: true,
+            updatedAt: true,
+            closedAt: true,
+            messages: {
+              orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+              select: {
+                author: true,
+                text: true,
+                createdAt: true,
+                pictures: { orderBy: { position: 'asc' }, select: { key: true } }
+              }
+            }
+          }
         })
         // Sharing (task 22.5): who the user's bots are shared with, the bots shared with them, and what they made on those; no invitation, which holds an address of someone who may have no account
         const guestsOfBots = await transaction.botGuest.findMany({
@@ -268,6 +324,7 @@ export class PrismaDataExportReader implements DataExportReader {
             }
           }),
           ...(user.testWait && { testWait: { askedAt: iso(user.testWait.askedAt) } }),
+          ...(reports.length > 0 && { supportReports: this.exportedReports(reports, pictureKeys) }),
           ...(user.botIdeas.length > 0 && {
             botIdeas: user.botIdeas.map(({ createdAt, sentence }) => ({ askedAt: iso(createdAt), sentence }))
           }),
@@ -537,4 +594,64 @@ export class PrismaDataExportReader implements DataExportReader {
       { isolationLevel: 'RepeatableRead', ...LONG_TRANSACTION }
     )
   }
+
+  /** The reports as the export gives them; each picture waits for its bytes, and its key is noted in `pictureKeys`. */
+  private exportedReports(
+    reports: readonly ReportRow[],
+    pictureKeys: string[]
+  ): NonNullable<DataExport['supportReports']> {
+    return reports.map(({ kind, status, createdAt, updatedAt, closedAt, messages, ...report }) => ({
+      ...report,
+      kind: reportKindSchema.parse(kind),
+      status: reportStatusSchema.parse(status),
+      createdAt: iso(createdAt),
+      updatedAt: iso(updatedAt),
+      closedAt: isoOrNull(closedAt),
+      messages: messages.map((message) => ({
+        author: reportAuthorSchema.parse(message.author),
+        text: message.text,
+        createdAt: iso(message.createdAt),
+        pictures: message.pictures.map(({ key }) => {
+          pictureKeys.push(key)
+          return { contentType: AVATAR_CONTENT_TYPE, data: null as string | null }
+        })
+      }))
+    }))
+  }
+
+  /** The pictures in base64, a few at a time; one that is gone, or that the storage does not give, is none: it never fails the export. */
+  private async picturesOf(keys: readonly string[]): Promise<(string | null)[]> {
+    const found: (string | null)[] = []
+    for (let from = 0; from < keys.length; from += PICTURES_AT_ONCE) {
+      found.push(
+        ...(await Promise.all(
+          keys.slice(from, from + PICTURES_AT_ONCE).map(async (key) => {
+            const bytes = await this.files.get(key).catch(() => null)
+            return bytes === null || bytes.length === 0 ? null : Buffer.from(bytes).toString('base64')
+          })
+        ))
+      )
+    }
+    return found
+  }
+}
+
+/** A report as the export reads it, with its messages and the keys of their pictures. */
+interface ReportRow {
+  readonly id: string
+  readonly kind: string
+  readonly status: string
+  readonly page: string
+  readonly browser: string
+  readonly botId: string | null
+  readonly runId: string | null
+  readonly createdAt: Date
+  readonly updatedAt: Date
+  readonly closedAt: Date | null
+  readonly messages: readonly {
+    readonly author: string
+    readonly text: string
+    readonly createdAt: Date
+    readonly pictures: readonly { readonly key: string }[]
+  }[]
 }

@@ -30,6 +30,7 @@ function pagesUnder(folder: string, from = folder): string[] {
  */
 const NO_FIXED_LINK = [
   '/invitations/[token]',
+  '/reports/[reportId]',
   '/welcome',
   '/bots/[botId]/runs/[runId]',
   '/bots/[botId]/versions/[version]'
