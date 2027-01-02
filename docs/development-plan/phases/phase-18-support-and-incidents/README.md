@@ -17,7 +17,7 @@ chat in Telegram if one is connected. What is built here and what is a tool is i
 | [18.4](./18.4.md) | Handle reports and incidents on one admin board: triage, status, severity, the person who handles it, and the link to the user or the bot | C2 | 3 | ⬜ |
 | [18.5](./18.5.md) | Send the incidents above a severity to the admin chat in Telegram, when one is connected, once per incident | C2 | 2 | ⬜ |
 | [18.6](./18.6.md) | Tell users when the status of their report changes | C1 | 1 | ⬜ |
-| [18.7](./18.7.md) | Report errors to Sentry behind the `ErrorReporter` port: the web app, the API and the runner, in Sentry's EU region, without personal data | C2 | 2 | ⬜ |
+| [18.7](./18.7.md) | Report errors to Sentry behind the `ErrorReporter` port: the web app, the API and the runner, in Sentry's EU region, without personal data | C2 | 2 | ✅ |
 | [18.8](./18.8.md) | Name one address of support, apart from the contact of the legal pages, and lead there everyone who has no other way to write | C2 | 2 | ✅ |
 | [18.9](./18.9.md) | Say in the privacy policy what the support keeps and what Sentry gets, as a new version that every user accepts | C2 | 1 | ⬜ |
 <!-- phase-tasks:end -->

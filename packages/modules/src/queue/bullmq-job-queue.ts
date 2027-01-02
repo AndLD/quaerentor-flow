@@ -2,7 +2,9 @@ import {
   AT_STOP,
   currentContext,
   describeError,
+  NO_ERROR_REPORTER,
   PassingFailure,
+  REPORT_PLACE,
   runInContext,
   runUntilStop,
   StopRequested,
@@ -11,6 +13,7 @@ import {
   type ConsumeOptions,
   type DeadLetter,
   type Delivery,
+  type ErrorReporter,
   type JobQueue,
   type LogContext,
   type QueueCounts,
@@ -21,6 +24,7 @@ import {
   type Schedule,
   type SendOptions
 } from '@quaerentor/kernel'
+import { randomUUID } from 'node:crypto'
 import { Queue, UnrecoverableError, WaitingError, Worker, type Job, type JobsOptions, type MinimalJob } from 'bullmq'
 import { Redis } from 'ioredis'
 import { KEY_PREFIX } from './key-prefix.js'
@@ -93,7 +97,8 @@ const envelope = (payload: unknown): Envelope => ({ payload, context: currentCon
 async function deliver<Payload>(
   definition: QueueDefinition<Payload>,
   handle: (delivery: Delivery<Payload>) => Promise<void>,
-  job: Job
+  job: Job,
+  reporter: ErrorReporter
 ): Promise<void> {
   try {
     const { payload: sent, context } = job.data as Envelope
@@ -103,6 +108,12 @@ async function deliver<Payload>(
     await runInContext({ correlationId: id, ...context }, () => handle({ id, payload, attempt: job.attemptsMade + 1 }))
   } catch (error) {
     if (error instanceof PassingFailure) throw error
+    // A job that fails for a reason that is no passing one is a dead letter, and a fault of the code: the error is reported with the correlation id of its work
+    if (!(error instanceof StopRequested)) {
+      // The id of the sender's request when there is one, else a new one: a job's own id may hold an account's (`chat-<user>-…`), which a report never carries
+      const correlationId = (job.data as Envelope).context.correlationId ?? randomUUID()
+      runInContext({ correlationId }, () => reporter.report(error, REPORT_PLACE.Job))
+    }
     throw new UnrecoverableError(describeError(error))
   }
 }
@@ -124,7 +135,9 @@ export class BullMqJobQueue implements JobQueue {
   constructor(
     url: string,
     private readonly prefix = KEY_PREFIX,
-    private readonly stopWaitMs = STOP_WAIT_MS
+    private readonly stopWaitMs = STOP_WAIT_MS,
+    /** Where the errors of the handlers are reported (record 0010). */
+    private readonly reporter: ErrorReporter = NO_ERROR_REPORTER
   ) {
     // A worker blocks on Redis until a job comes, so its requests have no limit of retries
     this.connection = new Redis(url, { maxRetriesPerRequest: null })
@@ -294,7 +307,7 @@ export class BullMqJobQueue implements JobQueue {
     // A job that a worker took as the stop began is not started: the first point of a stop ends it. `deliver` fails only with an error
     const handling = runUntilStop(this.stopping.signal, async () => {
       throwIfStopping()
-      await deliver(definition, handle, job)
+      await deliver(definition, handle, job, this.reporter)
     })
     // Never rejects: it settles with the error of the handler, if any
     const finished = handling.then(

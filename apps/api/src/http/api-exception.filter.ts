@@ -1,5 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
+import { NO_ERROR_REPORTER, REPORT_PLACE, type ErrorReporter } from '@quaerentor/kernel'
 import { UnreadableBotError } from '@quaerentor/modules/bots'
 import { ZodError } from 'zod'
 
@@ -25,6 +26,9 @@ function codeOf(response: unknown): ApiErrorCode | undefined {
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name)
+
+  /** `reporter` gets the errors that nothing expected (record 0010); the refusals of the API's own rules are not errors of the code. */
+  constructor(private readonly reporter: ErrorReporter = NO_ERROR_REPORTER) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, body } = this.describe(exception)
@@ -78,6 +82,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
+    this.reporter.report(exception, REPORT_PLACE.Request)
     return {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
       body: { code: API_ERROR_CODE.Internal, message: 'The request failed' }
