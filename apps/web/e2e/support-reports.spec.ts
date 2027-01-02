@@ -48,7 +48,7 @@ test('a user sends a report with a picture, reads the answer and opens the close
 
   // What goes with the report is listed before it is sent
   await expect(page.getByRole('heading', { name: 'What goes with your message' })).toBeVisible()
-  await page.getByLabel(words.text).fill('The run of my bot fails every morning')
+  await page.getByLabel(words.text, { exact: true }).fill('The run of my bot fails every morning')
   await page.locator('input[type="file"]').setInputFiles({
     name: 'screen.png',
     mimeType: 'image/png',
@@ -101,10 +101,10 @@ test('opens the form from a run with the page, the bot and the run filled in, an
   // A query of the address never goes with a report, and no bot that is not the person's is named
   await expect(page.getByText('/app/bots/nothing', { exact: true })).toBeVisible()
   await expect(page.getByText('token=abc')).toHaveCount(0)
-  await page.getByLabel(WORDS.en.text).fill('my key is AIzaSyA1234567890abcdefghijklmnopqrstuv')
+  await page.getByLabel(WORDS.en.text, { exact: true }).fill('my key is AIzaSyA1234567890abcdefghijklmnopqrstuv')
   await expect(page.getByText('This looks like a key or a token')).toBeVisible()
   await page.getByRole('button', { name: WORDS.en.send }).click()
-  await expect(page.getByRole('alert')).toContainText(WORDS.en.secretRefused)
+  await expect(page.getByRole('alert').filter({ hasText: WORDS.en.secretRefused })).toBeVisible()
   await expect(page).toHaveURL(/\/app\/reports\/new/)
 })
 

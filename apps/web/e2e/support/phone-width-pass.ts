@@ -315,7 +315,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/reports': [at('person', '/app/reports')],
   'app/reports/new': [at('person', '/app/reports/new')],
-  'app/reports/[reportId]': [at('person', '/app/reports/00000000-0000-4000-8000-000000000000')],
+  'app/reports/[reportId]': [at('person', '/app/reports/nothing-is-here')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
   'app/settings/billing': [at('person', '/app/settings/billing')],
   'app/settings/notifications': [at('person', '/app/settings/notifications')],
