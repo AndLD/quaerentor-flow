@@ -457,3 +457,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 06:09 — step 5 started
 - **Unit:** 18.3
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.3` · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 06:12 — decision D1: I-253 is built and pushes beside 18.7; two more kinds of email are always sent
+- **I-253** (#960): the page Emails with the kinds, the month's count and the warning; one review by Opus, its findings mended. Its migration had the time of 18.1's and is renamed after it. The page of an invitation that said "emailed" while the switch kept the email back is mended in the same pull request
+- **Always sent beside what the issue names:** a failed payment and an ended plan, since a person who is not told loses what they paid for; buying is closed, so nobody gets one yet. The owner is told and may change it
+- **For the cut of `0.3.1`:** after the pool has its configuration set, an admin ticks "The user pool sends the codes through SES" on the page Emails, or the codes are not counted
+- **18.8** (#958) is pushed with its auto-merge on · **Decided by:** orchestrator
