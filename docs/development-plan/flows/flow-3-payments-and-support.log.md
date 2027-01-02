@@ -576,3 +576,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 12:54 — step 5b ended: done
 - **Unit:** I-256 · **Result:** #966 is merged as 16560492 with 21 checks green and the tree that was tested; how the bot of 2026-12-23 came to the small number is not known, and it is mended as the others
 - **AWS:** the owner signed in again at 12:48, for the subscription of the topic after the deployment
+
+### 2027-01-02 13:34 — decision D0: 18.5 is merged
+- **18.5** (#967) is merged as d7690386 with 21 checks green and the tree that was tested. 18.4 (#968) mends its conflict with it, and 18.6 follows · **Gate:** 5-hour 67% (new at 15:10), weekly 92% · **Decided by:** orchestrator
