@@ -5,12 +5,14 @@ import {
   type Bot,
   botSchema,
   type BotLanguage,
-  bingNewsSourceOf,
-  googleNewsSourceOf,
+  bingNewsSourceOf as startingBingNews,
+  googleNewsSourceOf as startingGoogleNews,
   LAST_SEARCH_SERVICE,
   PERMISSION,
   roleSchema,
-  serviceDefaultsSchema
+  serviceDefaultsSchema,
+  type Source,
+  withSearchBudgetOf
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import type { Database } from '@quaerentor/modules/database'
@@ -38,6 +40,14 @@ const withoutSources = {
   retention: { enabled: false, days: 14 },
   sources: { sources: [], blocked: [], leaveOutRussia: false }
 }
+
+// A new bot is saved with the room for each of its queries (I-256), the starting services too
+const QUERIES = withoutSources.include.reduce(
+  (sum, entry) => sum + ((entry as { queries?: unknown[] }).queries?.length ?? 0),
+  0
+)
+const googleNewsSourceOf = (language: BotLanguage): Source => withSearchBudgetOf(startingGoogleNews(language), QUERIES)
+const bingNewsSourceOf = (language: BotLanguage): Source => withSearchBudgetOf(startingBingNews(language), QUERIES)
 
 describe("the API's search services of a new bot (28.7)", () => {
   let app: INestApplication
