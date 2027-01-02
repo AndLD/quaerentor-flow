@@ -1,6 +1,7 @@
 import {
   errorForReport,
   NO_DATA_COLLECTION,
+  reportEnvironment,
   reducedEvent,
   REPORT_FLUSH_MS,
   REPORT_PART,
@@ -8,7 +9,7 @@ import {
   type ReportEvent,
   type ReportPlace
 } from '@quaerentor/kernel/error-reporting'
-import { defaultStackParser, makeNodeTransport, NodeClient, Scope } from '@sentry/node'
+import { defaultStackParser, linkedErrorsIntegration, makeNodeTransport, NodeClient, Scope } from '@sentry/node'
 import { readWebEnvironment } from '@/environment'
 
 export interface ServerReporterSettings {
@@ -29,8 +30,10 @@ export class WebServerErrorReporter {
     this.client = new NodeClient({
       dsn,
       release: version,
-      environment: 'production',
-      integrations: [],
+      environment: reportEnvironment(process.env['NODE_ENV']),
+      integrations: [linkedErrorsIntegration()],
+      // No span is made, so the integration that streams them is not wanted
+      traceLifecycle: 'static',
       enableRuntimeChannelInjection: false,
       stackParser: defaultStackParser,
       transport: transport ?? makeNodeTransport,
@@ -51,7 +54,9 @@ export class WebServerErrorReporter {
       scope.setTag(REPORT_TAG.Part, REPORT_PART.Web)
       scope.setTag(REPORT_TAG.Place, place)
       scope.setTag(REPORT_TAG.CorrelationId, correlationId)
-      return this.client.captureException(errorForReport(error), undefined, scope)
+      const kept = errorForReport(error)
+      // The client does not name the error in the hint as the global function does; the integration that follows the causes reads it there
+      return this.client.captureException(kept, { originalException: kept }, scope)
     } catch {
       return null
     }

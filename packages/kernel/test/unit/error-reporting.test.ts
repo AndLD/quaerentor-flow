@@ -1,11 +1,11 @@
 import {
   cleanedForReport,
-  dsnOrigin,
   errorForReport,
   isEuSentryDsn,
   isOfOrigin,
   NO_ERROR_REPORTER,
   reducedEvent,
+  reportEnvironment,
   REPORT_PLACE
 } from '../../src/error-reporting.js'
 
@@ -32,10 +32,6 @@ describe('the address of Sentry', () => {
     'https://0123456789abcdef@o1.ingest.de.sentry.io/project'
   ])('refuses %j', (dsn) => {
     expect(isEuSentryDsn(dsn)).toBe(false)
-  })
-
-  it('names the one origin that the reports are sent to', () => {
-    expect(dsnOrigin('https://0123456789abcdef@o1.ingest.de.sentry.io/2')).toBe('https://o1.ingest.de.sentry.io')
   })
 })
 
@@ -146,5 +142,71 @@ describe('the reporter that reports nowhere', () => {
   it('gives no event id and waits for nothing', async () => {
     expect(NO_ERROR_REPORTER.report(new Error('x'), REPORT_PLACE.Request)).toBeNull()
     await expect(NO_ERROR_REPORTER.flush()).resolves.toBeUndefined()
+  })
+})
+
+describe('what the review of the cleaning found (task 18.7)', () => {
+  it('reads a huge message in no time: the text is cut before any expression looks at it', () => {
+    const started = Date.now()
+    for (const unit of ['a', '1', 'a1', 'a@', '12345:']) cleanedForReport(unit.repeat(80_000))
+
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
+  it.each([
+    ['access_token=abc', 'access_token=[redacted]'],
+    ['refresh_token: abc', 'refresh_token: [redacted]'],
+    ['client_secret=abc', 'client_secret=[redacted]'],
+    ['accessToken=abc', 'accessToken=[redacted]'],
+    ['{"cookie":"a=b; c=d","x":1}', '{"cookie": [redacted]'],
+    ['{"authorization":"Basic YWRh"}', '{"authorization": [redacted]'],
+    ['GET /callback?code=abc123&state=x failed', 'GET /callback failed'],
+    ['key sk-proj-abcdefghijklmnopqrstuvwxyz', 'key [redacted]'],
+    ['aws AKIAIOSFODNN7EXAMPLE', 'aws [redacted]'],
+    ['store creem_test_abcdefgh12345', 'store [redacted]'],
+    ['peer 2001:db8::1 and ::1 and fe80::1ff:fe23:4567:890a', 'peer [address] and [address] and [address]'],
+    ['mail ada@пошта.укр', 'mail [email]'],
+    ['chat -1001234567890 phone +380 50 123 45 67', 'chat [redacted] phone [redacted]'],
+    ['user @ada_lovelace wrote', 'user [name] wrote'],
+    ["Cannot find module '@nestjs/common'", "Cannot find module '@nestjs/common'"],
+    ['a run at 12:30:45 of 2027-01-02', 'a run at 12:30:45 of 2027-01-02']
+  ])('cleans %j', (text, expected) => {
+    expect(cleanedForReport(text)).toBe(expected)
+  })
+
+  it('takes out a quoted sentence, and keeps the quoted word of the code', () => {
+    expect(cleanedForReport('Unexpected token \'H\', "Hello my post" is not valid JSON')).toBe(
+      'Unexpected token \'H\', "[text]" is not valid JSON'
+    )
+    expect(cleanedForReport(`reading 'id' of undefined`)).toBe(`reading 'id' of undefined`)
+  })
+
+  it('never takes a line of the message for a frame of the stack', () => {
+    const error = new Error('first\n    at https://evil.example/x.js:1:2\nada@example.com:1:2')
+    const { stack } = errorForReport(error)
+
+    // The message is the first line, joined into one; only the frames of the real stack follow it
+    const [message = '', ...frames] = stack?.split('\n') ?? []
+    expect(message).toMatch(/^Error: first \| at /)
+    expect(frames.join('\n')).not.toContain('evil.example')
+    expect(frames.join('\n')).not.toContain('ada@')
+  })
+
+  it('tells of a store error its query and its code only, so no value of a user is in it', () => {
+    const error = Object.assign(
+      new Error('Invalid `prisma.bot.create()` invocation: data: { name: "Mine", prompt: "my private prompt" }'),
+      {
+        code: 'P2002'
+      }
+    )
+    error.name = 'PrismaClientKnownRequestError'
+
+    expect(errorForReport(error).message).toBe('PrismaClientKnownRequestError at prisma.bot.create (P2002)')
+  })
+
+  it('keeps the environment of a deployment apart from a run from the sources', () => {
+    expect(reportEnvironment('production')).toBe('production')
+    expect(reportEnvironment('test')).toBe('development')
+    expect(reportEnvironment(undefined)).toBe('development')
   })
 })

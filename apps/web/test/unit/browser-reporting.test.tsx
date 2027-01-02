@@ -69,6 +69,8 @@ describe('the reports of the website’s pages (task 18.7)', () => {
     reportFromBrowser(errorOf('chrome-extension://abcdef/content.js', 'of an extension'))
     reportFromBrowser(errorOf('https://other.example/a.js', 'of another site'))
     reportFromBrowser(new Error('with no frame of the site'))
+    // A cross-origin "Script error." has no frame of its own, and the SDK gives it the page's address
+    reportFromBrowser(errorOf(`${ORIGIN}/en/bots/some-page`, 'of a page, not of a script of the build'))
     await flushed()
 
     expect(sent).toHaveLength(0)

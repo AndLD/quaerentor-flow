@@ -18,10 +18,10 @@ describe('the reports of a process that fails', () => {
 
   it('reports an error that nothing caught, waits for it to be sent, and ends the process with the code 1', async () => {
     let handler: ((error: unknown) => void) | undefined
-    jest.spyOn(process, 'once').mockImplementation(((event: string, listener: (error: unknown) => void) => {
+    jest.spyOn(process, 'on').mockImplementation(((event: string, listener: (error: unknown) => void) => {
       if (event === 'uncaughtException') handler = listener
       return process
-    }) as typeof process.once)
+    }) as typeof process.on)
     const order: string[] = []
     const reporter: ErrorReporter = {
       report: (_error, place) => {
@@ -39,6 +39,8 @@ describe('the reports of a process that fails', () => {
 
     reportProcessFailures(reporter, logger, exit)
     handler?.(new Error('nobody caught it'))
+    // A second error while the first is sent is the same failure: it is neither reported again nor ends the process twice
+    handler?.(new Error('and another'))
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(order).toEqual([`report ${REPORT_PLACE.Process}`, 'flush', 'exit 1'])

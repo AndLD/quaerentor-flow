@@ -2,6 +2,7 @@ import {
   currentContext,
   errorForReport,
   NO_DATA_COLLECTION,
+  reportEnvironment,
   reducedEvent,
   REPORT_FLUSH_MS,
   REPORT_TAG,
@@ -10,7 +11,7 @@ import {
   type ReportPart,
   type ReportPlace
 } from '@quaerentor/kernel'
-import { defaultStackParser, makeNodeTransport, NodeClient, Scope } from '@sentry/node'
+import { defaultStackParser, linkedErrorsIntegration, makeNodeTransport, NodeClient, Scope } from '@sentry/node'
 
 export interface SentryReporterSettings {
   /** The address of the project in Sentry's EU region (`isEuSentryDsn`). */
@@ -37,8 +38,10 @@ export class SentryErrorReporter implements ErrorReporter {
     this.client = new NodeClient({
       dsn,
       release: version,
-      environment: environment ?? 'production',
-      integrations: [],
+      environment: environment ?? reportEnvironment(process.env['NODE_ENV']),
+      integrations: [linkedErrorsIntegration()],
+      // No span is made, so the integration that streams them is not wanted
+      traceLifecycle: 'static',
       // No integration is used, so the hooks that Sentry puts into the module loader for them are not wanted either
       enableRuntimeChannelInjection: false,
       stackParser: defaultStackParser,
@@ -60,7 +63,9 @@ export class SentryErrorReporter implements ErrorReporter {
       scope.setTag(REPORT_TAG.Place, place)
       const { correlationId } = currentContext()
       if (correlationId !== undefined) scope.setTag(REPORT_TAG.CorrelationId, correlationId)
-      return this.client.captureException(errorForReport(error), undefined, scope)
+      const kept = errorForReport(error)
+      // The client does not name the error in the hint as the global function does; the integration that follows the causes reads it there
+      return this.client.captureException(kept, { originalException: kept }, scope)
     } catch {
       // A failure of the report never adds to the failure that is reported
       return null

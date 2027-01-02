@@ -19,7 +19,6 @@ const environmentSchema = z
       .url({ protocol: /^https$/ })
       .refine((address) => new URL(address).origin === address, 'an origin has no path, query or trailing slash')
       .optional(),
-    /** The token of Google's Search Console, the part of its DNS record after `google-site-verification=`: it is also the content of the verification tag. */
     /** Sentry's EU region for the errors of the code (record 0010, task 18.7): the server and the pages report there; unset, nowhere. */
     SENTRY_DSN: z
       .string()
@@ -27,6 +26,7 @@ const environmentSchema = z
       .optional(),
     /** The version of the release, which the image carries. */
     APP_VERSION: z.string().default('unknown'),
+    /** The token of Google's Search Console, the part of its DNS record after `google-site-verification=`: it is also the content of the verification tag. */
     SEARCH_CONSOLE_CODE: z
       .string()
       .regex(/^[A-Za-z0-9_-]{20,100}$/)

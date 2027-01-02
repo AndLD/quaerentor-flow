@@ -84,12 +84,12 @@ export { runUntilStop, StopRequested, stopSignal, throwIfStopping } from './stop
 export type { Logger } from './logger.js'
 export {
   cleanedForReport,
-  dsnOrigin,
   errorForReport,
   isEuSentryDsn,
   isOfOrigin,
   NO_DATA_COLLECTION,
   NO_ERROR_REPORTER,
+  reportEnvironment,
   REPORT_FLUSH_MS,
   REPORT_PART,
   REPORT_PLACE,

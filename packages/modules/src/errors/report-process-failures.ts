@@ -11,7 +11,11 @@ export function reportProcessFailures(
     process.exit(code)
   }
 ): void {
-  process.once('uncaughtException', (error: unknown) => {
+  let ending = false
+  // Not `once`: a second error while the first is sent must not meet Node.js' own handler, which ends the process at once and loses the report
+  process.on('uncaughtException', (error: unknown) => {
+    if (ending) return
+    ending = true
     logger.error({ err: error }, 'The process failed with an error that nothing caught')
     reporter.report(error, REPORT_PLACE.Process)
     void reporter.flush().finally(() => {

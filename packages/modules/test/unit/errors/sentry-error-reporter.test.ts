@@ -106,6 +106,19 @@ describe('the Sentry adapter of the error reporter', () => {
     }
   })
 
+  it('sends the cause of an error with the error, cleaned as it is', async () => {
+    const { sent, transport } = capturingTransport()
+    const reporter = reporterOf(transport)
+
+    reporter.report(new Error('outer', { cause: new Error('inner for bob@example.org') }), REPORT_PLACE.Job)
+    await reporter.flush()
+
+    const text = sent.join('\n')
+    expect(text).toContain('inner for [email]')
+    expect(text).toContain('outer')
+    expect(text).not.toContain('bob@')
+  })
+
   it('reports only the errors of the code: no session, no transaction, no log, no profile, no replay', async () => {
     const { sent, transport } = capturingTransport()
     const reporter = reporterOf(transport)

@@ -4,7 +4,8 @@ import {
   REPORT_PART,
   REPORT_PLACE,
   REPORT_TAG,
-  reducedEvent
+  reducedEvent,
+  reportEnvironment
 } from '@quaerentor/kernel/error-reporting'
 import * as Sentry from '@sentry/browser'
 
@@ -21,8 +22,8 @@ let started = false
 /**
  * Starts the reports of errors of this page (record 0010): the errors that nobody caught (`onerror` and the unhandled rejections) and those of the
  * page's error boundary, and nothing else. No integration beyond the first is on, so there are no breadcrumbs, no session, no request context, no
- * tracing, no replay; no cookie or storage is set; the only address reached is the DSN's. An error that has no frame of a script of this site (an
- * extension's, another page's) is not sent, and the event is rebuilt from an allow-list before it leaves. It gives back the way to stop.
+ * tracing, no replay; no cookie or storage is set; the only address reached is the DSN's. An error that has no frame of a script that this site's build
+ * serves (`/_next/`: an extension's, another page's, a cross-origin `Script error.` that the SDK gives the page's own address) is not sent, and the event is rebuilt from an allow-list before it leaves. It gives back the way to stop.
  */
 export function startBrowserReporting({ dsn, version, transport }: BrowserReportingSettings): () => void {
   if (started) return () => undefined
@@ -31,18 +32,20 @@ export function startBrowserReporting({ dsn, version, transport }: BrowserReport
   Sentry.init({
     dsn,
     release: version,
-    environment: 'production',
+    environment: reportEnvironment(process.env.NODE_ENV),
     defaultIntegrations: false,
     integrations: [
+      Sentry.linkedErrorsIntegration(),
       Sentry.globalHandlersIntegration({ onerror: true, onunhandledrejection: true }),
       Sentry.dedupeIntegration()
     ],
+    traceLifecycle: 'static',
     dataCollection: NO_DATA_COLLECTION,
     maxBreadcrumbs: 0,
     sendClientReports: false,
     attachStacktrace: true,
     ...(transport !== undefined && { transport }),
-    beforeSend: (event) => (isOfOrigin(event, origin) ? reducedEvent(event) : null)
+    beforeSend: (event) => (isOfOrigin(event, `${origin}/_next`) ? reducedEvent(event) : null)
   })
   const scope = Sentry.getCurrentScope()
   scope.setTag(REPORT_TAG.Part, REPORT_PART.WebBrowser)

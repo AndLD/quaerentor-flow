@@ -24,6 +24,7 @@ import {
   type Schedule,
   type SendOptions
 } from '@quaerentor/kernel'
+import { randomUUID } from 'node:crypto'
 import { Queue, UnrecoverableError, WaitingError, Worker, type Job, type JobsOptions, type MinimalJob } from 'bullmq'
 import { Redis } from 'ioredis'
 import { KEY_PREFIX } from './key-prefix.js'
@@ -108,7 +109,11 @@ async function deliver<Payload>(
   } catch (error) {
     if (error instanceof PassingFailure) throw error
     // A job that fails for a reason that is no passing one is a dead letter, and a fault of the code: the error is reported with the correlation id of its work
-    if (!(error instanceof StopRequested)) reporter.report(error, REPORT_PLACE.Job)
+    if (!(error instanceof StopRequested)) {
+      // The id of the sender's request when there is one, else a new one: a job's own id may hold an account's (`chat-<user>-…`), which a report never carries
+      const correlationId = (job.data as Envelope).context.correlationId ?? randomUUID()
+      runInContext({ correlationId }, () => reporter.report(error, REPORT_PLACE.Job))
+    }
     throw new UnrecoverableError(describeError(error))
   }
 }
