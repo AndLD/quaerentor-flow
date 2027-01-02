@@ -17,7 +17,8 @@
       "message": "Eingaben verwerfen?",
       "discard": "Verwerfen",
       "keep": "Weiterbearbeiten"
-    }
+    },
+    "reports": "Meine Meldungen"
   },
   "Site": {
     "cabinet": "Persönlicher Bereich",
@@ -1494,7 +1495,11 @@
     "planGrantEndPast": "Das Ende muss nach dem jetzigen Zeitpunkt liegen.",
     "planGrantAlreadyPaying": "Der Nutzer zahlt schon für einen mindestens ebenso großen Tarif, oder der individuelle Tarif nähme ihm, wofür er zahlt. Beenden Sie zuerst seine Zahlung.",
     "planChoiceRefused": "Das ist mehr, als Ihr Tarif erlaubt, oder es nennt etwas, das Ihr Konto nicht hat. Laden Sie die Seite neu und wählen Sie erneut.",
-    "botPausedByPlan": "Ihr Tarif hat diesen Bot pausiert und hat jetzt keinen Platz für ihn: Wählen Sie, was aktiv bleibt."
+    "botPausedByPlan": "Ihr Tarif hat diesen Bot pausiert und hat jetzt keinen Platz für ihn: Wählen Sie, was aktiv bleibt.",
+    "reportSecret": "Der Text scheint einen Schlüssel oder Token zu enthalten. Entfernen Sie ihn und senden Sie erneut.",
+    "reportsUsed": "Sie haben die größtmögliche Zahl an Meldungen pro Tag gesendet. Versuchen Sie es morgen wieder.",
+    "reportMessagesUsed": "Sie haben die größtmögliche Zahl an Nachrichten pro Tag geschrieben. Versuchen Sie es morgen wieder.",
+    "reportClosed": "Diese Meldung wurde zu lange her geschlossen, um sie wieder zu öffnen. Senden Sie eine neue."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -6529,6 +6534,16 @@
         "name": "Abrechnung",
         "text": "Die Abos und die Zahlungen der Nutzer, mit den Summen des Echtmodus",
         "words": "abrechnung abos zahlungen summen einnahmen zahlende verlängerung fehlgeschlagen erstattung streit rabatt aktionscode anbieter abgleich echt test"
+      },
+      "cabinet-reports": {
+        "name": "Meine Meldungen",
+        "text": "Ihre Meldungen an den Support und die Antworten",
+        "words": "support hilfe problem meldung antwort frage idee"
+      },
+      "cabinet-reports-new": {
+        "name": "Ein Problem melden",
+        "text": "Dem Support ein Problem, eine Idee, eine Zahlung oder eine Frage schreiben",
+        "words": "support hilfe problem fehler idee zahlung frage"
       }
     }
   },
@@ -7019,5 +7034,73 @@
     "saving": "Wird gespeichert…",
     "codesBySes": "Der Nutzerpool sendet die Codes über SES",
     "codesBySesHint": "Setzen Sie den Haken, sobald der Versender des Pools SES ist (Identitäts-Anleitung, Schritt 11): dann werden die Codes aus den Ereignissen von SES gezählt."
+  },
+  "Reports": {
+    "title": "Meine Meldungen",
+    "lead": "Ihre Meldungen an den Support und die Antworten darauf.",
+    "report": "Ein Problem melden",
+    "back": "Zurück zum Bereich",
+    "backToList": "Zurück zu meinen Meldungen",
+    "none": "Sie haben noch keine Meldung gesendet.",
+    "answered": "Es gibt eine Antwort",
+    "kind": {
+      "problem": "Ein Problem",
+      "idea": "Eine Idee",
+      "payment": "Eine Zahlung",
+      "question": "Eine Frage"
+    },
+    "status": {
+      "new": "Neu",
+      "in_progress": "In Bearbeitung",
+      "resolved": "Gelöst",
+      "wont_fix": "Wird nicht behoben"
+    },
+    "author": {
+      "user": "Sie",
+      "admin": "Support"
+    },
+    "form": {
+      "kind": "Worum geht es",
+      "text": "Ihre Nachricht",
+      "textHint": "Eine Antwort kommt meist innerhalb von {days} Werktagen.",
+      "textError": "Schreiben Sie, was passiert ist oder was Sie sich wünschen, in höchstens {max} Zeichen.",
+      "lead": "Schreiben Sie, was passiert ist oder was Sie sich wünschen. Eine Antwort kommt meist innerhalb von {days} Werktagen.",
+      "secret": "Das sieht nach einem Schlüssel oder Token aus. Entfernen Sie ihn: Der Support braucht nie einen.",
+      "secretRefused": "Die Nachricht wurde nicht gesendet: Sie scheint einen Schlüssel oder Token zu enthalten. Entfernen Sie ihn und senden Sie sie erneut.",
+      "send": "Senden",
+      "sending": "Wird gesendet …",
+      "used": "Sie haben die größtmögliche Zahl an Meldungen pro Tag gesendet ({count}). Versuchen Sie es morgen wieder.",
+      "left": "Meldungen, die Sie heute noch senden können: {count}"
+    },
+    "context": {
+      "title": "Was mitgeschickt wird",
+      "lead": "Der Support sieht das, um das Problem zu finden. Nie sind Schlüssel oder Tokens dabei.",
+      "page": "Seite",
+      "bot": "Bot",
+      "run": "Lauf",
+      "browser": "Browser"
+    },
+    "picture": {
+      "add": "Bilder hinzufügen (bis zu {count})",
+      "full": "{count} Bilder sind das Höchste in einer Nachricht.",
+      "alt": "Bild {number}",
+      "remove": "Bild {number} entfernen",
+      "notAnImage": "Diese Datei ist kein verwendbares Bild. Wählen Sie eine andere.",
+      "unavailable": "Bilder können jetzt nicht angehängt werden."
+    },
+    "reply": {
+      "label": "Ihre Nachricht",
+      "reopenLabel": "Diese Meldung wieder öffnen",
+      "reopenHint": "Eine weitere Nachricht öffnet die Meldung wieder.",
+      "send": "Senden",
+      "reopen": "Wieder öffnen",
+      "tooLate": "Diese Meldung wurde vor mehr als {days} Tagen geschlossen und kann nicht wieder geöffnet werden.",
+      "newReport": "Eine neue Meldung senden"
+    },
+    "link": {
+      "run": "Ein Problem mit diesem Lauf melden",
+      "bot": "Ein Problem mit diesem Bot melden"
+    },
+    "byEmail": "Sie können auch an <address></address> schreiben. Die Antwort kommt per E-Mail und erscheint nicht auf dieser Seite."
   }
 }

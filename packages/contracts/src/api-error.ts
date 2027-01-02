@@ -50,6 +50,14 @@ export const API_ERROR_CODE = {
   CurrentPasswordRefused: 'current_password_refused',
   /** A picture that is not a JPEG, or is larger than an avatar may be. */
   ImageRefused: 'image_refused',
+  /** A report or a message whose text looks like a key or a token (task 18.2): it is kept nowhere, and the person is asked to take it out. */
+  ReportSecret: 'report_secret',
+  /** The user's new reports of the rolling 24 hours are used up (task 18.2). */
+  ReportsUsed: 'reports_used',
+  /** The user's messages to their reports of the rolling 24 hours are used up (task 18.2). */
+  ReportMessagesUsed: 'report_messages_used',
+  /** A closed report that its 14 days of opening again have passed (task 18.2): a new report is the way on. */
+  ReportClosed: 'report_closed',
   /** A file sent for a video that is not of the type it says, or not one that the kind of file may be. */
   FileRefused: 'file_refused',
   /** A file larger than its kind may be; the API stops reading it. */

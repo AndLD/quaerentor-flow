@@ -25,6 +25,14 @@ export class PrismaErasureStore implements ErasureStore {
       .filter((key) => key !== null)
   }
 
+  async supportPictureKeysOf(userId: string): Promise<readonly string[]> {
+    const pictures = await this.database.supportPicture.findMany({
+      where: { message: { report: { userId } } },
+      select: { key: true }
+    })
+    return pictures.map(({ key }) => key)
+  }
+
   erase(userId: string, due: Date): Promise<boolean> {
     return this.database.$transaction(async (transaction) => {
       // The deletion's row first, held until the end: a cancel waits for this transaction, and an erasure that finds the row gone does nothing

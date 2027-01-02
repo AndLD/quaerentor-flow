@@ -266,6 +266,34 @@ try {
       )
       return
     }
+    // What an admin does on the board of the reports (18.4), for the specs of the user's side: an answer and a status, which closes the report for the two that close it
+    const answered = query.get('answerReport')
+    if (answered !== null) {
+      const status = query.get('status') ?? 'in_progress'
+      const at = new Date()
+      db.supportMessage
+        .create({
+          data: {
+            id: randomUUID(),
+            reportId: answered,
+            author: 'admin',
+            authorId: null,
+            text: query.get('text') ?? '',
+            createdAt: at
+          }
+        })
+        .then(() =>
+          db.supportReport.update({
+            where: { id: answered },
+            data: { status, updatedAt: at, closedAt: status === 'resolved' || status === 'wont_fix' ? at : null }
+          })
+        )
+        .then(
+          () => response.writeHead(204).end(),
+          () => response.writeHead(404).end()
+        )
+      return
+    }
     const channel = query.get('addToChannel')
     if (channel !== null) {
       services.addToChannel(query.get('token'), Number(query.get('from')), Number(channel))
