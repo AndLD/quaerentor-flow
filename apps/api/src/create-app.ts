@@ -14,7 +14,7 @@ import { requestLog } from './http/request-log.js'
 import type { ApiServices } from './services.js'
 
 /**
- * The most a JSON body may be: a new version of a legal page is sent in all six languages at once, which the privacy policy of 2027-01-01 makes
+ * The most a JSON body may be: a new version of a legal page is sent in all six languages at once, which the privacy policy of 2027-01-02 makes
  * more than 100 KB, the default (I-232). No route takes a file in JSON; uploads are not read through this parser.
  */
 export const JSON_BODY_LIMIT = '1mb'
