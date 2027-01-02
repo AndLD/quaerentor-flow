@@ -387,3 +387,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Checked:** with the key, a reset for a user that does not exist is answered "not found", so the right is there; the list of the users is refused. **Not checked:** a real reset from the admin area, which needs a test account after the deployment
 - **For I-253:** the pool takes the configuration set, by a plan of 1 to change
 - **For 16.7:** the user that sends as the address of support alone, as code, with its steps in the guide; the owner enters its key in the mailbox · **Decided by:** owner
+
+### 2027-01-02 03:30 — decision D0: the test store of the gateway is ready for the cut
+- **By the owner:** the webhook endpoint of the test store is made, with its twelve events at `/api/billing/webhook/test`, and `CREEM_TEST_API_KEY` and `CREEM_TEST_WEBHOOK_SECRET` are sent to the environment `production` by their own command. No agent saw a value
+- **Checked:** the two names are there, and no `CREEM_LIVE_*`, so buying stays closed. `0.3.0` is deployed with the test store set; the second deployment of the decision of 01:18 is not needed
+- **Until the deployment** the endpoint has no route on production, and nothing pays in the test store before it · **Decided by:** owner (the step), orchestrator (the check)
