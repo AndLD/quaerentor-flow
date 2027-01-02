@@ -97,4 +97,23 @@ describe('the emails of the support (task 18.6)', () => {
     expect(status.text).toContain('Status: odd')
     expect(other.text).toContain('Severity: odd')
   })
+
+  it.each(EMAIL_LANGUAGES)('says the severity of an incident in the language of the admin, %s', (language) => {
+    const email = render(NOTIFICATION_KIND.Incident, language, { incidentId: INCIDENT, severity: 'critical' })
+    const low = render(NOTIFICATION_KIND.Incident, language, { incidentId: INCIDENT, severity: 'low' })
+
+    expect(email.text).toContain(`/${language}/admin/support/incidents/${INCIDENT}`)
+    expect(email.text).not.toBe(low.text)
+    expect(email.text).not.toContain('critical')
+  })
+
+  it.each(['de', 'pl'])('says when a maintenance starts and when it is expected to end, in %s', (language) => {
+    const email = render(NOTIFICATION_KIND.MaintenanceAnnounced, language, {
+      startsAt: '2027-01-10T10:00:00.000Z',
+      expectedEnd: '2027-01-10T11:00:00.000Z'
+    })
+
+    expect(email.text).toContain('2027')
+    expect(email.text.split('\n')[1]).toMatch(/\S{3}.*\S{3}/)
+  })
 })
