@@ -579,3 +579,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 13:34 — decision D0: 18.5 is merged
 - **18.5** (#967) is merged as d7690386 with 21 checks green and the tree that was tested. 18.4 (#968) mends its conflict with it, and 18.6 follows · **Gate:** 5-hour 67% (new at 15:10), weekly 92% · **Decided by:** orchestrator
+
+### 2027-01-02 14:47 — step 5 ended: done
+- **Result:** 18.4 (#968, 4734ab93) and 18.6 (#969, ccdc4694) are merged, each with 21 checks green and the tree that was tested; with them every unit of the step. 16.7 stays in progress for what only the owner can do after the deployment: the key in their mailbox and an answer sent with it
+- **Not verified:** the link of an incident against a real Sentry, an email of the support against a real mailbox; both are looked at after the deployment
+
+### 2027-01-02 14:47 — step 6 started
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-cut` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+- **Gate:** 5-hour 71% (new at 15:10), weekly 92% at 14:21 · **Approved by:** the owner on 2027-01-02, start and cut without asking
