@@ -27,7 +27,8 @@ const ENDED_KINDS = [
   'admin.runner_down',
   'admin.service_check_failed',
   'admin.service_key_near_cap',
-  'admin.service_key_spent'
+  'admin.service_key_spent',
+  'admin.incident'
 ] as const
 
 type EndedKind = (typeof ENDED_KINDS)[number]

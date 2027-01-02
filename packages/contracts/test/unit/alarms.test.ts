@@ -6,6 +6,14 @@ describe('the queues of the alarms', () => {
     expect(alarmQueue.parse({ text: 'x' })).toEqual({ text: 'x' })
     expect(adminWatchQueue.parse({ task: 'look' })).toEqual({ task: 'look' })
     expect(() => alarmQueue.parse({ text: '' })).toThrow('Too small')
+    expect(alarmQueue.parse({ text: 'x', path: '/admin/support/incidents/abc-1' })).toEqual({
+      text: 'x',
+      path: '/admin/support/incidents/abc-1'
+    })
+    // A link leads into the admin area and nowhere else
+    for (const path of ['https://evil.example', '/app/bots', '/admin/../x', '//admin']) {
+      expect(() => alarmQueue.parse({ text: 'x', path })).toThrow('Invalid')
+    }
     expect(() => adminWatchQueue.parse({ task: 'other' })).toThrow('Invalid')
   })
 })

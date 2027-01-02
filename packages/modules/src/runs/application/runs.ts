@@ -333,6 +333,14 @@ export class Runs {
     cause: RunFailureCause = UNNAMED_FAILURE
   ): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
+    const scheduled = run !== null && publishes(run.trigger) && run.trigger === RUN_TRIGGER.Scheduled
+    // The bot that this failure pauses is told of by the chat's own kind, and the chat is not told of the incident as well (task 18.5)
+    const pausing =
+      scheduled &&
+      failedInARow(
+        await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures),
+        this.settings.pauseAfterFailures
+      )
     if (run !== null && cause.ownFault === undefined) {
       this.incidents.report({
         source: cause.source,
@@ -340,14 +348,13 @@ export class Runs {
         place: stage,
         userId: run.userId,
         botId: run.botId,
+        ...(pausing && { alarmed: true }),
         at: this.clock.now()
       })
     }
     if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
-    if (run.trigger !== RUN_TRIGGER.Scheduled) return
-    const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
-    if (!failedInARow(newest, this.settings.pauseAfterFailures)) return
+    if (!pausing) return
     await this.bots.pauseForFailures(run.botId)
     await this.tellOf(run, NOTIFICATION_KIND.BotPaused)
     await this.notifier.tellAdmins({

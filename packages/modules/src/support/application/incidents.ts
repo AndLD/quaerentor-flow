@@ -1,5 +1,12 @@
 import { INCIDENT_SEVERITY, type IncidentCleanup } from '@quaerentor/contracts'
-import { type Clock, type IncidentSignal, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
+import {
+  type Clock,
+  type IncidentSignal,
+  type Notice,
+  NOTIFICATION_KIND,
+  type Notifier,
+  TOLD_BY_OWN_KIND
+} from '@quaerentor/kernel'
 import {
   cleanedBefore,
   fingerprintOf,
@@ -17,10 +24,30 @@ import {
   type StoredIncident
 } from './incident-store.js'
 
-/** What a sweep did: the incidents it closed, which the alarms tell of as ended (task 18.5), and how many the clean-up deleted. */
+/** What a sweep did: the incidents it closed, which the alarm chat is told of as ended (task 18.5), and how many the clean-up deleted. */
 export interface IncidentSweep {
   readonly closed: readonly StoredIncident[]
   readonly deleted: number
+}
+
+/** The name of the alarm of an incident that goes on: it begins when the incident does and ends when the sweep closes it. */
+const alarmOf = (incident: Pick<StoredIncident, 'id'>): string => `incident:${incident.id}`
+
+/** The admins' notice of an incident: what failed by its class and its place, how many users it hit and Sentry's event; never the text of an error. */
+function noticeOf(incident: StoredIncident, alarmed = false): Notice {
+  return {
+    kind: NOTIFICATION_KIND.Incident,
+    params: {
+      incidentId: incident.id,
+      source: incident.source,
+      severity: incident.severity,
+      kind: incident.kind,
+      place: incident.place,
+      users: incident.users,
+      ...(incident.sentryIssue !== null && { sentry: incident.sentryIssue }),
+      ...(alarmed && TOLD_BY_OWN_KIND)
+    }
+  }
 }
 
 /** The token of `Incidents` among the providers. */
@@ -34,12 +61,14 @@ export class Incidents {
   constructor(
     private readonly store: IncidentStore,
     private readonly clock: Clock,
-    private readonly notifier: Pick<Notifier, 'tellAdmins'>
+    private readonly notifier: Pick<Notifier, 'tellAdmins' | 'raise' | 'end'>
   ) {}
 
   /**
    * Counts one failure; the severity is raised by the rules when more are hit, and is left as it is once an admin set it. The admins of support
-   * are told of a new incident and of one opened again, once each, never of a repeat; the alarm chat is told by its own kinds (task 18.5).
+   * are told of a new incident and of one opened again, once each, never of a repeat, and the alarm chat with them by the kind of its severity (task 18.5).
+   * An incident that rises to a higher severity is told once more, for that severity, and the chat hears when the sweep closes it. A failure that a
+   * kind of the chat of its own tells of (`alarmed`) is not told in the chat as an incident too.
    */
   async record(signal: IncidentSignal): Promise<RecordedIncident> {
     const now = this.clock.now()
@@ -49,13 +78,21 @@ export class Incidents {
       { now, reopensAfter: reopensAfter(now), manyUsersSince: manyUsersSince(now) },
       (facts, current, byHand) => raisedSeverity(current ?? INCIDENT_SEVERITY.Low, severityByRules(facts), byHand)
     )
-    const { counted, incident } = recorded
+    const { counted, incident, severityBefore } = recorded
+    const alarmed = signal.alarmed === true
+    const notice = noticeOf(incident, alarmed)
     if (counted !== INCIDENT_COUNTED.Repeated) {
+      // What a kind of the chat tells of already has no alarm of its own to end: the admins' bell is told of it as it always was, once for each count
+      if (alarmed)
+        await this.notifier.tellAdmins({
+          ...notice,
+          key: `${NOTIFICATION_KIND.Incident}:${incident.id}:${String(incident.count)}`
+        })
+      else await this.notifier.raise(alarmOf(incident), notice)
+    } else if (severityBefore !== incident.severity) {
       await this.notifier.tellAdmins({
-        kind: NOTIFICATION_KIND.Incident,
-        params: { incidentId: incident.id, source: incident.source, severity: incident.severity },
-        // The count tells an incident opened again from its first time
-        key: `${NOTIFICATION_KIND.Incident}:${incident.id}:${String(incident.count)}`
+        ...notice,
+        key: `${NOTIFICATION_KIND.Incident}:${incident.id}:${incident.severity}`
       })
     }
     return recorded
@@ -65,6 +102,8 @@ export class Incidents {
   async sweep(): Promise<IncidentSweep> {
     const now = this.clock.now()
     const closed = await this.store.closeQuiet(quietBefore(now), now)
+    // The chat hears the end of each, in the kind of the severity it closed with; the notifier fails nothing
+    for (const incident of closed) await this.notifier.end(alarmOf(incident), noticeOf(incident))
     const cleanup = await this.store.cleanup()
     const deleted = cleanup.enabled ? await this.store.deleteClosed(cleanedBefore(now, cleanup.days)) : 0
     return { closed, deleted }

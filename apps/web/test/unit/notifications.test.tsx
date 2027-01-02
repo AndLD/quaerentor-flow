@@ -628,6 +628,7 @@ describe('the words of a notification', () => {
       expect(Object.keys(ended).sort()).toEqual(
         [
           'free_tier_near_limit',
+          'incident',
           'jobs_piling_up',
           'runner_down',
           'service_check_failed',

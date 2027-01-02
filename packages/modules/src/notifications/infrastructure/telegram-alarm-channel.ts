@@ -26,8 +26,8 @@ export function createAlarmChannel(settings: AlarmChatSettings, log: Logger): Al
     }
   }
   return {
-    async send(text) {
-      const link = siteUrl === '' ? '' : `\n${siteUrl.replace(/\/$/, '')}/en/admin`
+    async send(text, path = '/admin') {
+      const link = siteUrl === '' ? '' : `\n${siteUrl.replace(/\/$/, '')}/en${path}`
       const answer = await fetch(`${apiUrl}/bot${token}/sendMessage`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },

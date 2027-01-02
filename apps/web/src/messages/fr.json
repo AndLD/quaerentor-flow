@@ -1089,7 +1089,8 @@
       "capacity": "Capacité et files",
       "server": "Le serveur",
       "deployment": "Déploiements",
-      "website": "Le site et son adresse"
+      "website": "Le site et son adresse",
+      "support": "Support et incidents"
     },
     "severities": {
       "red": "Rouge",
@@ -1103,7 +1104,7 @@
     },
     "hasEnd": "A une fin verte",
     "noEnd": "Pas de message de fin",
-    "neverChanged": "Jamais modifié : activé depuis le début.",
+    "neverChanged": "Jamais modifié : comme au départ.",
     "changed": "Modifié par {who}, {when}.",
     "someone": "un admin dont le compte a disparu",
     "on": "Activé",
@@ -1209,6 +1210,26 @@
       "emails_count_high": {
         "name": "Les e-mails d’un mois au-delà du nombre fixé",
         "tells": "Le nombre d’e-mails remis au prestataire a dépassé celui qu’un admin a fixé ; une fois par mois."
+      },
+      "incident_critical": {
+        "name": "Un incident critique",
+        "tells": "Un incident où le service est en panne ou touche beaucoup d’utilisateurs : une fois à son début et une fois à sa clôture ; la page de l’espace admin le montre."
+      },
+      "incident_high": {
+        "name": "Un incident élevé",
+        "tells": "Un incident qui fait échouer tous les bots d’un utilisateur : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture."
+      },
+      "incident_medium": {
+        "name": "Un incident moyen",
+        "tells": "Un incident qui fait échouer un bot : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture. Désactivé au départ : la page admin le garde."
+      },
+      "incident_low": {
+        "name": "Un incident faible",
+        "tells": "Tout autre incident : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture. Désactivé au départ : la page admin le garde."
+      },
+      "report_new": {
+        "name": "Un nouveau signalement",
+        "tells": "Un utilisateur a envoyé un signalement depuis son espace : son type et un lien, sans nom et sans un mot de son texte."
       }
     }
   },
@@ -4078,6 +4099,7 @@
         "source_failing": "Une source échoue",
         "jobs_piling_up": "Des tâches en échec s’accumulent",
         "incident": "Un incident",
+        "report_created": "Un nouveau signalement",
         "free_tier_near_limit": "Une offre gratuite approche de sa limite",
         "resource_near_limit": "Une ressource approche de sa limite",
         "data_request_blocked": "Une demande de données a été bloquée",
@@ -4110,7 +4132,8 @@
         "runner_down": "Un groupe d’exécuteurs a de nouveau un exécuteur",
         "service_check_failed": "Une clé ou le bot du service réussit de nouveau sa vérification",
         "service_key_near_cap": "Une clé du service est de nouveau sous l’alerte de son plafond",
-        "service_key_spent": "Une clé du service a de nouveau de la place"
+        "service_key_spent": "Une clé du service a de nouveau de la place",
+        "incident": "Un incident est clos"
       }
     },
     "settingsLink": "Paramètres des notifications",
@@ -6309,6 +6332,11 @@
         "name": "Le site et son adresse",
         "text": "Alarmes sur le site et son adresse, hors service ou certificat",
         "words": "domaine certificat tls disponibilité"
+      },
+      "admin-alarm-chat-subject-support": {
+        "name": "Support et incidents",
+        "text": "Alarmes sur les incidents et les nouveaux signalements des utilisateurs",
+        "words": "support incident signalement critique élevé"
       },
       "cabinet": {
         "name": "Aperçu",

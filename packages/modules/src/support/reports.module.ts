@@ -1,9 +1,9 @@
 import { Logger, Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Notifier } from '@quaerentor/kernel'
 import { AccessModule } from '../access/index.js'
 import { AccountsModule, FILE_STORAGE, type FileStorage } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
+import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { REPORTS, Reports } from './application/reports.js'
 import { PrismaReportStore } from './infrastructure/prisma-report-store.js'
 import { ReportFilesController } from './interfaces/report-files.controller.js'
@@ -19,15 +19,21 @@ import { ReportsController } from './interfaces/reports.controller.js'
   providers: [
     {
       provide: REPORTS,
-      useFactory: (database: Database, files: FileStorage, clock: Clock): Reports => {
+      useFactory: (database: Database, files: FileStorage, clock: Clock, notifier: Notifier): Reports => {
         const log = new Logger(Reports.name)
-        return new Reports(new PrismaReportStore(database), files, clock, {
-          warn: (message) => {
-            log.warn(message)
-          }
-        })
+        return new Reports(
+          new PrismaReportStore(database),
+          files,
+          clock,
+          {
+            warn: (message) => {
+              log.warn(message)
+            }
+          },
+          notifier
+        )
       },
-      inject: [DATABASE, FILE_STORAGE, CLOCK]
+      inject: [DATABASE, FILE_STORAGE, CLOCK, NOTIFIER]
     }
   ],
   exports: [REPORTS]

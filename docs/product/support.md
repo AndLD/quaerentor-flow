@@ -42,8 +42,12 @@ The severity of an incident is given by rules:
 
 ## What reaches the alarm chat
 
-By default the **critical** and the **high** incidents at once, and a short line for each **new report**, with no name and no word of it. The medium and the low ones stay on the admin page. Each of the five is a kind of the page "Alarm chat" ([administration](./administration.md#the-alarm-chat)), where an admin switches it on or off. A repeated incident is told once, and once more when it ends; an event that the chat is told of by another kind is not told twice.
+By default the **critical** and the **high** incidents at once, and a short line for each **new report**, with no name and no word of it. The medium and the low ones stay on the admin page. Each of the five is a kind of the page "Alarm chat" ([administration](./administration.md#the-alarm-chat)), where an admin switches it on or off; the medium and the low are off at first.
 
+- **An incident** is told once, when it begins or opens again, by the kind of its severity at that time, and once more **when the sweep closes it**, in green. A repeat is not told. One that **rises** to a higher severity is told once more, by the kind of the new severity, when that kind is on. An incident that the chat never heard of (its kind was off) has no end in the chat, and switching the kind on later tells nothing of it, since the chat is told of what begins, not of what went on.
+- **The message** says the severity, where the failure began and what failed (the source, the class of the error and the place, as the page of the admin area does), how many users it hit, and Sentry's event when there is one, with a link to the incident's page (`/admin/support/incidents/{id}`). It never holds the text of an error, a name, an email or an address of a person.
+- **A new report:** its kind (a problem, an idea, a payment or a question) and a link to it (`/admin/support/reports/{id}`), with no name and no word of its text.
+- **Not told twice:** an event that the chat is told of by a kind of its own ([the alarm chat](./administration.md#the-alarm-chat): runs failing in a row, a runner group with no runner, failed jobs piling up and the rest) is not told again as an incident. The failure that pauses a bot is one of them: its incident goes to the admin page and the bell, and the chat hears of the bot by "runs failing in a row".
 
 ## The address of support
 

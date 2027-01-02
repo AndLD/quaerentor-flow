@@ -17,14 +17,14 @@ How to run it and set up its bots: [the guide of the first version](../../docs/o
 
 ## Where each part went
 
-| Part of `0.1.x` | Replaced by |
-| --------------- | ----------- |
-| the search stages: the sources, the feeds, the candidates, deduplication, selection, the importance, the outlets | [`packages/modules/src/search`](../modules/src/search) (the shared sources and outlets: [`library`](../modules/src/library)) |
-| the writing of a post: the prompts, the language rules, the corrections, the post template | [`packages/modules/src/writing`](../modules/src/writing) |
-| the publishing: the channels, the posts, the media, the retention and the take-down | [`packages/modules/src/publishing`](../modules/src/publishing) |
-| the schedule, the time window of a run, the run's flow and its fate | [`packages/modules/src/runs`](../modules/src/runs) |
-| the owner files (`topics.json`, `search-criteria.json`, `post-template.json`, `language-rules.json`, `sources.json`) and the environment values | the configuration of a bot and its versions: [`packages/modules/src/bots`](../modules/src/bots) |
-| the tokens and keys in the environment file | [`packages/modules/src/secrets`](../modules/src/secrets) (encrypted, record 0008) |
-| the data in MongoDB and the owner files, moved to the service | [`packages/modules/src/migration`](../modules/src/migration) (task 11.8, `npm run migrate:0.1.0`) |
-| the admin bot | no counterpart: the web application (`apps/web`) and the API (`apps/api`) replace it |
-| the process and its scheduler | the runner, [`apps/runner`](../../apps/runner) |
+| Part of `0.1.x`                                                                                                                                 | Replaced by                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| the search stages: the sources, the feeds, the candidates, deduplication, selection, the importance, the outlets                                | [`packages/modules/src/search`](../modules/src/search) (the shared sources and outlets: [`library`](../modules/src/library)) |
+| the writing of a post: the prompts, the language rules, the corrections, the post template                                                      | [`packages/modules/src/writing`](../modules/src/writing)                                                                     |
+| the publishing: the channels, the posts, the media, the retention and the take-down                                                             | [`packages/modules/src/publishing`](../modules/src/publishing)                                                               |
+| the schedule, the time window of a run, the run's flow and its fate                                                                             | [`packages/modules/src/runs`](../modules/src/runs)                                                                           |
+| the owner files (`topics.json`, `search-criteria.json`, `post-template.json`, `language-rules.json`, `sources.json`) and the environment values | the configuration of a bot and its versions: [`packages/modules/src/bots`](../modules/src/bots)                              |
+| the tokens and keys in the environment file                                                                                                     | [`packages/modules/src/secrets`](../modules/src/secrets) (encrypted, record 0008)                                            |
+| the data in MongoDB and the owner files, moved to the service                                                                                   | [`packages/modules/src/migration`](../modules/src/migration) (task 11.8, `npm run migrate:0.1.0`)                            |
+| the admin bot                                                                                                                                   | no counterpart: the web application (`apps/web`) and the API (`apps/api`) replace it                                         |
+| the process and its scheduler                                                                                                                   | the runner, [`apps/runner`](../../apps/runner)                                                                               |

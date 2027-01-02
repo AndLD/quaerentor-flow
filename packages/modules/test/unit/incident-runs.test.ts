@@ -77,6 +77,17 @@ describe('the incidents of the runs and their stages (task 18.3)', () => {
     ])
   })
 
+  it('marks the failure that pauses its bot as told by the chat’s own kind, and no other', async () => {
+    const { runs, repository, reported } = await setUp()
+
+    for (let run = 0; run < 3; run++) {
+      const id = await searching(runs, repository)
+      await runs.fail(id, STAGE.Search, 'it failed', undefined, stageFailureOf(new TypeError('x')))
+    }
+
+    expect(reported.map((signal) => signal.alarmed)).toEqual([undefined, undefined, true])
+  })
+
   it('tells of a run that broke off by its own kind', async () => {
     const { runs, repository, reported } = await setUp()
     const id = await searching(runs, repository)

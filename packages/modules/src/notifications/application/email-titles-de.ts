@@ -70,6 +70,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Eine Quelle schlägt fehl',
   [K.JobsPilingUp]: 'Fehlgeschlagene Aufgaben häufen sich',
   [K.Incident]: 'Ein Vorfall',
+  [K.ReportCreated]: 'Ein neuer Bericht',
   [K.FreeTierNearLimit]: 'Ein kostenloser Tarif nähert sich seinem Limit',
   [K.ResourceNearLimit]: 'Eine Ressource nähert sich ihrem Limit',
   [K.DataRequestBlocked]: 'Eine Datenabfrage wurde blockiert',
