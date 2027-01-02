@@ -1,5 +1,5 @@
 import { INCIDENT_SEVERITY, type IncidentCleanup } from '@quaerentor/contracts'
-import type { Clock, IncidentSignal } from '@quaerentor/kernel'
+import { type Clock, type IncidentSignal, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import {
   cleanedBefore,
   fingerprintOf,
@@ -9,7 +9,13 @@ import {
   reopensAfter,
   severityByRules
 } from './incident-rules.js'
-import type { IncidentQuery, IncidentStore, RecordedIncident, StoredIncident } from './incident-store.js'
+import {
+  INCIDENT_COUNTED,
+  type IncidentQuery,
+  type IncidentStore,
+  type RecordedIncident,
+  type StoredIncident
+} from './incident-store.js'
 
 /** What a sweep did: the incidents it closed, which the alarms tell of as ended (task 18.5), and how many the clean-up deleted. */
 export interface IncidentSweep {
@@ -27,18 +33,32 @@ export const INCIDENTS = Symbol('Incidents')
 export class Incidents {
   constructor(
     private readonly store: IncidentStore,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly notifier: Pick<Notifier, 'tellAdmins'>
   ) {}
 
-  /** Counts one failure; the severity is raised by the rules when more are hit, and is left as it is once an admin set it. */
-  record(signal: IncidentSignal): Promise<RecordedIncident> {
+  /**
+   * Counts one failure; the severity is raised by the rules when more are hit, and is left as it is once an admin set it. The admins of support
+   * are told of a new incident and of one opened again, once each, never of a repeat; the alarm chat is told by its own kinds (task 18.5).
+   */
+  async record(signal: IncidentSignal): Promise<RecordedIncident> {
     const now = this.clock.now()
-    return this.store.record(
+    const recorded = await this.store.record(
       signal,
       fingerprintOf(signal),
       { now, reopensAfter: reopensAfter(now), manyUsersSince: manyUsersSince(now) },
       (facts, current, byHand) => raisedSeverity(current ?? INCIDENT_SEVERITY.Low, severityByRules(facts), byHand)
     )
+    const { counted, incident } = recorded
+    if (counted !== INCIDENT_COUNTED.Repeated) {
+      await this.notifier.tellAdmins({
+        kind: NOTIFICATION_KIND.Incident,
+        params: { incidentId: incident.id, source: incident.source, severity: incident.severity },
+        // The count tells an incident opened again from its first time
+        key: `${NOTIFICATION_KIND.Incident}:${incident.id}:${String(incident.count)}`
+      })
+    }
+    return recorded
   }
 
   /** Closes the incidents quiet for their hours, then deletes the closed ones past the clean-up's days, unless the clean-up is off. */

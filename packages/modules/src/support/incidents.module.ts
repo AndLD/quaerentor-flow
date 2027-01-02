@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Notifier } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
+import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { INCIDENTS, Incidents } from './application/incidents.js'
 import { INCIDENT_STORE, type IncidentStore } from './application/incident-store.js'
 import { PrismaIncidentStore } from './infrastructure/prisma-incident-store.js'
@@ -21,8 +21,8 @@ import { IncidentsConsumer } from './interfaces/incidents.consumer.js'
     },
     {
       provide: INCIDENTS,
-      useFactory: (store: IncidentStore, clock: Clock) => new Incidents(store, clock),
-      inject: [INCIDENT_STORE, CLOCK]
+      useFactory: (store: IncidentStore, clock: Clock, notifier: Notifier) => new Incidents(store, clock, notifier),
+      inject: [INCIDENT_STORE, CLOCK, NOTIFIER]
     },
     IncidentsConsumer
   ],

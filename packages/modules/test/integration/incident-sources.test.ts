@@ -55,7 +55,7 @@ describe('each source of incidents, from the module that tells of it to the stor
     const queue = new InMemoryJobQueue()
     const reporter = new IncidentQueueReporter(options.queue ?? queue, log)
     watchDeadLettersOf(queue, reporter)
-    const incidents = new Incidents(options.store ?? new PrismaIncidentStore(database), clock)
+    const incidents = new Incidents(options.store ?? new PrismaIncidentStore(database), clock, new RecordingNotifier())
     await new IncidentsConsumer(queue, incidents, log).onApplicationBootstrap()
     const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
     await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })

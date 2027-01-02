@@ -14,11 +14,11 @@ describe('the module of the incidents (task 18.3)', () => {
     expect(Reflect.getMetadata('exports', IncidentsModule)).toEqual([INCIDENTS])
     const [store, incidents, consumer] = Reflect.getMetadata('providers', IncidentsModule) as [
       { useFactory: (database: unknown) => unknown },
-      { useFactory: (store: unknown, clock: unknown) => unknown },
+      { useFactory: (store: unknown, clock: unknown, notifier: unknown) => unknown },
       unknown
     ]
     expect(store.useFactory({})).toBeInstanceOf(PrismaIncidentStore)
-    expect(incidents.useFactory({}, { now: () => new Date() })).toBeInstanceOf(Incidents)
+    expect(incidents.useFactory({}, { now: () => new Date() }, {})).toBeInstanceOf(Incidents)
     expect(consumer).toBe(IncidentsConsumer)
   })
 })

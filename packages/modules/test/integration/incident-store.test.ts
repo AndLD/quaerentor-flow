@@ -5,6 +5,7 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { Incidents } from '../../src/support/application/incidents.js'
 import { INCIDENT_COUNTED } from '../../src/support/application/incident-store.js'
 import { PrismaIncidentStore } from '../../src/support/infrastructure/prisma-incident-store.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { createTestDatabase } from './support/test-database.js'
 
 const HOUR = 60 * 60 * 1000
@@ -17,6 +18,7 @@ describe('the incidents in the store (task 18.3)', () => {
   let incidents: Incidents
   let store: PrismaIncidentStore
   const clock = { now: (): Date => now }
+  const notifier = new RecordingNotifier()
 
   async function user(): Promise<string> {
     const id = randomUUID()
@@ -53,7 +55,7 @@ describe('the incidents in the store (task 18.3)', () => {
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
     store = new PrismaIncidentStore(database)
-    incidents = new Incidents(store, clock)
+    incidents = new Incidents(store, clock, notifier)
   })
 
   beforeEach(async () => {
@@ -224,6 +226,28 @@ describe('the incidents in the store (task 18.3)', () => {
 
     expect(kept.incident).toMatchObject({ status: 'open', sentryIssue: 'event-1' })
     expect(given.incident).toMatchObject({ status: 'open', sentryIssue: 'event-3' })
+  })
+
+  it('tells the admins of support of a new incident and of one opened again, once each, and never of a repeat', async () => {
+    notifier.admins.length = 0
+    const { incident } = await incidents.record(signal('told'))
+    await incidents.record(signal('told'))
+    later(25 * HOUR)
+    await incidents.sweep()
+    await incidents.record(signal('told'))
+
+    expect(notifier.admins).toEqual([
+      {
+        kind: 'admin.incident',
+        params: { incidentId: incident.id, source: 'stage', severity: 'low' },
+        key: `admin.incident:${incident.id}:1`
+      },
+      {
+        kind: 'admin.incident',
+        params: { incidentId: incident.id, source: 'stage', severity: 'low' },
+        key: `admin.incident:${incident.id}:3`
+      }
+    ])
   })
 
   it('cleans up a closed incident 90 days after its end at first, with its hits, and never an open one', async () => {
