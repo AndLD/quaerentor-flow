@@ -1,7 +1,15 @@
 'use client'
 
 import type { Account } from '@quaerentor/contracts'
-import { HouseIcon, LogOutIcon, type LucideIcon, SettingsIcon, ShieldCheckIcon, UserRoundCogIcon } from 'lucide-react'
+import {
+  HouseIcon,
+  LifeBuoyIcon,
+  LogOutIcon,
+  type LucideIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  UserRoundCogIcon
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Avatar } from '@/components/settings/avatar'
@@ -16,7 +24,7 @@ import {
 import { Link } from '@/i18n/navigation'
 import { FAILURE_TEXT } from '@/lib/forms/failure-text'
 import { NETWORK_FAILURE } from '@/lib/forms/failure'
-import { AREA_PATH, type AreaPath, SECURITY_PATH, SETTINGS_PATH } from '@/lib/session/areas'
+import { AREA_PATH, type AreaPath, REPORTS_PATH, SECURITY_PATH, SETTINGS_PATH } from '@/lib/session/areas'
 import { useSignOut } from '@/lib/session/use-sign-out'
 
 export type MenuAccount = Pick<Account, 'email' | 'name' | 'avatarUrl'>
@@ -84,6 +92,12 @@ export function UserMenu({
             <Link href={SECURITY_PATH}>
               <ShieldCheckIcon aria-hidden="true" />
               {t('security')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={REPORTS_PATH}>
+              <LifeBuoyIcon aria-hidden="true" />
+              {t('reports')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

@@ -13,6 +13,7 @@ import { ShareCard } from '@/components/bots/sharing/share-card'
 import { StandingNote } from '@/components/bots/sharing/standing-note'
 import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { StepsLeftCard } from '@/components/guide/steps-left'
+import { ReportProblemLink } from '@/components/reports/report-problem-link'
 import { CopiedCard } from '@/components/bots/copied-card'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
@@ -59,6 +60,7 @@ function BotHeader({ bot, renames }: { bot: Bot; renames: boolean }): JSX.Elemen
           {bot.name}
         </h1>
       )}
+      <ReportProblemLink page={`/app/bots/${bot.id}`} botId={bot.id} />
     </header>
   )
 }

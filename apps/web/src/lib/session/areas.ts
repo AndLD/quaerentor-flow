@@ -35,3 +35,6 @@ export const WELCOME_PATH = '/app/welcome'
 
 /** What stays active after the plan shrank, without its language (task 17.9): the notice of the service leads to it. */
 export const PLAN_CHOICE_PATH = '/app/settings/plan-choice'
+
+/** The user's reports to the support (task 18.2): the list, the form and a conversation. */
+export const REPORTS_PATH = '/app/reports'
