@@ -506,3 +506,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **16.7** (#964): a user of IAM for the owner's mailbox that may send as the address of support alone, its key made outside Terraform; the configuration set's `delivery_options` left alone. One review by Opus without a flaw in the rights. The worker's tests ran on OpenTofu, since `terraform test` failed in its worktree
 - **Planned from the branch and not applied:** the pool's set is 1 to change, `email_configuration` alone; the mailbox's user is 2 to add, the user and its policy. Both are applied from `develop` after the merge
 - **Left open by the worker:** whether SES judges the sender of the envelope when it differs from the address of the mail; the guide has the test, and the key is taken back if such a mail goes out · **Decided by:** orchestrator
+
+### 2027-01-02 10:44 — decision D0: a red check of 16.7 is run again, and its test is mended by the next unit
+- **`billing-notices.test.ts`** (17.8) failed once in the checks of #964, which changes no code of the API: two notices made in the same millisecond come in the order of their ids, which are random, and the test takes the first. The list itself is right; the test must take the notice by its kind. 18.9 mends it in its pull request
+- **18.2** (#962) is pushed with its auto-merge on · **Decided by:** orchestrator
