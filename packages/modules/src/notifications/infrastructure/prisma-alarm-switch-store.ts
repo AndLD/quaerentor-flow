@@ -29,11 +29,6 @@ export class PrismaAlarmSwitchStore implements AlarmSwitchStore {
     return rows.filter(({ kind }) => known.has(kind)).map(switchOf)
   }
 
-  async off(): Promise<readonly AlarmKind[]> {
-    const rows = await this.database.alarmSwitch.findMany({ where: { enabled: false }, select: { kind: true } })
-    return rows.map(({ kind }) => kind).filter((kind): kind is AlarmKind => known.has(kind))
-  }
-
   async set(kind: AlarmKind, enabled: boolean, adminId: string, at: Date): Promise<StoredAlarmSwitch> {
     const data = { enabled, changedAt: at, changedBy: adminId }
     return switchOf(

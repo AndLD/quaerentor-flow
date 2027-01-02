@@ -2,6 +2,9 @@
  * The kinds of notifications (Q21, the product specification's page on notifications). Names only: the pages write the words. A kind whose
  * event does not exist yet (the shared bots, the maintenance) is listed all the same, so that a person's choice of 15.4 knows it.
  */
+/** The parameter of a notice for the admins that says a kind of the alarm chat of its own tells of the event already: the chat is not told of it twice. */
+export const TOLD_BY_OWN_KIND = { told: 'own' } as const
+
 export const NOTIFICATION_KIND = {
   PostPublished: 'post.published',
   RunFailed: 'run.failed',
@@ -93,6 +96,8 @@ export const NOTIFICATION_KIND = {
   SourceFailing: 'admin.source_failing',
   JobsPilingUp: 'admin.jobs_piling_up',
   Incident: 'admin.incident',
+  /** A user began a report (task 18.5): it says no name and no word of the text. */
+  ReportCreated: 'admin.report_created',
   FreeTierNearLimit: 'admin.free_tier_near_limit',
   ResourceNearLimit: 'admin.resource_near_limit',
   DataRequestBlocked: 'admin.data_request_blocked',
@@ -214,6 +219,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.SourceFailing]: G.Admin,
   [K.JobsPilingUp]: G.Admin,
   [K.Incident]: G.Admin,
+  [K.ReportCreated]: G.Admin,
   [K.FreeTierNearLimit]: G.Admin,
   [K.ResourceNearLimit]: G.Admin,
   [K.DataRequestBlocked]: G.Admin,

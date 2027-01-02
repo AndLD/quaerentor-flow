@@ -152,8 +152,12 @@ export class RecordingNotifier implements Notifier {
     return Promise.resolve()
   }
 
+  /** Every call of `raise`, in order, with the name it was given. */
+  readonly raisings: { readonly name: string; readonly notice: Notice }[] = []
+
   raise(name: string, notice: Notice): Promise<void> {
     this.raised.set(name, notice)
+    this.raisings.push({ name, notice })
     return Promise.resolve()
   }
 

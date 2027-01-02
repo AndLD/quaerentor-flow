@@ -74,6 +74,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Źródło zawodzi',
   [K.JobsPilingUp]: 'Nieudane zadania się gromadzą',
   [K.Incident]: 'Incydent',
+  [K.ReportCreated]: 'Nowe zgłoszenie',
   [K.FreeTierNearLimit]: 'Plan darmowy zbliża się do limitu',
   [K.ResourceNearLimit]: 'Zasób zbliża się do limitu',
   [K.DataRequestBlocked]: 'Żądanie danych zostało zablokowane',

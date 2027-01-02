@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common'
-import { ALARM_KINDS, alarmKindOf, AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
+import { ALARM_KINDS, ALARM_KINDS_OFF_AT_FIRST, alarmKindOf, AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
 import { type AuditedCall, auditedOf, requiredOf } from '../../src/access/index.js'
 import { AlarmSwitches } from '../../src/notifications/application/alarm-switches.js'
 import {
@@ -51,7 +51,7 @@ describe('the switches of the alarm chat, as the API`s routes (I-245)', () => {
     const open = new AlarmSwitchesOffController(all)
 
     expect((await admin.list()).switches).toHaveLength(ALARM_KINDS.length)
-    await expect(open.off()).resolves.toEqual({ off: [] })
+    await expect(open.off()).resolves.toEqual({ off: ALARM_KINDS_OFF_AT_FIRST })
     await expect(admin.set('runner_down', { enabled: false }, ADMIN)).resolves.toMatchObject({
       kind: 'runner_down',
       enabled: false,
@@ -59,7 +59,7 @@ describe('the switches of the alarm chat, as the API`s routes (I-245)', () => {
     })
     await admin.set('waitlist_joined', { enabled: false }, ADMIN)
 
-    await expect(open.off()).resolves.toEqual({ off: ['waitlist_joined', 'runner_down'] })
+    await expect(open.off()).resolves.toEqual({ off: ['waitlist_joined', 'runner_down', ...ALARM_KINDS_OFF_AT_FIRST] })
   })
 
   it('refuses a name that is not on the list with 404', () => {

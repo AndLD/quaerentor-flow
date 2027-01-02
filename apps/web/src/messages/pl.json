@@ -1089,7 +1089,8 @@
       "capacity": "Moc i kolejki",
       "server": "Serwer",
       "deployment": "Wdrożenia",
-      "website": "Strona i jej adres"
+      "website": "Strona i jej adres",
+      "support": "Wsparcie i incydenty"
     },
     "severities": {
       "red": "Czerwone",
@@ -1103,7 +1104,7 @@
     },
     "hasEnd": "Ma zielony koniec",
     "noEnd": "Bez wiadomości o końcu",
-    "neverChanged": "Nigdy nie zmieniano: włączone od początku.",
+    "neverChanged": "Nigdy nie zmieniano: tak jak na początku.",
     "changed": "Zmienił(a) {who}, {when}.",
     "someone": "admin, którego konta już nie ma",
     "on": "Włączone",
@@ -1209,6 +1210,26 @@
       "emails_count_high": {
         "name": "E-maili w miesiącu więcej niż ustawiona liczba",
         "tells": "Liczba e-maili przekazanych dostawcy przekroczyła liczbę ustawioną przez admina; raz w miesiącu."
+      },
+      "incident_critical": {
+        "name": "Incydent krytyczny",
+        "tells": "Incydent, w którym usługa nie działa albo dotyka wielu użytkowników: raz na początku i raz przy zamknięciu; strona panelu admina go pokazuje."
+      },
+      "incident_high": {
+        "name": "Incydent wysoki",
+        "tells": "Incydent, przez który zawodzą wszystkie boty użytkownika: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu."
+      },
+      "incident_medium": {
+        "name": "Incydent średni",
+        "tells": "Incydent, przez który zawodzi jeden bot: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu. Na początku wyłączony: trzyma go strona admina."
+      },
+      "incident_low": {
+        "name": "Incydent niski",
+        "tells": "Każdy inny incydent: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu. Na początku wyłączony: trzyma go strona admina."
+      },
+      "report_new": {
+        "name": "Nowe zgłoszenie",
+        "tells": "Użytkownik wysłał zgłoszenie z konta: jego rodzaj i link, bez imienia i bez słowa z jego tekstu."
       }
     }
   },
@@ -4078,6 +4099,7 @@
         "source_failing": "Źródło zawodzi",
         "jobs_piling_up": "Nieudane zadania się gromadzą",
         "incident": "Incydent",
+        "report_created": "Nowe zgłoszenie",
         "free_tier_near_limit": "Plan darmowy zbliża się do limitu",
         "resource_near_limit": "Zasób zbliża się do limitu",
         "data_request_blocked": "Żądanie danych zostało zablokowane",
@@ -4110,7 +4132,8 @@
         "runner_down": "Grupa runnerów znów ma runnera",
         "service_check_failed": "Klucz lub bot usługi znów przechodzi sprawdzenie",
         "service_key_near_cap": "Klucz usługi znów jest poniżej progu ostrzeżenia o limicie",
-        "service_key_spent": "Klucz usługi znów ma zapas"
+        "service_key_spent": "Klucz usługi znów ma zapas",
+        "incident": "Incydent został zamknięty"
       }
     },
     "settingsLink": "Ustawienia powiadomień",
@@ -6309,6 +6332,11 @@
         "name": "Strona i jej adres",
         "text": "Alarmy o stronie i jej adresie, niedostępna lub certyfikat",
         "words": "domena certyfikat tls dostępność"
+      },
+      "admin-alarm-chat-subject-support": {
+        "name": "Wsparcie i incydenty",
+        "text": "Alarmy o incydentach i nowych zgłoszeniach użytkowników",
+        "words": "wsparcie incydent zgłoszenie krytyczny wysoki"
       },
       "cabinet": {
         "name": "Przegląd",

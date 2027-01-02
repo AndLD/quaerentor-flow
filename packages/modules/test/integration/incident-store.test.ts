@@ -228,24 +228,51 @@ describe('the incidents in the store (task 18.3)', () => {
     expect(given.incident).toMatchObject({ status: 'open', sentryIssue: 'event-3' })
   })
 
-  it('tells the admins of support of a new incident and of one opened again, once each, and never of a repeat', async () => {
+  it('raises the alarm of a new incident and of one opened again, once each, never of a repeat, and ends it when the sweep closes it', async () => {
     notifier.admins.length = 0
-    const { incident } = await incidents.record(signal('told'))
+    notifier.raisings.length = 0
+    notifier.ended.length = 0
+    const { incident } = await incidents.record(signal('told', { sentryIssue: 'event-7' }))
     await incidents.record(signal('told'))
     later(25 * HOUR)
     await incidents.sweep()
     await incidents.record(signal('told'))
 
+    const notice = {
+      kind: 'admin.incident',
+      params: {
+        incidentId: incident.id,
+        source: 'stage',
+        severity: 'low',
+        kind: 'TypeError',
+        place: 'told',
+        users: 0,
+        sentry: 'event-7'
+      }
+    }
+    expect(notifier.raisings).toEqual([
+      { name: `incident:${incident.id}`, notice },
+      { name: `incident:${incident.id}`, notice }
+    ])
+    expect(notifier.ended).toEqual([`incident:${incident.id}`])
+    expect(notifier.admins).toEqual([])
+  })
+
+  it('tells the admins once more of an incident that rises to a higher severity, and of no other repeat', async () => {
+    notifier.admins.length = 0
+    const ann = await user()
+    const bots = [await bot(ann), await bot(ann)]
+    const { incident } = await incidents.record(signal('rises', { userId: ann, botId: bots[0] }))
+    await incidents.record(signal('rises', { userId: ann, botId: bots[0] }))
+    const all = await incidents.record(signal('rises', { userId: ann, botId: bots[1] }))
+    await incidents.record(signal('rises', { userId: ann, botId: bots[1] }))
+
+    expect(all.incident.severity).toBe('high')
     expect(notifier.admins).toEqual([
       {
         kind: 'admin.incident',
-        params: { incidentId: incident.id, source: 'stage', severity: 'low' },
-        key: `admin.incident:${incident.id}:1`
-      },
-      {
-        kind: 'admin.incident',
-        params: { incidentId: incident.id, source: 'stage', severity: 'low' },
-        key: `admin.incident:${incident.id}:3`
+        params: expect.objectContaining({ incidentId: incident.id, severity: 'high' }) as unknown,
+        key: `admin.incident:${incident.id}:high`
       }
     ])
   })

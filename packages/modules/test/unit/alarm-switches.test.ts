@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals'
 import {
   ALARM_KIND_IDS,
+  ALARM_KINDS_OFF_AT_FIRST,
   ALARM_KINDS,
   ALARM_SENDER,
   ALARM_SEVERITY,
@@ -31,10 +32,6 @@ class MemorySwitches implements AlarmSwitchStore {
 
   all(): Promise<readonly StoredAlarmSwitch[]> {
     return this.broken ? Promise.reject(new Error('the store is away')) : Promise.resolve([...this.rows.values()])
-  }
-
-  off(): Promise<readonly AlarmKind[]> {
-    return Promise.resolve([...this.rows.values()].filter(({ enabled }) => !enabled).map(({ kind }) => kind))
   }
 
   set(kind: AlarmKind, enabled: boolean, _adminId: string, at: Date): Promise<StoredAlarmSwitch> {
@@ -99,17 +96,18 @@ describe('the list of the kinds of the alarm chat', () => {
 })
 
 describe('the switches', () => {
-  it('have every kind on at first, with no one who changed it, in the order of the list', async () => {
+  it('have every kind on at first but the medium and the low incidents, with no one who changed it, in the order of the list', async () => {
     const { switches } = switchesOver()
 
     const { switches: all } = await switches.list()
 
     expect(all.map(({ kind }) => kind)).toEqual(ALARM_KIND_IDS)
-    expect(all.every(({ enabled, changedAt, changedBy }) => enabled && changedAt === null && changedBy === null)).toBe(
-      true
-    )
-    expect(await switches.off()).toEqual([])
+    expect(all.every(({ changedAt, changedBy }) => changedAt === null && changedBy === null)).toBe(true)
+    expect(all.filter(({ enabled }) => !enabled).map(({ kind }) => kind)).toEqual(ALARM_KINDS_OFF_AT_FIRST)
+    expect(await switches.off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
     expect(await switches.isOn('runner_down')).toBe(true)
+    expect(await switches.isOn('incident_critical')).toBe(true)
+    expect(await switches.isOn('incident_medium')).toBe(false)
   })
 
   it('switch a kind off and on again, and show who changed it last and when', async () => {
@@ -125,14 +123,14 @@ describe('the switches', () => {
     })
     expect(await switches.isOn('runner_down')).toBe(false)
     expect(await switches.isOn('user_cap_reached')).toBe(true)
-    expect(await switches.off()).toEqual(['runner_down'])
+    expect(await switches.off()).toEqual(['runner_down', ...ALARM_KINDS_OFF_AT_FIRST])
     expect((await switches.list()).switches.find(({ kind }) => kind === 'runner_down')?.changedBy).toBe(
       'ann@example.com'
     )
 
     await switches.set('runner_down', true, ADMIN)
 
-    expect(await switches.off()).toEqual([])
+    expect(await switches.off()).toEqual(ALARM_KINDS_OFF_AT_FIRST)
     expect((await switches.list()).switches.find(({ kind }) => kind === 'runner_down')?.enabled).toBe(true)
   })
 
@@ -141,7 +139,7 @@ describe('the switches', () => {
     await switches.set('service_key_spent', false, ADMIN)
     await switches.set('waitlist_joined', false, ADMIN)
 
-    expect(await switches.off()).toEqual(['waitlist_joined', 'service_key_spent'])
+    expect(await switches.off()).toEqual(['waitlist_joined', 'service_key_spent', ...ALARM_KINDS_OFF_AT_FIRST])
   })
 
   it('leave a kind on when they cannot be read, and say so in the log', async () => {
