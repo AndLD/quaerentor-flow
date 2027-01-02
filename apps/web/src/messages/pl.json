@@ -17,7 +17,8 @@
       "message": "Odrzucić to, co zostało wpisane?",
       "discard": "Odrzuć",
       "keep": "Edytuj dalej"
-    }
+    },
+    "reports": "Moje zgłoszenia"
   },
   "Site": {
     "cabinet": "Panel",
@@ -1490,7 +1491,11 @@
     "planGrantEndPast": "Koniec musi być później niż teraz.",
     "planGrantAlreadyPaying": "Użytkownik już płaci za plan nie mniejszy od tego albo plan indywidualny odebrałby mu to, za co płaci. Najpierw zakończ jego płatność.",
     "planChoiceRefused": "To więcej, niż pozwala Twój plan, albo wskazuje coś, czego nie ma na koncie. Odśwież stronę i wybierz ponownie.",
-    "botPausedByPlan": "Twój plan wstrzymał tego bota i nie ma teraz dla niego miejsca: wybierz, co pozostaje aktywne."
+    "botPausedByPlan": "Twój plan wstrzymał tego bota i nie ma teraz dla niego miejsca: wybierz, co pozostaje aktywne.",
+    "reportSecret": "Tekst wygląda, jakby zawierał klucz lub token. Usuń go i wyślij ponownie.",
+    "reportsUsed": "Wysłano największą liczbę zgłoszeń na dobę. Spróbuj jutro.",
+    "reportMessagesUsed": "Napisano największą liczbę wiadomości na dobę. Spróbuj jutro.",
+    "reportClosed": "To zgłoszenie zamknięto zbyt dawno, by otworzyć je ponownie. Wyślij nowe."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -6937,5 +6942,72 @@
     "save": "Zapisz wybór",
     "saving": "Zapisywanie…",
     "saved": "Zapisano. To, co pominąłeś, jest wstrzymane i wróci, gdy plan na to pozwoli."
+  },
+  "Reports": {
+    "title": "Moje zgłoszenia",
+    "lead": "Twoje zgłoszenia do wsparcia i odpowiedzi na nie.",
+    "report": "Zgłoś problem",
+    "back": "Wróć do panelu",
+    "backToList": "Wróć do moich zgłoszeń",
+    "none": "Nie wysłano jeszcze żadnego zgłoszenia.",
+    "answered": "Jest odpowiedź",
+    "kind": {
+      "problem": "Problem",
+      "idea": "Pomysł",
+      "payment": "Płatność",
+      "question": "Pytanie"
+    },
+    "status": {
+      "new": "Nowe",
+      "in_progress": "W toku",
+      "resolved": "Rozwiązane",
+      "wont_fix": "Nie będzie naprawiane"
+    },
+    "author": {
+      "user": "Ty",
+      "admin": "Wsparcie"
+    },
+    "form": {
+      "kind": "Czego dotyczy zgłoszenie",
+      "text": "Twoja wiadomość",
+      "textHint": "Odpowiedź zwykle przychodzi w ciągu {days} dni roboczych.",
+      "textError": "Napisz, co się stało lub czego chcesz, w najwyżej {max} znakach.",
+      "lead": "Napisz, co się stało lub czego chcesz. Odpowiedź zwykle przychodzi w ciągu {days} dni roboczych.",
+      "secret": "To wygląda na klucz lub token. Usuń go: wsparcie nigdy go nie potrzebuje.",
+      "secretRefused": "Wiadomość nie została wysłana: wygląda, jakby zawierała klucz lub token. Usuń go i wyślij ponownie.",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…",
+      "used": "Wysłano największą liczbę zgłoszeń na dobę ({count}). Spróbuj jutro.",
+      "left": "Zgłoszenia, które możesz jeszcze wysłać dziś: {count}"
+    },
+    "context": {
+      "title": "Co jest dołączane do wiadomości",
+      "lead": "Wsparcie widzi to, aby znaleźć problem. Nigdy nie ma tu kluczy ani tokenów.",
+      "page": "Strona",
+      "bot": "Bot",
+      "run": "Uruchomienie",
+      "browser": "Przeglądarka"
+    },
+    "picture": {
+      "add": "Dodaj obrazy (do {count})",
+      "full": "{count} obrazy to najwięcej w jednej wiadomości.",
+      "alt": "Obraz {number}",
+      "remove": "Usuń obraz {number}",
+      "notAnImage": "Ten plik nie jest obrazem, którego można użyć. Wybierz inny.",
+      "unavailable": "Obrazów nie można teraz dołączyć."
+    },
+    "reply": {
+      "label": "Twoja wiadomość",
+      "reopenLabel": "Otwórz to zgłoszenie ponownie",
+      "reopenHint": "Jeszcze jedna wiadomość otworzy zgłoszenie ponownie.",
+      "send": "Wyślij",
+      "reopen": "Otwórz ponownie",
+      "tooLate": "To zgłoszenie zamknięto ponad {days} dni temu, więc nie można go otworzyć ponownie.",
+      "newReport": "Wyślij nowe zgłoszenie"
+    },
+    "link": {
+      "run": "Zgłoś problem z tym uruchomieniem",
+      "bot": "Zgłoś problem z tym botem"
+    }
   }
 }

@@ -29,6 +29,7 @@ import { TestPostCard } from '@/components/bots/test/test-post-card'
 import { WiderRunCard } from '@/components/bots/test/wider-run-card'
 import { WaitButton } from '@/components/bots/test/wait-button'
 import { SetupMarks } from '@/components/guide/setup-mark'
+import { ReportProblemLink } from '@/components/reports/report-problem-link'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot, readBotSetup } from '@/lib/bots/read-bots'
 import { isOwner, mayEdit, readStanding } from '@/lib/bots/read-standing'
@@ -90,6 +91,7 @@ export default async function RunPage({
       <RunsTitle href={`/app/bots/${botId}/runs`} back={t('toRuns')} title={t('run')} />
       <GuestFrame botId={botId} standing={standing} />
       <RunFacts run={run} timeZone={timeZone} />
+      <ReportProblemLink page={`/app/bots/${botId}/runs/${run.id}`} botId={botId} runId={run.id} />
       <RunProblemsCard problems={problems} />
       {refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
       {failed !== null && (
