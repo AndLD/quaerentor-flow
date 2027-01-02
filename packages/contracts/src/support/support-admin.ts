@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { incidentCleanupSchema, incidentSeveritySchema, incidentSourceSchema, incidentStatusSchema } from './incidents.js'
+import {
+  incidentCleanupSchema,
+  incidentSeveritySchema,
+  incidentSourceSchema,
+  incidentStatusSchema
+} from './incidents.js'
 import {
   REPORT_TEXT_MAX,
   reportAuthorSchema,
@@ -18,7 +23,11 @@ export const SUPPORT_BOARD_LIMIT = 100
 export const INCIDENT_REACH_LIMIT = 50
 
 /** The account that sent a report, as the admins with the permission read it. */
-export const supportAccountSchema = z.object({ id: z.uuid(), email: z.string().nullable(), name: z.string().nullable() })
+export const supportAccountSchema = z.object({
+  id: z.uuid(),
+  email: z.string().nullable(),
+  name: z.string().nullable()
+})
 export type SupportAccount = z.infer<typeof supportAccountSchema>
 
 /** The filter of the list of reports: a status and a kind, or all. */

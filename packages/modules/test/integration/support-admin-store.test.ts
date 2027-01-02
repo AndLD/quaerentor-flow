@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { INCIDENT_SEVERITY, REPORT_AUTHOR, REPORT_KIND, REPORT_STATUS } from '@quaerentor/contracts'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import { Incidents } from '../../src/support/application/incidents.js'
 import { PrismaIncidentStore } from '../../src/support/infrastructure/prisma-incident-store.js'
 import { PrismaSupportAdminStore } from '../../src/support/infrastructure/prisma-support-admin-store.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { createTestDatabase } from './support/test-database.js'
 
 // The admins' side of the reports and the incidents, against PostgreSQL (task 18.4).
@@ -118,7 +120,7 @@ describe("the admins' side of the reports and the incidents (task 18.4)", () => 
   })
 
   it('sets an incident’s severity by hand, and lists the users and bots it hit, the last first', async () => {
-    const incidents = new PrismaIncidentStore(database)
+    const incidents = new Incidents(new PrismaIncidentStore(database), { now: () => at }, new RecordingNotifier())
     const id = randomUUID()
     const botId = randomUUID()
     await database.bot.create({
@@ -146,12 +148,31 @@ describe("the admins' side of the reports and the incidents (task 18.4)", () => 
     })
 
     const set = await incidents.setSeverity(id, INCIDENT_SEVERITY.High)
-    const reach = await incidents.hitsOf(id, 10)
+    const reach = await incidents.reach(id, 10)
 
     expect(set).toMatchObject({ severity: INCIDENT_SEVERITY.High, severityByHand: true, users: 2 })
     expect(reach.map(({ userId }) => userId)).toEqual([ADMIN, ANN])
     expect(reach[1]).toMatchObject({ bot: { id: botId, name: 'News' } })
-    expect(await incidents.hitsOf(id, 1)).toHaveLength(1)
+    expect(await incidents.reach(id, 1)).toHaveLength(1)
     await expect(incidents.setSeverity(randomUUID(), INCIDENT_SEVERITY.Low)).resolves.toBeNull()
+  })
+
+  it('lists and reads a report that has no message as one of the user’s, with no text', async () => {
+    const id = randomUUID()
+    await database.supportReport.create({
+      data: {
+        id,
+        userId: ANN,
+        kind: REPORT_KIND.Idea,
+        status: REPORT_STATUS.New,
+        page: '/',
+        browser: 'x',
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+
+    expect((await store.list({ limit: 10 }))[0]).toMatchObject({ id, firstText: '', lastAuthor: REPORT_AUTHOR.User })
+    expect(await store.find(id)).toMatchObject({ firstText: '', lastAuthor: REPORT_AUTHOR.User, messages: [] })
   })
 })

@@ -383,6 +383,11 @@
     "promoCodesPage": {
       "title": "Promo codes",
       "lead": "Discounts and free months that buyers enter before the checkout. The codes and their uses are kept by the service; the payment gateway only gets a one-time discount for each checkout."
+    },
+    "support": "Support",
+    "supportPage": {
+      "title": "Support",
+      "lead": "The users’ reports and the incidents the service found by itself: read the conversations, answer, set a status or a severity, and choose how long closed incidents are kept."
     }
   },
   "AdminBotsLibrary": {
@@ -3628,7 +3633,11 @@
       "test_payment_end": "Test ended",
       "test_payment_event": "Test event sent",
       "test_payment_trial": "Test trial begun",
-      "test_payment_customer_page": "Test store’s customer page opened"
+      "test_payment_customer_page": "Test store’s customer page opened",
+      "support_answer": "Report answered",
+      "support_report_status": "Status of a report set",
+      "support_incident_severity": "Severity of an incident set by hand",
+      "support_cleanup": "Clean-up of the closed incidents set"
     }
   },
   "AdminPosts": {
@@ -6544,6 +6553,16 @@
         "name": "Report a problem",
         "text": "Write to the support about a problem, an idea, a payment or a question",
         "words": "support help problem report bug idea feature payment question"
+      },
+      "admin-support": {
+        "name": "Support",
+        "text": "Reports of the users and the incidents, with answers, statuses and severities",
+        "words": "support reports incidents help tickets answer triage severity sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Clean-up of the closed incidents",
+        "text": "How many days a closed incident is kept, or the clean-up switched off",
+        "words": "incidents clean delete days keep retention"
       }
     }
   },
@@ -7102,5 +7121,97 @@
       "bot": "Report a problem with this bot"
     },
     "byEmail": "You can also write to <address></address>. What you write there is answered by email and does not appear on this page."
+  },
+  "AdminSupport": {
+    "back": "Back to the board",
+    "statusLabel": "Status",
+    "kindLabel": "Kind",
+    "severityLabel": "Severity",
+    "anyStatus": "Any status",
+    "anyKind": "Any kind",
+    "anySeverity": "Any severity",
+    "filter": "Show",
+    "filtering": "Showing…",
+    "reports": {
+      "title": "Reports",
+      "lead": "What the users wrote, the last changed first. Open one to read its conversation and answer it.",
+      "none": "No report matches.",
+      "userWroteLast": "The user wrote last",
+      "supportWroteLast": "The support wrote last"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "lead": "Failures the service found by itself, the last seen first.",
+      "none": "No incident matches.",
+      "counts": "Seen: {count} · Users: {users} · Bots: {bots}"
+    },
+    "incidentStatus": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "source": {
+      "request": "Request",
+      "run": "Run",
+      "stage": "Stage",
+      "job": "Job",
+      "empty_runs": "Empty runs",
+      "items_drop": "Items fell"
+    },
+    "cleanup": {
+      "title": "Clean-up of the closed incidents",
+      "lead": "A closed incident is deleted this many days after its end. Switched off, every incident is kept. An open incident is never deleted.",
+      "on": "Delete the closed incidents",
+      "days": "Days after the end",
+      "daysError": "Enter a whole number of days from 1 to 3650.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "stateOn": "Clean-up is on: a closed incident is deleted {days} days after its end.",
+      "stateOff": "Clean-up is off: every incident is kept."
+    },
+    "report": {
+      "account": "Account",
+      "closedAt": "Closed {when}",
+      "conversation": "Conversation",
+      "author": {
+        "user": "The user",
+        "admin": "The support"
+      },
+      "statusTitle": "Status",
+      "statusLead": "Set the status of the report. The user is not told of it yet.",
+      "statusSave": "Save the status",
+      "statusSaving": "Saving…",
+      "answerTitle": "Answer",
+      "answerLead": "The user reads the answer as the support's: no admin is named. Never write a key or a token.",
+      "answerLabel": "Your answer",
+      "answerError": "Write the answer, in up to {max} characters.",
+      "answerSend": "Send the answer",
+      "answerSending": "Sending…"
+    },
+    "incident": {
+      "byHand": "Set by hand: the rules leave it alone",
+      "byRules": "Set by the rules",
+      "count": "Times seen",
+      "first": "First seen",
+      "last": "Last seen",
+      "closed": "Closed",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry has no event for it.",
+      "sentryOpen": "Find the event in Sentry",
+      "severityTitle": "Severity",
+      "severityLead": "Change the severity by hand. The rules leave it alone from then on.",
+      "severitySave": "Save the severity",
+      "severitySaving": "Saving…",
+      "reachTitle": "Users and bots it hit",
+      "reachLead": "The last users and bots it hit, each with the last time.",
+      "reachNone": "No user or bot is named.",
+      "noBot": "no bot"
+    }
   }
 }

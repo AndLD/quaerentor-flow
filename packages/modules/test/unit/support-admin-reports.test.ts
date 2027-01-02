@@ -111,4 +111,24 @@ describe("the admins' side of the reports (task 18.4)", () => {
     expect(await desk.setStatus('gone', REPORT_STATUS.Resolved)).toEqual({ ok: false, error: ANSWER_FAILURE.NotFound })
     expect(store.statuses).toEqual([REPORT_STATUS.Resolved])
   })
+
+  it('keeps the answer under an id of its own when none is given, and says there is no report when it is gone before it is read back', async () => {
+    const { store } = setUp()
+    const written: string[] = []
+    const vanishing: SupportAdminStore = {
+      ...store,
+      addAnswer: (_id, _admin, message) => {
+        written.push(message.id)
+        return Promise.resolve(true)
+      },
+      find: () => Promise.resolve(null)
+    }
+    const desk = new SupportAdminReports(vanishing, { now: () => AT })
+
+    await expect(desk.answer(ADMIN, 'known', { text: 'Hello' })).resolves.toEqual({
+      ok: false,
+      error: ANSWER_FAILURE.NotFound
+    })
+    expect(written[0]).toMatch(/^[0-9a-f-]{36}$/)
+  })
 })

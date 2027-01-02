@@ -212,7 +212,8 @@ describe("the API's board of support (task 18.4)", () => {
 
   it('sets the status: a closed one takes its closing time, which stays while it is closed, and an open one takes none', async () => {
     const id = await report()
-    const set = (status: string) => call(OWNER, 'PUT', `/admin/support/reports/${id}/status`, { status })
+    const set = (status: string): ReturnType<typeof call> =>
+      call(OWNER, 'PUT', `/admin/support/reports/${id}/status`, { status })
 
     const resolved = supportReportSchema.parse((await set('resolved')).body)
     expect(resolved.status).toBe('resolved')

@@ -112,17 +112,18 @@ export class SupportAdminController {
   @Post('incidents/search')
   @Requires(...READS)
   @Header('Cache-Control', 'no-store')
-  async searchIncidents(
+  searchIncidents(
     @Body(new ZodValidationPipe(supportIncidentFilterSchema)) filter: SupportIncidentFilter
-  ): Promise<SupportIncidentList> {
-    const found = await this.incidents.list({ ...filter, limit: SUPPORT_BOARD_LIMIT })
-    return { incidents: found.map((incident) => supportIncidentOf(incident, [])) }
+  ): Answer<SupportIncidentList> {
+    return this.incidents
+      .list({ ...filter, limit: SUPPORT_BOARD_LIMIT })
+      .then((found) => ({ incidents: found.map((incident) => supportIncidentOf(incident, [])) }))
   }
 
   @Get('incidents/:incidentId')
   @Requires(...READS)
   @Header('Cache-Control', 'no-store')
-  incident(@Param('incidentId', ParseUUIDPipe) incidentId: string): Promise<SupportIncident> {
+  incident(@Param('incidentId', ParseUUIDPipe) incidentId: string): Answer<SupportIncident> {
     return this.incidentRead(incidentId)
   }
 
@@ -134,13 +135,14 @@ export class SupportAdminController {
     id: params['incidentId'] ?? null,
     change: body as SetIncidentSeverity
   }))
-  async setSeverity(
+  setSeverity(
     @Param('incidentId', ParseUUIDPipe) incidentId: string,
     @Body(new ZodValidationPipe(setIncidentSeveritySchema)) { severity }: SetIncidentSeverity
-  ): Promise<SupportIncident> {
-    if ((await this.incidents.setSeverity(incidentId, severity)) === null)
-      throw new NotFoundException('No such incident')
-    return this.incidentRead(incidentId)
+  ): Answer<SupportIncident> {
+    return this.incidents.setSeverity(incidentId, severity).then((changed) => {
+      if (changed === null) throw new NotFoundException('No such incident')
+      return this.incidentRead(incidentId)
+    })
   }
 
   @Get('cleanup')
@@ -165,9 +167,10 @@ export class SupportAdminController {
     return this.incidents.setCleanup(body, admin.id)
   }
 
-  private async incidentRead(incidentId: string): Promise<SupportIncident> {
-    const found = await this.incidents.find(incidentId)
-    if (found === null) throw new NotFoundException('No such incident')
-    return supportIncidentOf(found, await this.incidents.reach(incidentId, INCIDENT_REACH_LIMIT))
+  private incidentRead(incidentId: string): Promise<SupportIncident> {
+    return this.incidents.find(incidentId).then((found) => {
+      if (found === null) throw new NotFoundException('No such incident')
+      return this.incidents.reach(incidentId, INCIDENT_REACH_LIMIT).then((reach) => supportIncidentOf(found, reach))
+    })
   }
 }

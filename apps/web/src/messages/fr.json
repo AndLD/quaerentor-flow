@@ -383,6 +383,11 @@
     "promoCodesPage": {
       "title": "Codes promo",
       "lead": "Des remises et des mois gratuits que l’acheteur saisit avant le paiement. Le service garde les codes et leurs utilisations ; la passerelle de paiement ne reçoit qu’une remise à usage unique pour chaque paiement."
+    },
+    "support": "Support",
+    "supportPage": {
+      "title": "Support",
+      "lead": "Les signalements des utilisateurs et les incidents que le service a trouvés lui-même : lisez les conversations, répondez, définissez un statut ou une gravité et choisissez combien de temps les incidents fermés sont conservés."
     }
   },
   "AdminBotsLibrary": {
@@ -3628,7 +3633,11 @@
       "test_payment_end": "Test terminé",
       "test_payment_event": "Événement de test envoyé",
       "test_payment_trial": "Essai de test commencé",
-      "test_payment_customer_page": "Page client de la boutique de test ouverte"
+      "test_payment_customer_page": "Page client de la boutique de test ouverte",
+      "support_answer": "Signalement traité",
+      "support_report_status": "Statut d’un signalement défini",
+      "support_incident_severity": "Gravité d’un incident définie à la main",
+      "support_cleanup": "Nettoyage des incidents fermés réglé"
     }
   },
   "AdminPosts": {
@@ -6544,6 +6553,16 @@
         "name": "Signaler un problème",
         "text": "Écrire au support à propos d’un problème, d’une idée, d’un paiement ou d’une question",
         "words": "support aide problème erreur idée paiement question"
+      },
+      "admin-support": {
+        "name": "Support",
+        "text": "Signalements des utilisateurs et incidents, avec réponses, statuts et gravité",
+        "words": "support signalements incidents aide réponse statut gravité sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Nettoyage des incidents fermés",
+        "text": "Combien de jours un incident fermé est conservé, ou nettoyage désactivé",
+        "words": "incidents nettoyage suppression jours conservation"
       }
     }
   },
@@ -7102,5 +7121,97 @@
       "bot": "Signaler un problème avec ce bot"
     },
     "byEmail": "Vous pouvez aussi écrire à <address></address>. La réponse arrive par e-mail et n’apparaît pas sur cette page."
+  },
+  "AdminSupport": {
+    "back": "Retour au tableau",
+    "statusLabel": "Statut",
+    "kindLabel": "Type",
+    "severityLabel": "Gravité",
+    "anyStatus": "Tout statut",
+    "anyKind": "Tout type",
+    "anySeverity": "Toute gravité",
+    "filter": "Afficher",
+    "filtering": "Affichage…",
+    "reports": {
+      "title": "Signalements",
+      "lead": "Ce que les utilisateurs ont écrit, les derniers modifiés d’abord. Ouvrez un signalement pour lire la conversation et répondre.",
+      "none": "Aucun signalement ne correspond.",
+      "userWroteLast": "Le dernier message est de l’utilisateur",
+      "supportWroteLast": "Le dernier message est du support"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "lead": "Les pannes que le service a trouvées lui-même, les dernières vues d’abord.",
+      "none": "Aucun incident ne correspond.",
+      "counts": "Fois : {count} · Utilisateurs : {users} · Bots : {bots}"
+    },
+    "incidentStatus": {
+      "open": "Ouvert",
+      "closed": "Fermé"
+    },
+    "severity": {
+      "critical": "Critique",
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "source": {
+      "request": "Requête",
+      "run": "Exécution",
+      "stage": "Étape",
+      "job": "Tâche",
+      "empty_runs": "Exécutions vides",
+      "items_drop": "Chute des éléments"
+    },
+    "cleanup": {
+      "title": "Nettoyage des incidents fermés",
+      "lead": "Un incident fermé est supprimé ce nombre de jours après sa fin. Quand le nettoyage est désactivé, tous les incidents sont conservés. Un incident ouvert n’est jamais supprimé.",
+      "on": "Supprimer les incidents fermés",
+      "days": "Jours après la fin",
+      "daysError": "Saisissez un nombre entier de jours entre 1 et 3650.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "stateOn": "Le nettoyage est activé : un incident fermé est supprimé {days} jours après sa fin.",
+      "stateOff": "Le nettoyage est désactivé : tous les incidents sont conservés."
+    },
+    "report": {
+      "account": "Compte",
+      "closedAt": "Fermé {when}",
+      "conversation": "Conversation",
+      "author": {
+        "user": "L’utilisateur",
+        "admin": "Le support"
+      },
+      "statusTitle": "Statut",
+      "statusLead": "Définissez le statut du signalement. L’utilisateur n’en est pas encore informé.",
+      "statusSave": "Enregistrer le statut",
+      "statusSaving": "Enregistrement…",
+      "answerTitle": "Réponse",
+      "answerLead": "L’utilisateur lit la réponse comme celle du support : aucun admin n’est nommé. N’écrivez jamais de clé ni de jeton.",
+      "answerLabel": "Votre réponse",
+      "answerError": "Rédigez la réponse, en {max} caractères au plus.",
+      "answerSend": "Envoyer la réponse",
+      "answerSending": "Envoi…"
+    },
+    "incident": {
+      "byHand": "Défini à la main : les règles n’y touchent plus",
+      "byRules": "Selon les règles",
+      "count": "Nombre de fois",
+      "first": "Vu la première fois",
+      "last": "Vu la dernière fois",
+      "closed": "Fermé",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry n’a aucun événement pour lui.",
+      "sentryOpen": "Chercher l’événement dans Sentry",
+      "severityTitle": "Gravité",
+      "severityLead": "Modifiez la gravité à la main. Les règles n’y touchent plus ensuite.",
+      "severitySave": "Enregistrer la gravité",
+      "severitySaving": "Enregistrement…",
+      "reachTitle": "Utilisateurs et bots touchés",
+      "reachLead": "Les derniers utilisateurs et bots touchés, chacun avec sa dernière fois.",
+      "reachNone": "Aucun utilisateur ni bot n’est nommé.",
+      "noBot": "sans bot"
+    }
   }
 }

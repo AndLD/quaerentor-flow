@@ -1380,7 +1380,7 @@ export const API_ROUTES = {
     path: '/admin/support/reports/search',
     operationId: 'searchSupportReports',
     summary:
-      'The users\' reports for the admins\' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 404 without them',
+      "The users' reports for the admins' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 404 without them",
     body: supportReportFilterSchema,
     response: supportReportListSchema
   },
@@ -1406,7 +1406,7 @@ export const API_ROUTES = {
     path: '/admin/support/reports/{reportId}/status',
     operationId: 'setSupportReportStatus',
     summary:
-      'Sets the status of a report: new, in progress, resolved or won\'t fix (a closed one takes the time of its closing, which the user\'s 14 days count from); support.manage, audited; 404 for no such report',
+      "Sets the status of a report: new, in progress, resolved or won't fix (a closed one takes the time of its closing, which the user's 14 days count from); support.manage, audited; 404 for no such report",
     body: setReportStatusSchema,
     response: supportReportSchema
   },
@@ -1415,7 +1415,7 @@ export const API_ROUTES = {
     path: '/admin/support/incidents/search',
     operationId: 'searchSupportIncidents',
     summary:
-      'The incidents for the admins\' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 404 without them',
+      "The incidents for the admins' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 404 without them",
     body: supportIncidentFilterSchema,
     response: supportIncidentListSchema
   },
@@ -1440,7 +1440,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/admin/support/cleanup',
     operationId: 'getIncidentCleanup',
-    summary: 'The clean-up of the closed incidents: whether it is on, and after how many days of their end; support.view or support.manage',
+    summary:
+      'The clean-up of the closed incidents: whether it is on, and after how many days of their end; support.view or support.manage',
     response: incidentCleanupSchema
   },
   setIncidentCleanup: {

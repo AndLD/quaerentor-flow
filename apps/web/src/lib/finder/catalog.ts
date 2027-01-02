@@ -152,6 +152,8 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/analytics'),
   admin('/audit'),
   admin('/alarm-chat'),
+  admin('/support'),
+  admin('/support', { anchor: 'cleanup', anchorIn: 'components/admin/support/support-cleanup-card.tsx' }),
   ...ALARM_SUBJECTS.map((subject) =>
     admin('/alarm-chat', { anchor: `subject-${subject}`, anchorIn: 'components/admin/alarm-chat-panel.tsx' })
   )
