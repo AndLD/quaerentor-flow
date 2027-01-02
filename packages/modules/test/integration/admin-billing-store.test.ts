@@ -217,6 +217,21 @@ describe('the admins’ reading of the billing in the store (task 17.8)', () => 
     expect((await ids({ mode: 'live', user: ann.toUpperCase() })).length).toBeGreaterThan(5)
     expect(await ids({ mode: 'test', user: bob })).toEqual(['sub_bob'])
   })
+
+  it('takes a period, and the place to start after, of the store itself (the page asks for fifty at a time)', async () => {
+    const store = new PrismaAdminBillingStore(database)
+    const all = await store.search({ mode: 'live' }, 100)
+    const [first, ...rest] = all
+    expect(first).toBeDefined()
+
+    const later = await store.search(
+      { mode: 'live', period: 'month', after: { startedAt: first?.startedAt ?? started, id: first?.id ?? '' } },
+      100
+    )
+
+    expect(later.map(({ id }) => id)).toEqual(rest.map(({ id }) => id))
+    expect(await store.search({ mode: 'live', period: 'year' }, 100)).toEqual([])
+  })
 })
 
 describe('the payments the admins read, and the totals of the live mode (task 17.8)', () => {
@@ -374,6 +389,20 @@ describe('the payments the admins read, and the totals of the live mode (task 17
 
     expect(seen.slice(0, 3)).toEqual([...ids].reverse())
     expect(new Set(seen).size).toBe(seen.length)
+  })
+
+  it('takes the place to start after of the store itself, for the payments', async () => {
+    const store = new PrismaAdminBillingStore(database)
+    const all = await store.searchPayments({ mode: 'live' }, 100)
+    const [first, ...rest] = all
+    expect(first).toBeDefined()
+
+    const later = await store.searchPayments(
+      { mode: 'live', after: { at: first?.occurredAt ?? at(0), id: first?.id ?? '' } },
+      100
+    )
+
+    expect(later.map(({ id }) => id)).toEqual(rest.map(({ id }) => id))
   })
 
   it('counts each total of the live mode only: ending, yearly, failed, test and a plan given or a trial among the subscriptions', async () => {

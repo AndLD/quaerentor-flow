@@ -37,11 +37,13 @@ export async function discountsOf(
     }
   })
   if (uses.length === 0) return found
+  // The query asked for the uses of these subscriptions alone, so each use names one of them
   const mine = new Map(subscriptions.map((each) => [each.id, each]))
+  const used = new Set(uses.map(({ subscriptionId }) => subscriptionId))
   const payments = await client.billingPayment.findMany({
     where: {
       gatewaySubscriptionId: {
-        in: uses.flatMap(({ subscriptionId }) => mine.get(subscriptionId ?? '')?.gatewaySubscriptionId ?? [])
+        in: subscriptions.filter(({ id }) => used.has(id)).map(({ gatewaySubscriptionId }) => gatewaySubscriptionId)
       },
       result: PAYMENT_RESULT.Paid,
       reason: { in: COUNTED }
@@ -49,8 +51,7 @@ export async function discountsOf(
     select: { gateway: true, gatewaySubscriptionId: true, mode: true, occurredAt: true }
   })
   for (const use of uses) {
-    const subscription = mine.get(use.subscriptionId ?? '')
-    if (subscription === undefined) continue
+    const subscription = mine.get(use.subscriptionId as string) as DiscountedSubscription
     const paidSince = payments.filter(
       (each) =>
         each.gateway === subscription.gateway &&

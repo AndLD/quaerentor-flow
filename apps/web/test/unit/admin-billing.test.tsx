@@ -476,6 +476,19 @@ describe('the list of the payments (task 17.8)', () => {
     expect(screen.getByTestId('billing-mode-note')).toHaveTextContent('with no real money')
   })
 
+  it('refuses a user that is too short in the list of the payments, as in the list of the subscriptions, and asks for nothing', async () => {
+    const asked = stubApi({ [PAYMENTS]: () => json({ payments: [], next: null }) })
+    await render()
+    fireEvent.click(screen.getByRole('button', { name: 'Payments' }))
+    await screen.findByText('No payment matches.')
+
+    fireEvent.change(screen.getByLabelText('User'), { target: { value: 'an' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(await screen.findByText(/Write the user’s id, or at least 3 letters/)).toBeInTheDocument()
+    expect(asked).toHaveLength(1)
+  })
+
   it('shows older ones of the same search, and starts with the user the page was opened for', async () => {
     const next = { at: '2027-01-20T10:00:00.000Z', id: payment(1).id }
     const answers = [json({ payments: [payment(1)], next }), json({ payments: [payment(5)], next: null })]

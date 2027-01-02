@@ -10,7 +10,7 @@ import {
   paymentSearchSchema
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useRef, useState } from 'react'
+import { type JSX, useEffect, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
 import { SearchButton } from '@/components/account/search-button'
@@ -56,7 +56,10 @@ export function BillingPayments({ user: ofUser, timeZone }: { user: string | nul
     schema: paymentSearchSchema,
     send: (body) => api.POST('/admin/billing/payments/search', { body }),
     onSuccess: (_body, answer) => {
-      setList((current) => ({ payments: [...(current?.payments ?? []), ...answer.payments], next: answer.next }))
+      setList((current) => ({
+        payments: [...(current as PaymentList).payments, ...answer.payments],
+        next: answer.next
+      }))
     }
   })
   const body = (mode: PaymentSearch['mode']): unknown => {
@@ -70,10 +73,7 @@ export function BillingPayments({ user: ofUser, timeZone }: { user: string | nul
     }
   }
   // The first page is asked for when the list is first shown: the totals and the subscriptions come with the page
-  const started = useRef(false)
   useEffect(() => {
-    if (started.current) return
-    started.current = true
     void found.run(body(asked.mode))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the first page is asked for once
   }, [])

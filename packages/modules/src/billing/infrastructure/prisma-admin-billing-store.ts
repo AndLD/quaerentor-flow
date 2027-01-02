@@ -61,11 +61,9 @@ const discountedOf = (row: SubscriptionWithNames): DiscountedSubscription => ({
 const userWhere = (user: UserFilter): Prisma.SubscriptionWhereInput['user'] =>
   'id' in user ? { id: user.id } : { email: { contains: lettersOf(user.email), mode: 'insensitive' } }
 
-/** The subscription that an event's JSON names, by the gateway's id of it. */
-const subscriptionIdOf = (event: Prisma.JsonValue): string => {
-  const told = (event as { subscription?: { subscriptionId?: unknown } | null } | null)?.subscription
-  return typeof told?.subscriptionId === 'string' ? told.subscriptionId : ''
-}
+/** The subscription that an event's JSON names, by the gateway's id of it: the events read are those that name one. */
+const subscriptionIdOf = (event: Prisma.JsonValue): string =>
+  (event as { subscription: { subscriptionId: string } }).subscription.subscriptionId
 
 /**
  * A part of an email as a pattern of `ILIKE` that means just those letters: the database's `contains` takes `%` and `_` for wildcards, so that a
