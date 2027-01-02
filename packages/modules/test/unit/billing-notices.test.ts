@@ -147,6 +147,18 @@ describe('the notices of the events, once each (task 17.8)', () => {
     expect(told.kinds()).toEqual([NOTIFICATION_KIND.PaymentFailed, NOTIFICATION_KIND.PlanRenewed])
   })
 
+  it('tells nobody of a test payment: the test store is given no notifier, through a failed renewal, a renewal and an end (task 17.15)', async () => {
+    const { fake, told, deliver, buy, store } = setup({ mode: 'test', telling: false })
+    const id = await buy()
+
+    await deliver(fake.happen(id, GATEWAY_EVENT.PaymentFailed))
+    await deliver(fake.happen(id, GATEWAY_EVENT.Paid))
+    await deliver(fake.happen(id, GATEWAY_EVENT.Ended))
+
+    expect(told.notices).toEqual([])
+    expect(store.payments.map(({ mode }) => mode)).toEqual(['test', 'test', 'test'])
+  })
+
   it('names the code of the discount a renewal was taken under (task 17.5), and none when the subscription runs under none', async () => {
     const { fake, store, told, deliver, buy } = setup()
     const id = await buy()

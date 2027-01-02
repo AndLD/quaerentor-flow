@@ -11,7 +11,7 @@ import {
   userBillingSchema
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
-import { CreemGateway } from '@quaerentor/modules/billing'
+import { CreemGateway, NoPaymentGateway } from '@quaerentor/modules/billing'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
@@ -35,7 +35,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   let drop: () => Promise<void>
   const cognito = new CognitoStub()
   const queue = new InMemoryJobQueue()
-  const creem = new CreemStub(SECRET)
+  const creem = new CreemStub(SECRET, undefined, 'live')
   let OWNER: SignedInUser
   let VIEWER: SignedInUser
   let SELLER: SignedInUser
@@ -103,12 +103,17 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     drop = test.drop
     await cognito.start()
     const gateway = new CreemGateway(
-      { environment: PAYMENT_MODE.Test, apiKey: API_KEY, webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+      { environment: PAYMENT_MODE.Live, apiKey: API_KEY, webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
       creem.send
     )
     app = await createApp(
       { logger: false },
-      testServices({ database, identity: stubIdentity(cognito), queue, gateway })
+      testServices({
+        database,
+        identity: stubIdentity(cognito),
+        queue,
+        gateways: { live: gateway, test: new NoPaymentGateway() }
+      })
     )
     await app.listen(0)
     url = await app.getUrl()
@@ -167,7 +172,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   })
 
   it('lets only billing.view read the page: not a seller, not a user, not a visitor', async () => {
-    const search = { mode: 'test' }
+    const search = { mode: 'live' }
     for (const [path, method, body] of [
       ['/admin/billing/payments/search', 'POST', search],
       ['/admin/billing/totals', 'GET', undefined]
@@ -188,13 +193,13 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   })
 
   it('lists the subscriptions of one mode at a time, by state and by a part of the email', async () => {
-    const test = billingListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test' })).body)
     const live = billingListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'live' })).body)
+    const test = billingListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test' })).body)
 
-    expect(test.subscriptions).toMatchObject([
+    expect(live.subscriptions).toMatchObject([
       {
         user: { id: ANN.id, email: 'ann@example.com' },
-        mode: 'test',
+        mode: 'live',
         planId: 'plus',
         period: 'month',
         state: 'ended',
@@ -202,12 +207,13 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
         price: { currency: 'USD' }
       }
     ])
-    expect(live.subscriptions).toEqual([])
+    // The test store's are apart: nothing of the live one is among them
+    expect(test.subscriptions).toEqual([])
     for (const [search, count] of [
-      [{ mode: 'test', state: 'ended' }, 1],
-      [{ mode: 'test', state: 'active' }, 0],
-      [{ mode: 'test', user: 'ANN@exam' }, 1],
-      [{ mode: 'test', user: 'bob@' }, 0]
+      [{ mode: 'live', state: 'ended' }, 1],
+      [{ mode: 'live', state: 'active' }, 0],
+      [{ mode: 'live', user: 'ANN@exam' }, 1],
+      [{ mode: 'live', user: 'bob@' }, 0]
     ] as const) {
       const answer = billingListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/search', search)).body)
       expect(answer.subscriptions).toHaveLength(count)
@@ -216,7 +222,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
 
   it('lists the payments once each, at what the gateway charged, and says when it does not know', async () => {
     const list = paymentListSchema.parse(
-      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test' })).body
+      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'live' })).body
     )
 
     // Newest first: the failed try after the renewal, the renewal, the second failed try, the first, and the payment of the checkout
@@ -228,11 +234,11 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
       ['paid', 'first', { amountCents: 300, currency: 'USD' }]
     ])
     expect(
-      list.payments.every(({ user, planId, mode }) => user?.id === ANN.id && planId === 'plus' && mode === 'test')
+      list.payments.every(({ user, planId, mode }) => user?.id === ANN.id && planId === 'plus' && mode === 'live')
     ).toBe(true)
     expect(list.next).toBeNull()
     const failed = paymentListSchema.parse(
-      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test', result: 'failed', user: ANN.id }))
+      (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'live', result: 'failed', user: ANN.id }))
         .body
     )
     expect(failed.payments).toHaveLength(3)
@@ -240,7 +246,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     const none = paymentListSchema.parse(
       (
         await call(VIEWER, 'POST', '/admin/billing/payments/search', {
-          mode: 'test',
+          mode: 'live',
           from: '2000-01-01',
           to: '2000-01-02'
         })
@@ -249,11 +255,11 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     expect(none.payments).toEqual([])
     expect(
       paymentListSchema.parse(
-        (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test', from: today, to: today })).body
+        (await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'live', from: today, to: today })).body
       ).payments
     ).toHaveLength(5)
     expect(
-      paymentListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'live' })).body)
+      paymentListSchema.parse((await call(VIEWER, 'POST', '/admin/billing/payments/search', { mode: 'test' })).body)
         .payments
     ).toEqual([])
   })
@@ -268,8 +274,8 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
 
   it('refuses a search that would list everyone: a mode is named, and a few letters of an email at least', async () => {
     expect((await call(VIEWER, 'POST', '/admin/billing/search', {})).status).toBe(400)
-    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test', user: 'a' })).status).toBe(400)
-    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test', card: '4242' })).status).toBe(400)
+    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'live', user: 'a' })).status).toBe(400)
+    expect((await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'live', card: '4242' })).status).toBe(400)
   })
 
   it('shows a user’s billing with the events of the gateway and what became of each, and no secret', async () => {
@@ -279,7 +285,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
     expect(billing).toMatchObject({ user: { id: ANN.id, email: 'ann@example.com' }, plan: 'free' })
     expect(billing.subscriptions).toHaveLength(1)
     expect(billing.events.map(({ kind }) => kind)).toEqual(expect.arrayContaining(['paid', 'paymentFailed', 'ended']))
-    expect(billing.events.every(({ mode, outcome }) => mode === 'test' && outcome !== null)).toBe(true)
+    expect(billing.events.every(({ mode, outcome }) => mode === 'live' && outcome !== null)).toBe(true)
     expect(billing.events.every(({ gatewaySubscriptionId }) => gatewaySubscriptionId === subscriptionId)).toBe(true)
     // The newest first
     const times = billing.events.map(({ occurredAt }) => Date.parse(occurredAt))
@@ -299,7 +305,7 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   it('does not change a thing by being read', async () => {
     const before = await database.subscription.count()
 
-    await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'test' })
+    await call(VIEWER, 'POST', '/admin/billing/search', { mode: 'live' })
     await call(VIEWER, 'GET', `/admin/users/${ANN.id}/billing`)
 
     expect(await database.subscription.count()).toBe(before)

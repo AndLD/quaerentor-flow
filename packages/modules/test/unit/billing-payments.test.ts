@@ -41,6 +41,7 @@ const event = (rest: Partial<GatewayEvent> = {}): GatewayEvent => ({
     state: 'active',
     periodEnd: null,
     checkoutId: null,
+    testOffer: null,
     mode: 'test'
   },
   payment: { amountCents: 300, currency: 'USD', transactionId: 'tran_1' },

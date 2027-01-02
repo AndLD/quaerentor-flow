@@ -1,6 +1,6 @@
-import { BUYING, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
+import { BUYING, PAYMENT_MODE, type PaymentMode, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
 import type { Notice } from '@quaerentor/kernel'
-import { BillingNotices } from '../../src/billing/application/billing-notices.js'
+import { BillingNotices, NO_NOTICES } from '../../src/billing/application/billing-notices.js'
 import type { EventOutcome } from '../../src/billing/application/billing-store.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
@@ -34,7 +34,7 @@ export class Told {
   }
 }
 
-export function setup(): {
+export function setup(options: { mode?: PaymentMode; telling?: boolean } = {}): {
   subscriptions: Subscriptions
   store: MemoryBilling
   fake: FakePaymentGateway
@@ -59,9 +59,15 @@ export function setup(): {
       ),
     priceById: (id: string) => catalog.priceById(id)
   }
-  const fake = new FakePaymentGateway(clock, 'secret')
+  const mode = options.mode ?? PAYMENT_MODE.Live
+  const fake = new FakePaymentGateway(clock, 'secret', mode)
   for (const price of catalog.prices) fake.sell(price, price.amountCents)
-  const buying = new BuyingSwitch(store, { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) }, clock)
+  const buying = new BuyingSwitch(
+    store,
+    { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) },
+    clock,
+    true
+  )
   const told = new Told()
   const warnings: string[] = []
   let ids = 0
@@ -70,12 +76,15 @@ export function setup(): {
     fake,
     prices,
     buying,
-    { returnUrl: 'https://quaerentor.test/plans?checkout=done' },
+    { mode, returnUrl: 'https://quaerentor.test/plans?checkout=done' },
     clock,
     () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
     { warn: (message) => void warnings.push(message) },
     null,
-    new BillingNotices(told, { warn: (message) => void warnings.push(message) })
+    // The live store tells the users; the test store is given no notifier and tells nobody
+    options.telling === false
+      ? NO_NOTICES
+      : new BillingNotices(told, { warn: (message) => void warnings.push(message) })
   )
   const deliver = async (delivery: FakeDelivery): Promise<EventOutcome | null> =>
     subscriptions.handle(await subscriptions.receive(delivery.body, delivery.headers))

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { PAYMENT_MODE } from '@quaerentor/contracts'
 import { readFileSync } from 'node:fs'
 import { AdminBilling } from '../../src/billing/application/admin-billing.js'
 import { PrismaBillingStore } from '../../src/billing/infrastructure/prisma-billing-store.js'
@@ -280,7 +281,7 @@ describe('the payments the admins read, and the totals of the live mode (task 17
     drop = test.drop
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
-    store = new PrismaBillingStore(database)
+    store = new PrismaBillingStore(database, { gateway: 'creem', mode: PAYMENT_MODE.Live })
     billing = new AdminBilling(new PrismaAdminBillingStore(database))
     for (const [id, email, plan] of [
       [ann, 'ann@example.com', 'plus'],
@@ -464,6 +465,57 @@ describe('the payments the admins read, and the totals of the live mode (task 17
     expect(await mine()).toEqual({ discount: null, next: 300 })
     expect(await income()).toBe(before)
     expect(await codeOf()).toBeNull()
+  })
+
+  it('leaves a test payment out of every live view: the discount of a test subscription, the live income, the live lists, the live payments', async () => {
+    const before = { totals: await billing.totals(), live: await billing.search({ mode: 'live', user: bob }) }
+    await hold(bob, 'test', 'test_bob_promo', 'active', 'month', priceId)
+    const { id: subscriptionId } = await database.subscription.findUniqueOrThrow({
+      where: { gateway_gatewaySubscriptionId: { gateway: 'creem', gatewaySubscriptionId: 'test_bob_promo' } }
+    })
+    const code = await database.promoCode.create({
+      data: { id: randomUUID(), code: 'ONLYTEST', kind: 'percent', value: 50, span: 'forever', createdAt: at(-60) }
+    })
+    await database.promoUse.create({
+      data: {
+        id: randomUUID(),
+        codeId: code.id,
+        userId: bob,
+        state: 'used',
+        reservedUntil: at(-10),
+        subscriptionId,
+        mode: 'test',
+        createdAt: at(-20),
+        usedAt: at(0)
+      }
+    })
+    await keep(
+      payment({
+        gatewaySubscriptionId: 'test_bob_promo',
+        userId: bob,
+        mode: 'test',
+        amountCents: 150,
+        occurredAt: at(9)
+      })
+    )
+
+    expect(await billing.totals()).toEqual(before.totals)
+    expect(await billing.search({ mode: 'live', user: bob })).toEqual(before.live)
+    const livePayments = await billing.searchPayments({ mode: 'live', user: bob })
+    expect(livePayments.payments.map(({ gatewaySubscriptionId }) => gatewaySubscriptionId)).not.toContain(
+      'test_bob_promo'
+    )
+    // Apart, in its own mode, the test one is there with its discount
+    const test = await billing.search({ mode: 'test', user: bob })
+    expect(
+      test.subscriptions.find(({ gatewaySubscriptionId }) => gatewaySubscriptionId === 'test_bob_promo')?.discount
+    ).toMatchObject({
+      code: 'ONLYTEST',
+      paymentsLeft: null
+    })
+    expect(
+      (await billing.searchPayments({ mode: 'test', user: bob })).payments.map(({ amount }) => amount?.amountCents)
+    ).toContain(150)
   })
 
   it('lists no discount for a subscription whose checkout used no code, or a code that has not been confirmed', async () => {
