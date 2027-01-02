@@ -470,3 +470,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 06:41 — decision D0: 18.2 is built and waits for a turn
 - **18.2** (#962): the form, the page "My reports", the pictures, the limits, the export and the erasure; one review by Opus without a blocker, its findings mended. Its own addition: at most 30 messages a day for one user. Left for its turn: the end-to-end spec and the pass at 360 px, which never ran
 - **The turns** are 18.7's (its push runs) and I-253's (its end-to-end specs) · **Gate:** 5-hour 75% (new at 10:10), weekly 80%; the stop is at 95% and 98% · **Decided by:** orchestrator
+
+### 2027-01-02 06:51 — decision D0: 18.3 is built and waits for 18.7
+- **18.3** (#963): incidents from five sources through the queue `support`, grouped, with a severity, closed, opened again and cleaned up; a user's own key, quota or channel makes none; no migration. One review by Opus without a blocker; of its points, "the service is down" had never fired and a bot of somebody else could raise a severity, both mended
+- **It pushes after 18.7** (#961), whose event id of Sentry it still takes in; 18.2 goes before it · **Gate:** 5-hour 83% (new at 10:10), weekly 81% · **Decided by:** orchestrator
