@@ -126,6 +126,7 @@ describe('parseArguments', () => {
         file: 'x.env',
         repo: 'o/r',
         excluded: new Set(['A', 'B']),
+        only: null,
         create: true,
         prune: true,
         dryRun: true
@@ -145,6 +146,49 @@ describe('parseArguments', () => {
     assert.throws(() => parseArguments(['production', '--file']), SyncError)
     assert.throws(() => parseArguments(['production', '--repo', '--prune']), SyncError)
     assert.throws(() => parseArguments(['production', '--force']), SyncError)
+  })
+})
+
+describe('--only', () => {
+  it('reads the names, and refuses none and the use with --prune', () => {
+    assert.deepEqual(parseArguments(['production', '--only', 'A, B,,C']).only, new Set(['A', 'B', 'C']))
+    assert.throws(() => parseArguments(['production', '--only', ',']), /at least one name/)
+    assert.throws(() => parseArguments(['production', '--only', 'A', '--prune']), /not used with --only/)
+  })
+
+  it('sends the chosen names alone and says what it left out, by name', () => {
+    const { send, skipped } = planSync(
+      new Map([
+        ['CREEM_TEST_API_KEY', 'creem_test_k'],
+        ['SUPPORT_URL', 'https://example.com/donate'],
+        ['SEARCH_INDEXING', 'on']
+      ]),
+      new Set(['CREEM_TEST_API_KEY', 'SUPPORT_URL', 'SEARCH_INDEXING']),
+      new Set(),
+      '.env.example',
+      new Set(['CREEM_TEST_API_KEY'])
+    )
+
+    assert.deepEqual(send, [{ name: 'CREEM_TEST_API_KEY', kind: 'secret', value: 'creem_test_k' }])
+    assert.deepEqual(skipped, [
+      { name: 'SUPPORT_URL', reason: 'not chosen by --only' },
+      { name: 'SEARCH_INDEXING', reason: 'not chosen by --only' }
+    ])
+  })
+
+  it('touches in GitHub nothing but the chosen names', () => {
+    const { code, calls, output } = run(
+      'PUBLISHER_BOT_TOKEN=123:secret-token\nTELEGRAM_CHANNELS=-100123/42\nMONGODB_URI=mongodb://u:pw@h/db\n',
+      ['production', '--only', 'MONGODB_URI', '--repo', 'o/r']
+    )
+
+    assert.equal(code, 0)
+    assert.deepEqual(
+      calls.filter(({ args }) => args[1] === 'set').map(({ args }) => args[2]),
+      ['MONGODB_URI']
+    )
+    assert.match(output, /skip PUBLISHER_BOT_TOKEN: not chosen by --only/)
+    assert.ok(!output.includes('secret-token'))
   })
 })
 
