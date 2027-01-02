@@ -79,3 +79,9 @@ export interface ServiceBotSettings {
 
 /** What keeps the bots that the service's bot manages (21.10): a runner that has none keeps no token. */
 export const MANAGED_BOT_LISTENER = Symbol('ManagedBotListener')
+
+/**
+ * The process's `IncidentReporter` (record 0010): the composition root gives the adapter of the module `support`; a module that takes it
+ * optionally reports nowhere without it.
+ */
+export const INCIDENT_REPORTER = Symbol('IncidentReporter')

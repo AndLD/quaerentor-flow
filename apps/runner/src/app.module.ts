@@ -28,6 +28,7 @@ import { TelegramBotsRunnerModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasRunnerModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeRunnerModule, TopicGateModule } from '@quaerentor/modules/test-mode'
 import { ServiceWatchModule } from '@quaerentor/modules/service-watch'
+import { incidentReporterProvider } from '@quaerentor/modules/support'
 import type { RunnerServices } from './services.js'
 
 /** The runner's composition: the modules whose queue consumers are the stages of a run (record 0002). */
@@ -68,7 +69,9 @@ export class AppModule {
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: SERVICE_BOT_SETTINGS, useValue: serviceBot },
       { provide: TELEGRAM_TIMEOUT_MS, useValue: telegramTimeoutMs },
-      { provide: REDIS_URL, useValue: redisUrl }
+      { provide: REDIS_URL, useValue: redisUrl },
+      // The reporter of incidents (task 18.3): the runs and stages tell of their failures by it, and of the dead letters of this runner's queues
+      incidentReporterProvider
     ]
     return {
       module: AppModule,

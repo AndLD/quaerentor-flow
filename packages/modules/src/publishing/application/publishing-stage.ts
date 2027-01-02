@@ -14,6 +14,7 @@ import {
   type Logger,
   NOTIFICATION_KIND,
   type Notifier,
+  ownFaultOf,
   describeError,
   PassingFailure,
   type ReaderFeed,
@@ -26,7 +27,15 @@ import {
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
-import { BrokenRuns, readersGetPost, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
+import {
+  BrokenRuns,
+  readersGetPost,
+  type RunFailureCause,
+  type Runs,
+  STAGE_RETRY,
+  stageFailureOf,
+  type StoredRun
+} from '../../runs/index.js'
 import type { PostRewriter, WrittenPost, Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
@@ -65,6 +74,9 @@ import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-p
 import { ReaderDelivery } from './reader-delivery.js'
 import type { SnapshotFollower } from '../../bot-versions/index.js'
 import type { RunEraser } from './run-eraser.js'
+
+/** A channel that refused the bot, its token or its rights, or put it out, is the user's own setup and no incident (task 18.3). */
+export const publishingFailureOf = (error: unknown): RunFailureCause => stageFailureOf(error, ownFaultOf(error))
 
 /** The token of `PublishingStage` among the providers. */
 export const PUBLISHING_STAGE = Symbol('PublishingStage')
@@ -185,7 +197,9 @@ export class PublishingStage {
       await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : RUN_STATE.NotDelivered)
     } catch (error) {
       if (error instanceof PassingFailure) throw error
-      if (!rest) return this.runs.fail(runId, STAGE.Publishing, describeError(error))
+      if (!rest) {
+        return this.runs.fail(runId, STAGE.Publishing, describeError(error), undefined, publishingFailureOf(error))
+      }
       // The post is out: the run stays published, and its user may still send the rest
       this.log.error({ runId, error: describeError(error) }, 'the rest of a post was not sent')
       await this.tellPartly(run)

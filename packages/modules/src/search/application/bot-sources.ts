@@ -5,7 +5,7 @@ import {
   WIDER_SOURCE_ID,
   withSearchBudgetOf
 } from '@quaerentor/contracts'
-import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
+import { type Logger, OWN_FAULT, type OwnFault, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
 import { feedSourceIdOf, foundFeedsSourceOf, SourceKind, type SourceSettings } from '../domain/source-settings.js'
@@ -21,6 +21,8 @@ export interface SourcesOfRun {
   readonly key: string | null
   /** A failure's reason with whose key failed, when it was a bot's own key of Tavily (I-188); any other reason stays as it is. */
   readonly named: (reason: string, sourceId?: string) => string
+  /** What the provider found of the user's own key of Tavily in this run, when it refused it (task 18.3). */
+  readonly fault: () => OwnFault | undefined
 }
 
 /** The bot a run is of, and its user. */
@@ -86,7 +88,7 @@ export class BotSources {
     if (enabled.some((source) => source.kind === SourceKind.Tavily)) {
       opened = await this.keys.open(bot, API_KEY_PROVIDER.Tavily)
       if (opened === null && bot.trigger !== RUN_TRIGGER.Test)
-        throw new SearchFailed("the bot's user has no key of Tavily")
+        throw new SearchFailed("the bot's user has no key of Tavily", undefined, OWN_FAULT.NoKey)
       if (opened === null) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)
     }
     const key = opened?.key ?? null
@@ -122,7 +124,8 @@ export class BotSources {
       named: (reason, sourceId) =>
         opened?.named !== undefined && (sourceId === undefined || tavilySources.has(sourceId))
           ? opened.named(reason)
-          : reason
+          : reason,
+      fault: () => opened?.fault?.()
     }
   }
 
