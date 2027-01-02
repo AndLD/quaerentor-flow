@@ -32,7 +32,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   proxies: PROXIES_IN_FRONT,
   addressLimit: new AddressLimit(systemClock),
   alarms: { send: () => Promise.resolve() },
-  emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
+  emails: { provider: 'none', delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',
   emailEventsSecret: '',
   emailEventsTopic: '',

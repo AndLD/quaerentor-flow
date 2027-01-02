@@ -229,6 +229,8 @@ model LegalVersion {
   /// The admin who published it; none once their account is gone
   publishedBy   String?  @map("published_by") @db.Uuid
   admin         User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+  /// The box "Also by email" of the form that published it (I-253): true sends the emails of its publication and its cancellation, false sends none, null follows the switch
+  emailChoice   Boolean? @map("email_choice")
 
   @@unique([document, version])
   @@index([document, effectiveAt])

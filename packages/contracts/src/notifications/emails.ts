@@ -10,7 +10,9 @@ export const EMAIL_TEMPLATE = { Approval: 'approval' } as const
 export const emailJobSchema = z.object({
   userId: z.uuid(),
   template: z.union([z.enum(NOTIFICATION_KIND), z.enum(EMAIL_TEMPLATE)]),
-  params: z.record(z.string(), z.union([z.string(), z.number()])).default({})
+  params: z.record(z.string(), z.union([z.string(), z.number()])).default({}),
+  /** What the sending chose of its email (the box "Also by email", I-253): true sends it whatever the switch of its group says, false sends none; none follows the switch. */
+  byEmail: z.boolean().optional()
 })
 export type EmailJob = z.infer<typeof emailJobSchema>
 

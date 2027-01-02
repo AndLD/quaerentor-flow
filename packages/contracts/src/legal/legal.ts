@@ -96,7 +96,9 @@ export const legalPageSchema = z.object({
 export const publishLegalSchema = z.strictObject({
   texts: legalTextsSchema,
   summary: legalSummarySchema,
-  effectiveAt: z.iso.datetime().optional()
+  effectiveAt: z.iso.datetime().optional(),
+  /** The box "Also by email" (I-253): none follows the switch of the emails to every user; the choice holds for the cancellation of the version too. */
+  alsoByEmail: z.boolean().optional()
 })
 
 export const legalPublishedSchema = z.object({

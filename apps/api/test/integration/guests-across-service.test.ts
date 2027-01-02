@@ -55,7 +55,7 @@ describe('sharing through the rest of the service, through the API (task 22.5)',
   let bot: Bot
   const cognito = new CognitoStub()
   const queue = new InMemoryJobQueue()
-  const sender = { delivers: false, send: () => Promise.resolve({ messageId: 'm' }) }
+  const sender = { provider: 'ses', delivers: false, send: () => Promise.resolve({ messageId: 'm' }) }
 
   async function call(
     user: SignedInUser | null,

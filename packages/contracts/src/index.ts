@@ -200,6 +200,45 @@ export {
   type SharedBot
 } from './bots/bot-invitation.js'
 export {
+  EMAIL_KIND_GROUP,
+  EMAIL_KIND_GROUP_OF,
+  EMAIL_KINDS,
+  EMAIL_SWITCH_DEFAULT,
+  EMAIL_SWITCH_GROUP,
+  emailKindGroupOf,
+  emailKindGroupSchema,
+  emailKindsOf,
+  emailSwitchGroupSchema,
+  OTHER_EMAIL_KIND,
+  type EmailKind,
+  type EmailKindGroup,
+  type EmailSwitchGroup
+} from './notifications/email-kinds.js'
+export {
+  EMAILS_CONFIRM_ABOVE,
+  EMAILS_PRICE_PER_1000_DEFAULT,
+  EMAILS_PRICE_PER_1000_MAX,
+  EMAILS_WARN_AT_DEFAULT,
+  EMAILS_WARN_AT_MAX,
+  emailCountSchema,
+  emailKindsSchema,
+  emailSendingSchema,
+  emailSettingsSchema,
+  emailSwitchSchema,
+  setEmailSettingsSchema,
+  setEmailSwitchSchema,
+  type EmailCount,
+  type EmailCountKind,
+  type EmailCountMonth,
+  type EmailKindGroupState,
+  type EmailKinds,
+  type EmailSending,
+  type EmailSettings,
+  type EmailSwitch,
+  type SetEmailSettings,
+  type SetEmailSwitch
+} from './notifications/emails-admin.js'
+export {
   EMAIL_RETRY,
   EMAIL_STATUS,
   EMAIL_TEMPLATE,

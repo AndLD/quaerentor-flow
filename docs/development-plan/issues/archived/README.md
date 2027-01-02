@@ -238,4 +238,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-248](./I-248.md) | The page of a run opens when a part of what it went without is missing from the answer | Unclassified | 1 | — |
 | [I-249](./I-249.md) | A stop of the service closes the workers of its queues, so that a run at work is taken up at once and is not lost by a second stop | Unclassified | 3 | — |
 | [I-250](./I-250.md) | The tests that fail now and then by chance hold every time | Unclassified | 3 | — |
+| [I-253](./I-253.md) | An admin chooses which emails the service sends, those to every user above all, and sees how many went out this month | Unclassified | 5 | — |
 <!-- issue-queue:end -->

@@ -1,6 +1,11 @@
 'use client'
 
-import { MAINTENANCE_STATUS, type MaintenanceState, startMaintenanceSchema } from '@quaerentor/contracts'
+import {
+  type EmailSending,
+  MAINTENANCE_STATUS,
+  type MaintenanceState,
+  startMaintenanceSchema
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
@@ -13,6 +18,7 @@ import { Modal, ModalCancel } from '@/components/ui/modal'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
+import { EmailAlsoBox, emailBoxBody, emailBoxReady, initialEmailBox } from './email-also-box'
 import { zonedInputToIso } from '@/lib/time/zoned-input'
 
 const NOTHING = z.object({})
@@ -20,7 +26,16 @@ const NOTHING = z.object({})
 const MODE = { AtOnce: 'once', AtTime: 'time' } as const
 
 /** The maintenance mode (task 14.6): where it is, the form that starts or announces one, and the end or the cancellation of the one there is. */
-export function MaintenancePanel({ initial, timeZone }: { initial: MaintenanceState; timeZone: string }): JSX.Element {
+export function MaintenancePanel({
+  initial,
+  timeZone,
+  sending = null
+}: {
+  initial: MaintenanceState
+  timeZone: string
+  /** What the box "Also by email" shows (I-253). */
+  sending?: EmailSending | null
+}): JSX.Element {
   const t = useTranslations('AdminMaintenance')
   const { time } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
@@ -30,6 +45,7 @@ export function MaintenancePanel({ initial, timeZone }: { initial: MaintenanceSt
   const [startsAt, setStartsAt] = useState('')
   const [expectedEnd, setExpectedEnd] = useState('')
   const [unreadable, setUnreadable] = useState<readonly string[]>([])
+  const [box, setBox] = useState(() => initialEmailBox(sending))
   const start = useApiForm({
     schema: startMaintenanceSchema,
     send: (body) => api.PUT('/admin/maintenance', { body }),
@@ -58,7 +74,7 @@ export function MaintenancePanel({ initial, timeZone }: { initial: MaintenanceSt
       ...(expectedEnd !== '' && finish === null ? ['expectedEnd'] : [])
     ]
     setUnreadable(wrong)
-    return wrong.length > 0 ? null : { startsAt: start, expectedEnd: finish }
+    return wrong.length > 0 ? null : { startsAt: start, expectedEnd: finish, ...emailBoxBody(sending, box) }
   }
 
   return (
@@ -155,8 +171,9 @@ export function MaintenancePanel({ initial, timeZone }: { initial: MaintenanceSt
                 setExpectedEnd(event.target.value)
               }}
             />
+            <EmailAlsoBox sending={sending} box={box} disabled={start.pending} onChange={setBox} />
             <FormFailure failure={asking === 'start' ? null : start.failure} />
-            <Button type="submit" className="w-fit" disabled={start.pending}>
+            <Button type="submit" className="w-fit" disabled={start.pending || !emailBoxReady(sending, box)}>
               <PendingLabel
                 pending={start.pending}
                 label={mode === MODE.AtOnce ? t('start') : t('announce')}

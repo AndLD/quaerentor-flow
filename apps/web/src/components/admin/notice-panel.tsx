@@ -3,6 +3,7 @@
 import {
   ASKED_SITE_LANGUAGES,
   type BotLanguage,
+  type EmailSending,
   NOTICE_TEXT_MAX,
   type NoticeAudience,
   sendNoticeSchema,
@@ -18,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { EmailAlsoBox, emailBoxBody, emailBoxReady, initialEmailBox } from './email-also-box'
 import { languageTabId, LanguageTabs } from './language-tabs'
 
 const PANEL = 'notice-panel'
@@ -45,13 +47,21 @@ type Step =
  * A notice to every user: the text in each language (Ukrainian and English asked for, the others optional), then a preview of what each reads and how many it reaches, and only then the send. The page
  * makes the notice's id when it shows the preview, so that a second press of the button, or a second try, reaches no one twice.
  */
-export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Element {
+export function NoticePanel({
+  audience,
+  sending = null
+}: {
+  audience: NoticeAudience
+  /** What the box "Also by email" shows (I-253). */
+  sending?: EmailSending | null
+}): JSX.Element {
   const t = useTranslations('AdminNotices')
   const [api] = useState(() => createApiClient())
   const [texts, setTexts] = useState<Texts>(NO_TEXTS)
   const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   const [step, setStep] = useState<Step>({ name: 'write' })
   const [invalid, setInvalid] = useState<readonly string[]>([])
+  const [box, setBox] = useState(() => initialEmailBox(sending))
   const send = useApiForm({
     schema: sendNoticeSchema,
     send: (body) => api.POST('/admin/notices', { body }),
@@ -82,11 +92,12 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
         {LOCALES.filter((language) => texts[language].trim() !== '').map((language) => (
           <Preview key={language} language={LOCALE_NAMES[language]} text={texts[language]} />
         ))}
+        <EmailAlsoBox sending={sending} box={box} disabled={send.pending} onChange={setBox} />
         <div className="flex flex-wrap gap-2">
           <Button
-            disabled={send.pending}
+            disabled={send.pending || !emailBoxReady(sending, box)}
             onClick={() => {
-              void send.run(bodyOf(step.id, texts))
+              void send.run({ ...bodyOf(step.id, texts), ...emailBoxBody(sending, box) })
             }}
           >
             <PendingLabel

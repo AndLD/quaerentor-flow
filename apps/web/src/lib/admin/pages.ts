@@ -241,7 +241,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     path: '/emails',
     label: 'emails',
     group: ADMIN_GROUP.Service,
-    permissions: [PERMISSION.EmailsView],
+    permissions: [PERMISSION.EmailsView, PERMISSION.EmailsManage],
     icon: MailIcon
   },
   {
