@@ -35,7 +35,7 @@ service's keys** gives its readers the posts as before: the key no longer matter
 
 ## A person asks to be deleted, or asks what is kept
 
-A reader has no account, no cabinet and no page of settings: they write to the contact of the service (the address `LEGAL_CONTACT_EMAIL`, which the service's bot names to whoever writes to
+A reader has no account, no cabinet and no page of settings: they write to the contact of the service (the address of support, `SUPPORT_EMAIL` or, where that is not set, `LEGAL_CONTACT_EMAIL`, which the service's bot names to whoever writes to
 it; where none is set, to whoever sent them the link), and an admin with `readers.manage` answers.
 
 - **Deletion.** Find the record and press **Delete** after the question. It deletes the **record** (the nickname, the name, the language and the bots) **and what was sent to the person**

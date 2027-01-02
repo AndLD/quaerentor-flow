@@ -3,13 +3,12 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Link } from '@/i18n/navigation'
 
-/** The page that names the service's contact where no email is set: the terms of use, whose top says who answers. */
+/** The page that names the service's contact where no address of support is set: the terms of use, whose top says who answers. */
 const TERMS_PATH = '/terms'
 
 /**
- * The way to report a public bot (task 25.9): a link on its page to the contact of the service, the email that the legal pages name (an email that
- * opens with the bot's id in its subject, so that the owner knows which bot). Where the deployment names no contact the link leads to the terms of
- * use, which say how to write; the page never asks the visitor to sign in to report.
+ * The way to report a public bot (task 25.9): a link on its page to the address of support (task 18.8), an email that opens with the bot's id in
+ * its subject, so that support knows which bot. Where the deployment names no address the link leads to the terms of use, which say how to write; the page never asks the visitor to sign in to report.
  */
 export function ReportBotLink({ botId, contactEmail }: { botId: string; contactEmail: string | null }): JSX.Element {
   const t = useTranslations('PublicBot.report')
