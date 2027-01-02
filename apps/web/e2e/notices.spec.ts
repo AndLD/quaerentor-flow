@@ -65,6 +65,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByText(uk)).toBeVisible()
       await expect(page.getByText(en)).toBeVisible()
       await noOverflow(page)
+      // The box "Also by email" is filled in from the switch of the emails to every user, which is off at first (I-253)
+      await expect(page.getByTestId('email-also-box')).toBeVisible()
+      await expect(page.getByTestId('email-also-box').getByRole('checkbox')).not.toBeChecked()
       await page.getByRole('button', { name: /^(Надіслати|Send to)/ }).click()
 
       await expect(page.getByRole('status')).toContainText(text.sent)

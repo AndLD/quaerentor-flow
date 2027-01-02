@@ -302,7 +302,7 @@
     "emails": "E-mails",
     "emailsPage": {
       "title": "E-mails",
-      "lead": "Les e-mails du service : quels types partent, combien sont partis dans le mois et ce qu’ils coûtent, et le journal de ce qui a été envoyé avec rebonds et plaintes. Le journal ne contient ni adresse ni texte."
+      "lead": "Les e-mails du service : quels types partent, combien sont partis dans le mois et ce qu’ils coûtent, et le journal de ce qui a été envoyé avec rebonds et plaintes. Le journal ne contient ni adresse ni texte."
     },
     "analytics": "Statistiques d’audience",
     "analyticsPage": {
@@ -1207,7 +1207,7 @@
       },
       "emails_count_high": {
         "name": "Les e-mails d’un mois au-delà du nombre fixé",
-        "tells": "Le nombre d’e-mails remis au prestataire a dépassé celui qu’un admin a fixé ; une fois par mois."
+        "tells": "Le nombre d’e-mails remis au prestataire a dépassé celui qu’un admin a fixé ; une fois par mois."
       }
     }
   },
@@ -4213,7 +4213,7 @@
       "openBilling": "Formule et paiements",
       "withDiscount": "Remise {code} appliquée."
     },
-    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars."
+    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars."
   },
   "NotificationSettings": {
     "title": "Paramètres des notifications",
@@ -6949,17 +6949,17 @@
     "legend": "Les e-mails de cet envoi",
     "label": "Aussi par e-mail",
     "facts": "Il touche jusqu’à {reach, plural, one {# personne} other {# personnes}}. Ce mois-ci, {sent, plural, one {# e-mail a été remis} other {# e-mails ont été remis}} à {provider}.",
-    "notSent": "Le service n’envoie pas encore d’e-mails : aucun ne part, quoi que dise la case.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : aucun ne part, quoi que dise la case.",
     "goes": "L’e-mail part à chaque personne qui ne l’a pas désactivé, en plus de la notification sur le site.",
-    "stays": "Seulement la notification sur le site ; aucun e-mail n’est envoyé pour cela.",
+    "stays": "Seulement la notification sur le site ; aucun e-mail n’est envoyé pour cela.",
     "confirm": "Je confirme que {count, plural, one {# e-mail peut partir} other {# e-mails peuvent partir}}"
   },
   "AdminEmailCount": {
     "title": "Les e-mails du mois",
     "lead": "Ce qui a été remis au prestataire ({provider}) ce mois-ci et les douze précédents, par type, avec ce qui a rebondi ou fait l’objet d’une plainte. C’est conservé en sommes par jour sans aucune personne, donc aucun nettoyage du journal ne le réduit.",
-    "notSent": "Le service ne fait que journaliser ses e-mails tant qu’il n’a pas d’expéditeur : rien n’est encore compté.",
-    "codesCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs via SES, et comptés d’après les événements de SES (sous le type « codes »).",
-    "codesNotCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs avec l’expéditeur propre de Cognito, gratuit : ils ne sont pas dans le compte.",
+    "notSent": "Le service ne fait que journaliser ses e-mails tant qu’il n’a pas d’expéditeur : rien n’est encore compté.",
+    "codesCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs via SES, et comptés d’après les événements de SES (sous le type « codes »).",
+    "codesNotCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs avec l’expéditeur propre de Cognito, gratuit : ils ne sont pas dans le compte.",
     "price": "Prix de 1 000 e-mails",
     "priceValue": "{price} pour 1 000 e-mails",
     "warnAt": "Les admins sont prévenus à",
@@ -6982,8 +6982,8 @@
   },
   "AdminEmailSwitches": {
     "title": "Quels e-mails le service envoie",
-    "lead": "Un type désactivé n’est envoyé à personne, quel que soit le choix d’une personne ; la notification sur le site reste telle quelle. Un type activé suit toujours le choix de chaque personne.",
-    "notSent": "Le service n’envoie pas encore d’e-mails : ces interrupteurs valent dès le jour où il le fera.",
+    "lead": "Un type désactivé n’est envoyé à personne, quel que soit le choix d’une personne ; la notification sur le site reste telle quelle. Un type activé suit toujours le choix de chaque personne.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : ces interrupteurs valent dès le jour où il le fera.",
     "alwaysSent": "Toujours envoyé",
     "on": "Activé",
     "off": "Désactivé",
@@ -6991,7 +6991,7 @@
     "groups": {
       "everyone": {
         "name": "À tous les utilisateurs",
-        "tells": "Une maintenance, une nouvelle version d’un texte juridique, un avis d’un admin. Un événement envoie autant d’e-mails qu’il y a d’utilisateurs, donc ils sont d’abord désactivés. Un envoi isolé peut différer de cet interrupteur par sa case « Aussi par e-mail »."
+        "tells": "Une maintenance, une nouvelle version d’un texte juridique, un avis d’un admin. Un événement envoie autant d’e-mails qu’il y a d’utilisateurs, donc ils sont d’abord désactivés. Un envoi isolé peut différer de cet interrupteur par sa case « Aussi par e-mail »."
       },
       "one": {
         "name": "À une personne",
@@ -7013,11 +7013,11 @@
     "priceHint": "Au plus quatre décimales, jusqu’à {largest}. Amazon SES demande 0,10 à l’usage.",
     "priceError": "Saisissez un prix d’au plus quatre décimales.",
     "warnAt": "Prévenir les admins quand un mois dépasse",
-    "warnAtHint": "Un nombre d’e-mails ; l’avertissement vient une fois par mois.",
+    "warnAtHint": "Un nombre d’e-mails ; l’avertissement vient une fois par mois.",
     "warnAtError": "Saisissez un nombre entier d’au moins 1.",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "codesBySes": "Le groupe d’utilisateurs envoie les codes via SES",
-    "codesBySesHint": "Cochez dès que l’expéditeur du groupe est SES (guide d’identité, étape 11) : les codes sont alors comptés d’après les événements de SES."
+    "codesBySesHint": "Cochez dès que l’expéditeur du groupe est SES (guide d’identité, étape 11) : les codes sont alors comptés d’après les événements de SES."
   }
 }

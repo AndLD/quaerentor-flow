@@ -4244,7 +4244,7 @@
       "lead": "Was bei einem Bot schiefgeht, erfährt sein Besitzer. Als Bearbeiter oder Manager können Sie dasselbe für einen mit Ihnen geteilten Bot erfahren, über die oben gewählten Kanäle. Zuerst ist es aus.",
       "troubleOn": "Mir sagen, was bei {bot} schiefgeht"
     },
-    "emailOff": "Der Dienst sendet diese E-Mail jetzt nicht, was du hier auch wählst."
+    "emailOff": "Der Dienst sendet diese E-Mail jetzt nicht, was Sie hier auch wählen."
   },
   "AdminNotices": {
     "writeTitle": "Den Hinweis schreiben",
@@ -7011,13 +7011,13 @@
     "settingsLead": "Den Preis und die Zahl nutzen die Schätzung und die Warnung, die einmal im Monat an die Glocke und den Alarm-Chat geht.",
     "price": "Preis für 1.000 E-Mails in US-Dollar",
     "priceHint": "Höchstens vier Dezimalstellen, bis {largest}. Amazon SES verlangt 0,10 nach Nutzung.",
-    "priceError": "Gib einen Preis mit höchstens vier Dezimalstellen ein.",
+    "priceError": "Geben Sie einen Preis mit höchstens vier Dezimalstellen ein.",
     "warnAt": "Die Admins warnen, wenn ein Monat überschreitet",
     "warnAtHint": "Eine Zahl von E-Mails; die Warnung kommt einmal im Monat.",
-    "warnAtError": "Gib eine ganze Zahl von mindestens 1 ein.",
+    "warnAtError": "Geben Sie eine ganze Zahl von mindestens 1 ein.",
     "save": "Speichern",
     "saving": "Wird gespeichert…",
     "codesBySes": "Der Nutzerpool sendet die Codes über SES",
-    "codesBySesHint": "Setze den Haken, sobald der Versender des Pools SES ist (Identitäts-Anleitung, Schritt 11): dann werden die Codes aus den Ereignissen von SES gezählt."
+    "codesBySesHint": "Setzen Sie den Haken, sobald der Versender des Pools SES ist (Identitäts-Anleitung, Schritt 11): dann werden die Codes aus den Ereignissen von SES gezählt."
   }
 }
