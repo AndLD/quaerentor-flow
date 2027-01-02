@@ -50,15 +50,22 @@ COPY --from=build /app/packages/modules/prisma packages/modules/prisma
 COPY --from=build /app/packages/modules/prisma.config.ts packages/modules/
 USER node
 
+# The version of the release, which the reports of errors name (record 0010); set by the workflow Deploy, `unknown` for an image built by hand
 FROM backend AS api
+ARG APP_VERSION=unknown
+ENV APP_VERSION=$APP_VERSION
 COPY --from=build /app/apps/api/dist apps/api/dist
 CMD ["node", "apps/api/dist/main.js"]
 
 FROM backend AS runner
+ARG APP_VERSION=unknown
+ENV APP_VERSION=$APP_VERSION
 COPY --from=build /app/apps/runner/dist apps/runner/dist
 CMD ["node", "apps/runner/dist/main.js"]
 
 FROM base AS web
+ARG APP_VERSION=unknown
+ENV APP_VERSION=$APP_VERSION
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/apps/web/.next/standalone ./
 COPY --from=build /app/apps/web/.next/static apps/web/.next/static

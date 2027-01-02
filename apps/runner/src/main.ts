@@ -1,7 +1,8 @@
-import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { readEnvironment, REPORT_PART, REPORT_PLACE, systemClock } from '@quaerentor/kernel'
 import { assertSchemaIsCurrent, createDatabase } from '@quaerentor/modules/database'
+import { createErrorReporter, reportProcessFailures } from '@quaerentor/modules/errors'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
-import { BullMqJobQueue } from '@quaerentor/modules/queue'
+import { BullMqJobQueue, KEY_PREFIX } from '@quaerentor/modules/queue'
 import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
 import { moveStoredSecrets } from './bind-secrets.js'
 import { createRunner } from './create-runner.js'
@@ -10,13 +11,15 @@ import { startHealthServer } from './health-server.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'runner', level: environment.LOG_LEVEL })
+const reporter = createErrorReporter(environment, REPORT_PART.Runner)
+reportProcessFailures(reporter, logger)
 
 try {
   // The runner never migrates: it refuses to start on a schema older than it needs, until the API has migrated (record 0003)
   const database = createDatabase(environment.DATABASE_URL)
   await assertSchemaIsCurrent(database)
 
-  const queue = new BullMqJobQueue(environment.REDIS_URL)
+  const queue = new BullMqJobQueue(environment.REDIS_URL, KEY_PREFIX, undefined, reporter)
   const keys = environment.SECRETS_PRIVATE_KEYS
   if (keys !== '') {
     // Before any run: a key kept before 22.2 is bound to the origins of its requests, and until then a run leaves out the item that uses it. A failure here
@@ -53,5 +56,7 @@ try {
   await startHealthServer(environment.RUNNER_HEALTH_PORT, () => queue.isReachable())
 } catch (error) {
   logger.error({ err: error }, 'The runner could not start')
+  reporter.report(error, REPORT_PLACE.Process)
+  await reporter.flush()
   process.exit(1)
 }

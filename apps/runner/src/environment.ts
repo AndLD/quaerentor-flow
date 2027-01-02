@@ -6,6 +6,7 @@ import {
   STAGE,
   type StageConcurrency
 } from '@quaerentor/kernel'
+import { errorReportingEnvironment } from '@quaerentor/modules/errors'
 import { supportAddressOf } from '@quaerentor/modules/accounts'
 import type { ServiceBotSettings } from '@quaerentor/modules/nest'
 import { type RunSettings, runSettingsEnvironment, runSettingsOf } from '@quaerentor/modules/runs'
@@ -59,6 +60,8 @@ export const environmentSchema = z.object({
   SITE_URL: z.union([z.url(), z.literal('')]).default(''),
   /** The service's contact, which the bot gives a reader who writes to it (phase 27). */
   LEGAL_CONTACT_EMAIL: z.string().trim().default(''),
+  /** Sentry's EU region for the errors of the code (record 0010), and the version that the image carries; with no address nothing is reported. */
+  ...errorReportingEnvironment,
   SUPPORT_EMAIL: z.string().trim().default(''),
   LOG_LEVEL: logLevelSchema
 })
