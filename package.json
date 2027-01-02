@@ -1,6 +1,6 @@
 {
   "name": "quaerentor-flow",
-  "version": "0.2.17",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
