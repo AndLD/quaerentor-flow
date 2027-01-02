@@ -23,7 +23,7 @@ const person = (
 describe('the acceptance of the legal pages in the store', () => {
   let database: Database
   let drop: () => Promise<void>
-  let now = day('2027-01-01')
+  let now = day('2027-01-02')
   const legal = (): LegalPages =>
     new LegalPages(
       OWNER,
@@ -43,7 +43,7 @@ describe('the acceptance of the legal pages in the store', () => {
   beforeEach(async () => {
     await database.legalAcceptance.deleteMany()
     await database.user.deleteMany()
-    now = day('2027-01-01')
+    now = day('2027-01-02')
   })
 
   afterAll(async () => {

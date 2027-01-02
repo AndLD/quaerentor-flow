@@ -1,5 +1,6 @@
-import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
+import { INCIDENT_RULES, LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS, REPORT_RULES } from '@quaerentor/contracts'
 import { type Locale, WRITTEN_LOCALES } from '../../src/i18n/locales'
+import { REPORT_IMAGE_SIDE } from '../../src/lib/avatar/avatar-image'
 import { firstLegalView, legalContent, ownLegalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
 
 const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof WRITTEN_LOCALES)[number]): string =>
@@ -204,4 +205,71 @@ describe('a language that is added later (26.1, 26.7)', () => {
       expect(legalContent(document, later)).toEqual(legalContent(document, 'en'))
     }
   )
+})
+
+describe('what the privacy policy says of the support and of Sentry (18.9)', () => {
+  const itemsOf = (locale: (typeof WRITTEN_LOCALES)[number]): string[] =>
+    legalContent(LEGAL_DOCUMENT.Privacy, locale).sections.flatMap((section) => [
+      ...(section.paragraphs ?? []),
+      ...(section.items ?? [])
+    ])
+  const reportsItem = (locale: (typeof WRITTEN_LOCALES)[number]): string => {
+    const found = itemsOf(locale).filter((item) => /JPEG/.test(item) && /\b800\b/.test(item))
+    expect(found).toHaveLength(1)
+    return found[0] ?? ''
+  }
+
+  it.each(WRITTEN_LOCALES)('gives, in %s, the limits that the code keeps for the reports', (locale) => {
+    const item = reportsItem(locale)
+
+    for (const number of [
+      REPORT_RULES.picturesPerMessage,
+      REPORT_RULES.reportsPerDay,
+      REPORT_RULES.messagesPerDay,
+      REPORT_IMAGE_SIDE
+    ]) {
+      expect(item).toMatch(new RegExp(`(?<!\\d)${String(number)}(?!\\d)`))
+    }
+  })
+
+  it.each(WRITTEN_LOCALES)(
+    'names Sentry in %s in two items: what goes to it, and what the browser' + '’s connection carries',
+    (locale) => {
+      expect(itemsOf(locale).filter((item) => item.startsWith('Sentry'))).toHaveLength(1)
+      expect(itemsOf(locale).filter((item) => /Sentry/.test(item))).toHaveLength(2)
+    }
+  )
+
+  const INCIDENT_ITEMS = {
+    uk: 'Ідентифікатори вашого акаунта й вашого бота',
+    en: 'The ids of your account and of your bot',
+    ru: 'Идентификаторы вашего аккаунта и вашего бота',
+    fr: 'Les identifiants de votre compte et de votre bot',
+    de: 'Die Kennungen Ihres Kontos und Ihres Bots',
+    pl: 'Identyfikatory Twojego konta i Twojego bota'
+  } as const
+
+  it.each(WRITTEN_LOCALES)(
+    'says in %s how long the ids of an incident are kept: the days of the clean-up',
+    (locale) => {
+      const kept = itemsOf(locale).filter((item) => item.startsWith(INCIDENT_ITEMS[locale]))
+
+      expect(kept).toHaveLength(1)
+      expect(kept[0]).toMatch(new RegExp(`(?<!\\d)${String(INCIDENT_RULES.cleanupDays)}(?!\\d)`))
+    }
+  )
+
+  it('writes the French of these items with the typography of French: a narrow no-break space before ; : ? ! and no-break spaces inside « »', () => {
+    // The items of 18.9: the sign-in with Google, the reports, Sentry and the admins who read the reports, and how long the reports are kept
+    const written = itemsOf('fr').filter((item) =>
+      /^(Votre compte\s: l’e-mail|Sentry|Quand une page|Vos signalements|Les administrateurs du service qui peuvent lire|Les défaillances|Les identifiants de votre compte)/.test(
+        item
+      )
+    )
+    const wrong = written.filter((item) => / [;:?!]|« | »|[^\u202f\s(][;?!]/.test(item))
+
+    expect(written).toHaveLength(8)
+    expect(wrong).toEqual([])
+    expect(written.filter((item) => /\p{L}'\p{L}/u.test(item))).toEqual([])
+  })
 })
