@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto'
 import { jest } from '@jest/globals'
-import { EMAIL_STATUS, EMAIL_TEMPLATE, OTHER_EMAIL_KIND } from '@quaerentor/contracts'
+import { EMAIL_STATUS, EMAIL_TEMPLATE, emailKindGroupOf, OTHER_EMAIL_KIND } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
+import { TITLES } from '../../src/notifications/application/email-titles.js'
 import { NotificationChoices } from '../../src/notifications/application/notification-choices.js'
 import { NotificationEmails } from '../../src/notifications/application/notification-emails.js'
 import type { SnsMessage, SnsVerifier } from '../../src/notifications/application/sns-messages.js'
@@ -361,5 +362,51 @@ describe('what SES tells, and the count (I-253)', () => {
 
     expect(rowOf(controls.countStore.rows, OTHER_EMAIL_KIND.Codes)).toBeUndefined()
     expect(EMAIL_STATUS.Sent).toBe('sent')
+  })
+})
+
+describe('the settings of a person and the kinds of email (I-253)', () => {
+  it('say for each event whether an admin stopped its email, whatever the person chose', async () => {
+    const { controls } = setUp()
+    const choices = new NotificationChoices(
+      new MemoryChoices(),
+      () => Promise.resolve(false),
+      true,
+      () => controls.switches.offKinds()
+    )
+    await choices.choose(ann, { scope: 'event', kind: K.RunFailed, channel: 'email', enabled: true })
+
+    const events = async (): Promise<Record<string, boolean>> =>
+      Object.fromEntries(
+        (await choices.settingsOf(ann)).groups.flatMap(({ events: each }) =>
+          each.map(({ kind, emailOff }) => [kind, emailOff])
+        )
+      )
+    expect(await events()).toMatchObject({
+      [K.AdminNotice]: true,
+      [K.MaintenanceAnnounced]: true,
+      [K.RunFailed]: false,
+      [K.PasswordChanged]: false
+    })
+    await controls.switches.set('one', false)
+    await controls.switches.set('everyone', true)
+    expect(await events()).toMatchObject({
+      [K.AdminNotice]: false,
+      [K.RunFailed]: true,
+      [K.AccountBlocked]: false
+    })
+    expect(
+      (await choices.settingsOf(ann)).groups
+        .flatMap(({ events: each }) => each)
+        .find(({ kind }) => kind === K.RunFailed)
+    ).toMatchObject({
+      email: true,
+      emailOff: true
+    })
+  })
+
+  it('give a kind to every email that can be rendered: an email with no kind fails here', () => {
+    for (const template of [...Object.keys(TITLES), ...Object.values(EMAIL_TEMPLATE)])
+      expect([template, emailKindGroupOf(template)]).toEqual([template, expect.any(String)])
   })
 })

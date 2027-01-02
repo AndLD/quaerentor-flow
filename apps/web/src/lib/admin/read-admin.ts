@@ -32,7 +32,10 @@ import type {
   BlockedDomainList,
   DataRequestHostList,
   ContentStateList,
+  EmailCount,
+  EmailKinds,
   EmailLogList,
+  EmailSending,
   NoticeAudience,
   FetchingServers,
   OutsideSources,
@@ -274,6 +277,24 @@ export async function readNoticeAudience(): Promise<NoticeAudience> {
 export async function readEmails(): Promise<EmailLogList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/emails/search', { body: {} }), 'the emails')
+}
+
+/** The emails of this month and the twelve before, by kind (I-253), asked of the API on the server. */
+export async function readEmailCount(): Promise<EmailCount> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/emails/count'), 'the count of the emails')
+}
+
+/** The kinds of email with the two switches and the settings of the count (I-253), asked of the API on the server. */
+export async function readEmailKinds(): Promise<EmailKinds> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/emails/kinds'), 'the kinds of email')
+}
+
+/** What the box "Also by email" of a sending to every user shows (I-253), asked of the API on the server. */
+export async function readEmailSending(): Promise<EmailSending> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/emails/sending'), 'the emails of a sending')
 }
 
 /** The first page of the posts of every bot, the newest first, asked of the API on the server. */

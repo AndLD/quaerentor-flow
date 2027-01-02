@@ -28,6 +28,17 @@ jest.mock('../../src/lib/site/maintenance', () => ({
   ...jest.requireActual<object>('../../src/lib/site/maintenance'),
   readMaintenance: (): Promise<MaintenanceState> => mockState()
 }))
+jest.mock('../../src/lib/admin/read-admin', () => ({
+  readEmailSending: () =>
+    Promise.resolve({
+      alsoByEmail: false,
+      reach: 3,
+      sentThisMonth: 0,
+      provider: 'ses',
+      confirmAbove: 100,
+      emailsSent: true
+    })
+}))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('next/navigation', () => ({
@@ -91,6 +102,48 @@ describe('the page of the maintenance mode in the admin area (task 14.6)', () =>
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'End the maintenance' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Start now' })).not.toBeInTheDocument()
+  })
+
+  it('sends the box "Also by email" of the form with the maintenance, filled in from the switch (I-253)', async () => {
+    const asked = stubApi({
+      [PUT]: () => json({ status: 'scheduled', startsAt: '2026-12-30T07:00:00.000Z', expectedEnd: null })
+    })
+    const sending = {
+      alsoByEmail: true,
+      reach: 20,
+      sentThisMonth: 5,
+      provider: 'ses',
+      confirmAbove: 100,
+      emailsSent: true
+    }
+    renderIn('en', <MaintenancePanel initial={OFF} timeZone={ZONE} sending={sending} />)
+
+    fireEvent.click(screen.getByRole('radio', { name: 'At a time' }))
+    fireEvent.change(screen.getByLabelText('Starts at'), { target: { value: '2026-12-30T09:00' } })
+    expect(screen.getByRole('checkbox', { name: 'Also by email' })).toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: 'Announce' }))
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toMatchObject({ alsoByEmail: true })
+  })
+
+  it('holds the start back until more than a hundred emails are confirmed once more', () => {
+    stubApi({})
+    const sending = {
+      alsoByEmail: true,
+      reach: 500,
+      sentThisMonth: 0,
+      provider: 'ses',
+      confirmAbove: 100,
+      emailsSent: true
+    }
+    renderIn('en', <MaintenancePanel initial={OFF} timeZone={ZONE} sending={sending} />)
+
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I confirm that 500 emails may go out' }))
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeEnabled()
   })
 
   it('announces for a time without asking, reading the times on the clock of the admin’s account', async () => {

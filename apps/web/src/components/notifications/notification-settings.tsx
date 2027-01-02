@@ -132,6 +132,7 @@ function EventRow({
     <li className={`grid ${COLUMNS} items-center gap-x-2 text-sm`}>
       <span className="break-words hyphens-auto">
         {title} {event.locked && <span className="text-xs text-muted-foreground">{t('always')}</span>}
+        {event.emailOff && <span className="block text-xs text-muted-foreground">{t('emailOff')}</span>}
       </span>
       {CHANNELS.map((channel) => (
         <span key={channel} className="flex justify-center">
