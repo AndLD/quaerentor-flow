@@ -403,7 +403,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Gate:** 5-hour 78% (new at 05:10), weekly 69% · the merge into `main` and the deployment are the orchestrator's, by the owner's word
 
 ### 2027-01-02 04:48 — step 4 ended: done
-- **`0.3.0` is on production.** Cut: #955 into `main` by a merge commit, 4fb847d1, at 04:39, with no run at work and its 21 checks green; Deploy 53237017664 green at 04:44, the job of the VM skipped. The tag `v0.3.0` goes out with the branch that brings `main` back
+- **`0.3.0` is on production.** Cut: #955 into `main` by a merge commit, 4fb847d1, at 04:39, with no run at work and its 21 checks green; Deploy 53237017664 green at 04:44, the job of the VM skipped. The tag `v0.3.0` is pushed, and `main` is back in `develop` by #956, a merge commit, at 05:16
 - **The note** was read whole against the orchestrator's own list, written before it; nothing to correct
 - **Before:** three users, all on Free, each with more bots than Free allows; 7 of 16 bots active; no published legal version; the last migration that of `0.2.17`
 - **Looked at on production:** the prices on the plans page in the six languages; the checkout says that payments come later and offers no payment; no page is wider than a phone at 360 px (Russian); `buying` says `open: false`; an unsigned webhook gets 503 at the live address and 401 at the test one, with no row in `billing_events`; nine migrations; four plans, three shown, four prices, and every new table empty; the super-admin role holds the four permissions; no bot paused, 7 active as before; the two jobs of the billing are there and the first `settle` ended; no warning or error in the API's log; the way back leads to `0.2.17`
