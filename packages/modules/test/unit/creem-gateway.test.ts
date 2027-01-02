@@ -1,7 +1,7 @@
 import { PAYMENT_MODE, PLAN_PERIOD, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
 import { createHmac } from 'node:crypto'
 import { EventRefused, GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
-import { createPaymentGateway } from '../../src/billing/infrastructure/create-payment-gateway.js'
+import { createPaymentGateways } from '../../src/billing/infrastructure/create-payment-gateway.js'
 import { CREEM_API_URL, CreemGateway } from '../../src/billing/infrastructure/creem-gateway.js'
 import { kindOfEvent, modeOf, planOfProductKey, productKeyOf } from '../../src/billing/infrastructure/creem-words.js'
 import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
@@ -66,11 +66,63 @@ describe("Creem's adapter (task 17.3)", () => {
     expect(CREEM_API_URL.live).toBe('https://api.creem.io')
   })
 
+  it('lists the subscriptions of the store over every page, and never a part of the list', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionsPerPage = 2
+
+    expect((await gateway.subscriptionIds()).toSorted()).toEqual(['sub_a', 'sub_b', 'sub_c'])
+    expect(stub.calls.filter(({ path }) => path.startsWith('/v1/subscriptions/search'))).toHaveLength(2)
+
+    stub.failListPage = 2
+    await expect(gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('refuses a list that is not a page of transactions, and one that never ends', async () => {
+    const answer = (body: unknown): CreemGateway =>
+      new CreemGateway({ environment: PAYMENT_MODE.Test, apiKey: 'k', webhookSecret: SECRET }, () =>
+        Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))
+      )
+
+    for (const read of ['subscriptionIds', 'paymentLosses'] as const) {
+      await expect(answer({ items: [] })[read]()).rejects.toBeInstanceOf(GatewayRefused)
+      await expect(answer({ items: [], pagination: { next_page: 2 } })[read]()).rejects.toThrow('longer')
+    }
+  })
+
+  it('finds the subscriptions whose payment was refunded or charged back in its transactions, a dispute over a refund, and no partial refund', async () => {
+    const { gateway, stub } = creem()
+    for (const id of ['sub_a', 'sub_b', 'sub_c', 'sub_d']) {
+      stub.subscriptions.set(id, { id, object: 'subscription' } as never)
+    }
+    stub.transactionStatus.set('sub_a', 'refunded')
+    stub.transactionStatus.set('sub_b', 'chargedBack')
+    stub.transactionStatus.set('sub_c', 'partialRefund')
+    stub.transactionsPerPage = 2
+
+    expect(await gateway.paymentLosses()).toEqual(
+      new Map([
+        ['sub_a', 'refunded'],
+        ['sub_b', 'disputed']
+      ])
+    )
+
+    stub.failListPage = 2
+    await expect(gateway.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('says the store it speaks to by its environment', () => {
+    expect(creem().gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(new NoPaymentGateway().mode).toBeNull()
+  })
+
   it('knows a price when the store sells that product at that amount, and refuses another with what to change first', async () => {
     const { gateway } = creem()
     const price = { priceId: 'p1', planId: 'plus', period: PLAN_PERIOD.Month, amountCents: 300, currency: 'USD' }
 
-    expect(await gateway.makePrice(price)).toEqual({ gateway: 'creem', gatewayPriceId: 'prod_plus_monthly' })
+    expect(await gateway.makePrice(price)).toEqual({ gateway: 'creem-test', gatewayPriceId: 'prod_plus_monthly' })
     await expect(gateway.makePrice({ ...price, amountCents: 400 })).rejects.toThrow('creem.catalog.json')
     await expect(gateway.makePrice({ ...price, planId: 'gold' })).rejects.toThrow('no product gold-monthly')
   })
@@ -85,7 +137,8 @@ describe("Creem's adapter (task 17.3)", () => {
       amountCents: 4200,
       currency: 'USD',
       email: 'ann@example.com',
-      returnUrl: 'https://quaerentor.test/plans'
+      returnUrl: 'https://quaerentor.test/plans',
+      testOffer: null
     })
 
     expect(stub.calls.at(-1)).toMatchObject({
@@ -118,6 +171,7 @@ describe("Creem's adapter (task 17.3)", () => {
       Promise.resolve(new Response('{"what":1}', { status: 200 }))
     )
     await expect(odd.cancel('x', 'now')).rejects.toThrow('not a subscription')
+    await expect(odd.customerPage('cus_1', 'sub_1')).rejects.toThrow("not the customer's page")
   })
 
   it('asks for the changes and the cancellations in Creem’s words', async () => {
@@ -129,7 +183,8 @@ describe("Creem's adapter (task 17.3)", () => {
       amountCents: 300,
       currency: 'USD',
       email: 'ann@example.com',
-      returnUrl: 'https://quaerentor.test/plans'
+      returnUrl: 'https://quaerentor.test/plans',
+      testOffer: null
     })
     const { body, headers } = stub.pay('c2')
     const subscriptionId = gateway.readEvent(body, headers).subscription?.subscriptionId ?? ''
@@ -200,17 +255,61 @@ describe("Creem's adapter (task 17.3)", () => {
   })
 })
 
-describe('the gateway of a deployment (task 17.3)', () => {
-  it('is Creem with both of its values, none with neither, and refused with one alone', () => {
-    expect(
-      createPaymentGateway({ CREEM_API_KEY: '', CREEM_WEBHOOK_SECRET: '', CREEM_ENVIRONMENT: 'test' })
-    ).toBeInstanceOf(NoPaymentGateway)
-    expect(
-      createPaymentGateway({ CREEM_API_KEY: 'k', CREEM_WEBHOOK_SECRET: 's', CREEM_ENVIRONMENT: 'live' })
-    ).toBeInstanceOf(CreemGateway)
-    expect(() =>
-      createPaymentGateway({ CREEM_API_KEY: 'k', CREEM_WEBHOOK_SECRET: '', CREEM_ENVIRONMENT: 'test' })
-    ).toThrow('together')
+describe('the gateways of a deployment (tasks 17.3, 17.15)', () => {
+  const NONE = {
+    CREEM_LIVE_API_KEY: '',
+    CREEM_LIVE_WEBHOOK_SECRET: '',
+    CREEM_TEST_API_KEY: '',
+    CREEM_TEST_WEBHOOK_SECRET: ''
+  }
+  const LIVE = { CREEM_LIVE_API_KEY: 'creem_live1', CREEM_LIVE_WEBHOOK_SECRET: 'whsec_live' }
+  const TEST = { CREEM_TEST_API_KEY: 'creem_test_1', CREEM_TEST_WEBHOOK_SECRET: 'whsec_test' }
+
+  it('is Creem for each store with both of its values, none with neither, and refused with one alone', () => {
+    const none = createPaymentGateways(NONE)
+    expect(none.live).toBeInstanceOf(NoPaymentGateway)
+    expect(none.test).toBeInstanceOf(NoPaymentGateway)
+    const both = createPaymentGateways({ ...NONE, ...LIVE, ...TEST })
+    expect([both.live.name, both.test.name]).toEqual(['creem', 'creem-test'])
+    expect(both.live).toBeInstanceOf(CreemGateway)
+    // The test store alone: the page of test payments works, and nothing is sold
+    const testAlone = createPaymentGateways({ ...NONE, ...TEST })
+    expect(testAlone.live).toBeInstanceOf(NoPaymentGateway)
+    expect(testAlone.test.name).toBe('creem-test')
+    expect(() => createPaymentGateways({ ...NONE, CREEM_LIVE_API_KEY: 'creem_live1' })).toThrow(
+      'CREEM_LIVE_API_KEY and CREEM_LIVE_WEBHOOK_SECRET are set together'
+    )
+    expect(() => createPaymentGateways({ ...NONE, CREEM_TEST_WEBHOOK_SECRET: 'whsec_test' })).toThrow(
+      'CREEM_TEST_API_KEY and CREEM_TEST_WEBHOOK_SECRET are set together'
+    )
+  })
+
+  it('refuses a key of the test store in the live store’s place and the other way round, and one secret for both', () => {
+    expect(() => createPaymentGateways({ ...NONE, ...LIVE, CREEM_LIVE_API_KEY: 'creem_test_1' })).toThrow(
+      'CREEM_LIVE_API_KEY holds a key of the test store'
+    )
+    expect(() => createPaymentGateways({ ...NONE, ...TEST, CREEM_TEST_API_KEY: 'creem_live1' })).toThrow(
+      'CREEM_TEST_API_KEY holds a key of the live store'
+    )
+    expect(() => createPaymentGateways({ ...NONE, ...LIVE, ...TEST, CREEM_TEST_WEBHOOK_SECRET: 'whsec_live' })).toThrow(
+      'are the same'
+    )
+  })
+
+  it('points a store at another address only where a test names one', async () => {
+    const calls: string[] = []
+    const original = globalThis.fetch
+    globalThis.fetch = (input) => {
+      calls.push(input instanceof Request ? input.url : input.toString())
+      return Promise.resolve(new Response('{}', { status: 404 }))
+    }
+    try {
+      const { test } = createPaymentGateways({ ...NONE, ...TEST, CREEM_TEST_API_URL: 'https://creem.stand-in' })
+      expect(await test.readSubscription('sub_1')).toBeNull()
+    } finally {
+      globalThis.fetch = original
+    }
+    expect(calls).toEqual(['https://creem.stand-in/v1/subscriptions?subscription_id=sub_1'])
   })
 
   it('with none, makes no price, sells nothing and takes no call', async () => {
@@ -221,6 +320,10 @@ describe('the gateway of a deployment (task 17.3)', () => {
     await expect(none.changePlan()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.cancel()).rejects.toBeInstanceOf(GatewayRefused)
     await expect(none.readSubscription()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.testEvent()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.customerPage()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(none.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
     expect(() => none.readEvent()).toThrow(EventRefused)
   })
 })
@@ -242,7 +345,8 @@ describe('the edges of Creem’s words (task 17.3)', () => {
       state: SUBSCRIPTION_STATE.Active,
       periodEnd: null,
       checkoutId: null,
-      mode: PAYMENT_MODE.Test
+      mode: PAYMENT_MODE.Test,
+      testOffer: null
     })
   })
 

@@ -35,6 +35,6 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   queue: new InMemoryJobQueue(),
   samples: new InMemoryResourceSamples(),
   runSettings: { pauseAfterFailures: 3 },
-  gateway: new NoPaymentGateway(),
+  gateways: { live: new NoPaymentGateway(), test: new NoPaymentGateway() },
   ...overrides
 })

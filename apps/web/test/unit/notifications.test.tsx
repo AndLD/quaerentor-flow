@@ -247,6 +247,22 @@ describe('the bell', () => {
     )
   })
 
+  it('tells a smaller plan with what it paused, and links the page where the user chooses what stays active (17.9)', async () => {
+    const params = { toPlan: 'free', bots: 2, topics: 1, fixedItems: 3 }
+    stubApi({ [SEARCH]: listOf([notification({ kind: 'account.plan_choice', params })]) })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    await screen.findByRole('button', { name: /1/ })
+    fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+    const item = within(panel()).getByRole('listitem')
+    expect(item).toHaveTextContent('Your plan became smaller: choose what stays active')
+    expect(item).toHaveTextContent('Paused by the plan — bots: 2, topics: 1, fixed items: 3')
+    expect(within(item).getByRole('link', { name: 'Choose what stays active' })).toHaveAttribute(
+      'href',
+      '/en/app/settings/plan-choice'
+    )
+  })
+
   it.each([
     ['en', 'A bot of yours is recommended in the bots library', 'Open the bot’s public page', '/en/bots-library/b1'],
     ['uk', 'Вашого бота рекомендовано в бібліотеці ботів', 'Відкрити публічну сторінку бота', '/uk/bots-library/b1'],

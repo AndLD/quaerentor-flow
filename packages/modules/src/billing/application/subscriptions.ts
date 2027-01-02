@@ -1,20 +1,27 @@
 import {
   type BuyingStatus,
   type Checkout,
+  type CustomerPage,
+  isBigger,
+  monthCentsOf,
   type MySubscription,
+  PAYMENT_MODE,
+  type PaymentMode,
   PLAN_PERIOD,
   type Subscription,
   SUBSCRIPTION_STATE,
+  TEST_EVENT,
+  type TestEventKind,
+  type TestOffer,
   UNPAID_REGIONS
 } from '@quaerentor/contracts'
 import { type Clock, describeError, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { DEFAULT_PLAN } from '../../plans/index.js'
+import { coversPlan } from './plan-rule.js'
 import {
   END_REASON,
   type EndReason,
   eventApplies,
   holdsPlan,
-  isBigger,
   SMALLER_PLAN_LEAD_MS,
   type StoredSubscription
 } from './subscription-rules.js'
@@ -25,6 +32,8 @@ import {
   type EventKey,
   type EventOutcome
 } from './billing-store.js'
+import { paymentOf } from './billing-payments.js'
+import { type BillingNotice, isRenewal, NO_NOTICES, noticesOf, type SubscriptionNotices } from './billing-notices.js'
 import type { BuyingSwitch } from './buying-switch.js'
 import {
   CANCEL_WHEN,
@@ -39,6 +48,7 @@ import {
   type PricedPlan
 } from './payment-gateway.js'
 import type { PlanCatalog, StoredPrice } from './plan-catalog.js'
+import { PROMO_REFUSAL, type PromoCodes, type PromoRefusal, type ReservedPromo } from './promo-codes.js'
 
 /** The plan, the period and the amount of a price, and nothing else of it, as the gateway is asked. */
 const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): PricedPlan => ({
@@ -51,11 +61,25 @@ const pricedOf = ({ planId, period, amountCents, currency }: StoredPrice): Price
 /** What a change of the user or of the job may write over a subscription. */
 type SubscriptionChange = Partial<Pick<StoredSubscription, 'priceId' | 'planId' | 'period' | 'state' | 'nextPriceId'>>
 
-/** The months of a year, by which a yearly price is sized against a monthly one. */
-const MONTHS_OF_A_YEAR = 12
-
-/** The token of `Subscriptions` among the providers. */
+/** The token of `Subscriptions` among the providers: those of the live store, which the users buy through. */
 export const SUBSCRIPTIONS = Symbol('Subscriptions')
+
+/**
+ * The end of an account's subscriptions in both stores when the account is deleted (17.15): the live store first, whose refusal refuses the deletion;
+ * then the test store, whose refusal never holds the deletion back.
+ */
+export const endingInBothStores = (
+  live: Pick<Subscriptions, 'endForDeletion'>,
+  test: Pick<Subscriptions, 'endForDeletion'>
+): Pick<Subscriptions, 'endForDeletion'> => ({
+  endForDeletion: async (userId) => {
+    await live.endForDeletion(userId)
+    await test.endForDeletion(userId)
+  }
+})
+
+/** The token of the subscriptions of the gateway's test store (17.15), which the page of test payments alone reaches. */
+export const TEST_SUBSCRIPTIONS = Symbol('TestSubscriptions')
 
 /** Why a user's request about a subscription was refused. */
 export const BILLING_REFUSAL = {
@@ -65,7 +89,15 @@ export const BILLING_REFUSAL = {
   NotFound: 'not-found',
   /** The subscription is ending, or a renewal of it is tried again. */
   Busy: 'busy',
-  GatewayRefused: 'gateway-refused'
+  /** The user holds a plan for nothing as big as the one asked for: they would pay for what is free (17.6). */
+  PlanGiven: 'plan-given',
+  GatewayRefused: 'gateway-refused',
+  /** The promo code does not work (unknown, off, expired or used up: told alike), or this user used it; or too many wrong codes lately (task 17.5). */
+  PromoInvalid: 'promo-invalid',
+  PromoUsed: 'promo-used',
+  PromoGuesses: 'promo-guesses',
+  /** The plan cannot be changed while a promo discount lasts, where the gateway does not change such a subscription (task 17.5). */
+  DiscountActive: 'discount-active'
 } as const
 export type BillingRefusal = (typeof BILLING_REFUSAL)[keyof typeof BILLING_REFUSAL]
 
@@ -75,9 +107,30 @@ export interface Buyer {
   readonly email: string | null
 }
 
+/** What the subscriptions need of the promo codes (task 17.5): a use held for a checkout, given back, and whether a discount still lasts. */
+export type CheckoutPromos = Pick<PromoCodes, 'reserve' | 'release' | 'discountActive'>
+
+/** The refusal of a promo code as the subscriptions tell it. */
+const REFUSAL_OF_PROMO: Readonly<Record<PromoRefusal, BillingRefusal>> = {
+  [PROMO_REFUSAL.Invalid]: BILLING_REFUSAL.PromoInvalid,
+  [PROMO_REFUSAL.Used]: BILLING_REFUSAL.PromoUsed,
+  [PROMO_REFUSAL.TooManyGuesses]: BILLING_REFUSAL.PromoGuesses
+}
+
 /** What the service tells of itself that the subscriptions need. */
 export interface BillingSettings {
   /** Where the buyer comes back to after paying: the website's address and the path of the plans page. */
+  readonly returnUrl: string
+  /** Where an admin comes back to after a test payment: the page of test payments (17.15). */
+  readonly testReturnUrl: string
+}
+
+/**
+ * The settings of the subscriptions of one store: its mode, which every subscription, checkout and event of it records (17.15), and where the
+ * buyer comes back to.
+ */
+export interface StoreSettings {
+  readonly mode: PaymentMode
   readonly returnUrl: string
 }
 
@@ -102,10 +155,14 @@ export class Subscriptions {
     private readonly gateway: PaymentGateway,
     private readonly catalog: Pick<PlanCatalog, 'currentPrice' | 'priceById'>,
     private readonly buying: Pick<BuyingSwitch, 'isOpenFor'>,
-    private readonly settings: BillingSettings,
+    private readonly settings: StoreSettings,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly warnings: BillingWarnings
+    private readonly warnings: BillingWarnings,
+    /** The promo codes; none, and no code is taken. */
+    private readonly promos: CheckoutPromos | null = null,
+    /** What the user is told of a renewal, a failed payment and the end of a paid plan (task 17.8); none by default. */
+    private readonly notices: SubscriptionNotices = NO_NOTICES
   ) {}
 
   /** The turn of each subscription that a change is being made to in this process (`exclusive`). */
@@ -119,19 +176,55 @@ export class Subscriptions {
   /** The user's subscription that holds a plan, or nothing. */
   async mine(userId: string): Promise<MySubscription> {
     const [held] = await this.store.heldBy(userId)
-    return { subscription: held === undefined ? null : await this.answerOf(held) }
+    const given = await this.store.givenPlanOf(userId, this.clock.now())
+    return {
+      subscription: held === undefined ? null : await this.answerOf(held),
+      given: given === null ? null : { planId: given }
+    }
+  }
+
+  /**
+   * The address of the customer's own page at the gateway, opened on the user's subscription, where the card is replaced and the invoices are (task
+   * 17.7). Asked at each press, since the address holds for a short time. Refused when the user has no subscription that holds a plan, or the gateway
+   * has no customer for it.
+   */
+  async customerPage(userId: string): Promise<Result<CustomerPage, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (held?.gatewayCustomerId == null) return failed(BILLING_REFUSAL.NotFound)
+    try {
+      return succeeded(await this.gateway.customerPage(held.gatewayCustomerId, held.gatewaySubscriptionId))
+    } catch (error) {
+      return this.refusedBy(error)
+    }
+  }
+
+  /** The mode of the store these subscriptions are taken through. */
+  get mode(): PaymentMode {
+    return this.settings.mode
   }
 
   /**
    * Makes the gateway's checkout of a plan for a period at its current price: refused while buying is not open for the user, when they hold a
-   * plan already (it is changed instead), and for a plan or a period with no current price.
+   * plan already (it is changed instead), and for a plan or a period with no current price. A daily product of the test store (`testOffer`, a
+   * monthly plan's) is sold by the test store alone.
    */
-  async startCheckout(buyer: Buyer, plan: PlanAndPeriod): Promise<Result<Checkout, BillingRefusal>> {
+  async startCheckout(
+    buyer: Buyer,
+    plan: PlanAndPeriod,
+    promoCode?: string,
+    testOffer: TestOffer | null = null
+  ): Promise<Result<Checkout, BillingRefusal>> {
     if (!(await this.buying.isOpenFor(buyer.id))) return failed(BILLING_REFUSAL.BuyingClosed)
     if ((await this.store.heldBy(buyer.id)).length > 0) return failed(BILLING_REFUSAL.SubscriptionExists)
-    const price = await this.catalog.currentPrice(plan.planId, plan.period)
+    if (await this.coveredByGift(buyer.id, plan.planId)) return failed(BILLING_REFUSAL.PlanGiven)
+    // A daily product is of the test store alone, and gives a monthly plan; its checkout records the plan's price of a month
+    const offerRefused = testOffer !== null && (this.mode !== PAYMENT_MODE.Test || plan.period !== PLAN_PERIOD.Month)
+    const price = offerRefused ? null : await this.catalog.currentPrice(plan.planId, plan.period)
     if (price === null) return failed(BILLING_REFUSAL.NotFound)
     const checkoutId = this.newId()
+    // A code holds one of its uses for this checkout before the gateway is asked; it is confirmed by the payment, and given back if none is made
+    const reserved = promoCode === undefined ? null : await this.reservePromo(buyer, promoCode, price, checkoutId)
+    if (reserved !== null && !reserved.ok) return failed(reserved.error)
     try {
       const made = await this.gateway.startCheckout({
         checkoutId,
@@ -140,7 +233,9 @@ export class Subscriptions {
         amountCents: price.amountCents,
         currency: price.currency,
         email: buyer.email,
-        returnUrl: this.settings.returnUrl
+        returnUrl: this.settings.returnUrl,
+        testOffer,
+        ...(reserved !== null && { discount: reserved.value.discount })
       })
       await this.store.keepCheckout({
         id: checkoutId,
@@ -152,8 +247,21 @@ export class Subscriptions {
       })
       return succeeded({ url: made.url })
     } catch (error) {
+      if (reserved !== null) await this.promos?.release(checkoutId).catch(() => undefined)
       return this.refusedBy(error)
     }
+  }
+
+  /** Takes a promo code's use for a checkout; the refusal is in the subscriptions' words. */
+  private async reservePromo(
+    buyer: Buyer,
+    promoCode: string,
+    price: StoredPrice,
+    checkoutId: string
+  ): Promise<Result<ReservedPromo, BillingRefusal>> {
+    if (this.promos === null) return failed(BILLING_REFUSAL.PromoInvalid)
+    const reserved = await this.promos.reserve(buyer.id, promoCode, price, checkoutId)
+    return reserved.ok ? reserved : failed(REFUSAL_OF_PROMO[reserved.error])
   }
 
   /**
@@ -181,8 +289,13 @@ export class Subscriptions {
     if (price.planId === held.planId && price.period === held.period) {
       return this.savedAnswer(userId, held, { nextPriceId: null })
     }
+    // Where the gateway does not change a subscription with a discount, the plan is not changed while it lasts: nobody is charged more or sooner than told
+    if (!this.gateway.changesWhileDiscounted && (await this.promos?.discountActive(held.id)) === true) {
+      return failed(BILLING_REFUSAL.DiscountActive)
+    }
     if (!(await this.bigger(held, price))) return this.savedAnswer(userId, held, { nextPriceId: price.id })
     if (!(await this.buying.isOpenFor(userId))) return failed(BILLING_REFUSAL.BuyingClosed)
+    if (await this.coveredByGift(userId, price.planId)) return failed(BILLING_REFUSAL.PlanGiven)
     try {
       await this.gateway.changePlan(held.gatewaySubscriptionId, pricedOf(price), CHANGE_CHARGE.Difference)
     } catch (error) {
@@ -223,10 +336,56 @@ export class Subscriptions {
       } catch (error) {
         // A subscription that the gateway ended already (a lost event) is refused a second cancellation: it is ended here too
         const there = await this.gateway.readSubscription(held.gatewaySubscriptionId).catch(() => undefined)
-        if (there === undefined || (there !== null && holdsPlan(there.state))) throw error
+        const gone = there === null || (there !== undefined && !holdsPlan(there.state))
+        // A test subscription charges no real money: a refusal of the test store never holds a deletion back
+        if (!gone && this.mode !== PAYMENT_MODE.Test) throw error
+        if (!gone)
+          this.warnings.warn(
+            `The test subscription ${held.id} was not cancelled at the test store: ${describeError(error)}`
+          )
       }
       await this.end(held, END_REASON.Deletion)
     }
+  }
+
+  /**
+   * Ends the admin's test subscriptions at once, at the test store and here, so that the account is back on the plan it held without them (17.15);
+   * a refusal of the test store is only written, since no real money is charged there. Refused outside the test store.
+   */
+  async endTest(userId: string): Promise<Result<MySubscription, BillingRefusal>> {
+    if (this.mode !== PAYMENT_MODE.Test) return failed(BILLING_REFUSAL.NotFound)
+    for (const found of await this.store.heldBy(userId)) {
+      await this.exclusive(found, async (held) => {
+        if (held === null) return
+        await this.gateway.cancel(held.gatewaySubscriptionId, CANCEL_WHEN.Now).catch((error: unknown) => {
+          this.warnings.warn(
+            `The test subscription ${held.id} was not cancelled at the test store: ${describeError(error)}`
+          )
+        })
+        await this.end(held, END_REASON.TestEnded)
+      })
+    }
+    return succeeded(await this.mine(userId))
+  }
+
+  /**
+   * Sends, for the admin's own test subscription, an event that a test card cannot bring about (17.15), made by the gateway's adapter in the
+   * gateway's shape and signed as the gateway signs: it is taken by `receive` and `handle`, as a webhook is. Refused outside the test store and
+   * for an admin with no test subscription.
+   */
+  async sendTestEvent(userId: string, kind: TestEventKind): Promise<Result<EventOutcome | null, BillingRefusal>> {
+    const [held] = await this.store.heldBy(userId)
+    if (this.mode !== PAYMENT_MODE.Test || held === undefined) return failed(BILLING_REFUSAL.NotFound)
+    let outcome: EventOutcome | null
+    try {
+      const call = await this.gateway.testEvent(held.gatewaySubscriptionId, kind, this.clock.now())
+      outcome = await this.handle(await this.receive(call.body, call.headers))
+    } catch (error) {
+      return this.refusedBy(error)
+    }
+    // An end made here (the end of the tries) is not the test store's: the store is told, so that it renews nothing after it
+    if (kind === TEST_EVENT.TriesEnded) await this.cancelAtGateway(held)
+    return succeeded(outcome)
   }
 
   /** Whether a gateway is set, whose calls the webhook's route takes. */
@@ -256,13 +415,17 @@ export class Subscriptions {
    */
   async handle(key: EventKey): Promise<EventOutcome | null> {
     const ended: StoredSubscription[] = []
+    const notices: BillingNotice[] = []
     const outcome = await this.store.transaction(async (unit) => {
       const event = await unit.claimEvent(key, this.clock.now())
       if (event === null) return null
-      const result = await this.apply(unit, event, ended)
+      const result = await this.apply(unit, event, ended, notices)
       await unit.noteOutcome(key, result)
       return result
     })
+    // Told once the change is kept: a handling that failed is taken again by the job and tells nothing twice (each notice has its key). A crash between
+    // the commit and this line loses the notice, which the page of the plan still says: at most once, and never twice
+    await this.notices.tell(notices)
     for (const subscription of ended) await this.cancelAtGateway(subscription)
     return outcome
   }
@@ -344,7 +507,12 @@ export class Subscriptions {
     }
   }
 
-  private async apply(unit: BillingUnit, event: GatewayEvent, ended: StoredSubscription[]): Promise<EventOutcome> {
+  private async apply(
+    unit: BillingUnit,
+    event: GatewayEvent,
+    ended: StoredSubscription[],
+    notices: BillingNotice[]
+  ): Promise<EventOutcome> {
     const told = event.subscription
     if (told === null || event.kind === GATEWAY_EVENT.Other) return EVENT_OUTCOME.Nothing
     await unit.lockSubscription(this.gateway.name, told.subscriptionId)
@@ -358,7 +526,8 @@ export class Subscriptions {
     }
     if (known !== null && !eventApplies(known, event.occurredAt)) return EVENT_OUTCOME.Older
     let next = await this.after(current, event, told)
-    const refused = known === null && holdsPlan(next.state) ? await this.refusalOfNew(unit, next) : null
+    const paid = known === null && holdsPlan(next.state)
+    const refused = paid ? await this.refusalOfNew(unit, next) : null
     if (refused !== null) {
       // Paid, but it must not hold: it is ended here and cancelled at the gateway, and an admin gives the money back
       this.warnings.warn(`The new subscription ${told.subscriptionId} was ended (${refused}): refund its payment`)
@@ -371,7 +540,18 @@ export class Subscriptions {
       }
     }
     await unit.saveSubscription(next)
+    // The payment is confirmed: the use of a promo code the checkout held counts now, whatever became of the subscription (the discount was taken)
+    if (paid && told.checkoutId !== null)
+      await unit.confirmPromoUse(told.checkoutId, next.id, event.mode, event.occurredAt)
     await this.followPlan(unit, next.userId)
+    // The discount a renewal was taken under, read before its own payment is written, which would count against the discount
+    const discount = known !== null && isRenewal(known, next, event) ? await unit.discountCodeOf(next.id) : null
+    const payment = paymentOf(event, known, next, this.gateway.name, this.newId())
+    if (payment !== null) await unit.savePayment(payment)
+    // Nobody whose account is being deleted or erased is told of the end of a plan they asked to end
+    if (known !== null && next.userId !== null && (await unit.accountOpen(next.userId))) {
+      notices.push(...noticesOf(known, next, event, discount))
+    }
     // A refund or a dispute ends the paid plan at once; the gateway is told so, so that no renewal follows
     if (!holdsPlan(next.state) && next.endReason !== END_REASON.Gateway && told.state !== SUBSCRIPTION_STATE.Ended) {
       ended.push(next)
@@ -470,13 +650,22 @@ export class Subscriptions {
   }
 
   /**
-   * The user's plan follows the subscription they hold, else the Free plan; nothing for a subscription whose account is erased. One subscription
-   * holds a plan at a time (a second one paid is ended at once), so the newest held is the one.
+   * The user's plan follows what they hold, by the one rule of `planToHold` (a subscription, a plan an admin gave, the trial): the biggest, else the
+   * Free plan; nothing for a subscription whose account is erased.
    */
   private async followPlan(unit: BillingUnit, userId: string | null): Promise<void> {
     if (userId === null) return
-    const [held] = await unit.heldBy(userId)
-    await unit.setUserPlan(userId, held?.planId ?? DEFAULT_PLAN)
+    await unit.followPlan(userId, this.clock.now())
+  }
+
+  /**
+   * Whether a plan an admin gave the user, for nothing, is as big as the plan asked for: to pay for it would be to pay for what is free. A test
+   * pays nothing, so the test store asks no such question (17.15).
+   */
+  private async coveredByGift(userId: string, planId: string): Promise<boolean> {
+    if (this.mode === PAYMENT_MODE.Test) return false
+    const given = await this.store.givenPlanOf(userId, this.clock.now())
+    return given !== null && coversPlan(given, planId)
   }
 
   private async bigger(from: Pick<StoredSubscription, 'planId' | 'period'>, to: PlanAndPeriod): Promise<boolean> {
@@ -489,15 +678,16 @@ export class Subscriptions {
   /** The price of a month of a plan: its monthly price, else a twelfth of its yearly one; nothing for a plan with neither. */
   private async monthCents(planId: string): Promise<number> {
     const month = await this.catalog.currentPrice(planId, PLAN_PERIOD.Month)
-    if (month !== null) return month.amountCents
-    const year = await this.catalog.currentPrice(planId, PLAN_PERIOD.Year)
-    return year === null ? 0 : year.amountCents / MONTHS_OF_A_YEAR
+    const year = month === null ? await this.catalog.currentPrice(planId, PLAN_PERIOD.Year) : null
+    return monthCentsOf({ month: month?.amountCents ?? null, year: year?.amountCents ?? null })
   }
 
   /** Ends a subscription in the service, and the user's plan follows. */
   private async end(held: StoredSubscription, reason: EndReason): Promise<void> {
     await this.store.transaction(async (unit) => {
       const current = await unit.current(held)
+      // An event handled meanwhile that ended it keeps its own reason
+      if (!holdsPlan(current.state)) return
       await unit.saveSubscription({
         ...current,
         state: SUBSCRIPTION_STATE.Ended,
@@ -551,13 +741,24 @@ export class Subscriptions {
 
   private async answerOf(held: StoredSubscription): Promise<Subscription> {
     const next = held.nextPriceId === null ? null : await this.catalog.priceById(held.nextPriceId)
+    const price = await this.catalog.priceById(held.priceId)
+    // A price is retired and never deleted, so a subscription always finds the one it holds; an answer of 0 would say something false
+    if (price === null) throw new Error(`The subscription ${held.id} holds a price that the catalog lacks`)
     return {
       planId: held.planId,
       period: held.period,
       state: held.state,
       mode: held.mode,
+      price: { amountCents: price.amountCents, currency: price.currency },
       periodEnd: held.periodEnd?.toISOString() ?? null,
-      next: next === null ? null : { planId: next.planId, period: next.period }
+      next:
+        next === null
+          ? null
+          : {
+              planId: next.planId,
+              period: next.period,
+              price: { amountCents: next.amountCents, currency: next.currency }
+            }
     }
   }
 }

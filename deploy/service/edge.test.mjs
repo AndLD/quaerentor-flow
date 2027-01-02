@@ -23,9 +23,17 @@ const docker = (...args) => execFileSync('docker', args, { stdio: ['ignore', 'pi
 const UPSTREAMS = `
 const http = require('node:http'), { createHash } = require('node:crypto')
 const serve = (name, port) => {
-  const server = http.createServer((req, res) =>
+  const server = http.createServer((req, res) => {
+    if (req.method === 'POST') {
+      // What a gateway's webhook reaches: the body byte by byte (its signature is over them), the signature and the content type, and who answered
+      const chunks = []
+      req.on('data', (chunk) => chunks.push(chunk))
+      return req.on('end', () =>
+        res.end(JSON.stringify({ name, url: req.url, signature: req.headers['creem-signature'] ?? null, type: req.headers['content-type'] ?? null, body: Buffer.concat(chunks).toString('base64') }))
+      )
+    }
     res.end(req.url.endsWith('/forwarded') ? JSON.stringify([req.headers['x-forwarded-for'], req.headers.forwarded, req.headers['x-real-ip']]) : name + ' ' + req.url + ' ' + req.headers['x-forwarded-proto'])
-  )
+  })
   server.on('upgrade', (req, socket) => {
     const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
     socket.write('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n')
@@ -56,6 +64,33 @@ function answer(request, options) {
     sent.on('timeout', () => sent.destroy(new Error('no answer')))
     sent.on('error', reject)
     sent.end()
+  })
+}
+
+/** A POST of a raw body, as a gateway sends its webhook. */
+function post(path, body, headers) {
+  return new Promise((resolve, reject) => {
+    const sent = httpsRequest(
+      {
+        host: '127.0.0.1',
+        port: ports.https,
+        path,
+        method: 'POST',
+        servername: 'localhost',
+        ca: authority,
+        agent: false,
+        timeout: 5000,
+        headers: { host: 'localhost', ...headers }
+      },
+      (response) => {
+        let text = ''
+        response.on('data', (chunk) => (text += chunk))
+        response.on('end', () => resolve({ status: response.statusCode, text }))
+      }
+    )
+    sent.on('timeout', () => sent.destroy(new Error('no answer')))
+    sent.on('error', reject)
+    sent.end(body)
   })
 }
 
@@ -272,6 +307,61 @@ describe('the edge of a server', () => {
       assert.deepEqual(await seen(path, forged), [own, null, null], path)
     }
     assert.match(own, /^[0-9a-f.:]+$/)
+  })
+
+  // Task 17.14: the gateway's webhooks reach the API through the edge, whatever the mode of the service: the maintenance mode is the API's own and lets these
+  // routes through (@MaintenanceExempt, proved by the API's tests), and the edge has no page of its own that could stand in their way. The signature is an
+  // HMAC of the raw body, so the body must arrive byte for byte, and an unsigned request must reach the API, which refuses it (401), not be answered here.
+  for (const path of ['/api/billing/webhook', '/api/billing/webhook/test']) {
+    it(`passes the gateway's webhook at ${path} to the API with its body and its signature untouched`, async () => {
+      // Spaces, a line end, a multi-byte character and a lone escape, none of which a proxy may normalise
+      const body = Buffer.from('{ "id": "evt_1",\n "note": "Привіт, світ — ✓ \\u00e9",   "n": 1.50 }\n', 'utf8')
+      const signature = 'a'.repeat(64)
+
+      const { status, text } = await post(path, body, {
+        'content-type': 'application/json',
+        'creem-signature': signature
+      })
+
+      const seen = JSON.parse(text)
+      assert.equal(status, 200)
+      assert.equal(seen.name, 'api', 'the API answers, never the web app')
+      assert.equal(seen.url, path)
+      assert.equal(seen.signature, signature)
+      assert.equal(seen.type, 'application/json')
+      assert.ok(Buffer.from(seen.body, 'base64').equals(body), 'the body arrived byte for byte')
+    })
+
+    it(`hands an unsigned request at ${path} to the API as it is, for the API to refuse`, async () => {
+      const { status, text } = await post(path, Buffer.from('{}'), { 'content-type': 'application/json' })
+
+      assert.equal(status, 200)
+      const { name, url, signature, type } = JSON.parse(text)
+      assert.deepEqual(
+        { name, url, signature, type },
+        { name: 'api', url: path, signature: null, type: 'application/json' }
+      )
+    })
+  }
+
+  it('sends a webhook that was registered with http on to https with the same method and body kept (308)', async () => {
+    const sent = await new Promise((resolve, reject) => {
+      const request = httpRequest(
+        {
+          host: '127.0.0.1',
+          port: ports.http,
+          path: '/api/billing/webhook/test',
+          method: 'POST',
+          headers: { host: 'localhost' }
+        },
+        resolve
+      )
+      request.on('error', reject)
+      request.end('{}')
+    })
+
+    assert.equal(sent.statusCode, 308)
+    assert.equal(sent.headers.location, 'https://localhost/api/billing/webhook/test')
   })
 
   it('advertises HTTP/3', async () => {

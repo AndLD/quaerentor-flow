@@ -7,13 +7,14 @@ import {
   BUYING,
   buyingStatusSchema,
   checkoutSchema,
+  customerPageSchema,
   mySubscriptionSchema,
   PAYMENT_MODE,
   PERMISSION,
   roleSchema
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
-import { CreemGateway } from '@quaerentor/modules/billing'
+import { CreemGateway, NoPaymentGateway } from '@quaerentor/modules/billing'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
@@ -35,7 +36,7 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
   let drop: () => Promise<void>
   const cognito = new CognitoStub()
   const queue = new InMemoryJobQueue()
-  const creem = new CreemStub(SECRET)
+  const creem = new CreemStub(SECRET, undefined, 'live')
   let OWNER: SignedInUser
   let SELLER: SignedInUser
   let ANN: SignedInUser
@@ -105,12 +106,17 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
     drop = test.drop
     await cognito.start()
     const gateway = new CreemGateway(
-      { environment: PAYMENT_MODE.Test, apiKey: 'creem_test_api', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+      { environment: PAYMENT_MODE.Live, apiKey: 'creem_live_api', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
       creem.send
     )
     app = await createApp(
       { logger: false },
-      testServices({ database, identity: stubIdentity(cognito), queue, gateway })
+      testServices({
+        database,
+        identity: stubIdentity(cognito),
+        queue,
+        gateways: { live: gateway, test: new NoPaymentGateway() }
+      })
     )
     await app.listen(0)
     url = await app.getUrl()
@@ -178,7 +184,7 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
   it('makes a checkout at the current price and sends the buyer to the gateway; the payment gives the plan', async () => {
     const answer = await call(ANN, 'POST', '/billing/checkout', { planId: 'plus', period: 'month' })
     expect(answer.status).toBe(200)
-    expect(checkoutSchema.parse(answer.body).url).toMatch(/^https:\/\/creem\.io\/test\/checkout\//)
+    expect(checkoutSchema.parse(answer.body).url).toMatch(/^https:\/\/creem\.io\/checkout\//)
     expect(creem.calls.at(-1)?.body).toMatchObject({ success_url: 'http://localhost/plans?checkout=done' })
     const checkoutId = [...creem.checkouts.values()].at(-1)?.request_id ?? ''
 
@@ -189,7 +195,7 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
       planId: 'plus',
       period: 'month',
       state: 'active',
-      mode: 'test',
+      mode: 'live',
       next: null
     })
     expect(await planOf(ANN)).toBe('plus')
@@ -323,6 +329,51 @@ describe("the API's subscriptions and the gateway's webhook (task 17.3)", () => 
       code: API_ERROR_CODE.SubscriptionBusy
     })
     expect((await call(null, 'GET', '/billing/subscription')).status).toBe(401)
+  })
+
+  it("tells the price a subscription pays, and opens the customer's own page at the gateway for the one who holds it (task 17.7)", async () => {
+    const erin = await signedIn(url, cognito, 'erin@example.com')
+    expect((await call(erin, 'POST', '/billing/customer-page')).status).toBe(404)
+    expect((await call(null, 'POST', '/billing/customer-page')).status).toBe(401)
+    const id = await buy(erin, 'plus', 'month')
+    expect(await mine(erin)).toMatchObject({ price: { amountCents: 300, currency: 'USD' } })
+
+    const page = await call(erin, 'POST', '/billing/customer-page')
+
+    expect(page.status).toBe(200)
+    expect(customerPageSchema.parse(page.body).url).toContain('https://creem.io/')
+    expect(page.headers.get('cache-control')).toBe('no-store')
+    expect(creem.calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/customers/billing',
+      body: { customer_id: creem.subscriptions.get(id)?.customer.id, subscription_id: id }
+    })
+    creem.failNext = { status: 503, message: 'down' }
+    expect(await call(erin, 'POST', '/billing/customer-page')).toMatchObject({
+      status: 502,
+      body: { code: API_ERROR_CODE.GatewayRefused }
+    })
+  })
+
+  it("acts on the user's own subscription alone: another's is never named, and a user with none is told not found (task 17.7)", async () => {
+    const frank = await signedIn(url, cognito, 'frank@example.com')
+    const grace = await signedIn(url, cognito, 'grace@example.com')
+    const id = await buy(frank, 'plus', 'month')
+    const before = creem.calls.length
+
+    // Grace holds none: each route answers not found, and the gateway is asked nothing
+    expect((await call(grace, 'POST', '/billing/customer-page')).status).toBe(404)
+    expect((await call(grace, 'PUT', '/billing/subscription', { planId: 'pro', period: 'month' })).status).toBe(404)
+    expect((await call(grace, 'DELETE', '/billing/subscription')).status).toBe(404)
+    // A subscription's id in a body is refused, whoever it belongs to, so none of Frank's can be reached by naming it
+    for (const method of ['PUT', 'POST'] as const) {
+      const path = method === 'PUT' ? '/billing/subscription' : '/billing/checkout'
+      const named = await call(grace, method, path, { planId: 'pro', period: 'month', subscriptionId: id })
+      expect(named.status).toBe(400)
+    }
+    expect(creem.calls).toHaveLength(before)
+    expect(await mine(frank)).toMatchObject({ planId: 'plus', state: 'active' })
+    expect(await mine(grace)).toBeNull()
   })
 
   it('tells a refusal of the gateway as 502 and changes nothing', async () => {

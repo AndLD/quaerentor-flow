@@ -149,7 +149,8 @@ export function UserPanel({
           userId={user.id}
           plan={user.plan}
           plans={catalog}
-          onGiven={(plan) => {
+          timeZone={timeZone}
+          onChanged={(plan) => {
             setDetail((current) => ({ ...current, user: { ...current.user, plan } }))
           }}
         />

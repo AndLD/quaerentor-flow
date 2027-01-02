@@ -12,17 +12,23 @@ export type BuyingRefusal = (typeof BUYING_REFUSAL)[keyof typeof BUYING_REFUSAL]
 
 /**
  * The switch of buying (billing, Payments): closed by default, open for the people with a chosen tag (the owner and the gateway's reviewer pay
- * before anyone else), or open to everyone. It holds at once, with no deployment, and every checkout and every bigger plan asks it.
+ * before anyone else), or open to everyone. It holds at once, with no deployment, and every checkout and every bigger plan asks it. With no live
+ * store of the gateway set (a deployment with the test store alone, 17.15) it stays closed whatever it is set to.
  */
 export class BuyingSwitch {
   constructor(
     private readonly store: Pick<BillingStore, 'buying' | 'saveBuying'>,
     private readonly tags: UserTagReader,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly liveStore: boolean
   ) {}
 
-  /** Whether a person may buy now: nobody while closed, a signed-in user with the tag while open for a tag, everyone while open. */
+  /**
+   * Whether a person may buy now: nobody while closed or with no live store, a signed-in user with the tag while open for a tag, everyone while
+   * open.
+   */
   async isOpenFor(userId: string | null): Promise<boolean> {
+    if (!this.liveStore) return false
     const { position, tagId } = await this.store.buying()
     if (position === BUYING.Everyone) return true
     if (position === BUYING.Closed || userId === null || tagId === null) return false
@@ -37,7 +43,8 @@ export class BuyingSwitch {
       tag: tags.find(({ id }) => id === tagId) ?? null,
       tags,
       changedAt: changedAt?.toISOString() ?? null,
-      changedBy
+      changedBy,
+      liveStore: this.liveStore
     }
   }
 

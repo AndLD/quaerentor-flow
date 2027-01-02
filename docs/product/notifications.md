@@ -19,7 +19,7 @@ Grouped as the settings group them:
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent), a bot's own key told apart from the account's and naming the bot;
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
 - **Account:** the limits changed by an admin; the right to publish to the bots library taken, with the reason, or given back; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
-  data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram
+  data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; the [trial](./billing.md#the-trial) ending in 3 days, and on its last day; a [renewal that failed](./billing.md#payments) (with the way to change the card), a paid plan renewed (with the code of the discount it was taken under, when it was), and a paid plan that ended (with why: the tries of a failed renewal ran out, a cancellation reached its end, a refund or a dispute); a [smaller plan](./plans-and-limits.md#a-smaller-plan) that paused bots, topics or fixed items, once for each shrink, with the page where the user chooses what stays active; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
@@ -43,7 +43,8 @@ Grouped as the settings group them:
 - a key or the Telegram bot of the service that fails its check (not for one request that nobody answered: see below); a key of the service near its cap, or with its cap used;
 - the end of each alarm that ends: the user cap with room again, a free tier with room again, the failed jobs few again, a runner group with a runner again, a check that passes again, a key below its cap's warning or with room again. It reaches the same admins as the alarm did, and keeps the red notice company in the bell;
 - the stored settings of a bot that the service cannot read ([bots](./bots.md#the-configuration)): told once for each bot, with its id and no word of its user, and the bot is left out of the schedules and of the retention;
-- a service down.
+- a service down;
+- the daily comparison of the subscriptions with the payment gateway's, when it brought some to the gateway's state or found one that only one side knows ([billing](./billing.md#payments)): the numbers alone, no name of a person. It is told to the admins who manage buying.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)). **Each kind of message of the chat has a switch** that an admin with `alarms.manage` sets (I-245): a kind that is off is not told in the chat, neither its beginning nor its reminder nor its end, and the bell and the emails of the admins are told all the same, by their own settings. What is on is told as before; an alarm that goes on when its kind is switched on again is told at the next look.
 The chat is also told of a **deployment**: once when what runs changes (another commit, other images, or a server that passes from standing by to serving), and when a deployment fails or goes back; a deployment of what already runs, which only brings settings, is not told ([the deployment guide](../operations/service-deployment.md#7-backups-and-the-watch)).
@@ -51,7 +52,7 @@ Users have the cabinet and their email, and in Telegram only the post of a diges
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
 - **yellow:** the stored settings of a bot cannot be read; the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
-  (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
+  (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken; the subscriptions repaired by the daily comparison with the gateway;
 - **blue:** a person on the waiting list; the user cap reached.
 
 What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in each language.

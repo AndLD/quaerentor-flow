@@ -281,13 +281,13 @@ describe("a user's page", () => {
     )
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     const viewer = renderIn('en', await UserPage({ params: params() }))
-    expect(screen.queryByRole('form', { name: 'The plan of the user' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Give a plan for nothing' })).not.toBeInTheDocument()
     viewer.unmount()
 
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.PlansManage]))
     renderIn('en', await UserPage({ params: params() }))
 
-    expect(screen.getByRole('form', { name: 'The plan of the user' })).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'Give a plan for nothing' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Contact sales' })).toBeInTheDocument()
   })
 
@@ -355,6 +355,20 @@ describe("a user's page", () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     renderIn('en', await UserPage({ params: params() }))
     expect(screen.queryByRole('link', { name: /Readers:/ })).not.toBeInTheDocument()
+  })
+
+  it("leads to the user's rows of the billing page for an admin who holds billing.view, and to no one else (task 17.8)", async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.BillingView]))
+    const { unmount } = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('link', { name: 'Billing of this user' })).toHaveAttribute(
+      'href',
+      `/en/admin/billing?user=${OTHER}`
+    )
+    unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.queryByRole('link', { name: 'Billing of this user' })).not.toBeInTheDocument()
   })
 
   it('blocks after a confirmation, shows the block with its paused bot, and unblocks', async () => {

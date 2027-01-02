@@ -17,6 +17,8 @@ model User {
   timeZone             String                 @map("time_zone")
   /// The id of the user's plan, free until they pay for another (the plans module)
   plan                 String                 @default("free")
+  /// The plan the user holds without the tests of the page of test payments (17.15): the same as `plan` for everyone but an admin who tests. A shrink of a plan (17.9) is judged on it, so that the end of a test pauses nothing
+  planWithoutTests     String                 @default("free") @map("plan_without_tests")
   /// active, or waiting on the waiting list for an admin's approval (task 12.16)
   access               String                 @default("active")
   /// Whether only Google signs the user in: `subject` is then a Google user of the identity provider (task 12.17)
@@ -70,7 +72,15 @@ model User {
   planPrices           PlanPrice[]
   billingCheckouts     BillingCheckout[]
   subscriptions        Subscription[]
+  billingPayments      BillingPayment[]
+  trials               Trial[]
+  planChoice           PlanChoice?          @relation("PlanChoiceOfUser")
+  trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
+  planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
+  planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
   buyingSwitches       BuyingSwitch[]         @relation("BuyingSwitchAdmin")
+  promoCodes           PromoCode[]            @relation("PromoCodeAdmin")
+  promoUses            PromoUse[]             @relation("PromoUseUser")
   notificationChoices  NotificationChoice[]
   emails               EmailLog[]
   legalAcceptances     LegalAcceptance[]

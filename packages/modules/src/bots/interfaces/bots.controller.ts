@@ -205,7 +205,8 @@ function connectRefusal(failure: ConnectFailure): Error {
   if (
     failure === BOT_FAILURE.InsecureFeed ||
     failure === BOT_FAILURE.StaleVersion ||
-    failure === BOT_FAILURE.ChannelsOwnerOnly
+    failure === BOT_FAILURE.ChannelsOwnerOnly ||
+    failure === BOT_FAILURE.PausedByPlan
   ) {
     return botRefusal(failure)
   }
@@ -219,6 +220,12 @@ function connectRefusal(failure: ConnectFailure): Error {
 export function botRefusal(error: BotFailure | LimitBreach): Error {
   if (typeof error === 'object') return new ForbiddenException(LIMIT_REFUSAL[error.limit])
   if (error === BOT_FAILURE.InsecureFeed) return insecureFeed()
+  if (error === BOT_FAILURE.PausedByPlan) {
+    return new ConflictException({
+      code: API_ERROR_CODE.BotPausedByPlan,
+      message: 'The plan paused this bot and has no room for it: choose what stays active'
+    })
+  }
   if (error === BOT_FAILURE.StaleVersion) {
     return new ConflictException('The bot was saved meanwhile; read it again before saving')
   }

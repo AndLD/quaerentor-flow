@@ -1,4 +1,11 @@
-import { type Account, type AdminBuying, BUYING, type OwnAccess, PERMISSION } from '@quaerentor/contracts'
+import {
+  type Account,
+  type AdminBuying,
+  type AdminTrial,
+  BUYING,
+  type OwnAccess,
+  PERMISSION
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import BuyingPage from '../../src/app/[locale]/admin/buying/page'
 import { BuyingPanel } from '../../src/components/admin/buying-panel'
@@ -16,7 +23,8 @@ jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mock
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/admin/read-admin', () => ({
   ...jest.requireActual<object>('../../src/lib/admin/read-admin'),
-  readBuying: (): Promise<AdminBuying> => mockRead()
+  readBuying: (): Promise<AdminBuying> => mockRead(),
+  readTrialSetting: (): Promise<AdminTrial> => Promise.resolve({ days: 7, changedAt: null, changedBy: null })
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/buying',
@@ -37,7 +45,8 @@ const CLOSED: AdminBuying = {
   tag: null,
   tags: [EARLY, REVIEWERS],
   changedAt: null,
-  changedBy: null
+  changedBy: null,
+  liveStore: true
 }
 const ADMIN = { id: 'a', email: 'admin@example.com', access: 'active', eraseAt: null, timeZone: ZONE } as Account
 
@@ -98,6 +107,15 @@ describe('the page of the switch of buying (task 17.3)', () => {
       expect(screen.getByTestId('buying-now')).toHaveTextContent('Buying is open to everyone now.')
     })
     expect(asked[0]?.body).toEqual({ position: BUYING.Everyone, tagId: null })
+  })
+
+  it('says that buying stays closed while no live store of the gateway is set, and says nothing of it while one is (17.15)', () => {
+    const { unmount } = renderIn('en', <BuyingPanel initial={{ ...CLOSED, liveStore: false }} timeZone={ZONE} />)
+    expect(screen.getByTestId('no-live-store')).toHaveTextContent('buying stays closed whatever the switch says')
+    unmount()
+
+    renderIn('en', <BuyingPanel initial={CLOSED} timeZone={ZONE} />)
+    expect(screen.queryByTestId('no-live-store')).not.toBeInTheDocument()
   })
 
   it('says that nobody can buy when the tag it was open for was deleted', () => {

@@ -1,6 +1,7 @@
 import type { QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { planPeriodSchema } from '../plans/prices.js'
+import { promoCodeInputSchema } from './promo-codes.js'
 
 // The subscriptions taken through the payment gateway (task 17.3, record 0009): the switch of buying, the checkout, the states of a subscription and
 // the regions where no payment is taken. The gateway's own names never appear here; its adapter turns them into these.
@@ -33,7 +34,9 @@ export const adminBuyingSchema = z.strictObject({
   tag: buyingTagSchema.nullable(),
   tags: z.array(buyingTagSchema),
   changedAt: z.iso.datetime().nullable(),
-  changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable()
+  changedBy: z.strictObject({ id: z.uuid(), email: z.string().nullable() }).nullable(),
+  /** Whether the gateway's live store is set: with none, buying stays closed whatever the switch says (task 17.15). */
+  liveStore: z.boolean()
 })
 
 export type AdminBuying = z.infer<typeof adminBuyingSchema>
@@ -84,7 +87,8 @@ export type UnpaidRegion = z.infer<typeof unpaidRegionSchema>
 
 /**
  * Whether the person may buy now, and where no payment is taken: the website and the cabinet ask it before they offer a checkout. `open` is false
- * for everyone while buying is closed, and for a person without the chosen tag (or not signed in) while it is open for a tag.
+ * for everyone while buying is closed or no live store of the gateway is set, and for a person without the chosen tag (or not signed in) while it
+ * is open for a tag.
  */
 export const buyingStatusSchema = z.strictObject({
   open: z.boolean(),
@@ -96,7 +100,9 @@ export type BuyingStatus = z.infer<typeof buyingStatusSchema>
 /** The paid plan and the period a checkout is asked for: a plan of the catalog with a current price for that period. */
 export const startCheckoutSchema = z.strictObject({
   planId: z.string().trim().min(1).max(40),
-  period: planPeriodSchema
+  period: planPeriodSchema,
+  /** A promo code the buyer typed (task 17.5): checked at the checkout, and the gateway takes its discount. */
+  promoCode: promoCodeInputSchema.optional()
 })
 
 export type StartCheckout = z.infer<typeof startCheckoutSchema>
@@ -136,36 +142,61 @@ export const paymentModeSchema = z.enum([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
 
 export type PaymentMode = z.infer<typeof paymentModeSchema>
 
-/** The user's subscription: the plan and the period it pays for, its state, the end of the paid period and a smaller plan that waits for it. */
+/** An amount of money in cents of a currency: what a subscription pays, or what a plan that waits will pay. */
+const moneySchema = z.strictObject({ amountCents: z.number().int().nonnegative(), currency: z.string() })
+
+/**
+ * The user's subscription: the plan and the period it pays for, the price it holds (the next payment, while it is active), its state, the end of the
+ * paid period and a smaller plan that waits for it, with the price that plan will be paid at.
+ */
 export const subscriptionSchema = z.strictObject({
   planId: z.string(),
   period: planPeriodSchema,
   state: subscriptionStateSchema,
   mode: paymentModeSchema,
+  /** The price the subscription pays for each period (task 17.7): a later change of the catalog never reaches it. */
+  price: moneySchema,
   periodEnd: z.iso.datetime().nullable(),
-  /** A smaller plan or a shorter period that begins at the end of the paid period; nothing when none waits. */
-  next: z.strictObject({ planId: z.string(), period: planPeriodSchema }).nullable()
+  /** A smaller plan or a shorter period that begins at the end of the paid period, with its price; nothing when none waits. */
+  next: z.strictObject({ planId: z.string(), period: planPeriodSchema, price: moneySchema }).nullable()
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>
 
-/** The signed-in user's subscription, or nothing when they have none that holds a plan. */
-export const mySubscriptionSchema = z.strictObject({ subscription: subscriptionSchema.nullable() })
+/**
+ * The signed-in user's subscription, or nothing when they have none that holds a plan, and the plan an admin gave them that is in force (task 17.6), or
+ * nothing: a given plan is no subscription, so it has nothing to pay at the gateway and nothing to cancel, and the cabinet says where the plan comes from.
+ */
+export const mySubscriptionSchema = z.strictObject({
+  subscription: subscriptionSchema.nullable(),
+  given: z.strictObject({ planId: z.string() }).nullable()
+})
 
 export type MySubscription = z.infer<typeof mySubscriptionSchema>
 
 /** A change of the plan or of the period of the user's subscription: a bigger one begins at once, a smaller one at the end of the paid period. */
-export const changeSubscriptionSchema = startCheckoutSchema
+export const changeSubscriptionSchema = startCheckoutSchema.omit({ promoCode: true })
 
 export type ChangeSubscription = z.infer<typeof changeSubscriptionSchema>
+
+/**
+ * The address of the customer's own page at the gateway (task 17.7), where the card is replaced and the invoices are: the web app sends the
+ * customer there. The link holds for a short time, so it is asked for when the customer presses, never kept.
+ */
+export const customerPageSchema = z.strictObject({ url: z.url() })
+
+export type CustomerPage = z.infer<typeof customerPageSchema>
 
 /** What the gateway's call to the service is answered with, once the event is stored. */
 export const webhookReceivedSchema = z.strictObject({ received: z.literal(true) })
 
 export type WebhookReceived = z.infer<typeof webhookReceivedSchema>
 
-/** The job of the billing, every few minutes: the stored events that no handling took, and the smaller plans whose paid period is ending. */
-export const BILLING_TASK = { Settle: 'settle' } as const
+/**
+ * The jobs of the billing: `settle` every few minutes (the stored events that no handling took, and the smaller plans whose paid period is ending),
+ * and `compare` once a day (the subscriptions against the gateway's, task 17.12).
+ */
+export const BILLING_TASK = { Settle: 'settle', Compare: 'compare' } as const
 
 export const billingJobSchema = z.object({ task: z.enum(BILLING_TASK) })
 export type BillingJob = z.infer<typeof billingJobSchema>

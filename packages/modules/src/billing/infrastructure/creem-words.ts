@@ -1,8 +1,16 @@
-import { PAYMENT_MODE, PLAN_PERIOD, type PaymentMode, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import {
+  PAYMENT_MODE,
+  PLAN_PERIOD,
+  type PaymentMode,
+  SUBSCRIPTION_STATE,
+  TEST_OFFER,
+  type TestOffer
+} from '@quaerentor/contracts'
 import { z } from 'zod'
 import {
   GATEWAY_EVENT,
   type GatewayEventKind,
+  type GatewayPayment,
   type GatewaySubscription,
   type PlanAndPeriod
 } from '../application/payment-gateway.js'
@@ -11,8 +19,17 @@ import {
 // file. Each rule marked "not proved" rests on Creem's documentation alone, until the test payments of 17.1 show what Creem does; the list of
 // them is in the log of 17.3.
 
-/** The name of the gateway, which a subscription records. */
+/** The name of the gateway, which a subscription of the live store records. */
 export const CREEM = 'creem'
+
+/**
+ * The name each store of Creem is known by in the service (17.15): the test store is a gateway of its own, so that its subscriptions, checkouts and
+ * events are never found by the ids or the handling of the live one, even where the two stores gave the same id.
+ */
+export const CREEM_GATEWAY: Readonly<Record<PaymentMode, string>> = {
+  [PAYMENT_MODE.Live]: CREEM,
+  [PAYMENT_MODE.Test]: 'creem-test'
+}
 
 /** The header of Creem's signature: an HMAC-SHA256 of the raw body with the endpoint's secret, in hex. */
 export const CREEM_SIGNATURE_HEADER = 'creem-signature'
@@ -28,6 +45,39 @@ export const productKeyOf = ({ planId, period }: PlanAndPeriod): string => `${pl
 
 /** The billing period of Creem that a period of the service is sold with. */
 export const BILLING_PERIOD = { [PLAN_PERIOD.Month]: 'every-month', [PLAN_PERIOD.Year]: 'every-year' } as const
+
+/** The billing period of the daily products of the test store. */
+export const DAILY_PERIOD = 'every-day'
+
+/**
+ * The keys of the daily products of the test store alone (`creem.test-only.catalog.json`, 17.1), by the offer and the plan they give in the
+ * service. A live store never sells them, and their keys are read as a plan only by the adapter of the test store.
+ */
+export const TEST_DAILY_KEY: Readonly<Record<TestOffer, Readonly<Record<string, string>>>> = {
+  [TEST_OFFER.Daily]: { plus: 'test-daily-small', pro: 'test-daily-big' },
+  [TEST_OFFER.DailyAfterTrial]: { pro: 'test-daily-trial' }
+}
+
+/** What a product of the store sells in the service's words: a plan for a period, and the daily product of the test store it is, if any. */
+export interface SoldProduct {
+  readonly plan: PlanAndPeriod
+  readonly testOffer: TestOffer | null
+}
+
+/**
+ * What a product's key sells: a plan's own product in either store, and a daily product of the test store only in the test store (a daily product
+ * gives its plan for a month in the service's words; its period at the gateway is a day). Nothing for a key the service does not sell.
+ */
+export function soldByKey(key: string | null | undefined, environment: PaymentMode): SoldProduct | null {
+  const plan = planOfProductKey(key)
+  if (plan !== null) return { plan, testOffer: null }
+  if (environment !== PAYMENT_MODE.Test) return null
+  for (const [offer, keys] of Object.entries(TEST_DAILY_KEY) as [TestOffer, Readonly<Record<string, string>>][]) {
+    const planId = Object.keys(keys).find((id) => keys[id] === key)
+    if (planId !== undefined) return { plan: { planId, period: PLAN_PERIOD.Month }, testOffer: offer }
+  }
+  return null
+}
 
 /** The plan and the period a product's key names; nothing for a product the service does not sell (the daily products of the test store). */
 export function planOfProductKey(key: string | null | undefined): PlanAndPeriod | null {
@@ -152,10 +202,12 @@ export function subscriptionOf(
       : (parts.product ?? subscription.product ?? null)
   const metadata = subscription.metadata ?? parts.metadata ?? null
   const checkoutId = metadata?.[CHECKOUT_ID_KEY]
+  const sold = typeof product === 'object' && product !== null ? soldByKey(product.external_id, environment) : null
   return {
     subscriptionId: subscription.id,
     customerId: idOf(subscription.customer ?? parts.customer),
-    plan: typeof product === 'object' && product !== null ? planOfProductKey(product.external_id) : null,
+    plan: sold?.plan ?? null,
+    testOffer: sold?.testOffer ?? null,
     state:
       (kind === null ? undefined : STATE_OF_KIND[kind]) ??
       STATE_OF_STATUS[subscription.status ?? ''] ??
@@ -198,4 +250,63 @@ export function subscriptionOfEvent(
       metadata: metadata.success ? metadata.data : checkout.success ? checkout.data.metadata : null
     }
   )
+}
+
+const moneyOfSchema = z.looseObject({
+  id: z.string().optional(),
+  amount: z.number().optional(),
+  amount_paid: z.number().optional(),
+  currency: z.string().optional()
+})
+
+const moneyOf = (value: unknown, transactionId: string | null): GatewayPayment => {
+  const parsed = moneyOfSchema.safeParse(value)
+  if (!parsed.success) return { amountCents: null, currency: null, transactionId }
+  return {
+    amountCents: parsed.data.amount_paid ?? parsed.data.amount ?? null,
+    currency: parsed.data.currency ?? null,
+    transactionId: transactionId ?? parsed.data.id ?? null
+  }
+}
+
+const textOf = (value: unknown): string | null => {
+  if (typeof value === 'string') return value
+  const reference = z.looseObject({ id: z.string() }).safeParse(value)
+  return reference.success ? reference.data.id : null
+}
+
+/**
+ * What an event says was charged, given back or disputed: the one place that reads it, so that what the test payments of 17.15 show is changed here
+ * alone (the list is in the log of 17.3). NOT RECORDED, from the documentation: a payment taken is `order.amount_paid` (else `order.amount`) of
+ * `checkout.completed` and `last_transaction.amount_paid` (else `.amount`) of `subscription.paid`; a refund is `refund_amount` in `refund_currency`;
+ * a dispute is `amount` in `currency`. A failed renewal names no amount, and what an event does not tell is `null`: never the price of the plan.
+ * Nothing for an event that is no payment's.
+ */
+export function paymentOfEvent(
+  eventType: string,
+  object: Readonly<Record<string, unknown>>,
+  kind: GatewayEventKind
+): GatewayPayment | null {
+  if (kind === GATEWAY_EVENT.PaymentFailed) return { amountCents: null, currency: null, transactionId: null }
+  if (kind === GATEWAY_EVENT.Refunded) {
+    const refund = z
+      .looseObject({ refund_amount: z.number().optional(), refund_currency: z.string().optional() })
+      .safeParse(object)
+    return {
+      amountCents: refund.success ? (refund.data.refund_amount ?? null) : null,
+      currency: refund.success ? (refund.data.refund_currency ?? null) : null,
+      transactionId: textOf(object['transaction']) ?? textOf(object['id'])
+    }
+  }
+  if (kind === GATEWAY_EVENT.Disputed) {
+    return { ...moneyOf(object, null), transactionId: textOf(object['transaction']) ?? textOf(object['id']) }
+  }
+  if (kind !== GATEWAY_EVENT.Paid) return null
+  if (eventType === 'checkout.completed') {
+    const order = object['order']
+    const reference =
+      typeof order === 'object' && order !== null ? (order as Record<string, unknown>)['transaction'] : null
+    return moneyOf(order, textOf(reference))
+  }
+  return moneyOf(object['last_transaction'], textOf(object['last_transaction_id']))
 }

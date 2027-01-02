@@ -9,7 +9,6 @@ import {
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import PlansPage from '../../src/app/[locale]/admin/plans/page'
 import { PlansPanel } from '../../src/components/admin/plans-panel'
-import { UserPlanCard } from '../../src/components/admin/user-plan-card'
 import { LOCALES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
@@ -349,47 +348,6 @@ describe('the plan "Contact sales" in the admin area (task 17.10)', () => {
     renderIn('en', <PlansPanel requests={[]} initial={PLANS} timeZone={ZONE} />)
 
     expect(within(card('Requests of Contact sales')).getByText('No request waits for an answer.')).toBeInTheDocument()
-  })
-
-  it('gives a user a plan of the catalog by hand, and tells the page which', async () => {
-    const asked = stubApi({
-      'PUT /api/admin/users/00000000-0000-4000-8000-0000000000b1/plan': () => json({ plan: 'custom' })
-    })
-    const given = jest.fn<undefined, [string]>()
-    renderIn(
-      'en',
-      <UserPlanCard
-        userId="00000000-0000-4000-8000-0000000000b1"
-        plan="free"
-        plans={[...PLANS, CUSTOM].map(({ id, name }) => ({ id, name }))}
-        onGiven={given}
-      />
-    )
-
-    fireEvent.change(screen.getByRole('combobox', { name: 'Plan' }), { target: { value: 'custom' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Give the plan' }))
-
-    await waitFor(() => {
-      expect(given).toHaveBeenCalledWith('custom')
-    })
-    expect(asked).toEqual([
-      { method: 'PUT', path: '/api/admin/users/00000000-0000-4000-8000-0000000000b1/plan', body: { plan: 'custom' } }
-    ])
-    expect(screen.getByRole('status')).toHaveTextContent('Done. The user has the plan now.')
-  })
-
-  it('names a plan the catalog lacks, and answers a refusal of the API', async () => {
-    stubApi({ 'PUT /api/admin/users/00000000-0000-4000-8000-0000000000b1/plan': () => refusal('not_found', 404) })
-    renderIn(
-      'en',
-      <UserPlanCard userId="00000000-0000-4000-8000-0000000000b1" plan="old" plans={[]} onGiven={jest.fn()} />
-    )
-
-    expect(screen.getByRole('option', { name: 'old' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Give the plan' }))
-    await waitFor(() => {
-      expect(screen.getByRole('alert')).toBeInTheDocument()
-    })
   })
 })
 

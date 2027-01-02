@@ -22,6 +22,7 @@ import {
   type ChangeSubscription,
   changeSubscriptionSchema,
   type Checkout,
+  type CustomerPage,
   type MySubscription,
   type StartCheckout,
   startCheckoutSchema
@@ -38,6 +39,8 @@ import {
   USER_ACCESS
 } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { PROMO_REFUSAL } from '../application/promo-codes.js'
+import { promoRefusal } from './promo-refusal.js'
 import {
   BILLING_REFUSAL,
   type BillingRefusal,
@@ -46,7 +49,7 @@ import {
 } from '../application/subscriptions.js'
 
 /** The refusal as the routes tell it. */
-function refusalOf(refusal: BillingRefusal): HttpException {
+export function refusalOf(refusal: BillingRefusal): HttpException {
   switch (refusal) {
     case BILLING_REFUSAL.BuyingClosed:
       return new ForbiddenException({
@@ -65,15 +68,32 @@ function refusalOf(refusal: BillingRefusal): HttpException {
         code: API_ERROR_CODE.SubscriptionBusy,
         message: 'The subscription is ending, or a renewal of it is tried again'
       })
+    case BILLING_REFUSAL.PlanGiven:
+      return new ConflictException({
+        code: API_ERROR_CODE.PlanGiven,
+        message: 'The account has been given a plan as big as this one for nothing: it is not bought'
+      })
     case BILLING_REFUSAL.GatewayRefused:
       return new BadGatewayException({
         code: API_ERROR_CODE.GatewayRefused,
         message: 'The payment gateway refused; nothing was changed'
       })
+    case BILLING_REFUSAL.PromoInvalid:
+      return promoRefusal(PROMO_REFUSAL.Invalid)
+    case BILLING_REFUSAL.PromoUsed:
+      return promoRefusal(PROMO_REFUSAL.Used)
+    case BILLING_REFUSAL.PromoGuesses:
+      return promoRefusal(PROMO_REFUSAL.TooManyGuesses)
+    case BILLING_REFUSAL.DiscountActive:
+      return new ConflictException({
+        code: API_ERROR_CODE.DiscountActive,
+        message:
+          'The plan cannot be changed while a promo discount lasts; cancel it at the end of the period and buy again'
+      })
   }
 }
 
-function answerOf<T>(result: Result<T, BillingRefusal>): T {
+export function answerOf<T>(result: Result<T, BillingRefusal>): T {
   if (!result.ok) throw refusalOf(result.error)
   return result.value
 }
@@ -103,9 +123,9 @@ export class BillingController {
   @UseGuards(SignedIn)
   checkout(
     @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(startCheckoutSchema)) plan: StartCheckout
+    @Body(new ZodValidationPipe(startCheckoutSchema)) { promoCode, ...plan }: StartCheckout
   ): Answer<Checkout> {
-    return this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan).then(answerOf)
+    return this.subscriptions.startCheckout({ id: user.id, email: user.email }, plan, promoCode).then(answerOf)
   }
 
   @Get('subscription')
@@ -113,6 +133,14 @@ export class BillingController {
   @UseGuards(SignedIn)
   mine(@CurrentUser() user: User): Answer<MySubscription> {
     return this.subscriptions.mine(user.id)
+  }
+
+  @Post('customer-page')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(SignedIn)
+  customerPage(@CurrentUser() user: User): Answer<CustomerPage> {
+    return this.subscriptions.customerPage(user.id).then(answerOf)
   }
 
   @Put('subscription')

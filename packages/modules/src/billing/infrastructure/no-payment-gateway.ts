@@ -1,3 +1,4 @@
+import { LOWEST_PRICE_CENTS } from '@quaerentor/contracts'
 import {
   EventRefused,
   GatewayRefused,
@@ -5,8 +6,11 @@ import {
   type GatewayEvent,
   type GatewaySubscription,
   type MadeCheckout,
+  type MadeCustomerPage,
   type MadePrice,
-  type PaymentGateway
+  type PaymentGateway,
+  type SignedCall,
+  type PaymentLoss
 } from '../application/payment-gateway.js'
 
 const NOT_SET = 'no payment gateway is set'
@@ -17,6 +21,9 @@ const NOT_SET = 'no payment gateway is set'
  */
 export class NoPaymentGateway implements PaymentGateway {
   readonly name = NO_GATEWAY
+  readonly lowestPaymentCents = LOWEST_PRICE_CENTS
+  readonly changesWhileDiscounted = false
+  readonly mode = null
 
   makePrice(): Promise<MadePrice | null> {
     return Promise.resolve(null)
@@ -38,7 +45,23 @@ export class NoPaymentGateway implements PaymentGateway {
     return Promise.reject(new GatewayRefused(NOT_SET))
   }
 
+  subscriptionIds(): Promise<readonly string[]> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  paymentLosses(): Promise<ReadonlyMap<string, PaymentLoss>> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
+  customerPage(): Promise<MadeCustomerPage> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
+  }
+
   readEvent(): GatewayEvent {
     throw new EventRefused(NOT_SET)
+  }
+
+  testEvent(): Promise<SignedCall> {
+    return Promise.reject(new GatewayRefused(NOT_SET))
   }
 }

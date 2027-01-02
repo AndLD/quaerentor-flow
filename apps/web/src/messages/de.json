@@ -371,6 +371,17 @@
     "buyingPage": {
       "title": "Kauf",
       "lead": "Wer einen Plan bezahlen kann. Solange der Kauf geschlossen ist, werden die Preise gezeigt und niemand kann zahlen, auch nicht über die API; die Änderung gilt sofort, ohne Bereitstellung."
+    },
+    "billing": "Abrechnung",
+    "testPayments": "Testzahlungen",
+    "testPaymentsPage": {
+      "title": "Testzahlungen",
+      "lead": "Kaufen, ändern und beenden Sie Pläne im Testshop des Zahlungsanbieters, ohne echtes Geld und unabhängig vom Schalter für Käufe. Ein Testplan gilt für Ihr eigenes Konto, bis Sie ihn beenden."
+    },
+    "promoCodes": "Promo-Codes",
+    "promoCodesPage": {
+      "title": "Promo-Codes",
+      "lead": "Rabatte und Gratismonate, die Käufer vor der Bezahlung eingeben. Der Dienst verwaltet die Codes und ihre Verwendungen; der Zahlungsdienstleister erhält nur einen einmaligen Rabatt für jede Bezahlung."
     }
   },
   "AdminBotsLibrary": {
@@ -631,7 +642,8 @@
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
       "no_chat": "angehalten: sein privater Chat wurde verlassen",
-      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss",
+      "plan": "vom Tarif pausiert, der keinen Platz dafür hat"
     },
     "publishRight": {
       "title": "Recht, in der Bot-Bibliothek zu veröffentlichen",
@@ -851,15 +863,39 @@
     "guestsUsed": "Personen, mit denen ein Bot geteilt werden darf: {limit}",
     "readerLink": "Leser: dieses Konto im Bot des Dienstes",
     "givePlan": {
-      "title": "Tarif",
-      "lead": "Gibt diesem Nutzer von Hand einen Tarif: den individuellen Tarif eines Vertriebskunden oder einen kostenpflichtigen Tarif ohne Kosten.",
-      "form": "Der Tarif des Nutzers",
+      "title": "Kostenlos gegebener Tarif",
+      "lead": "Gibt diesem Nutzer einen Tarif kostenlos, mit Ende oder ohne: ein kostenloses Abonnement. Es ist keine Zahlung und kein Abonnement beim Zahlungsdienst. Es kann auch der individuelle Tarif eines Kunden sein.",
+      "now": "Der Tarif des Nutzers jetzt: {plan}.",
+      "loading": "Die gegebenen Tarife werden gelesen…",
+      "unavailable": "Die gegebenen Tarife konnten nicht gelesen werden.",
+      "none": "Diesem Nutzer ist jetzt kein Tarif gegeben.",
+      "inForceNoEnd": "{plan}, gegeben am {from}, ohne Ende: er bleibt, bis Sie ihn zurücknehmen.",
+      "inForceEnds": "{plan}, gegeben am {from}, bis {end}.",
+      "takeBack": "Tarif zurücknehmen",
+      "takingBack": "Wird zurückgenommen…",
+      "form": "Einen Tarif kostenlos geben",
       "plan": "Tarif",
-      "note": "Die für diesen Nutzer erhöhten Limits bleiben, wie sie sind, und werden in der Karte der Limits gesetzt.",
+      "endsLegend": "Wie lange",
+      "endsNever": "Bis ich ihn zurücknehme",
+      "endsAt": "Bis zu einem Zeitpunkt",
+      "endsAtLabel": "Endet am",
+      "zone": "In Ihrer Zeitzone: {zone}.",
+      "endsAtError": "Schreiben Sie die Zeit als Datum und Uhrzeit.",
+      "note": "Ein jetzt gegebener Tarif tritt an die Stelle des geltenden. Was der Nutzer dem Zahlungsdienst zahlt, bleibt unberührt, und die für ihn erhöhten Limits bleiben, wie sie sind.",
       "give": "Tarif geben",
-      "giving": "Wird gesetzt…",
-      "given": "Erledigt. Der Nutzer hat jetzt diesen Tarif."
-    }
+      "giving": "Wird gegeben…",
+      "history": "Früher gegebene Tarife",
+      "historyLine": "{plan}: von {from}, {end}, {how}.",
+      "noEnd": "ohne Ende",
+      "inForce": "gilt",
+      "ended": {
+        "expired": "von selbst beendet",
+        "taken-back": "zurückgenommen",
+        "replaced": "durch einen anderen ersetzt"
+      },
+      "until": "bis {end}"
+    },
+    "billingLink": "Abrechnung dieses Nutzers"
   },
   "AdminBots": {
     "search": "Suchen",
@@ -881,7 +917,8 @@
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
       "no_chat": "angehalten: sein privater Chat wurde verlassen",
-      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss",
+      "plan": "vom Tarif pausiert, der keinen Platz dafür hat"
     },
     "ownerLine": "Der Eigentümer",
     "runnerGroup": "Runner-Gruppe {group}",
@@ -1087,6 +1124,10 @@
       "roles_changed": {
         "name": "Eine Admin-Rolle vergeben oder entzogen",
         "tells": "Eine Rolle des Adminbereichs wurde vergeben oder entzogen."
+      },
+      "subscriptions_repaired": {
+        "name": "Abos an den Stand des Zahlungsanbieters angeglichen",
+        "tells": "Der tägliche Abgleich mit dem Zahlungsanbieter hat Abos korrigiert, deren Webhook verloren ging, oder ein Abo gefunden, das nur eine Seite kennt."
       },
       "runs_failing": {
         "name": "Läufe scheitern hintereinander",
@@ -1435,9 +1476,21 @@
     "fetchingBusy": "Der Server hat Anfragen, die er nicht beendet hat.",
     "publicChannelRefused": "Ein Kanal konnte nicht gezeigt werden: Es muss ein aktiver Telegram-Kanal des Bots sein, und ein privater braucht den Telegram-Einladungslink und einen Namen.",
     "buyingClosed": "Der Kauf ist für Ihr Konto noch nicht offen.",
+    "trialUsed": "Dieses Konto hatte seine Testphase schon.",
+    "trialRunning": "Eine Testphase dieses Kontos läuft bereits.",
+    "trialCovered": "Dieses Konto hat Pro oder einen größeren Plan schon, eine Testphase brächte nichts.",
     "subscriptionExists": "Sie haben schon ein Abonnement: Ändern Sie stattdessen seinen Plan.",
     "subscriptionBusy": "Das Abonnement kann jetzt nicht geändert werden: Es endet, oder seine Verlängerung wird erneut versucht.",
-    "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut."
+    "gatewayRefused": "Der Zahlungsanbieter hat nicht geantwortet oder abgelehnt; nichts wurde geändert. Versuchen Sie es später erneut.",
+    "promoCodeInvalid": "Dieser Promo-Code gilt nicht.",
+    "promoCodeUsed": "Sie haben diesen Promo-Code schon verwendet.",
+    "discountActive": "Der Plan kann nicht gewechselt werden, solange der Rabatt des Promo-Codes gilt. Kündigen Sie zum Ende der Periode und kaufen Sie neu, oder warten Sie das Ende des Rabatts ab.",
+    "planGiven": "Ihnen wurde ein mindestens ebenso großer Tarif kostenlos gegeben, daher wird er nicht gekauft.",
+    "planGrantFreePlan": "Der kostenlose Tarif hat jeder Nutzer: ihn zu geben, gibt nichts.",
+    "planGrantEndPast": "Das Ende muss nach dem jetzigen Zeitpunkt liegen.",
+    "planGrantAlreadyPaying": "Der Nutzer zahlt schon für einen mindestens ebenso großen Tarif, oder der individuelle Tarif nähme ihm, wofür er zahlt. Beenden Sie zuerst seine Zahlung.",
+    "planChoiceRefused": "Das ist mehr, als Ihr Tarif erlaubt, oder es nennt etwas, das Ihr Konto nicht hat. Laden Sie die Seite neu und wählen Sie erneut.",
+    "botPausedByPlan": "Ihr Tarif hat diesen Bot pausiert und hat jetzt keinen Platz für ihn: Wählen Sie, was aktiv bleibt."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -1559,6 +1612,11 @@
       "title": "Benachrichtigungen",
       "lead": "Wählen Sie, worüber der Dienst Sie informiert, auf der Website und per E-Mail.",
       "link": "Benachrichtigungen wählen"
+    },
+    "billing": {
+      "title": "Tarif und Zahlungen",
+      "lead": "Ihr Tarif, die nächste Zahlung und wie Sie ihn wechseln oder kündigen.",
+      "link": "Tarif und Zahlungen öffnen"
     }
   },
   "Bots": {
@@ -1583,7 +1641,8 @@
       "failures": "Angehalten, nachdem seine geplanten Läufe immer wieder fehlschlugen",
       "blocked": "Angehalten, weil Ihr Konto gesperrt wurde",
       "no_chat": "Angehalten, weil Sie seinen privaten Chat verlassen haben",
-      "handover": "Pausiert, weil er an Sie übergeben wurde: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort"
+      "handover": "Pausiert, weil er an Sie übergeben wurde: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort",
+      "plan": "Von Ihrem Tarif pausiert: Wählen Sie, was aktiv bleibt, oder er kommt zurück, sobald der Tarif es erlaubt"
     },
     "stateLabel": "Zustand",
     "nextRun": "Nächster Lauf",
@@ -1625,7 +1684,8 @@
       "started": "Der Lauf hat begonnen.",
       "preview": "Beitrag in der Vorschau ansehen",
       "pausedHint": "Dieser Bot ist angehalten: Er hat keine geplanten Läufe und läuft nur, wenn Sie ihn starten. Nach einem Lauf bleibt er angehalten.",
-      "previewHint": "Eine Vorschau schreibt den Beitrag und sendet ihn in keinen Kanal. Sie zählt als Lauf."
+      "previewHint": "Eine Vorschau schreibt den Beitrag und sendet ihn in keinen Kanal. Sie zählt als Lauf.",
+      "chooseWhatStays": "Auswählen, was aktiv bleibt"
     },
     "rename": {
       "edit": "Bot umbenennen",
@@ -3548,7 +3608,18 @@
       "plan_order": "Reihenfolge der Tarife geändert",
       "plan_prices": "Preise eines Tarifs geändert",
       "sales_request_delete": "Anfrage an den Vertrieb gelöscht",
-      "user_plan_give": "Einem Nutzer von Hand einen Tarif gegeben"
+      "user_plan_give": "Einem Nutzer einen Tarif kostenlos gegeben",
+      "user_plan_take_back": "Einem Nutzer den gegebenen Tarif zurückgenommen",
+      "promo_code_create": "Promo-Code angelegt",
+      "promo_code_change": "Promo-Code geändert",
+      "billing_compare": "Abos eines Nutzers mit dem Zahlungsanbieter abgeglichen",
+      "test_payment_checkout": "Test-Checkout erstellt",
+      "test_payment_change": "Testplan geändert",
+      "test_payment_cancel": "Testabo zum Ende des Zeitraums gekündigt",
+      "test_payment_end": "Test beendet",
+      "test_payment_event": "Testereignis gesendet",
+      "test_payment_trial": "Testphase begonnen",
+      "test_payment_customer_page": "Kundenseite des Testshops geöffnet"
     }
   },
   "AdminPosts": {
@@ -3892,6 +3963,7 @@
     "sentParts": "{sent} von {total} Nachrichten gesendet",
     "openToResend": "Öffnen Sie den Lauf, um den Rest zu senden",
     "failedJobs": "{count, plural, one {# fehlgeschlagene Aufgabe} other {# fehlgeschlagene Aufgaben}}",
+    "subscriptionsRepaired": "Korrigiert: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsanbieter bekannt: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# weitere Domain wurde} other {# weitere Domains wurden}} am {day} gesperrt",
     "dataRequestReasons": {
       "not_https": "die Adresse ist nicht HTTPS",
@@ -3957,7 +4029,13 @@
         "terms_changed": "Die Nutzungsbedingungen, die Datenschutzerklärung oder der Cookie-Hinweis haben sich geändert",
         "terms_change_cancelled": "Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt",
         "problem_replied": "Es gibt eine Antwort auf Ihr Problem",
-        "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen"
+        "setup_reminder": "Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen",
+        "payment_failed": "Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte",
+        "plan_renewed": "Ihr Tarif wurde verlängert",
+        "plan_ended": "Ihr bezahlter Tarif ist beendet",
+        "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
+        "trial_last_day": "Ihre Testphase von Pro endet heute",
+        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",
@@ -3996,6 +4074,7 @@
         "data_request_blocked": "Eine Datenabfrage wurde blockiert",
         "failed_sign_ins": "Viele fehlgeschlagene Anmeldungen bei einem Konto",
         "roles_changed": "Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen",
+        "subscriptions_repaired": "Abos wurden mit dem Zahlungsanbieter abgeglichen",
         "email_bounces": "Die Zahl der abgewiesenen E-Mails steigt",
         "backup_failed": "Eine Sicherung ist fehlgeschlagen",
         "domain_ending": "Die Domain läuft bald aus",
@@ -4112,6 +4191,22 @@
       "key_removed": "{who} hat einen eigenen Schlüssel des Bots entfernt",
       "secret_given": "{who} hat einen Schlüssel einer Datenabfrage gesetzt",
       "secret_removed": "{who} hat einen Schlüssel einer Datenabfrage entfernt"
+    },
+    "planChoiceLine": "Vom Tarif pausiert — Bots: {bots}, Themen: {topics}, feste Funde: {items}",
+    "openPlanChoice": "Auswählen, was aktiv bleibt",
+    "billing": {
+      "paymentFailed": "{plan}: Der Zahlungsanbieter versucht es erneut, Ihr Tarif bleibt solange bestehen.",
+      "renewedUntil": "{plan} ist bezahlt bis {time}.",
+      "ended": {
+        "payment_failed": "Die Verlängerung ist auch nach allen Versuchen nicht durchgegangen.",
+        "cancelled": "Sie haben den Tarif gekündigt, und der bezahlte Zeitraum ist zu Ende.",
+        "refund": "Eine Zahlung wurde erstattet.",
+        "dispute": "Eine Zahlung wurde angefochten.",
+        "other": "Der Zahlungsanbieter hat das Abonnement beendet."
+      },
+      "changeCard": "Karte ändern",
+      "openBilling": "Tarif und Zahlungen",
+      "withDiscount": "Rabatt {code} angewendet."
     }
   },
   "NotificationSettings": {
@@ -4455,6 +4550,17 @@
     "startFree": "Kostenlos starten",
     "choose": "{plan} wählen",
     "paid": "Vielen Dank. Ihr Plan beginnt, sobald der Zahlungsanbieter die Zahlung bestätigt, meist innerhalb einer Minute.",
+    "trial": {
+      "visitor": "Jedes Konto kann Pro einmal ohne Karte testen. Die Testphase beginnt mit einem Klick, sobald der Kauf geöffnet ist.",
+      "closed": "Eine Testphase von Pro für {length} ohne Karte kommt mit der Öffnung des Kaufs.",
+      "availableTitle": "Pro {length} lang testen",
+      "availableLead": "Es wird keine Karte verlangt. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
+      "start": "Testphase starten",
+      "starting": "Wird gestartet…",
+      "running": "Ihre Testphase von Pro läuft bis {time}. Am Ende wechselt das Konto zum Free-Plan, sofern Sie kein Abo abschließen.",
+      "used": "Sie hatten Ihre Testphase von Pro schon: ein Konto hat eine.",
+      "availableLimits": "Wenn die Testphase endet, gelten für das Konto die Grenzen des Tarifs Free, auch wenn es sie heute überschreitet. Dann wählen Sie, was aktiv bleibt: Was Sie weglassen, wird pausiert, nie gelöscht."
+    },
     "contactForm": {
       "form": "Vertrieb kontaktieren",
       "name": "Ihr Name",
@@ -4494,6 +4600,66 @@
       "UA-09": "Oblast Luhansk (Ukraine)",
       "UA-65": "Oblast Cherson (Ukraine)",
       "UA-23": "Oblast Saporischschja (Ukraine)"
+    },
+    "promoTitle": "Promo-Code",
+    "promoHint": "Sie haben einen Promo-Code? Geben Sie ihn hier ein: Die Zahlungsseite kann ihn nicht annehmen.",
+    "promoLabel": "Ihr Code",
+    "promoApply": "Anwenden",
+    "promoApplying": "Wird geprüft…",
+    "promoRemove": "Code entfernen",
+    "promoFirst": "Erste Zahlung: {pay} statt {price}.",
+    "promoPayments": "Die ersten {count} Zahlungen kosten je {pay} statt {price}.",
+    "promoForever": "Jede Zahlung kostet {pay} statt {price}.",
+    "promoThen": "Danach {price}.",
+    "promoCut": "Der Zahlungsdienstleister nimmt keine Zahlung unter {lowest} an, deshalb endet der Rabatt bei diesem Preis."
+  },
+  "Billing": {
+    "title": "Tarif und Zahlungen",
+    "plan": {
+      "title": "Ihr Tarif",
+      "lead": "Woher Ihr Tarif kommt und was er kostet.",
+      "current": "{plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}",
+      "test": "Dies ist ein Test-Abonnement: Es wird kein echtes Geld abgebucht.",
+      "nextPayment": "Nächste Zahlung: {price}, am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "Am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}} wechselt Ihr Tarif zu {plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}. Das ist Ihre nächste Zahlung.",
+      "pastDue": "Die letzte Zahlung ist nicht durchgegangen. Der Zahlungsanbieter versucht es erneut, Ihr Tarif bleibt solange bestehen. Öffnen Sie unten die Seite des Zahlungsanbieters, um die Karte zu ersetzen.",
+      "ending": "Sie haben diesen Tarif gekündigt. Er gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
+      "free": "Sie sind im Tarif Free. Er kostet nichts.",
+      "notSubscription": "Ihr Tarif {plan} stammt nicht aus einem Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "given": "Ein Administrator hat Ihnen den Tarif {plan} gegeben. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "trial": "Ihr Tarif {plan} ist eine Testphase, die bis {when} läuft. Das ist kein Abonnement, daher gibt es hier nichts zu bezahlen oder zu kündigen.",
+      "seePlans": "Tarife ansehen",
+      "buyingClosed": "Zahlungen sind für Ihr Konto noch nicht geöffnet.",
+      "chooseWhatStays": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
+    },
+    "change": {
+      "title": "Tarif wechseln",
+      "lead": "Bevor etwas abgebucht wird, sagt diese Seite, was jetzt und was ab dem nächsten Zeitraum abgebucht wird.",
+      "choose": "Wechseln zu",
+      "option": "{plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}",
+      "biggerTerms": "Er beginnt sofort. Jetzt bucht der Zahlungsanbieter die Differenz für die übrigen Tage des bezahlten Zeitraums ab, nie mehr als {price}. Danach {price} {period, select, month {pro Monat} year {pro Jahr} other {}} bei jeder Zahlung, ab dem Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Jetzt wird nichts abgebucht. Ihr Tarif {current} gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}; danach kostet er {price} {period, select, month {pro Monat} year {pro Jahr} other {}}. Bis dahin können Sie den Wechsel zurücknehmen.",
+      "waiting": "Ihr Tarif gilt bis zum Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}; dann wird er zu {plan}: {price} {period, select, month {pro Monat} year {pro Jahr} other {}}.",
+      "takeBack": "Wechsel zurücknehmen",
+      "working": "Einen Moment…",
+      "submit": "Tarif wechseln",
+      "none": "Es gibt keinen anderen Tarif, zu dem Sie wechseln können.",
+      "notNow": "Der Tarif kann nicht gewechselt werden, solange er endet oder eine Zahlung erneut versucht wird."
+    },
+    "cancel": {
+      "title": "Tarif kündigen",
+      "lead": "Ihr Tarif gilt bis zum Ende des bezahlten Zeitraums, danach ist das Konto im Tarif Free. Sie bestätigen zweimal.",
+      "ask": "Meinen Tarif kündigen",
+      "question": "Den Tarif {plan} kündigen? Er endet am Ende des bezahlten Zeitraums{known, select, yes { ({when})} other {}}: bis dahin funktioniert alles wie jetzt, danach ist das Konto im Tarif Free. Es wird nichts mehr abgebucht.",
+      "confirm": "Ja, Tarif kündigen",
+      "cancelling": "Wird gekündigt…",
+      "keep": "Meinen Tarif behalten"
+    },
+    "customerPage": {
+      "title": "Karte und Rechnungen",
+      "lead": "Ihre Karte und Ihre Rechnungen liegen beim Zahlungsanbieter, nicht bei uns. Auf dessen Seite ersetzen Sie die Karte und laden die Rechnungen herunter.",
+      "open": "Seite des Zahlungsanbieters öffnen",
+      "opening": "Wird geöffnet…"
     }
   },
   "AdminDataRequests": {
@@ -6057,6 +6223,16 @@
         "text": "Der Schalter des Kaufs: geschlossen, offen für ein Tag oder für alle",
         "words": "kauf zahlung bezahlen schalter offen geschlossen tag anbieter verkauf abonnements"
       },
+      "admin-test-payments": {
+        "name": "Testzahlungen",
+        "text": "Pläne, die im Testshop des Zahlungsanbieters gekauft und beendet werden, ohne echtes Geld",
+        "words": "testzahlungen sandbox zahlungsanbieter karte verlängerung erstattung streitfall testphase abonnement"
+      },
+      "admin-promo-codes": {
+        "name": "Promo-Codes",
+        "text": "Rabatte und Gratismonate für die Bezahlung anlegen und abschalten",
+        "words": "promo codes gutschein rabatt prozent gratismonate bezahlung"
+      },
       "admin-notices": {
         "name": "Hinweis",
         "text": "Einen Hinweis an alle Nutzer senden",
@@ -6191,6 +6367,11 @@
         "name": "Benachrichtigungen",
         "text": "Wählen, worüber der Dienst Sie informiert",
         "words": "hinweise e-mail glocke nachrichten"
+      },
+      "cabinet-settings-billing": {
+        "name": "Tarif und Zahlungen",
+        "text": "Ihr Tarif, die nächste Zahlung, Wechsel und Kündigung",
+        "words": "abrechnung abonnement zahlung rechnung karte kündigen billing subscription invoice"
       },
       "cabinet-bots-library": {
         "name": "Bot-Bibliothek",
@@ -6331,6 +6512,16 @@
         "name": "Entwurf",
         "text": "Geänderte, aber noch nicht veröffentlichte Einstellungen",
         "words": "unveröffentlicht änderungen veröffentlichen verwerfen"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Was aktiv bleibt",
+        "text": "Wählen Sie, welche Bots, Themen und Gäste bei einem kleineren Tarif aktiv bleiben",
+        "words": "kleinerer tarif testphase beendet pausiert grenzen herabstufen behalten"
+      },
+      "admin-billing": {
+        "name": "Abrechnung",
+        "text": "Die Abos und die Zahlungen der Nutzer, mit den Summen des Echtmodus",
+        "words": "abrechnung abos zahlungen summen einnahmen zahlende verlängerung fehlgeschlagen erstattung streit rabatt aktionscode anbieter abgleich echt test"
       }
     }
   },
@@ -6382,6 +6573,17 @@
   },
   "AdminBuying": {
     "title": "Der Schalter des Kaufs",
+    "trial": {
+      "title": "Die Testphase von Pro",
+      "lead": "Wie viele Tage die Testphase dauert, von {min} bis {max}. Es gilt für Testphasen, die nach dem Speichern beginnen; eine laufende behält ihr Ende.",
+      "days": "Tage",
+      "daysError": "Eine ganze Zahl von Tagen von {min} bis {max}.",
+      "neverChanged": "Noch nicht festgelegt: Eine Testphase dauert {days, plural, one {# Tag} other {# Tage}}.",
+      "changed": "Eine Testphase dauert {days, plural, one {# Tag} other {# Tage}}. Festgelegt von {who} am {when}.",
+      "someone": "jemand",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…"
+    },
     "lead": "Öffnen Sie den Kauf zuerst für ein Tag (der Inhaber und der Prüfer des Zahlungsanbieters), dann für alle.",
     "now": {
       "closed": "Der Kauf ist jetzt geschlossen.",
@@ -6409,6 +6611,331 @@
     "changed": "Geändert von {who} am {when}.",
     "someone": "einem Admin, dessen Konto nicht mehr besteht",
     "save": "Speichern",
-    "saving": "Wird gespeichert…"
+    "saving": "Wird gespeichert…",
+    "noLiveStore": "Kein Live-Shop des Zahlungsanbieters ist eingerichtet: Käufe bleiben geschlossen, was auch immer der Schalter sagt."
+  },
+  "AdminTestPayments": {
+    "testMode": "Testmodus: Es wird kein echtes Geld genommen und keine Karte belastet.",
+    "cards": "Geben Sie auf der Seite des Testshops eine Testkarte ein: {succeeds} wird bezahlt, {declined} wird abgelehnt, {noFunds} hat keine Deckung. Jedes künftige Datum und jede Prüfnummer.",
+    "returned": "Sie sind aus dem Testshop zurück. Der Plan beginnt, sobald der Shop die Zahlung meldet.",
+    "refresh": "Neu laden",
+    "noStore": "Kein Testshop ist eingerichtet: Hier kann nichts gekauft werden.",
+    "planTitle": "Ihr Plan",
+    "planLead": "Ein Testplan gilt nur für Ihr Konto, nach derselben Regel wie der Plan eines Nutzers.",
+    "planNow": "Ihr Plan jetzt: {plan}",
+    "planAfter": "Wenn der Test endet, sind Sie wieder auf: {plan}",
+    "lowerAfter": "Dort niedriger als jetzt: {limits}. Das Ende eines Tests pausiert nichts von Ihnen.",
+    "end": "Test jetzt beenden",
+    "working": "Wird ausgeführt…",
+    "buyTitle": "Einen Testplan kaufen",
+    "buyLead": "Dieselben Pläne und Preise wie für Nutzer und die täglichen Produkte des Testshops, die sich innerhalb eines Tages verlängern.",
+    "offer": {
+      "month": "{plan}, monatlich",
+      "year": "{plan}, jährlich",
+      "daily": "{plan}, täglich (nur Testshop)",
+      "dailyAfterTrial": "{plan}, täglich nach einem Tag Testphase (nur Testshop)"
+    },
+    "price": {
+      "month": "{price} pro Monat",
+      "year": "{price} pro Jahr",
+      "day": "{price} pro Tag",
+      "dayAfterTrial": "{price} pro Tag, nach {days, plural, one {# Tag} other {# Tagen}} Testphase"
+    },
+    "lower": "Niedriger als Ihr Plan jetzt: {limits}",
+    "buy": "Kaufen: {offer}",
+    "subscriptionTitle": "Ihr Testabo",
+    "subscriptionLead": "Ändern Sie es, kündigen Sie es zum Ende des Zeitraums oder senden Sie, was eine Testkarte nicht auslösen kann.",
+    "field": {
+      "plan": "Plan",
+      "state": "Status",
+      "periodEnd": "Bezahlt bis",
+      "next": "Danach"
+    },
+    "state": {
+      "active": "Aktiv",
+      "pastDue": "Verlängerung fehlgeschlagen; wird erneut versucht",
+      "ending": "Endet zum Ende des Zeitraums",
+      "ended": "Beendet"
+    },
+    "unknown": "nicht gemeldet",
+    "sendTitle": "Senden, was eine Testkarte nicht auslösen kann",
+    "send": {
+      "renewal": "Eine Verlängerung",
+      "failed": "Eine fehlgeschlagene Verlängerung",
+      "triesEnded": "Das Ende der Versuche",
+      "refund": "Eine Erstattung",
+      "dispute": "Einen Streitfall"
+    },
+    "trialTitle": "Test-Testphase",
+    "trialLead": "Eine Testphase von Pro für Ihr Konto, was auch immer der Schalter sagt; sie verbraucht nichts und wird niemandem mitgeteilt.",
+    "startTrial": "Test-Testphase beginnen",
+    "trialRunning": "Eine Test-Testphase läuft bis {when}.",
+    "eventsTitle": "Ereignisse Ihrer Testabos",
+    "eventsLead": "Was der Testshop gesendet hat und was der Dienst daraus gemacht hat, die neuesten zuerst; nichts Persönliches wird gezeigt.",
+    "noEvents": "Noch kein Ereignis.",
+    "eventKind": "gelesen als: {kind}",
+    "madeHere": "hier erstellt",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "angewendet",
+      "older": "älter als das Bekannte",
+      "no-buyer": "kein Käufer bekannt",
+      "nothing": "nichts zu tun",
+      "waiting": "noch nicht verarbeitet"
+    },
+    "payload": "Was der Shop gesendet hat",
+    "plans": {
+      "free": "Kostenlos",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Individuell"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Themen je Bot",
+      "runsPer24Hours": "Läufe in 24 Stunden",
+      "fixedItemsPerBot": "Feste Einträge je Bot",
+      "retentionDays": "Aufbewahrung, Tage",
+      "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden",
+      "sentenceLength": "Längster Satz eines Bots",
+      "guestsPerBot": "Personen, mit denen ein Bot geteilt wird"
+    }
+  },
+  "AdminBilling": {
+    "title": "Abrechnung der Nutzer",
+    "lead": "Die Abonnements und Zahlungen der Nutzer, um ihnen zu helfen. Nur lesen: Der Dienst speichert keine Karte, und kein Schlüssel des Zahlungsanbieters wird angezeigt.",
+    "modeLabel": "Modus der Zahlungen",
+    "modes": {
+      "live": "Live",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Live-Zahlungen: echtes Geld, vom Zahlungsanbieter eingezogen.",
+      "test": "Testzahlungen: eigene Versuche eines Admins im Testmodus des Zahlungsanbieters, ohne echtes Geld, nirgends mitgezählt."
+    },
+    "stateLabel": "Status",
+    "anyState": "Jeder Status",
+    "search": "Suchen",
+    "searching": "Suche läuft …",
+    "none": "Kein Abonnement passt.",
+    "table": "Abonnements, {mode}",
+    "more": "Ältere anzeigen",
+    "loading": "Wird geladen …",
+    "open": "Öffnen",
+    "opening": "Wird geöffnet …",
+    "erased": "Gelöschtes Konto",
+    "columns": {
+      "user": "Nutzer",
+      "plan": "Tarif",
+      "state": "Status",
+      "startedAt": "Beginn",
+      "mode": "Modus",
+      "gateway": "Beim Zahlungsanbieter",
+      "open": "Details",
+      "nextPayment": "Nächste Zahlung",
+      "waiting": "Kleinerer Tarif, der wartet"
+    },
+    "periods": {
+      "month": "Monat",
+      "year": "Jahr"
+    },
+    "next": "Danach {plan} ({period})",
+    "states": {
+      "active": "Aktiv",
+      "pastDue": "Verlängerung fehlgeschlagen, neuer Versuch läuft",
+      "ending": "Gekündigt, gilt bis zum Ende des Zeitraums",
+      "ended": "Beendet"
+    },
+    "endReasons": {
+      "gateway": "Vom Zahlungsanbieter beendet",
+      "refund": "Erstattet",
+      "dispute": "Angefochten",
+      "deletion": "Konto gelöscht",
+      "duplicate": "Eine zweite Zahlung für das Konto"
+    },
+    "user": {
+      "lead": "Aktueller Tarif: {plan}. Live und Test sind getrennt.",
+      "noSubscriptions": "Kein Abonnement in diesem Modus.",
+      "subscriptions": "Abonnements, {mode}",
+      "events": "Ereignisse des Zahlungsanbieters, {mode}"
+    },
+    "event": {
+      "at": "Zeit",
+      "kind": "Ereignis",
+      "gatewayKind": "Name beim Zahlungsanbieter",
+      "outcome": "Was daraus wurde",
+      "subscription": "Abonnement",
+      "waits": "Wartet auf den Job",
+      "kinds": {
+        "paid": "Zahlung eingezogen",
+        "paymentFailed": "Zahlung fehlgeschlagen",
+        "cancelled": "Gekündigt",
+        "ended": "Beendet",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten",
+        "updated": "Geändert",
+        "other": "Sonstiges"
+      },
+      "outcomes": {
+        "applied": "Angewendet",
+        "older": "Älter als das Bekannte, übergangen",
+        "no-buyer": "Kein Käufer bekannt",
+        "nothing": "Nichts zu tun"
+      }
+    },
+    "gatewayNote": "Eine Rechnung und eine Erstattung gibt es beim Zahlungsanbieter, nicht hier.",
+    "tabsLabel": "Was aufgelistet wird",
+    "tabs": {
+      "subscriptions": "Abonnements",
+      "payments": "Zahlungen"
+    },
+    "backToUser": "Zurück zum Nutzer",
+    "userLabel": "Nutzer",
+    "userHint": "Die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "userError": "Schreiben Sie die ID des Nutzers oder mindestens {min} Buchstaben seiner E-Mail.",
+    "periodLabel": "Zeitraum",
+    "anyPeriod": "Jeder Zeitraum",
+    "planLabel": "Tarif",
+    "planHint": "Die ID des Tarifs, zum Beispiel plus.",
+    "unknownAmount": "Unbekannt",
+    "endsOn": "Endet am {day}",
+    "totals": {
+      "title": "Summen des Live-Modus",
+      "lead": "Nur Live-Zahlungen: eine Testzahlung, ein von einem Admin gegebener Tarif und eine Testphase zählen nirgends.",
+      "payingUsers": {
+        "name": "Zahlende Nutzer",
+        "counts": "Nutzer, die einen Tarif über ein Live-Abonnement haben, auch eines, das endet, da es bis zum Ende seines Zeitraums bezahlt ist."
+      },
+      "monthlyIncome": {
+        "name": "Erwartetes Einkommen eines Monats",
+        "counts": "Der gehaltene Preis jedes Live-Abonnements, das sich verlängert, ein jährliches durch zwölf, ohne die endenden."
+      },
+      "failedOpen": {
+        "name": "Fehlgeschlagene Zahlungen, noch offen",
+        "counts": "Live-Verlängerungen, die fehlgeschlagen sind und die der Zahlungsanbieter erneut versucht."
+      }
+    },
+    "payments": {
+      "at": "Zeit",
+      "reason": "Wofür",
+      "result": "Ergebnis",
+      "amount": "Abgebuchter Betrag",
+      "reasons": {
+        "first": "Erste Zahlung",
+        "renewal": "Verlängerung",
+        "difference": "Differenz für einen größeren Tarif"
+      },
+      "results": {
+        "paid": "Bezahlt",
+        "failed": "Fehlgeschlagen",
+        "refunded": "Erstattet",
+        "disputed": "Angefochten"
+      },
+      "resultLabel": "Ergebnis",
+      "anyResult": "Jedes Ergebnis",
+      "fromLabel": "Ab Tag",
+      "toLabel": "Bis Tag",
+      "none": "Keine Zahlung passt.",
+      "table": "Zahlungen, {mode}",
+      "atTheGateway": "Der Betrag ist der, den der Zahlungsanbieter als abgebucht nennt. Nennt ein Ereignis ihn nicht, steht in der Liste, dass er unbekannt ist."
+    },
+    "discount": {
+      "percent": "Rabatt {code}: −{value} %",
+      "amount": "Rabatt {code}: −{value}",
+      "freeMonths": "Rabatt {code}: {value, plural, one {# Monat gratis} other {# Monate gratis}}",
+      "left": "{count, plural, one {noch für # Zahlung} other {noch für # Zahlungen}}"
+    },
+    "comparison": {
+      "title": "Mit dem Zahlungsdienst abgleichen",
+      "lead": "Liest jetzt die Abos dieses Nutzers beim Zahlungsdienst, wie der tägliche Abgleich, und bringt den Dienst auf den Stand des Zahlungsdienstes. Was der Zahlungsdienst nicht beantwortet, bleibt, wie es war.",
+      "run": "Jetzt abgleichen",
+      "running": "Abgleich läuft…",
+      "report": "Gelesen: {checked} · auf den Stand des Zahlungsdienstes gebracht: {repaired} · nur dem Dienst bekannt: {serviceOnly} · nur dem Zahlungsdienst bekannt: {gatewayOnly} · ohne Antwort: {unreached}"
+    }
+  },
+  "AdminPromoCodes": {
+    "title": "Promo-Codes",
+    "lead": "Ein Code gibt einen Prozentrabatt, einen Betragsrabatt oder Gratismonate, auf die erste Zahlung, eine Anzahl von Zahlungen oder jede. Der Käufer gibt ihn auf der Zahlungsseite ein; der Dienst verwaltet die Codes, zählt jede Verwendung, wenn ihre Zahlung bestätigt ist, und lässt einen Nutzer einen Code nur einmal verwenden.",
+    "lowest": "Der Zahlungsdienstleister nimmt keine Zahlung unter {lowest} an: Ein Code, der eine Zahlung tiefer senken würde, wird bei diesem Preis gekappt, und der Käufer erfährt den Preis vor der Bezahlung. Ein Rabatt ändert sich nach dem Anlegen nie; um einen Code zu stoppen, schalten Sie ihn ab.",
+    "newTitle": "Code anlegen",
+    "code": "Code",
+    "codeHint": "Buchstaben, Ziffern, Bindestrich und Unterstrich; die Groß- und Kleinschreibung zählt nicht.",
+    "kind": "Er gibt",
+    "kinds": {
+      "percent": "Einen Prozentrabatt",
+      "amount": "Einen Betragsrabatt",
+      "months": "Gratismonate"
+    },
+    "valuePercent": "Prozentrabatt (1 bis 100)",
+    "valueAmount": "Rabattbetrag in US-Dollar",
+    "valueMonths": "Gratismonate (1 bis {most})",
+    "span": "Er gilt für",
+    "spans": {
+      "first": "Die erste Zahlung",
+      "payments": "Eine Anzahl von Zahlungen",
+      "forever": "Jede Zahlung"
+    },
+    "monthsSpan": "Die ersten Zahlungen, so viele wie Monate (Jahresplan: dieser Anteil des ersten Jahres)",
+    "payments": "Anzahl der Zahlungen (2 oder mehr)",
+    "expires": "Endet am (leer: ohne Ende)",
+    "maxUses": "Anzahl der Verwendungen (leer: ohne Grenze)",
+    "note": "Notiz für die Admins (optional)",
+    "create": "Code anlegen",
+    "creating": "Wird angelegt…",
+    "exists": "Ein Code mit diesem Namen gibt es schon.",
+    "listTitle": "Die Codes",
+    "empty": "Es gibt noch keine Promo-Codes.",
+    "rules": {
+      "percent": "−{value} %",
+      "amount": "−{value}",
+      "months": "{value} Gratismonate"
+    },
+    "appliesTo": {
+      "first": "die erste Zahlung",
+      "payments": "die ersten {count} Zahlungen",
+      "forever": "jede Zahlung",
+      "months": "die ersten {count} Monate (Jahresplan: dieser Anteil des ersten Jahres)"
+    },
+    "states": {
+      "active": "Gilt",
+      "disabled": "Abgeschaltet",
+      "expired": "Abgelaufen",
+      "used_up": "Aufgebraucht"
+    },
+    "uses": "{uses} von {max} verwendet",
+    "usesNoLimit": "{uses} verwendet, ohne Grenze",
+    "held": "{count} von unbezahlten Bezahlungen gehalten",
+    "endsOn": "Endet {when}",
+    "noEnd": "Ohne Ende",
+    "madeBy": "Angelegt von {who} am {when}",
+    "switchOff": "Abschalten",
+    "switchOn": "Einschalten",
+    "working": "Wird gespeichert…",
+    "testNote": "Die Zähler enthalten auch die Testzahlungen des Zahlungsdienstleisters.",
+    "zone": "Die Zeiten gelten in Ihrer Zeitzone: {zone}.",
+    "timeError": "Geben Sie Datum und Uhrzeit ein.",
+    "amountError": "Geben Sie einen Betrag in Dollar ein, zum Beispiel 2.50.",
+    "freeMonthsNote": "Ein Gratismonat kostet vorerst {lowest}: Der Zahlungsdienstleister nimmt keine Zahlung darunter an, daher werden die Gratismonate bei diesem Preis gekappt, bis eine Testzahlung zeigt, dass er eine kostenlose annimmt."
+  },
+  "PlanChoice": {
+    "title": "Was aktiv bleibt",
+    "back": "Zurück zu den Einstellungen",
+    "lead": "Ihr Tarif ist kleiner geworden. Bis Sie wählen, halten wir Ihren ältesten Bot und dessen erste Themen aktiv und pausieren den Rest. Nichts wird gelöscht: Was pausiert ist, kommt zurück, sobald Ihr Tarif es erlaubt.",
+    "none": "Ihr Tarif hat nichts pausiert.",
+    "bots": "Bots",
+    "topics": "Themen",
+    "guests": "Gäste, die den Zugang behalten",
+    "keepBot": "Diesen Bot aktiv lassen",
+    "fixedItem": "Fester Fund: {label}",
+    "counter": "{used} von {limit}",
+    "counterUnlimited": "{used}, ohne Grenze",
+    "state": {
+      "active": "Aktiv",
+      "resting": "Vom Tarif pausiert: kommt zurück, sobald der Tarif es erlaubt",
+      "paused": "Von Ihnen pausiert: bleibt pausiert"
+    },
+    "save": "Auswahl speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert. Was Sie weggelassen haben, ist pausiert und kommt zurück, sobald Ihr Tarif es erlaubt."
   }
 }

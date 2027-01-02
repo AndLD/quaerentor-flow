@@ -43,6 +43,11 @@ export function BuyingPanel({ initial, timeZone }: { initial: AdminBuying; timeZ
           void form.run({ position, tagId: position === BUYING.Tagged ? tag : null })
         }}
       >
+        {!saved.liveStore && (
+          <p data-testid="no-live-store" className="text-sm font-medium text-amber-700 dark:text-amber-400">
+            {t('noLiveStore')}
+          </p>
+        )}
         <p data-testid="buying-now" role="status" className="text-sm font-medium">
           {saved.position === BUYING.Tagged
             ? t('now.tagged', { tag: saved.tag?.title ?? t('noTagLeft') })

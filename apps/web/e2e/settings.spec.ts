@@ -295,7 +295,7 @@ for (const language of LANGUAGES) {
       await expect(
         page.getByRole('region', { name: language === 'uk' ? 'Чат у Telegram' : 'Telegram chat' })
       ).toBeVisible()
-      await expect(page.getByRole('region')).toHaveCount(6)
+      await expect(page.getByRole('region')).toHaveCount(7)
       const overflow = await scrollOverflow(page)
       expect(overflow).toBeLessThanOrEqual(0)
     })

@@ -1,3 +1,4 @@
+import type { PlanRests } from '../domain/plan-rests.js'
 import type { BotConfiguration, BotState, Limit, PauseReason, VersionAuthor } from '@quaerentor/contracts'
 import type { UsesChange } from '../../bot-versions/index.js'
 import type { ScheduledBot } from './bot-schedules.js'
@@ -90,4 +91,6 @@ export interface BotRepository {
   onlyAutomaticSince(botId: string, version: number): Promise<boolean>
   /** A version of a bot's configuration, whatever was saved after it; nothing when there is no such version. */
   configurationOf(botId: string, version: number): Promise<BotConfiguration | null>
+  /** The topics and fixed items the user's plan left out by `at` (task 17.9): a run that began before a shrink is not changed by it midway. */
+  restsOf(botId: string, at: Date): Promise<PlanRests>
 }

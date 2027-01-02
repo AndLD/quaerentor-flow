@@ -2,6 +2,11 @@ import type {
   AdminPlans,
   SalesRequests,
   AdminBuying,
+  BillingList,
+  BillingTotals,
+  AdminTestPayments,
+  AdminPromoCodes,
+  AdminTrial,
   AlarmSwitches,
   AdminGuest,
   AdminIntroVideos,
@@ -405,8 +410,41 @@ export async function readOutletSettings(): Promise<OutletSettings> {
   return answerOf(await api.GET('/admin/outlet-settings'), "the service's taking of new sources")
 }
 
+/** The length of the trial of Pro (task 17.4), asked of the API on the server. */
+export async function readTrialSetting(): Promise<AdminTrial> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/trial'), 'the length of the trial')
+}
+
+/** The page of test payments of the signed-in admin (task 17.15), asked of the API on the server. */
+export async function readTestPayments(): Promise<AdminTestPayments> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/test'), 'the test payments')
+}
+
 /** The switch of buying with the tags to choose from (task 17.3), asked of the API on the server. */
 export async function readBuying(): Promise<AdminBuying> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/billing/buying'), 'the switch of buying')
+}
+
+/** The first page of the live subscriptions for the admins' page of billing (task 17.8), of one user when the page is opened from theirs, asked on the server. */
+export async function readBilling(user: string | null = null): Promise<BillingList> {
+  const api = await createServerApi()
+  return answerOf(
+    await api.POST('/admin/billing/search', { body: { mode: 'live', ...(user !== null && { user }) } }),
+    'the subscriptions'
+  )
+}
+
+/** The totals of the live mode at the top of the page of billing (task 17.8), asked of the API on the server. */
+export async function readBillingTotals(): Promise<BillingTotals> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/totals'), 'the totals of billing')
+}
+
+/** The promo codes with their states and uses (task 17.5), asked of the API on the server. */
+export async function readPromoCodes(): Promise<AdminPromoCodes> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/promo-codes'), 'the promo codes')
 }

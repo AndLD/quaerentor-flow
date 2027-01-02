@@ -1,4 +1,5 @@
-import { BUYING, type BuyingPosition } from '@quaerentor/contracts'
+import { BUYING, type BuyingPosition, type PaymentMode } from '@quaerentor/contracts'
+import type { MemoryPromos } from './memory-promos.js'
 import type {
   BillingStore,
   BillingUnit,
@@ -6,9 +7,13 @@ import type {
   EventOutcome,
   EventToKeep,
   StoredBuying,
-  StoredCheckout
+  StoredCheckout,
+  StoredEvent
 } from '../../src/billing/application/billing-store.js'
+import type { StoredPayment } from '../../src/billing/application/billing-payments.js'
 import type { GatewayEvent } from '../../src/billing/application/payment-gateway.js'
+import { inForceAt, type StoredGrant } from '../../src/billing/application/plan-grants.js'
+import { planToHold } from '../../src/billing/application/plan-rule.js'
 import { holdsPlan, type StoredSubscription } from '../../src/billing/application/subscription-rules.js'
 
 interface KeptEvent extends EventToKeep {
@@ -26,7 +31,16 @@ export class MemoryBilling implements BillingStore {
   readonly checkouts = new Map<string, StoredCheckout>()
   readonly events = new Map<string, KeptEvent>()
   readonly subscriptions = new Map<string, StoredSubscription>()
+  readonly payments: StoredPayment[] = []
   readonly plans = new Map<string, string>()
+  /** The promo uses that payments confirmed, by checkout (task 17.5). */
+  /** The code of the discount each subscription (by its id) still runs under, which a test sets. */
+  readonly discountCodes = new Map<string, string>()
+  readonly promoConfirmed = new Map<string, { subscriptionId: string; mode: PaymentMode; at: Date }>()
+  /** The promo codes whose uses the payments confirm, when a test holds them (task 17.5). */
+  promos: MemoryPromos | null = null
+  /** The plans given by an admin, by id. */
+  readonly grants = new Map<string, StoredGrant>()
   /** The accounts erased or being deleted. */
   readonly deleting = new Set<string>()
   private switch: StoredBuying = { position: BUYING.Closed, tagId: null, changedAt: null, changedBy: null }
@@ -57,6 +71,40 @@ export class MemoryBilling implements BillingStore {
     return Promise.resolve(this.held(userId))
   }
 
+  eventsOf(userId: string, most: number): Promise<readonly StoredEvent[]> {
+    const ids = new Set(
+      [...this.subscriptions.values()]
+        .filter((each) => each.userId === userId)
+        .map((each) => each.gatewaySubscriptionId)
+    )
+    const checkouts = new Set([...this.checkouts.values()].filter((each) => each.userId === userId).map(({ id }) => id))
+    return Promise.resolve(
+      // Newest first: the later stored first where the times are the same
+      [...this.events.values()]
+        .reverse()
+        .filter(
+          ({ event }) =>
+            ids.has(event.subscription?.subscriptionId ?? '') || checkouts.has(event.subscription?.checkoutId ?? '')
+        )
+        .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime())
+        .slice(0, most)
+        .map(({ event, rawBody, receivedAt, outcome }) => ({
+          id: event.id,
+          gatewayKind: event.gatewayKind,
+          kind: event.kind,
+          occurredAt: event.occurredAt,
+          receivedAt,
+          outcome,
+          rawBody,
+          event
+        }))
+    )
+  }
+
+  givenPlanOf(userId: string, at: Date): Promise<string | null> {
+    return Promise.resolve(this.inForceAt(userId, at)?.planId ?? null)
+  }
+
   withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
     return Promise.resolve(
       [...this.subscriptions.values()]
@@ -72,10 +120,40 @@ export class MemoryBilling implements BillingStore {
     )
   }
 
+  heldAt(
+    gateway: string,
+    mode: PaymentMode,
+    afterId: string | null,
+    most: number
+  ): Promise<readonly StoredSubscription[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter(
+          (each) =>
+            each.gateway === gateway &&
+            each.mode === mode &&
+            holdsPlan(each.state) &&
+            (afterId === null || each.id > afterId)
+        )
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .slice(0, most)
+    )
+  }
+
+  gatewayIdsOf(gateway: string, mode: PaymentMode): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.subscriptions.values()]
+        .filter((each) => each.gateway === gateway && each.mode === mode)
+        .map((each) => each.gatewaySubscriptionId)
+    )
+  }
+
   async transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
     const events = new Map([...this.events].map(([key, event]) => [key, { ...event }]))
     const subscriptions = new Map(this.subscriptions)
     const plans = new Map(this.plans)
+    const payments = [...this.payments]
+    const confirmed = new Map(this.promoConfirmed)
     const unit: BillingUnit = {
       lockSubscription: () => Promise.resolve(),
       current: ({ id }) => {
@@ -105,9 +183,26 @@ export class MemoryBilling implements BillingStore {
         return Promise.resolve()
       },
       heldBy: (userId) => Promise.resolve(this.held(userId, subscriptions)),
+      savePayment: (payment) => {
+        const again = payments.some(
+          (each) =>
+            (each.gateway === payment.gateway && each.eventId === payment.eventId) ||
+            (payment.transactionId !== null &&
+              each.gateway === payment.gateway &&
+              each.result === payment.result &&
+              each.transactionId === payment.transactionId)
+        )
+        if (!again) payments.push(payment)
+        return Promise.resolve()
+      },
+      confirmPromoUse: (checkoutId, subscriptionId, mode, at) => {
+        if (!confirmed.has(checkoutId)) confirmed.set(checkoutId, { subscriptionId, mode, at })
+        return Promise.resolve()
+      },
+      discountCodeOf: (subscriptionId) => Promise.resolve(this.discountCodes.get(subscriptionId) ?? null),
       accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
-      setUserPlan: (userId, planId) => {
-        plans.set(userId, planId)
+      followPlan: (userId, at) => {
+        plans.set(userId, this.planHeld(userId, at, subscriptions))
         return Promise.resolve()
       }
     }
@@ -116,8 +211,16 @@ export class MemoryBilling implements BillingStore {
     events.forEach((event, key) => this.events.set(key, event))
     this.subscriptions.clear()
     subscriptions.forEach((subscription, key) => this.subscriptions.set(key, subscription))
+    this.payments.splice(0, this.payments.length, ...payments)
     this.plans.clear()
     plans.forEach((plan, key) => this.plans.set(key, plan))
+    confirmed.forEach((use, key) => {
+      const subscription = subscriptions.get(use.subscriptionId)
+      if (!this.promoConfirmed.has(key) && subscription !== undefined) {
+        this.promos?.confirm(key, use.subscriptionId, use.mode, use.at, subscription.period)
+      }
+      this.promoConfirmed.set(key, use)
+    })
     return result
   }
 
@@ -135,6 +238,22 @@ export class MemoryBilling implements BillingStore {
     const found = [...this.subscriptions.values()].filter((each) => each.userId === userId)
     if (found.length !== 1) throw new Error(`${String(found.length)} subscriptions of ${userId}`)
     return found[0] as StoredSubscription
+  }
+
+  /** The plan a user holds now, by the one rule, from the subscriptions given and the gifts in force. */
+  planHeld(
+    userId: string,
+    at: Date,
+    from: Map<string, StoredSubscription> = this.subscriptions,
+    gifts: Map<string, StoredGrant> = this.grants
+  ): string {
+    const subscriptions = this.held(userId, from).map(({ planId }) => planId)
+    const given = [...gifts.values()].filter((grant) => grant.userId === userId && inForceAt(grant, at))
+    return planToHold([...subscriptions, ...given.map(({ planId }) => planId)])
+  }
+
+  private inForceAt(userId: string, at: Date): StoredGrant | undefined {
+    return [...this.grants.values()].find((grant) => grant.userId === userId && inForceAt(grant, at))
   }
 
   private held(userId: string, from: Map<string, StoredSubscription> = this.subscriptions): StoredSubscription[] {

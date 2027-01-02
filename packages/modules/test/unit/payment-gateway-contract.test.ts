@@ -1,4 +1,4 @@
-import { PAYMENT_MODE, PLAN_PERIOD, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import { PAYMENT_MODE, PLAN_PERIOD, SUBSCRIPTION_STATE, TEST_EVENT, TEST_OFFER } from '@quaerentor/contracts'
 import {
   CANCEL_WHEN,
   CHANGE_CHARGE,
@@ -6,6 +6,7 @@ import {
   GATEWAY_EVENT,
   type GatewayEventKind,
   GatewayRefused,
+  MADE_HERE,
   type PaymentGateway
 } from '../../src/billing/application/payment-gateway.js'
 import { CreemGateway } from '../../src/billing/infrastructure/creem-gateway.js'
@@ -37,6 +38,10 @@ interface Harness {
   readonly signatureHeader: string
   /** A gateway that refuses the next call. */
   refuseNext(): void
+  /** The same gateway's live store, with the same secret (17.15). */
+  readonly live: PaymentGateway
+  /** A paid checkout of the live store, signed with the same secret as the test store's: no route but the live one takes it. */
+  livePayment(): Promise<Delivery>
 }
 
 const CHECKOUT = {
@@ -46,10 +51,15 @@ const CHECKOUT = {
   amountCents: 300,
   currency: 'USD',
   email: 'ann@example.com',
-  returnUrl: 'https://quaerentor.test/plans?checkout=done'
+  returnUrl: 'https://quaerentor.test/plans?checkout=done',
+  testOffer: null
 }
 
 function fakeHarness(): Harness {
+  const live = new FakePaymentGateway({ now: () => NOW }, SECRET, PAYMENT_MODE.Live).sell(
+    { planId: 'plus', period: PLAN_PERIOD.Month },
+    300
+  )
   const gateway = new FakePaymentGateway({ now: () => NOW }, SECRET)
     .sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 300)
     .sell({ planId: 'plus', period: PLAN_PERIOD.Year }, 1800)
@@ -76,12 +86,22 @@ function fakeHarness(): Harness {
     signatureHeader: 'fake-signature',
     refuseNext: () => {
       refuse = true
+    },
+    live,
+    livePayment: async () => {
+      await live.startCheckout(CHECKOUT)
+      return live.pay(CHECKOUT.checkoutId)
     }
   }
 }
 
 function creemHarness(): Harness {
   const stub = new CreemStub(SECRET, () => NOW)
+  const liveStub = new CreemStub(SECRET, () => NOW, 'live')
+  const live = new CreemGateway(
+    { environment: PAYMENT_MODE.Live, apiKey: 'creem_contract', webhookSecret: SECRET, apiUrl: 'https://creem.stub' },
+    liveStub.send
+  )
   return {
     gateway: new CreemGateway(
       {
@@ -98,6 +118,11 @@ function creemHarness(): Harness {
     signatureHeader: 'creem-signature',
     refuseNext: () => {
       stub.failNext = { status: 503, message: 'down' }
+    },
+    live,
+    livePayment: async () => {
+      await live.startCheckout(CHECKOUT)
+      return liveStub.pay(CHECKOUT.checkoutId)
     }
   }
 }
@@ -253,6 +278,27 @@ describe.each([
     expect((await harness.gateway.cancel(subscriptionId, CANCEL_WHEN.Now)).state).toBe(SUBSCRIPTION_STATE.Ended)
   })
 
+  it('says which store it speaks to, and lists the subscriptions of that store whole, or refuses', async () => {
+    const subscriptionId = await paid()
+
+    expect(harness.gateway.mode).toBe(PAYMENT_MODE.Test)
+    expect(await harness.gateway.subscriptionIds()).toEqual([subscriptionId])
+    harness.refuseNext()
+    await expect(harness.gateway.subscriptionIds()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('tells the subscriptions whose payment was refunded or disputed, whether or not the webhook was delivered, and refuses a list it cannot read', async () => {
+    const refunded = await paid()
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map())
+
+    harness.happen(refunded, GATEWAY_EVENT.Refunded)
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map([[refunded, GATEWAY_EVENT.Refunded]]))
+    harness.happen(refunded, GATEWAY_EVENT.Disputed)
+    expect(await harness.gateway.paymentLosses()).toEqual(new Map([[refunded, GATEWAY_EVENT.Disputed]]))
+    harness.refuseNext()
+    await expect(harness.gateway.paymentLosses()).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
   it('reads a subscription it knows, and nothing for one it does not', async () => {
     const subscriptionId = await paid()
 
@@ -261,5 +307,97 @@ describe.each([
       state: SUBSCRIPTION_STATE.Active
     })
     expect(await harness.gateway.readSubscription('sub_nobody')).toBeNull()
+  })
+
+  it.each([
+    [TEST_EVENT.Renewal, GATEWAY_EVENT.Paid, SUBSCRIPTION_STATE.Active],
+    [TEST_EVENT.Failed, GATEWAY_EVENT.PaymentFailed, SUBSCRIPTION_STATE.PastDue],
+    [TEST_EVENT.TriesEnded, GATEWAY_EVENT.Ended, SUBSCRIPTION_STATE.Ended],
+    [TEST_EVENT.Refund, GATEWAY_EVENT.Refunded, null],
+    [TEST_EVENT.Dispute, GATEWAY_EVENT.Disputed, null]
+  ] as const)(
+    'makes %s of a test subscription in its own shape, signed as it signs and marked as made here (17.15)',
+    async (testKind, kind, state) => {
+      const subscriptionId = await paid()
+
+      const { body, headers } = await harness.gateway.testEvent(subscriptionId, testKind, NOW)
+      const event = harness.gateway.readEvent(body, headers)
+
+      expect(event.id.startsWith(MADE_HERE)).toBe(true)
+      expect(event).toMatchObject({ kind, mode: PAYMENT_MODE.Test, occurredAt: NOW })
+      expect(event.subscription).toMatchObject({
+        subscriptionId,
+        mode: PAYMENT_MODE.Test,
+        ...(state !== null && { state })
+      })
+    }
+  )
+
+  it('renews a test subscription from the end of its period, and makes no event for one it does not know or in live (17.15)', async () => {
+    const subscriptionId = await paid()
+    const before = await harness.gateway.readSubscription(subscriptionId)
+
+    const { body, headers } = await harness.gateway.testEvent(subscriptionId, TEST_EVENT.Renewal, NOW)
+
+    const end = harness.gateway.readEvent(body, headers).subscription?.periodEnd?.getTime() ?? 0
+    expect(end).toBeGreaterThan(before?.periodEnd?.getTime() ?? Number.POSITIVE_INFINITY)
+    await expect(harness.gateway.testEvent('sub_nobody', TEST_EVENT.Renewal, NOW)).rejects.toBeInstanceOf(
+      GatewayRefused
+    )
+    await expect(harness.live.testEvent(subscriptionId, TEST_EVENT.Renewal, NOW)).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it('refuses an event of the live store at the test store, and one of the test store at the live one, though the secret is the same (17.15)', async () => {
+    await harness.gateway.startCheckout(CHECKOUT)
+    const test = harness.pay(CHECKOUT.checkoutId)
+    const live = await harness.livePayment()
+
+    expect(() => harness.gateway.readEvent(live.body, live.headers)).toThrow(EventRefused)
+    expect(() => harness.live.readEvent(test.body, test.headers)).toThrow(EventRefused)
+    expect(harness.live.readEvent(live.body, live.headers).mode).toBe(PAYMENT_MODE.Live)
+  })
+
+  it('sells a daily product of the test store as the month of its plan, keeps it daily through a change, and never in live (17.15)', async () => {
+    await harness.gateway.startCheckout({ ...CHECKOUT, testOffer: TEST_OFFER.Daily })
+    const { body, headers } = harness.pay(CHECKOUT.checkoutId)
+    const event = harness.gateway.readEvent(body, headers)
+    const subscriptionId = event.subscription?.subscriptionId ?? ''
+
+    expect(event.subscription).toMatchObject({
+      plan: { planId: 'plus', period: PLAN_PERIOD.Month },
+      testOffer: TEST_OFFER.Daily
+    })
+    expect(event.subscription?.periodEnd?.getTime()).toBeLessThanOrEqual(NOW.getTime() + 24 * 60 * 60 * 1000)
+    const bigger = await harness.gateway.changePlan(
+      subscriptionId,
+      { planId: 'pro', period: PLAN_PERIOD.Month, amountCents: 700, currency: 'USD' },
+      CHANGE_CHARGE.Difference
+    )
+    expect(bigger).toMatchObject({ plan: { planId: 'pro', period: PLAN_PERIOD.Month }, testOffer: TEST_OFFER.Daily })
+    await expect(
+      harness.gateway.startCheckout({ ...CHECKOUT, planId: 'plus', testOffer: TEST_OFFER.DailyAfterTrial })
+    ).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(harness.live.startCheckout({ ...CHECKOUT, testOffer: TEST_OFFER.Daily })).rejects.toBeInstanceOf(
+      GatewayRefused
+    )
+  })
+
+  it("makes the address of the customer's own page for a subscription, and refuses another customer's or an unknown one (task 17.7)", async () => {
+    const subscriptionId = await paid()
+    const customerId = (await harness.gateway.readSubscription(subscriptionId))?.customerId ?? ''
+
+    const page = await harness.gateway.customerPage(customerId, subscriptionId)
+
+    expect(new URL(page.url).protocol).toBe('https:')
+    await expect(harness.gateway.customerPage('cus_nobody', subscriptionId)).rejects.toBeInstanceOf(GatewayRefused)
+    await expect(harness.gateway.customerPage(customerId, 'sub_nobody')).rejects.toBeInstanceOf(GatewayRefused)
+  })
+
+  it("tells a refusal of the gateway to open the customer's page as GatewayRefused (task 17.7)", async () => {
+    const subscriptionId = await paid()
+    const customerId = (await harness.gateway.readSubscription(subscriptionId))?.customerId ?? ''
+    harness.refuseNext()
+
+    await expect(harness.gateway.customerPage(customerId, subscriptionId)).rejects.toBeInstanceOf(GatewayRefused)
   })
 })

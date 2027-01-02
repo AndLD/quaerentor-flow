@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { MOST_WAITING_REQUESTS, SalesRequests } from '../../src/billing/application/sales-requests.js'
-import { USER_PLAN_FAILURE, UserPlans } from '../../src/billing/application/user-plans.js'
+import { GRANT_FAILURE, PlanGrants } from '../../src/billing/application/plan-grants.js'
 import { PrismaCatalogStore } from '../../src/billing/infrastructure/prisma-catalog-store.js'
 import { PrismaSalesRequestStore } from '../../src/billing/infrastructure/prisma-sales-request-store.js'
-import { PrismaUserPlanStore } from '../../src/billing/infrastructure/prisma-user-plan-store.js'
+import { PrismaPlanGrantStore } from '../../src/billing/infrastructure/prisma-plan-grant-store.js'
 import { UNLIMITED } from '@quaerentor/kernel'
 import { createUserLimits, PLANS, planOf } from '../../src/plans/index.js'
 import { createUser } from '../support/accounts/create-user.js'
@@ -13,12 +13,13 @@ import { createTestDatabase } from './support/test-database.js'
 
 const at = new Date('2027-01-10T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
+const ADMIN = '00000000-0000-4000-8000-0000000000aa'
 
 describe('the plan "Contact sales" in the store (task 17.10)', () => {
   let database: Database
   let drop: () => Promise<void>
   let requests: SalesRequests
-  let plans: UserPlans
+  let plans: PlanGrants
 
   beforeAll(async () => {
     const test = await createTestDatabase('contact_sales')
@@ -34,8 +35,9 @@ describe('the plan "Contact sales" in the store (task 17.10)', () => {
       () => Promise.resolve()
     )
     requests = new SalesRequests(new PrismaSalesRequestStore(database), { now: () => at }, randomUUID)
-    plans = new UserPlans(new PrismaUserPlanStore(database), catalog)
+    plans = new PlanGrants(new PrismaPlanGrantStore(database), catalog, { now: () => at }, randomUUID)
     await createUser(database, ANN, at)
+    await createUser(database, ADMIN, at)
   })
 
   afterAll(async () => {
@@ -87,7 +89,7 @@ describe('the plan "Contact sales" in the store (task 17.10)', () => {
     const limits = createUserLimits(database, { now: () => at })
     expect((await limits.limitsOf(ANN)).bots).toBe(PLANS.free.bots)
 
-    expect(await plans.give(ANN, 'custom')).toEqual({ ok: true, value: 'custom' })
+    expect((await plans.give(ANN, { planId: 'custom', endsAt: null }, ADMIN)).ok).toBe(true)
     expect((await database.user.findUnique({ where: { id: ANN } }))?.plan).toBe('custom')
     // The custom plan starts from the free plan's numbers; the customer's own limits are raised on their page
     expect((await limits.limitsOf(ANN)).bots).toBe(PLANS.free.bots)
@@ -97,11 +99,18 @@ describe('the plan "Contact sales" in the store (task 17.10)', () => {
   })
 
   it('refuses a plan that is not in the catalog and a user that is not there, and changes nothing', async () => {
-    expect(await plans.give(ANN, 'gold')).toEqual({ ok: false, error: USER_PLAN_FAILURE.NoSuchPlan })
-    expect(await plans.give(randomUUID(), 'plus')).toEqual({ ok: false, error: USER_PLAN_FAILURE.NoSuchUser })
+    expect(await plans.give(ANN, { planId: 'gold', endsAt: null }, ADMIN)).toEqual({
+      ok: false,
+      error: GRANT_FAILURE.NoSuchPlan
+    })
+    expect(await plans.give(randomUUID(), { planId: 'plus', endsAt: null }, ADMIN)).toEqual({
+      ok: false,
+      error: GRANT_FAILURE.NoSuchUser
+    })
     expect((await database.user.findUnique({ where: { id: ANN } }))?.plan).toBe('custom')
-    // A free gift of a paid plan: the user is back on Plus, and their raised limits stay
-    expect(await plans.give(ANN, 'plus')).toEqual({ ok: true, value: 'plus' })
+    // The gift of Plus takes the place of the custom plan, and the customer's raised limits stay
+    expect((await plans.give(ANN, { planId: 'plus', endsAt: null }, ADMIN)).ok).toBe(true)
+    expect((await database.user.findUnique({ where: { id: ANN } }))?.plan).toBe('plus')
     expect((await createUserLimits(database, { now: () => at }).overrideOf(ANN)).bots).toBe(40)
   })
 })
