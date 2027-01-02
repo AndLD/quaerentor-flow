@@ -34,6 +34,8 @@ export interface ApiServices {
   readonly serviceBotName: string
   /** The owner the legal pages name (task 14.5), or none where the deployment has not set the details. */
   readonly legalOwner: LegalOwner | null
+  /** The address of support (task 18.8): the deployment's own, else the contact of the legal pages, or none. */
+  readonly supportAddress: string | null
   /** How many sign-ups a window lets through for an address and for an email (I-153). */
   readonly signUpLimits: SignUpLimitSettings
   /** The proxies in front of the API, whose `X-Forwarded-For` gives the address of a request (I-161). */

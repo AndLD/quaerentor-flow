@@ -75,6 +75,7 @@ describe('kindOf', () => {
     assert.equal(kindOf('LEGAL_OPERATOR_NAME'), Kind.Secret)
     assert.equal(kindOf('LEGAL_CONTACT_EMAIL'), Kind.Secret)
     assert.equal(kindOf('LEGAL_OPERATOR_ADDRESS'), Kind.Secret)
+    assert.equal(kindOf('SUPPORT_EMAIL'), Kind.Variable)
     assert.equal(kindOf('TELEGRAM_CHANNELS'), Kind.Variable)
     assert.equal(kindOf('TELEGRAM_API_URL'), Kind.Variable)
   })

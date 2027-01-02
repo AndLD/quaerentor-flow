@@ -123,7 +123,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
   user who signs up between the announcement and the time it takes effect is not told of it; they are asked to accept it at their first visit after the time, like everyone.
 - **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
   deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
-  shown only when set). Without the name or the email the pages say that the service is not open yet,
+  shown only when set). The address that "Report this bot" and the bot's answers name is the [address of support](./support.md#the-address-of-support), a setting of its own (`SUPPORT_EMAIL`) that is the contact email until it is set. Without the name or the email the pages say that the service is not open yet,
   no new person can sign up (the form, the waiting list and a first sign-in with Google are closed), and no one is asked to accept.
 - **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
   its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the

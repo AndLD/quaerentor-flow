@@ -79,6 +79,18 @@ describe("the API's environment", () => {
       })
     ).toMatchObject({ LEGAL_OPERATOR_NAME: 'Ann', LEGAL_CONTACT_EMAIL: 'a@example.test', LEGAL_OPERATOR_ADDRESS: '' })
   })
+
+  it('reads the address of support from SUPPORT_EMAIL, trimmed, empty where it is not set (18.8)', () => {
+    const needed = {
+      DATABASE_URL: 'postgresql://a:b@c/d',
+      DIRECT_DATABASE_URL: 'postgresql://a:b@c/d',
+      REDIS_URL: 'redis://c'
+    }
+    expect(readEnvironment(environmentSchema, needed).SUPPORT_EMAIL).toBe('')
+    expect(
+      readEnvironment(environmentSchema, { ...needed, SUPPORT_EMAIL: ' support@example.test ' }).SUPPORT_EMAIL
+    ).toBe('support@example.test')
+  })
 })
 
 describe("the API's sign-in", () => {

@@ -76,4 +76,22 @@ describe("the service's Telegram bot of a runner", () => {
     expect(of({ RUNNER_GROUP: 'proxy', SERVICE_TELEGRAM_POLL: 'on' })).toBe(true)
     expect(of({ SERVICE_TELEGRAM_POLL: 'off' })).toBe(false)
   })
+
+  describe('gives a reader the address of support (18.8)', () => {
+    const contactOf = (more: Record<string, string>): string =>
+      serviceBotOf(
+        environmentSchema.parse({ DATABASE_URL: 'postgresql://x@localhost/x', REDIS_URL: 'redis://localhost', ...more })
+      ).contact
+
+    it('the setting of its own where there is one', () => {
+      expect(contactOf({ SUPPORT_EMAIL: 'support@example.test', LEGAL_CONTACT_EMAIL: 'owner@example.test' })).toBe(
+        'support@example.test'
+      )
+    })
+
+    it('the contact of the legal pages where it is not set, and none where neither is', () => {
+      expect(contactOf({ LEGAL_CONTACT_EMAIL: 'owner@example.test' })).toBe('owner@example.test')
+      expect(contactOf({})).toBe('')
+    })
+  })
 })
