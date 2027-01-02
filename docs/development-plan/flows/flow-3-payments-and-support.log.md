@@ -445,3 +445,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 06:07 — decision D0: 18.7 is built and pushes beside 18.8
 - **18.7** (#961): the port `ErrorReporter` with Sentry behind it for the API, the runner, the web server and the browser; each event is rebuilt from a list of what may leave; the review by Opus found a block of the event loop on a long message and forms of keys that were missed, mended with tests. 18.1 (#957) has its auto-merge on; #959, the memory of the tests' workers, is merged (7127ad3c)
 - **For the cut of `0.3.1`:** the variable `SENTRY_DSN` in `production`, read from Sentry by the orchestrator, and in Sentry's project the switch against the storing of IP addresses, with the data scrubber left on · **Decided by:** orchestrator
+
+### 2027-01-02 06:09 — decision D0: 18.1 is merged, and 18.2 and 18.3 begin before the rest of their row
+- **18.1** (#957) is merged as 2bfb1591 with 21 checks green and the tree that was tested; its push was refused twice, by a name of a file in its log and by a test that lists every queue, both mended
+- **18.2 and 18.3** need nothing but 18.1, so they do not wait for the pushes of 18.7 and 18.8 and for I-253 · **Gate:** 5-hour 44% (new at 10:10), weekly 76% · **Decided by:** orchestrator
+
+### 2027-01-02 06:09 — step 5 started
+- **Unit:** 18.2
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.2` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 06:09 — step 5 started
+- **Unit:** 18.3
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.3` · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto
