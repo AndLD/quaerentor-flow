@@ -523,3 +523,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:20 — decision D0: the bots' first run on `0.3.0` is looked at, and I-256 is recorded
 - **The run of 11:12** was published, with 25 searches by each of its two sources, as on the day before; every service is healthy and the logs of the API and the web have no warning. The other four bots run from 18:06 on
 - **I-256,** found there and older than `0.3.0`: a bot made from a described idea keeps a limit of one search, so Google News leaves it out of each run. The owner is asked whether `0.3.1` takes it in · **Decided by:** orchestrator
+
+### 2027-01-02 11:26 — decision D2: `0.3.1` takes in I-256
+- **The owner** said yes to the fix of the bots made from an idea, which search no news; it joins step 5b and the row of 18.4, 18.5 and 18.9 · **Decided by:** owner
+
+### 2027-01-02 11:26 — step 5b started
+- **Unit:** I-256
+- **Executor:** session · **Worker:** `local_9086c917-c544-419e-bba3-cb095fc20ea8` (f3-i-256) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto

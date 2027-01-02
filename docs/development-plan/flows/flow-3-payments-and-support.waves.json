@@ -11,7 +11,7 @@
     ["4"],
     ["18.1", "18.7", "18.8", "I-253"],
     ["18.2", "18.3"],
-    ["18.4", "18.5", "18.9"],
+    ["18.4", "18.5", "18.9", "I-256"],
     ["18.6", "16.7"],
     ["6"],
     ["7"],
@@ -40,6 +40,7 @@
     "18.5": ["modules: alarm chat of support"],
     "18.9": ["api: privacy policy"],
     "18.6": ["modules: notices of support"],
-    "16.7": ["deploy: emails"]
+    "16.7": ["deploy: emails"],
+    "I-256": ["contracts: searches of a source", "modules: saving of a bot"]
   }
 }
