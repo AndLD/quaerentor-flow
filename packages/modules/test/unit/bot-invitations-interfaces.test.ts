@@ -425,6 +425,24 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
     await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(true)
     settings.row = { oneOn: false }
     await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(false)
+    const silentSender: EmailSender = {
+      provider: 'none',
+      delivers: false,
+      send: () => Promise.resolve({ messageId: null })
+    }
+    const quiet = factory(BOT_INVITATIONS)(
+      database,
+      {},
+      {},
+      links,
+      notifier,
+      queue,
+      clock,
+      silentSender,
+      silent,
+      handover
+    )
+    await expect((quiet as BotInvitations).emailGoesOut()).resolves.toBe(false)
     settings.row = null
     delete (database as { emailSettings?: unknown }).emailSettings
     await expect((invitations as BotInvitations).emailGoesOut()).resolves.toBe(false)

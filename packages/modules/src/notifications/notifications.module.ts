@@ -86,7 +86,7 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
     (userId, { kind, params, key, email }) =>
       queue.send(
         emailQueue,
-        { userId, template: kind, params: { ...params }, ...(email !== undefined && { byEmail: email }) },
+        { userId, template: kind, params: { ...params }, byEmail: email },
         emailSendOptions(`email-${userId}-${key}`)
       ),
     (userId, { kind, params, key }) =>

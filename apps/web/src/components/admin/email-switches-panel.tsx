@@ -6,6 +6,7 @@ import {
   type EmailKinds,
   type EmailSettings,
   type EmailSwitch,
+  type EmailSwitchGroup,
   emailSwitchGroupSchema,
   OTHER_EMAIL_KIND,
   setEmailSettingsSchema,
@@ -41,15 +42,21 @@ export function EmailSwitchesPanel({ initial }: { initial: EmailKinds }): JSX.El
           </p>
         )}
         <ul className="grid gap-4">
-          {groups.map((group) => (
-            <GroupRow
-              key={group.group}
-              group={group}
-              onSwitched={({ group: name, enabled }) => {
-                setGroups((current) => current.map((each) => (each.group === name ? { ...each, enabled } : each)))
-              }}
-            />
-          ))}
+          {groups.map((group) => {
+            const target = emailSwitchGroupSchema.safeParse(group.group)
+            return target.success ? (
+              <SwitchedGroupRow
+                key={group.group}
+                group={group}
+                target={target.data}
+                onSwitched={({ group: name, enabled }) => {
+                  setGroups((current) => current.map((each) => (each.group === name ? { ...each, enabled } : each)))
+                }}
+              />
+            ) : (
+              <FixedGroupRow key={group.group} group={group} />
+            )
+          })}
         </ul>
       </SettingsCard>
       <SettingsRow settings={settings} onChanged={setSettings} />
@@ -63,26 +70,70 @@ function KindName({ kind }: { kind: string }): JSX.Element {
   return <>{OTHER_NAMES.has(kind) ? t(`others.${kind}`) : names(`kinds.${kind}`)}</>
 }
 
-/** One group: what it holds, and its switch (none for what is always sent). */
-function GroupRow({
+/** What a group shows of itself: its words and the kinds it holds. */
+function GroupWords({ group, textId }: { group: EmailKindGroupState; textId: string }): JSX.Element {
+  const t = useTranslations('AdminEmailSwitches')
+  return (
+    <div className="grid min-w-0 flex-1 gap-1">
+      <p className="font-medium wrap-anywhere" id={textId}>
+        {t(`groups.${group.group}.name`)}
+      </p>
+      <p className="text-sm text-muted-foreground wrap-anywhere">{t(`groups.${group.group}.tells`)}</p>
+    </div>
+  )
+}
+
+function GroupKinds({ group }: { group: EmailKindGroupState }): JSX.Element {
+  const t = useTranslations('AdminEmailSwitches')
+  return (
+    <details>
+      <summary className="cursor-pointer text-sm text-muted-foreground">
+        {t('kindsOf', { count: group.kinds.length })}
+      </summary>
+      <ul className="mt-2 grid gap-1 text-sm">
+        {group.kinds.map((kind) => (
+          <li key={kind} className="wrap-anywhere">
+            <KindName kind={kind} />
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+/** The group that is always sent: what it holds, and no switch. */
+function FixedGroupRow({ group }: { group: EmailKindGroupState }): JSX.Element {
+  const t = useTranslations('AdminEmailSwitches')
+  const textId = useId()
+  return (
+    <li data-testid={`email-group-${group.group}`} className="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <GroupWords group={group} textId={textId} />
+        <span className="text-sm text-muted-foreground">{t('alwaysSent')}</span>
+      </div>
+      <GroupKinds group={group} />
+    </li>
+  )
+}
+
+/** A group with a switch: what it holds, and the switch, whose answer the page keeps. */
+function SwitchedGroupRow({
   group,
+  target,
   onSwitched
 }: {
   group: EmailKindGroupState
+  target: EmailSwitchGroup
   onSwitched: (switched: EmailSwitch) => void
 }): JSX.Element {
   const t = useTranslations('AdminEmailSwitches')
   const [api] = useState(() => createApiClient())
   const switchId = useId()
   const textId = useId()
-  const parsed = emailSwitchGroupSchema.safeParse(group.group)
+  const enabled = group.enabled === true
   const form = useApiForm({
     schema: setEmailSwitchSchema,
-    send: (body) =>
-      api.PUT('/admin/emails/switches/{group}', {
-        params: { path: { group: parsed.success ? parsed.data : 'one' } },
-        body
-      }),
+    send: (body) => api.PUT('/admin/emails/switches/{group}', { params: { path: { group: target } }, body }),
     onSuccess: (_body, switched) => {
       onSwitched(switched)
     }
@@ -90,44 +141,24 @@ function GroupRow({
   return (
     <li data-testid={`email-group-${group.group}`} className="grid gap-2 border-b pb-4 last:border-b-0 last:pb-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid min-w-0 flex-1 gap-1">
-          <p className="font-medium wrap-anywhere" id={textId}>
-            {t(`groups.${group.group}.name`)}
-          </p>
-          <p className="text-sm text-muted-foreground wrap-anywhere">{t(`groups.${group.group}.tells`)}</p>
-        </div>
-        {group.enabled === null ? (
-          <span className="text-sm text-muted-foreground">{t('alwaysSent')}</span>
-        ) : (
-          <label htmlFor={switchId} className="flex items-center gap-2 text-sm">
-            <input
-              id={switchId}
-              type="checkbox"
-              role="switch"
-              className="size-5 accent-primary"
-              checked={group.enabled}
-              disabled={form.pending}
-              aria-describedby={textId}
-              onChange={(event) => {
-                void form.run({ enabled: event.target.checked })
-              }}
-            />
-            {group.enabled ? t('on') : t('off')}
-          </label>
-        )}
+        <GroupWords group={group} textId={textId} />
+        <label htmlFor={switchId} className="flex items-center gap-2 text-sm">
+          <input
+            id={switchId}
+            type="checkbox"
+            role="switch"
+            className="size-5 accent-primary"
+            checked={enabled}
+            disabled={form.pending}
+            aria-describedby={textId}
+            onChange={(event) => {
+              void form.run({ enabled: event.target.checked })
+            }}
+          />
+          {enabled ? t('on') : t('off')}
+        </label>
       </div>
-      <details>
-        <summary className="cursor-pointer text-sm text-muted-foreground">
-          {t('kindsOf', { count: group.kinds.length })}
-        </summary>
-        <ul className="mt-2 grid gap-1 text-sm">
-          {group.kinds.map((kind) => (
-            <li key={kind} className="wrap-anywhere">
-              <KindName kind={kind} />
-            </li>
-          ))}
-        </ul>
-      </details>
+      <GroupKinds group={group} />
       <FormFailure failure={form.failure} />
     </li>
   )

@@ -87,7 +87,7 @@ export class EmailAdminController {
   @Get('sending')
   @Requires(PERMISSION.NoticesSend, PERMISSION.MaintenanceManage, PERMISSION.LegalManage)
   @Header('Cache-Control', 'no-store')
-  sending(): Promise<EmailSending> {
+  sending(): Answer<EmailSending> {
     return Promise.all([this.switches.isGroupOn('everyone'), this.notices.reach(), this.counts.monthTotal()]).then(
       ([alsoByEmail, reach, sentThisMonth]) => ({
         alsoByEmail,

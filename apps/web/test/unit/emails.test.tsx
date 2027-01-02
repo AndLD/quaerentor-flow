@@ -297,6 +297,29 @@ describe('the count of the month and the switches on the page of the emails (I-2
     expect(asked[0]?.body).toEqual({ pricePer1000: 0.0875, warnAt: 500 })
   })
 
+  it('sends only the setting that changed, and says which entry it cannot read', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.EmailsManage]))
+    const asked = stubApi({
+      'PUT /api/admin/emails/settings': () => json({ pricePer1000: 0.1, warnAt: 100, codesBySes: false })
+    })
+    renderIn('en', await EmailsPage({ params: page() }))
+
+    fireEvent.change(screen.getByLabelText('Warn the admins when a month passes'), { target: { value: '100' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({ warnAt: 100 })
+
+    fireEvent.change(screen.getByLabelText('Price of 1,000 emails, in US dollars'), { target: { value: 'cheap' } })
+    fireEvent.change(screen.getByLabelText('Warn the admins when a month passes'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Enter a price of at most four decimals.')).toBeInTheDocument()
+    expect(screen.getByText('Enter a whole number of at least 1.')).toBeInTheDocument()
+    expect(asked).toHaveLength(1)
+  })
+
   it('sets whether the pool sends the codes through SES with its own box', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.EmailsManage]))
     const asked = stubApi({

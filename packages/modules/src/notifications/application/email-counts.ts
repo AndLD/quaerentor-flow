@@ -49,8 +49,7 @@ const firstDayOf = (month: string): string => `${month}-01`
 
 /** The month after `month` (`2027-12` gives `2028-01`). */
 function nextMonth(month: string): string {
-  const [year = 0, number = 0] = month.split('-').map(Number)
-  return number === 12 ? `${String(year + 1)}-01` : `${String(year)}-${String(number + 1).padStart(2, '0')}`
+  return monthAgo(month, -1)
 }
 
 /** The cost of a number of emails by the price of 1,000, in US dollars, to the hundredth of a cent. */
@@ -104,9 +103,8 @@ export class EmailCounts {
   async report(emailsSent: boolean): Promise<EmailCount> {
     const settings = await this.switches.settings()
     const now = this.clock.now()
-    const months = monthsBefore(monthOf(now), EMAIL_COUNT_MONTHS)
-    const oldest = months.at(-1) ?? monthOf(now)
-    const rows = await this.store.since(firstDayOf(oldest))
+    const months = Array.from({ length: EMAIL_COUNT_MONTHS }, (_unused, back) => monthAgo(monthOf(now), back))
+    const rows = await this.store.since(firstDayOf(monthAgo(monthOf(now), EMAIL_COUNT_MONTHS - 1)))
     const built: EmailCountMonth[] = []
     for (const month of months) {
       const ofMonth = rows.filter(({ day }) => day.startsWith(month))
@@ -160,13 +158,10 @@ export class EmailCounts {
   }
 }
 
-/** The month and the months before it, the newest first. */
-function monthsBefore(month: string, count: number): readonly string[] {
-  const [year = 0, number = 1] = month.split('-').map(Number)
-  return Array.from({ length: count }, (_unused, back) => {
-    const index = year * 12 + (number - 1) - back
-    return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}`
-  })
+/** The month that is `back` months before `month`. */
+function monthAgo(month: string, back: number): string {
+  const index = Number(month.slice(0, 4)) * 12 + (Number(month.slice(5, 7)) - 1) - back
+  return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}`
 }
 
 function monthOfProvider(

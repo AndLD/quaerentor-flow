@@ -128,8 +128,7 @@ export class EmailSwitches {
     return settingsOf(stored)
   }
 
-  private isOn(group: EmailSwitchGroup | typeof EMAIL_KIND_GROUP.Always, settings: StoredEmailSettings): boolean {
-    if (group === EMAIL_KIND_GROUP.Always) return true
+  private isOn(group: EmailSwitchGroup, settings: StoredEmailSettings): boolean {
     return group === EMAIL_SWITCH_GROUP.Everyone ? settings.everyoneOn : settings.oneOn
   }
 }

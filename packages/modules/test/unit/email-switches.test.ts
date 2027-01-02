@@ -435,3 +435,68 @@ describe('the settings of a person and the kinds of email (I-253)', () => {
       expect([template, emailKindGroupOf(template)]).toEqual([template, expect.any(String)])
   })
 })
+
+describe('what the count does when the store or the events say little (I-253)', () => {
+  it('counts a code that the provider delivered, and warns when it passes the number', async () => {
+    const { controls } = setUp()
+    await controls.switches.setSettings({ warnAt: 1 })
+
+    await controls.counts.ofCode(EMAIL_STATUS.Delivered)
+
+    expect(controls.countStore.rows[0]).toMatchObject({ kind: 'codes', sent: 1 })
+    expect(controls.told).toHaveLength(1)
+  })
+
+  it('ignores what the provider says of an email that lost nothing, and logs a store that fails', async () => {
+    const { controls } = setUp()
+
+    await controls.counts.settled('run.failed', EMAIL_STATUS.Delivered, new Date('2027-01-10T10:00:00Z'))
+    await controls.counts.settled('run.failed', EMAIL_STATUS.Sent, new Date('2027-01-10T10:00:00Z'))
+    expect(controls.countStore.rows).toEqual([])
+
+    jest.spyOn(controls.countStore, 'add').mockRejectedValue(new Error('down'))
+    await controls.counts.settled('run.failed', EMAIL_STATUS.Bounced, new Date('2027-01-10T10:00:00Z'))
+    await controls.counts.sent('run.failed')
+    await controls.counts.ofCode(EMAIL_STATUS.Bounced)
+
+    expect(failed).toHaveBeenCalledTimes(3)
+  })
+
+  it('reports an empty count, the codes as set, and the month before January as December', async () => {
+    const { controls } = setUp(new Date('2026-12-15T10:00:00Z'))
+
+    expect(await controls.counts.report(true)).toMatchObject({ months: [], codesCounted: false, provider: 'ses' })
+    await controls.switches.setSettings({ codesBySes: true })
+    expect((await controls.counts.report(false)).codesCounted).toBe(true)
+    await controls.countStore.add('2026-12-31', 'ses', 'a', { sent: 3 })
+    expect(await controls.counts.monthTotal()).toBe(3)
+    expect(await controls.counts.monthTotal(new Date('2027-01-05T00:00:00Z'))).toBe(0)
+  })
+
+  it('sums a kind over the days of a month, and puts the kinds of the same number in the order of their names', async () => {
+    const { controls } = setUp()
+    await controls.countStore.add('2027-01-02', 'ses', 'b.kind', { sent: 2 })
+    await controls.countStore.add('2027-01-03', 'ses', 'b.kind', { sent: 1 })
+    await controls.countStore.add('2027-01-03', 'ses', 'a.kind', { sent: 3 })
+    await controls.counts.sent('c.kind', new Date('2027-01-04T00:00:00Z'))
+
+    const [month] = (await controls.counts.report(true)).months
+
+    expect(month?.kinds.map(({ kind, sent }) => [kind, sent])).toEqual([
+      ['a.kind', 3],
+      ['b.kind', 3],
+      ['c.kind', 1]
+    ])
+  })
+
+  it('reads the settings, asks whether a group is on, and lists the kinds by group', async () => {
+    const { controls } = setUp()
+
+    expect(await controls.switches.settings()).toMatchObject({ everyoneOn: false, oneOn: true })
+    expect(await controls.switches.isGroupOn('everyone')).toBe(false)
+    expect(await controls.switches.isGroupOn('one')).toBe(true)
+    const kinds = await controls.switches.kinds(true)
+    expect(kinds.groups.map(({ group }) => group)).toEqual(['everyone', 'one', 'always'])
+    expect(kinds.settings).toEqual({ pricePer1000: 0.1, warnAt: 3000, codesBySes: false })
+  })
+})
