@@ -441,3 +441,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 05:29 — decision D0: 18.8 is built and pushes beside 18.1
 - **18.8** (#958): one address of support, `SUPPORT_EMAIL` or else the contact of the legal pages, read from `GET /api/legal`. No review by Opus, since it handles a public address alone
 - **For the cut of `0.3.1`:** `SUPPORT_EMAIL` stays unset, and the secret `LEGAL_CONTACT_EMAIL` is changed to the address of support before the deployment; the steps and the look are in the log of 18.8 · **Decided by:** orchestrator
+
+### 2027-01-02 06:07 — decision D0: 18.7 is built and pushes beside 18.8
+- **18.7** (#961): the port `ErrorReporter` with Sentry behind it for the API, the runner, the web server and the browser; each event is rebuilt from a list of what may leave; the review by Opus found a block of the event loop on a long message and forms of keys that were missed, mended with tests. 18.1 (#957) has its auto-merge on; #959, the memory of the tests' workers, is merged (7127ad3c)
+- **For the cut of `0.3.1`:** the variable `SENTRY_DSN` in `production`, read from Sentry by the orchestrator, and in Sentry's project the switch against the storing of IP addresses, with the data scrubber left on · **Decided by:** orchestrator
