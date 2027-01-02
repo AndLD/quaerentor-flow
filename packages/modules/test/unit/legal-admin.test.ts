@@ -294,13 +294,13 @@ describe('the box "Also by email" of a legal version (I-253)', () => {
   })
 
   it('keeps the box in the line of the audit log', () => {
-    const audited = auditedOf(LegalAdminController.prototype.publish)
+    const audited = auditedOf(Reflect.get(LegalAdminController.prototype, 'publish'))
     const line = audited?.of({
       params: { document: 'terms' },
       body: { texts: textsOf('T2'), summary: SUMMARY, alsoByEmail: true },
       answer: { version: '2027-01-08', effectiveAt: effective },
       note: {}
-    } as never)
+    })
 
     expect(line).toMatchObject({ change: { alsoByEmail: true } })
   })

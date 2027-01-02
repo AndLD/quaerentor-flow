@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { jest } from '@jest/globals'
 import { EMAIL_STATUS, EMAIL_TEMPLATE, emailKindGroupOf, OTHER_EMAIL_KIND } from '@quaerentor/contracts'
-import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { type Clock, type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
 import { TITLES } from '../../src/notifications/application/email-titles.js'
@@ -12,6 +12,7 @@ import { UnsubscribeLinks } from '../../src/notifications/application/unsubscrib
 import { SymmetricSecretCipher } from '../../src/secrets/symmetric-secret-cipher.js'
 import { MemoryChoices } from '../support/notifications/memory-notifications.js'
 import {
+  type EmailControls,
   emailControls,
   MemoryEmailLog,
   MemoryRecipients,
@@ -21,9 +22,22 @@ import {
 const ann = '00000000-0000-4000-8000-0000000000a1'
 const K = NOTIFICATION_KIND
 
-const silent: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+const warned = jest.fn()
+const failed = jest.fn()
+const silent: Logger = { debug: jest.fn(), info: jest.fn(), warn: warned, error: failed }
 
-function setUp(start = new Date('2027-01-10T10:00:00Z'), delivers = true) {
+interface Harness {
+  readonly clock: Clock
+  readonly sender: RecordingSender
+  readonly store: MemoryEmailLog
+  readonly log: EmailLog
+  readonly choices: NotificationChoices
+  readonly controls: EmailControls
+  readonly emails: NotificationEmails
+  readonly at: (later: Date) => void
+}
+
+function setUp(start = new Date('2027-01-10T10:00:00Z'), delivers = true): Harness {
   const state = { now: start }
   const clock = { now: () => state.now }
   const sender = new RecordingSender(delivers)
@@ -264,7 +278,6 @@ describe('the count of the emails (I-253)', () => {
   it('does not fail an email for a warning that was not told, and logs it', async () => {
     const { emails, controls } = setUp()
     await controls.switches.setSettings({ warnAt: 1 })
-    jest.spyOn(silent, 'error')
     const told = jest.spyOn(controls.told, 'push').mockImplementation(() => {
       throw new Error('the bell is down')
     })
@@ -272,7 +285,7 @@ describe('the count of the emails (I-253)', () => {
     await expect(send(emails, K.RunFailed)).resolves.toBeUndefined()
 
     expect(told).toHaveBeenCalled()
-    expect(silent.error).toHaveBeenCalled()
+    expect(failed).toHaveBeenCalled()
   })
 })
 
@@ -282,7 +295,7 @@ describe('what SES tells, and the count (I-253)', () => {
     verify: (raw) => Promise.resolve({ ok: true, message: raw as SnsMessage })
   }
 
-  async function withEvents() {
+  async function withEvents(): Promise<Harness & { events: EmailEvents }> {
     const setUpped = setUp()
     await send(setUpped.emails, K.RunFailed)
     const events = new EmailEvents(
@@ -346,12 +359,11 @@ describe('what SES tells, and the count (I-253)', () => {
 
   it('counts no code while Cognito sends them, and warns of the event of an email it does not know', async () => {
     const { events, controls } = await withEvents()
-    jest.spyOn(silent, 'warn')
 
     await events.take(sns({ eventType: 'Delivery', mail: { messageId: 'pool-1' } }))
 
     expect(rowOf(controls.countStore.rows, OTHER_EMAIL_KIND.Codes)).toBeUndefined()
-    expect(silent.warn).toHaveBeenCalled()
+    expect(warned).toHaveBeenCalled()
   })
 
   it('takes an event and counts nothing when the settings cannot be read', async () => {
