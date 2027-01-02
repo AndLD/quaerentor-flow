@@ -71,8 +71,7 @@ const MOST_BYTES = 64 * 1024
  */
 async function drawnImageOf(
   file: Blob,
-  width: number,
-  height: number,
+  size: (bitmap: ImageBitmap) => { width: number; height: number },
   area: (bitmap: ImageBitmap) => { x: number; y: number; width: number; height: number },
   qualities: readonly number[]
 ): Promise<string> {
@@ -80,6 +79,7 @@ async function drawnImageOf(
     throw new NotAnImage()
   })
   try {
+    const { width, height } = size(bitmap)
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
@@ -108,8 +108,7 @@ async function drawnImageOf(
 export function avatarImageOf(file: Blob): Promise<string> {
   return drawnImageOf(
     file,
-    AVATAR_SIDE,
-    AVATAR_SIDE,
+    () => ({ width: AVATAR_SIDE, height: AVATAR_SIDE }),
     ({ width, height }) => {
       const { x, y, side } = centredSquare(width, height)
       return { x, y, width: side, height: side }
@@ -122,9 +121,30 @@ export function avatarImageOf(file: Blob): Promise<string> {
 export function coverImageOf(file: Blob): Promise<string> {
   return drawnImageOf(
     file,
-    COVER_WIDTH,
-    COVER_HEIGHT,
+    () => ({ width: COVER_WIDTH, height: COVER_HEIGHT }),
     ({ width, height }) => centredCrop(width, height, COVER_WIDTH, COVER_HEIGHT),
     COVER_QUALITIES
+  )
+}
+
+/** The longer side of a picture of a report, in pixels: a screenshot stays readable, and a few tens of kilobytes. */
+export const REPORT_IMAGE_SIDE = 800
+
+/** The qualities a picture of a report is tried at, the best first, until its file is no larger than the API keeps. */
+const REPORT_QUALITIES = [AVATAR_QUALITY, 0.7, 0.55, 0.4, 0.3] as const
+
+/** The size of a picture that fits the longer side, kept in its proportions and never made larger. */
+export function fittedSize(width: number, height: number, side: number): { width: number; height: number } {
+  const scale = Math.min(1, side / Math.max(width, height))
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+}
+
+/** The picture a person chose for a report: the whole of it, fitted to `REPORT_IMAGE_SIDE` and drawn again as a JPEG in base64, as the API takes it. Throws a `NotAnImage`. */
+export function reportImageOf(file: Blob): Promise<string> {
+  return drawnImageOf(
+    file,
+    ({ width, height }) => fittedSize(width, height, REPORT_IMAGE_SIDE),
+    ({ width, height }) => ({ x: 0, y: 0, width, height }),
+    REPORT_QUALITIES
   )
 }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { acceptedLegalSchema } from '../legal/legal.js'
+import { reportAuthorSchema, reportKindSchema, reportStatusSchema } from '../support/reports.js'
 
 // The export of a user's data (task 12.18): one JSON file, made when it is asked for and kept nowhere. It holds what the user made and
 // what the service made for them; the ways to sign in are the identity provider's and are left out, and a key or a token is never in it,
@@ -270,6 +271,34 @@ export const dataExportSchema = earlierExportSchema.extend({
   testWait: z.object({ askedAt: z.iso.datetime() }).optional(),
   /** The sentences the user had a bot proposed from, kept for a day. */
   botIdeas: z.array(z.object({ askedAt: z.iso.datetime(), sentence: z.string() })).optional(),
+  /**
+   * The user's reports to the support (task 18.2), each with its conversation: the user's messages and the admins' answers, which name no admin, and the pictures
+   * themselves in base64 (none where the file is gone). The notes that the admins keep of a report on their board (its assignee) are not the user's.
+   */
+  supportReports: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        kind: reportKindSchema,
+        status: reportStatusSchema,
+        page: z.string(),
+        browser: z.string(),
+        botId: z.uuid().nullable(),
+        runId: z.uuid().nullable(),
+        createdAt: z.iso.datetime(),
+        updatedAt: z.iso.datetime(),
+        closedAt: z.iso.datetime().nullable(),
+        messages: z.array(
+          z.object({
+            author: reportAuthorSchema,
+            text: z.string(),
+            createdAt: z.iso.datetime(),
+            pictures: z.array(z.object({ contentType: z.string(), data: z.string().nullable() }))
+          })
+        )
+      })
+    )
+    .optional(),
   /** The judgements of the user's topics by the test mode, and whether an admin closed it for them. */
   topicJudgements: z
     .array(

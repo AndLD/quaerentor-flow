@@ -1123,6 +1123,7 @@ describe('the data of an account', () => {
       await erasureOf({
         avatarKeyOf: (userId) => real.avatarKeyOf(userId),
         botImageKeysOf: (userId) => real.botImageKeysOf(userId),
+        supportPictureKeysOf: (userId) => real.supportPictureKeysOf(userId),
         erase: () => Promise.reject(new Error('stopped'))
       }).eraseDue()
       expect(await database.user.count({ where: { id: ANN } })).toBe(1)

@@ -84,6 +84,8 @@ export class AccountErasure {
     if (avatarKey !== null) await this.files.delete(avatarKey)
     // The pictures of the bots' public profiles go with the bots, whose rows the next step deletes
     for (const key of await this.store.botImageKeysOf(userId)) await this.files.delete(key)
+    // The pictures of the user's reports go with the reports, whose rows the next step deletes with the user's
+    for (const key of await this.store.supportPictureKeysOf(userId)) await this.files.delete(key)
     return this.store.erase(userId, due)
   }
 
