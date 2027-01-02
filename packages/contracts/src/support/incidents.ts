@@ -35,13 +35,16 @@ export const INCIDENT_RULES = {
 export const incidentCleanupSchema = z.strictObject({ enabled: z.boolean(), days: z.int().min(1).max(3650) })
 export type IncidentCleanup = z.infer<typeof incidentCleanupSchema>
 
+/** The words of a fingerprint: a name or a pattern of a route, never a sentence, so a user's text cannot pass for one. */
+const FINGERPRINT_WORD = /^[\w.:/{}-]+$/
+
 const signalSchema = z.strictObject({
   source: incidentSourceSchema,
-  kind: z.string().min(1).max(200),
-  place: z.string().min(1).max(500),
+  kind: z.string().max(200).regex(FINGERPRINT_WORD),
+  place: z.string().max(500).regex(FINGERPRINT_WORD),
   userId: z.uuid().optional(),
   botId: z.uuid().optional(),
-  sentryIssue: z.string().min(1).max(200).optional(),
+  sentryIssue: z.string().max(200).regex(FINGERPRINT_WORD).optional(),
   at: z.coerce.date()
 }) satisfies z.ZodType<IncidentSignal>
 

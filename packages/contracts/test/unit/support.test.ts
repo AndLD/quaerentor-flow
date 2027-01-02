@@ -51,6 +51,23 @@ describe('the queue of the support (task 18.1)', () => {
     })
   })
 
+  it('takes the pattern of a route as a place, and refuses a sentence', () => {
+    expect(
+      supportQueue.parse({
+        task: 'record',
+        signal: { source: 'request', kind: 'Http500', place: '/bots/{id}/runs', at: AT }
+      })
+    ).toMatchObject({
+      signal: { place: '/bots/{id}/runs' }
+    })
+    expect(() =>
+      supportQueue.parse({
+        task: 'record',
+        signal: { source: 'request', kind: 'my key is abc', place: '/bots', at: AT }
+      })
+    ).toThrow()
+  })
+
   it('takes the sweep, and refuses an unknown source, an empty place or a word more', () => {
     expect(supportQueue.parse({ task: 'sweep' })).toEqual({ task: 'sweep' })
     expect(() =>
