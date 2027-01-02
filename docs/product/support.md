@@ -11,7 +11,7 @@ How a user reports a problem, and how the service finds problems no one reports.
 - **It is a conversation:** the user and the admins write in turn, with up to **3 pictures** in a message. The admins do it on a page of the admin area. There is no outside help desk.
 - A report has a status: new, in progress, resolved or won't fix. An admin closes it; the user may open it again within **14 days**, by one more message.
 - The user is told of each answer and each change of the status, in the app and by email. The email leads to the page: an answer to the email itself does not reach the conversation, and it says so.
-- **The reports are deleted with the account,** with their pictures, and are in its export.
+- **The reports are deleted with the account,** with their pictures, and are in its export. No time deletes a report before that, a closed one too; the [privacy policy](./website.md#the-legal-pages) says so, with what goes with a report and who reads it.
 
 ## An incident
 

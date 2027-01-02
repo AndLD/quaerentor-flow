@@ -122,7 +122,7 @@ describe('the legal pages through the API', () => {
         acceptedAt: new Date('2026-12-26T10:00:00Z')
       }))
     })
-    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2027-01-01', privacy: '2027-01-01' })
+    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2027-01-01', privacy: '2027-01-02' })
 
     const asked = legalAcceptanceSchema.parse(
       await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
@@ -134,8 +134,37 @@ describe('the legal pages through the API', () => {
     const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
     expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
       'privacy:2026-12-25',
-      'privacy:2027-01-01',
+      'privacy:2027-01-02',
       'terms:2026-12-25',
+      'terms:2027-01-01'
+    ])
+  })
+
+  it('ask a user who accepted both texts of 2027-01-01 for the privacy policy alone, and keep the terms they accepted (18.9)', async () => {
+    const user = await signedIn(url, cognito, 'accepted.0-3-0@example.com')
+    await database.legalAcceptance.deleteMany({ where: { userId: user.id } })
+    await database.legalAcceptance.createMany({
+      data: ['terms', 'privacy'].map((document) => ({
+        id: crypto.randomUUID(),
+        email: 'accepted.0-3-0@example.com',
+        userId: user.id,
+        document,
+        version: '2027-01-01',
+        acceptedAt: new Date('2027-01-01T10:00:00Z')
+      }))
+    })
+
+    const asked = legalAcceptanceSchema.parse(
+      await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
+    )
+    expect(asked).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
+
+    const accepted = await call(url, 'POST', '/account/legal', undefined, user.cookie)
+    expect(legalAcceptanceSchema.parse(await accepted.json()).accepted).toBe(true)
+    const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
+    expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
+      'privacy:2027-01-01',
+      'privacy:2027-01-02',
       'terms:2027-01-01'
     ])
   })

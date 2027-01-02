@@ -19,7 +19,7 @@ chat in Telegram if one is connected. What is built here and what is a tool is i
 | [18.6](./18.6.md) | Tell users when the status of their report changes | C1 | 1 | ⬜ |
 | [18.7](./18.7.md) | Report errors to Sentry behind the `ErrorReporter` port: the web app, the API and the runner, in Sentry's EU region, without personal data | C2 | 2 | ✅ |
 | [18.8](./18.8.md) | Name one address of support, apart from the contact of the legal pages, and lead there everyone who has no other way to write | C2 | 2 | ✅ |
-| [18.9](./18.9.md) | Say in the privacy policy what the support keeps and what Sentry gets, as a new version that every user accepts | C2 | 1 | ⬜ |
+| [18.9](./18.9.md) | Say in the privacy policy what the support keeps and what Sentry gets, as a new version that every user accepts | C2 | 1 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
