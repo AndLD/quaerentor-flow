@@ -367,3 +367,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2027-01-02:** "Yes, apply both", to the question "May I apply these two AWS changes on production myself during 0.3.1, the delivery reports connection and the new sender of the sign-up codes, once you've signed in?"
 - **What it covers:** step 9 (1 to add, the subscription) and step 11 (1 to change, the pool's sender) of the [list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167), each only when its plan says exactly that, with 0 to destroy and nothing replaced. Any other plan is shown to the owner first
 - **What it needs:** the owner's `aws login` on their machine, asked for near the end of `0.3.1`. Without it the cut does not wait · **Decided by:** owner
+
+### 2027-01-02 03:02 — step 3 ended: partial
+- **Unit:** 17.14, the payments on production with buying closed
+- **PRs:** #954 (5ba16b22), merged at 03:00 with 21 checks green, its tree equal to its branch's
+- **For the cut:** the steps and the look after the deployment are in the log of 17.14; its part of the payments guide is section 7 now, since 17.15 has taken 6. By a reading of the migrations and of the code of `v0.2.17`, that version runs on the new database with nothing undone; a bot paused with the reason `plan` is resumed by hand
+- **The deploy test that did not pass** is skipped on macOS, which has no `flock`, and runs in the CI
+- **Not verified:** anything on production; the French, German and Polish words by a person
+- **Next:** 17.8 pushes, the last unit before the cut
