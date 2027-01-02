@@ -356,3 +356,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 02:50 — decision D2: the rows of `0.3.1`
 - **Choice:** 18.1, 18.7, 18.8, I-253 · 18.2, 18.3 · 18.4, 18.5, 18.9 · 18.6, 16.7 · the cut, by what the tasks need and not by the steps: step 5b needs step 4 now, since I-253 needs nothing of the support. The first row starts once `0.3.0` is on production · **Decided by:** orchestrator
+
+### 2027-01-02 02:53 — decision D0: AWS has granted the emails, and both connections of `0.3.1` work
+- **The owner** connected Sentry and AWS again on 2027-01-02. Both were only read, and nothing was changed
+- **AWS:** the production access of SES in `eu-central-1` is granted (50,000 emails a day, 14 a second, nothing sent yet); the domain, its DKIM and its MAIL FROM are verified. So 16.7 is complete in `0.3.1`, and the provider that was kept for a refusal is not needed
+- **Sentry:** the organization is in the EU region, its one project `quaerentor` is there, and the connector gives its address for the errors, which 18.7 needs. The address goes into the settings of the deployment and into no file of the repository
+- **Left for 16.7:** steps 7 to 11 of the [list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). They go by Terraform on the owner's machine, which needs their sign-in to AWS there, and their word on the plans. The pool stays with Cognito's sender until then · **Decided by:** orchestrator
