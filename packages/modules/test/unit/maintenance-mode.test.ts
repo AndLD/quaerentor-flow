@@ -35,6 +35,7 @@ interface Told {
   kind: NotificationKind
   params: NoticeParams
   key: string
+  email?: boolean | undefined
 }
 
 function setUp(): {
@@ -52,9 +53,9 @@ function setUp(): {
   const logged = jest.fn<Logger['error']>()
   const logger: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
   const notices = {
-    tellAll: (kind: NotificationKind, params: NoticeParams, key: string): Promise<number> => {
+    tellAll: (kind: NotificationKind, params: NoticeParams, key: string, email?: boolean): Promise<number> => {
       if (tellFails.value) return Promise.reject(new Error('the queue is down'))
-      told.push({ kind, params, key })
+      told.push({ kind, params, key, email })
       return Promise.resolve(3)
     }
   }
@@ -209,5 +210,33 @@ describe('the maintenance mode', () => {
     repository.failing = true
     expect(await mode.isActive()).toBe(false)
     expect(logged).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the box "Also by email" of the form for every stage of the maintenance: the announcement, the start and the end', async () => {
+    const { mode, told, clock } = setUp()
+
+    await mode.start({ startsAt: at(3 * HOUR), alsoByEmail: true })
+    clock.now = () => new Date(NOW.getTime() + 3 * HOUR)
+    await mode.settle()
+    await mode.end()
+
+    expect(told.map(({ kind, email }) => [kind, email])).toEqual([
+      [NOTIFICATION_KIND.MaintenanceAnnounced, true],
+      [NOTIFICATION_KIND.MaintenanceStarted, true],
+      [NOTIFICATION_KIND.MaintenanceEnded, true]
+    ])
+  })
+
+  it('sends no email of a maintenance whose box was cleared, and leaves the choice to the switch when the form had none', async () => {
+    const cleared = setUp()
+    await cleared.mode.start({ startsAt: at(3 * HOUR), alsoByEmail: false })
+    await cleared.mode.end()
+    expect(cleared.told.map(({ email }) => email)).toEqual([false, false])
+
+    const unset = setUp()
+    await unset.mode.start({ startsAt: at(3 * HOUR) })
+    await unset.mode.end()
+    expect(unset.told.map(({ email }) => email)).toEqual([undefined, undefined])
+    expect(unset.repository.row).toBeNull()
   })
 })
