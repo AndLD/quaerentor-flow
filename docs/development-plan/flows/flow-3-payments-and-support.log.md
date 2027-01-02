@@ -545,3 +545,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 11:54 — decision D0: Sentry's switch against IP addresses is on
 - **The owner** turned on "Prevent Storing of IP Addresses" in the project `quaerentor`, and keeps the rule that no address is stored; the connector does not show the switch, so it is by their word. `SENTRY_DSN` can be set with the cut of `0.3.1`, and the sentence of the policy (18.9) is true · **Decided by:** owner
+
+### 2027-01-02 12:12 — decision D0: 18.3 is merged; 18.4 and 18.5 begin, and 18.6 follows with 18.4's worker
+- **18.3** (#963) is merged as c6f5efb4 with 21 checks green and the tree that was tested; it also sends the notice `admin.incident`, which the plan had waiting for it
+- **18.6** is 1 SP and starts from the use cases of 18.4, so the same worker builds it after 18.4, which saves a cold start · **Gate:** 5-hour 42% (new at 15:10), weekly 88% at 11:50; the stop is at 98% · **Decided by:** orchestrator
+
+### 2027-01-02 12:12 — step 5 started
+- **Unit:** 18.4
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 12:12 — step 5 started
+- **Unit:** 18.5
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.5` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
