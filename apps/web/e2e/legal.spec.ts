@@ -15,7 +15,7 @@ const LEGAL = {
     terms: { path: 'terms', title: 'Умови користування', link: 'Умови користування' },
     privacy: { path: 'privacy', title: 'Політика конфіденційності', link: 'Політика конфіденційності' },
     who: 'Хто відповідає за сервіс',
-    draft: 'Юрист її не перевіряв',
+    draft: 'чернетка, написана для власника',
     accept: 'Прийняти й іти далі',
     acceptTitle: 'Умови користування і політика конфіденційності'
   },
@@ -23,7 +23,7 @@ const LEGAL = {
     terms: { path: 'terms', title: 'Terms of use', link: 'Terms of use' },
     privacy: { path: 'privacy', title: 'Privacy policy', link: 'Privacy policy' },
     who: 'Who answers for the service',
-    draft: 'has not been checked by a lawyer',
+    draft: 'a draft written for the owner',
     accept: 'Accept and go on',
     acceptTitle: 'Terms of use and privacy policy'
   }
@@ -37,7 +37,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
   test.describe(`the legal pages in ${language}`, () => {
     for (const kind of ['terms', 'privacy'] as const) {
-      test(`show the ${kind} with the owner, the version and the draft note`, async ({ page }) => {
+      test(`show the ${kind} with the owner and the version, and no draft note`, async ({ page }) => {
         await page.goto(`/${language}/${text[kind].path}`)
 
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(text[kind].title)
@@ -45,7 +45,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await expect(page.getByText(OWNER.name)).toBeVisible()
         await expect(page.getByText(OWNER.address)).toBeVisible()
         await expect(page.getByRole('link', { name: OWNER.email })).toHaveAttribute('href', `mailto:${OWNER.email}`)
-        await expect(page.getByText(text.draft)).toBeVisible()
+        await expect(page.getByText(text.draft)).toHaveCount(0)
         await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
         await noOverflow(page)
       })

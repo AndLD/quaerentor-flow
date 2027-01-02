@@ -132,7 +132,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **Acceptance.** The sign-up keeps the versions in force accepted under the email; the first sign-in gives them to the user. A person who signs up with
   Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
   waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
-- **The draft notice.** Each page says today that it is a draft; the notice goes with `0.3.2` ([I-251](../development-plan/issues/I-251.md)).
+- **No draft notice.** No page says that it is a draft, and none that a lawyer has checked it ([I-251](../development-plan/issues/archived/I-251.md)); the translations go on saying that the Ukrainian version counts.
   The texts cover the test mode: what goes to Google on the service's key, the private chat's id, and that Google's Gemini terms ask users in the
   European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 

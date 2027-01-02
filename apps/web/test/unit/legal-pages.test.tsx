@@ -61,7 +61,7 @@ describe('a legal page', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('The service is not open yet')
     expect(screen.queryByText('Who answers for the service')).not.toBeInTheDocument()
-    expect(screen.getByText(/has not been checked by a lawyer/)).toBeInTheDocument()
+    expect(screen.queryByText(/draft written for the owner|lawyer/i)).not.toBeInTheDocument()
   })
 })
 

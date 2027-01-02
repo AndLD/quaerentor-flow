@@ -1,0 +1,1 @@
+Removed: the notice that the terms, the privacy policy and the cookie notice are a draft not checked by a lawyer is gone from every legal page, in all six languages. No text changed its version, so nobody is asked to accept anything again.

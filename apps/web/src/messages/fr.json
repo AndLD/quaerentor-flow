@@ -4539,7 +4539,6 @@
   },
   "Legal": {
     "version": "Version du {version}",
-    "draft": "Ce texte est un brouillon écrit pour que le propriétaire du service le lise. Il n’a pas été vérifié par un juriste.",
     "owner": {
       "title": "Qui répond du service",
       "name": "Nom",
