@@ -2,7 +2,7 @@
 
 # Phase 17 — Payments and subscriptions: a gateway for a private person, monthly and yearly plans, the trial, promo codes, free subscriptions, the "Contact sales" plan, and billing in the cabinet (43 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Release `0.3.0` takes payments. The owner wants a gateway that a private person can use without registering a business (Q28); plans and
 prices are configuration (Q29), the trial lasts a week by default (Q30), promo codes prepare the referral program of `0.4.1` (Q31), and an admin

@@ -39,7 +39,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4 | cut | `0.3.0` | 3 | D3: the payments go to production with buying closed; the owner tries them on the page of test payments | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8`, `18.9` | 4 | — | 23 | 5.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ✅ |
 | 5b | tasks | `I-253`, `16.7`, `I-256` | 4 | — | 8 | 2% | Sonnet 5.5 at high effort, a review by Opus 5.5 of I-253 | ✅ |
-| 6 | cut | `0.3.1` | 5, 5b | D3: the support goes to production | 1 | 0.7% | Sonnet 5.5 | 🟡 |
+| 6 | cut | `0.3.1` | 5, 5b | D3: the support goes to production | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 7 | tasks | `I-251`, `I-252`, `16.14`, `17.11` | 6 | — (the sitting is made before the start; the review of the brand holds up nothing) | 12 | 3% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 8 | cut | `0.3.2` | 7 | D3: the site is ready for the gateway's review, with buying closed | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 9 | tasks | `17.13` | 8 | the owner's sitting at the gateway (identity, payout account, the request), the gateway's answer, and a real payment on production; then the owner opens buying | 2 | 0.5% | Sonnet 5.5 | ⬜ |

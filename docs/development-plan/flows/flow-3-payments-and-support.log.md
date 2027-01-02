@@ -604,3 +604,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Approved by:** the owner on 2027-01-02, "Yes, run it", after they asked what it is for and what it costs; they signed in to AWS again, since the sign-in of 12:48 had ended within about three hours
 - **Done:** a plan of the subscription alone showed 1 to add, 0 to change, 0 to destroy, and was applied as saved; SNS shows the subscription confirmed, and the API answered the confirmation with 200
 - **Not verified:** a report of a real email, since none was sent yet
+
+### 2027-01-02 16:10 — step 6 ended: done
+- **Result:** `0.3.1` is on production (#970, 0bbd42d1), the tag `v0.3.1` is pushed, and `main` is back in `develop` by merge commit (#971, ae55e51d, 21 checks green, the tree of `develop` equals that of `main`). Phase 18 is closed
+- **Found:** a test of the notices of billing failed once in the checks of the release and passed again on the same code; recorded as I-262
+- **Left for the owner:** the tick for the codes on the page Emails, the key of the support's mailbox, a test report with its answer
+- **The flow stops here:** the owner's word of 2027-01-02 covers `0.3.1`; `0.3.2` and `0.3.3` wait for theirs
