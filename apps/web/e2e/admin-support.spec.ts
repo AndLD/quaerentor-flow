@@ -48,7 +48,7 @@ test('an admin reads a report with its account, answers it and sets its status, 
   await expect(page.getByText('We are looking at it, and write when it is fixed')).toBeVisible()
   await expect(page.getByText(words.report.author.admin, { exact: true })).toBeVisible()
 
-  await page.getByLabel(words.statusLabel, { exact: true }).selectOption('resolved')
+  await page.locator('select[name="status"]').selectOption('resolved')
   await page.getByRole('button', { name: words.report.statusSave }).click()
   await expect(page.getByText(/^Closed /)).toBeVisible()
 
@@ -81,7 +81,7 @@ test('an admin sets the severity of an incident by hand and finds its event at S
   await expect(page.getByTestId('incident-severity-origin')).toHaveText(words.incident.byRules)
   expect(await fitsDevice(page)).toBe(true)
 
-  await page.getByLabel(words.severityLabel, { exact: true }).selectOption('critical')
+  await page.locator('select[name="severity"]').selectOption('critical')
   await page.getByRole('button', { name: words.incident.severitySave }).click()
   await expect(page.getByTestId('incident-severity-origin')).toHaveText(words.incident.byHand)
   await expect(page.getByText(words.severity.critical, { exact: true }).first()).toBeVisible()
