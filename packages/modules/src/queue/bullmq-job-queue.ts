@@ -2,7 +2,11 @@ import {
   AT_STOP,
   currentContext,
   describeError,
+  failureKindOf,
+  NO_ERROR_REPORTER,
+  ownFaultOf,
   PassingFailure,
+  REPORT_PLACE,
   runInContext,
   runUntilStop,
   StopRequested,
@@ -10,7 +14,9 @@ import {
   type AtStop,
   type ConsumeOptions,
   type DeadLetter,
+  type DeadLetterSeen,
   type Delivery,
+  type ErrorReporter,
   type JobQueue,
   type LogContext,
   type QueueCounts,
@@ -21,6 +27,7 @@ import {
   type Schedule,
   type SendOptions
 } from '@quaerentor/kernel'
+import { randomUUID } from 'node:crypto'
 import { Queue, UnrecoverableError, WaitingError, Worker, type Job, type JobsOptions, type MinimalJob } from 'bullmq'
 import { Redis } from 'ioredis'
 import { KEY_PREFIX } from './key-prefix.js'
@@ -93,7 +100,8 @@ const envelope = (payload: unknown): Envelope => ({ payload, context: currentCon
 async function deliver<Payload>(
   definition: QueueDefinition<Payload>,
   handle: (delivery: Delivery<Payload>) => Promise<void>,
-  job: Job
+  job: Job,
+  reporter: ErrorReporter
 ): Promise<void> {
   try {
     const { payload: sent, context } = job.data as Envelope
@@ -103,7 +111,26 @@ async function deliver<Payload>(
     await runInContext({ correlationId: id, ...context }, () => handle({ id, payload, attempt: job.attemptsMade + 1 }))
   } catch (error) {
     if (error instanceof PassingFailure) throw error
-    throw new UnrecoverableError(describeError(error))
+    // A job that fails for a reason that is no passing one is a dead letter, and a fault of the code: the error is reported with the correlation id
+    // of its work, unless the user's own setup caused it (task 18.3: no incident, and no error of Sentry's month)
+    let event: string | null = null
+    if (!(error instanceof StopRequested) && ownFaultOf(error) === undefined) {
+      // The id of the sender's request when there is one, else a new one: a job's own id may hold an account's (`chat-<user>-…`), which a report never carries
+      const correlationId = (job.data as Envelope).context.correlationId ?? randomUUID()
+      event = runInContext({ correlationId }, () => reporter.report(error, REPORT_PLACE.Job))
+    }
+    throw new DeadLetterFailure(describeError(error), error, event)
+  }
+}
+
+/** The failure that tells BullMQ not to try a job again, with the handler's own error and Sentry's event of it, for the watch of the dead letters. */
+class DeadLetterFailure extends UnrecoverableError {
+  constructor(
+    message: string,
+    readonly failure: unknown,
+    readonly event: string | null
+  ) {
+    super(message)
   }
 }
 
@@ -119,12 +146,15 @@ export class BullMqJobQueue implements JobQueue {
   /** The ids of the jobs the stop gave back, and of those it left held. */
   private readonly givenBack = new Set<string>()
   private readonly held = new Set<string>()
+  private deadLettered: (letter: DeadLetterSeen) => void = () => undefined
 
   /** `prefix` separates the keys of one service, or of one test worker, on a shared Redis; `stopWaitMs` is how long a stop lets the jobs at work end. */
   constructor(
     url: string,
     private readonly prefix = KEY_PREFIX,
-    private readonly stopWaitMs = STOP_WAIT_MS
+    private readonly stopWaitMs = STOP_WAIT_MS,
+    /** Where the errors of the handlers are reported (record 0010). */
+    private readonly reporter: ErrorReporter = NO_ERROR_REPORTER
   ) {
     // A worker blocks on Redis until a job comes, so its requests have no limit of retries
     this.connection = new Redis(url, { maxRetriesPerRequest: null })
@@ -221,6 +251,10 @@ export class BullMqJobQueue implements JobQueue {
     return job !== undefined
   }
 
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void {
+    this.deadLettered = listener
+  }
+
   async memory(): Promise<QueueMemory> {
     const info = await this.connection.info('memory')
     const bytes = (name: string): number => Number(new RegExp(`^${name}:(\\d+)`, 'm').exec(info)?.[1])
@@ -294,7 +328,7 @@ export class BullMqJobQueue implements JobQueue {
     // A job that a worker took as the stop began is not started: the first point of a stop ends it. `deliver` fails only with an error
     const handling = runUntilStop(this.stopping.signal, async () => {
       throwIfStopping()
-      await deliver(definition, handle, job)
+      await deliver(definition, handle, job, this.reporter)
     })
     // Never rejects: it settles with the error of the handler, if any
     const finished = handling.then(
@@ -314,7 +348,28 @@ export class BullMqJobQueue implements JobQueue {
       await this.giveBack(entry)
       throw new WaitingError()
     }
-    if (result instanceof Error) throw result
+    if (result instanceof Error) {
+      // The last try, or a failure that is tried no more: the job is a dead letter once it is thrown
+      if (result instanceof UnrecoverableError || job.attemptsMade + 1 >= (job.opts.attempts ?? 1)) {
+        this.tellDeadLetter(definition.name, result)
+      }
+      throw result
+    }
+  }
+
+  /**
+   * Tells the watcher of a dead letter, by the handler's own error and with Sentry's event of it, so that the incident reports nothing again;
+   * what the user's own setup caused is told of no more. What the watcher throws stays with it.
+   */
+  private tellDeadLetter(queue: string, error: Error): void {
+    const failure = error instanceof DeadLetterFailure ? error.failure : error
+    if (ownFaultOf(failure) !== undefined) return
+    const event = error instanceof DeadLetterFailure ? error.event : null
+    try {
+      this.deadLettered({ queue, kind: failureKindOf(failure), at: new Date(), ...(event !== null && { event }) })
+    } catch {
+      // The watcher's failure fails nothing of the queue
+    }
   }
 
   /** Puts a job at work back to the queue, at the front of its line, with no stall and no try counted. A job whose lock is lost stays as it is. */

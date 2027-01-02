@@ -1,13 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
+import { OTHER_EMAIL_KIND } from '@quaerentor/contracts'
 import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
 import { BOT_GIFTS, MANAGER_NOTICES } from '../bot-access/index.js'
 import { BOT_GUESTS, BOTS, type BotGuests, type Bots, BotsModule } from '../bots/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
-import { createEmailLog, EMAIL_SENDER, EMAIL_SITE_URL } from '../notifications/index.js'
+import {
+  createEmailCounts,
+  createEmailLog,
+  createEmailSwitches,
+  type EmailSwitches,
+  EMAIL_SENDER,
+  EMAIL_SITE_URL
+} from '../notifications/index.js'
 import { BOT_HANDOVER, BotHandover } from './application/bot-handover.js'
 import { BOT_INVITATIONS, BotInvitations } from './application/bot-invitations.js'
 import { BotGifts, ManagerNotices } from './application/manager-notices.js'
@@ -48,6 +56,16 @@ const giftsProvider = {
  * The invitations of people to a bot (task 22.3): the owner's side, the invited person's side, and the job that tells and emails them. It is global for the
  * two parts that every route of a bot's manager uses (task I-233): the notice to the owner of what a manager did, and the note of who gave a secret.
  */
+/** Whether an invitation's email goes out: the service has a sender and the switch of the emails to one person is on; what cannot be read is no email, so that the page says to copy the link. */
+async function invitationEmailGoesOut(sender: EmailSender, switches: EmailSwitches): Promise<boolean> {
+  if (!sender.delivers) return false
+  try {
+    return await switches.allows(OTHER_EMAIL_KIND.BotInvitation)
+  } catch {
+    return false
+  }
+}
+
 @Global()
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
@@ -84,7 +102,7 @@ const giftsProvider = {
           notifier,
           queue,
           clock,
-          () => sender.delivers,
+          () => invitationEmailGoesOut(sender, createEmailSwitches(database, clock)),
           randomUUID,
           log,
           handover
@@ -125,15 +143,19 @@ const giftsProvider = {
         sender: EmailSender,
         clock: Clock,
         log: Logger
-      ): InvitationMails =>
-        new InvitationMails(
+      ): InvitationMails => {
+        const switches = createEmailSwitches(database, clock)
+        return new InvitationMails(
           new PrismaInvitationStore(database),
           links,
           notifier,
           sender,
           createEmailLog(database, clock),
+          switches,
+          createEmailCounts(database, switches, notifier, clock, log, sender),
           log
-        ),
+        )
+      },
       inject: [DATABASE, INVITATION_LINKS, NOTIFIER, EMAIL_SENDER, CLOCK, LOGGER]
     },
     {

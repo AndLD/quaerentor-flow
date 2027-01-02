@@ -15,7 +15,8 @@ export const ALARM_SUBJECT = {
   Capacity: 'capacity',
   Server: 'server',
   Deployment: 'deployment',
-  Website: 'website'
+  Website: 'website',
+  Support: 'support'
 } as const
 export type AlarmSubject = (typeof ALARM_SUBJECT)[keyof typeof ALARM_SUBJECT]
 
@@ -43,6 +44,7 @@ export const ALARM_KINDS = [
     severity: SEVERITY.Yellow,
     ends: false
   },
+  { id: 'emails_count_high', sender: SENDER.Api, subject: SUBJECT.Capacity, severity: SEVERITY.Yellow, ends: false },
   { id: 'runs_failing', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'bot_unreadable', sender: SENDER.Api, subject: SUBJECT.Bots, severity: SEVERITY.Yellow, ends: false },
   { id: 'service_check_failed', sender: SENDER.Api, subject: SUBJECT.Keys, severity: SEVERITY.Red, ends: true },
@@ -67,10 +69,22 @@ export const ALARM_KINDS = [
     severity: SEVERITY.Blue,
     ends: false
   },
-  { id: 'site_not_answering', sender: SENDER.Watch, subject: SUBJECT.Website, severity: SEVERITY.Red, ends: true }
+  { id: 'site_not_answering', sender: SENDER.Watch, subject: SUBJECT.Website, severity: SEVERITY.Red, ends: true },
+  // The support (task 18.5): one kind for each severity of an incident, which ends in green when the incident closes, and one for a new report
+  { id: 'incident_critical', sender: SENDER.Api, subject: SUBJECT.Support, severity: SEVERITY.Red, ends: true },
+  { id: 'incident_high', sender: SENDER.Api, subject: SUBJECT.Support, severity: SEVERITY.Yellow, ends: true },
+  { id: 'incident_medium', sender: SENDER.Api, subject: SUBJECT.Support, severity: SEVERITY.Yellow, ends: true },
+  { id: 'incident_low', sender: SENDER.Api, subject: SUBJECT.Support, severity: SEVERITY.Blue, ends: true },
+  { id: 'report_new', sender: SENDER.Api, subject: SUBJECT.Support, severity: SEVERITY.Blue, ends: false }
 ] as const
 
 export type AlarmKind = (typeof ALARM_KINDS)[number]['id']
+
+/** The kinds that are off until an admin switches them on: the medium and the low incidents stay on the admin page at first. Every other kind is on. */
+export const ALARM_KINDS_OFF_AT_FIRST: readonly AlarmKind[] = ['incident_medium', 'incident_low']
+
+/** Whether a kind that no admin ever switched is on: the switch's own state is the admin's word, once it is given. */
+export const alarmKindIsOnAtFirst = (id: AlarmKind): boolean => !ALARM_KINDS_OFF_AT_FIRST.includes(id)
 
 /** The name of every kind, in the order of the list. */
 export const ALARM_KIND_IDS = ALARM_KINDS.map(({ id }) => id) as readonly AlarmKind[]

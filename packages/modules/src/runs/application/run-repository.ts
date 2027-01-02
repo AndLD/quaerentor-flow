@@ -86,6 +86,8 @@ export interface RunRepository {
   isBlocked(userId: string): Promise<boolean>
   /** The states of a bot's newest scheduled runs that started, newest first. */
   newestScheduledStates(botId: string, count: number): Promise<RunState[]>
+  /** How many candidates each scheduled run of a bot found, the newest first, of the runs created since `since` whose search is done. */
+  foundOfScheduledRuns(botId: string, since: Date): Promise<number[]>
   /** Replaces a run's candidates, in their order: a stage tried again records them once. */
   replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void>
   candidatesOf(runId: string): Promise<JudgedCandidateRecord[]>

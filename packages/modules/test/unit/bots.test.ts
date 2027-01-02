@@ -14,7 +14,7 @@ import { DATA_EXPORTS, DataExports } from '../../src/account-data/application/da
 import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
-import { type BotConfiguration, runsQueue } from '@quaerentor/contracts'
+import { type BotConfiguration, googleNewsSourceOf, runsQueue } from '@quaerentor/contracts'
 import type { ReaderFeed } from '@quaerentor/kernel'
 import type { StoredBot } from '../../src/bots/application/stored-bot.js'
 import {
@@ -24,7 +24,8 @@ import {
   FILE_STORAGE,
   IDENTITY,
   LEGAL_OPERATOR,
-  SIGN_UP_LIMIT_SETTINGS
+  SIGN_UP_LIMIT_SETTINGS,
+  SUPPORT_ADDRESS
 } from '../../src/accounts/index.js'
 import { SESSIONS, Sessions } from '../../src/accounts/application/sessions.js'
 import { NO_FILES } from '../support/accounts/no-files.js'
@@ -184,6 +185,32 @@ describe('the bots', () => {
     expect(await bots.delete(bob, BOT_ID)).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.delete(ANN, BOT_ID)).toEqual({ ok: true, value: true })
     expect(await bots.list(ANN)).toEqual([])
+  })
+
+  it('save each source of search with the room for the queries of the bot, whoever sends the settings (a new bot, a save, a copy) (I-256)', async () => {
+    const bots = botsOf()
+    const queries = ownerConfiguration.include.reduce((sum, { queries: own }) => sum + own.length, 0)
+    const small = (id: string, searchesPerRun: number): BotConfiguration['sources']['sources'][number] =>
+      ({ ...googleNewsSourceOf('uk'), id, searchesPerRun }) as BotConfiguration['sources']['sources'][number]
+    const sendsSmall = (...budgets: number[]): BotConfiguration => ({
+      ...ownerConfiguration,
+      sources: {
+        ...ownerConfiguration.sources,
+        sources: budgets.map((budget, index) => small(`google-${String(index)}`, budget))
+      }
+    })
+    const budgetsOf = (bot: StoredBot | undefined): number[] =>
+      (bot?.configuration.sources.sources ?? []).flatMap((source) =>
+        'searchesPerRun' in source ? [source.searchesPerRun] : []
+      )
+
+    expect(queries).toBeGreaterThan(1)
+    const created = await bots.create(ANN, { name: 'News', configuration: sendsSmall(1, queries + 5) })
+    expect(budgetsOf(created.ok ? created.value : undefined)).toEqual([queries, queries + 5])
+    const saved = await bots.update(ANN, BOT_ID, { version: 1, configuration: sendsSmall(1) })
+    expect(budgetsOf(saved.ok ? saved.value : undefined)).toEqual([queries])
+    const copied = await bots.duplicate(ANN, BOT_ID, 'Copy')
+    expect(budgetsOf(copied.ok ? copied.value : undefined)).toEqual([queries])
   })
 })
 
@@ -669,6 +696,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: CLOCK, useValue: { now: () => at } },
         { provide: IDENTITY, useValue: createIdentity(NO_IDENTITY) },
         { provide: LEGAL_OPERATOR, useValue: null },
+        { provide: SUPPORT_ADDRESS, useValue: null },
         { provide: SIGN_UP_LIMIT_SETTINGS, useValue: DEFAULT_SIGN_UP_LIMITS },
         { provide: FILE_STORAGE, useValue: createFileStorage(NO_FILES) },
         // The deletion of an account cancels its subscriptions (task 17.3): the billing with no gateway
@@ -700,6 +728,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         CLOCK,
         IDENTITY,
         LEGAL_OPERATOR,
+        SUPPORT_ADDRESS,
         SIGN_UP_LIMIT_SETTINGS,
         FILE_STORAGE,
         SECRET_ENCRYPTER,

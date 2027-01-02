@@ -5,6 +5,7 @@ import {
   FILE_STORAGE,
   IDENTITY,
   LEGAL_OPERATOR,
+  SUPPORT_ADDRESS,
   SIGN_UP_LIMIT_SETTINGS
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
@@ -58,6 +59,7 @@ import { ServiceBotModule } from '@quaerentor/modules/service-bot'
 import { TelegramBotsModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasModule } from '@quaerentor/modules/bot-ideas'
 import { TestModeModule } from '@quaerentor/modules/test-mode'
+import { incidentReporterProvider, SupportModule } from '@quaerentor/modules/support'
 import { HealthController } from './health/health.controller.js'
 import { OpenApiController } from './http/openapi.controller.js'
 import { READINESS } from './readiness.js'
@@ -96,7 +98,8 @@ import type { ApiServices } from './services.js'
     ReadersModule,
     TelegramBotsModule,
     TestModeModule,
-    BotIdeasModule
+    BotIdeasModule,
+    SupportModule
   ],
   controllers: [HealthController, OpenApiController]
 })
@@ -114,6 +117,7 @@ export class AppModule {
       telegramApiUrl,
       serviceBotName,
       legalOwner,
+      supportAddress,
       signUpLimits,
       proxies,
       addressLimit,
@@ -140,6 +144,7 @@ export class AppModule {
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: SERVICE_BOT_NAME, useValue: serviceBotName },
       { provide: LEGAL_OPERATOR, useValue: legalOwner },
+      { provide: SUPPORT_ADDRESS, useValue: supportAddress },
       { provide: SIGN_UP_LIMIT_SETTINGS, useValue: signUpLimits },
       { provide: PROXY_TRUST, useValue: proxies },
       { provide: ADDRESS_LIMIT, useValue: addressLimit },
@@ -155,6 +160,8 @@ export class AppModule {
       { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic },
       { provide: PAYMENT_GATEWAY, useValue: gateways.live },
       { provide: TEST_PAYMENT_GATEWAY, useValue: gateways.test },
+      // The reporter of incidents (task 18.3), which also tells of the dead letters of this process's queue
+      incidentReporterProvider,
       // The buyer comes back to the plans page, which says that the plan follows once the gateway tells the payment; an admin to the page of test payments
       {
         provide: BILLING_SETTINGS,

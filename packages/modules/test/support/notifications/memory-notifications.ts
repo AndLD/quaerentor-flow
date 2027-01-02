@@ -69,10 +69,10 @@ export class MemoryNotifications implements NotificationRepository {
 
 /** What was handed on to be emailed: whose, and which event. */
 export class MemoryMail {
-  readonly sent: { userId: string; kind: string; key: string }[] = []
+  readonly sent: { userId: string; kind: string; key: string; email?: boolean | undefined }[] = []
 
-  readonly out: MailOut = (userId, { kind, key }) => {
-    this.sent.push({ userId, kind, key })
+  readonly out: MailOut = (userId, { kind, key, email }) => {
+    this.sent.push({ userId, kind, key, email })
     return Promise.resolve()
   }
 }
@@ -152,8 +152,12 @@ export class RecordingNotifier implements Notifier {
     return Promise.resolve()
   }
 
+  /** Every call of `raise`, in order, with the name it was given. */
+  readonly raisings: { readonly name: string; readonly notice: Notice }[] = []
+
   raise(name: string, notice: Notice): Promise<void> {
     this.raised.set(name, notice)
+    this.raisings.push({ name, notice })
     return Promise.resolve()
   }
 

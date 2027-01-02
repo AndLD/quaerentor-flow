@@ -7,12 +7,14 @@ import {
   type JobQueue,
   type ConsumeOptions,
   type QueueCounts,
+  type DeadLetterSeen,
   type QueueMemory,
   type QueueStop,
   type QueueDefinition,
   REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
+  STAGE_STATE,
   SKIP_REASON,
   type RunState,
   type Schedule,
@@ -107,6 +109,10 @@ export class RecordingQueue implements JobQueue {
 
   memory(): Promise<QueueMemory> {
     return this.inner.memory()
+  }
+
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void {
+    this.inner.watchDeadLetters(listener)
   }
 
   isReachable(): Promise<boolean> {
@@ -284,6 +290,21 @@ export class MemoryRuns implements RunRepository {
   }
 
   readonly candidates = new Map<string, CandidateRecord[]>()
+
+  foundOfScheduledRuns(botId: string, since: Date): Promise<number[]> {
+    return Promise.resolve(
+      [...this.runs.values()]
+        .filter(
+          (run) =>
+            run.botId === botId &&
+            run.trigger === RUN_TRIGGER.Scheduled &&
+            run.createdAt >= since &&
+            run.stages.search.state === STAGE_STATE.Done
+        )
+        .sort((one, other) => other.createdAt.getTime() - one.createdAt.getTime())
+        .map((run) => this.candidates.get(run.id)?.length ?? 0)
+    )
+  }
 
   replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {
     this.candidates.set(runId, [...candidates])

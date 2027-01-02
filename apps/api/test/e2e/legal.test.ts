@@ -10,7 +10,7 @@ import type { Database } from '@quaerentor/modules/database'
 import { CognitoStub, STUB_CODE } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { createApp } from '../../src/create-app.js'
 import { createTestDatabase } from '../integration/support/test-database.js'
-import { TEST_OWNER, testServices } from '../support/services.js'
+import { TEST_OWNER, TEST_SUPPORT, testServices } from '../support/services.js'
 import { signedIn, stubIdentity } from '../support/signed-in.js'
 
 // The end-to-end spec of the legal pages (task 14.5): the API with an owner named, and the same with none. Needs Docker.
@@ -43,7 +43,10 @@ describe('the legal pages through the API', () => {
     named = await createApp({ logger: false }, testServices({ database, identity }))
     await named.listen(0)
     url = await named.getUrl()
-    unnamed = await createApp({ logger: false }, testServices({ database, identity, legalOwner: null }))
+    unnamed = await createApp(
+      { logger: false },
+      testServices({ database, identity, legalOwner: null, supportAddress: null })
+    )
     await unnamed.listen(0)
     urlUnnamed = await unnamed.getUrl()
   })
@@ -57,8 +60,10 @@ describe('the legal pages through the API', () => {
 
   it('name the owner and the versions in force, to anyone', async () => {
     const notice = legalNoticeSchema.parse(await (await call(url, 'GET', '/legal')).json())
-    expect(notice).toEqual({ owner: TEST_OWNER, versions: LEGAL_VERSIONS })
-    expect(legalNoticeSchema.parse(await (await call(urlUnnamed, 'GET', '/legal')).json()).owner).toBeNull()
+    expect(notice).toEqual({ owner: TEST_OWNER, support: TEST_SUPPORT, versions: LEGAL_VERSIONS })
+    const closed = legalNoticeSchema.parse(await (await call(urlUnnamed, 'GET', '/legal')).json())
+    expect(closed.owner).toBeNull()
+    expect(closed.support).toBeNull()
   })
 
   it('keep the versions a person accepted at the sign-up, and give them to the account made at the first sign-in', async () => {
@@ -117,7 +122,7 @@ describe('the legal pages through the API', () => {
         acceptedAt: new Date('2026-12-26T10:00:00Z')
       }))
     })
-    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2027-01-01', privacy: '2027-01-01' })
+    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2027-01-01', privacy: '2027-01-02' })
 
     const asked = legalAcceptanceSchema.parse(
       await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
@@ -129,8 +134,37 @@ describe('the legal pages through the API', () => {
     const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
     expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
       'privacy:2026-12-25',
-      'privacy:2027-01-01',
+      'privacy:2027-01-02',
       'terms:2026-12-25',
+      'terms:2027-01-01'
+    ])
+  })
+
+  it('ask a user who accepted both texts of 2027-01-01 for the privacy policy alone, and keep the terms they accepted (18.9)', async () => {
+    const user = await signedIn(url, cognito, 'accepted.0-3-0@example.com')
+    await database.legalAcceptance.deleteMany({ where: { userId: user.id } })
+    await database.legalAcceptance.createMany({
+      data: ['terms', 'privacy'].map((document) => ({
+        id: crypto.randomUUID(),
+        email: 'accepted.0-3-0@example.com',
+        userId: user.id,
+        document,
+        version: '2027-01-01',
+        acceptedAt: new Date('2027-01-01T10:00:00Z')
+      }))
+    })
+
+    const asked = legalAcceptanceSchema.parse(
+      await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
+    )
+    expect(asked).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
+
+    const accepted = await call(url, 'POST', '/account/legal', undefined, user.cookie)
+    expect(legalAcceptanceSchema.parse(await accepted.json()).accepted).toBe(true)
+    const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
+    expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
+      'privacy:2027-01-01',
+      'privacy:2027-01-02',
       'terms:2027-01-01'
     ])
   })

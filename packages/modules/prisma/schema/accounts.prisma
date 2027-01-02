@@ -74,7 +74,7 @@ model User {
   subscriptions        Subscription[]
   billingPayments      BillingPayment[]
   trials               Trial[]
-  planChoice           PlanChoice?          @relation("PlanChoiceOfUser")
+  planChoice           PlanChoice?            @relation("PlanChoiceOfUser")
   trialSettings        TrialSetting[]         @relation("TrialSettingAdmin")
   planGrants           PlanGrant[]            @relation("PlanGrantOfUser")
   planGrantsGiven      PlanGrant[]            @relation("PlanGrantGivenBy")
@@ -93,6 +93,13 @@ model User {
   botCopies            BotCopy[]
   /// The tags the admins put on the user; the user does not see them (task 13.20)
   userTags             UserTagAssignment[]
+  /// The user's reports, their messages, and the incidents that hit them; what an admin handles, and the clean-up they set (task 18.1)
+  reports              SupportReport[]        @relation("SupportReportUser")
+  reportMessages       SupportMessage[]       @relation("SupportMessageAuthor")
+  incidentHits         IncidentHit[]          @relation("IncidentHitUser")
+  reportsHandled       SupportReport[]        @relation("SupportReportAssignee")
+  incidentsHandled     Incident[]             @relation("IncidentAssignee")
+  incidentCleanups     IncidentCleanup[]      @relation("IncidentCleanupAdmin")
 
   @@map("users")
 }
@@ -222,6 +229,8 @@ model LegalVersion {
   /// The admin who published it; none once their account is gone
   publishedBy   String?  @map("published_by") @db.Uuid
   admin         User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+  /// The box "Also by email" of the form that published it (I-253): true sends the emails of its publication and its cancellation, false sends none, null follows the switch
+  emailChoice   Boolean? @map("email_choice")
 
   @@unique([document, version])
   @@index([document, effectiveAt])

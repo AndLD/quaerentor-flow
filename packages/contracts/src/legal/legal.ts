@@ -26,7 +26,7 @@ export const isAcceptedLegalDocument = (document: LegalDocument): document is Ac
  */
 export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
   [LEGAL_DOCUMENT.Terms]: '2027-01-01',
-  [LEGAL_DOCUMENT.Privacy]: '2027-01-01',
+  [LEGAL_DOCUMENT.Privacy]: '2027-01-02',
   [LEGAL_DOCUMENT.Cookies]: '2026-12-23'
 }
 
@@ -96,7 +96,9 @@ export const legalPageSchema = z.object({
 export const publishLegalSchema = z.strictObject({
   texts: legalTextsSchema,
   summary: legalSummarySchema,
-  effectiveAt: z.iso.datetime().optional()
+  effectiveAt: z.iso.datetime().optional(),
+  /** The box "Also by email" (I-253): none follows the switch of the emails to every user; the choice holds for the cancellation of the version too. */
+  alsoByEmail: z.boolean().optional()
 })
 
 export const legalPublishedSchema = z.object({
@@ -139,9 +141,14 @@ export const legalOwnerSchema = z.object({ name: z.string(), address: z.string()
 
 /**
  * What the legal pages say of who answers for the service, and the versions in force. `owner` is none while the deployment has not set the
- * details: the pages then say that the service is not open yet, and no new person can sign up.
+ * details: the pages then say that the service is not open yet, and no new person can sign up. `support` is the address of support (task
+ * 18.8), the one place that every page reads it from: the deployment's own, else the contact of the legal pages, none where neither is set.
  */
-export const legalNoticeSchema = z.object({ owner: legalOwnerSchema.nullable(), versions: versionsSchema })
+export const legalNoticeSchema = z.object({
+  owner: legalOwnerSchema.nullable(),
+  support: z.string().nullable(),
+  versions: versionsSchema
+})
 
 /**
  * Whether the signed-in user accepted the versions in force. `published` is false while the owner is not named: there is nothing to accept

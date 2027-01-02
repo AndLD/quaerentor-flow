@@ -457,6 +457,11 @@ run "moves_the_pools_sender_to_ses_by_its_variable" {
   }
 
   assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).configuration_set == aws_sesv2_configuration_set.events[0].configuration_set_name && one(aws_cognito_user_pool.users.email_configuration).configuration_set == "quaerentor-production-events"
+    error_message = "The pool sends through the service's own configuration set (I-253), so that the bounces and deliveries of the codes reach the topic and the page Emails counts them."
+  }
+
+  assert {
     condition     = aws_cognito_user_pool.users.deletion_protection == "ACTIVE" && aws_cognito_user_pool.users.username_attributes == toset(["email"]) && aws_cognito_user_pool.users.name == "quaerentor-production"
     error_message = "The switch changes the sender and nothing that would replace the pool and take its accounts."
   }
@@ -472,6 +477,11 @@ run "keeps_the_sandbox_of_development_by_default" {
   assert {
     condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "COGNITO_DEFAULT"
     error_message = "Development keeps Cognito's sender until its own variable says SES (Q33)."
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).configuration_set == null
+    error_message = "Cognito's own sender has no configuration set: only a pool that sends through SES takes the set (I-253)."
   }
 }
 
@@ -503,4 +513,93 @@ run "refuses_a_domain_that_is_not_a_name" {
   }
 
   expect_failures = [var.email_domain]
+}
+
+run "makes_no_mailbox_user_until_its_variable_says_so" {
+  command = plan
+
+  variables {
+    environment  = "production"
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = length(aws_iam_user.support_mailbox) == 0 && length(aws_iam_user_policy.support_mailbox) == 0
+    error_message = "The owner's mailbox has no user by default, with a domain too."
+  }
+}
+
+run "gives_the_owners_mailbox_a_user_that_sends_as_support_and_does_nothing_else" {
+  command = apply
+
+  variables {
+    environment            = "production"
+    email_domain           = "example.com"
+    support_mailbox_sender = true
+  }
+
+  assert {
+    condition     = length(jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement) == 1 && jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Effect == "Allow"
+    error_message = "One allowing statement, and no other right."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Action == "ses:SendRawEmail"
+    error_message = "The mailbox sends by SMTP (SendRawEmail), nothing else of SES or of the account."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Resource == aws_sesv2_email_identity.domain[0].arn &&
+      jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "support@example.com"
+    )
+    error_message = "The mailbox sends through the domain's identity, from the address of support alone."
+  }
+
+  assert {
+    condition     = aws_iam_user.support_mailbox[0].name == "quaerentor-production-support-mailbox"
+    error_message = "The user is named for the environment."
+  }
+
+  assert {
+    condition     = length(aws_iam_user.email_sender) == 1 && length(aws_iam_access_key.email_sender) == 1
+    error_message = "The API's user and key stay as they were."
+  }
+}
+
+run "takes_the_address_of_support_from_its_own_variable" {
+  command = plan
+
+  variables {
+    environment            = "production"
+    email_domain           = "example.com"
+    support_mailbox_sender = true
+    support_sender         = "help"
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "help@example.com"
+    error_message = "The condition follows the variable."
+  }
+}
+
+run "needs_a_domain_for_the_mailbox" {
+  command = plan
+
+  variables {
+    support_mailbox_sender = true
+  }
+
+  expect_failures = [var.support_mailbox_sender]
+}
+
+run "keeps_the_address_of_support_apart_from_the_services" {
+  command = plan
+
+  variables {
+    email_domain   = "example.com"
+    support_sender = "no-reply"
+  }
+
+  expect_failures = [var.support_sender]
 }

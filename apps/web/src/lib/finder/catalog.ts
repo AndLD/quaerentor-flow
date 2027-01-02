@@ -152,6 +152,8 @@ export const ADMIN_ENTRIES: readonly AdminEntry[] = [
   admin('/analytics'),
   admin('/audit'),
   admin('/alarm-chat'),
+  admin('/support'),
+  admin('/support', { anchor: 'cleanup', anchorIn: 'components/admin/support/support-cleanup-card.tsx' }),
   ...ALARM_SUBJECTS.map((subject) =>
     admin('/alarm-chat', { anchor: `subject-${subject}`, anchorIn: 'components/admin/alarm-chat-panel.tsx' })
   )
@@ -163,6 +165,8 @@ export const CABINET_ENTRIES: readonly CabinetEntry[] = [
   cabinet('/bots'),
   cabinet('/bots', { anchor: 'new-bot', anchorIn: 'components/bots/idea/idea-allowance-note.tsx' }),
   cabinet('/keys'),
+  cabinet('/reports'),
+  cabinet('/reports/new'),
   cabinet('/settings'),
   cabinet('/settings', { anchor: 'profile', anchorIn: 'components/settings/profile-card.tsx' }),
   cabinet('/settings', { anchor: 'preferences', anchorIn: 'components/settings/preferences-card.tsx' }),

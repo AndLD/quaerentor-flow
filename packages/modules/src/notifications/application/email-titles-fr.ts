@@ -43,6 +43,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé',
   [K.ProblemReplied]: 'Il y a une réponse à votre problème',
+  [K.ReportStatusChanged]: 'Le statut de votre signalement a changé',
   [K.SetupReminder]: 'Un rappel dans Telegram pour terminer votre configuration',
   [K.PaymentFailed]: 'Un paiement de votre formule a échoué : changez de carte',
   [K.PlanRenewed]: 'Votre formule est renouvelée',
@@ -73,6 +74,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Une source échoue',
   [K.JobsPilingUp]: 'Des tâches en échec s’accumulent',
   [K.Incident]: 'Un incident',
+  [K.ReportCreated]: 'Un nouveau signalement',
   [K.FreeTierNearLimit]: 'Une offre gratuite approche de sa limite',
   [K.ResourceNearLimit]: 'Une ressource approche de sa limite',
   [K.DataRequestBlocked]: 'Une demande de données a été bloquée',
@@ -80,6 +82,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Les abonnements ont été comparés à la passerelle de paiement',
   [K.RolesChanged]: 'Un rôle de l’espace d’administration a été donné ou retiré',
   [K.EmailBouncesRising]: 'Les rebonds d’e-mails augmentent',
+  [K.EmailsCountHigh]: 'Les e-mails de ce mois ont dépassé le nombre fixé',
   [K.BackupFailed]: 'Une sauvegarde a échoué',
   [K.DomainEnding]: 'Le domaine arrive à échéance',
   [K.Deployed]: 'Une nouvelle version est déployée',

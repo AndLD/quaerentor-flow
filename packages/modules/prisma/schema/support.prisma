@@ -1,0 +1,139 @@
+// The module `support` (record 0010, task 18.1): the users' reports, which are conversations with the admins (task 18.2), and the incidents that the
+// service finds by itself (task 18.3). Both halves are in one migration, so that they are built side by side; the admins' board (18.4) reads both.
+
+/// A user's report: a conversation with the admins of support. It goes with its user's account, with its pictures, and is in the export of the account. The context is what the user saw in the list before they sent it, never a key or a token
+model SupportReport {
+  id         String           @id @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  user       User             @relation("SupportReportUser", fields: [userId], references: [id], onDelete: Cascade)
+  /// `problem`, `idea`, `payment` or `question`
+  kind       String
+  /// `new`, `in_progress`, `resolved` or `wont_fix`
+  status     String
+  /// The page of the service the report was sent from, as its path
+  page       String
+  /// The browser and its system, as the user's browser names them
+  browser    String
+  /// The bot it is about; none when the bot is deleted
+  botId      String?          @map("bot_id") @db.Uuid
+  bot        Bot?             @relation("SupportReportBot", fields: [botId], references: [id], onDelete: SetNull)
+  /// The run it is about; none when the run is deleted
+  runId      String?          @map("run_id") @db.Uuid
+  run        Run?             @relation("SupportReportRun", fields: [runId], references: [id], onDelete: SetNull)
+  /// The admin who handles it (task 18.4); none while no one does, or once that admin's account is erased
+  assigneeId String?          @map("assignee_id") @db.Uuid
+  assignee   User?            @relation("SupportReportAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt  DateTime         @map("created_at") @db.Timestamptz(3)
+  /// The time of the last message or change of status: the board and "My reports" are in its order
+  updatedAt  DateTime         @map("updated_at") @db.Timestamptz(3)
+  /// When an admin closed it; the user may open it again within 14 days of it. None while it is open
+  closedAt   DateTime?        @map("closed_at") @db.Timestamptz(3)
+  messages   SupportMessage[]
+
+  @@index([userId, createdAt])
+  @@index([status, updatedAt])
+  @@index([assigneeId])
+  @@index([botId])
+  @@index([runId])
+  @@map("support_reports")
+}
+
+/// A message of a report, by its user or by an admin, with up to three pictures. The text is outside text and personal data, never logged
+model SupportMessage {
+  id         String           @id @db.Uuid
+  reportId   String           @map("report_id") @db.Uuid
+  report     SupportReport    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  /// `user` or `admin`, kept when the author's account is erased
+  author     String
+  /// None once the author's account is erased
+  authorId   String?          @map("author_id") @db.Uuid
+  authorUser User?            @relation("SupportMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  text       String
+  createdAt  DateTime         @map("created_at") @db.Timestamptz(3)
+  pictures   SupportPicture[]
+
+  @@index([reportId, createdAt])
+  @@index([authorId])
+  @@map("support_messages")
+}
+
+/// A picture of a message, checked and stored as an avatar is, opened only by the report's user and the admins of support. The file goes with the row, by the module
+model SupportPicture {
+  id        String         @id @db.Uuid
+  messageId String         @map("message_id") @db.Uuid
+  message   SupportMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  /// The key in the file storage, `support/<uuid>.jpg`, never an address
+  key       String         @unique
+  /// Its place in the message, 0 to 2
+  position  Int
+
+  @@unique([messageId, position])
+  @@map("support_pictures")
+}
+
+/// One failure that the service found by itself: one row for one fingerprint while it is open, with a counter, its first and last time, and the users and bots it hit. At most one open incident has a fingerprint (a partial unique index, in the migration)
+model Incident {
+  id             String        @id @db.Uuid
+  /// `request`, `run`, `stage`, `job`, `empty_runs` or `items_drop`
+  source         String
+  /// What failed, in the words of its source (an error's class, a code); never an id or a user's text
+  kind           String
+  /// Where it failed (a route's pattern, a stage, a queue); never an id or a user's text
+  place          String
+  /// The digest of the source, the kind and the place
+  fingerprint    String
+  /// `open` or `closed`
+  status         String
+  /// `critical`, `high`, `medium` or `low`
+  severity       String
+  /// Whether an admin set the severity (task 18.4): the rules then raise it no more
+  severityByHand Boolean       @default(false) @map("severity_by_hand")
+  /// How many times it was seen
+  count          Int           @default(1)
+  firstAt        DateTime      @map("first_at") @db.Timestamptz(3)
+  lastAt         DateTime      @map("last_at") @db.Timestamptz(3)
+  /// When it closed after its quiet hours; none while it is open. The clean-up counts its days from it
+  closedAt       DateTime?     @map("closed_at") @db.Timestamptz(3)
+  /// Sentry's issue of the same error (task 18.7); none without Sentry
+  sentryIssue    String?       @map("sentry_issue")
+  /// The admin who handles it (task 18.4); none while no one does, or once that admin's account is erased
+  assigneeId     String?       @map("assignee_id") @db.Uuid
+  assignee       User?         @relation("IncidentAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  hits           IncidentHit[]
+
+  @@index([fingerprint, lastAt])
+  @@index([status, lastAt])
+  @@index([closedAt])
+  @@index([assigneeId])
+  @@map("incidents")
+}
+
+/// A user, and their bot when there is one, that an incident hit: the users within the hour make its severity. It goes with the user's account or the bot; the incident's counter stays. At most one row for an incident, a user and a bot (a unique index with equal nulls, in the migration)
+model IncidentHit {
+  id         String   @id @db.Uuid
+  incidentId String   @map("incident_id") @db.Uuid
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation("IncidentHitUser", fields: [userId], references: [id], onDelete: Cascade)
+  botId      String?  @map("bot_id") @db.Uuid
+  bot        Bot?     @relation("IncidentHitBot", fields: [botId], references: [id], onDelete: Cascade)
+  firstAt    DateTime @map("first_at") @db.Timestamptz(3)
+  lastAt     DateTime @map("last_at") @db.Timestamptz(3)
+
+  @@index([incidentId, lastAt])
+  @@index([userId])
+  @@index([botId])
+  @@map("incident_hits")
+}
+
+/// The clean-up of the closed incidents as an admin set it (task 18.4): one row; with none it is on, with 90 days. Switched off, nothing is deleted
+model IncidentCleanup {
+  id        Int      @id @default(1)
+  enabled   Boolean
+  days      Int
+  changedAt DateTime @map("changed_at") @db.Timestamptz(3)
+  changedBy String?  @map("changed_by") @db.Uuid
+  admin     User?    @relation("IncidentCleanupAdmin", fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@map("incident_cleanup")
+}

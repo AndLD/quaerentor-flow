@@ -200,6 +200,45 @@ export {
   type SharedBot
 } from './bots/bot-invitation.js'
 export {
+  EMAIL_KIND_GROUP,
+  EMAIL_KIND_GROUP_OF,
+  EMAIL_KINDS,
+  EMAIL_SWITCH_DEFAULT,
+  EMAIL_SWITCH_GROUP,
+  emailKindGroupOf,
+  emailKindGroupSchema,
+  emailKindsOf,
+  emailSwitchGroupSchema,
+  OTHER_EMAIL_KIND,
+  type EmailKind,
+  type EmailKindGroup,
+  type EmailSwitchGroup
+} from './notifications/email-kinds.js'
+export {
+  EMAILS_CONFIRM_ABOVE,
+  EMAILS_PRICE_PER_1000_DEFAULT,
+  EMAILS_PRICE_PER_1000_MAX,
+  EMAILS_WARN_AT_DEFAULT,
+  EMAILS_WARN_AT_MAX,
+  emailCountSchema,
+  emailKindsSchema,
+  emailSendingSchema,
+  emailSettingsSchema,
+  emailSwitchSchema,
+  setEmailSettingsSchema,
+  setEmailSwitchSchema,
+  type EmailCount,
+  type EmailCountKind,
+  type EmailCountMonth,
+  type EmailKindGroupState,
+  type EmailKinds,
+  type EmailSending,
+  type EmailSettings,
+  type EmailSwitch,
+  type SetEmailSettings,
+  type SetEmailSwitch
+} from './notifications/emails-admin.js'
+export {
   EMAIL_RETRY,
   EMAIL_STATUS,
   EMAIL_TEMPLATE,
@@ -244,6 +283,8 @@ export {
 } from './notifications/settings.js'
 export {
   ALARM_KIND_IDS,
+  ALARM_KINDS_OFF_AT_FIRST,
+  alarmKindIsOnAtFirst,
   ALARM_KINDS,
   ALARM_SENDER,
   ALARM_SEVERITY,
@@ -457,6 +498,9 @@ export {
 export * from './admin/outlet-settings.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
+export * from './support/reports.js'
+export * from './support/incidents.js'
+export * from './support/support-admin.js'
 export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,
@@ -544,6 +588,21 @@ export {
   type ShownReaderLink
 } from './admin/readers.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+// What the website's reports of errors share with the service (task 18.7): the website reaches the kernel only through the contracts
+export {
+  errorForReport,
+  isEuSentryDsn,
+  isOfOrigin,
+  NO_DATA_COLLECTION,
+  REPORT_FLUSH_MS,
+  REPORT_PART,
+  REPORT_PLACE,
+  REPORT_TAG,
+  reducedEvent,
+  reportEnvironment,
+  type ReportEvent,
+  type ReportPlace
+} from '@quaerentor/kernel/error-reporting'
 export {
   limitSchema,
   limitsSchema,
@@ -1551,6 +1610,15 @@ export {
   startingSearchSourcesOf,
   type StartingSearch
 } from './bots/google-news-source.js'
+export {
+  CANDIDATES_PER_QUERY,
+  MAX_CANDIDATES,
+  searchesOfPlan,
+  type SearchPlan,
+  withSearchBudgetOf,
+  withSearchBudgets,
+  withSearchBudgetsOf
+} from './bots/search-budget.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,

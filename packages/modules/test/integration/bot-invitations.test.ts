@@ -16,7 +16,7 @@ import { PrismaBotGuestRepository } from '../../src/bots/infrastructure/prisma-b
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import type { StoredBot } from '../../src/bots/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
-import { createEmailLog } from '../../src/notifications/index.js'
+import { createEmailCounts, createEmailLog, createEmailSwitches } from '../../src/notifications/index.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
@@ -86,6 +86,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     settle: () => Promise.resolve()
   }
   const sender: EmailSender = {
+    provider: 'ses',
     get delivers() {
       return emailsGoOut
     },
@@ -144,7 +145,16 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       silent,
       NO_HANDOVER
     )
-    mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
+    mails = new InvitationMails(
+      store,
+      links,
+      notifier,
+      sender,
+      createEmailLog(database, clock),
+      createEmailSwitches(database, clock),
+      createEmailCounts(database, createEmailSwitches(database, clock), notifier, clock, silent, sender),
+      silent
+    )
     room = new GuestRoom(store, limits, notifier, clock, silent)
     upkeep = new InvitationUpkeep(store, clock, notifier, room, silent)
   })
@@ -238,7 +248,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
 
       expect(queued.map((job) => (job.payload as { email: boolean }).email)).toEqual([false, false])
       expect(sent).toEqual([])
-      expect(service.emailGoesOut()).toBe(false)
+      await expect(service.emailGoesOut()).resolves.toBe(false)
       expect(first).not.toBe(second)
     })
 

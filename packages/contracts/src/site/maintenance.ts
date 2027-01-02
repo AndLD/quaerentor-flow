@@ -22,7 +22,9 @@ export const maintenanceStateSchema = z.object({
 /** What an admin sets: when it starts (nothing: at once), and when it is expected to end (nothing: no time is told). */
 export const startMaintenanceSchema = z.strictObject({
   startsAt: z.iso.datetime().nullish(),
-  expectedEnd: z.iso.datetime().nullish()
+  expectedEnd: z.iso.datetime().nullish(),
+  /** The box "Also by email" (I-253): none follows the switch of the emails to every user; the choice holds for every stage of this maintenance. */
+  alsoByEmail: z.boolean().optional()
 })
 
 export type MaintenanceState = z.infer<typeof maintenanceStateSchema>

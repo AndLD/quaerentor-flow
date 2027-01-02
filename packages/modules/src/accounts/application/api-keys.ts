@@ -5,6 +5,8 @@ import {
   hintOf,
   NOTIFICATION_KIND,
   type Notifier,
+  OWN_FAULT,
+  type OwnFault,
   type Result,
   type SecretCipher,
   type SecretEncrypter,
@@ -140,6 +142,8 @@ export interface OpenedKey {
    * that the account's key was not tried in its place. Every other reason stays as it is.
    */
   readonly named: (reason: string) => string
+  /** What the provider found of the user's or the bot's own key in this run when it refused it or its quota was used up (task 18.3). */
+  readonly fault?: () => OwnFault | undefined
 }
 
 /** The key opened for a user on the service's keys: it holds nothing, and a state found of it is not kept for the user. */
@@ -147,7 +151,9 @@ const serviceKey = (): OpenedKey => ({
   key: SERVICE_KEY_HELD,
   owner: { source: KEY_SOURCE.Service },
   found: () => Promise.resolve(),
-  named: (reason) => reason
+  named: (reason) => reason,
+  // The service's keys are the service's: their failure is its own incident
+  fault: () => undefined
 })
 
 /** The token of `UserKeys` among the providers. */
@@ -233,7 +239,13 @@ export class UserKeys {
           ? `${PROVIDER_NAMES[provider]} refused the own key of the bot "${owner.botName}" (${
               told === API_KEY_STATE.Invalid ? 'it is invalid' : 'its quota is used up'
             }); the key of the account is not used in its place: ${reason}`
-          : reason
+          : reason,
+      fault: () =>
+        told === API_KEY_STATE.Invalid
+          ? OWN_FAULT.KeyInvalid
+          : told === API_KEY_STATE.QuotaUsedUp
+            ? OWN_FAULT.QuotaUsedUp
+            : undefined
     }
   }
 

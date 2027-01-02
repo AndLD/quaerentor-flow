@@ -1,6 +1,7 @@
 import {
   NOTIFICATION_KIND,
   type Notifier,
+  type OwnFault,
   PassingFailure,
   publishes,
   RUN_TRIGGER,
@@ -14,6 +15,7 @@ import {
   CANDIDATE_FATE,
   type CandidateRecord,
   type Runs,
+  stageFailureOf,
   type StoredRun,
   TEST_ENOUGH_CANDIDATES,
   TEST_LOOK_BACK_HOURS,
@@ -50,6 +52,7 @@ export class SearchStage {
     let key: string | null = null
     let asked: RunSources | undefined
     let named: (reason: string, sourceId?: string) => string = (reason) => reason
+    let faultOfKey: () => OwnFault | undefined = () => undefined
     try {
       const configuration = await this.bots.configurationToRun(run.botId, run.botVersion, run.createdAt)
       if (configuration === null || run.timeWindow === undefined)
@@ -64,7 +67,8 @@ export class SearchStage {
       const {
         sources,
         key: tavilyKey,
-        named: namedOf
+        named: namedOf,
+        fault
       } = await this.botSources.forRun(
         {
           userId: run.userId,
@@ -78,13 +82,16 @@ export class SearchStage {
       key = tavilyKey
       asked = sources
       named = namedOf
+      faultOfKey = fault
       const found = await this.searchWindow(run, run.timeWindow, queries, sources)
       // A source that left searches out and answered none has failed, and a run with no source left fails here as it always did
       sources.settle()
       await this.runs.recordCandidates(runId, found)
       await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']), named)
       await this.tellOfSources(run, sources)
-      await this.runs.complete(runId, STAGE.Search)
+      // The watch of what the bot's runs find fails nothing of the run: a store that fails here fails its next stage, which the queue tries again.
+      // A delivery again of a search that ended already watches nothing again
+      if (await this.runs.complete(runId, STAGE.Search)) await this.runs.watchFound(run).catch(() => undefined)
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
@@ -95,7 +102,9 @@ export class SearchStage {
         await this.recordFindings(run, asked, clean, named)
         await this.tellOfSources(run, asked)
       }
-      await this.runs.fail(runId, STAGE.Search, clean(reason))
+      // A search that the user's own key or setup failed is no incident: the user is told of it, as before
+      const own = error instanceof SearchFailed ? (error.fault ?? faultOfKey()) : undefined
+      await this.runs.fail(runId, STAGE.Search, clean(reason), undefined, stageFailureOf(error, own))
     }
   }
 

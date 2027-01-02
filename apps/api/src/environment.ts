@@ -1,5 +1,6 @@
 import { logLevelSchema, portSchema } from '@quaerentor/kernel'
 import { fileStorageEnvironment, identityEnvironment, signUpLimitEnvironment } from '@quaerentor/modules/accounts'
+import { errorReportingEnvironment } from '@quaerentor/modules/errors'
 import { paymentGatewayEnvironment } from '@quaerentor/modules/billing'
 import { addressLimitEnvironment, proxyTrustEnvironment } from '@quaerentor/modules/http'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
@@ -32,6 +33,11 @@ export const environmentSchema = z.object({
   LEGAL_OPERATOR_NAME: z.string().default(''),
   LEGAL_CONTACT_EMAIL: z.string().default(''),
   LEGAL_OPERATOR_ADDRESS: z.string().default(''),
+  /**
+   * The address of support (task 18.8), which "Report this bot", the service's Telegram bot and the page "Report a problem" name. Empty, it is
+   * the contact of the legal pages. A public value.
+   */
+  SUPPORT_EMAIL: z.string().trim().default(''),
   /** The limits of the sign-up by address and by email in an hour (I-153), beside the user pool's own. */
   ...signUpLimitEnvironment,
   /** The proxies in front of the API, whose word about a request's address is taken (I-161); the defaults fit one edge proxy. */
@@ -63,5 +69,7 @@ export const environmentSchema = z.object({
    * with no live store nothing is sold, and with no test store the page of test payments buys nothing.
    */
   ...paymentGatewayEnvironment,
+  /** Sentry's EU region for the errors of the code (record 0010), and the version that the image carries; with no address nothing is reported. */
+  ...errorReportingEnvironment,
   LOG_LEVEL: logLevelSchema
 })

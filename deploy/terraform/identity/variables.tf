@@ -113,3 +113,30 @@ variable "email_events_secret" {
     error_message = "The secret is at least 32 letters, digits, hyphens or underscores (it stands in an address), and a subscription needs email_domain and site_url."
   }
 }
+
+variable "support_mailbox_sender" {
+  description = "Makes the IAM user of the owner's mailbox, which sends through SES's SMTP server as the address of support (task 16.7, docs/product/support.md): from that one address alone, with no console and no other right. It has no access key here; the guide says how the owner makes it. Off by default."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.support_mailbox_sender || var.email_domain != ""
+    error_message = "The mailbox sends through the domain's identity: set email_domain."
+  }
+}
+
+variable "support_sender" {
+  description = "The local part of the address of support, at the domain: the only address the mailbox's user may send from (SUPPORT_EMAIL of the service is this address)."
+  type        = string
+  default     = "support"
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._-]{0,63}$", var.support_sender))
+    error_message = "The local part of an address: lower-case letters, digits, dots, hyphens and underscores."
+  }
+
+  validation {
+    condition     = var.support_sender != var.email_sender
+    error_message = "The address of support is not the address the service sends from."
+  }
+}

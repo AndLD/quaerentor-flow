@@ -247,6 +247,51 @@ describe('the bell', () => {
     )
   })
 
+  it('tells an answer and a status change of a report with the status, and links the page of the report, with no word of the answer (18.6)', async () => {
+    const reportId = '00000000-0000-4000-8000-0000000000b1'
+    stubApi({
+      [SEARCH]: listOf([
+        notification({ kind: 'account.problem_replied', params: { reportId, status: 'resolved' } }),
+        notification({ kind: 'account.report_status', params: { reportId, status: 'wont_fix' } }),
+        notification({ kind: 'account.problem_replied', params: { reportId } })
+      ])
+    })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    await screen.findByRole('button', { name: /3/ })
+    fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+    const [answered, moved, plain] = within(panel()).getAllByRole('listitem')
+    expect(answered).toHaveTextContent('There is a reply to your problemStatus: Resolved')
+    expect(moved).toHaveTextContent('The status of your report changedStatus: Won’t fix')
+    expect(plain).toHaveTextContent('There is a reply to your problem')
+    expect(plain).not.toHaveTextContent('Status')
+    for (const item of [answered, moved, plain]) {
+      expect(within(item as HTMLElement).getByRole('link', { name: 'Open the report' })).toHaveAttribute(
+        'href',
+        `/en/app/reports/${reportId}`
+      )
+    }
+  })
+
+  it('leads the admins’ notice of an incident to its page and says its severity (18.6)', async () => {
+    const incidentId = '00000000-0000-4000-8000-0000000000c1'
+    stubApi({
+      [SEARCH]: listOf([
+        notification({ kind: 'admin.incident', params: { incidentId, source: 'stage', severity: 'critical' } })
+      ])
+    })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    await screen.findByRole('button', { name: /1/ })
+    fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+    const item = within(panel()).getByRole('listitem')
+    expect(item).toHaveTextContent('Severity: Critical')
+    expect(within(item).getByRole('link', { name: 'Open the incident' })).toHaveAttribute(
+      'href',
+      `/en/admin/support/incidents/${incidentId}`
+    )
+  })
+
   it('tells a smaller plan with what it paused, and links the page where the user chooses what stays active (17.9)', async () => {
     const params = { toPlan: 'free', bots: 2, topics: 1, fixedItems: 3 }
     stubApi({ [SEARCH]: listOf([notification({ kind: 'account.plan_choice', params })]) })
@@ -628,6 +673,7 @@ describe('the words of a notification', () => {
       expect(Object.keys(ended).sort()).toEqual(
         [
           'free_tier_near_limit',
+          'incident',
           'jobs_piling_up',
           'runner_down',
           'service_check_failed',

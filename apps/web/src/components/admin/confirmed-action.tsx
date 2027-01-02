@@ -18,6 +18,7 @@ export function ConfirmedAction({
   pending,
   failure,
   destructive = false,
+  disabled = false,
   done,
   onConfirm
 }: {
@@ -27,6 +28,8 @@ export function ConfirmedAction({
   pending: boolean
   failure: Failure | null
   destructive?: boolean
+  /** The action cannot be confirmed yet, for a reason that the page shows beside it. */
+  disabled?: boolean
   /** What shows when the action was done, in place of the first button. */
   done?: ReactNode
   onConfirm: () => void
@@ -60,7 +63,7 @@ export function ConfirmedAction({
         <Button
           variant={destructive ? 'destructive' : 'default'}
           className="h-auto min-h-9 max-w-full min-w-0 whitespace-normal [overflow-wrap:anywhere]"
-          disabled={pending}
+          disabled={pending || disabled}
           onClick={onConfirm}
         >
           <PendingLabel pending={pending} label={confirmLabel} pendingLabel={t('working')} />

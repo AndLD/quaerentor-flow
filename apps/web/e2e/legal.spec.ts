@@ -134,7 +134,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   })
 }
 
-// The privacy policy of 2027-01-01 (I-232, 27.6, I-242, I-243), read at a phone's width in each language: its version, the lines on sharing a bot, on the readers and on the news searches, and nothing that
+// The privacy policy of 2027-01-02 (I-232, 27.6, I-242, I-243, 18.9), read at a phone's width in each language: its version, the lines on sharing a bot, on the readers, on the news searches, on the reports to support and on Sentry, and nothing that
 // scrolls sideways, lies outside the screen, is too small to press or is covered.
 const SHARING_LINE = {
   uk: 'Люди, яким ви відкрили бота',
@@ -154,6 +154,24 @@ const READERS_LINE = {
   pl: 'Czytelnicy: jeśli administrator usługi zaprosił Cię'
 } as const
 
+const REPORTS_LINE = {
+  uk: 'Ваші звернення до підтримки, якщо ви надсилаєте',
+  en: 'Your reports to support, if you send any',
+  ru: 'Ваши обращения в поддержку, если вы отправляете',
+  fr: 'Vos signalements à l’assistance, si vous en envoyez',
+  de: 'Ihre Meldungen an den Support, wenn Sie welche',
+  pl: 'Twoje zgłoszenia do wsparcia, jeśli wysyłasz'
+} as const
+
+const SENTRY_LINE = {
+  uk: 'Sentry, служба збору помилок програм',
+  en: 'Sentry, a service that collects the errors of programs',
+  ru: 'Sentry, служба сбора ошибок программ',
+  fr: 'Sentry, un service qui recueille les erreurs des programmes',
+  de: 'Sentry, ein Dienst, der die Fehler von Programmen sammelt',
+  pl: 'Sentry, usługa zbierająca błędy programów'
+} as const
+
 test.describe('the privacy policy on a phone', () => {
   test.use({ viewport: { width: PHONE_WIDTH, height: 800 } })
 
@@ -162,10 +180,12 @@ test.describe('the privacy policy on a phone', () => {
       await page.goto(`/${language}/privacy`)
 
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expect(page.getByText('2027-01-01')).toBeVisible()
+      await expect(page.getByText('2027-01-02')).toBeVisible()
       await expect(page.getByText('www.bing.com', { exact: false })).toBeVisible()
       await expect(page.getByText(line, { exact: false })).toBeVisible()
       await expect(page.getByText(READERS_LINE[language as keyof typeof READERS_LINE], { exact: false })).toBeVisible()
+      await expect(page.getByText(REPORTS_LINE[language as keyof typeof REPORTS_LINE], { exact: false })).toBeVisible()
+      await expect(page.getByText(SENTRY_LINE[language as keyof typeof SENTRY_LINE], { exact: false })).toBeVisible()
       expect(await findingsOf(page)).toEqual([])
     })
   }

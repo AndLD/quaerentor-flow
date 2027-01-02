@@ -13,6 +13,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./error-reporting": {
+      "@quaerentor/source": "./src/error-reporting.ts",
+      "types": "./dist/error-reporting.d.ts",
+      "default": "./dist/error-reporting.js"
+    },
     "./terms": {
       "@quaerentor/source": "./src/terms.ts",
       "types": "./dist/terms.d.ts",

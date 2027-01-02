@@ -1,6 +1,13 @@
-import { readEnvironment, systemClock } from '@quaerentor/kernel'
+import { readEnvironment, REPORT_PART, REPORT_PLACE, systemClock } from '@quaerentor/kernel'
 import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
-import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
+import {
+  createFileStorage,
+  createIdentity,
+  ownerOf,
+  signUpLimitsOf,
+  supportAddressOf
+} from '@quaerentor/modules/accounts'
+import { createErrorReporter, reportProcessFailures } from '@quaerentor/modules/errors'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { createAlarmChannel, createEmailSender, emailEventsOf } from '@quaerentor/modules/notifications'
@@ -24,6 +31,8 @@ import { keyCheckOf } from '@quaerentor/modules/search'
 
 const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })
+const reporter = createErrorReporter(environment, REPORT_PART.Api)
+reportProcessFailures(reporter, logger)
 
 try {
   // The route of SES's events is refused before anything starts when it would be open to any message the address's password lets in (I-180)
@@ -34,7 +43,7 @@ try {
   })
   // The schema is brought up to date before anything is served (record 0003); the runner waits for it
   await migrateDatabase(environment.DIRECT_DATABASE_URL)
-  const queue = new BullMqJobQueue(environment.REDIS_URL)
+  const queue = new BullMqJobQueue(environment.REDIS_URL, KEY_PREFIX, undefined, reporter)
   const app = await createApp(
     { logger: new NestLogger(logger) },
     {
@@ -44,6 +53,7 @@ try {
       files: createFileStorage(environment),
       clock: systemClock,
       log: logger,
+      reporter,
       // The API holds the public key only: it encrypts a secret and can never open one (record 0008)
       encrypter:
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),
@@ -54,6 +64,7 @@ try {
         environment.LEGAL_CONTACT_EMAIL,
         environment.LEGAL_OPERATOR_ADDRESS
       ),
+      supportAddress: supportAddressOf(environment.SUPPORT_EMAIL, environment.LEGAL_CONTACT_EMAIL),
       signUpLimits: signUpLimitsOf(environment),
       proxies: proxyTrustOf(environment),
       addressLimit: new AddressLimit(systemClock, addressLimitsOf(environment)),
@@ -100,5 +111,7 @@ try {
   await app.listen(environment.API_PORT)
 } catch (error) {
   logger.error({ err: error }, 'The API could not start')
+  reporter.report(error, REPORT_PLACE.Process)
+  await reporter.flush()
   process.exit(1)
 }

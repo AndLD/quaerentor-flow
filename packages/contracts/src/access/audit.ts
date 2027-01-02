@@ -116,6 +116,9 @@ export const AUDIT_ACTION = {
   FetcherReads: 'fetcher.reads',
   /** A kind of message of the alarm chat was switched on or off (I-245). */
   AlarmSwitchSet: 'alarm_switch.set',
+  /** The switch of the emails to every user, or to one person, was set; and the price, the warning of the count or the provider of the codes (I-253). */
+  EmailSwitchSet: 'email_switch.set',
+  EmailSettingsSet: 'email_settings.set',
   /** A plan's name or visibility was changed (task 17.2). */
   PlanChange: 'plan.change',
   /** The order of the plans was changed (task 17.2). */
@@ -148,7 +151,15 @@ export const AUDIT_ACTION = {
   TestEvent: 'test_payment.event',
   TestTrial: 'test_payment.trial',
   /** The test store's customer page opened for the admin's own test subscription (task 17.15). */
-  TestCustomerPage: 'test_payment.customer_page'
+  TestCustomerPage: 'test_payment.customer_page',
+  /** An admin answered a report of a user: the entry names the report and never a word of the answer (task 18.4). */
+  SupportAnswer: 'support.answer',
+  /** An admin set the status of a report (task 18.4). */
+  SupportReportStatus: 'support.report_status',
+  /** An admin set the severity of an incident by hand (task 18.4). */
+  SupportIncidentSeverity: 'support.incident_severity',
+  /** An admin switched the clean-up of the closed incidents on or off, or set its days (task 18.4). */
+  SupportCleanup: 'support.cleanup'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -190,6 +201,9 @@ export const AUDIT_TARGET = {
   FetchingServer: 'fetching_server',
   /** A kind of message of the alarm chat, by its name (I-245). */
   AlarmSwitch: 'alarm_switch',
+  /** A group of the kinds of email (`everyone` or `one`), and the settings of the emails as a whole (I-253). */
+  EmailSwitch: 'email_switch',
+  EmailSettings: 'email_settings',
   /** A plan of the catalog, by its id, and the order of them as a whole (task 17.2). */
   Plan: 'plan',
   /** The switch of buying, one for the service (task 17.3). */
@@ -199,7 +213,12 @@ export const AUDIT_TARGET = {
   /** A request of the form "Contact sales", by its id (task 17.10). */
   SalesRequest: 'sales_request',
   /** The admin's own test payments, by the admin's id (task 17.15). */
-  TestPayments: 'test_payments'
+  TestPayments: 'test_payments',
+  /** A report of a user, by its id (task 18.4). */
+  SupportReport: 'support_report',
+  /** An incident, by its id, and the settings of their clean-up as a whole (task 18.4). */
+  Incident: 'incident',
+  IncidentCleanup: 'incident_cleanup'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

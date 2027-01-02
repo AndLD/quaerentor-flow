@@ -56,12 +56,16 @@ export const PERMISSION = {
   LegalManage: 'legal.manage',
   NoticesSend: 'notices.send',
   EmailsView: 'emails.view',
+  /** Switches the emails to every user and to one person on and off, and sets the price and the warning of the month's count; the super-admin role alone holds it at first (I-253). */
+  EmailsManage: 'emails.manage',
   AnalyticsView: 'analytics.view',
   AuditView: 'audit.view',
   RolesManage: 'roles.manage',
   AdminsManage: 'admins.manage',
   PromoManage: 'promo.manage',
+  /** Reads the users' reports with their pictures, and the incidents, on the admins' board of support (record 0010, task 18.4). */
   SupportView: 'support.view',
+  /** Answers a report and changes its status and the admin who handles it; changes an incident's severity and the clean-up of the incidents. */
   SupportManage: 'support.manage',
   ReferralsManage: 'referrals.manage'
 } as const
@@ -124,6 +128,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.LegalManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.NoticesSend]: PERMISSION_SECTION.Communication,
   [PERMISSION.EmailsView]: PERMISSION_SECTION.Communication,
+  [PERMISSION.EmailsManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.SupportView]: PERMISSION_SECTION.Communication,
   [PERMISSION.SupportManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.PromoManage]: PERMISSION_SECTION.Growth,

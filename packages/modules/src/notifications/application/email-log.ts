@@ -18,10 +18,19 @@ export interface EmailLogCursor {
   readonly id: string
 }
 
+/**
+ * What became of the provider's word about an email: the log does not know it (the codes of the accounts, which the user pool sends, are such), or it does,
+ * with its kind and the time it was sent, and whether the word changed its status. A bounce or a complaint is never taken back by a delivery, and the
+ * same word twice changes nothing the second time.
+ */
+export type SettledEmail =
+  | { readonly known: false }
+  | { readonly known: true; readonly template: string; readonly at: Date; readonly changed: boolean }
+
 export interface EmailLogRepository {
   add(email: StoredEmail): Promise<void>
-  /** Gives the email of the provider's id its new status; false when none has the id. A bounce or a complaint is never taken back by a delivery. */
-  settle(messageId: string, status: EmailStatus, detail: string | null): Promise<boolean>
+  /** Gives the email of the provider's id its new status, and says what it was. */
+  settle(messageId: string, status: EmailStatus, detail: string | null): Promise<SettledEmail>
   /** The newest first, at most `size`, older than `after`. */
   page(status: EmailStatus | undefined, size: number, after?: EmailLogCursor): Promise<readonly StoredEmail[]>
 }
@@ -55,7 +64,7 @@ export class EmailLog {
   }
 
   /** What the provider says of an email it sent: delivered, bounced or complained of. */
-  settle(messageId: string, status: EmailStatus, detail: string | null): Promise<boolean> {
+  settle(messageId: string, status: EmailStatus, detail: string | null): Promise<SettledEmail> {
     return this.repository.settle(messageId, status, detail)
   }
 

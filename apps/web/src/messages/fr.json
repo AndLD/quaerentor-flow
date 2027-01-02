@@ -17,7 +17,8 @@
       "message": "Abandonner ce que vous avez saisi ?",
       "discard": "Abandonner",
       "keep": "Continuer la modification"
-    }
+    },
+    "reports": "Mes signalements"
   },
   "Site": {
     "cabinet": "Espace personnel",
@@ -302,7 +303,7 @@
     "emails": "E-mails",
     "emailsPage": {
       "title": "E-mails",
-      "lead": "Les e-mails envoyés par le service, les plus récents d’abord, et ce qu’il en est advenu : remis, rejetés ou signalés comme indésirables. Le journal ne contient ni adresse ni texte."
+      "lead": "Les e-mails du service : quels types partent, combien sont partis dans le mois et ce qu’ils coûtent, et le journal de ce qui a été envoyé avec rebonds et plaintes. Le journal ne contient ni adresse ni texte."
     },
     "analytics": "Statistiques d’audience",
     "analyticsPage": {
@@ -382,6 +383,11 @@
     "promoCodesPage": {
       "title": "Codes promo",
       "lead": "Des remises et des mois gratuits que l’acheteur saisit avant le paiement. Le service garde les codes et leurs utilisations ; la passerelle de paiement ne reçoit qu’une remise à usage unique pour chaque paiement."
+    },
+    "support": "Support",
+    "supportPage": {
+      "title": "Support",
+      "lead": "Les signalements des utilisateurs et les incidents que le service a trouvés lui-même : lisez les conversations, répondez, définissez un statut ou une gravité et choisissez combien de temps les incidents fermés sont conservés."
     }
   },
   "AdminBotsLibrary": {
@@ -1088,7 +1094,8 @@
       "capacity": "Capacité et files",
       "server": "Le serveur",
       "deployment": "Déploiements",
-      "website": "Le site et son adresse"
+      "website": "Le site et son adresse",
+      "support": "Support et incidents"
     },
     "severities": {
       "red": "Rouge",
@@ -1102,7 +1109,7 @@
     },
     "hasEnd": "A une fin verte",
     "noEnd": "Pas de message de fin",
-    "neverChanged": "Jamais modifié : activé depuis le début.",
+    "neverChanged": "Jamais modifié : comme au départ.",
     "changed": "Modifié par {who}, {when}.",
     "someone": "un admin dont le compte a disparu",
     "on": "Activé",
@@ -1204,6 +1211,30 @@
       "site_not_answering": {
         "name": "Le site ne répond pas (contrôle extérieur)",
         "tells": "Le contrôle de GitHub, qui fonctionne même serveur éteint, constate que le site ne répond pas ; et quand il répond de nouveau."
+      },
+      "emails_count_high": {
+        "name": "Les e-mails d’un mois au-delà du nombre fixé",
+        "tells": "Le nombre d’e-mails remis au prestataire a dépassé celui qu’un admin a fixé ; une fois par mois."
+      },
+      "incident_critical": {
+        "name": "Un incident critique",
+        "tells": "Un incident où le service est en panne ou touche beaucoup d’utilisateurs : une fois à son début et une fois à sa clôture ; la page de l’espace admin le montre."
+      },
+      "incident_high": {
+        "name": "Un incident élevé",
+        "tells": "Un incident qui fait échouer tous les bots d’un utilisateur : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture."
+      },
+      "incident_medium": {
+        "name": "Un incident moyen",
+        "tells": "Un incident qui fait échouer un bot : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture. Désactivé au départ : la page admin le garde."
+      },
+      "incident_low": {
+        "name": "Un incident faible",
+        "tells": "Tout autre incident : une fois à son début ou quand il monte à cette gravité, et une fois à sa clôture. Désactivé au départ : la page admin le garde."
+      },
+      "report_new": {
+        "name": "Un nouveau signalement",
+        "tells": "Un utilisateur a envoyé un signalement depuis son espace : son type et un lien, sans nom et sans un mot de son texte."
       }
     }
   },
@@ -1490,7 +1521,11 @@
     "planGrantEndPast": "La fin doit être après maintenant.",
     "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement.",
     "planChoiceRefused": "C’est plus que ce que votre offre permet, ou cela nomme ce que votre compte n’a pas. Rechargez la page et choisissez à nouveau.",
-    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif."
+    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif.",
+    "reportSecret": "Le texte semble contenir une clé ou un jeton. Retirez-le et envoyez de nouveau.",
+    "reportsUsed": "Vous avez envoyé le nombre maximal de signalements par jour. Réessayez demain.",
+    "reportMessagesUsed": "Vous avez écrit le nombre maximal de messages par jour. Réessayez demain.",
+    "reportClosed": "Ce signalement a été clos il y a trop longtemps pour être rouvert. Envoyez-en un nouveau."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -3619,7 +3654,11 @@
       "test_payment_end": "Test terminé",
       "test_payment_event": "Événement de test envoyé",
       "test_payment_trial": "Essai de test commencé",
-      "test_payment_customer_page": "Page client de la boutique de test ouverte"
+      "test_payment_customer_page": "Page client de la boutique de test ouverte",
+      "support_answer": "Signalement traité",
+      "support_report_status": "Statut d’un signalement défini",
+      "support_incident_severity": "Gravité d’un incident définie à la main",
+      "support_cleanup": "Nettoyage des incidents fermés réglé"
     }
   },
   "AdminPosts": {
@@ -4035,7 +4074,8 @@
         "plan_ended": "Votre formule payante est terminée",
         "trial_ending": "Votre essai de Pro se termine dans 3 jours",
         "trial_last_day": "Votre essai de Pro se termine aujourd’hui",
-        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
+        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif",
+        "report_status": "Le statut de votre signalement a changé"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -4069,6 +4109,7 @@
         "source_failing": "Une source échoue",
         "jobs_piling_up": "Des tâches en échec s’accumulent",
         "incident": "Un incident",
+        "report_created": "Un nouveau signalement",
         "free_tier_near_limit": "Une offre gratuite approche de sa limite",
         "resource_near_limit": "Une ressource approche de sa limite",
         "data_request_blocked": "Une demande de données a été bloquée",
@@ -4089,7 +4130,8 @@
         "service_key_spent": "Une clé du service a atteint son plafond",
         "alarm_ended": "Une alarme du service est terminée",
         "bot_awaits_library_review": "Un bot attend votre relecture avant la bibliothèque de bots",
-        "placed_bot_changed": "Un bot que vous avez mis en avant ou placé sur la page d’accueil a été modifié"
+        "placed_bot_changed": "Un bot que vous avez mis en avant ou placé sur la page d’accueil a été modifié",
+        "emails_count_high": "Les e-mails de ce mois ont dépassé le nombre fixé"
       }
     },
     "ended": {
@@ -4100,7 +4142,8 @@
         "runner_down": "Un groupe d’exécuteurs a de nouveau un exécuteur",
         "service_check_failed": "Une clé ou le bot du service réussit de nouveau sa vérification",
         "service_key_near_cap": "Une clé du service est de nouveau sous l’alerte de son plafond",
-        "service_key_spent": "Une clé du service a de nouveau de la place"
+        "service_key_spent": "Une clé du service a de nouveau de la place",
+        "incident": "Un incident est clos"
       }
     },
     "settingsLink": "Paramètres des notifications",
@@ -4207,6 +4250,21 @@
       "changeCard": "Changer de carte",
       "openBilling": "Formule et paiements",
       "withDiscount": "Remise {code} appliquée."
+    },
+    "emailsCountHigh": "{count} e-mails ce mois-ci, la limite est {limit} ; prestataire {provider}, environ {estimate} dollars.",
+    "openReport": "Ouvrir le signalement",
+    "openIncident": "Ouvrir l’incident",
+    "reportStatus": {
+      "new": "Statut : Nouveau",
+      "in_progress": "Statut : En cours",
+      "resolved": "Statut : Résolu",
+      "wont_fix": "Statut : Ne sera pas corrigé"
+    },
+    "incidentSeverity": {
+      "critical": "Gravité : Critique",
+      "high": "Gravité : Élevée",
+      "medium": "Gravité : Moyenne",
+      "low": "Gravité : Faible"
     }
   },
   "NotificationSettings": {
@@ -4237,7 +4295,8 @@
       "title": "Bots partagés avec vous",
       "lead": "Ce qui tourne mal avec un bot est dit à son propriétaire. En tant qu’éditeur ou gestionnaire, vous pouvez l’apprendre aussi pour un bot partagé avec vous, par les canaux choisis plus haut. C’est désactivé au départ.",
       "troubleOn": "Me dire ce qui tourne mal avec {bot}"
-    }
+    },
+    "emailOff": "Le service n’envoie pas cet e-mail pour l’instant, quel que soit votre choix ici."
   },
   "AdminNotices": {
     "writeTitle": "Rédiger l’avis",
@@ -6298,6 +6357,11 @@
         "text": "Alarmes sur le site et son adresse, hors service ou certificat",
         "words": "domaine certificat tls disponibilité"
       },
+      "admin-alarm-chat-subject-support": {
+        "name": "Support et incidents",
+        "text": "Alarmes sur les incidents et les nouveaux signalements des utilisateurs",
+        "words": "support incident signalement critique élevé"
+      },
       "cabinet": {
         "name": "Aperçu",
         "text": "La première page du cabinet",
@@ -6522,6 +6586,26 @@
         "name": "Facturation",
         "text": "Les abonnements et les paiements des utilisateurs, avec les totaux du mode réel",
         "words": "facturation abonnements paiements totaux revenu payants renouvellement échoué remboursement litige remise code promo passerelle comparer réel test"
+      },
+      "cabinet-reports": {
+        "name": "Mes signalements",
+        "text": "Vos signalements au support et les réponses",
+        "words": "support aide problème signalement réponse question idée"
+      },
+      "cabinet-reports-new": {
+        "name": "Signaler un problème",
+        "text": "Écrire au support à propos d’un problème, d’une idée, d’un paiement ou d’une question",
+        "words": "support aide problème erreur idée paiement question"
+      },
+      "admin-support": {
+        "name": "Support",
+        "text": "Signalements des utilisateurs et incidents, avec réponses, statuts et gravité",
+        "words": "support signalements incidents aide réponse statut gravité sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Nettoyage des incidents fermés",
+        "text": "Combien de jours un incident fermé est conservé, ou nettoyage désactivé",
+        "words": "incidents nettoyage suppression jours conservation"
       }
     }
   },
@@ -6937,5 +7021,242 @@
     "save": "Enregistrer le choix",
     "saving": "Enregistrement…",
     "saved": "Enregistré. Ce que vous avez laissé de côté est en pause et revient quand votre offre le permet."
+  },
+  "AdminEmailAlso": {
+    "legend": "Les e-mails de cet envoi",
+    "label": "Aussi par e-mail",
+    "facts": "Il touche jusqu’à {reach, plural, one {# personne} other {# personnes}}. Ce mois-ci, {sent, plural, one {# e-mail a été remis} other {# e-mails ont été remis}} à {provider}.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : aucun ne part, quoi que dise la case.",
+    "goes": "L’e-mail part à chaque personne qui ne l’a pas désactivé, en plus de la notification sur le site.",
+    "stays": "Seulement la notification sur le site ; aucun e-mail n’est envoyé pour cela.",
+    "confirm": "Je confirme que {count, plural, one {# e-mail peut partir} other {# e-mails peuvent partir}}"
+  },
+  "AdminEmailCount": {
+    "title": "Les e-mails du mois",
+    "lead": "Ce qui a été remis au prestataire ({provider}) ce mois-ci et les douze précédents, par type, avec ce qui a rebondi ou fait l’objet d’une plainte. C’est conservé en sommes par jour sans aucune personne, donc aucun nettoyage du journal ne le réduit.",
+    "notSent": "Le service ne fait que journaliser ses e-mails tant qu’il n’a pas d’expéditeur : rien n’est encore compté.",
+    "codesCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs via SES, et comptés d’après les événements de SES (sous le type « codes »).",
+    "codesNotCounted": "Les codes des comptes sont envoyés par le groupe d’utilisateurs avec l’expéditeur propre de Cognito, gratuit : ils ne sont pas dans le compte.",
+    "price": "Prix de 1 000 e-mails",
+    "priceValue": "{price} pour 1 000 e-mails",
+    "warnAt": "Les admins sont prévenus à",
+    "thisMonth": "Ce mois-ci",
+    "thisMonthValue": "{sent, plural, one {# e-mail} other {# e-mails}}, environ {estimate}",
+    "noneYet": "Aucun e-mail pour l’instant",
+    "none": "Aucun e-mail n’a encore été compté.",
+    "months": "E-mails par mois et par prestataire",
+    "kinds": "E-mails du mois par type",
+    "byKind": "{month} par type ({provider})",
+    "columns": {
+      "month": "Mois",
+      "provider": "Prestataire",
+      "kind": "Type",
+      "sent": "Remis au prestataire",
+      "bounced": "Rebonds",
+      "complained": "Plaintes",
+      "estimate": "Estimation"
+    }
+  },
+  "AdminEmailSwitches": {
+    "title": "Quels e-mails le service envoie",
+    "lead": "Un type désactivé n’est envoyé à personne, quel que soit le choix d’une personne ; la notification sur le site reste telle quelle. Un type activé suit toujours le choix de chaque personne.",
+    "notSent": "Le service n’envoie pas encore d’e-mails : ces interrupteurs valent dès le jour où il le fera.",
+    "alwaysSent": "Toujours envoyé",
+    "on": "Activé",
+    "off": "Désactivé",
+    "kindsOf": "{count, plural, one {# type} other {# types}}",
+    "groups": {
+      "everyone": {
+        "name": "À tous les utilisateurs",
+        "tells": "Une maintenance, une nouvelle version d’un texte juridique, un avis d’un admin. Un événement envoie autant d’e-mails qu’il y a d’utilisateurs, donc ils sont d’abord désactivés. Un envoi isolé peut différer de cet interrupteur par sa case « Aussi par e-mail »."
+      },
+      "one": {
+        "name": "À une personne",
+        "tells": "Une exécution, une clé, une source, une invitation, une offre, une réponse du support et le reste qui concerne une personne."
+      },
+      "always": {
+        "name": "Toujours envoyé",
+        "tells": "Les codes des comptes, les événements de sécurité, un compte bloqué, l’effacement d’un compte, l’approbation depuis la liste d’attente, ainsi qu’un paiement échoué et une offre terminée."
+      }
+    },
+    "others": {
+      "approval": "L’approbation depuis la liste d’attente",
+      "bot-invitation": "Une invitation à un bot",
+      "codes": "Les codes des comptes (envoyés par le groupe d’utilisateurs)"
+    },
+    "settingsTitle": "Le compte et son avertissement",
+    "settingsLead": "Le prix et le nombre servent à l’estimation et à l’avertissement qui va une fois par mois à la cloche et au chat d’alarme.",
+    "price": "Prix de 1 000 e-mails, en dollars américains",
+    "priceHint": "Au plus quatre décimales, jusqu’à {largest}. Amazon SES demande 0,10 à l’usage.",
+    "priceError": "Saisissez un prix d’au plus quatre décimales.",
+    "warnAt": "Prévenir les admins quand un mois dépasse",
+    "warnAtHint": "Un nombre d’e-mails ; l’avertissement vient une fois par mois.",
+    "warnAtError": "Saisissez un nombre entier d’au moins 1.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "codesBySes": "Le groupe d’utilisateurs envoie les codes via SES",
+    "codesBySesHint": "Cochez dès que l’expéditeur du groupe est SES (guide d’identité, étape 11) : les codes sont alors comptés d’après les événements de SES."
+  },
+  "Reports": {
+    "title": "Mes signalements",
+    "lead": "Vos signalements au support et les réponses.",
+    "report": "Signaler un problème",
+    "back": "Retour à l’espace",
+    "backToList": "Retour à mes signalements",
+    "none": "Vous n’avez encore envoyé aucun signalement.",
+    "answered": "Il y a une réponse",
+    "kind": {
+      "problem": "Un problème",
+      "idea": "Une idée",
+      "payment": "Un paiement",
+      "question": "Une question"
+    },
+    "status": {
+      "new": "Nouveau",
+      "in_progress": "En cours",
+      "resolved": "Résolu",
+      "wont_fix": "Ne sera pas corrigé"
+    },
+    "author": {
+      "user": "Vous",
+      "admin": "Support"
+    },
+    "form": {
+      "kind": "De quoi s’agit-il",
+      "text": "Votre message",
+      "textHint": "Une réponse arrive en général sous {days} jours ouvrés.",
+      "textError": "Écrivez ce qui s’est passé ou ce que vous souhaitez, en {max} caractères au plus.",
+      "lead": "Dites-nous ce qui s’est passé ou ce que vous souhaitez. Une réponse arrive en général sous {days} jours ouvrés.",
+      "secret": "Cela ressemble à une clé ou à un jeton. Retirez-le : le support n’en a jamais besoin.",
+      "secretRefused": "Le message n’a pas été envoyé : il semble contenir une clé ou un jeton. Retirez-le et envoyez-le de nouveau.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "used": "Vous avez envoyé le nombre maximal de signalements par jour ({count}). Réessayez demain.",
+      "left": "Signalements que vous pouvez encore envoyer aujourd’hui : {count}"
+    },
+    "context": {
+      "title": "Ce qui accompagne votre message",
+      "lead": "Le support le voit pour trouver le problème. Jamais de clé ni de jeton.",
+      "page": "Page",
+      "bot": "Bot",
+      "run": "Exécution",
+      "browser": "Navigateur"
+    },
+    "picture": {
+      "add": "Ajouter des images (jusqu’à {count})",
+      "full": "{count} images, c’est le maximum dans un message.",
+      "alt": "Image {number}",
+      "remove": "Retirer l’image {number}",
+      "notAnImage": "Ce fichier n’est pas une image utilisable. Choisissez-en un autre.",
+      "unavailable": "Les images ne peuvent pas être jointes pour le moment."
+    },
+    "reply": {
+      "label": "Votre message",
+      "reopenLabel": "Rouvrir ce signalement",
+      "reopenHint": "Un message de plus rouvre le signalement.",
+      "send": "Envoyer",
+      "reopen": "Rouvrir",
+      "tooLate": "Ce signalement a été clos il y a plus de {days} jours : il ne peut plus être rouvert.",
+      "newReport": "Envoyer un nouveau signalement"
+    },
+    "link": {
+      "run": "Signaler un problème avec cette exécution",
+      "bot": "Signaler un problème avec ce bot"
+    },
+    "byEmail": "Vous pouvez aussi écrire à <address></address>. La réponse arrive par e-mail et n’apparaît pas sur cette page."
+  },
+  "AdminSupport": {
+    "back": "Retour au tableau",
+    "statusLabel": "Statut",
+    "kindLabel": "Type",
+    "severityLabel": "Gravité",
+    "anyStatus": "Tout statut",
+    "anyKind": "Tout type",
+    "anySeverity": "Toute gravité",
+    "filter": "Afficher",
+    "filtering": "Affichage…",
+    "reports": {
+      "title": "Signalements",
+      "lead": "Ce que les utilisateurs ont écrit, les derniers modifiés d’abord. Ouvrez un signalement pour lire la conversation et répondre.",
+      "none": "Aucun signalement ne correspond.",
+      "userWroteLast": "Le dernier message est de l’utilisateur",
+      "supportWroteLast": "Le dernier message est du support"
+    },
+    "incidents": {
+      "title": "Incidents",
+      "lead": "Les pannes que le service a trouvées lui-même, les dernières vues d’abord.",
+      "none": "Aucun incident ne correspond.",
+      "counts": "Fois : {count} · Utilisateurs : {users} · Bots : {bots}"
+    },
+    "incidentStatus": {
+      "open": "Ouvert",
+      "closed": "Fermé"
+    },
+    "severity": {
+      "critical": "Critique",
+      "high": "Élevée",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "source": {
+      "request": "Requête",
+      "run": "Exécution",
+      "stage": "Étape",
+      "job": "Tâche",
+      "empty_runs": "Exécutions vides",
+      "items_drop": "Chute des éléments"
+    },
+    "cleanup": {
+      "title": "Nettoyage des incidents fermés",
+      "lead": "Un incident fermé est supprimé ce nombre de jours après sa fin. Quand le nettoyage est désactivé, tous les incidents sont conservés. Un incident ouvert n’est jamais supprimé.",
+      "on": "Supprimer les incidents fermés",
+      "days": "Jours après la fin",
+      "daysError": "Saisissez un nombre entier de jours entre 1 et 3650.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré.",
+      "stateOn": "Le nettoyage est activé : un incident fermé est supprimé {days} jours après sa fin.",
+      "stateOff": "Le nettoyage est désactivé : tous les incidents sont conservés."
+    },
+    "report": {
+      "account": "Compte",
+      "closedAt": "Fermé {when}",
+      "conversation": "Conversation",
+      "author": {
+        "user": "L’utilisateur",
+        "admin": "Le support"
+      },
+      "statusTitle": "Statut",
+      "statusLead": "Définissez le statut du signalement. L’utilisateur n’en est pas encore informé.",
+      "statusSave": "Enregistrer le statut",
+      "statusSaving": "Enregistrement…",
+      "answerTitle": "Réponse",
+      "answerLead": "L’utilisateur lit la réponse comme celle du support : aucun admin n’est nommé. N’écrivez jamais de clé ni de jeton.",
+      "answerLabel": "Votre réponse",
+      "answerError": "Rédigez la réponse, en {max} caractères au plus.",
+      "answerSend": "Envoyer la réponse",
+      "answerSending": "Envoi…",
+      "alsoStatus": "Définir le statut avec la réponse",
+      "keepStatus": "Laisser le statut tel quel"
+    },
+    "incident": {
+      "byHand": "Défini à la main : les règles n’y touchent plus",
+      "byRules": "Selon les règles",
+      "count": "Nombre de fois",
+      "first": "Vu la première fois",
+      "last": "Vu la dernière fois",
+      "closed": "Fermé",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry n’a aucun événement pour lui.",
+      "sentryOpen": "Chercher l’événement dans Sentry",
+      "severityTitle": "Gravité",
+      "severityLead": "Modifiez la gravité à la main. Les règles n’y touchent plus ensuite.",
+      "severitySave": "Enregistrer la gravité",
+      "severitySaving": "Enregistrement…",
+      "reachTitle": "Utilisateurs et bots touchés",
+      "reachLead": "Les derniers utilisateurs et bots touchés, chacun avec sa dernière fois.",
+      "reachNone": "Aucun utilisateur ni bot n’est nommé.",
+      "noBot": "sans bot"
+    }
   }
 }

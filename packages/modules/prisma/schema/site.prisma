@@ -9,6 +9,8 @@ model Maintenance {
   /// Whether the users were told that it started: the minute's look at a scheduled one tells once
   startTold   Boolean   @default(false) @map("start_told")
   updatedAt   DateTime  @map("updated_at") @db.Timestamptz(3)
+  /// The box "Also by email" of the form that set it (I-253): true sends the emails of every stage, false sends none, null follows the switch of the emails to every user
+  emailChoice Boolean?  @map("email_choice")
 
   @@map("site_maintenance")
 }

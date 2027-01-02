@@ -32,7 +32,9 @@ export {
   LEGAL_OPERATOR,
   LEGAL_PAGES,
   LegalPages,
-  ownerOf
+  ownerOf,
+  SUPPORT_ADDRESS,
+  supportAddressOf
 } from './application/legal-pages.js'
 export {
   isInForce,

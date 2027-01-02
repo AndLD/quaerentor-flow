@@ -40,6 +40,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt',
   [K.ProblemReplied]: 'Es gibt eine Antwort auf Ihr Problem',
+  [K.ReportStatusChanged]: 'Der Status Ihrer Meldung hat sich geändert',
   [K.SetupReminder]: 'Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen',
   [K.PaymentFailed]: 'Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte',
   [K.PlanRenewed]: 'Ihr Tarif wurde verlängert',
@@ -70,6 +71,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Eine Quelle schlägt fehl',
   [K.JobsPilingUp]: 'Fehlgeschlagene Aufgaben häufen sich',
   [K.Incident]: 'Ein Vorfall',
+  [K.ReportCreated]: 'Ein neuer Bericht',
   [K.FreeTierNearLimit]: 'Ein kostenloser Tarif nähert sich seinem Limit',
   [K.ResourceNearLimit]: 'Eine Ressource nähert sich ihrem Limit',
   [K.DataRequestBlocked]: 'Eine Datenabfrage wurde blockiert',
@@ -77,6 +79,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Abos wurden mit dem Zahlungsanbieter abgeglichen',
   [K.RolesChanged]: 'Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen',
   [K.EmailBouncesRising]: 'Die Zahl der abgewiesenen E-Mails steigt',
+  [K.EmailsCountHigh]: 'Die E-Mails dieses Monats haben die eingestellte Zahl überschritten',
   [K.BackupFailed]: 'Eine Sicherung ist fehlgeschlagen',
   [K.DomainEnding]: 'Die Domain läuft bald aus',
   [K.Deployed]: 'Eine neue Version wurde ausgeliefert',

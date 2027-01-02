@@ -13,7 +13,7 @@ import {
   ongoingOfUser
 } from '@quaerentor/kernel'
 import type { AlarmSwitches } from './alarm-switches.js'
-import { alarmKindOfNotice, alarmOf, endedAlarmOf } from './alarms.js'
+import { alarmKindOfNotice, alarmOf, alarmPathOfNotice, endedAlarmOf } from './alarms.js'
 import { permissionFor } from './audience.js'
 import type { WhoWants } from './notification-choices.js'
 import type { NotificationCursor, NotificationRepository, StoredNotification } from './notification-repository.js'
@@ -39,8 +39,8 @@ const COUNTED: ReadonlySet<string> = new Set(['percent', 'failed'])
 /** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
 export const NOTIFICATION_WAIT_MS = 2000
 
-/** Sends a message to the alarm chat; `id` names it, so that it is queued once. */
-export type PostAlarm = (id: string, text: string) => Promise<void>
+/** Sends a message to the alarm chat; `id` names it, so that it is queued once; `path` is the page of the admin area it leads to. */
+export type PostAlarm = (id: string, text: string, path?: string) => Promise<void>
 
 /** Sends a notification that was kept on to the open pages of its user. */
 export type LivePush = (notification: StoredNotification) => Promise<void>
@@ -120,7 +120,7 @@ export class Notifications implements Notifier {
         const at = this.clock.now()
         if (!held && (await this.chatIsOn(notice))) {
           try {
-            await this.post(this.newId(), text)
+            await this.post(this.newId(), text, alarmPathOfNotice(notice))
           } catch (error) {
             // Not said yet: it stays recorded, so that the next look says it, in the chat and in the bell alike
             await this.repository.beginAlarm(name, at)
@@ -207,7 +207,7 @@ export class Notifications implements Notifier {
     if (text === undefined || !(await this.chatIsOn(notice))) return
     if (!(await this.repository.endAlarm(heldOf(name)))) return
     try {
-      await this.post(`${name}:held:${at.toISOString()}`.replaceAll(':', '-'), text)
+      await this.post(`${name}:held:${at.toISOString()}`.replaceAll(':', '-'), text, alarmPathOfNotice(notice))
     } catch (error) {
       // Not told: the next look tells it
       await this.repository.beginAlarm(heldOf(name), at)
@@ -223,7 +223,7 @@ export class Notifications implements Notifier {
     const done = await Promise.all([
       this.attempt(notice, async () => this.store(await this.adminsOf(permissionFor(notice.kind)), notice)),
       this.attempt(notice, async () => {
-        if (text !== undefined && toChat) await this.post(id, text)
+        if (text !== undefined && toChat) await this.post(id, text, alarmPathOfNotice(notice))
       })
     ])
     return done.every(Boolean)
@@ -273,7 +273,7 @@ export class Notifications implements Notifier {
     }
   }
 
-  private async store(everyone: readonly string[], { kind, params, key }: Notice): Promise<void> {
+  private async store(everyone: readonly string[], { kind, params, key, email }: Notice): Promise<void> {
     // Those who switched this kind off for the website are not told in it
     const recipients = await this.whoWants(everyone, kind, NOTIFICATION_CHANNEL.App)
     const at = this.clock.now()
@@ -296,7 +296,12 @@ export class Notifications implements Notifier {
     if (!isEmailedApart(kind)) {
       await Promise.all(
         everyone.map((userId) =>
-          this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+          this.mail(userId, {
+            kind,
+            ...(params && { params }),
+            key: key ?? this.newId(),
+            ...(email !== undefined && { email })
+          }).catch((error: unknown) => {
             this.log.warn({ error, kind }, 'an email was not handed on')
           })
         )

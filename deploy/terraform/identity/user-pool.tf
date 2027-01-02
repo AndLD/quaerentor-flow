@@ -50,11 +50,13 @@ resource "aws_cognito_user_pool" "users" {
   }
 
   # Cognito's own sender (50 emails a day for the whole pool) until the domain is verified in SES and the account is out of its sandbox, and SES's
-  # after it (record 0005, task 16.7): the pool's emails then come from the domain, and the accounts of the pool stay as they are
+  # after it (record 0005, task 16.7): the pool's emails then come from the domain, and the accounts of the pool stay as they are.
+  # The pool sends through the same configuration set as the service (I-253), so that the page Emails counts its codes from SES's events too.
   email_configuration {
     email_sending_account = local.pool_ses ? "DEVELOPER" : "COGNITO_DEFAULT"
     from_email_address    = local.pool_ses ? "Quaerentor Flow <${local.from_address}>" : null
     source_arn            = local.pool_ses ? aws_sesv2_email_identity.domain[0].arn : null
+    configuration_set     = local.pool_ses ? aws_sesv2_configuration_set.events[0].configuration_set_name : null
   }
 
   lambda_config {

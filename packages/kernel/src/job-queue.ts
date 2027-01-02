@@ -39,6 +39,16 @@ export interface DeadLetter {
   readonly failedAt?: Date
 }
 
+/** A job that failed for good, as its queue tells it at once: the queue's name and the name of the error that failed it, never its payload. */
+export interface DeadLetterSeen {
+  readonly queue: string
+  /** The name of the error's class, as `TypeError`, or of the failure that the queue wrapped. */
+  readonly kind: string
+  readonly at: Date
+  /** Sentry's event of the error, when the queue reported it and Sentry is set (task 18.7). */
+  readonly event?: string
+}
+
 /** How many jobs of a queue wait, work, wait for their time and have failed for good, and how many workers take them. */
 export interface QueueCounts {
   readonly waiting: number
@@ -125,6 +135,11 @@ export interface JobQueue {
   /** Takes a dead letter out for good; false when the queue has no dead letter of this id. */
   dropDeadLetter(queue: QueueDefinition<unknown>, id: string): Promise<boolean>
   memory(): Promise<QueueMemory>
+  /**
+   * Tells `listener` of each job of this process's consumers that fails for good (task 18.3: an incident). It is told after the job is failed,
+   * and whatever it throws is dropped, so it fails nothing of the queue. A later call takes the place of the earlier listener.
+   */
+  watchDeadLetters(listener: (letter: DeadLetterSeen) => void): void
   /** Whether the queue's server answers now: what a readiness check asks. */
   isReachable(): Promise<boolean>
   /**

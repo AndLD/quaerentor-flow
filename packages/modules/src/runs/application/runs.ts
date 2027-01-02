@@ -10,6 +10,11 @@ import {
 import {
   type Clock,
   failed,
+  failureKindOf,
+  INCIDENT_SOURCE,
+  type IncidentReporter,
+  NO_INCIDENTS,
+  type OwnFault,
   type JobQueue,
   type Result,
   DEFAULT_REVIEW_RULES,
@@ -42,6 +47,7 @@ import {
 } from '../domain/run-flow.js'
 import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, type TestUsage, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
+import { FOUND_WATCH, foundAlarmOf } from '../domain/found-watch.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
 import type { NewReview, ReviewDecision, RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
@@ -110,6 +116,28 @@ export interface RunRefusal {
 const failureOf = (result: Result<StoredRun, RunRefusal>): Result<StoredRun, RunFailure> =>
   result.ok ? result : failed(result.error.failure)
 
+/**
+ * What failed a run, for its incident (task 18.3): a run that broke off, or the error of a stage by its class, and the user's own fault, which
+ * makes none. Never a reason's text, which may hold what a user wrote.
+ */
+export interface RunFailureCause {
+  readonly source: typeof INCIDENT_SOURCE.Run | typeof INCIDENT_SOURCE.Stage
+  readonly kind: string
+  readonly ownFault?: OwnFault
+}
+
+/** The cause of a stage's failure by its error: the error's class, and the user's own fault when the stage found one. */
+export const stageFailureOf = (error: unknown, ownFault?: OwnFault): RunFailureCause => ({
+  source: INCIDENT_SOURCE.Stage,
+  kind: failureKindOf(error),
+  ...(ownFault !== undefined && { ownFault })
+})
+
+/** A failure of a stage that its caller named no cause of. */
+const UNNAMED_FAILURE: RunFailureCause = { source: INCIDENT_SOURCE.Stage, kind: 'StageFailed' }
+
+const DAY_OF_WATCH_MS = 24 * 60 * 60 * 1000
+
 /** The token of `Runs` among the providers. */
 export const RUNS = Symbol('Runs')
 
@@ -126,7 +154,8 @@ export class Runs {
     private readonly newId: () => string,
     private readonly settings: RunSettings,
     private readonly limits: RunLimits,
-    private readonly notifier: Notifier
+    private readonly notifier: Notifier,
+    private readonly incidents: IncidentReporter = NO_INCIDENTS
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
@@ -294,15 +323,38 @@ export class Runs {
 
   /**
    * Fails a run at a stage with the reason; a bot whose scheduled runs keep failing is paused. With `attempts`, only a stage that was tried no
-   * more since.
+   * more since. The failure is an incident of its cause (task 18.3), unless the user's own setup caused it.
    */
-  async fail(runId: string, stage: RunStage, error: string, attempts?: number): Promise<void> {
+  async fail(
+    runId: string,
+    stage: RunStage,
+    error: string,
+    attempts?: number,
+    cause: RunFailureCause = UNNAMED_FAILURE
+  ): Promise<void> {
     const run = await this.finishStage(runId, stage, RUN_STATE.Failed, STAGE_STATE.Failed, error, attempts)
+    const scheduled = run !== null && publishes(run.trigger) && run.trigger === RUN_TRIGGER.Scheduled
+    // The bot that this failure pauses is told of by the chat's own kind, and the chat is not told of the incident as well (task 18.5)
+    const pausing =
+      scheduled &&
+      failedInARow(
+        await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures),
+        this.settings.pauseAfterFailures
+      )
+    if (run !== null && cause.ownFault === undefined) {
+      this.incidents.report({
+        source: cause.source,
+        kind: cause.kind,
+        place: stage,
+        userId: run.userId,
+        botId: run.botId,
+        ...(pausing && { alarmed: true }),
+        at: this.clock.now()
+      })
+    }
     if (run === null || !publishes(run.trigger)) return
     await this.tellOf(run, NOTIFICATION_KIND.RunFailed, undefined, { reason: error.slice(0, REASON_SHOWN) })
-    if (run.trigger !== RUN_TRIGGER.Scheduled) return
-    const newest = await this.repository.newestScheduledStates(run.botId, this.settings.pauseAfterFailures)
-    if (!failedInARow(newest, this.settings.pauseAfterFailures)) return
+    if (!pausing) return
     await this.bots.pauseForFailures(run.botId)
     await this.tellOf(run, NOTIFICATION_KIND.BotPaused)
     await this.notifier.tellAdmins({
@@ -418,6 +470,19 @@ export class Runs {
   /** Records what a run's search found, in order (0.1.0's records of the candidates). */
   recordCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {
     return this.repository.replaceCandidates(runId, candidates)
+  }
+
+  /**
+   * The watch of what a scheduled run found, once its search is done (task 18.3): runs in a row that found nothing, or items below the share of
+   * the week's average, are an incident of the bot. The search stage calls it and lets nothing of it fail the run.
+   */
+  async watchFound(run: Pick<StoredRun, 'botId' | 'userId' | 'trigger'>): Promise<void> {
+    if (run.trigger !== RUN_TRIGGER.Scheduled) return
+    const now = this.clock.now()
+    const since = new Date(now.getTime() - FOUND_WATCH.averageDays * DAY_OF_WATCH_MS)
+    const alarm = foundAlarmOf(await this.repository.foundOfScheduledRuns(run.botId, since))
+    if (alarm === null) return
+    this.incidents.report({ ...alarm, place: STAGE.Search, userId: run.userId, botId: run.botId, at: now })
   }
 
   candidatesOf(runId: string): Promise<JudgedCandidateRecord[]> {

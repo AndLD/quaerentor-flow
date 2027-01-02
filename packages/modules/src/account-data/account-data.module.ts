@@ -31,8 +31,9 @@ import { AccountErasureConsumer } from './interfaces/account-erasure.consumer.js
   providers: [
     {
       provide: DATA_EXPORTS,
-      useFactory: (database: Database, clock: Clock) => new DataExports(new PrismaDataExportReader(database), clock),
-      inject: [DATABASE, CLOCK]
+      useFactory: (database: Database, files: FileStorage, clock: Clock) =>
+        new DataExports(new PrismaDataExportReader(database, files), clock),
+      inject: [DATABASE, FILE_STORAGE, CLOCK]
     },
     {
       provide: ACCOUNT_DELETIONS,

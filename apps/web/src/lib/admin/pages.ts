@@ -16,6 +16,7 @@ import {
   MailIcon,
   MegaphoneIcon,
   KeyRoundIcon,
+  LifeBuoyIcon,
   LibraryIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
@@ -93,6 +94,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Users,
     permissions: [PERMISSION.ReadersView, PERMISSION.ReadersManage],
     icon: UsersRoundIcon
+  },
+  {
+    path: '/support',
+    label: 'support',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.SupportView, PERMISSION.SupportManage],
+    icon: LifeBuoyIcon
   },
   {
     path: '/deletions',
@@ -241,7 +249,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     path: '/emails',
     label: 'emails',
     group: ADMIN_GROUP.Service,
-    permissions: [PERMISSION.EmailsView],
+    permissions: [PERMISSION.EmailsView, PERMISSION.EmailsManage],
     icon: MailIcon
   },
   {

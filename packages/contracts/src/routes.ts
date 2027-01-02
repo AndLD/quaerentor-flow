@@ -93,6 +93,25 @@ import {
   siteVideoFileSchema
 } from './site/intro-videos.js'
 import { botIdeaSchema, createBotIdeaSchema, ideaAllowanceSchema } from './bots/bot-idea.js'
+import {
+  createReportMessageSchema,
+  createReportSchema,
+  reportAllowanceSchema,
+  reportListSchema,
+  reportSchema
+} from './support/reports.js'
+import {
+  answerReportSchema,
+  incidentCleanupSchema,
+  setIncidentSeveritySchema,
+  setReportStatusSchema,
+  supportIncidentFilterSchema,
+  supportIncidentListSchema,
+  supportIncidentSchema,
+  supportReportFilterSchema,
+  supportReportListSchema,
+  supportReportSchema
+} from './support/support-admin.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -353,6 +372,15 @@ import {
   unsubscribeSchema
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import {
+  emailCountSchema,
+  emailKindsSchema,
+  emailSendingSchema,
+  emailSettingsSchema,
+  emailSwitchSchema,
+  setEmailSettingsSchema,
+  setEmailSwitchSchema
+} from './notifications/emails-admin.js'
 import { adminGuestEndedSchema, adminGuestListSchema, adminSharedBotListSchema } from './admin/guests.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 import {
@@ -1151,6 +1179,48 @@ export const API_ROUTES = {
     body: emailLogSearchSchema,
     response: emailLogListSchema
   },
+  getEmailCount: {
+    method: 'get',
+    path: '/admin/emails/count',
+    operationId: 'getEmailCount',
+    summary:
+      "The emails given to the provider in this month and the twelve before, by kind, with what bounced or was complained of, the provider's name and an estimate of the cost; kept as sums by day with no person in them (permission emails.view)",
+    response: emailCountSchema
+  },
+  getEmailKinds: {
+    method: 'get',
+    path: '/admin/emails/kinds',
+    operationId: 'getEmailKinds',
+    summary:
+      'The kinds of email in their groups (to every user, to one person, always sent), the switch of the first two, and the price and the warning of the count (permission emails.manage)',
+    response: emailKindsSchema
+  },
+  setEmailSwitch: {
+    method: 'put',
+    path: '/admin/emails/switches/{group}',
+    operationId: 'setEmailSwitch',
+    summary:
+      'Switches the emails of a group (everyone or one) on or off: a kind that is off is sent to nobody, whatever a person chose, and the website keeps its notification; 404 for another group (permission emails.manage, audited)',
+    body: setEmailSwitchSchema,
+    response: emailSwitchSchema
+  },
+  setEmailSettings: {
+    method: 'put',
+    path: '/admin/emails/settings',
+    operationId: 'setEmailSettings',
+    summary:
+      'Sets the price of 1,000 emails that the estimate uses, the number of the month at which the admins are warned, and whether the user pool sends the codes through SES (permission emails.manage, audited)',
+    body: setEmailSettingsSchema,
+    response: emailSettingsSchema
+  },
+  getEmailSending: {
+    method: 'get',
+    path: '/admin/emails/sending',
+    operationId: 'getEmailSending',
+    summary:
+      'What the box "Also by email" of a sending to every user shows: its value from the switch, how many people it would reach and the emails of the month (permission notices.send, maintenance.manage or legal.manage)',
+    response: emailSendingSchema
+  },
   getNoticeAudience: {
     method: 'get',
     path: '/admin/notices/audience',
@@ -1255,6 +1325,133 @@ export const API_ROUTES = {
     operationId: 'getBotIdea',
     summary: 'What has become of an idea: thinking, a proposal, a question back, a refusal or a failure',
     response: botIdeaSchema
+  },
+  getReportAllowance: {
+    method: 'get',
+    path: '/support/reports/allowance',
+    operationId: 'getReportAllowance',
+    summary:
+      'How many new reports the signed-in user has left in their window of 24 hours, of how many, and whether pictures can be kept (the file storage is set)',
+    response: reportAllowanceSchema
+  },
+  createReport: {
+    method: 'post',
+    path: '/support/reports',
+    operationId: 'createReport',
+    summary:
+      "Sends a report of the signed-in user to the admins of support: its kind, its text, up to three JPEGs and the context the form listed (the page as a path, the browser, the user's own bot and run); the text is never logged; 422 report_secret for a text that looks like a key or a token, 422 image_refused for a picture that is no JPEG of an avatar's size, 429 reports_used for the 10 of a day, 503 files_unavailable for pictures where no file storage is set",
+    body: createReportSchema,
+    response: reportSchema
+  },
+  listReports: {
+    method: 'get',
+    path: '/support/reports',
+    operationId: 'listReports',
+    summary: "The signed-in user's own reports, the last changed first; never another user's",
+    response: reportListSchema
+  },
+  getReport: {
+    method: 'get',
+    path: '/support/reports/{reportId}',
+    operationId: 'getReport',
+    summary:
+      "One of the signed-in user's reports with its conversation; 404 for a report that is another user's, as for one that does not exist",
+    response: reportSchema
+  },
+  createReportMessage: {
+    method: 'post',
+    path: '/support/reports/{reportId}/messages',
+    operationId: 'createReportMessage',
+    summary:
+      "One more message of the signed-in user to their report, with up to three pictures; a closed report is opened again by it within 14 days of its closing; 404 for a report that is not the user's, 409 report_closed after the 14 days, 422 report_secret or image_refused, 429 report_messages_used, 503 files_unavailable",
+    body: createReportMessageSchema,
+    response: reportSchema
+  },
+  getReportPicture: {
+    method: 'get',
+    path: '/files/support/{name}',
+    operationId: 'getReportPicture',
+    summary:
+      "A picture of a report's message, only to the user of the report and to an admin who holds support.view or support.manage with the second factor (`private, no-store`); 404 for a name that is not `<id>.jpg`, a file that is not there, or a picture that the person may not read (as for a file that does not exist), 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
+  },
+  searchSupportReports: {
+    method: 'post',
+    path: '/admin/support/reports/search',
+    operationId: 'searchSupportReports',
+    summary:
+      "The users' reports for the admins' board, the last changed first, filtered by a status and a kind, at most 100, each with the account that sent it; support.view or support.manage, 403 without them",
+    body: supportReportFilterSchema,
+    response: supportReportListSchema
+  },
+  getSupportReport: {
+    method: 'get',
+    path: '/admin/support/reports/{reportId}',
+    operationId: 'getSupportReport',
+    summary:
+      'One report with its whole conversation, its pictures, its page, browser, bot and run and the account that sent it; support.view or support.manage, 403 without them, 404 for no such report',
+    response: supportReportSchema
+  },
+  answerSupportReport: {
+    method: 'post',
+    path: '/admin/support/reports/{reportId}/messages',
+    operationId: 'answerSupportReport',
+    summary:
+      "Answers a report in the name of the service's support, never of an admin, and sets a status with the answer when one is given (the user is told once, in the app and by email): the text is never logged, and the audit entry names the report only; support.manage, audited; 422 report_secret for a text that looks like a key or a token, 404 for no such report",
+    body: answerReportSchema,
+    response: supportReportSchema
+  },
+  setSupportReportStatus: {
+    method: 'put',
+    path: '/admin/support/reports/{reportId}/status',
+    operationId: 'setSupportReportStatus',
+    summary:
+      "Sets the status of a report: new, in progress, resolved or won't fix (a closed one takes the time of its closing, which the user's 14 days count from); support.manage, audited; 404 for no such report",
+    body: setReportStatusSchema,
+    response: supportReportSchema
+  },
+  searchSupportIncidents: {
+    method: 'post',
+    path: '/admin/support/incidents/search',
+    operationId: 'searchSupportIncidents',
+    summary:
+      "The incidents for the admins' board, the last seen first, filtered by a status and a severity, at most 100; support.view or support.manage, 403 without them",
+    body: supportIncidentFilterSchema,
+    response: supportIncidentListSchema
+  },
+  getSupportIncident: {
+    method: 'get',
+    path: '/admin/support/incidents/{incidentId}',
+    operationId: 'getSupportIncident',
+    summary:
+      'One incident with its counter, its severity, the id of its event at Sentry and the users and bots it hit (at most 50); support.view or support.manage, 403 without them, 404 for no such incident',
+    response: supportIncidentSchema
+  },
+  setSupportIncidentSeverity: {
+    method: 'put',
+    path: '/admin/support/incidents/{incidentId}/severity',
+    operationId: 'setSupportIncidentSeverity',
+    summary:
+      'Sets the severity of an incident by hand; the rules leave it alone from then on (the language model never sets it); support.manage, audited; 404 for no such incident',
+    body: setIncidentSeveritySchema,
+    response: supportIncidentSchema
+  },
+  getIncidentCleanup: {
+    method: 'get',
+    path: '/admin/support/cleanup',
+    operationId: 'getIncidentCleanup',
+    summary:
+      'The clean-up of the closed incidents: whether it is on, and after how many days of their end; support.view or support.manage',
+    response: incidentCleanupSchema
+  },
+  setIncidentCleanup: {
+    method: 'put',
+    path: '/admin/support/cleanup',
+    operationId: 'setIncidentCleanup',
+    summary:
+      'Switches the clean-up of the closed incidents on or off and sets its days (1 to 3650); off, every incident is kept; an open one is never deleted; support.manage, audited',
+    body: incidentCleanupSchema,
+    response: incidentCleanupSchema
   },
   startTestRun: {
     method: 'post',

@@ -208,6 +208,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Є відповідь на ваше повідомлення про проблему',
     ru: 'Есть ответ на ваше сообщение о проблеме'
   },
+  [K.ReportStatusChanged]: {
+    en: 'The status of your report changed',
+    uk: 'Змінився статус вашого звернення',
+    ru: 'Изменился статус вашего обращения'
+  },
   [K.SetupReminder]: {
     en: 'A reminder in Telegram to finish your setup',
     uk: 'Нагадування в Telegram завершити налаштування',
@@ -334,6 +339,7 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     ru: 'Накапливаются неудавшиеся задачи'
   },
   [K.Incident]: { en: 'An incident', uk: 'Інцидент', ru: 'Инцидент' },
+  [K.ReportCreated]: { en: 'A new report', uk: 'Нове звернення', ru: 'Новое обращение' },
   [K.FreeTierNearLimit]: {
     en: 'A free tier is near its limit',
     uk: 'Безкоштовний тариф майже вичерпано',
@@ -368,6 +374,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     en: 'Email bounces are rising',
     uk: 'Зростає кількість недоставлених листів',
     ru: 'Растёт число недоставленных писем'
+  },
+  [K.EmailsCountHigh]: {
+    en: 'The emails of this month passed the number set',
+    uk: 'Листів цього місяця більше за встановлену кількість',
+    ru: 'Писем за этот месяц больше установленного числа'
   },
   [K.BackupFailed]: {
     en: 'A backup failed',

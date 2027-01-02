@@ -44,6 +44,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.TermsChangeCancelled]:
     'Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana',
   [K.ProblemReplied]: 'Jest odpowiedź na Twój problem',
+  [K.ReportStatusChanged]: 'Status Twojego zgłoszenia się zmienił',
   [K.SetupReminder]: 'Przypomnienie w Telegramie o dokończeniu konfiguracji',
   [K.PaymentFailed]: 'Płatność za Twój plan nie przeszła: zmień kartę',
   [K.PlanRenewed]: 'Twój plan został odnowiony',
@@ -74,6 +75,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SourceFailing]: 'Źródło zawodzi',
   [K.JobsPilingUp]: 'Nieudane zadania się gromadzą',
   [K.Incident]: 'Incydent',
+  [K.ReportCreated]: 'Nowe zgłoszenie',
   [K.FreeTierNearLimit]: 'Plan darmowy zbliża się do limitu',
   [K.ResourceNearLimit]: 'Zasób zbliża się do limitu',
   [K.DataRequestBlocked]: 'Żądanie danych zostało zablokowane',
@@ -81,6 +83,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Subskrypcje porównano z bramką płatności',
   [K.RolesChanged]: 'Rola w panelu administratora została nadana lub odebrana',
   [K.EmailBouncesRising]: 'Rośnie liczba odrzuconych e-maili',
+  [K.EmailsCountHigh]: 'E-maili w tym miesiącu jest więcej niż ustawiona liczba',
   [K.BackupFailed]: 'Kopia zapasowa się nie udała',
   [K.DomainEnding]: 'Domena zbliża się do końca ważności',
   [K.Deployed]: 'Wdrożono nową wersję',

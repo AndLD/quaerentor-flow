@@ -73,9 +73,15 @@ export interface ServiceBotSettings {
   readonly token: string
   readonly polls: boolean
   readonly siteUrl: string
-  /** The service's contact (`LEGAL_CONTACT_EMAIL`), which the bot gives a reader who writes to it; empty where none is set */
+  /** The address of support (`SUPPORT_EMAIL`, else `LEGAL_CONTACT_EMAIL`), which the bot gives a reader who writes to it; empty where none is set */
   readonly contact: string
 }
 
 /** What keeps the bots that the service's bot manages (21.10): a runner that has none keeps no token. */
 export const MANAGED_BOT_LISTENER = Symbol('ManagedBotListener')
+
+/**
+ * The process's `IncidentReporter` (record 0010): the composition root gives the adapter of the module `support`; a module that takes it
+ * optionally reports nowhere without it.
+ */
+export const INCIDENT_REPORTER = Symbol('IncidentReporter')

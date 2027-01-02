@@ -42,6 +42,11 @@ describe('the outside SDKs', () => {
       'outside'
     ])
     assert.deepEqual(problems("import 'grammy'", 'apps/api/src/main.ts'), ['outside'])
+    // Sentry's SDKs: the module of the API's and the runner's adapter, and the website's own folder
+    assert.deepEqual(problems("import '@sentry/node'", 'packages/modules/src/errors/sentry-error-reporter.ts'), [])
+    assert.deepEqual(problems("import '@sentry/browser'", 'apps/web/src/lib/errors/browser-reporter.ts'), [])
+    assert.deepEqual(problems("import '@sentry/node'", 'apps/web/src/lib/site/search.ts'), ['outside'])
+    assert.deepEqual(problems("import '@sentry/node'", 'apps/api/src/main.ts'), ['outside'])
   })
 
   it('that no port names are refused everywhere', () => {

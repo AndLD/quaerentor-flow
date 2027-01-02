@@ -15,7 +15,8 @@ import {
   startingSearchSourcesOf,
   type UpdateBot,
   VERSION_AUTHOR,
-  type VersionAuthor
+  type VersionAuthor,
+  withSearchBudgetsOf
 } from '@quaerentor/contracts'
 import {
   type Clock,
@@ -209,13 +210,14 @@ export class Bots {
       own.starting === true
         ? await this.withStartingSources(defaulted.sources, language)
         : { sources: defaulted.sources, entries: [] }
-    const configuration = {
+    // Whoever sends it, whatever it is (an idea, a copy, an import): the budget of each source of search is that of the bot's queries (I-256)
+    const configuration = withSearchBudgetsOf({
       ...defaulted,
       language,
       sources: starting.sources,
       schedule: request.configuration.schedule ??
         (await this.newBotSchedule()) ?? { times: [...DEFAULT_SCHEDULE_TIMES] }
-    }
+    })
     const limit = breachedLimit(configuration, limits, null)
     if (limit !== null) return failed({ limit })
     const at = this.clock.now()
@@ -303,9 +305,11 @@ export class Bots {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
     const current = await this.repository.find(owner.id, botId)
     if (current === null) return failed(BOT_FAILURE.NotFound)
+    // Whoever saves it (the editor, a restored version, a library, an admin), the budget of each source of search is that of the queries (I-256)
+    const configuration = withSearchBudgetsOf(request.configuration)
     // A bot saved before the rule keeps its addresses over HTTP and is saved as any other; only a new one is refused
     const kept = new Set(insecureFeedsOf(current.configuration.sources))
-    if (insecureFeedsOf(request.configuration.sources).some((address) => !kept.has(address))) {
+    if (insecureFeedsOf(configuration.sources).some((address) => !kept.has(address))) {
       return failed(BOT_FAILURE.InsecureFeed)
     }
     // An editor changes what is posted, not where (task 22.1); a manager moves the channels, but the digest, which goes to the owner's own chat, stays the owner's (I-233)
@@ -314,16 +318,17 @@ export class Bots {
       access !== BOT_ACCESS.Owner &&
       channelsChanged(
         current.configuration,
-        request.configuration,
+        configuration,
         access === BOT_ACCESS.Manager ? ({ network }) => network === NETWORK.Digest : undefined
       )
     ) {
       return failed(BOT_FAILURE.ChannelsOwnerOnly)
     }
-    const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
+    const limit = breachedLimit(configuration, await this.limits.limitsOf(owner.id), current.configuration)
     if (limit !== null) return failed({ limit })
     const saved = await this.repository.saveVersion(owner.id, botId, {
       ...request,
+      configuration,
       at: this.clock.now(),
       author: options.author ?? VERSION_AUTHOR.User,
       authorUserId: actorOf(owner),

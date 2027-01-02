@@ -6,6 +6,8 @@ import {
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
+  STAGE,
+  STAGE_STATE,
   UNPUBLISHED_TRIGGERS,
   type ReaderFeed,
   type ReviewAtEnd,
@@ -335,6 +337,8 @@ async function snapshotOf(
 
 /** How many times the start of a run is made again when its bot was handed over meanwhile. */
 const MOST_STARTS = 3
+/** The most runs whose items the watch of a bot's finds reads, the newest: enough for an average of its week. */
+const FOUND_RUNS_READ = 500
 const OWNER_MOVED = Symbol('owner-moved')
 
 export class PrismaRunRepository implements RunRepository {
@@ -661,6 +665,17 @@ export class PrismaRunRepository implements RunRepository {
       select: { state: true }
     })
     return rows.map((row) => row.state as RunState)
+  }
+
+  async foundOfScheduledRuns(botId: string, since: Date): Promise<number[]> {
+    const rows = await this.database.$queryRaw<{ found: number }[]>`
+      select (select count(*)::int from run_candidates where run_candidates.run_id = runs.id) as found
+      from runs
+      where runs.bot_id = ${botId}::uuid and runs.trigger = ${RUN_TRIGGER.Scheduled} and runs.created_at >= ${since}
+        and runs.stages -> ${STAGE.Search} ->> 'state' = ${STAGE_STATE.Done}
+      order by runs.created_at desc
+      limit ${FOUND_RUNS_READ}`
+    return rows.map(({ found }) => found)
   }
 
   async replaceCandidates(runId: string, candidates: readonly CandidateRecord[]): Promise<void> {

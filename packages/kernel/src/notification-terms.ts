@@ -2,6 +2,9 @@
  * The kinds of notifications (Q21, the product specification's page on notifications). Names only: the pages write the words. A kind whose
  * event does not exist yet (the shared bots, the maintenance) is listed all the same, so that a person's choice of 15.4 knows it.
  */
+/** The parameter of a notice for the admins that says a kind of the alarm chat of its own tells of the event already: the chat is not told of it twice. */
+export const TOLD_BY_OWN_KIND = { told: 'own' } as const
+
 export const NOTIFICATION_KIND = {
   PostPublished: 'post.published',
   RunFailed: 'run.failed',
@@ -48,7 +51,10 @@ export const NOTIFICATION_KIND = {
   TermsChanged: 'account.terms_changed',
   /** A version that was told is cancelled before it took effect (I-154). */
   TermsChangeCancelled: 'account.terms_change_cancelled',
+  /** An admin answered the user's report; when the answer also set the status, the notice names it, so that the user is told once (task 18.6). */
   ProblemReplied: 'account.problem_replied',
+  /** An admin set the status of the user's report, with no answer (task 18.6). */
+  ReportStatusChanged: 'account.report_status',
   /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
   SetupReminder: 'account.setup_reminder',
   /** A renewal of the paid plan failed and the gateway tries again, with the way to change the card (task 17.8). */
@@ -93,6 +99,8 @@ export const NOTIFICATION_KIND = {
   SourceFailing: 'admin.source_failing',
   JobsPilingUp: 'admin.jobs_piling_up',
   Incident: 'admin.incident',
+  /** A user began a report (task 18.5): it says no name and no word of the text. */
+  ReportCreated: 'admin.report_created',
   FreeTierNearLimit: 'admin.free_tier_near_limit',
   ResourceNearLimit: 'admin.resource_near_limit',
   DataRequestBlocked: 'admin.data_request_blocked',
@@ -101,6 +109,8 @@ export const NOTIFICATION_KIND = {
   /** The daily comparison of the subscriptions with the gateway's brought some to its state, or found one that only one side knows (task 17.12). */
   SubscriptionsRepaired: 'admin.subscriptions_repaired',
   EmailBouncesRising: 'admin.email_bounces',
+  /** The emails of a month passed the number an admin set: the count, the provider and the cost are the parameters (I-253). */
+  EmailsCountHigh: 'admin.emails_count_high',
   BackupFailed: 'admin.backup_failed',
   DomainEnding: 'admin.domain_ending',
   Deployed: 'admin.deployed',
@@ -178,6 +188,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.TermsChanged]: G.Account,
   [K.TermsChangeCancelled]: G.Account,
   [K.ProblemReplied]: G.Account,
+  [K.ReportStatusChanged]: G.Account,
   [K.SetupReminder]: G.Account,
   [K.PaymentFailed]: G.Account,
   [K.PlanRenewed]: G.Account,
@@ -212,6 +223,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.SourceFailing]: G.Admin,
   [K.JobsPilingUp]: G.Admin,
   [K.Incident]: G.Admin,
+  [K.ReportCreated]: G.Admin,
   [K.FreeTierNearLimit]: G.Admin,
   [K.ResourceNearLimit]: G.Admin,
   [K.DataRequestBlocked]: G.Admin,
@@ -219,6 +231,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.RolesChanged]: G.Admin,
   [K.SubscriptionsRepaired]: G.Admin,
   [K.EmailBouncesRising]: G.Admin,
+  [K.EmailsCountHigh]: G.Admin,
   [K.BackupFailed]: G.Admin,
   [K.DomainEnding]: G.Admin,
   [K.Deployed]: G.Admin,
@@ -248,12 +261,18 @@ export const NOTIFICATION_KINDS_OF: Readonly<Record<NotificationGroup, readonly 
 }
 
 /**
- * What cannot be switched off (Q21): the security events, an account blocked, the terms changed, a planned maintenance, and for the admins a service down.
+ * What cannot be switched off (Q21): the security events, an account blocked, the erasure of the account, a payment that failed or a plan that ended, the terms changed, a planned maintenance, and for the admins a service down.
  * An admin's notice to everyone is the one event of the service's group that a person may switch off.
  */
 const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   ...NOTIFICATION_KINDS_OF[G.Security],
   K.AccountBlocked,
+  // The erasure of the account and the money (I-253): what the admins' switches never stop, a person's unsubscribe of their group never stops either
+  K.DeletionScheduled,
+  K.DeletionReminder,
+  K.DeletionCancelled,
+  K.PaymentFailed,
+  K.PlanEnded,
   K.TermsChanged,
   K.TermsChangeCancelled,
   ...NOTIFICATION_KINDS_OF[G.Service].filter((kind) => kind !== K.AdminNotice),

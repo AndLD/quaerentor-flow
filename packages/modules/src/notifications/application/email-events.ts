@@ -1,7 +1,9 @@
 import { EMAIL_STATUS, type EmailStatus } from '@quaerentor/contracts'
-import type { Logger } from '@quaerentor/kernel'
+import { describeError, type Logger } from '@quaerentor/kernel'
 import { z } from 'zod'
+import type { EmailCounts } from './email-counts.js'
 import type { EmailLog } from './email-log.js'
+import type { EmailSwitches } from './email-switches.js'
 import { isSnsConfirmationUrl, type SnsRefusal, type SnsVerifier } from './sns-messages.js'
 
 export const EMAIL_EVENTS = Symbol('EmailEvents')
@@ -36,6 +38,8 @@ function statusOf(event: z.infer<typeof eventSchema>): { status: EmailStatus; de
 export class EmailEvents {
   constructor(
     private readonly log: EmailLog,
+    private readonly counts: Pick<EmailCounts, 'settled' | 'ofCode'>,
+    private readonly switches: Pick<EmailSwitches, 'settings'>,
     private readonly verifier: SnsVerifier,
     private readonly confirm: (url: string) => Promise<void>,
     private readonly logger: Logger
@@ -70,9 +74,27 @@ export class EmailEvents {
     const event = eventSchema.safeParse(inner)
     const result = event.success ? statusOf(event.data) : null
     if (!event.success || result === null) return true
-    if (!(await this.log.settle(event.data.mail.messageId, result.status, result.detail)))
-      this.logger.warn({ status: result.status }, 'an email event named an email the log does not hold')
+    const settled = await this.log.settle(event.data.mail.messageId, result.status, result.detail)
+    if (settled.known) {
+      if (settled.changed) await this.counts.settled(settled.template, result.status, settled.at)
+      return true
+    }
+    // The pool sends its codes through the same configuration set: once an admin says so, an event of an email that the log does not know is one of them
+    if (await this.codesAreCounted()) await this.counts.ofCode(result.status)
+    else this.logger.warn({ status: result.status }, 'an email event named an email the log does not hold')
     return true
+  }
+
+  private async codesAreCounted(): Promise<boolean> {
+    try {
+      return (await this.switches.settings()).codesBySes
+    } catch (error) {
+      this.logger.error(
+        { error: describeError(error) },
+        'the settings of the emails could not be read: an event is not counted'
+      )
+      return false
+    }
   }
 
   /** A refusal is logged by its reason alone: what was posted may be a forgery, so none of it is written. */

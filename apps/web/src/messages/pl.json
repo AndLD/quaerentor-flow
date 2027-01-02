@@ -17,7 +17,8 @@
       "message": "Odrzucić to, co zostało wpisane?",
       "discard": "Odrzuć",
       "keep": "Edytuj dalej"
-    }
+    },
+    "reports": "Moje zgłoszenia"
   },
   "Site": {
     "cabinet": "Panel",
@@ -302,7 +303,7 @@
     "emails": "E-maile",
     "emailsPage": {
       "title": "E-maile",
-      "lead": "E-maile wysłane przez usługę, od najnowszego, i to, co się z nimi stało: dostarczone, odrzucone lub zgłoszone jako spam. Dziennik nie zawiera adresu ani tekstu."
+      "lead": "E-maile serwisu: jakie rodzaje wychodzą, ile ich wyszło w miesiącu i ile kosztują, oraz dziennik wysłanych z odrzuconymi i skargami. W dzienniku nie ma adresu ani tekstu."
     },
     "analytics": "Analityka",
     "analyticsPage": {
@@ -382,6 +383,11 @@
     "promoCodesPage": {
       "title": "Kody promocyjne",
       "lead": "Rabaty i darmowe miesiące, które kupujący wpisuje przed płatnością. Kody i ich użycia przechowuje serwis; bramka płatnicza dostaje tylko jednorazowy rabat do każdej płatności."
+    },
+    "support": "Wsparcie",
+    "supportPage": {
+      "title": "Wsparcie",
+      "lead": "Zgłoszenia użytkowników i incydenty, które serwis znalazł sam: czytaj rozmowy, odpowiadaj, ustawiaj status lub wagę i wybieraj, jak długo zostają zamknięte incydenty."
     }
   },
   "AdminBotsLibrary": {
@@ -1088,7 +1094,8 @@
       "capacity": "Moc i kolejki",
       "server": "Serwer",
       "deployment": "Wdrożenia",
-      "website": "Strona i jej adres"
+      "website": "Strona i jej adres",
+      "support": "Wsparcie i incydenty"
     },
     "severities": {
       "red": "Czerwone",
@@ -1102,7 +1109,7 @@
     },
     "hasEnd": "Ma zielony koniec",
     "noEnd": "Bez wiadomości o końcu",
-    "neverChanged": "Nigdy nie zmieniano: włączone od początku.",
+    "neverChanged": "Nigdy nie zmieniano: tak jak na początku.",
     "changed": "Zmienił(a) {who}, {when}.",
     "someone": "admin, którego konta już nie ma",
     "on": "Włączone",
@@ -1204,6 +1211,30 @@
       "site_not_answering": {
         "name": "Strona nie odpowiada (kontrola z zewnątrz)",
         "tells": "Kontrola na GitHubie, która działa także przy wyłączonym serwerze, stwierdza, że strona nie odpowiada; i gdy znów odpowiada."
+      },
+      "emails_count_high": {
+        "name": "E-maili w miesiącu więcej niż ustawiona liczba",
+        "tells": "Liczba e-maili przekazanych dostawcy przekroczyła liczbę ustawioną przez admina; raz w miesiącu."
+      },
+      "incident_critical": {
+        "name": "Incydent krytyczny",
+        "tells": "Incydent, w którym usługa nie działa albo dotyka wielu użytkowników: raz na początku i raz przy zamknięciu; strona panelu admina go pokazuje."
+      },
+      "incident_high": {
+        "name": "Incydent wysoki",
+        "tells": "Incydent, przez który zawodzą wszystkie boty użytkownika: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu."
+      },
+      "incident_medium": {
+        "name": "Incydent średni",
+        "tells": "Incydent, przez który zawodzi jeden bot: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu. Na początku wyłączony: trzyma go strona admina."
+      },
+      "incident_low": {
+        "name": "Incydent niski",
+        "tells": "Każdy inny incydent: raz na początku lub przy wzroście do tej wagi i raz przy zamknięciu. Na początku wyłączony: trzyma go strona admina."
+      },
+      "report_new": {
+        "name": "Nowe zgłoszenie",
+        "tells": "Użytkownik wysłał zgłoszenie z konta: jego rodzaj i link, bez imienia i bez słowa z jego tekstu."
       }
     }
   },
@@ -1490,7 +1521,11 @@
     "planGrantEndPast": "Koniec musi być później niż teraz.",
     "planGrantAlreadyPaying": "Użytkownik już płaci za plan nie mniejszy od tego albo plan indywidualny odebrałby mu to, za co płaci. Najpierw zakończ jego płatność.",
     "planChoiceRefused": "To więcej, niż pozwala Twój plan, albo wskazuje coś, czego nie ma na koncie. Odśwież stronę i wybierz ponownie.",
-    "botPausedByPlan": "Twój plan wstrzymał tego bota i nie ma teraz dla niego miejsca: wybierz, co pozostaje aktywne."
+    "botPausedByPlan": "Twój plan wstrzymał tego bota i nie ma teraz dla niego miejsca: wybierz, co pozostaje aktywne.",
+    "reportSecret": "Tekst wygląda, jakby zawierał klucz lub token. Usuń go i wyślij ponownie.",
+    "reportsUsed": "Wysłano największą liczbę zgłoszeń na dobę. Spróbuj jutro.",
+    "reportMessagesUsed": "Napisano największą liczbę wiadomości na dobę. Spróbuj jutro.",
+    "reportClosed": "To zgłoszenie zamknięto zbyt dawno, by otworzyć je ponownie. Wyślij nowe."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -3619,7 +3654,11 @@
       "test_payment_end": "Zakończono test",
       "test_payment_event": "Wysłano zdarzenie testowe",
       "test_payment_trial": "Rozpoczęto testowy okres próbny",
-      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego"
+      "test_payment_customer_page": "Otwarto stronę klienta sklepu testowego",
+      "support_answer": "Odpowiedź na zgłoszenie",
+      "support_report_status": "Status zgłoszenia ustawiony",
+      "support_incident_severity": "Waga incydentu ustawiona ręcznie",
+      "support_cleanup": "Czyszczenie zamkniętych incydentów ustawione"
     }
   },
   "AdminPosts": {
@@ -4035,7 +4074,8 @@
         "plan_ended": "Twój płatny plan się zakończył",
         "trial_ending": "Twój okres próbny Pro kończy się za 3 dni",
         "trial_last_day": "Twój okres próbny Pro kończy się dzisiaj",
-        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne"
+        "plan_choice": "Twój plan stał się mniejszy: wybierz, co pozostaje aktywne",
+        "report_status": "Status Twojego zgłoszenia się zmienił"
       },
       "security": {
         "new_device": "Logowanie z nowego urządzenia",
@@ -4069,6 +4109,7 @@
         "source_failing": "Źródło zawodzi",
         "jobs_piling_up": "Nieudane zadania się gromadzą",
         "incident": "Incydent",
+        "report_created": "Nowe zgłoszenie",
         "free_tier_near_limit": "Plan darmowy zbliża się do limitu",
         "resource_near_limit": "Zasób zbliża się do limitu",
         "data_request_blocked": "Żądanie danych zostało zablokowane",
@@ -4089,7 +4130,8 @@
         "service_key_spent": "Klucz usługi wykorzystał swój limit",
         "alarm_ended": "Alarm usługi się zakończył",
         "bot_awaits_library_review": "Bot czeka na Twoje sprawdzenie przed wejściem do biblioteki botów",
-        "placed_bot_changed": "Bot, który wyróżniono lub umieszczono na stronie głównej, został zmieniony"
+        "placed_bot_changed": "Bot, który wyróżniono lub umieszczono na stronie głównej, został zmieniony",
+        "emails_count_high": "E-maili w tym miesiącu jest więcej niż ustawiona liczba"
       }
     },
     "ended": {
@@ -4100,7 +4142,8 @@
         "runner_down": "Grupa runnerów znów ma runnera",
         "service_check_failed": "Klucz lub bot usługi znów przechodzi sprawdzenie",
         "service_key_near_cap": "Klucz usługi znów jest poniżej progu ostrzeżenia o limicie",
-        "service_key_spent": "Klucz usługi znów ma zapas"
+        "service_key_spent": "Klucz usługi znów ma zapas",
+        "incident": "Incydent został zamknięty"
       }
     },
     "settingsLink": "Ustawienia powiadomień",
@@ -4207,6 +4250,21 @@
       "changeCard": "Zmień kartę",
       "openBilling": "Plan i płatności",
       "withDiscount": "Zastosowano rabat {code}."
+    },
+    "emailsCountHigh": "{count} e-maili w tym miesiącu, limit to {limit}; dostawca {provider}, około {estimate} dolarów.",
+    "openReport": "Otwórz zgłoszenie",
+    "openIncident": "Otwórz incydent",
+    "reportStatus": {
+      "new": "Status: Nowe",
+      "in_progress": "Status: W toku",
+      "resolved": "Status: Rozwiązane",
+      "wont_fix": "Status: Nie będzie poprawiane"
+    },
+    "incidentSeverity": {
+      "critical": "Waga: Krytyczna",
+      "high": "Waga: Wysoka",
+      "medium": "Waga: Średnia",
+      "low": "Waga: Niska"
     }
   },
   "NotificationSettings": {
@@ -4237,7 +4295,8 @@
       "title": "Boty udostępnione Tobie",
       "lead": "O tym, co idzie źle z botem, dowiaduje się jego właściciel. Jako edytujący lub menedżer możesz dowiadywać się tego samego o bocie udostępnionym Tobie, kanałami wybranymi wyżej. Na początku jest to wyłączone.",
       "troubleOn": "Powiadamiaj mnie, co idzie źle z botem {bot}"
-    }
+    },
+    "emailOff": "Serwis teraz nie wysyła tego e-maila, cokolwiek tu wybierzesz."
   },
   "AdminNotices": {
     "writeTitle": "Napisz komunikat",
@@ -6298,6 +6357,11 @@
         "text": "Alarmy o stronie i jej adresie, niedostępna lub certyfikat",
         "words": "domena certyfikat tls dostępność"
       },
+      "admin-alarm-chat-subject-support": {
+        "name": "Wsparcie i incydenty",
+        "text": "Alarmy o incydentach i nowych zgłoszeniach użytkowników",
+        "words": "wsparcie incydent zgłoszenie krytyczny wysoki"
+      },
       "cabinet": {
         "name": "Przegląd",
         "text": "Pierwsza strona kabinetu",
@@ -6522,6 +6586,26 @@
         "name": "Rozliczenia",
         "text": "Subskrypcje i płatności użytkowników, z sumami trybu rzeczywistego",
         "words": "rozliczenia subskrypcje płatności sumy dochód płacący odnowienie nieudane zwrot spór rabat kod promocyjny bramka porównanie rzeczywisty testowy"
+      },
+      "cabinet-reports": {
+        "name": "Moje zgłoszenia",
+        "text": "Twoje zgłoszenia do wsparcia i odpowiedzi",
+        "words": "wsparcie pomoc problem zgłoszenie odpowiedź pytanie pomysł"
+      },
+      "cabinet-reports-new": {
+        "name": "Zgłoś problem",
+        "text": "Napisz do wsparcia o problemie, pomyśle, płatności lub pytaniu",
+        "words": "wsparcie pomoc problem błąd pomysł płatność pytanie"
+      },
+      "admin-support": {
+        "name": "Wsparcie",
+        "text": "Zgłoszenia użytkowników i incydenty, z odpowiedziami, statusami i wagą",
+        "words": "wsparcie zgłoszenia incydenty pomoc odpowiedź status waga sentry"
+      },
+      "admin-support-cleanup": {
+        "name": "Czyszczenie zamkniętych incydentów",
+        "text": "Ile dni zostaje zamknięty incydent, albo czyszczenie wyłączone",
+        "words": "incydenty czyszczenie usuwanie dni przechowywanie"
       }
     }
   },
@@ -6937,5 +7021,242 @@
     "save": "Zapisz wybór",
     "saving": "Zapisywanie…",
     "saved": "Zapisano. To, co pominąłeś, jest wstrzymane i wróci, gdy plan na to pozwoli."
+  },
+  "AdminEmailAlso": {
+    "legend": "E-maile tej wysyłki",
+    "label": "Także e-mailem",
+    "facts": "Dotrze do najwyżej {reach, plural, one {# osoby} few {# osób} many {# osób} other {# osoby}}. W tym miesiącu dostawcy {provider} przekazano {sent, plural, one {# e-mail} few {# e-maile} many {# e-maili} other {# e-maila}}.",
+    "notSent": "Serwis jeszcze nie wysyła e-maili, więc żaden nie wyjdzie, cokolwiek jest w polu.",
+    "goes": "E-mail trafi do każdego, kto go nie wyłączył, oprócz powiadomienia na stronie.",
+    "stays": "Tylko powiadomienie na stronie; e-mail w tej sprawie nie zostanie wysłany.",
+    "confirm": "Potwierdzam, że {count, plural, one {może wyjść # e-mail} few {mogą wyjść # e-maile} many {może wyjść # e-maili} other {może wyjść # e-maila}}"
+  },
+  "AdminEmailCount": {
+    "title": "E-maile miesiąca",
+    "lead": "Co przekazano dostawcy ({provider}) w tym miesiącu i dwunastu poprzednich, według rodzaju, z tym, co odbiło się lub zostało zgłoszone jako skarga. Przechowuje się to jako sumy dzienne bez żadnej osoby, więc czyszczenie dziennika ich nie zmniejsza.",
+    "notSent": "Serwis tylko zapisuje e-maile w dzienniku, dopóki nie ma nadawcy poczty, więc nic jeszcze nie jest liczone.",
+    "codesCounted": "Kody kont wysyła pula użytkowników przez SES i są liczone ze zdarzeń SES (pod rodzajem „codes”).",
+    "codesNotCounted": "Kody kont wysyła pula użytkowników własnym nadawcą Cognito, co jest darmowe: nie ma ich w zliczeniu.",
+    "price": "Cena za 1000 e-maili",
+    "priceValue": "{price} za 1000 e-maili",
+    "warnAt": "Adminów ostrzega się przy",
+    "thisMonth": "W tym miesiącu",
+    "thisMonthValue": "{sent, plural, one {# e-mail} few {# e-maile} many {# e-maili} other {# e-maila}}, około {estimate}",
+    "noneYet": "Jeszcze żadnego e-maila",
+    "none": "Żaden e-mail nie został jeszcze policzony.",
+    "months": "E-maile według miesiąca i dostawcy",
+    "kinds": "E-maile miesiąca według rodzaju",
+    "byKind": "{month} według rodzaju ({provider})",
+    "columns": {
+      "month": "Miesiąc",
+      "provider": "Dostawca",
+      "kind": "Rodzaj",
+      "sent": "Przekazano dostawcy",
+      "bounced": "Odrzucone",
+      "complained": "Skargi",
+      "estimate": "Szacunek"
+    }
+  },
+  "AdminEmailSwitches": {
+    "title": "Jakie e-maile wysyła serwis",
+    "lead": "Rodzaj, który jest wyłączony, nie jest wysyłany nikomu, cokolwiek wybrała osoba; powiadomienie na stronie zostaje, jak jest. Rodzaj, który jest włączony, nadal idzie za wyborem każdej osoby.",
+    "notSent": "Serwis jeszcze nie wysyła e-maili: te przełączniki zaczną działać od dnia, w którym zacznie.",
+    "alwaysSent": "Zawsze wysyłane",
+    "on": "Włączone",
+    "off": "Wyłączone",
+    "kindsOf": "{count, plural, one {# rodzaj} few {# rodzaje} many {# rodzajów} other {# rodzaju}}",
+    "groups": {
+      "everyone": {
+        "name": "Do wszystkich użytkowników",
+        "tells": "Prace serwisowe, nowa wersja tekstu prawnego, ogłoszenie admina. Jedno zdarzenie wysyła tyle e-maili, ilu jest użytkowników, więc najpierw są wyłączone. Pojedyncza wysyłka może różnić się od tego przełącznika polem „Także e-mailem”."
+      },
+      "one": {
+        "name": "Do jednej osoby",
+        "tells": "Uruchomienie, klucz, źródło, zaproszenie, plan, odpowiedź wsparcia i inne sprawy jednej osoby."
+      },
+      "always": {
+        "name": "Zawsze wysyłane",
+        "tells": "Kody kont, zdarzenia bezpieczeństwa, zablokowane konto, usunięcie konta, zatwierdzenie z listy oczekujących oraz płatność, która się nie udała, i plan, który się skończył."
+      }
+    },
+    "others": {
+      "approval": "Zatwierdzenie z listy oczekujących",
+      "bot-invitation": "Zaproszenie do bota",
+      "codes": "Kody kont (wysyła pula użytkowników)"
+    },
+    "settingsTitle": "Zliczanie i jego ostrzeżenie",
+    "settingsLead": "Cenę i liczbę wykorzystują szacunek oraz ostrzeżenie, które raz w miesiącu trafia do dzwonka i czatu alarmowego.",
+    "price": "Cena za 1000 e-maili, w dolarach amerykańskich",
+    "priceHint": "Najwyżej cztery miejsca po przecinku, do {largest}. Amazon SES bierze 0,10 za użycie.",
+    "priceError": "Wpisz cenę z najwyżej czterema miejscami po przecinku.",
+    "warnAt": "Ostrzegaj adminów, gdy miesiąc przekroczy",
+    "warnAtHint": "Liczba e-maili; ostrzeżenie przychodzi raz w miesiącu.",
+    "warnAtError": "Wpisz liczbę całkowitą, co najmniej 1.",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "codesBySes": "Pula użytkowników wysyła kody przez SES",
+    "codesBySesHint": "Zaznacz, gdy nadawcą puli jest SES (przewodnik po tożsamości, krok 11): wtedy kody są liczone ze zdarzeń SES."
+  },
+  "Reports": {
+    "title": "Moje zgłoszenia",
+    "lead": "Twoje zgłoszenia do wsparcia i odpowiedzi na nie.",
+    "report": "Zgłoś problem",
+    "back": "Wróć do panelu",
+    "backToList": "Wróć do moich zgłoszeń",
+    "none": "Nie wysłano jeszcze żadnego zgłoszenia.",
+    "answered": "Jest odpowiedź",
+    "kind": {
+      "problem": "Problem",
+      "idea": "Pomysł",
+      "payment": "Płatność",
+      "question": "Pytanie"
+    },
+    "status": {
+      "new": "Nowe",
+      "in_progress": "W toku",
+      "resolved": "Rozwiązane",
+      "wont_fix": "Nie będzie naprawiane"
+    },
+    "author": {
+      "user": "Ty",
+      "admin": "Wsparcie"
+    },
+    "form": {
+      "kind": "Czego dotyczy zgłoszenie",
+      "text": "Twoja wiadomość",
+      "textHint": "Odpowiedź zwykle przychodzi w ciągu {days} dni roboczych.",
+      "textError": "Napisz, co się stało lub czego chcesz, w najwyżej {max} znakach.",
+      "lead": "Napisz, co się stało lub czego chcesz. Odpowiedź zwykle przychodzi w ciągu {days} dni roboczych.",
+      "secret": "To wygląda na klucz lub token. Usuń go: wsparcie nigdy go nie potrzebuje.",
+      "secretRefused": "Wiadomość nie została wysłana: wygląda, jakby zawierała klucz lub token. Usuń go i wyślij ponownie.",
+      "send": "Wyślij",
+      "sending": "Wysyłanie…",
+      "used": "Wysłano największą liczbę zgłoszeń na dobę ({count}). Spróbuj jutro.",
+      "left": "Zgłoszenia, które możesz jeszcze wysłać dziś: {count}"
+    },
+    "context": {
+      "title": "Co jest dołączane do wiadomości",
+      "lead": "Wsparcie widzi to, aby znaleźć problem. Nigdy nie ma tu kluczy ani tokenów.",
+      "page": "Strona",
+      "bot": "Bot",
+      "run": "Uruchomienie",
+      "browser": "Przeglądarka"
+    },
+    "picture": {
+      "add": "Dodaj obrazy (do {count})",
+      "full": "{count} obrazy to najwięcej w jednej wiadomości.",
+      "alt": "Obraz {number}",
+      "remove": "Usuń obraz {number}",
+      "notAnImage": "Ten plik nie jest obrazem, którego można użyć. Wybierz inny.",
+      "unavailable": "Obrazów nie można teraz dołączyć."
+    },
+    "reply": {
+      "label": "Twoja wiadomość",
+      "reopenLabel": "Otwórz to zgłoszenie ponownie",
+      "reopenHint": "Jeszcze jedna wiadomość otworzy zgłoszenie ponownie.",
+      "send": "Wyślij",
+      "reopen": "Otwórz ponownie",
+      "tooLate": "To zgłoszenie zamknięto ponad {days} dni temu, więc nie można go otworzyć ponownie.",
+      "newReport": "Wyślij nowe zgłoszenie"
+    },
+    "link": {
+      "run": "Zgłoś problem z tym uruchomieniem",
+      "bot": "Zgłoś problem z tym botem"
+    },
+    "byEmail": "Możesz też napisać na <address></address>. Odpowiedź przyjdzie e-mailem i nie pojawi się na tej stronie."
+  },
+  "AdminSupport": {
+    "back": "Wróć do tablicy",
+    "statusLabel": "Status",
+    "kindLabel": "Rodzaj",
+    "severityLabel": "Waga",
+    "anyStatus": "Dowolny status",
+    "anyKind": "Dowolny rodzaj",
+    "anySeverity": "Dowolna waga",
+    "filter": "Pokaż",
+    "filtering": "Pokazuję…",
+    "reports": {
+      "title": "Zgłoszenia",
+      "lead": "Co napisali użytkownicy, ostatnio zmienione na początku. Otwórz zgłoszenie, aby przeczytać rozmowę i odpowiedzieć.",
+      "none": "Żadne zgłoszenie nie pasuje.",
+      "userWroteLast": "Ostatni napisał użytkownik",
+      "supportWroteLast": "Ostatnie napisało wsparcie"
+    },
+    "incidents": {
+      "title": "Incydenty",
+      "lead": "Awarie, które serwis znalazł sam, ostatnio widziane na początku.",
+      "none": "Żaden incydent nie pasuje.",
+      "counts": "Razy: {count} · Użytkownicy: {users} · Boty: {bots}"
+    },
+    "incidentStatus": {
+      "open": "Otwarty",
+      "closed": "Zamknięty"
+    },
+    "severity": {
+      "critical": "Krytyczna",
+      "high": "Wysoka",
+      "medium": "Średnia",
+      "low": "Niska"
+    },
+    "source": {
+      "request": "Żądanie",
+      "run": "Uruchomienie",
+      "stage": "Etap",
+      "job": "Zadanie",
+      "empty_runs": "Puste uruchomienia",
+      "items_drop": "Pozycji ubyło"
+    },
+    "cleanup": {
+      "title": "Czyszczenie zamkniętych incydentów",
+      "lead": "Zamknięty incydent jest usuwany tyle dni po zakończeniu. Przy wyłączonym czyszczeniu zostają wszystkie incydenty. Otwarty incydent nie jest usuwany nigdy.",
+      "on": "Usuwaj zamknięte incydenty",
+      "days": "Dni po zakończeniu",
+      "daysError": "Wpisz liczbę całkowitą dni od 1 do 3650.",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "saved": "Zapisano.",
+      "stateOn": "Czyszczenie jest włączone: zamknięty incydent jest usuwany {days} dni po zakończeniu.",
+      "stateOff": "Czyszczenie jest wyłączone: zostają wszystkie incydenty."
+    },
+    "report": {
+      "account": "Konto",
+      "closedAt": "Zamknięto {when}",
+      "conversation": "Rozmowa",
+      "author": {
+        "user": "Użytkownik",
+        "admin": "Wsparcie"
+      },
+      "statusTitle": "Status",
+      "statusLead": "Ustaw status zgłoszenia. Użytkownik jeszcze o tym nie wie.",
+      "statusSave": "Zapisz status",
+      "statusSaving": "Zapisuję…",
+      "answerTitle": "Odpowiedź",
+      "answerLead": "Użytkownik czyta odpowiedź jako odpowiedź wsparcia: żaden admin nie jest wymieniony. Nigdy nie pisz klucza ani tokenu.",
+      "answerLabel": "Twoja odpowiedź",
+      "answerError": "Napisz odpowiedź, do {max} znaków.",
+      "answerSend": "Wyślij odpowiedź",
+      "answerSending": "Wysyłam…",
+      "alsoStatus": "Ustaw status razem z odpowiedzią",
+      "keepStatus": "Zostaw status bez zmian"
+    },
+    "incident": {
+      "byHand": "Ustawiona ręcznie: reguły jej nie ruszają",
+      "byRules": "Według reguł",
+      "count": "Razy zauważony",
+      "first": "Pierwszy raz",
+      "last": "Ostatni raz",
+      "closed": "Zamknięty",
+      "sentry": "Sentry",
+      "sentryNone": "Sentry nie ma dla niego zdarzenia.",
+      "sentryOpen": "Znajdź zdarzenie w Sentry",
+      "severityTitle": "Waga",
+      "severityLead": "Zmień wagę ręcznie. Od tej pory reguły jej nie ruszają.",
+      "severitySave": "Zapisz wagę",
+      "severitySaving": "Zapisuję…",
+      "reachTitle": "Użytkownicy i boty, których dotknął",
+      "reachLead": "Ostatni użytkownicy i boty, których dotknął, z czasem ostatniego razu.",
+      "reachNone": "Nie wymieniono żadnego użytkownika ani bota.",
+      "noBot": "bez bota"
+    }
   }
 }
