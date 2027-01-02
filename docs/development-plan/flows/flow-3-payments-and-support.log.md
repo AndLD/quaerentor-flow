@@ -571,4 +571,4 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 12:41 — step 5 started
 - **Unit:** 18.6
-- **Executor:** cli, the worker of 18.4 goes on · **Worker:** `f3-18.4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+- **Executor:** cli, the fallback of session: the app refuses a start on this turn, and the worker of 18.4 goes on · **Worker:** `f3-18.4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
