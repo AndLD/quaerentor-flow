@@ -474,3 +474,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 06:51 — decision D0: 18.3 is built and waits for 18.7
 - **18.3** (#963): incidents from five sources through the queue `support`, grouped, with a severity, closed, opened again and cleaned up; a user's own key, quota or channel makes none; no migration. One review by Opus without a blocker; of its points, "the service is down" had never fired and a bot of somebody else could raise a severity, both mended
 - **It pushes after 18.7** (#961), whose event id of Sentry it still takes in; 18.2 goes before it · **Gate:** 5-hour 83% (new at 10:10), weekly 81% · **Decided by:** orchestrator
+
+### 2027-01-02 07:29 — decision D0: 18.7 is pushed, and 18.2 takes its turn
+- **18.7** (#961) is pushed after the hook had refused it for its coverage, its lint and a boundary of the web; one check of the host is red and its worker mends it. **I-253** (#960) was refused for a test that expects the notices by email and for its coverage, and runs the hook again
+- **Gate:** 5-hour 87% (new at 10:10), weekly 82% · **Decided by:** orchestrator
