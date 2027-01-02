@@ -1,6 +1,6 @@
 {
   "name": "quaerentor-flow",
-  "version": "0.2.17",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "prepare": "git config core.hooksPath harness/tools/git-hooks",
@@ -14,7 +14,7 @@
     "lint": "npm run --silent typegen -w apps/web >/dev/null && node tools/lint/eslint-by-workspace.mjs && prettier --check . --log-level warn",
     "format": "prettier --write . --log-level warn",
     "test": "npm run test -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present && npm run test:deploy && npm run test:lint-rules && npm run test:tools",
-    "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/service/**/*.test.mjs\" \"deploy/terraform/**/*.test.mjs\"",
+    "test:deploy": "node --test \"deploy/*.test.mjs\" \"deploy/creem/*.test.mjs\" \"deploy/service/**/*.test.mjs\" \"deploy/terraform/**/*.test.mjs\"",
     "test:coverage": "npm run test:coverage -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "e2e": "npm run e2e -w packages/kernel -w packages/contracts -w packages/modules -w apps/api -w apps/runner -w apps/web --if-present",
     "generate:api-client": "npm run generate:api-client -w apps/web",

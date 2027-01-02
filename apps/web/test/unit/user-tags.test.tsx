@@ -329,7 +329,8 @@ describe('the tags on a user’s page', () => {
           security: false,
           library: false,
           botsManage: false,
-          libraryView: false
+          libraryView: false,
+          plans: false
         }}
       />
     )

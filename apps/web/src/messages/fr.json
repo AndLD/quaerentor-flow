@@ -351,6 +351,11 @@
       "title": "Valeurs par défaut du service",
       "lead": "Ce par quoi démarre un nouveau bot et ce que donne chaque formule, modifiés sans déploiement. Une modification touche les bots créés et les limites comptées à partir de maintenant, et ne change aucun bot existant."
     },
+    "plans": "Formules",
+    "plansPage": {
+      "title": "Formules",
+      "lead": "Les formules du service : leurs noms, leur ordre sur le site, si le site les montre, leurs prix et leurs limites. Un prix modifié est un nouveau prix pour les abonnements qui commencent à partir de maintenant ; les abonnements existants gardent le leur."
+    },
     "website": "Textes du site",
     "websitePage": {
       "title": "Textes du site",
@@ -361,6 +366,22 @@
     "readersPage": {
       "title": "Lecteurs",
       "lead": "Des personnes sans compte qui reçoivent les publications d’un bot dans Telegram, par un lien d’invitation et Start."
+    },
+    "buying": "Achat",
+    "buyingPage": {
+      "title": "Achat",
+      "lead": "Qui peut payer un plan. Tant que l’achat est fermé, les prix sont affichés et personne ne peut payer, par l’API non plus ; le changement vaut aussitôt, sans déploiement."
+    },
+    "billing": "Facturation",
+    "testPayments": "Paiements de test",
+    "testPaymentsPage": {
+      "title": "Paiements de test",
+      "lead": "Achetez, changez et terminez des plans dans la boutique de test de la passerelle, sans argent réel et quoi que dise l’interrupteur des achats. Un plan de test vaut pour votre propre compte jusqu’à ce que vous y mettiez fin."
+    },
+    "promoCodes": "Codes promo",
+    "promoCodesPage": {
+      "title": "Codes promo",
+      "lead": "Des remises et des mois gratuits que l’acheteur saisit avant le paiement. Le service garde les codes et leurs utilisations ; la passerelle de paiement ne reçoit qu’une remise à usage unique pour chaque paiement."
     }
   },
   "AdminBotsLibrary": {
@@ -621,7 +642,8 @@
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
       "no_chat": "mis en pause : son chat privé a été quitté",
-      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés",
+      "plan": "mis en pause par l’offre, qui n’a pas de place pour lui"
     },
     "publishRight": {
       "title": "Droit de publier dans la bibliothèque de bots",
@@ -839,7 +861,41 @@
     },
     "limitErrorBounded": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
     "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}",
-    "readerLink": "Lecteurs : ce compte dans le bot du service"
+    "readerLink": "Lecteurs : ce compte dans le bot du service",
+    "givePlan": {
+      "title": "Formule donnée gratuitement",
+      "lead": "Donne à cet utilisateur une formule gratuitement, avec une fin ou sans : un abonnement gratuit. Ce n’est ni un paiement ni un abonnement chez la passerelle de paiement. Ce peut être la formule sur mesure d’un client.",
+      "now": "La formule de l’utilisateur maintenant : {plan}.",
+      "loading": "Lecture des formules données…",
+      "unavailable": "Les formules données n’ont pas pu être lues.",
+      "none": "Aucune formule n’est donnée à cet utilisateur maintenant.",
+      "inForceNoEnd": "{plan}, donnée le {from}, sans fin : elle reste jusqu’à ce que vous la repreniez.",
+      "inForceEnds": "{plan}, donnée le {from}, jusqu’au {end}.",
+      "takeBack": "Reprendre la formule",
+      "takingBack": "Reprise…",
+      "form": "Donner une formule gratuitement",
+      "plan": "Formule",
+      "endsLegend": "Pour combien de temps",
+      "endsNever": "Jusqu’à ce que je la reprenne",
+      "endsAt": "Jusqu’à une date",
+      "endsAtLabel": "Se termine le",
+      "zone": "Dans votre fuseau horaire : {zone}.",
+      "endsAtError": "Écrivez l’heure comme une date et une heure.",
+      "note": "Une formule donnée maintenant prend la place de celle qui est en vigueur. Ce que l’utilisateur paie à la passerelle n’est pas touché, et les limites relevées pour lui restent telles quelles.",
+      "give": "Donner la formule",
+      "giving": "Don en cours…",
+      "history": "Formules données avant",
+      "historyLine": "{plan} : du {from}, {end}, {how}.",
+      "noEnd": "sans fin",
+      "inForce": "en vigueur",
+      "ended": {
+        "expired": "terminée d’elle-même",
+        "taken-back": "reprise",
+        "replaced": "remplacée par une autre"
+      },
+      "until": "jusqu’au {end}"
+    },
+    "billingLink": "Facturation de cet utilisateur"
   },
   "AdminBots": {
     "search": "Recherche",
@@ -861,7 +917,8 @@
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
       "no_chat": "mis en pause : son chat privé a été quitté",
-      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés",
+      "plan": "mis en pause par l’offre, qui n’a pas de place pour lui"
     },
     "ownerLine": "Le propriétaire",
     "runnerGroup": "Groupe d’exécuteurs {group}",
@@ -1067,6 +1124,10 @@
       "roles_changed": {
         "name": "Un rôle d’admin donné ou retiré",
         "tells": "Un rôle de l’espace admin a été donné ou retiré."
+      },
+      "subscriptions_repaired": {
+        "name": "Abonnements remis dans l’état de la passerelle",
+        "tells": "La comparaison quotidienne avec la passerelle de paiement a corrigé des abonnements dont le webhook s’est perdu, ou trouvé un abonnement que l’une des deux parties seulement connaît."
       },
       "runs_failing": {
         "name": "Des exécutions échouent d’affilée",
@@ -1413,7 +1474,23 @@
     "fetchingChanged": "Un autre admin a enregistré les serveurs avant vous.",
     "fetchingUnread": "Une source resterait sans serveur.",
     "fetchingBusy": "Le serveur a des requêtes qu’il n’a pas terminées.",
-    "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom."
+    "publicChannelRefused": "Une chaîne n’a pas pu être montrée : ce doit être une chaîne Telegram active du bot, et une chaîne privée demande le lien d’invitation de Telegram et un nom.",
+    "buyingClosed": "L’achat n’est pas encore ouvert pour votre compte.",
+    "trialUsed": "Ce compte a déjà eu son essai.",
+    "trialRunning": "Un essai de ce compte est en cours.",
+    "trialCovered": "Ce compte a déjà Pro ou un plan supérieur : un essai n’apporterait rien.",
+    "subscriptionExists": "Vous avez déjà un abonnement : changez plutôt son plan.",
+    "subscriptionBusy": "L’abonnement ne peut pas être changé maintenant : il se termine, ou son renouvellement est tenté à nouveau.",
+    "gatewayRefused": "La passerelle de paiement n’a pas répondu ou a refusé ; rien n’a été changé. Réessayez plus tard.",
+    "promoCodeInvalid": "Ce code promo ne fonctionne pas.",
+    "promoCodeUsed": "Vous avez déjà utilisé ce code promo.",
+    "discountActive": "Le plan ne peut pas être changé tant que la remise du code promo dure. Annulez à la fin de la période et rachetez, ou attendez la fin de la remise.",
+    "planGiven": "On vous a donné gratuitement une formule aussi grande que celle-ci : elle ne s’achète pas.",
+    "planGrantFreePlan": "La formule gratuite est celle de tous les utilisateurs : la donner ne donne rien.",
+    "planGrantEndPast": "La fin doit être après maintenant.",
+    "planGrantAlreadyPaying": "L’utilisateur paie déjà une formule aussi grande, ou la formule sur mesure lui ferait perdre ce qu’il paie. Mettez d’abord fin à son paiement.",
+    "planChoiceRefused": "C’est plus que ce que votre offre permet, ou cela nomme ce que votre compte n’a pas. Rechargez la page et choisissez à nouveau.",
+    "botPausedByPlan": "Votre offre a mis ce bot en pause et n’a plus de place pour lui : choisissez ce qui reste actif."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -1535,6 +1612,11 @@
       "title": "Notifications",
       "lead": "Choisissez ce que le service vous dit, sur le site et par e-mail.",
       "link": "Choisir ce dont être informé"
+    },
+    "billing": {
+      "title": "Formule et paiements",
+      "lead": "Votre formule, le prochain paiement, et comment la changer ou la résilier.",
+      "link": "Ouvrir formule et paiements"
     }
   },
   "Bots": {
@@ -1559,7 +1641,8 @@
       "failures": "Mis en pause après des échecs répétés de ses exécutions planifiées",
       "blocked": "Mis en pause parce que votre compte a été bloqué",
       "no_chat": "Mis en pause parce que vous avez quitté son chat privé",
-      "handover": "Mis en pause parce qu’il vous a été cédé : ajoutez vos jetons et vos clés, puis reprenez-le"
+      "handover": "Mis en pause parce qu’il vous a été cédé : ajoutez vos jetons et vos clés, puis reprenez-le",
+      "plan": "Mis en pause par votre offre : choisissez ce qui reste actif, ou il reviendra quand l’offre le permettra"
     },
     "stateLabel": "État",
     "nextRun": "Prochaine exécution",
@@ -1601,7 +1684,8 @@
       "started": "L’exécution a démarré.",
       "preview": "Aperçu d’une publication",
       "pausedHint": "Ce bot est en pause : il n’a aucune exécution planifiée et ne s’exécute que lorsque vous le lancez. Il reste en pause après une exécution.",
-      "previewHint": "Un aperçu rédige la publication sans l’envoyer à aucun canal. Il compte comme une exécution."
+      "previewHint": "Un aperçu rédige la publication sans l’envoyer à aucun canal. Il compte comme une exécution.",
+      "chooseWhatStays": "Choisir ce qui reste actif"
     },
     "rename": {
       "edit": "Renommer le bot",
@@ -3519,7 +3603,23 @@
       "fetcher_secret": "Nouveau secret donné à un serveur de récupération",
       "fetcher_remove": "Serveur de récupération retiré",
       "fetcher_reads": "Ce que lisent les serveurs de récupération enregistré",
-      "alarm_switch_set": "Type de message du chat d’alarme activé ou désactivé"
+      "alarm_switch_set": "Type de message du chat d’alarme activé ou désactivé",
+      "plan_change": "Nom ou visibilité d’une formule modifié",
+      "plan_order": "Ordre des formules modifié",
+      "plan_prices": "Prix d’une formule modifiés",
+      "sales_request_delete": "Demande de l’équipe commerciale supprimée",
+      "user_plan_give": "Formule donnée gratuitement à un utilisateur",
+      "user_plan_take_back": "Formule donnée à un utilisateur reprise",
+      "promo_code_create": "Code promo créé",
+      "promo_code_change": "Code promo modifié",
+      "billing_compare": "Abonnements d’un utilisateur comparés à la passerelle de paiement",
+      "test_payment_checkout": "Paiement de test créé",
+      "test_payment_change": "Plan de test changé",
+      "test_payment_cancel": "Abonnement de test résilié à la fin de la période",
+      "test_payment_end": "Test terminé",
+      "test_payment_event": "Événement de test envoyé",
+      "test_payment_trial": "Essai de test commencé",
+      "test_payment_customer_page": "Page client de la boutique de test ouverte"
     }
   },
   "AdminPosts": {
@@ -3863,6 +3963,7 @@
     "sentParts": "{sent} messages envoyés sur {total}",
     "openToResend": "Ouvrez l’exécution pour envoyer le reste",
     "failedJobs": "{count, plural, one {# tâche en échec} other {# tâches en échec}}",
+    "subscriptionsRepaired": "Corrigés : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# autre domaine a été bloqué} other {# autres domaines ont été bloqués}} le {day}",
     "dataRequestReasons": {
       "not_https": "l’adresse n’est pas en HTTPS",
@@ -3928,7 +4029,13 @@
         "terms_changed": "Les conditions, la politique de confidentialité ou l’information sur les cookies ont changé",
         "terms_change_cancelled": "Un changement des conditions, de la politique de confidentialité ou de l’information sur les cookies est annulé",
         "problem_replied": "Il y a une réponse à votre problème",
-        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration"
+        "setup_reminder": "Un rappel dans Telegram pour terminer votre configuration",
+        "payment_failed": "Un paiement de votre formule a échoué : changez de carte",
+        "plan_renewed": "Votre formule est renouvelée",
+        "plan_ended": "Votre formule payante est terminée",
+        "trial_ending": "Votre essai de Pro se termine dans 3 jours",
+        "trial_last_day": "Votre essai de Pro se termine aujourd’hui",
+        "plan_choice": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
       },
       "security": {
         "new_device": "Une connexion depuis un nouvel appareil",
@@ -3967,6 +4074,7 @@
         "data_request_blocked": "Une demande de données a été bloquée",
         "failed_sign_ins": "Beaucoup de connexions échouées sur un même compte",
         "roles_changed": "Un rôle de l’espace d’administration a été donné ou retiré",
+        "subscriptions_repaired": "Les abonnements ont été comparés à la passerelle de paiement",
         "email_bounces": "Les rebonds d’e-mails augmentent",
         "backup_failed": "Une sauvegarde a échoué",
         "domain_ending": "Le domaine arrive à échéance",
@@ -4083,6 +4191,22 @@
       "key_removed": "{who} a retiré une clé propre au bot",
       "secret_given": "{who} a donné une clé d’une requête de données",
       "secret_removed": "{who} a retiré une clé d’une requête de données"
+    },
+    "planChoiceLine": "Mis en pause par l’offre — bots : {bots}, sujets : {topics}, éléments fixes : {items}",
+    "openPlanChoice": "Choisir ce qui reste actif",
+    "billing": {
+      "paymentFailed": "{plan} : la passerelle de paiement réessaie, et votre formule est conservée en attendant.",
+      "renewedUntil": "{plan} est payée jusqu’au {time}.",
+      "ended": {
+        "payment_failed": "Le renouvellement n’a pas abouti après toutes les tentatives.",
+        "cancelled": "Vous avez résilié la formule, et la période payée est terminée.",
+        "refund": "Un paiement a été remboursé.",
+        "dispute": "Un paiement a été contesté.",
+        "other": "La passerelle de paiement a mis fin à l’abonnement."
+      },
+      "changeCard": "Changer de carte",
+      "openBilling": "Formule et paiements",
+      "withDiscount": "Remise {code} appliquée."
     }
   },
   "NotificationSettings": {
@@ -4411,7 +4535,7 @@
   },
   "Plans": {
     "title": "Formules",
-    "lead": "Ce que donne chaque formule. Les limites de la formule gratuite sont celles que le service applique aujourd’hui ; les formules payantes arrivent à l’ouverture des paiements.",
+    "lead": "Ce que donne chaque formule et ce qu’elle coûte. Les paiements ouvrent plus tard : d’ici là, les formules sont seulement montrées et rien ne peut être acheté.",
     "limits": {
       "label": "Limites de la formule",
       "bots": "Bots",
@@ -4422,10 +4546,34 @@
     },
     "unlimited": "Sans limite",
     "days": "{count, plural, one {# jour} other {# jours}}",
-    "soon": "Les limites de cette formule sont fixées à l’ouverture des paiements.",
+    "price": "{month} par mois ou {year} par an",
     "startFree": "Commencer gratuitement",
     "choose": "Choisir {plan}",
-    "contact": "Le contact avec l’équipe commerciale arrive avec les paiements."
+    "paid": "Merci. Votre plan commence dès que la passerelle de paiement confirme le paiement, d’ordinaire en moins d’une minute.",
+    "trial": {
+      "visitor": "Chaque compte peut essayer Pro une fois, sans carte. L’essai commence d’une pression, quand l’achat est ouvert.",
+      "closed": "Un essai de Pro de {length}, sans carte, arrivera avec l’ouverture de l’achat.",
+      "availableTitle": "Essayez Pro pendant {length}",
+      "availableLead": "Aucune carte n’est demandée. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "start": "Commencer l’essai",
+      "starting": "Démarrage…",
+      "running": "Votre essai de Pro dure jusqu’au {time}. À la fin, le compte passe au plan Free, sauf si vous vous abonnez.",
+      "used": "Vous avez déjà eu votre essai de Pro : un compte n’en a qu’un.",
+      "availableLimits": "À la fin de l’essai, le compte est ramené aux limites de l’offre Free, même s’il les dépasse aujourd’hui. Vous choisissez alors ce qui reste actif : ce que vous laissez de côté est mis en pause, jamais supprimé."
+    },
+    "contactForm": {
+      "form": "Contacter l’équipe commerciale",
+      "name": "Votre nom",
+      "email": "E-mail",
+      "message": "De quoi avez-vous besoin ?",
+      "hint": "Jusqu’à {max} caractères. Le texte sert seulement à vous répondre, puis il est supprimé.",
+      "send": "Envoyer",
+      "sending": "Envoi…",
+      "sent": "Merci. Nous écrirons à l’adresse e-mail indiquée.",
+      "nameError": "Un nom de 1 à {max} caractères.",
+      "emailError": "Une adresse e-mail, comme nom@exemple.org.",
+      "messageError": "Un message de 1 à {max} caractères."
+    }
   },
   "Checkout": {
     "title": "Paiement",
@@ -4434,7 +4582,85 @@
     "later": "Les paiements ne sont pas encore ouverts ; ils arriveront plus tard. Rien n’est facturé et aucune carte n’est demandée.",
     "free": "La formule gratuite ne demande aucun paiement : vous pouvez commencer avec dès maintenant.",
     "seePlans": "Voir les formules",
-    "startFree": "Commencer gratuitement"
+    "startFree": "Commencer gratuitement",
+    "period": "Payer pour",
+    "month": "Un mois, {price}",
+    "year": "Un an, {price}",
+    "gatewayPage": "Vous payez sur la page de notre passerelle de paiement, qui prend la carte et la taxe ; nous ne voyons jamais votre carte. Sa page est dans la langue de votre navigateur quand elle l’a (elle n’a pas l’ukrainien).",
+    "pay": "Aller au paiement",
+    "paying": "Ouverture du paiement…",
+    "signInFirst": "Connectez-vous pour payer le plan.",
+    "signIn": "Se connecter",
+    "unpaidTitle": "Où aucun paiement n’est accepté",
+    "unpaidLead": "La passerelle de paiement n’accepte aucun paiement de ces pays et régions :",
+    "regions": {
+      "AN": "Antilles néerlandaises",
+      "UA-43": "Crimée (une région de l’Ukraine)",
+      "UA-14": "Oblast de Donetsk (Ukraine)",
+      "UA-09": "Oblast de Louhansk (Ukraine)",
+      "UA-65": "Oblast de Kherson (Ukraine)",
+      "UA-23": "Oblast de Zaporijjia (Ukraine)"
+    },
+    "promoTitle": "Code promo",
+    "promoHint": "Vous avez un code promo ? Saisissez-le ici : la page de paiement ne peut pas le prendre.",
+    "promoLabel": "Votre code",
+    "promoApply": "Appliquer",
+    "promoApplying": "Vérification…",
+    "promoRemove": "Retirer le code",
+    "promoFirst": "Premier paiement : {pay} au lieu de {price}.",
+    "promoPayments": "Les {count} premiers paiements coûtent {pay} chacun au lieu de {price}.",
+    "promoForever": "Chaque paiement coûte {pay} au lieu de {price}.",
+    "promoThen": "Ensuite, {price}.",
+    "promoCut": "La passerelle de paiement ne prend aucun paiement inférieur à {lowest} : la remise s’arrête à ce prix."
+  },
+  "Billing": {
+    "title": "Formule et paiements",
+    "plan": {
+      "title": "Votre formule",
+      "lead": "D’où vient votre formule et combien elle coûte.",
+      "current": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "test": "C’est un abonnement de test : aucun argent réel n’est prélevé.",
+      "nextPayment": "Prochain paiement : {price}, à la fin de la période payée{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "À la fin de la période payée{known, select, yes { ({when})} other {}}, votre formule passe à {plan} : {price} {period, select, month {par mois} year {par an} other {}}. Ce sera votre prochain paiement.",
+      "pastDue": "Le dernier paiement n’a pas abouti. La passerelle de paiement réessaie, et votre formule est conservée en attendant. Ouvrez la page de la passerelle ci-dessous pour remplacer la carte.",
+      "ending": "Vous avez résilié cette formule. Elle reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}}, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
+      "free": "Vous avez la formule Free. Elle ne demande aucun paiement.",
+      "notSubscription": "Votre formule {plan} ne vient pas d’un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "given": "Un administrateur vous a donné la formule {plan}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "trial": "Votre formule {plan} est un essai qui dure jusqu’au {when}. Ce n’est pas un abonnement : il n’y a donc rien à payer ni à résilier ici.",
+      "seePlans": "Voir les formules",
+      "buyingClosed": "Les paiements ne sont pas encore ouverts pour votre compte.",
+      "chooseWhatStays": "Votre offre est devenue plus petite : choisissez ce qui reste actif"
+    },
+    "change": {
+      "title": "Changer de formule",
+      "lead": "Avant tout prélèvement, cette page dit ce qui est prélevé maintenant et ce qui le sera à partir de la période suivante.",
+      "choose": "Passer à",
+      "option": "{plan} : {price} {period, select, month {par mois} year {par an} other {}}",
+      "biggerTerms": "Elle commence tout de suite. Maintenant, la passerelle de paiement prélève la différence pour les jours restants de la période payée, jamais plus de {price}. Ensuite {price} {period, select, month {par mois} year {par an} other {}} à chaque paiement, à partir de la fin de la période payée{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Rien n’est prélevé maintenant. Votre formule {current} reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; ensuite, {price} {period, select, month {par mois} year {par an} other {}}. D’ici là, vous pouvez annuler le changement.",
+      "waiting": "Votre formule reste valable jusqu’à la fin de la période payée{known, select, yes { ({when})} other {}} ; elle deviendra ensuite {plan} : {price} {period, select, month {par mois} year {par an} other {}}.",
+      "takeBack": "Annuler le changement",
+      "working": "Un instant…",
+      "submit": "Changer de formule",
+      "none": "Il n’y a pas d’autre formule vers laquelle passer.",
+      "notNow": "La formule ne peut pas être changée tant qu’elle se termine ou qu’un paiement est de nouveau tenté."
+    },
+    "cancel": {
+      "title": "Résilier la formule",
+      "lead": "Votre formule reste valable jusqu’à la fin de la période payée, puis le compte passe à la formule Free. Il faut confirmer deux fois.",
+      "ask": "Résilier ma formule",
+      "question": "Résilier la formule {plan} ? Elle se termine à la fin de la période payée{known, select, yes { ({when})} other {}} : d’ici là, tout fonctionne comme maintenant, puis le compte passe à la formule Free. Plus rien n’est prélevé.",
+      "confirm": "Oui, résilier la formule",
+      "cancelling": "Résiliation…",
+      "keep": "Garder ma formule"
+    },
+    "customerPage": {
+      "title": "Carte et factures",
+      "lead": "Votre carte et vos factures sont gardées par la passerelle de paiement, pas par nous. Sur sa page, vous remplacez la carte et téléchargez les factures.",
+      "open": "Ouvrir la page de la passerelle",
+      "opening": "Ouverture…"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Domaines appelés",
@@ -4943,7 +5169,7 @@
     },
     "plans": {
       "title": "Limites des formules",
-      "lead": "Ce qu’une formule donne à ses utilisateurs, des nombres entiers à partir de 0. Une modification vaut aussitôt pour chaque utilisateur de la formule ; une limite relevée pour un utilisateur n’abaisse jamais ce que donne la formule. Les formules elles-mêmes et leurs prix sont fixés avec les paiements.",
+      "lead": "Ce qu’une formule donne à ses utilisateurs, des nombres entiers à partir de 0. Une modification vaut aussitôt pour chaque utilisateur de la formule ; une limite relevée pour un utilisateur n’abaisse jamais ce que donne la formule. Les noms, l’ordre et les prix des formules sont sur la page « Formules ».",
       "plan": "Formule {name}",
       "save": "Enregistrer les limites de {name}",
       "working": "Enregistrement…",
@@ -5987,6 +6213,26 @@
         "text": "Créer des préréglages de limites pour les utilisateurs",
         "words": "plans quotas augmenter lot"
       },
+      "admin-plans": {
+        "name": "Formules",
+        "text": "Noms, ordre, visibilité, prix et limites des formules",
+        "words": "formules prix tarifs abonnement mensuel annuel limites visibilité ordre gratuit plus pro"
+      },
+      "admin-buying": {
+        "name": "Achat",
+        "text": "L’interrupteur de l’achat : fermé, ouvert à une étiquette ou à tous",
+        "words": "achat paiement payer interrupteur ouvert fermé étiquette passerelle vente abonnements"
+      },
+      "admin-test-payments": {
+        "name": "Paiements de test",
+        "text": "Plans achetés et terminés dans la boutique de test de la passerelle, sans argent réel",
+        "words": "paiements test bac à sable passerelle carte renouvellement remboursement litige essai abonnement"
+      },
+      "admin-promo-codes": {
+        "name": "Codes promo",
+        "text": "Créer des remises et des mois gratuits pour le paiement, et les désactiver",
+        "words": "codes promo coupons remise pourcentage mois gratuits paiement bon"
+      },
       "admin-notices": {
         "name": "Avis",
         "text": "Envoyer un avis à tous les utilisateurs",
@@ -6121,6 +6367,11 @@
         "name": "Notifications",
         "text": "Choisir ce que le service vous signale",
         "words": "alertes email cloche messages"
+      },
+      "cabinet-settings-billing": {
+        "name": "Formule et paiements",
+        "text": "Votre formule, le prochain paiement, son changement et sa résiliation",
+        "words": "facturation abonnement paiement facture carte résilier billing subscription invoice"
       },
       "cabinet-bots-library": {
         "name": "Bibliothèque de bots",
@@ -6261,7 +6512,430 @@
         "name": "Brouillon",
         "text": "Réglages modifiés mais pas encore publiés",
         "words": "modifications non publiées publier abandonner"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "Ce qui reste actif",
+        "text": "Choisissez les bots, sujets et invités qui restent actifs quand votre offre est plus petite",
+        "words": "offre plus petite essai terminé pause limites rétrograder garder"
+      },
+      "admin-billing": {
+        "name": "Facturation",
+        "text": "Les abonnements et les paiements des utilisateurs, avec les totaux du mode réel",
+        "words": "facturation abonnements paiements totaux revenu payants renouvellement échoué remboursement litige remise code promo passerelle comparer réel test"
       }
     }
+  },
+  "AdminPlans": {
+    "orderNote": "Le site montre les formules dans cet ordre. Une formule masquée n’y apparaît pas ; les utilisateurs qui l’ont la gardent.",
+    "paidLead": "Une formule payante : le prix d’un mois et d’une année.",
+    "freeLead": "La formule gratuite : elle n’a pas de prix.",
+    "place": "Place {position}",
+    "shown": "Affichée sur le site",
+    "hidden": "Masquée sur le site",
+    "up": "Monter",
+    "down": "Descendre",
+    "moveUp": "Monter « {name} »",
+    "moveDown": "Descendre « {name} »",
+    "noPrice": "La formule gratuite n’a pas de prix à fixer.",
+    "details": {
+      "form": "Nom et visibilité de {name}",
+      "name": "Nom",
+      "visible": "Afficher cette formule sur le site",
+      "save": "Enregistrer le nom et la visibilité",
+      "working": "Enregistrement…",
+      "saved": "Enregistré. {name} est modifiée.",
+      "nameError": "Un nom de 1 à {max} caractères."
+    },
+    "prices": {
+      "form": "Prix de {name}",
+      "title": "Prix",
+      "lead": "En dollars américains, taxe comprise. Un nouveau prix ne vaut que pour les abonnements qui commencent à partir de maintenant ; les abonnements existants gardent le leur. Prévenez les utilisateurs 30 jours avant un changement.",
+      "now": "Actuellement : {month} par mois, {year} par an, fixé {since}.",
+      "atGateway": "Connu de la passerelle de paiement.",
+      "notAtGateway": "Pas encore connu de la passerelle de paiement.",
+      "month": "Un mois, $",
+      "year": "Un an, $",
+      "half": "La moitié de douze mois",
+      "save": "Enregistrer les prix",
+      "working": "Enregistrement…",
+      "saved": "Enregistré. Les nouveaux abonnements de {name} paient ces prix.",
+      "error": "Un montant en dollars de 1 à {max}."
+    },
+    "customLead": "La formule convenue avec chaque client : elle n’a pas de prix, et sa carte, avec le formulaire de contact, n’est sur le site que tant que vous l’affichez.",
+    "customNoPrice": "La formule « Contacter l’équipe commerciale » n’a pas de prix : elle est convenue avec chaque client et donnée depuis la page du client.",
+    "requests": {
+      "title": "Demandes de l’équipe commerciale",
+      "lead": "Ce que les visiteurs ont écrit dans le formulaire, les plus anciennes d’abord. Répondez par e-mail, donnez la formule au client sur sa page, puis supprimez la demande : rien n’est gardé plus longtemps que nécessaire.",
+      "none": "Aucune demande n’attend de réponse.",
+      "delete": "Supprimer",
+      "deleteFor": "Supprimer la demande de {name}"
+    }
+  },
+  "AdminBuying": {
+    "title": "L’interrupteur de l’achat",
+    "trial": {
+      "title": "L’essai de Pro",
+      "lead": "Le nombre de jours que dure l’essai, de {min} à {max}. Il vaut pour les essais qui commencent après l’enregistrement ; un essai en cours garde sa fin.",
+      "days": "Jours",
+      "daysError": "Un nombre entier de jours de {min} à {max}.",
+      "neverChanged": "Pas encore défini : un essai dure {days, plural, one {# jour} other {# jours}}.",
+      "changed": "Un essai dure {days, plural, one {# jour} other {# jours}}. Défini par {who} le {when}.",
+      "someone": "quelqu’un",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "lead": "Ouvrez d’abord l’achat pour une étiquette (le propriétaire et le vérificateur de la passerelle de paiement), puis à tous.",
+    "now": {
+      "closed": "L’achat est fermé en ce moment.",
+      "tagged": "L’achat est ouvert en ce moment aux personnes qui ont l’étiquette {tag}.",
+      "everyone": "L’achat est ouvert à tous en ce moment."
+    },
+    "noTagLeft": "(l’étiquette a été supprimée : personne ne peut acheter)",
+    "positions": {
+      "closed": {
+        "name": "Fermé",
+        "text": "Les prix sont affichés ; personne ne peut payer."
+      },
+      "tagged": {
+        "name": "Ouvert à une étiquette",
+        "text": "Seules les personnes qui ont l’étiquette choisie peuvent payer."
+      },
+      "everyone": {
+        "name": "Ouvert à tous",
+        "text": "Toute personne connectée peut payer."
+      }
+    },
+    "tag": "Étiquette",
+    "noTags": "Il n’y a pas encore d’étiquette : créez-en une d’abord sur la page des étiquettes des utilisateurs.",
+    "neverChanged": "Personne ne l’a encore changé : l’achat est fermé.",
+    "changed": "Changé par {who} le {when}.",
+    "someone": "un administrateur dont le compte n’existe plus",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "noLiveStore": "Aucune boutique réelle de la passerelle n’est configurée : les achats restent fermés, quoi que dise l’interrupteur."
+  },
+  "AdminTestPayments": {
+    "testMode": "Mode test : aucun argent réel n’est pris et aucune carte n’est débitée.",
+    "cards": "Sur la page de la boutique de test, saisissez une carte de test : {succeeds} est payée, {declined} est refusée, {noFunds} n’a pas de fonds. N’importe quelle date future et n’importe quel CVC.",
+    "returned": "Vous êtes de retour de la boutique de test. Le plan commence dès que la boutique signale le paiement.",
+    "refresh": "Relire",
+    "noStore": "Aucune boutique de test n’est configurée : rien ne peut être acheté ici.",
+    "planTitle": "Votre plan",
+    "planLead": "Un plan de test vaut pour votre compte seul, selon la même règle que le plan d’un utilisateur.",
+    "planNow": "Votre plan maintenant : {plan}",
+    "planAfter": "À la fin du test, vous revenez à : {plan}",
+    "lowerAfter": "Plus bas là qu’à présent : {limits}. La fin d’un test ne met rien des vôtres en pause.",
+    "end": "Terminer le test maintenant",
+    "working": "En cours…",
+    "buyTitle": "Acheter un plan de test",
+    "buyLead": "Les mêmes plans et prix que pour un utilisateur, et les produits quotidiens de la boutique de test, qui se renouvellent en un jour.",
+    "offer": {
+      "month": "{plan}, mensuel",
+      "year": "{plan}, annuel",
+      "daily": "{plan}, quotidien (boutique de test seulement)",
+      "dailyAfterTrial": "{plan}, quotidien après un jour d’essai (boutique de test seulement)"
+    },
+    "price": {
+      "month": "{price} par mois",
+      "year": "{price} par an",
+      "day": "{price} par jour",
+      "dayAfterTrial": "{price} par jour, après {days, plural, one {# jour} other {# jours}} d’essai"
+    },
+    "lower": "Plus bas que votre plan actuel : {limits}",
+    "buy": "Acheter : {offer}",
+    "subscriptionTitle": "Votre abonnement de test",
+    "subscriptionLead": "Changez-le, résiliez-le à la fin de sa période ou envoyez ce qu’une carte de test ne peut pas produire.",
+    "field": {
+      "plan": "Plan",
+      "state": "État",
+      "periodEnd": "Payé jusqu’au",
+      "next": "Ensuite"
+    },
+    "state": {
+      "active": "Actif",
+      "pastDue": "Un renouvellement a échoué ; nouvel essai",
+      "ending": "Se termine à la fin de la période",
+      "ended": "Terminé"
+    },
+    "unknown": "non indiqué",
+    "sendTitle": "Envoyer ce qu’une carte de test ne peut pas produire",
+    "send": {
+      "renewal": "Un renouvellement",
+      "failed": "Un renouvellement échoué",
+      "triesEnded": "La fin des essais",
+      "refund": "Un remboursement",
+      "dispute": "Un litige"
+    },
+    "trialTitle": "Essai de test",
+    "trialLead": "Un essai de Pro pour votre compte, quoi que dise l’interrupteur ; il n’épuise rien et n’est annoncé à personne.",
+    "startTrial": "Commencer un essai de test",
+    "trialRunning": "Un essai de test dure jusqu’au {when}.",
+    "eventsTitle": "Événements de vos abonnements de test",
+    "eventsLead": "Ce que la boutique de test a envoyé et ce que le service en a fait, les plus récents d’abord ; rien de personnel n’est montré.",
+    "noEvents": "Aucun événement pour l’instant.",
+    "eventKind": "lu comme : {kind}",
+    "madeHere": "créé ici",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "appliqué",
+      "older": "plus ancien que ce qui était connu",
+      "no-buyer": "aucun acheteur connu",
+      "nothing": "rien à faire",
+      "waiting": "pas encore traité"
+    },
+    "payload": "Ce que la boutique a envoyé",
+    "plans": {
+      "free": "Gratuit",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Sur mesure"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Sujets par bot",
+      "runsPer24Hours": "Exécutions en 24 heures",
+      "fixedItemsPerBot": "Éléments fixes par bot",
+      "retentionDays": "Conservation, jours",
+      "dataRequestTestsPerDay": "Tests de requêtes de données en 24 heures",
+      "sentenceLength": "Phrase la plus longue d’un bot",
+      "guestsPerBot": "Personnes avec qui un bot est partagé"
+    }
+  },
+  "AdminBilling": {
+    "title": "Facturation des utilisateurs",
+    "lead": "Les abonnements et les paiements des utilisateurs, pour les aider. Lecture seule : le service ne garde aucune carte, et aucune clé de la passerelle n’est affichée.",
+    "modeLabel": "Mode des paiements",
+    "modes": {
+      "live": "Réel",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Paiements réels : de l’argent réel, encaissé par la passerelle de paiement.",
+      "test": "Paiements de test : les essais d’un admin en mode test de la passerelle, sans argent réel, comptés nulle part."
+    },
+    "stateLabel": "État",
+    "anyState": "Tout état",
+    "search": "Rechercher",
+    "searching": "Recherche…",
+    "none": "Aucun abonnement ne correspond.",
+    "table": "Abonnements, {mode}",
+    "more": "Afficher les plus anciens",
+    "loading": "Chargement…",
+    "open": "Ouvrir",
+    "opening": "Ouverture…",
+    "erased": "Compte effacé",
+    "columns": {
+      "user": "Utilisateur",
+      "plan": "Formule",
+      "state": "État",
+      "startedAt": "Début",
+      "mode": "Mode",
+      "gateway": "Chez la passerelle",
+      "open": "Détails",
+      "nextPayment": "Prochain paiement",
+      "waiting": "Formule plus petite qui attend"
+    },
+    "periods": {
+      "month": "mois",
+      "year": "an"
+    },
+    "next": "Puis {plan} ({period})",
+    "states": {
+      "active": "Actif",
+      "pastDue": "Renouvellement échoué, nouvel essai en cours",
+      "ending": "Résilié, valable jusqu’à la fin de la période",
+      "ended": "Terminé"
+    },
+    "endReasons": {
+      "gateway": "Terminé par la passerelle",
+      "refund": "Remboursé",
+      "dispute": "Contesté",
+      "deletion": "Compte supprimé",
+      "duplicate": "Un second paiement pour le compte"
+    },
+    "user": {
+      "lead": "Formule actuelle : {plan}. Le réel et le test sont séparés.",
+      "noSubscriptions": "Aucun abonnement dans ce mode.",
+      "subscriptions": "Abonnements, {mode}",
+      "events": "Événements de la passerelle, {mode}"
+    },
+    "event": {
+      "at": "Heure",
+      "kind": "Événement",
+      "gatewayKind": "Nom chez la passerelle",
+      "outcome": "Ce qu’il est devenu",
+      "subscription": "Abonnement",
+      "waits": "Attend la tâche",
+      "kinds": {
+        "paid": "Paiement encaissé",
+        "paymentFailed": "Paiement échoué",
+        "cancelled": "Résilié",
+        "ended": "Terminé",
+        "refunded": "Remboursé",
+        "disputed": "Contesté",
+        "updated": "Modifié",
+        "other": "Autre"
+      },
+      "outcomes": {
+        "applied": "Appliqué",
+        "older": "Plus ancien que ce qui est connu, écarté",
+        "no-buyer": "Aucun acheteur connu",
+        "nothing": "Rien à faire"
+      }
+    },
+    "gatewayNote": "Une facture et un remboursement se font à la passerelle, pas ici.",
+    "tabsLabel": "Quoi lister",
+    "tabs": {
+      "subscriptions": "Abonnements",
+      "payments": "Paiements"
+    },
+    "backToUser": "Retour à l’utilisateur",
+    "userLabel": "Utilisateur",
+    "userHint": "L’identifiant de l’utilisateur, ou au moins {min} lettres de son e-mail.",
+    "userError": "Écrivez l’identifiant de l’utilisateur, ou au moins {min} lettres de son e-mail.",
+    "periodLabel": "Période",
+    "anyPeriod": "Toute période",
+    "planLabel": "Formule",
+    "planHint": "L’identifiant de la formule, par exemple plus.",
+    "unknownAmount": "Inconnu",
+    "endsOn": "Se termine le {day}",
+    "totals": {
+      "title": "Totaux du mode réel",
+      "lead": "Paiements réels seulement : un paiement de test, une formule donnée par un admin et un essai ne comptent nulle part.",
+      "payingUsers": {
+        "name": "Utilisateurs qui paient",
+        "counts": "Utilisateurs qui ont une formule par un abonnement réel, y compris celui qui se termine, puisqu’il est payé jusqu’à la fin de sa période."
+      },
+      "monthlyIncome": {
+        "name": "Revenu attendu d’un mois",
+        "counts": "Le prix retenu de chaque abonnement réel qui va se renouveler, un annuel au douzième, sans ceux qui se terminent."
+      },
+      "failedOpen": {
+        "name": "Paiements échoués encore ouverts",
+        "counts": "Renouvellements réels qui ont échoué et que la passerelle réessaie."
+      }
+    },
+    "payments": {
+      "at": "Heure",
+      "reason": "Pour quoi",
+      "result": "Résultat",
+      "amount": "Montant prélevé",
+      "reasons": {
+        "first": "Premier paiement",
+        "renewal": "Renouvellement",
+        "difference": "Différence d’une formule plus grande"
+      },
+      "results": {
+        "paid": "Payé",
+        "failed": "Échoué",
+        "refunded": "Remboursé",
+        "disputed": "Contesté"
+      },
+      "resultLabel": "Résultat",
+      "anyResult": "Tout résultat",
+      "fromLabel": "Du jour",
+      "toLabel": "Au jour",
+      "none": "Aucun paiement ne correspond.",
+      "table": "Paiements, {mode}",
+      "atTheGateway": "Le montant est celui que la passerelle dit avoir prélevé. Quand un événement ne le dit pas, la liste indique qu’il est inconnu."
+    },
+    "discount": {
+      "percent": "Remise {code} : −{value} %",
+      "amount": "Remise {code} : −{value}",
+      "freeMonths": "Remise {code} : {value, plural, one {# mois offert} other {# mois offerts}}",
+      "left": "{count, plural, one {pour # paiement de plus} other {pour # paiements de plus}}"
+    },
+    "comparison": {
+      "title": "Comparer avec la passerelle",
+      "lead": "Lit maintenant les abonnements de cet utilisateur auprès de la passerelle de paiement, comme la comparaison quotidienne, et met le service dans l’état de la passerelle. Ce que la passerelle ne renseigne pas reste comme il était.",
+      "run": "Comparer maintenant",
+      "running": "Comparaison…",
+      "report": "Lus : {checked} · mis à l’état de la passerelle : {repaired} · connus du service seul : {serviceOnly} · connus de la passerelle seule : {gatewayOnly} · sans réponse : {unreached}"
+    }
+  },
+  "AdminPromoCodes": {
+    "title": "Codes promo",
+    "lead": "Un code donne un pourcentage de remise, un montant de remise ou des mois gratuits, sur le premier paiement, un nombre de paiements ou chacun. L’acheteur le saisit sur la page de paiement ; le service garde les codes, compte chaque utilisation quand son paiement est confirmé et laisse un utilisateur employer un code une seule fois.",
+    "lowest": "La passerelle de paiement ne prend aucun paiement inférieur à {lowest} : un code qui ferait descendre un paiement plus bas est coupé à ce prix, et l’acheteur connaît le prix avant de payer. Une remise ne change jamais une fois créée ; pour arrêter un code, désactivez-le.",
+    "newTitle": "Créer un code",
+    "code": "Code",
+    "codeHint": "Lettres, chiffres, trait d’union et tiret bas ; la casse ne compte pas.",
+    "kind": "Il donne",
+    "kinds": {
+      "percent": "Un pourcentage de remise",
+      "amount": "Un montant de remise",
+      "months": "Des mois gratuits"
+    },
+    "valuePercent": "Pourcentage de remise (de 1 à 100)",
+    "valueAmount": "Montant de la remise, en dollars américains",
+    "valueMonths": "Mois gratuits (de 1 à {most})",
+    "span": "Il s’applique à",
+    "spans": {
+      "first": "Le premier paiement",
+      "payments": "Un nombre de paiements",
+      "forever": "Chaque paiement"
+    },
+    "monthsSpan": "Les premiers paiements, autant que de mois (plan annuel : cette part de sa première année)",
+    "payments": "Nombre de paiements (2 ou plus)",
+    "expires": "Fin le (vide : sans fin)",
+    "maxUses": "Nombre d’utilisations (vide : sans limite)",
+    "note": "Note pour les admins (facultatif)",
+    "create": "Créer le code",
+    "creating": "Création…",
+    "exists": "Un code de ce nom existe déjà.",
+    "listTitle": "Les codes",
+    "empty": "Il n’y a pas encore de code promo.",
+    "rules": {
+      "percent": "−{value} %",
+      "amount": "−{value}",
+      "months": "{value} mois gratuits"
+    },
+    "appliesTo": {
+      "first": "le premier paiement",
+      "payments": "les {count} premiers paiements",
+      "forever": "chaque paiement",
+      "months": "les {count} premiers mois (plan annuel : cette part de la première année)"
+    },
+    "states": {
+      "active": "Actif",
+      "disabled": "Désactivé",
+      "expired": "Expiré",
+      "used_up": "Épuisé"
+    },
+    "uses": "Utilisé {uses} sur {max}",
+    "usesNoLimit": "Utilisé {uses}, sans limite",
+    "held": "{count} retenus par des paiements non terminés",
+    "endsOn": "Fin {when}",
+    "noEnd": "Sans fin",
+    "madeBy": "Créé par {who} le {when}",
+    "switchOff": "Désactiver",
+    "switchOn": "Activer",
+    "working": "Enregistrement…",
+    "testNote": "Les comptes incluent les paiements de test de la passerelle de paiement.",
+    "zone": "Les heures sont dans votre fuseau horaire : {zone}.",
+    "timeError": "Saisissez une date et une heure.",
+    "amountError": "Saisissez un montant en dollars, par exemple 2.50.",
+    "freeMonthsNote": "Un mois gratuit coûte {lowest} pour l’instant : la passerelle de paiement ne prend aucun paiement inférieur, donc les mois gratuits sont coupés à ce prix tant qu’un paiement de test ne montre pas qu’elle en prend un gratuit."
+  },
+  "PlanChoice": {
+    "title": "Ce qui reste actif",
+    "back": "Retour aux paramètres",
+    "lead": "Votre offre est devenue plus petite. Tant que vous n’avez pas choisi, nous gardons actifs votre bot le plus ancien et ses premiers sujets, et nous mettons le reste en pause. Rien n’est supprimé : ce qui est en pause revient quand votre offre le permet.",
+    "none": "Votre offre n’a rien mis en pause.",
+    "bots": "Bots",
+    "topics": "Sujets",
+    "guests": "Invités qui gardent l’accès",
+    "keepBot": "Garder ce bot actif",
+    "fixedItem": "Élément fixe : {label}",
+    "counter": "{used} sur {limit}",
+    "counterUnlimited": "{used}, sans limite",
+    "state": {
+      "active": "Actif",
+      "resting": "Mis en pause par votre offre : il revient quand l’offre le permet",
+      "paused": "Mis en pause par vous : il reste en pause"
+    },
+    "save": "Enregistrer le choix",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré. Ce que vous avez laissé de côté est en pause et revient quand votre offre le permet."
   }
 }

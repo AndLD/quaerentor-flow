@@ -16,6 +16,7 @@ import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
 import { AdminDefaultsModule } from '@quaerentor/modules/admin-defaults'
+import { BILLING_SETTINGS, BillingModule, PAYMENT_GATEWAY, TEST_PAYMENT_GATEWAY } from '@quaerentor/modules/billing'
 import { AdminLegalModule } from '@quaerentor/modules/admin-legal'
 import { AdminOperationsModule } from '@quaerentor/modules/admin-operations'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
@@ -77,6 +78,7 @@ import type { ApiServices } from './services.js'
     AdminBotsModule,
     AdminDashboardModule,
     AdminDefaultsModule,
+    BillingModule,
     AdminLegalModule,
     AdminOperationsModule,
     BotsModule,
@@ -124,7 +126,8 @@ export class AppModule {
       emails,
       siteUrl,
       emailEventsSecret,
-      emailEventsTopic
+      emailEventsTopic,
+      gateways
     } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
@@ -149,7 +152,17 @@ export class AppModule {
       { provide: EMAIL_SENDER, useValue: emails },
       { provide: EMAIL_SITE_URL, useValue: siteUrl },
       { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret },
-      { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic }
+      { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic },
+      { provide: PAYMENT_GATEWAY, useValue: gateways.live },
+      { provide: TEST_PAYMENT_GATEWAY, useValue: gateways.test },
+      // The buyer comes back to the plans page, which says that the plan follows once the gateway tells the payment; an admin to the page of test payments
+      {
+        provide: BILLING_SETTINGS,
+        useValue: {
+          returnUrl: `${siteUrl}/plans?checkout=done`,
+          testReturnUrl: `${siteUrl}/admin/test-payments?checkout=done`
+        }
+      }
     ]
     return {
       module: AppModule,

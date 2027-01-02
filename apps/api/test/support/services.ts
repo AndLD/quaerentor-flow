@@ -3,6 +3,7 @@ import { createFileStorage, createIdentity, DEFAULT_SIGN_UP_LIMITS } from '@quae
 import { createDatabase } from '@quaerentor/modules/database'
 import { AddressLimit, PROXIES_IN_FRONT } from '@quaerentor/modules/http'
 import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
+import { NoPaymentGateway } from '@quaerentor/modules/billing'
 import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
@@ -34,5 +35,6 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   queue: new InMemoryJobQueue(),
   samples: new InMemoryResourceSamples(),
   runSettings: { pauseAfterFailures: 3 },
+  gateways: { live: new NoPaymentGateway(), test: new NoPaymentGateway() },
   ...overrides
 })

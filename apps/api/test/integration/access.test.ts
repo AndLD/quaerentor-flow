@@ -107,11 +107,13 @@ describe("the API's roles and permissions", () => {
       const body = route.method === 'get' || route.method === 'delete' ? undefined : {}
       const visitor = await call(null, route.method, path, body)
       const user = await call(BOB, route.method, path, body)
+      // The page of test payments is not there for anyone without its permission (17.15): not found, not refused
+      const hidden = route.path.startsWith('/admin/billing/test')
       expect([route.operationId, visitor.status, user.status, code(user)]).toEqual([
         route.operationId,
         401,
-        403,
-        'permission_missing'
+        hidden ? 404 : 403,
+        hidden ? 'not_found' : 'permission_missing'
       ])
     }
   })

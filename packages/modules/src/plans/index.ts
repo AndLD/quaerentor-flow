@@ -12,13 +12,16 @@ export {
   type BotShapeLimit,
   DEFAULT_PLAN,
   isLimitValue,
+  isPricedPlan,
+  isPaidPlan,
   LIMIT,
   type LimitName,
   type LimitOverride,
   type Limits,
   PLAN,
   PLANS,
-  type PlanId
+  type PlanId,
+  planOf
 } from './domain/plan.js'
 export { rollingWindowStart, type Usage } from './domain/usage.js'
 export { atMost, exceeds, larger, leftOf, reached } from './domain/limit.js'

@@ -1,5 +1,6 @@
 import { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { publicPricesSchema } from './prices.js'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
 
@@ -44,10 +45,12 @@ export const usageSchema = z.strictObject({
 
 export type Usage = z.infer<typeof usageSchema>
 
-/** A plan as the pages of the website show it: its id and the limits it gives (task 14.7). */
+/** A plan as the pages of the website show it: its id and name, the limits it gives (task 14.7) and the prices of its periods (task 17.2). */
 export const planSchema = z.strictObject({
   id: z.string(),
-  limits: limitsSchema
+  name: z.string(),
+  limits: limitsSchema,
+  prices: publicPricesSchema
 })
 
 export type Plan = z.infer<typeof planSchema>

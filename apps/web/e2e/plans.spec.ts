@@ -2,17 +2,16 @@ import { expect, test } from '@playwright/test'
 import type { Language } from './support/account'
 import { noOverflow } from './support/bots'
 
-// The stub pages of the plans and the checkout (task 14.7): the plans with the limits the code defines for them, and a checkout that says
-// that payments come later. Phase 17's billing replaces both.
+// The stub pages of the plans and the checkout (task 14.7): the plans with their limits and, since 17.2, their prices, and a checkout that says
+// that payments come later. The payments of phase 17 replace the checkout.
 
 const TEXT = {
   uk: {
     plans: 'Плани',
     checkout: 'Оформлення',
-    names: ['Безкоштовний', 'Плюс', 'Про', 'Зв’язатися з відділом продажів'],
+    names: ['Безкоштовний', 'Плюс', 'Про'],
     limits: { Боти: '1', 'Теми бота': '2', 'Запуски за 24 години': '2', 'Постійні матеріали бота': '0' },
     retention: ['Скільки днів зберігається допис', '14 днів'],
-    soon: 'Ліміти цього плану буде встановлено, коли відкриються платежі.',
     choose: 'Обрати: Плюс',
     chosen: 'Ви обрали план «Плюс».',
     none: 'План ще не обрано.',
@@ -24,10 +23,9 @@ const TEXT = {
   en: {
     plans: 'Plans',
     checkout: 'Checkout',
-    names: ['Free', 'Plus', 'Pro', 'Contact sales'],
+    names: ['Free', 'Plus', 'Pro'],
     limits: { Bots: '1', 'Topics of a bot': '2', 'Runs in 24 hours': '2', 'Fixed items of a bot': '0' },
     retention: ['Days a post is kept', '14 days'],
-    soon: 'The limits of this plan are set when payments open.',
     choose: 'Choose Plus',
     chosen: 'You chose the plan Plus.',
     none: 'No plan is chosen yet.',
@@ -42,7 +40,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]
 
   test.describe(`the plans and the checkout in ${language}`, () => {
-    test('the plans page shows the plans, the limits of the free one and no limits for the ones to come', async ({
+    test('the plans page shows the plans with the limits of the free one and the prices of the paid ones', async ({
       page
     }) => {
       await page.goto(`/${language}/plans`)
@@ -57,7 +55,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         free.locator('dt', { hasText: text.retention[0] }).locator('xpath=following-sibling::dd[1]')
       ).toHaveText(text.retention[1])
       await expect(free.getByRole('link', { name: text.startFree })).toHaveAttribute('href', `/${language}/sign-up`)
-      await expect(page.getByText(text.soon)).toHaveCount(2)
+      // The paid plans show their prices (an admin may change them: the spec of the admin area puts them back), the free one shows none
+      await expect(page.getByTestId('plan-price')).toHaveCount(2)
+      await expect(free.getByTestId('plan-price')).toHaveCount(0)
       await noOverflow(page)
     })
 

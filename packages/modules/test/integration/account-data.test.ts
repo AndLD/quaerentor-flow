@@ -1186,7 +1186,8 @@ describe('the data of an account', () => {
           cipher
         },
         { now: () => at },
-        { warn: (message) => void warnings.push(message) }
+        { warn: (message) => void warnings.push(message) },
+        { endForDeletion: () => Promise.resolve() }
       )
       const user = await new PrismaUserRepository(database).change(ANN, {})
 

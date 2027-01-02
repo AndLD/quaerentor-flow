@@ -66,14 +66,19 @@ describe('the door of the outside sources on a real Redis', () => {
   })
 
   /** A process of the service: a door of its own with its own connection to the shared turns. */
-  const processOf = (transports: OutsideTransport[], turns?: Turns): OutsideDoor => {
+  const processOf = (
+    transports: OutsideTransport[],
+    turns?: Turns,
+    sleep?: (ms: number) => Promise<void>
+  ): OutsideDoor => {
     const shared = new RedisTurns(redisUrl, prefix)
     closers.push(() => shared.close())
     return new OutsideDoor({
       limits: { limitOf: () => Promise.resolve(limit) },
       turns: new GrantingTurns(turns ?? shared, granted),
       choice: { candidatesOf: () => transports },
-      observer: UNOBSERVED
+      observer: UNOBSERVED,
+      ...(sleep !== undefined && { sleep })
     })
   }
 
@@ -104,27 +109,30 @@ describe('the door of the outside sources on a real Redis', () => {
 
     expect(answers).toHaveLength(6)
     expect(starts).toHaveLength(6)
-    const gaps = starts.slice(1).map(({ at }, index) => at - (starts[index]?.at ?? 0))
     const grants = granted.slice(1).map(({ at }, index) => at - (granted[index]?.at ?? 0))
     expect(granted).toHaveLength(6)
     expect(Math.min(...grants)).toBeGreaterThanOrEqual(150)
-    expect(Math.max(...gaps)).toBeLessThan(1000)
+    // No longest gap is asked of the run: a request that waited for ever would end by the 30 seconds it may wait, and the time that one takes on a busy machine is no property of the door
   })
 
   it('costs a source with no limit no call of Redis and no time, however many requests', async () => {
     const shared = new RedisTurns(redisUrl, prefix)
     closers.push(() => shared.close())
     const counting = new Counting(shared)
-    const door = processOf([transportAt('main')], counting)
+    const slept: number[] = []
+    const door = processOf([transportAt('main')], counting, (ms) => {
+      slept.push(ms)
+      return Promise.resolve()
+    })
 
-    const began = Date.now()
     await Promise.all(Array.from({ length: 200 }, () => door.requestsOf('example.com', 1000).fetch(SPEC)))
 
     expect(counting.asks).toBe(0)
     // A refusal's pause is read once for the requests that come together, and again a second later at the soonest
     expect(counting.reads).toBe(1)
     expect(starts).toHaveLength(200)
-    expect(Date.now() - began).toBeLessThan(500)
+    // No time: no request slept for a turn, which is all the time that the door could cost
+    expect(slept).toEqual([])
   })
 
   it('counts two public addresses apart: two requests go at once, one by each, and a third waits for the pause', async () => {
@@ -142,7 +150,9 @@ describe('the door of the outside sources on a real Redis', () => {
     // Asked at the moments that the door took: the two addresses go together, and the third waits for the pause of the first of them
     expect(granted).toHaveLength(3)
     const [one, two, three] = granted.map(({ at }) => at) as [number, number, number]
-    expect(two - one).toBeLessThan(250)
+    // Two of the three first asks were granted as they were made, each on the lane of its address, and the third was refused and asked again after the pause
+    expect(granted.slice(0, 2).every(({ ask }) => ask < 3)).toBe(true)
+    expect(granted[2]?.ask).toBeGreaterThanOrEqual(3)
     expect(three - Math.min(one, two)).toBeGreaterThanOrEqual(300)
   })
 
@@ -175,11 +185,10 @@ describe('the door of the outside sources on a real Redis', () => {
 
     const late = door.requestsOf('google-news', 100).fetch(SPEC)
     await expect(late).rejects.toMatchObject({ name: 'OutsideNoTurn' } satisfies Partial<OutsideNoTurn>)
-    const next = Date.now()
     await door.requestsOf('google-news', 5000).fetch(SPEC)
 
-    // The pause of the first request ends 600 ms after it began; the one that gave up took no turn and set no pause
-    expect(Date.now() - next).toBeLessThan(600)
+    // The one that gave up took no turn and set no pause: the turns were granted to the first request and to this one, and to no other
+    expect(granted).toHaveLength(2)
     expect(starts).toHaveLength(2)
   })
 

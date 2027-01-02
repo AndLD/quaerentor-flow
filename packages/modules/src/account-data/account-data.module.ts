@@ -2,6 +2,13 @@ import { Logger, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Notifier } from '@quaerentor/kernel'
 import { FILE_STORAGE, IDENTITY, SESSIONS, type FileStorage, type Identity, type Sessions } from '../accounts/index.js'
 import { AccountsModule } from '../accounts/index.js'
+import {
+  BillingModule,
+  endingInBothStores,
+  SUBSCRIPTIONS,
+  type Subscriptions,
+  TEST_SUBSCRIPTIONS
+} from '../billing/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER } from '../nest/index.js'
@@ -19,7 +26,7 @@ import { AccountErasureConsumer } from './interfaces/account-erasure.consumer.js
  * the accounts, the bots and the runs, which `accounts` cannot do (the bots import it).
  */
 @Module({
-  imports: [AccountsModule, BotsModule],
+  imports: [AccountsModule, BotsModule, BillingModule],
   controllers: [AccountDataController],
   providers: [
     {
@@ -29,16 +36,25 @@ import { AccountErasureConsumer } from './interfaces/account-erasure.consumer.js
     },
     {
       provide: ACCOUNT_DELETIONS,
-      useFactory: (database: Database, bots: Bots, sessions: Sessions, identity: Identity, clock: Clock) =>
+      useFactory: (
+        database: Database,
+        bots: Bots,
+        sessions: Sessions,
+        identity: Identity,
+        clock: Clock,
+        live: Subscriptions,
+        test: Subscriptions
+      ) =>
         new AccountDeletions(
           new PrismaDeletionRepository(database),
           bots,
           sessions,
           identity,
           clock,
-          new Logger(AccountDeletions.name)
+          new Logger(AccountDeletions.name),
+          endingInBothStores(live, test)
         ),
-      inject: [DATABASE, BOTS, SESSIONS, IDENTITY, CLOCK]
+      inject: [DATABASE, BOTS, SESSIONS, IDENTITY, CLOCK, SUBSCRIPTIONS, TEST_SUBSCRIPTIONS]
     },
     {
       provide: ACCOUNT_ERASURE,

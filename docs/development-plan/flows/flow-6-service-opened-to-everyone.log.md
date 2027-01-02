@@ -4493,3 +4493,89 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-01 02:23 — decision D3: after `0.2.17` the acceptance is closed and flow 3 begins
 - **By the owner, on 2027-01-01:** "you can automatically close acceptance tasks of flow 6 after 0.2.17 finished, and then start flow 3 by waves (you will need to generate waves for flow 3 then): start and cut of 0.3.0 without asking me." 16.9 and 21.17, in flow 3 since 2026-12-31, are closed by that word after the deployment of `0.2.17`; what nobody has looked at is listed when they are closed
 - **Follows:** the orchestrator goes on to flow 3 up to the cut of `0.3.0`, and then stops · **Decided by:** owner
+
+### 2027-01-01 02:31 — decision D3: one other worker goes on beside I-250
+- **By the owner, on 2027-01-01:** "While I-250 run tests, run also one other worker, as other tasks tests maybe will work faster, so i-250 should not lock others"
+- **Choice:** I-249 first, then I-247, I-246 and I-243, one at a time beside I-250. The owner's words are passed on to its session as they stand, since auto mode did not take the orchestrator's; if it is refused again, it waits for the owner there · **Decided by:** owner (two at once), orchestrator (the order)
+
+### 2027-01-01 04:22 — step 10v ended: partial
+- **Unit:** I-249
+- **Status:** done. #930, squash 219e34c9, merged at 03:38 Kyiv, 21 checks green, the tree of the merge equal to the head of the pull request; the review by Opus found one blocker (a job just given back was taken again), which is mended
+- **Left open, in the log of the issue:** a test post given back is dropped by `claimSend`; `OutsideDoorModule.onModuleDestroy` can add time before the 5 s of the stop
+- **For the note of the release:** the deployment that brings this stops the containers of `0.2.16`, which give no job back, so it is made between two scheduled runs
+- **Usage:** 5-hour 2% (resets 09:10), weekly 16%
+
+### 2027-01-01 04:22 — decision D0: I-247 has the turn beside I-250
+- **Why:** I-249 is merged, and the place beside I-250 stood empty for about 40 minutes. The owner's words of 02:31 are passed on to its session. A question of the owner that reached I-250 by accident ("Why only I-250 worker is active?") changes nothing in its task, and it was told so · **Decided by:** orchestrator
+
+### 2027-01-01 04:26 — decision D0: the next worker starts without the owner's word
+- **By the owner, on 2027-01-01:** "start each next parallel running without waiting for my 'go on'"
+- **Choice:** one background wait for each running worker, since the app wakes the orchestrator only when none of its sessions works. Order as before: I-246, then I-243 · **Decided by:** owner
+
+### 2027-01-01 04:32 — decision D0: how many workers test at once
+- **By the owner, on 2027-01-01:** a whole row is written at once; while its units test and push, "up to 2-3 active workers in parallel max", and the rest wait
+- **Choice:** two, and a third only with more than 60% of the memory free and the swap under 2 GB; written in the handoff file of flow 3 · **Decided by:** owner (2 to 3), orchestrator (the limits)
+
+### 2027-01-01 05:08 — step 10v ended: partial
+- **Unit:** I-247
+- **Status:** done. #925, squash 0f638c72, merged at 05:07 Kyiv, 21 checks green, the tree of the merge equal to the head of the pull request
+- **Left open:** Caddy is on the host's network, so a name moved to the host's public address is stopped by the pinned certificate and not by this rule; the IPv6 cases of the integration tests pass silently on a machine with no IPv6, and whether CI has it was not looked at
+- **For the note of the release:** the address of a fetching server is judged at every connection, before the secret is sent; a refused one shows "address refused" in its check. No migration, nothing to do on going back
+
+### 2027-01-01 05:08 — decision D0: I-246 and I-243 have their turns beside I-250
+- **Why:** three at once, since 85% of the memory is free and the swap holds 0.3 GB. I-246 adds the page "Alarm chat" to its search; I-243 gives its migration the stamp `20270108130000` · **Decided by:** orchestrator
+
+### 2027-01-01 05:25 — decision D0: the night backup of 2027-01-01 is stored
+- **Result:** the timer ran at 03:16 UTC with success; the stored file has the size that was written (3,331,584 bytes; the night before 2,892,034). This one was not restored; the backup of 2026-12-31 was · **Decided by:** orchestrator
+
+### 2027-01-01 06:53 — step 10v ended: partial
+- **Unit:** I-243
+- **Status:** merged. #928, squash 607b1c70, 21 checks green after one failed job was run again, the tree of the merge equal to the head of the pull request. Its second part, the legal texts, follows
+- **For the note of the release:** the migration `20270108130000_public_channels` adds the column `channels` to `bot_profiles` and `bot_snapshots` and the table `bot_channel_presses`; `0.2.16` reads none of them, so going back needs nothing
+- **Left open:** the route of the join button has only the shared limit of an open route (about 600 a minute for an address); no person has read the French, German and Polish texts; `reader-invitation.spec.ts:115` failed once in CI with `ERR_ABORTED` and passed when run again, and is not in I-250
+
+### 2027-01-01 06:53 — decision D3: the terms and the privacy policy are corrected in `0.2.17`
+- **Why:** both say that no channel of a bot is ever shown, which is untrue from I-243 on for a channel that the owner of the bot chose to show
+- **Choice:** the untrue lines are changed in the six languages and both versions move to `2027-01-01`, so each of the three users accepts again, as the owner approved for `0.2.11` (I-232). The worker of I-243 does it. The owner sees the English and Ukrainian lines before the release, which does not wait for them
+- **Other way:** to ship the texts as they are; refused, since a privacy policy must not be false · **Decided by:** orchestrator (seamless), for the digest "review later"
+
+### 2027-01-01 07:09 — step 10v ended: partial
+- **Unit:** I-250
+- **Status:** merged. #932, squash d33461e2, 21 checks green, the tree of the merge equal to the head of the pull request. Its report comes after
+- **Left of the step:** I-246 (#929, its push with I-243 brought in is running) and the legal texts of I-243
+
+### 2027-01-01 07:52 — step 10v ended: partial
+- **Unit:** I-246
+- **Status:** done. #929, squash 747f3b05, 21 checks green, the tree of the merge equal to the head of the pull request
+- **For the note of the release:** a search in the header of the cabinet and of the admin area (an icon on a phone, `/` or Ctrl/⌘+K) in the six languages, which shows only what the user may open; no migration
+- **Left open:** no end-to-end test with a shared bot of each role; every browser gets the whole `Admin` namespace of the messages, also of a user who is no admin; `admin-audit.test.tsx` ("narrows to an action, an admin and an object") failed once under load, `landing-switches.spec.ts` (phone, en) once in a local run
+- **Correction:** `reader-invitation.spec.ts`, named on 2027-01-01 as not in I-250, is in it; its visits are mended by a second pull request, #935
+- **Left of the step:** #934 (the legal texts of I-243) and #935; then the cut
+
+### 2027-01-01 08:12 — step 10v ended: partial
+- **Unit:** I-243, the legal texts
+- **Status:** done. #934, squash ded56c5c, 21 checks green. The terms and the privacy policy stand at `2027-01-01`; the English and Ukrainian lines went to the owner at about 07:55
+- **For the note of the release:** every user accepts both again at the next visit, and once more after a way back and forth; on another day the cut moves the versions in eight places (the logs of I-242 and I-243)
+
+### 2027-01-01 08:12 — step 10w started
+- **Executor:** session · **Worker:** `local_87ebf16c-f791-4821-b8b4-969efc6b639b` (f6-r72-cut-0-2-17) · **Account:** the orchestrator's · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree · **Estimate:** 1 SP
+- It reads and drafts while #935 (a test of I-250) is in CI, and makes `release/0.2.17` once that is merged
+
+### 2027-01-01 08:58 — decision D0: `0.2.17` is cut without #935
+- **Why:** #935 changes one end-to-end test; its checks failed on another test, `outside-door.test.ts` (an upper bound of 1 s on a clock, 1.7 s in CI), which the worker of I-250 mends now. Nothing of the product is in it
+- **Production before the release:** five services up and healthy; 3 users, 16 bots (5 active, 6 paused, 5 deleted), 157 runs; the last migration `20270107130000_starter_sets`; no legal version published by an admin. The runs of the last day: 11:12, 18:06, 19:06, 20:09 and 21:09, all published · **Decided by:** orchestrator
+
+### 2027-01-01 09:37 — step 10v ended: done
+- **Units:** I-243 to I-250, all merged; #935, the last test of I-250, was merged at about 09:35 and is not in `0.2.17`
+
+### 2027-01-01 09:37 — step 10w ended: done
+- **Release:** #936 (21 checks green) merged into `main` at 09:26 as 7ec31673, with no run at work; the note agreed with the orchestrator's own list
+- **Deployment:** the run 53106777876 ended green at 09:31; the job `deploy` of the bot 0.1.1 was skipped, and that bot's start time is the one of before
+- **Seen on production:** five services healthy and no error in their logs; the clone at the merge commit, `0.2.16` kept as the release before; the two migrations in, no switch, press or channel stored, `alarms.manage` in the super-admin role alone; `state/alarm-switches` holds an empty list; ten public pages and four pages of public bots answer, none shows a channel; the new privacy policy is public
+- **Tag:** `v0.2.17`, pushed with the branch of #937, which brings `main` back into `develop`
+- **Still to be seen:** the run of 11:12, and the step of the watch on GitHub that carries the copy of the switches
+
+### 2027-01-01 09:37 — decision D3: 16.9 and 21.17 are closed, and the flow ends
+- **By the owner, on 2027-01-01** (the entry of 02:23): the acceptance is closed after `0.2.17`. Nothing of it was walked through; the log of [16.9](../phases/phase-16-service-hosting/16.9.log.md) lists what nobody has looked at
+- **Choice:** phase 21 is closed with it; phase 16 stays open for 16.5, 16.7 and 16.14. The handoff file is kept, against its own rule, for the open points that stand nowhere else
+- **For the digest "review later":** the corrected terms and privacy policy of `0.2.17` · **Decided by:** owner (the acceptance), orchestrator (the rest)

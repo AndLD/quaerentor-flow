@@ -3,9 +3,12 @@ import {
   ActivityIcon,
   BellRingIcon,
   BotIcon,
+  CreditCardIcon,
+  TagsIcon,
   LibraryBigIcon,
   ChartColumnIcon,
   EyeIcon,
+  FlaskConicalIcon,
   GlobeIcon,
   GavelIcon,
   WrenchIcon,
@@ -19,8 +22,10 @@ import {
   type LucideIcon,
   NewspaperIcon,
   PencilLineIcon,
+  ReceiptTextIcon,
   RadioTowerIcon,
   SlidersHorizontalIcon,
+  TicketPercentIcon,
   SearchIcon,
   ServerIcon,
   UserCogIcon,
@@ -75,6 +80,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     icon: UserCogIcon
   },
   { path: '/users', label: 'users', group: ADMIN_GROUP.Users, permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  {
+    path: '/billing',
+    label: 'billing',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.BillingView],
+    icon: ReceiptTextIcon
+  },
   {
     path: '/readers',
     label: 'readers',
@@ -189,6 +201,34 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     // The presets of limits are made here, and they are `users.limits` (I-241)
     permissions: [PERMISSION.DefaultsManage, PERMISSION.UsersLimits],
     icon: SlidersHorizontalIcon
+  },
+  {
+    path: '/plans',
+    label: 'plans',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.PlansManage],
+    icon: TagsIcon
+  },
+  {
+    path: '/buying',
+    label: 'buying',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.BuyingManage],
+    icon: CreditCardIcon
+  },
+  {
+    path: '/test-payments',
+    label: 'testPayments',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.BillingTest],
+    icon: FlaskConicalIcon
+  },
+  {
+    path: '/promo-codes',
+    label: 'promoCodes',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.PromosManage],
+    icon: TicketPercentIcon
   },
   {
     path: '/notices',

@@ -1,5 +1,6 @@
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import {
+  BadGatewayException,
   ConflictException,
   Controller,
   Delete,
@@ -34,8 +35,20 @@ import {
   accountAnswerOf
 } from '../../accounts/index.js'
 import { Tells, type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { GatewayRefused } from '../../billing/index.js'
 import { ACCOUNT_DELETIONS, type AccountDeletions } from '../application/account-deletions.js'
 import { DATA_EXPORTS, type DataExports } from '../application/data-exports.js'
+
+/** A failure of the deletion as the HTTP error of the contract: the gateway's refusal to cancel a subscription (17.3), else the account's. */
+function rethrowDeletionError(error: unknown): never {
+  if (error instanceof GatewayRefused) {
+    throw new BadGatewayException({
+      code: API_ERROR_CODE.GatewayRefused,
+      message: 'The subscription could not be cancelled at the payment gateway; nothing was changed, try again'
+    })
+  }
+  return rethrowAccountError(error)
+}
 
 /** What the export's answer sets itself: a file to save, which nothing keeps. */
 interface ExportResponse {
@@ -84,7 +97,7 @@ export class AccountDataController {
     return this.deletions.request({ user, secret: sessionSecretOf(request) }, password).then((eraseAt) => {
       clearSessionCookie(response)
       return { eraseAt: eraseAt.toISOString() }
-    }, rethrowAccountError)
+    }, rethrowDeletionError)
   }
 
   @Delete('deletion')

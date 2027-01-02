@@ -21,6 +21,10 @@ export const OPTIONAL = Object.freeze([
   'COGNITO_ADMIN_ACCESS_KEY_ID',
   'COGNITO_ADMIN_SECRET_ACCESS_KEY',
   'COGNITO_DOMAIN',
+  'CREEM_LIVE_API_KEY',
+  'CREEM_LIVE_WEBHOOK_SECRET',
+  'CREEM_TEST_API_KEY',
+  'CREEM_TEST_WEBHOOK_SECRET',
   'EMAIL_EVENTS_SECRET',
   'EMAIL_EVENTS_TOPIC_ARN',
   'EMAIL_FROM',
@@ -50,6 +54,12 @@ const HOST_NAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,
 
 /** The alarm chat's values, pasted by hand into the repository's secrets: the spaces and the line's end around one are not part of it. */
 const ALARM = Object.freeze(['ALARM_TELEGRAM_TOKEN', 'ALARM_TELEGRAM_CHAT'])
+
+/**
+ * How a key of Creem's test store begins (the same constant as CREEM_TEST_KEY_PREFIX of the billing module, which the API checks at its start); a live
+ * key never begins so. The deployment refuses a key in the wrong store's place first, so that the run fails before the server is touched.
+ */
+const CREEM_TEST_KEY_PREFIX = 'creem_test_'
 
 /** The values of Telegram, pasted by hand the same way. */
 const PASTED = Object.freeze([
@@ -130,6 +140,21 @@ export function serviceValues(exampleText, env) {
     throw new Error('SES_ACCESS_KEY_ID is missing: it is set with SES_SECRET_ACCESS_KEY, or neither is')
   if ((env.SES_CONFIGURATION_SET || env.SES_ACCESS_KEY_ID) && !sends)
     throw new Error('SES_CONFIGURATION_SET and the key of SES are set with EMAIL_FROM and SES_REGION, or not at all')
+  // The payment gateway (phase 17): each store's key and webhook secret come together, each in its own store's place, and never one secret for both; the
+  // API refuses to start otherwise, so the deployment refuses it first, naming the values and never their content
+  for (const [store, key, secret] of [
+    ['live', 'CREEM_LIVE_API_KEY', 'CREEM_LIVE_WEBHOOK_SECRET'],
+    ['test', 'CREEM_TEST_API_KEY', 'CREEM_TEST_WEBHOOK_SECRET']
+  ]) {
+    if (env[key] && !env[secret]) throw new Error(`${secret} is missing: it is set with ${key}, or neither is`)
+    if (env[secret] && !env[key]) throw new Error(`${key} is missing: it is set with ${secret}, or neither is`)
+    if (env[key] && env[key].startsWith(CREEM_TEST_KEY_PREFIX) !== (store === 'test'))
+      throw new Error(`${key} holds a key of the ${store === 'test' ? 'live' : 'test'} store`)
+  }
+  if (env.CREEM_LIVE_WEBHOOK_SECRET && env.CREEM_LIVE_WEBHOOK_SECRET === env.CREEM_TEST_WEBHOOK_SECRET)
+    throw new Error(
+      'CREEM_LIVE_WEBHOOK_SECRET and CREEM_TEST_WEBHOOK_SECRET are the same: each store signs with its own'
+    )
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))

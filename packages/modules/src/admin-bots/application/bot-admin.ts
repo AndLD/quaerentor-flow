@@ -90,7 +90,7 @@ export class BotAdmin {
   }
 
   resume(botId: string): Promise<AdminBot | null> {
-    return this.change(botId, (owner) => this.bots.resume(owner, botId))
+    return this.change(botId, (owner) => this.bots.resume(owner, botId, true))
   }
 
   /** Runs the bot now, refused as its owner's "run now" is. */

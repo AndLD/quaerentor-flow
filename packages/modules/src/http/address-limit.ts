@@ -26,10 +26,15 @@ export interface AddressLimitSettings {
   readonly pagesPerMinute: number
   /** Every request to the open routes of the library, the pages and the pictures and the runs of a bot among them. */
   readonly requestsPerMinute: number
+  /** The sendings of an open form, such as the contact form of the plan "Contact sales" (17.10): each keeps something, so the number is small. */
+  readonly submissionsPerMinute?: number
 }
 
 /** Far above what a person does; people of one mobile network may share an address. */
 export const DEFAULT_ADDRESS_LIMITS: AddressLimitSettings = { pagesPerMinute: 120, requestsPerMinute: 600 }
+
+/** How many times one address may send an open form in a minute when nothing else is set (17.10). */
+export const DEFAULT_SUBMISSIONS_PER_MINUTE = 3
 
 export const ADDRESS_LIMIT_WINDOW_MS = 60_000
 
@@ -39,7 +44,9 @@ export const MAX_ADDRESSES = 10_000
 /** What a route is counted as: an opening of a page also counts as a request. */
 export const LIMIT_KIND = {
   Page: 'page',
-  Request: 'request'
+  Request: 'request',
+  /** The sending of an open form: it also counts as a request. */
+  Submission: 'submission'
 } as const
 export type LimitKind = (typeof LIMIT_KIND)[keyof typeof LIMIT_KIND]
 
@@ -58,17 +65,21 @@ export const addressLimitEnvironment = {
     .int()
     .positive()
     .max(1_000_000)
-    .default(DEFAULT_ADDRESS_LIMITS.requestsPerMinute)
+    .default(DEFAULT_ADDRESS_LIMITS.requestsPerMinute),
+  /** The most sendings of an open form (the contact form of the plan "Contact sales") one network address may make in a minute. */
+  PUBLIC_FORMS_PER_MINUTE: z.coerce.number().int().positive().max(1_000_000).default(DEFAULT_SUBMISSIONS_PER_MINUTE)
 }
 
 /** The numbers of the limits, from an environment that was checked by `addressLimitEnvironment`. */
 export function addressLimitsOf(environment: {
   readonly LIBRARY_PAGES_PER_MINUTE: number
   readonly LIBRARY_REQUESTS_PER_MINUTE: number
+  readonly PUBLIC_FORMS_PER_MINUTE?: number
 }): AddressLimitSettings {
   return {
     pagesPerMinute: environment.LIBRARY_PAGES_PER_MINUTE,
-    requestsPerMinute: environment.LIBRARY_REQUESTS_PER_MINUTE
+    requestsPerMinute: environment.LIBRARY_REQUESTS_PER_MINUTE,
+    submissionsPerMinute: environment.PUBLIC_FORMS_PER_MINUTE ?? DEFAULT_SUBMISSIONS_PER_MINUTE
   }
 }
 
@@ -115,6 +126,7 @@ class Window {
 export class AddressLimit {
   private readonly pages: Window
   private readonly requests: Window
+  private readonly submissions: Window
 
   constructor(
     private readonly clock: Clock,
@@ -122,6 +134,10 @@ export class AddressLimit {
   ) {
     this.pages = new Window(settings.pagesPerMinute, ADDRESS_LIMIT_WINDOW_MS)
     this.requests = new Window(settings.requestsPerMinute, ADDRESS_LIMIT_WINDOW_MS)
+    this.submissions = new Window(
+      settings.submissionsPerMinute ?? DEFAULT_SUBMISSIONS_PER_MINUTE,
+      ADDRESS_LIMIT_WINDOW_MS
+    )
   }
 
   /**
@@ -131,10 +147,15 @@ export class AddressLimit {
   admit(address: string | undefined, kind: LimitKind): number | undefined {
     const key = address === undefined ? '' : limitedAddress(address)
     const now = this.clock.now().getTime()
-    const wait = Math.max(this.requests.waitOf(key, now), kind === LIMIT_KIND.Page ? this.pages.waitOf(key, now) : 0)
+    const wait = Math.max(
+      this.requests.waitOf(key, now),
+      kind === LIMIT_KIND.Page ? this.pages.waitOf(key, now) : 0,
+      kind === LIMIT_KIND.Submission ? this.submissions.waitOf(key, now) : 0
+    )
     if (wait > 0) return Math.max(1, Math.ceil(wait / 1000))
     this.requests.count(key, now)
     if (kind === LIMIT_KIND.Page) this.pages.count(key, now)
+    if (kind === LIMIT_KIND.Submission) this.submissions.count(key, now)
     return undefined
   }
 }

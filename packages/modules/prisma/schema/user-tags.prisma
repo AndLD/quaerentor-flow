@@ -13,6 +13,8 @@ model UserTag {
   users       UserTagAssignment[]
   /// The rules of the review before the bots library that name it (task 25.10); a tag in one is not deleted
   reviewRules BotReviewRuleTag[]
+  /// The switch of buying when it is open for this tag (task 17.3); the tag's deletion closes it
+  buying      BuyingSwitch[]
 
   @@map("user_tags")
 }

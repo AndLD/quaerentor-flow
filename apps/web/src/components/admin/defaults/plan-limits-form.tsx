@@ -35,8 +35,21 @@ const draftOf = (limits: Limits): Draft =>
 const numbersOf = (draft: Draft): unknown =>
   Object.fromEntries(FIELDS.map((field) => [field, draft[field].trim() === '' ? Number.NaN : Number(draft[field])]))
 
+/** Where the limits of a plan are saved from: the page Defaults (`defaults.manage`) or the page Plans (`plans.manage`, task 17.2); the store is the same. */
+export type LimitsPage = 'defaults' | 'plans'
+
 /** The limits of one plan, all saved at once; they hold for the next use of them (task 13.14). */
-export function PlanLimitsForm({ id, name, limits }: { id: string; name: string; limits: Limits }): JSX.Element {
+export function PlanLimitsForm({
+  id,
+  name,
+  limits,
+  page = 'defaults'
+}: {
+  id: string
+  name: string
+  limits: Limits
+  page?: LimitsPage
+}): JSX.Element {
   const t = useTranslations('AdminDefaults.plans')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -44,7 +57,10 @@ export function PlanLimitsForm({ id, name, limits }: { id: string; name: string;
   const [saved, setSaved] = useState(false)
   const form = useApiForm({
     schema: planLimitsSchema,
-    send: (body) => api.PUT('/admin/defaults/plans/{planId}', { params: { path: { planId: id } }, body }),
+    send: (body) =>
+      page === 'plans'
+        ? api.PUT('/admin/plans/{planId}/limits', { params: { path: { planId: id } }, body })
+        : api.PUT('/admin/defaults/plans/{planId}', { params: { path: { planId: id } }, body }),
     onSuccess: () => {
       setSaved(true)
       router.refresh()

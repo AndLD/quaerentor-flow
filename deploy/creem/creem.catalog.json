@@ -1,0 +1,50 @@
+{
+  "$schema": "https://unpkg.com/@creem_io/cli/schemas/creem.catalog.schema.json",
+  "version": 1,
+  "products": [
+    {
+      "external_id": "plus-monthly",
+      "name": "Quaerentor Plus, monthly",
+      "description": "The Plus plan of Quaerentor, paid each month.",
+      "price": 300,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-month",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    },
+    {
+      "external_id": "plus-yearly",
+      "name": "Quaerentor Plus, yearly",
+      "description": "The Plus plan of Quaerentor, paid each year.",
+      "price": 1800,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-year",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    },
+    {
+      "external_id": "pro-monthly",
+      "name": "Quaerentor Pro, monthly",
+      "description": "The Pro plan of Quaerentor, paid each month.",
+      "price": 700,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-month",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    },
+    {
+      "external_id": "pro-yearly",
+      "name": "Quaerentor Pro, yearly",
+      "description": "The Pro plan of Quaerentor, paid each year.",
+      "price": 4200,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-year",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    }
+  ]
+}

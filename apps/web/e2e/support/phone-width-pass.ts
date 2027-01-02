@@ -121,6 +121,9 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/alarm-chat': [at('admin', '/admin/alarm-chat')],
   'admin/analytics': [at('admin', '/admin/analytics')],
   'admin/audit': [at('admin', '/admin/audit')],
+  'admin/billing': [at('admin', '/admin/billing')],
+  'admin/buying': [at('admin', '/admin/buying')],
+  'admin/promo-codes': [at('admin', '/admin/promo-codes')],
   'admin/bots': [at('admin', '/admin/bots')],
   'admin/bots/[botId]': [by('admin', (f) => `/admin/bots/${f.bot}`), by('admin', (f) => `/admin/bots/${f.longBot}`)],
   'admin/bots/[botId]/runs/[runId]': [
@@ -216,6 +219,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       await page.getByRole('tab').last().click()
     })
   ],
+  'admin/plans': [at('admin', '/admin/plans')],
   'admin/posts': [at('admin', '/admin/posts')],
   'admin/queues': [at('admin', '/admin/queues')],
   'admin/roles': [at('admin', '/admin/roles')],
@@ -245,6 +249,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   ],
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
+  'admin/test-payments': [at('admin', '/admin/test-payments')],
   'admin/users': [
     at('admin', '/admin/users'),
     // With tags in the filter, and the form of a new tag open, its colours and all
@@ -309,7 +314,9 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/invitations/[token]': [at('person', '/app/invitations/nothing~at-all')],
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
+  'app/settings/billing': [at('person', '/app/settings/billing')],
   'app/settings/notifications': [at('person', '/app/settings/notifications')],
+  'app/settings/plan-choice': [at('person', '/app/settings/plan-choice')],
   'app/settings/security': [at('person', '/app/settings/security'), at('admin', '/app/settings/security')],
   'app/welcome': [at('person', '/app/welcome')]
 }

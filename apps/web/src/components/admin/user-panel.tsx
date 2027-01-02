@@ -18,6 +18,7 @@ import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
 import { SharedBotsCard } from '@/components/admin/guests-cards'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
 import { PublishRightCard } from '@/components/admin/publish-right-card'
+import { UserPlanCard } from '@/components/admin/user-plan-card'
 import { UserLibraryReviewCard } from '@/components/admin/user-library-review-card'
 import { UserSecurityCard } from '@/components/admin/user-security-card'
 import { UserTagsCard } from '@/components/admin/user-tags-card'
@@ -38,6 +39,8 @@ export interface UserRights {
   readonly botsManage: boolean
   /** May read the review of the bots library, and so which value of it holds for this user (task 25.10). */
   readonly libraryView: boolean
+  /** May give the user a plan by hand (`plans.manage`, task 17.10). */
+  readonly plans: boolean
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
@@ -45,12 +48,15 @@ export function UserPanel({
   detail: read,
   sharedBots,
   rights,
+  catalog = [],
   timeZone
 }: {
   detail: AdminUserDetail
   /** The bots that other users shared with the user (task 22.5). */
   sharedBots: readonly AdminSharedBot[]
   rights: UserRights
+  /** The plans of the catalog, read by an admin who may give one (task 17.10). */
+  catalog?: readonly { readonly id: string; readonly name: string }[]
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminUsers')
@@ -138,6 +144,17 @@ export function UserPanel({
       </SettingsCard>
       <SharedBotsCard userId={user.id} bots={sharedBots} canManage={rights.botsManage} />
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
+      {rights.plans && (
+        <UserPlanCard
+          userId={user.id}
+          plan={user.plan}
+          plans={catalog}
+          timeZone={timeZone}
+          onChanged={(plan) => {
+            setDetail((current) => ({ ...current, user: { ...current.user, plan } }))
+          }}
+        />
+      )}
       {rights.security && <UserSecurityCard user={user} />}
       <PublishRightCard
         detail={detail}

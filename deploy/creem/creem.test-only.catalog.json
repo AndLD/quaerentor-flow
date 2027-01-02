@@ -1,0 +1,58 @@
+{
+  "$schema": "https://unpkg.com/@creem_io/cli/schemas/creem.catalog.schema.json",
+  "version": 1,
+  "products": [
+    {
+      "external_id": "test-daily-small",
+      "name": "Test daily, small",
+      "description": "A product of the test store alone, for the experiments of task 17.1; never in live.",
+      "price": 100,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-day",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    },
+    {
+      "external_id": "test-daily-big",
+      "name": "Test daily, big",
+      "description": "A product of the test store alone, for the experiments of task 17.1; never in live.",
+      "price": 200,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-day",
+      "tax_mode": "inclusive",
+      "tax_category": "saas"
+    },
+    {
+      "external_id": "test-daily-trial",
+      "name": "Test daily with a one-day trial",
+      "description": "A product of the test store alone, for the experiments of task 17.1; never in live.",
+      "price": 100,
+      "currency": "USD",
+      "billing_type": "recurring",
+      "billing_period": "every-day",
+      "tax_mode": "inclusive",
+      "tax_category": "saas",
+      "trial_period_days": 1
+    }
+  ],
+  "discounts": [
+    {
+      "external_id": "test-half-forever",
+      "name": "Test: half off for good",
+      "code": "TESTHALF",
+      "type": "percentage",
+      "percentage": 50,
+      "duration": "forever",
+      "applies_to_product_external_ids": [
+        "plus-monthly",
+        "plus-yearly",
+        "pro-monthly",
+        "pro-yearly",
+        "test-daily-small",
+        "test-daily-big"
+      ]
+    }
+  ]
+}

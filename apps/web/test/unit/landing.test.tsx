@@ -22,6 +22,7 @@ let mockWords: SiteWords = {
   introPlaces: []
 }
 let mockLocale: 'en' | 'uk' = 'en'
+let mockPlanIds: readonly string[] | null = null
 
 // The page is held at the content file's empty state; the filled state is a test of its own
 jest.mock('../../src/lib/site/testimonials', () => ({
@@ -35,6 +36,12 @@ jest.mock('../../src/lib/site/content', () => ({
 }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
+jest.mock('../../src/lib/plans/read-plans', () => ({
+  readPlans: () =>
+    mockPlanIds === null
+      ? Promise.reject(new Error('The API does not answer'))
+      : Promise.resolve({ plans: mockPlanIds.map((id) => ({ id })) })
+}))
 jest.mock('../../src/lib/site/site-words', () => ({ readLandingWords: () => Promise.resolve(mockWords) }))
 jest.mock('next-intl/server', () => ({
   getLocale: () => Promise.resolve(mockLocale),
@@ -52,7 +59,34 @@ beforeEach(() => {
   mockBotsLibrary = null
   mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [], introPlaces: [] }
   mockLocale = 'en'
+  mockPlanIds = null
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
+})
+
+describe('the plans of the landing page and the card "Contact sales" (task 17.10)', () => {
+  const tiles = (): (string | null)[] =>
+    within(screen.getByRole('region', { name: 'Plans' }))
+      .getAllByRole('heading', { level: 3 })
+      .map(({ textContent }) => textContent)
+
+  it('leaves the card out while it is hidden, and when the plans cannot be asked for', async () => {
+    mockPlanIds = ['free', 'plus', 'pro']
+    const hidden = renderIn('en', await LandingPage())
+    expect(tiles()).not.toContain('Contact sales')
+    hidden.unmount()
+
+    mockPlanIds = null
+    renderIn('en', await LandingPage())
+    expect(tiles()).not.toContain('Contact sales')
+  })
+
+  it('has the card once an admin shows it', async () => {
+    mockPlanIds = ['free', 'plus', 'pro', 'custom']
+
+    renderIn('en', await LandingPage())
+
+    expect(tiles()).toContain('Contact sales')
+  })
 })
 
 describe('the landing page', () => {

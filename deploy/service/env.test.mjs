@@ -502,3 +502,70 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
     assert.match(text, /^SES_REGION=eu-central-1$/m)
   })
 })
+
+describe('the payment gateway (task 17.14)', () => {
+  const TEST = { CREEM_TEST_API_KEY: 'creem_test_k', CREEM_TEST_WEBHOOK_SECRET: 'whsec_t' }
+  const LIVE = { CREEM_LIVE_API_KEY: 'creem_k', CREEM_LIVE_WEBHOOK_SECRET: 'whsec_l' }
+  const lines = (env) =>
+    serviceValues(example, { ...full, ...env })
+      .trim()
+      .split('\n')
+
+  it('names the four values, and none of them is needed: with none the service is deployed and sells nothing', () => {
+    for (const name of [...Object.keys(TEST), ...Object.keys(LIVE)]) {
+      assert.ok(names.includes(name), `${name} is in the example file`)
+      assert.ok(OPTIONAL.includes(name), `${name} may be left out`)
+    }
+    assert.ok(!lines({}).some((line) => line.startsWith('CREEM_')))
+  })
+
+  it('sends the test store alone, which is what production gets at 0.3.0, and the live store never with it', () => {
+    const sent = lines(TEST)
+
+    assert.ok(sent.includes('CREEM_TEST_API_KEY=creem_test_k'))
+    assert.ok(sent.includes('CREEM_TEST_WEBHOOK_SECRET=whsec_t'))
+    assert.ok(!sent.some((line) => line.startsWith('CREEM_LIVE_')))
+  })
+
+  it('sends both stores', () => {
+    assert.equal(lines({ ...TEST, ...LIVE }).filter((line) => line.startsWith('CREEM_')).length, 4)
+  })
+
+  it('refuses one value of a store without the other, naming the missing one', () => {
+    assert.throws(() => lines({ CREEM_TEST_API_KEY: TEST.CREEM_TEST_API_KEY }), /CREEM_TEST_WEBHOOK_SECRET is missing/)
+    assert.throws(() => lines({ CREEM_TEST_WEBHOOK_SECRET: 'x' }), /CREEM_TEST_API_KEY is missing/)
+    assert.throws(() => lines({ CREEM_LIVE_API_KEY: 'creem_k' }), /CREEM_LIVE_WEBHOOK_SECRET is missing/)
+    assert.throws(() => lines({ CREEM_LIVE_WEBHOOK_SECRET: 'x' }), /CREEM_LIVE_API_KEY is missing/)
+  })
+
+  it('refuses a key in the wrong store’s place, without the key in the message', () => {
+    const wrong = 'creem_test_never_shown'
+
+    assert.throws(
+      () => lines({ ...LIVE, CREEM_LIVE_API_KEY: wrong }),
+      (error) =>
+        /CREEM_LIVE_API_KEY holds a key of the test store/.test(error.message) && !error.message.includes(wrong)
+    )
+    assert.throws(
+      () => lines({ ...TEST, CREEM_TEST_API_KEY: 'creem_live_1' }),
+      /CREEM_TEST_API_KEY holds a key of the live store/
+    )
+  })
+
+  it('refuses one secret for both stores', () => {
+    assert.throws(
+      () => lines({ ...TEST, ...LIVE, CREEM_LIVE_WEBHOOK_SECRET: TEST.CREEM_TEST_WEBHOOK_SECRET }),
+      /are the same: each store signs with its own/
+    )
+  })
+
+  it('keeps the prefix that the API checks at its start: one constant in both places', () => {
+    const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+    const prefix = (text) => /CREEM_TEST_KEY_PREFIX = '([^']+)'/.exec(text)?.[1]
+
+    assert.equal(
+      prefix(read('./env.mjs')),
+      prefix(read('../../packages/modules/src/billing/infrastructure/create-payment-gateway.ts'))
+    )
+  })
+})

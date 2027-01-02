@@ -6,7 +6,7 @@ What a user may do is set by their **plan**, and an admin may raise a **limit** 
 
 ## The plans
 
-Four plans. The admins edit each of them: its name, its limits, its prices, whether it is shown, and its order.
+Four plans. The admins edit each of them on the page [Plans](./administration.md#the-pages-of-the-admin-area) (`plans.manage`): its name, its limits, its prices, whether it is shown, and its order. Free, Plus, Pro and **Contact sales** are kept by the service as a catalog, with a price of a month and of a year for the two paid ones; Contact sales has none, and an admin may hide or show each plan.
 
 | Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period | Longest sentence |
 | ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- | ---------------- |
@@ -18,10 +18,9 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - The topics and the fixed items are counted per bot; a topic has at most 5 queries.
 - The numbers of a plan in this table are those it starts with: an admin with `defaults.manage` changes the limits of a plan without a deployment, and the change holds at once for every user of the plan ([the defaults](./administration.md#the-pages-of-the-admin-area)).
 - The **longest sentence** is the most characters of the text that a bot is [set up from](#the-test-mode) (I-227). Every plan starts with 500, so nobody notices the change; an admin may set another number for a plan and raise it for one user. **Unlike the other limits it has no "unlimited"**: 4000 characters is the most for a plan, a user and a preset, and the contract and both admin forms refuse more (and fewer than 3, the shortest sentence that is taken).
-- The **guests of a bot** are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included. Like the longest sentence it has **no "unlimited"**: from 0 (no sharing) to 100 for a plan, a user and a preset. Only the Free plan's number (1) is in the code until the plans of `0.3.0` bring the others. What happens when a plan is smaller than the guests a bot has is in [sharing a bot](./bots.md#sharing-a-bot): the oldest guests keep the access, the others rest.
+- The **guests of a bot** are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included. Like the longest sentence it has **no "unlimited"**: from 0 (no sharing) to 100 for a plan, a user and a preset. The numbers in the table are those of the code; an admin sets others, and the guests of a plan are one of them. What happens when a plan is smaller than the guests a bot has is in [sharing a bot](./bots.md#sharing-a-bot): the oldest guests keep the access, the others rest.
 - A year costs 50% of twelve months.
-- **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer
-  a **custom plan**, and may give a user a plan for free.
+- **Contact sales** is a card **hidden by default**. An admin with `plans.manage` shows it with the same switch that shows any plan (the page Plans), and then the plans page and the landing page carry its card with a **contact form**: a name, an email and a message (at most 100, 320 and 2000 characters), open to visitors and limited in how often one address may send it. What a visitor writes is kept only until an admin has read and answered it and deleted the request on the page Plans. An admin then gives that customer a **custom plan** from the user's page (the limits raised for that user, set in the card of their limits, are what makes it custom: the plan itself gives what the Free plan does), and may give a user any plan for free. The plan has no price.
 - A user who pays nothing is on the Free plan.
 
 ## How the limits are counted
@@ -95,6 +94,20 @@ while the user may still make more bots than they have proposals left (with as m
 
 ## A smaller plan
 
-When an account moves to a smaller plan (at the end of a [trial](./billing.md#the-trial) without a payment, or by a change of plan), the user
-picks what stays active within that plan's limits: which bots, which topics, and every other limited setting. The rest is paused, never
-deleted, and comes back when the plan allows it again.
+When an account moves to a smaller plan, the user picks what stays active within that plan's limits: which bots, which topics of each bot, which
+fixed items, and which guests of a shared bot. The rest is paused, **never deleted**, and comes back when the plan allows it again.
+
+- **Every way a plan shrinks leads to the same place:** a [trial](./billing.md#the-trial) that ended without a payment, a subscription that ended or went to a smaller plan (a renewal that failed, a
+  cancellation, a refund), a [plan an admin gave](./billing.md#the-plan-an-admin-gives) that was taken back or came to its end. They all lower the plan by the one rule of [the plan of a user](./billing.md#the-plan-an-admin-gives), and it is
+  that rule that notes the shrink. **An account whose plan did not shrink is never touched**: on the Free plan an account may hold more bots, topics or guests than the plan allows today (made
+  while the plan allowed them), and it is left as it is; nothing is paused at the first start after a deployment, or by a change of the limits.
+- **Until the user chooses**, the service keeps the oldest bot active, with its first topics and first fixed items as many as the plan allows (a bot keeps at least one topic), and the guests who got
+  the access first; the rest is paused with the reason *the plan* (topics and fixed items are left out of the runs, the settings keep them). What the user **paused themself stays paused**, takes no
+  place of the plan's, and the bots the service paused for its own reasons (failing runs, a block, a missing chat, a handover) are not touched. A run that is at work is **not broken off**: only what would
+  start next is stopped.
+- **The user is told once** for each shrink what was paused, in the cabinet and by email (by their own settings of notifications), with the page of the choice, **What stays active**
+  (`/app/settings/plan-choice`), to go on from. The page shows the plan's limits against what is kept ("bots 1 of 1"), lets the user turn a bot on or off, choose its topics, fixed items and guests, and saves
+  only what the plan allows (the API refuses more). A bot the plan paused has no "Resume" that would pass the limit: its page leads to the choice.
+- **It comes back by itself:** when the plan allows more (a subscription, a gift, a higher limit), what the plan paused or left out returns, the user's own choice first and then the oldest, within the job
+  of the billing (a few minutes) or when the page is opened. Nothing is paused on the way back. A later shrink keeps what the user preferred; once nothing is paused by the plan any more, the choice is done.
+- What a retention period or a number of runs a smaller plan allows is not a choice: the runs are counted over 24 hours, and the retention period is cut to the plan's at each read.

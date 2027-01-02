@@ -37,6 +37,8 @@ function deletionsOf(): {
   /** The state of the user's bots. */
   bots: { id: string; state: 'active' | 'paused' }[]
   revoking: { failure: Error | null }
+  /** The refusal of the gateway when the subscriptions are cancelled (17.3). */
+  gateway: { refusal: Error | null }
 } {
   const rows = new MemoryDeletions()
   const cipher = new FakeCipher()
@@ -50,6 +52,7 @@ function deletionsOf(): {
     { id: 'b3', state: 'active' }
   ]
   const revoking: { failure: Error | null } = { failure: null }
+  const gateway: { refusal: Error | null } = { refusal: null }
   const deletions = new AccountDeletions(
     rows,
     {
@@ -79,12 +82,28 @@ function deletionsOf(): {
       }
     },
     { now: () => now },
-    { warn: (message) => void warnings.push(message) }
+    { warn: (message) => void warnings.push(message) },
+    {
+      endForDeletion: (userId) => {
+        did.push(`end subscriptions of ${userId}`)
+        return gateway.refusal === null ? Promise.resolve() : Promise.reject(gateway.refusal)
+      }
+    }
   )
-  return { deletions, rows, cipher, own, did, warnings, session, bots, revoking }
+  return { deletions, rows, cipher, own, did, warnings, session, bots, revoking, gateway }
 }
 
 describe('asking for the deletion of an account', () => {
+  it('cancels the subscriptions at the gateway first, and changes nothing when the gateway refuses (task 17.3)', async () => {
+    const { deletions, rows, did, gateway } = deletionsOf()
+    gateway.refusal = new Error('the gateway refused')
+
+    await expect(deletions.request({ user: ann, secret: 's' }, PASSWORD)).rejects.toThrow('the gateway refused')
+
+    expect(did).toEqual(['end subscriptions of ann'])
+    expect(rows.rows.has('ann')).toBe(false)
+  })
+
   it("pauses the active bots, keeps the asking session's refresh token sealed and ends the sessions, in this order", async () => {
     const { deletions, rows, cipher, did } = deletionsOf()
 
@@ -92,7 +111,7 @@ describe('asking for the deletion of an account', () => {
 
     expect(eraseAt).toEqual(new Date(now.getTime() + 30 * DAY_MS))
     // The paused bot is left as it is; the session's own is kept and the others go
-    expect(did).toEqual(['pause b1', 'pause b3', 'endAll keeping s'])
+    expect(did).toEqual(['end subscriptions of ann', 'pause b1', 'pause b3', 'endAll keeping s'])
     const kept = rows.rows.get('ann')
     expect(kept).toMatchObject({ requestedAt: now, eraseAt })
     expect(kept?.refreshToken).not.toContain('refresh-own')

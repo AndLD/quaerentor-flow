@@ -11,6 +11,9 @@ export const KEYS_PATH = '/app/keys'
 export const SETTINGS_PATH = '/app/settings'
 export const SECURITY_PATH = '/app/settings/security'
 
+/** The plan, the next payment, and the change and the cancellation of a subscription (task 17.7). */
+export const BILLING_SETTINGS_PATH = '/app/settings/billing'
+
 /** What a person chooses to be told (task 15.4). */
 export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'
 
@@ -29,3 +32,6 @@ export const DELETION_PATH = '/deletion'
 
 /** The page of the onboarding, which makes the first bot in a few steps, without its language (task 12.10). */
 export const WELCOME_PATH = '/app/welcome'
+
+/** What stays active after the plan shrank, without its language (task 17.9): the notice of the service leads to it. */
+export const PLAN_CHOICE_PATH = '/app/settings/plan-choice'

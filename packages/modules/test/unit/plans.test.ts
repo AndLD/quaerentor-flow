@@ -14,7 +14,7 @@ import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { OVERRIDE_FAILURE, UserLimits } from '../../src/plans/application/user-limits.js'
 import { testsPerDayOf } from '../../src/search/application/data-request-tests.js'
-import { PlansController, PublicPlansController } from '../../src/plans/interfaces/plans.controller.js'
+import { PlansController } from '../../src/plans/interfaces/plans.controller.js'
 import {
   atMost,
   breachedLimit,
@@ -257,15 +257,30 @@ describe("a user's limits", () => {
     expect(await new PlansController(limitsOf(store)).read(ANN)).toMatchObject({ runsUsed: 3, runsLeft: 0 })
   })
 
-  it('are listed to everyone as the plans of the code define them', async () => {
-    expect(await new PublicPlansController(limitsOf()).list()).toEqual({ plans: [{ id: 'free', limits: FREE }] })
+  it('are the three plans of the code, Free, Plus and Pro, each with the limits of the specification', async () => {
+    expect(await limitsOf().plans()).toEqual([
+      { id: 'free', limits: FREE },
+      { id: 'plus', limits: PLANS.plus },
+      { id: 'pro', limits: PLANS.pro }
+    ])
+    expect([PLANS.plus, PLANS.pro].map((limits) => [limits.bots, limits.topicsPerBot, limits.runsPer24Hours])).toEqual([
+      [2, 10, 5],
+      [5, 12, 5]
+    ])
+    expect(
+      [PLANS.plus, PLANS.pro].map((limits) => [limits.fixedItemsPerBot, limits.guestsPerBot, limits.retentionDays])
+    ).toEqual([
+      [3, 3, 30],
+      [5, 10, 60]
+    ])
+    expect(['free', 'plus', 'pro'].map(isPaidPlan)).toEqual([false, true, true])
   })
 
   it('are those an admin set for a plan, in the list and for its users, and the plan limits of the code where none was set', async () => {
     const set = { ...FREE, bots: 3, runsPer24Hours: 9 }
     const stored = new UserLimits(new MemoryLimits(), { now: () => at }, () => Promise.resolve(set))
 
-    expect(await new PublicPlansController(stored).list()).toEqual({ plans: [{ id: 'free', limits: set }] })
+    expect((await stored.plans()).map((plan) => plan.limits)).toEqual([set, set, set])
     expect(await stored.limitsOf(ANN.id)).toEqual(set)
     // A limit raised for one user still never lowers what the plan gives
     const store = new MemoryLimits()

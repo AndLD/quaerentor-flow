@@ -53,7 +53,7 @@ export type LimitOverride = Readonly<
 >
 
 /** The plans of the service, by the id a user's record keeps. */
-export const PLAN = { Free: 'free' } as const
+export const PLAN = { Free: 'free', Plus: 'plus', Pro: 'pro', Custom: 'custom' } as const
 
 export type PlanId = (typeof PLAN)[keyof typeof PLAN]
 
@@ -63,12 +63,50 @@ const FREE_PLANS: readonly string[] = [PLAN.Free]
 /** Whether a plan is a paid one: any plan but a free one. The review of the bots library asks it (task 25.10). */
 export const isPaidPlan = (plan: string): boolean => !FREE_PLANS.includes(plan)
 
+/**
+ * Whether a plan has a price that an admin sets on the page Plans: Plus and Pro. The custom plan (the card "Contact sales", task 17.10) is agreed
+ * with each customer, so it has none, and neither has the free one.
+ */
+export const isPricedPlan = (plan: string): boolean => isPaidPlan(plan) && plan !== PLAN.Custom
+
 /** A user who pays nothing is on the Free plan. */
 export const DEFAULT_PLAN: PlanId = PLAN.Free
 
 /** The limits of each plan; a plan is added here and in the migration's column, never in a `switch` (the product's plans and limits). */
 export const PLANS: Readonly<Record<PlanId, Limits>> = {
   [PLAN.Free]: {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: GUESTS_PER_BOT.default
+  },
+  // The numbers the plans start with (the product's plans and limits, task 17.2); an admin sets others on the page Plans or Defaults
+  [PLAN.Plus]: {
+    bots: 2,
+    topicsPerBot: 10,
+    runsPer24Hours: 5,
+    fixedItemsPerBot: 3,
+    retentionDays: 30,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: 3
+  },
+  [PLAN.Pro]: {
+    bots: 5,
+    topicsPerBot: 12,
+    runsPer24Hours: 5,
+    fixedItemsPerBot: 5,
+    retentionDays: 60,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: 10
+  },
+  // The custom plan gives what the Free plan gives: what a customer has beyond it is the limits an admin raised for that customer (task 17.10)
+  [PLAN.Custom]: {
     bots: 1,
     topicsPerBot: 2,
     runsPer24Hours: 2,

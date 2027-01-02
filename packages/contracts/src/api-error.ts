@@ -263,6 +263,40 @@ export const API_ERROR_CODE = {
   FetchingUnread: 'fetching_unread',
   /** The server has requests that it has not finished (task 28.10). */
   FetchingBusy: 'fetching_busy',
+  /** Buying is closed, or open only for a tag that the user does not hold: no checkout is made (task 17.3). */
+  BuyingClosed: 'buying_closed',
+  /** The user has a subscription that holds a plan already: its plan is changed instead of a second one bought (task 17.3). */
+  SubscriptionExists: 'subscription_exists',
+  /** The subscription cannot be changed now: it is ending, or a renewal of it is tried again (task 17.3). */
+  SubscriptionBusy: 'subscription_busy',
+  /** The payment gateway refused, or could not be reached; nothing was changed (task 17.3). */
+  GatewayRefused: 'gateway_refused',
+  /** The promo code does not work: unknown, off, expired or used up, told alike so that a guess learns nothing (task 17.5). */
+  PromoCodeInvalid: 'promo_code_invalid',
+  /** A promo code of that name exists already (task 17.5). */
+  PromoCodeExists: 'promo_code_exists',
+  /** The user has used this promo code already: a code is used once per user (task 17.5). */
+  PromoCodeUsed: 'promo_code_used',
+  /** The plan cannot be changed while a promo discount lasts; cancelling works (task 17.5). */
+  DiscountActive: 'discount_active',
+  /** The account had its trial already: an account has one (task 17.4). */
+  TrialUsed: 'trial_used',
+  /** A trial of the account is running already (task 17.4). */
+  TrialRunning: 'trial_running',
+  /** The account holds the plan of the trial or a bigger one, so a trial would give nothing (task 17.4). */
+  TrialCovered: 'trial_covered',
+  /** The user holds a plan for nothing as big as the one asked for: paying for it would be paying for what is free (task 17.6). */
+  PlanGiven: 'plan_given',
+  /** A plan cannot be given for nothing: it is the Free plan (task 17.6). */
+  PlanGrantFreePlan: 'plan_grant_free_plan',
+  /** The end of a gift is not in the future (task 17.6). */
+  PlanGrantEndPast: 'plan_grant_end_past',
+  /** The user pays for a plan as big as the gift, or would be given the custom plan while they pay (task 17.6). */
+  PlanGrantAlreadyPaying: 'plan_grant_already_paying',
+  /** What a user chose to keep active is more than the plan allows, or names what the account does not hold (task 17.9). */
+  PlanChoiceRefused: 'plan_choice_refused',
+  /** The bot was paused by the user's plan and the plan has no room for it: the user chooses what stays active instead (task 17.9). */
+  BotPausedByPlan: 'bot_paused_by_plan',
   Internal: 'internal'
 } as const
 

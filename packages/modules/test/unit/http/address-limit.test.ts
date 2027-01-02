@@ -8,8 +8,10 @@ import {
   addressLimitEnvironment,
   addressLimitsOf,
   DEFAULT_ADDRESS_LIMITS,
+  DEFAULT_SUBMISSIONS_PER_MINUTE,
   LIMIT_KIND,
   LimitedByAddress,
+  type LimitKind,
   MAX_ADDRESSES,
   proxyTrustOf
 } from '../../../src/http/index.js'
@@ -27,7 +29,7 @@ function clockAt(start = Date.parse('2026-12-25T10:00:00Z')): { now: () => Date;
   }
 }
 
-const asked = (limit: AddressLimit, address: string | undefined, kind: 'page' | 'request', times: number): number[] =>
+const asked = (limit: AddressLimit, address: string | undefined, kind: LimitKind, times: number): number[] =>
   Array.from({ length: times }, () => limit.admit(address, kind)).filter((wait): wait is number => wait !== undefined)
 
 describe('the limit of an address on the open routes of the library (I-198)', () => {
@@ -43,6 +45,32 @@ describe('the limit of an address on the open routes of the library (I-198)', ()
     expect(limit.admit('203.0.113.5', LIMIT_KIND.Page)).toBe(1)
     clock.move(1_000)
     expect(limit.admit('203.0.113.5', LIMIT_KIND.Page)).toBeUndefined()
+  })
+
+  it('lets an open form be sent a few times a minute by one address, counts each sending as a request too, and counts the others’ own', () => {
+    const clock = clockAt()
+    const limit = new AddressLimit(clock, { pagesPerMinute: 100, requestsPerMinute: 4, submissionsPerMinute: 2 })
+
+    expect(asked(limit, '203.0.113.5', LIMIT_KIND.Submission, 2)).toEqual([])
+    expect(limit.admit('203.0.113.5', LIMIT_KIND.Submission)).toBe(60)
+    expect(limit.admit('203.0.113.6', LIMIT_KIND.Submission)).toBeUndefined()
+    // The two sendings were requests too: two more fill the four of the window, whatever their kind
+    expect(asked(limit, '203.0.113.5', LIMIT_KIND.Request, 2)).toEqual([])
+    expect(limit.admit('203.0.113.5', LIMIT_KIND.Request)).toBe(60)
+    clock.move(MINUTE)
+    expect(limit.admit('203.0.113.5', LIMIT_KIND.Submission)).toBeUndefined()
+  })
+
+  it('lets a form be sent three times a minute when no other number is set, and reads the environment without the form’s number', () => {
+    const limit = new AddressLimit(clockAt(), { pagesPerMinute: 100, requestsPerMinute: 100 })
+
+    expect(asked(limit, '203.0.113.5', LIMIT_KIND.Submission, 3)).toEqual([])
+    expect(limit.admit('203.0.113.5', LIMIT_KIND.Submission)).toBe(60)
+    expect(addressLimitsOf({ LIBRARY_PAGES_PER_MINUTE: 5, LIBRARY_REQUESTS_PER_MINUTE: 9 })).toEqual({
+      pagesPerMinute: 5,
+      requestsPerMinute: 9,
+      submissionsPerMinute: DEFAULT_SUBMISSIONS_PER_MINUTE
+    })
   })
 
   it('slides: the openings count for a minute each, and a minute later all of them are forgotten', () => {
@@ -110,13 +138,23 @@ describe('the limit of an address on the open routes of the library (I-198)', ()
 
   it('has settings with defaults of 120 pages and 600 requests, which the environment may change', () => {
     const schema = z.object(addressLimitEnvironment)
-    expect(addressLimitsOf(schema.parse({}))).toEqual(DEFAULT_ADDRESS_LIMITS)
+    expect(addressLimitsOf(schema.parse({}))).toEqual({
+      ...DEFAULT_ADDRESS_LIMITS,
+      submissionsPerMinute: DEFAULT_SUBMISSIONS_PER_MINUTE
+    })
     expect(DEFAULT_ADDRESS_LIMITS).toEqual({ pagesPerMinute: 120, requestsPerMinute: 600 })
     expect(
-      addressLimitsOf(schema.parse({ LIBRARY_PAGES_PER_MINUTE: '10', LIBRARY_REQUESTS_PER_MINUTE: '40' }))
+      addressLimitsOf(
+        schema.parse({
+          LIBRARY_PAGES_PER_MINUTE: '10',
+          LIBRARY_REQUESTS_PER_MINUTE: '40',
+          PUBLIC_FORMS_PER_MINUTE: '2'
+        })
+      )
     ).toEqual({
       pagesPerMinute: 10,
-      requestsPerMinute: 40
+      requestsPerMinute: 40,
+      submissionsPerMinute: 2
     })
     expect(() => schema.parse({ LIBRARY_PAGES_PER_MINUTE: '0' })).toThrow(/LIBRARY_PAGES_PER_MINUTE/)
   })

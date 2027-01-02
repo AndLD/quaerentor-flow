@@ -351,6 +351,11 @@
       "title": "Defaults of the service",
       "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
     },
+    "plans": "Plans",
+    "plansPage": {
+      "title": "Plans",
+      "lead": "The plans of the service: their names, their order on the website, whether the website shows them, their prices and their limits. A changed price is a new price for subscriptions that begin from now; the ones that exist keep theirs."
+    },
     "website": "Website texts",
     "websitePage": {
       "title": "Texts of the website",
@@ -361,6 +366,22 @@
     "readersPage": {
       "title": "Readers",
       "lead": "People with no account who get the posts of a bot in Telegram, by an invitation link and Start."
+    },
+    "buying": "Buying",
+    "buyingPage": {
+      "title": "Buying",
+      "lead": "Who may pay for a plan. While buying is closed, the prices are shown and nobody can pay, by the API too; the change holds at once, with no deployment."
+    },
+    "billing": "Billing",
+    "testPayments": "Test payments",
+    "testPaymentsPage": {
+      "title": "Test payments",
+      "lead": "Buy, change and end plans in the gateway’s test store, with no real money and whatever the switch of buying says. A test plan holds for your own account until you end it."
+    },
+    "promoCodes": "Promo codes",
+    "promoCodesPage": {
+      "title": "Promo codes",
+      "lead": "Discounts and free months that buyers enter before the checkout. The codes and their uses are kept by the service; the payment gateway only gets a one-time discount for each checkout."
     }
   },
   "AdminBotsLibrary": {
@@ -621,7 +642,8 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left",
-      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys",
+      "plan": "paused by the plan, which has no room for it"
     },
     "publishRight": {
       "title": "Right to publish to the bots library",
@@ -839,7 +861,41 @@
     },
     "limitErrorBounded": "Enter a whole number from {min} to {max}, or leave it empty.",
     "guestsUsed": "People a bot may be shared with: {limit}",
-    "readerLink": "Readers: this account in the service's bot"
+    "readerLink": "Readers: this account in the service's bot",
+    "givePlan": {
+      "title": "Plan given for nothing",
+      "lead": "Gives this user a plan for nothing, with an end or without: a free subscription. It is no payment and no subscription at the payment gateway. It can be the custom plan of a customer of Contact sales.",
+      "now": "The plan of the user now: {plan}.",
+      "loading": "Reading the plans given…",
+      "unavailable": "The plans given could not be read.",
+      "none": "No plan is given to this user now.",
+      "inForceNoEnd": "{plan}, given on {from}, with no end: it stays until you take it back.",
+      "inForceEnds": "{plan}, given on {from}, until {end}.",
+      "takeBack": "Take the plan back",
+      "takingBack": "Taking back…",
+      "form": "Give a plan for nothing",
+      "plan": "Plan",
+      "endsLegend": "How long",
+      "endsNever": "Until I take it back",
+      "endsAt": "Until a time",
+      "endsAtLabel": "Ends on",
+      "zone": "In your time zone: {zone}.",
+      "endsAtError": "Write the time as a date and an hour.",
+      "note": "A plan given now takes the place of the one in force. What the user pays the gateway is not touched, and the limits raised for this user stay as they are.",
+      "give": "Give the plan",
+      "giving": "Giving…",
+      "history": "Plans given before",
+      "historyLine": "{plan}: from {from}, {end}, {how}.",
+      "noEnd": "no end",
+      "inForce": "in force",
+      "ended": {
+        "expired": "ended by itself",
+        "taken-back": "taken back",
+        "replaced": "replaced by another"
+      },
+      "until": "until {end}"
+    },
+    "billingLink": "Billing of this user"
   },
   "AdminBots": {
     "search": "Search",
@@ -861,7 +917,8 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left",
-      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys",
+      "plan": "paused by the plan, which has no room for it"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -1067,6 +1124,10 @@
       "roles_changed": {
         "name": "An admin role given or taken",
         "tells": "A role of the admin area was given or taken."
+      },
+      "subscriptions_repaired": {
+        "name": "Subscriptions brought to the gateway’s state",
+        "tells": "The daily comparison with the payment gateway repaired subscriptions whose webhook was lost, or found one that only one side knows."
       },
       "runs_failing": {
         "name": "Runs failing in a row",
@@ -1413,7 +1474,23 @@
     "fetchingChanged": "Another admin saved the servers first.",
     "fetchingUnread": "A source would be left with no server.",
     "fetchingBusy": "The server has requests that it has not finished.",
-    "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name."
+    "publicChannelRefused": "A channel could not be shown: it must be a live Telegram channel of the bot, and a private one needs the invitation link of Telegram and a name.",
+    "buyingClosed": "Buying is not open for your account yet.",
+    "trialUsed": "This account had its trial already.",
+    "trialRunning": "A trial of this account is running.",
+    "trialCovered": "This account has Pro or a bigger plan already, so a trial would give nothing.",
+    "subscriptionExists": "You have a subscription already: change its plan instead.",
+    "subscriptionBusy": "The subscription cannot be changed now: it is ending, or a renewal of it is being tried again.",
+    "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later.",
+    "promoCodeInvalid": "This promo code does not work.",
+    "promoCodeUsed": "You have used this promo code already.",
+    "discountActive": "The plan cannot be changed while a promo discount lasts. Cancel at the end of the period and buy again, or wait until the discount ends.",
+    "planGiven": "You have been given a plan as big as this one for nothing, so it is not bought.",
+    "planGrantFreePlan": "The Free plan is what every user has: giving it gives nothing.",
+    "planGrantEndPast": "The end must be later than now.",
+    "planGrantAlreadyPaying": "The user pays for a plan as big as this one already, or would lose what they pay for by the custom plan. End what they pay first.",
+    "planChoiceRefused": "That is more than your plan allows, or names something your account does not have. Reload the page and choose again.",
+    "botPausedByPlan": "Your plan paused this bot and has no room for it now: choose what stays active."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1535,6 +1612,11 @@
       "title": "Notifications",
       "lead": "Choose what the service tells you, in the website and by email.",
       "link": "Choose what to be told"
+    },
+    "billing": {
+      "title": "Plan and payments",
+      "lead": "Your plan, the next payment, and how to change or cancel it.",
+      "link": "Open plan and payments"
     }
   },
   "Bots": {
@@ -1559,7 +1641,8 @@
       "failures": "Paused after its scheduled runs kept failing",
       "blocked": "Paused because your account was blocked",
       "no_chat": "Paused because you left its private chat",
-      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it"
+      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it",
+      "plan": "Paused by your plan: choose what stays active, or it comes back when the plan allows it"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -1601,7 +1684,8 @@
       "started": "The run has started.",
       "preview": "Preview a post",
       "pausedHint": "This bot is paused: it has no scheduled runs and runs only when you start it. It stays paused after a run.",
-      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
+      "previewHint": "A preview writes the post and sends it to no channel. It counts as a run.",
+      "chooseWhatStays": "Choose what stays active"
     },
     "rename": {
       "edit": "Rename the bot",
@@ -3519,7 +3603,23 @@
       "fetcher_secret": "Fetching server given a new secret",
       "fetcher_remove": "Fetching server taken away",
       "fetcher_reads": "What the fetching servers read saved",
-      "alarm_switch_set": "Kind of alarm chat message switched on or off"
+      "alarm_switch_set": "Kind of alarm chat message switched on or off",
+      "plan_change": "Name or visibility of a plan changed",
+      "plan_order": "Order of the plans changed",
+      "plan_prices": "Prices of a plan changed",
+      "sales_request_delete": "A request of Contact sales deleted",
+      "user_plan_give": "A user given a plan for nothing",
+      "user_plan_take_back": "The plan given to a user taken back",
+      "promo_code_create": "A promo code made",
+      "promo_code_change": "A promo code changed",
+      "billing_compare": "A user’s subscriptions compared with the gateway’s",
+      "test_payment_checkout": "Test checkout made",
+      "test_payment_change": "Test plan changed",
+      "test_payment_cancel": "Test subscription cancelled at the end of its period",
+      "test_payment_end": "Test ended",
+      "test_payment_event": "Test event sent",
+      "test_payment_trial": "Test trial begun",
+      "test_payment_customer_page": "Test store’s customer page opened"
     }
   },
   "AdminPosts": {
@@ -3863,6 +3963,7 @@
     "sentParts": "{sent} of {total} messages sent",
     "openToResend": "Open the run to send the rest",
     "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
+    "subscriptionsRepaired": "Repaired: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly}",
     "dataRequestMore": "{count, plural, one {# more domain was} other {# more domains were}} blocked on {day}",
     "dataRequestReasons": {
       "not_https": "the address is not HTTPS",
@@ -3928,7 +4029,13 @@
         "terms_changed": "The terms, the privacy policy or the cookie notice changed",
         "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
         "problem_replied": "There is a reply to your problem",
-        "setup_reminder": "A reminder in Telegram to finish your setup"
+        "setup_reminder": "A reminder in Telegram to finish your setup",
+        "payment_failed": "A payment for your plan failed: change your card",
+        "plan_renewed": "Your plan is renewed",
+        "plan_ended": "Your paid plan has ended",
+        "trial_ending": "Your trial of Pro ends in 3 days",
+        "trial_last_day": "Your trial of Pro ends today",
+        "plan_choice": "Your plan became smaller: choose what stays active"
       },
       "security": {
         "new_device": "A sign-in from a new device",
@@ -3967,6 +4074,7 @@
         "data_request_blocked": "A data request was blocked",
         "failed_sign_ins": "Many failed sign-ins on one account",
         "roles_changed": "A role of the admin area was given or taken",
+        "subscriptions_repaired": "Subscriptions were compared with the payment gateway",
         "email_bounces": "Email bounces are rising",
         "backup_failed": "A backup failed",
         "domain_ending": "The domain is near its end",
@@ -4083,6 +4191,22 @@
       "key_removed": "{who} took a key of the bot’s own away",
       "secret_given": "{who} gave a key of a data request",
       "secret_removed": "{who} took a key of a data request away"
+    },
+    "planChoiceLine": "Paused by the plan — bots: {bots}, topics: {topics}, fixed items: {items}",
+    "openPlanChoice": "Choose what stays active",
+    "billing": {
+      "paymentFailed": "{plan}: the payment gateway tries again, and your plan stays meanwhile.",
+      "renewedUntil": "{plan} is paid until {time}.",
+      "ended": {
+        "payment_failed": "The renewal did not go through after all the tries.",
+        "cancelled": "You cancelled the plan, and the paid period is over.",
+        "refund": "A payment was refunded.",
+        "dispute": "A payment was disputed.",
+        "other": "The payment gateway ended the subscription."
+      },
+      "changeCard": "Change the card",
+      "openBilling": "Plan and payments",
+      "withDiscount": "Discount {code} applied."
     }
   },
   "NotificationSettings": {
@@ -4411,7 +4535,7 @@
   },
   "Plans": {
     "title": "Plans",
-    "lead": "What each plan gives. The limits of the Free plan are the ones the service enforces today; the paid plans come when payments open.",
+    "lead": "What each plan gives and what it costs. Payments open later: until then the plans are shown, and nothing can be bought.",
     "limits": {
       "label": "Limits of the plan",
       "bots": "Bots",
@@ -4422,10 +4546,34 @@
     },
     "unlimited": "No limit",
     "days": "{count, plural, one {# day} other {# days}}",
-    "soon": "The limits of this plan are set when payments open.",
+    "price": "{month} a month or {year} a year",
     "startFree": "Start free",
     "choose": "Choose {plan}",
-    "contact": "Contacting sales comes with the payments."
+    "paid": "Thank you. Your plan begins as soon as the payment gateway confirms the payment, usually within a minute.",
+    "trial": {
+      "visitor": "Every account can try Pro once, with no card. The trial begins with one press, when buying is open.",
+      "closed": "A trial of Pro for {length}, with no card, comes with the opening of buying.",
+      "availableTitle": "Try Pro for {length}",
+      "availableLead": "No card is asked. At its end the account moves to the Free plan, unless you subscribe.",
+      "start": "Start the trial",
+      "starting": "Starting…",
+      "running": "Your trial of Pro runs until {time}. At its end the account moves to the Free plan, unless you subscribe.",
+      "used": "You have had your trial of Pro: an account has one.",
+      "availableLimits": "When the trial ends, the account is held to the limits of the Free plan, also if it is over them today. You then choose what stays active: what you leave out is paused, never deleted."
+    },
+    "contactForm": {
+      "form": "Contact sales",
+      "name": "Your name",
+      "email": "Email",
+      "message": "What do you need?",
+      "hint": "Up to {max} characters. It is used only to answer you, and deleted after.",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Thank you. We will write to the email you gave.",
+      "nameError": "A name of 1 to {max} characters.",
+      "emailError": "An email address, such as name@example.org.",
+      "messageError": "A message of 1 to {max} characters."
+    }
   },
   "Checkout": {
     "title": "Checkout",
@@ -4434,7 +4582,85 @@
     "later": "Payments are not open yet; they come later. Nothing is charged and no card is asked for.",
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
-    "startFree": "Start free"
+    "startFree": "Start free",
+    "period": "Pay for",
+    "month": "A month, {price}",
+    "year": "A year, {price}",
+    "gatewayPage": "You pay on the page of our payment gateway, which takes the card and the tax; we never see your card. Its page is in your browser’s language where it has one (it has no Ukrainian).",
+    "pay": "Go to payment",
+    "paying": "Opening the payment…",
+    "signInFirst": "Sign in to pay for the plan.",
+    "signIn": "Sign in",
+    "unpaidTitle": "Where no payment is taken",
+    "unpaidLead": "The payment gateway takes no payment from these countries and regions:",
+    "regions": {
+      "AN": "Netherlands Antilles",
+      "UA-43": "Crimea (a region of Ukraine)",
+      "UA-14": "Donetsk region (Ukraine)",
+      "UA-09": "Luhansk region (Ukraine)",
+      "UA-65": "Kherson region (Ukraine)",
+      "UA-23": "Zaporizhzhia region (Ukraine)"
+    },
+    "promoTitle": "Promo code",
+    "promoHint": "Have a promo code? Enter it here: the payment page cannot take it.",
+    "promoLabel": "Your code",
+    "promoApply": "Apply",
+    "promoApplying": "Checking…",
+    "promoRemove": "Remove the code",
+    "promoFirst": "First payment: {pay} instead of {price}.",
+    "promoPayments": "The first {count} payments cost {pay} each instead of {price}.",
+    "promoForever": "Every payment costs {pay} instead of {price}.",
+    "promoThen": "After that, {price}.",
+    "promoCut": "The payment gateway takes no payment below {lowest}, so the discount stops at that price."
+  },
+  "Billing": {
+    "title": "Plan and payments",
+    "plan": {
+      "title": "Your plan",
+      "lead": "Where your plan comes from and what it costs.",
+      "current": "{plan}: {price} {period, select, month {a month} year {a year} other {}}",
+      "test": "This is a test subscription: no real money is taken.",
+      "nextPayment": "Next payment: {price}, at the end of the paid period{known, select, yes { ({when})} other {}}.",
+      "nextPaymentSmaller": "At the end of the paid period{known, select, yes { ({when})} other {}} your plan changes to {plan} at {price} {period, select, month {a month} year {a year} other {}}. That is your next payment.",
+      "pastDue": "Your last payment did not go through. The payment gateway tries again, and your plan stays meanwhile. Open the gateway’s page below to replace the card.",
+      "ending": "You cancelled this plan. It stays to the end of the paid period{known, select, yes { ({when})} other {}}, then the account is on the Free plan. Nothing more is charged.",
+      "free": "You are on the Free plan. It needs no payment.",
+      "notSubscription": "Your {plan} plan does not come from a subscription, so there is nothing to pay or to cancel here.",
+      "given": "An admin gave you the {plan} plan. It is no subscription, so there is nothing to pay or to cancel here.",
+      "trial": "Your {plan} plan is a trial that runs until {when}. It is no subscription, so there is nothing to pay or to cancel here.",
+      "seePlans": "See the plans",
+      "buyingClosed": "Payments are not open for your account yet.",
+      "chooseWhatStays": "Your plan became smaller: choose what stays active"
+    },
+    "change": {
+      "title": "Change your plan",
+      "lead": "Before anything is charged, this page says what is charged now and what from the next period.",
+      "choose": "Change to",
+      "option": "{plan}: {price} {period, select, month {a month} year {a year} other {}}",
+      "biggerTerms": "It begins at once. Now the payment gateway charges the difference for the days left of the paid period, never more than {price}. Then {price} {period, select, month {a month} year {a year} other {}} at each payment, from the end of the paid period{known, select, yes { ({when})} other {}}.",
+      "smallerTerms": "Nothing is charged now. Your {current} plan stays to the end of the paid period{known, select, yes { ({when})} other {}}; after that it is {price} {period, select, month {a month} year {a year} other {}}. Until then you can take the change back.",
+      "waiting": "Your plan stays to the end of the paid period{known, select, yes { ({when})} other {}}; then it becomes {plan} at {price} {period, select, month {a month} year {a year} other {}}.",
+      "takeBack": "Take the change back",
+      "working": "One moment…",
+      "submit": "Change my plan",
+      "none": "There is no other plan to change to.",
+      "notNow": "The plan cannot be changed while it is ending or while a payment is being tried again."
+    },
+    "cancel": {
+      "title": "Cancel your plan",
+      "lead": "Your plan stays to the end of the paid period, then the account is on the Free plan. You confirm twice.",
+      "ask": "Cancel my plan",
+      "question": "Cancel your {plan} plan? It ends at the end of the paid period{known, select, yes { ({when})} other {}}: until then everything works as now, then the account is on the Free plan. Nothing more is charged.",
+      "confirm": "Yes, cancel the plan",
+      "cancelling": "Cancelling…",
+      "keep": "Keep my plan"
+    },
+    "customerPage": {
+      "title": "Card and invoices",
+      "lead": "Your card and your invoices are kept by the payment gateway, not by us. On its page you replace the card and download the invoices.",
+      "open": "Open the gateway’s page",
+      "opening": "Opening…"
+    }
   },
   "AdminDataRequests": {
     "hostsTitle": "Domains called",
@@ -4943,7 +5169,7 @@
     },
     "plans": {
       "title": "Limits of the plans",
-      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The plans themselves and their prices are set with the payments.",
+      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The names, the order and the prices of the plans are on the page Plans.",
       "plan": "Plan {name}",
       "save": "Save the limits of {name}",
       "working": "Saving…",
@@ -5987,6 +6213,26 @@
         "text": "Make presets of limits to give to users",
         "words": "plans quota raise bundle"
       },
+      "admin-plans": {
+        "name": "Plans",
+        "text": "Names, order, visibility, prices and limits of the plans",
+        "words": "plans prices pricing subscription monthly yearly limits visibility order free plus pro"
+      },
+      "admin-buying": {
+        "name": "Buying",
+        "text": "The switch of buying: closed, open for a tag, or open to everyone",
+        "words": "buying payments checkout switch open closed tag gateway sell subscriptions"
+      },
+      "admin-test-payments": {
+        "name": "Test payments",
+        "text": "Plans bought and ended in the gateway’s test store, with no real money",
+        "words": "test payments sandbox gateway card renewal refund dispute trial subscription"
+      },
+      "admin-promo-codes": {
+        "name": "Promo codes",
+        "text": "Make discounts and free months for the checkout, and switch them off",
+        "words": "promo codes coupons discount percent free months voucher checkout"
+      },
       "admin-notices": {
         "name": "Notice",
         "text": "Send a notice to every user",
@@ -6121,6 +6367,11 @@
         "name": "Notifications",
         "text": "Choose what the service tells you",
         "words": "alerts email bell messages"
+      },
+      "cabinet-settings-billing": {
+        "name": "Plan and payments",
+        "text": "Your plan, the next payment, its change and its cancellation",
+        "words": "billing subscription payment invoice card cancel upgrade downgrade receipt"
       },
       "cabinet-bots-library": {
         "name": "Bots library",
@@ -6261,7 +6512,430 @@
         "name": "Draft",
         "text": "Settings changed but not published yet",
         "words": "unpublished changes publish discard pending"
+      },
+      "cabinet-settings-plan-choice": {
+        "name": "What stays active",
+        "text": "Choose which bots, topics and guests stay active when your plan is smaller",
+        "words": "smaller plan trial ended paused limits downgrade keep"
+      },
+      "admin-billing": {
+        "name": "Billing",
+        "text": "The subscriptions and the payments of the users, with the totals of the live mode",
+        "words": "billing subscriptions payments totals income paying users renewal failed refund dispute discount promo gateway compare live test"
       }
     }
+  },
+  "AdminPlans": {
+    "orderNote": "The website shows the plans in this order. A hidden plan is not shown there, and the users who have it keep it.",
+    "paidLead": "A paid plan: the price of a month and of a year.",
+    "freeLead": "The free plan: it has no price.",
+    "place": "Place {position}",
+    "shown": "Shown on the website",
+    "hidden": "Hidden from the website",
+    "up": "Up",
+    "down": "Down",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "noPrice": "The free plan has no price to set.",
+    "details": {
+      "form": "Name and visibility of {name}",
+      "name": "Name",
+      "visible": "Show this plan on the website",
+      "save": "Save the name and the visibility",
+      "working": "Saving…",
+      "saved": "Saved. {name} is changed.",
+      "nameError": "A name of 1 to {max} characters."
+    },
+    "prices": {
+      "form": "Prices of {name}",
+      "title": "Prices",
+      "lead": "In US dollars, the tax included. A new price applies only to subscriptions that begin from now; the ones that exist keep theirs. Tell the users 30 days before a change.",
+      "now": "Now: {month} a month, {year} a year, set {since}.",
+      "atGateway": "Known at the payment gateway.",
+      "notAtGateway": "Not yet at the payment gateway.",
+      "month": "A month, $",
+      "year": "A year, $",
+      "half": "Half of twelve months",
+      "save": "Save the prices",
+      "working": "Saving…",
+      "saved": "Saved. New subscriptions of {name} pay these prices.",
+      "error": "An amount in dollars, from 1 to {max}."
+    },
+    "customLead": "The plan agreed with each customer: it has no price, and its card, with the contact form, is on the website only while you show it.",
+    "customNoPrice": "The plan Contact sales has no price: it is agreed with each customer, and given from the customer’s page.",
+    "requests": {
+      "title": "Requests of Contact sales",
+      "lead": "What visitors wrote through the form, the oldest first. Answer by email, give the customer the plan on their page, and delete the request: nothing is kept longer than needed.",
+      "none": "No request waits for an answer.",
+      "delete": "Delete",
+      "deleteFor": "Delete the request of {name}"
+    }
+  },
+  "AdminBuying": {
+    "title": "The switch of buying",
+    "trial": {
+      "title": "The trial of Pro",
+      "lead": "How many days the trial lasts, from {min} to {max}. It holds for the trials that begin after you save; one that runs keeps its end.",
+      "days": "Days",
+      "daysError": "A whole number of days from {min} to {max}.",
+      "neverChanged": "Not set yet: a trial lasts {days, plural, one {# day} other {# days}}.",
+      "changed": "A trial lasts {days, plural, one {# day} other {# days}}. Set by {who} on {when}.",
+      "someone": "someone",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "lead": "Open buying for a tag first (the owner and the gateway’s reviewer), then to everyone.",
+    "now": {
+      "closed": "Buying is closed now.",
+      "tagged": "Buying is open now for the people with the tag {tag}.",
+      "everyone": "Buying is open to everyone now."
+    },
+    "noTagLeft": "(the tag was deleted: nobody can buy)",
+    "positions": {
+      "closed": {
+        "name": "Closed",
+        "text": "The prices are shown; nobody can pay."
+      },
+      "tagged": {
+        "name": "Open for a tag",
+        "text": "Only the people with the chosen tag can pay."
+      },
+      "everyone": {
+        "name": "Open to everyone",
+        "text": "Everyone who is signed in can pay."
+      }
+    },
+    "tag": "Tag",
+    "noTags": "There is no tag yet: make one on the page of the users’ tags first.",
+    "neverChanged": "Nobody has changed it yet: it is closed.",
+    "changed": "Changed by {who} on {when}.",
+    "someone": "an admin whose account is gone",
+    "save": "Save",
+    "saving": "Saving…",
+    "noLiveStore": "No live store of the gateway is set: buying stays closed whatever the switch says."
+  },
+  "AdminTestPayments": {
+    "testMode": "Test mode: no real money is taken and no card is charged.",
+    "cards": "On the test store’s page, type a test card: {succeeds} is paid, {declined} is declined, {noFunds} has no funds. Any future date and any CVC.",
+    "returned": "You are back from the test store. The plan begins once the store tells the payment.",
+    "refresh": "Read again",
+    "noStore": "No test store is set: nothing can be bought here.",
+    "planTitle": "Your plan",
+    "planLead": "A test plan holds for your account alone, by the same rule as a user’s plan.",
+    "planNow": "Your plan now: {plan}",
+    "planAfter": "When the test ends you are back on: {plan}",
+    "lowerAfter": "Lower there than now: {limits}. Nothing of yours is paused by the end of a test.",
+    "end": "End the test now",
+    "working": "Working…",
+    "buyTitle": "Buy a test plan",
+    "buyLead": "The same plans and prices as a user’s, and the test store’s daily products, which renew within a day.",
+    "offer": {
+      "month": "{plan}, monthly",
+      "year": "{plan}, yearly",
+      "daily": "{plan}, daily (test store only)",
+      "dailyAfterTrial": "{plan}, daily after a day’s trial (test store only)"
+    },
+    "price": {
+      "month": "{price} a month",
+      "year": "{price} a year",
+      "day": "{price} a day",
+      "dayAfterTrial": "{price} a day, after a trial of {days, plural, one {# day} other {# days}}"
+    },
+    "lower": "Lower than your plan now: {limits}",
+    "buy": "Buy: {offer}",
+    "subscriptionTitle": "Your test subscription",
+    "subscriptionLead": "Change it, cancel it at the end of its period, or send what a test card cannot bring.",
+    "field": {
+      "plan": "Plan",
+      "state": "State",
+      "periodEnd": "Paid until",
+      "next": "Then"
+    },
+    "state": {
+      "active": "Active",
+      "pastDue": "A renewal failed; tried again",
+      "ending": "Ends at the end of the period",
+      "ended": "Ended"
+    },
+    "unknown": "not told",
+    "sendTitle": "Send what a test card cannot bring",
+    "send": {
+      "renewal": "A renewal",
+      "failed": "A failed renewal",
+      "triesEnded": "The end of the tries",
+      "refund": "A refund",
+      "dispute": "A dispute"
+    },
+    "trialTitle": "Test trial",
+    "trialLead": "A trial of Pro for your account, whatever the switch says; it uses up nothing and is told to nobody.",
+    "startTrial": "Begin a test trial",
+    "trialRunning": "A test trial runs until {when}.",
+    "eventsTitle": "Events of your test subscriptions",
+    "eventsLead": "What the test store sent and what the service made of it, the newest first; nothing personal is shown.",
+    "noEvents": "No event yet.",
+    "eventKind": "read as: {kind}",
+    "madeHere": "made here",
+    "eventAt": "{occurred} · {outcome}",
+    "outcome": {
+      "applied": "applied",
+      "older": "older than what was known",
+      "no-buyer": "no buyer known",
+      "nothing": "nothing to do",
+      "waiting": "not handled yet"
+    },
+    "payload": "What the store sent",
+    "plans": {
+      "free": "Free",
+      "plus": "Plus",
+      "pro": "Pro",
+      "custom": "Custom"
+    },
+    "limit": {
+      "bots": "Bots",
+      "topicsPerBot": "Topics in a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items in a bot",
+      "retentionDays": "Retention, days",
+      "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
+      "sentenceLength": "Longest sentence of a bot",
+      "guestsPerBot": "People a bot is shared with"
+    }
+  },
+  "AdminBilling": {
+    "title": "Billing of the users",
+    "lead": "The subscriptions and the payments of the users, to help them. Read only: the service holds no card, and nothing of the gateway’s keys is shown.",
+    "modeLabel": "Mode of the payments",
+    "modes": {
+      "live": "Live",
+      "test": "Test"
+    },
+    "modeNote": {
+      "live": "Live payments: real money, taken by the payment gateway.",
+      "test": "Test payments: an admin’s own tries in the gateway’s test mode, with no real money, counted nowhere."
+    },
+    "stateLabel": "State",
+    "anyState": "Any state",
+    "search": "Search",
+    "searching": "Searching…",
+    "none": "No subscription matches.",
+    "table": "Subscriptions, {mode}",
+    "more": "Show older",
+    "loading": "Loading…",
+    "open": "Open",
+    "opening": "Opening…",
+    "erased": "Erased account",
+    "columns": {
+      "user": "User",
+      "plan": "Plan",
+      "state": "State",
+      "startedAt": "Started",
+      "mode": "Mode",
+      "gateway": "At the gateway",
+      "open": "Details",
+      "nextPayment": "Next payment",
+      "waiting": "Smaller plan that waits"
+    },
+    "periods": {
+      "month": "month",
+      "year": "year"
+    },
+    "next": "Then {plan} ({period})",
+    "states": {
+      "active": "Active",
+      "pastDue": "Renewal failed, tried again",
+      "ending": "Cancelled, runs to the end of the period",
+      "ended": "Ended"
+    },
+    "endReasons": {
+      "gateway": "Ended by the gateway",
+      "refund": "Refunded",
+      "dispute": "Disputed",
+      "deletion": "Account deleted",
+      "duplicate": "A second payment for the account"
+    },
+    "user": {
+      "lead": "Plan held now: {plan}. Live and test are kept apart.",
+      "noSubscriptions": "No subscription in this mode.",
+      "subscriptions": "Subscriptions, {mode}",
+      "events": "Events of the gateway, {mode}"
+    },
+    "event": {
+      "at": "Time",
+      "kind": "Event",
+      "gatewayKind": "The gateway’s name",
+      "outcome": "What became of it",
+      "subscription": "Subscription",
+      "waits": "Waits for the job",
+      "kinds": {
+        "paid": "Payment taken",
+        "paymentFailed": "Payment failed",
+        "cancelled": "Cancelled",
+        "ended": "Ended",
+        "refunded": "Refunded",
+        "disputed": "Disputed",
+        "updated": "Changed",
+        "other": "Other"
+      },
+      "outcomes": {
+        "applied": "Applied",
+        "older": "Older than what is known, left out",
+        "no-buyer": "No buyer known",
+        "nothing": "Nothing to act on"
+      }
+    },
+    "gatewayNote": "An invoice and a refund are made at the gateway, not here.",
+    "tabsLabel": "What to list",
+    "tabs": {
+      "subscriptions": "Subscriptions",
+      "payments": "Payments"
+    },
+    "backToUser": "Back to the user",
+    "userLabel": "User",
+    "userHint": "The user’s id, or at least {min} letters of their email.",
+    "userError": "Write the user’s id, or at least {min} letters of their email.",
+    "periodLabel": "Period",
+    "anyPeriod": "Any period",
+    "planLabel": "Plan",
+    "planHint": "The plan’s id, for example plus.",
+    "unknownAmount": "Not known",
+    "endsOn": "Ends {day}",
+    "totals": {
+      "title": "Totals of the live mode",
+      "lead": "Live payments only: a test payment, a plan an admin gave and a trial count nowhere.",
+      "payingUsers": {
+        "name": "Paying users",
+        "counts": "Users who hold a plan by a live subscription, one that is ending included, since it is paid to the end of its period."
+      },
+      "monthlyIncome": {
+        "name": "Income expected of a month",
+        "counts": "The price held of each live subscription that will renew, a yearly one by a twelfth, the ending ones left out."
+      },
+      "failedOpen": {
+        "name": "Failed payments still open",
+        "counts": "Live renewals that failed and that the gateway tries again."
+      }
+    },
+    "payments": {
+      "at": "Time",
+      "reason": "What for",
+      "result": "Result",
+      "amount": "Amount charged",
+      "reasons": {
+        "first": "First payment",
+        "renewal": "Renewal",
+        "difference": "Difference of a bigger plan"
+      },
+      "results": {
+        "paid": "Paid",
+        "failed": "Failed",
+        "refunded": "Refunded",
+        "disputed": "Disputed"
+      },
+      "resultLabel": "Result",
+      "anyResult": "Any result",
+      "fromLabel": "From day",
+      "toLabel": "To day",
+      "none": "No payment matches.",
+      "table": "Payments, {mode}",
+      "atTheGateway": "The amount is what the gateway says it charged. Where an event does not tell it, the list says it is not known."
+    },
+    "discount": {
+      "percent": "Discount {code}: {value}% off",
+      "amount": "Discount {code}: {value} off",
+      "freeMonths": "Discount {code}: {value, plural, one {# month free} other {# months free}}",
+      "left": "{count, plural, one {for # more payment} other {for # more payments}}"
+    },
+    "comparison": {
+      "title": "Compare with the gateway",
+      "lead": "Reads this user’s subscriptions at the payment gateway now, as the daily comparison does, and brings the service to the gateway’s state. What the gateway does not answer for is left as it was.",
+      "run": "Compare now",
+      "running": "Comparing…",
+      "report": "Read: {checked} · brought to the gateway’s state: {repaired} · known to the service only: {serviceOnly} · known to the gateway only: {gatewayOnly} · not answered: {unreached}"
+    }
+  },
+  "AdminPromoCodes": {
+    "title": "Promo codes",
+    "lead": "A code gives a percent off, an amount off or free months, for the first payment, a number of payments or every one. A buyer enters it on the checkout page; the service keeps the codes, counts each use when its payment is confirmed and lets a user use a code once.",
+    "lowest": "The payment gateway takes no payment below {lowest}: a code that would take a payment lower is cut at that price, and the buyer is told the price before paying. A discount never changes once made; to stop a code, switch it off.",
+    "newTitle": "Make a code",
+    "code": "Code",
+    "codeHint": "Letters, digits, a hyphen and an underscore; the case does not matter.",
+    "kind": "It gives",
+    "kinds": {
+      "percent": "A percent off",
+      "amount": "An amount off",
+      "months": "Free months"
+    },
+    "valuePercent": "Percent off (1 to 100)",
+    "valueAmount": "Amount off, in US dollars",
+    "valueMonths": "Free months (1 to {most})",
+    "span": "It applies to",
+    "spans": {
+      "first": "The first payment",
+      "payments": "A number of payments",
+      "forever": "Every payment"
+    },
+    "monthsSpan": "The first payments, as many as the months (a yearly plan: that share of its first year)",
+    "payments": "Number of payments (2 or more)",
+    "expires": "Ends on (empty: no end)",
+    "maxUses": "Number of uses (empty: no limit)",
+    "note": "Note for the admins (optional)",
+    "create": "Make the code",
+    "creating": "Making…",
+    "exists": "A code of that name exists already.",
+    "listTitle": "The codes",
+    "empty": "There are no promo codes yet.",
+    "rules": {
+      "percent": "{value}% off",
+      "amount": "{value} off",
+      "months": "{value} free months"
+    },
+    "appliesTo": {
+      "first": "the first payment",
+      "payments": "the first {count} payments",
+      "forever": "every payment",
+      "months": "the first {count} months (a yearly plan: that share of the first year)"
+    },
+    "states": {
+      "active": "Works",
+      "disabled": "Switched off",
+      "expired": "Expired",
+      "used_up": "Used up"
+    },
+    "uses": "Used {uses} of {max}",
+    "usesNoLimit": "Used {uses}, no limit",
+    "held": "{count} held by checkouts not paid yet",
+    "endsOn": "Ends {when}",
+    "noEnd": "No end",
+    "madeBy": "Made by {who} on {when}",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "working": "Saving…",
+    "testNote": "The counts include the test payments of the payment gateway.",
+    "zone": "Times are in your time zone: {zone}.",
+    "timeError": "Enter a date and a time.",
+    "amountError": "Enter an amount in dollars, such as 2.50.",
+    "freeMonthsNote": "A free month costs {lowest} for now: the payment gateway takes no payment below that, so the free months are cut there until a test payment shows that it takes a free one."
+  },
+  "PlanChoice": {
+    "title": "What stays active",
+    "back": "Back to settings",
+    "lead": "Your plan became smaller. Until you choose, we keep your oldest bot and its first topics active and pause the rest. Nothing is deleted: what is paused comes back when your plan allows it.",
+    "none": "Nothing is paused by your plan.",
+    "bots": "Bots",
+    "topics": "Topics",
+    "guests": "Guests who keep the access",
+    "keepBot": "Keep this bot active",
+    "fixedItem": "Fixed item: {label}",
+    "counter": "{used} of {limit}",
+    "counterUnlimited": "{used}, no limit",
+    "state": {
+      "active": "Active",
+      "resting": "Paused by your plan: it comes back when the plan allows it",
+      "paused": "Paused by you: it stays paused"
+    },
+    "save": "Save the choice",
+    "saving": "Saving…",
+    "saved": "Saved. What you left out is paused and comes back when your plan allows it."
   }
 }

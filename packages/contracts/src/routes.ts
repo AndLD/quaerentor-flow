@@ -139,6 +139,46 @@ import {
 import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
+import { planChoiceSchema, savePlanChoiceSchema } from './billing/plan-choice.js'
+import { adminTrialSchema, myTrialSchema, setTrialSchema } from './billing/trial.js'
+import { adminTestPaymentsSchema, sendTestEventSchema, startTestCheckoutSchema } from './billing/test-payments.js'
+import {
+  billingListSchema,
+  billingSearchSchema,
+  billingTotalsSchema,
+  paymentListSchema,
+  paymentSearchSchema,
+  userBillingSchema
+} from './billing/admin-billing.js'
+import {
+  adminBuyingSchema,
+  buyingStatusSchema,
+  changeSubscriptionSchema,
+  checkoutSchema,
+  customerPageSchema,
+  mySubscriptionSchema,
+  setBuyingSchema,
+  startCheckoutSchema,
+  webhookReceivedSchema
+} from './billing/subscriptions.js'
+import {
+  adminPromoCodesSchema,
+  changePromoCodeSchema,
+  checkedPromoCodeSchema,
+  checkPromoCodeSchema,
+  createPromoCodeSchema,
+  promoCodeChangedSchema
+} from './billing/promo-codes.js'
+import { givePlanGrantSchema, userPlanGrantsSchema } from './plans/grants.js'
+import { contactSalesSchema, contactSalesSentSchema, salesRequestsSchema } from './plans/sales.js'
+import { comparisonReportSchema } from './billing/comparison.js'
+import {
+  adminPlansSchema,
+  changePlanSchema,
+  planChangedSchema,
+  planOrderSchema,
+  setPlanPricesSchema
+} from './plans/catalog.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
@@ -890,7 +930,7 @@ export const API_ROUTES = {
     path: '/plans',
     operationId: 'listPlans',
     summary:
-      'The plans the service defines with the limits each gives, in the order the website shows them; open to everyone (task 14.7)',
+      'The plans the service shows, in the order an admin set, with the name, the limits and the price of a month and of a year of each; a plan an admin hid is left out; open to everyone (tasks 14.7, 17.2)',
     response: plansSchema
   },
   getLimits: {
@@ -2827,6 +2867,375 @@ export const API_ROUTES = {
     summary: 'Sets the limits of a plan, which hold for the next use of them; defaults.manage; 404',
     body: planLimitsSchema,
     response: defaultsChangedSchema
+  },
+  listAdminPlans: {
+    method: 'get',
+    path: '/admin/plans',
+    operationId: 'listAdminPlans',
+    summary:
+      'Every plan of the catalog, hidden ones included, in the order the website shows them, with its limits, its visibility and the current price of each period; plans.manage',
+    response: adminPlansSchema
+  },
+  changePlan: {
+    method: 'put',
+    path: '/admin/plans/{planId}',
+    operationId: 'changePlan',
+    summary: "Sets a plan's name and whether the website shows it; plans.manage, audited; 404",
+    body: changePlanSchema,
+    response: planChangedSchema
+  },
+  changePlanOrder: {
+    method: 'put',
+    path: '/admin/plans-order',
+    operationId: 'changePlanOrder',
+    summary:
+      'Puts the plans in a new order, each plan of the catalog named once (409 when the list does not name them all); plans.manage, audited',
+    body: planOrderSchema,
+    response: adminPlansSchema
+  },
+  changePlanPrices: {
+    method: 'put',
+    path: '/admin/plans/{planId}/prices',
+    operationId: 'changePlanPrices',
+    summary:
+      'Sets the price of a month and of a year of a paid plan: each period that changed gets a new price, made at the gateway through the port, and applies only to subscriptions that begin from now, while the ones that exist keep theirs (Q29); the free plan has no price (409); 502 when the gateway refuses, and then nothing changes; plans.manage, audited; 404',
+    body: setPlanPricesSchema,
+    response: planChangedSchema
+  },
+  changePlanCatalogLimits: {
+    method: 'put',
+    path: '/admin/plans/{planId}/limits',
+    operationId: 'changePlanCatalogLimits',
+    summary:
+      'Sets the limits of a plan as the page Plans does, the same store as the page Defaults: they hold for the next use of them; plans.manage, audited; 404',
+    body: planLimitsSchema,
+    response: defaultsChangedSchema
+  },
+  getBuyingStatus: {
+    method: 'get',
+    path: '/billing/buying',
+    operationId: 'getBuyingStatus',
+    summary:
+      'Whether the caller may buy a plan now, by the switch of buying (closed, open for a tag, open to everyone), and the regions where the gateway takes no payment, said before the checkout; open to everyone, and a caller who is not signed in may buy only when buying is open to everyone (task 17.3)',
+    response: buyingStatusSchema
+  },
+  startCheckout: {
+    method: 'post',
+    path: '/billing/checkout',
+    operationId: 'startCheckout',
+    summary:
+      "Makes the gateway's checkout of a paid plan for a period at its current price, and answers the address the buyer is sent to; 403 buying_closed while buying is not open for the user; 409 subscription_exists when the user already has a subscription that holds a plan (its plan is changed instead); 404 for a plan or a period with no current price; 502 when the gateway refuses (task 17.3)",
+    body: startCheckoutSchema,
+    response: checkoutSchema
+  },
+  getMySubscription: {
+    method: 'get',
+    path: '/billing/subscription',
+    operationId: 'getMySubscription',
+    summary:
+      "The signed-in user's subscription that holds a plan, with its state, the end of the paid period and a smaller plan that waits for it; nothing when there is none (task 17.3)",
+    response: mySubscriptionSchema
+  },
+  changeSubscription: {
+    method: 'put',
+    path: '/billing/subscription',
+    operationId: 'changeSubscription',
+    summary:
+      "Changes the plan or the period of the user's subscription: a bigger one (a dearer price) begins at once and the difference for what is left of the period is paid; a smaller one waits for the end of the paid period, and asking for the current plan takes a waiting change back; 404 with no subscription, 409 while it is ending or a renewal is tried again, 403 buying_closed for a bigger one while buying is not open for the user, 502 when the gateway refuses (task 17.3)",
+    body: changeSubscriptionSchema,
+    response: mySubscriptionSchema
+  },
+  cancelSubscription: {
+    method: 'delete',
+    path: '/billing/subscription',
+    operationId: 'cancelSubscription',
+    summary:
+      "Cancels the user's subscription at the end of the paid period: the plan stays until then, then the account is on the Free plan; asking again changes nothing; 404 with no subscription, 502 when the gateway refuses (task 17.3)",
+    response: mySubscriptionSchema
+  },
+  openCustomerPage: {
+    method: 'post',
+    path: '/billing/customer-page',
+    operationId: 'openCustomerPage',
+    summary:
+      "Asks the gateway for the address of the customer's own page, where the card is replaced and the invoices are downloaded, and answers it (the link holds for a short time, so it is asked for at each press); 404 with no subscription at a gateway, 502 when the gateway refuses (task 17.7)",
+    response: customerPageSchema
+  },
+  receiveGatewayEvent: {
+    method: 'post',
+    path: '/billing/webhook',
+    operationId: 'receiveGatewayEvent',
+    summary:
+      "The events of the gateway's live store: the signature is checked on the raw body with the live store's secret alone, the event is stored and answered, then handled once by its id and in any order; reached during the maintenance mode; 401 for a missing or wrong signature or an event of the test mode, 503 when no live store is set (tasks 17.3, 17.15)",
+    response: webhookReceivedSchema
+  },
+  receiveTestGatewayEvent: {
+    method: 'post',
+    path: '/billing/webhook/test',
+    operationId: 'receiveTestGatewayEvent',
+    summary:
+      "The events of the gateway's test store, handled as the live store's but checked with the test store's secret alone: 401 for an event signed for the live store or of the live mode, 503 when no test store is set (task 17.15)",
+    response: webhookReceivedSchema
+  },
+  getTestPayments: {
+    method: 'get',
+    path: '/admin/billing/test',
+    operationId: 'getTestPayments',
+    summary:
+      'The page of test payments for the signed-in admin: whether a test store is set, their plan now and the one they are back on when the test ends, what is offered, their test subscription, test trial and its events with nothing personal; billing.test, 404 without it (task 17.15)',
+    response: adminTestPaymentsSchema
+  },
+  startTestCheckout: {
+    method: 'post',
+    path: '/admin/billing/test/checkout',
+    operationId: 'startTestCheckout',
+    summary:
+      "A checkout of the gateway's test store for the admin's own account, whatever the switch of buying says: a plan and a period, or a daily product of the test store; billing.test, audited (task 17.15)",
+    body: startTestCheckoutSchema,
+    response: checkoutSchema
+  },
+  changeTestSubscription: {
+    method: 'put',
+    path: '/admin/billing/test/subscription',
+    operationId: 'changeTestSubscription',
+    summary:
+      "Changes the plan of the admin's test subscription by the rules of a user's: a bigger one at once, a smaller one at the end of the period; billing.test, audited (task 17.15)",
+    body: changeSubscriptionSchema,
+    response: adminTestPaymentsSchema
+  },
+  cancelTestSubscription: {
+    method: 'delete',
+    path: '/admin/billing/test/subscription',
+    operationId: 'cancelTestSubscription',
+    summary:
+      "Cancels the admin's test subscription at the end of its paid period, as a user's; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
+  },
+  openTestCustomerPage: {
+    method: 'post',
+    path: '/admin/billing/test/customer-page',
+    operationId: 'openTestCustomerPage',
+    summary:
+      "The address of the test store's customer page for the admin's test subscription, to see what it offers and try a cancellation there; 404 with no test subscription; billing.test, 404 without it (task 17.15)",
+    response: customerPageSchema
+  },
+  endTest: {
+    method: 'post',
+    path: '/admin/billing/test/end',
+    operationId: 'endTest',
+    summary:
+      "Ends the admin's test subscription and test trial at once, at the test store and in the service: the account is back on the plan it held without them; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
+  },
+  sendTestEvent: {
+    method: 'post',
+    path: '/admin/billing/test/events',
+    operationId: 'sendTestEvent',
+    summary:
+      "Sends for the admin's test subscription what a test card cannot bring (a renewal, a failed one, the end of its tries, a refund, a dispute), made in the gateway's shape and taken by the handling of a webhook; billing.test, audited (task 17.15)",
+    body: sendTestEventSchema,
+    response: adminTestPaymentsSchema
+  },
+  startTestTrial: {
+    method: 'post',
+    path: '/admin/billing/test/trial',
+    operationId: 'startTestTrial',
+    summary:
+      "Begins the admin's test trial of Pro whatever the switch says; it uses up nothing and is told to nobody; billing.test, audited (task 17.15)",
+    response: adminTestPaymentsSchema
+  },
+  getBuying: {
+    method: 'get',
+    path: '/admin/billing/buying',
+    operationId: 'getBuying',
+    summary:
+      'The switch of buying: closed (the default), open for the people with a chosen tag, or open to everyone, with who changed it last and when; buying.manage (task 17.3)',
+    response: adminBuyingSchema
+  },
+  searchBilling: {
+    method: 'post',
+    path: '/admin/billing/search',
+    operationId: 'searchBilling',
+    summary:
+      'The subscriptions of the users, the newest first and a page at a time, of one mode (test or live) at a time, by a state, a plan, a period and a user (their id, or a part of their email of at least three letters), each with its price held, its next payment, the smaller plan that waits and why it ended; no card and no secret of the gateway; billing.view (task 17.8)',
+    body: billingSearchSchema,
+    response: billingListSchema
+  },
+  searchBillingPayments: {
+    method: 'post',
+    path: '/admin/billing/payments/search',
+    operationId: 'searchBillingPayments',
+    summary:
+      'The payments the gateway told of, the newest first and a page at a time, of one mode at a time, by a result (paid, failed, refunded, disputed), the days from and to, and a user; each with the amount the gateway says it charged (nothing where the event does not tell it, never the price of a plan), what it was for and its result; billing.view (task 17.8)',
+    body: paymentSearchSchema,
+    response: paymentListSchema
+  },
+  getBillingTotals: {
+    method: 'get',
+    path: '/admin/billing/totals',
+    operationId: 'getBillingTotals',
+    summary:
+      'The three totals of the live mode: the paying users, the income expected of a month (a yearly price by a twelfth, the ending subscriptions left out) and the renewals that failed and are tried again; a test payment, a plan an admin gave and a trial count nowhere; billing.view (task 17.8)',
+    response: billingTotalsSchema
+  },
+  getUserBilling: {
+    method: 'get',
+    path: '/admin/users/{userId}/billing',
+    operationId: 'getUserBilling',
+    summary:
+      "One user's billing for an admin who helps them: the plan they hold, their subscriptions in both modes, each marked, and the newest events the gateway told of them with what became of each; no card and no secret of the gateway; billing.view; 404 for a user who is not there (task 17.8)",
+    response: userBillingSchema
+  },
+  setBuying: {
+    method: 'put',
+    path: '/admin/billing/buying',
+    operationId: 'setBuying',
+    summary:
+      'Sets the switch of buying; it holds at once, with no deployment; a tag is named exactly for the position `tagged` (404 when it does not exist); buying.manage, audited (task 17.3)',
+    body: setBuyingSchema,
+    response: adminBuyingSchema
+  },
+  checkPromoCode: {
+    method: 'post',
+    path: '/billing/promo-code',
+    operationId: 'checkPromoCode',
+    summary:
+      "What a promo code does to the price of a plan for a period, told before the checkout: the price with no code, the first payment with it, how many payments the discount lasts, and whether it was cut at the gateway's lowest price; 404 promo_code_invalid for a code that does not work (unknown, off, expired or used up, told alike), 409 promo_code_used for a code this user used; 429 after many wrong codes (task 17.5)",
+    body: checkPromoCodeSchema,
+    response: checkedPromoCodeSchema
+  },
+  listPromoCodes: {
+    method: 'get',
+    path: '/admin/promo-codes',
+    operationId: 'listPromoCodes',
+    summary:
+      'Every promo code, newest first, with its rule, its state (active, disabled, expired, used up), the payments that used it and the checkouts that hold a use; promos.manage (task 17.5)',
+    response: adminPromoCodesSchema
+  },
+  createPromoCode: {
+    method: 'post',
+    path: '/admin/promo-codes',
+    operationId: 'createPromoCode',
+    summary:
+      'Makes a promo code: a percent off, cents off or free months, for the first payment, a number of payments or every one, with an end date and a number of uses; 409 for a code that exists; promos.manage, audited (task 17.5)',
+    body: createPromoCodeSchema,
+    response: promoCodeChangedSchema
+  },
+  changePromoCode: {
+    method: 'put',
+    path: '/admin/promo-codes/{promoCodeId}',
+    operationId: 'changePromoCode',
+    summary:
+      'Switches a promo code off or on, moves its end date, its number of uses or its note; its discount never changes, and a use already made stays; promos.manage, audited; 404 (task 17.5)',
+    body: changePromoCodeSchema,
+    response: promoCodeChangedSchema
+  },
+  getMyTrial: {
+    method: 'get',
+    path: '/billing/trial',
+    operationId: 'getMyTrial',
+    summary:
+      "The signed-in user's trial: closed while buying is not open for them (it comes with the opening), available, running until a time, used (an account has one), or covered by a plan they hold already; with the days it lasts (task 17.4)",
+    response: myTrialSchema
+  },
+  startTrial: {
+    method: 'post',
+    path: '/billing/trial',
+    operationId: 'startTrial',
+    summary:
+      "Starts the user's trial of Pro, with no card: 403 buying_closed while buying is not open for the user, by the API too; 409 trial_used when the account had its trial, trial_running when one runs, trial_covered when the user holds Pro or a bigger plan already (task 17.4)",
+    response: myTrialSchema
+  },
+  getPlanChoice: {
+    method: 'get',
+    path: '/billing/plan-choice',
+    operationId: 'getPlanChoice',
+    summary:
+      "What stays active after the signed-in user's plan shrank (a trial's end, a smaller plan, a subscription or a given plan that ended, a refund): the limits of the plan, each bot with its topics, fixed items and guests and whether it is kept, paused by the plan or paused by the user; `open` is false for an account whose plan did not shrink or that has nothing paused (task 17.9)",
+    response: planChoiceSchema
+  },
+  savePlanChoice: {
+    method: 'put',
+    path: '/billing/plan-choice',
+    operationId: 'savePlanChoice',
+    summary:
+      "Saves what the user keeps active within the plan's limits: the bots, and for each the topics, fixed items and guests; the rest is paused, never deleted, and comes back when the plan allows it; a bot run that is at work is not broken off. 422 plan_choice_refused when it is more than the plan allows or names what the account does not hold (task 17.9)",
+    body: savePlanChoiceSchema,
+    response: planChoiceSchema
+  },
+  getTrialSetting: {
+    method: 'get',
+    path: '/admin/billing/trial',
+    operationId: 'getTrialSetting',
+    summary:
+      'The length of the trial in days (a week until an admin sets it), with who changed it last and when; buying.manage (task 17.4)',
+    response: adminTrialSchema
+  },
+  setTrialSetting: {
+    method: 'put',
+    path: '/admin/billing/trial',
+    operationId: 'setTrialSetting',
+    summary:
+      'Sets the length of the trials that begin from now on, from 1 to 90 days; one that runs keeps its end; buying.manage, audited (task 17.4)',
+    body: setTrialSchema,
+    response: adminTrialSchema
+  },
+  contactSales: {
+    method: 'post',
+    path: '/plans/contact',
+    operationId: 'contactSales',
+    summary:
+      'A visitor asks the service to get in touch about the plan "Contact sales": the name, the email and a message, each cut to length; open, limited by address like the open routes of the library (429 with Retry-After) and 429 again while many requests wait for an answer; the answer says nothing of what was sent',
+    body: contactSalesSchema,
+    response: contactSalesSentSchema
+  },
+  listSalesRequests: {
+    method: 'get',
+    path: '/admin/sales-requests',
+    operationId: 'listSalesRequests',
+    summary: 'The requests of the form "Contact sales" that wait for an answer, the oldest first; plans.manage',
+    response: salesRequestsSchema
+  },
+  deleteSalesRequest: {
+    method: 'delete',
+    path: '/admin/sales-requests/{requestId}',
+    operationId: 'deleteSalesRequest',
+    summary:
+      "Deletes a request once it is answered, so that no visitor's name, email or message is kept longer than needed; plans.manage, audited; 404",
+    response: salesRequestsSchema
+  },
+  getUserPlanGrants: {
+    method: 'get',
+    path: '/admin/users/{userId}/plan-grants',
+    operationId: 'getUserPlanGrants',
+    summary:
+      "A user's plan now, the plan given to them that is in force and the plans given before it, the newest first; plans.manage; 404 for a user who is not there (task 17.6)",
+    response: userPlanGrantsSchema
+  },
+  giveUserPlanGrant: {
+    method: 'post',
+    path: '/admin/users/{userId}/plan-grants',
+    operationId: 'giveUserPlanGrant',
+    summary:
+      'Gives a user a plan of the catalog for nothing, with an end in the future or with none: the free subscription, which is no subscription at the gateway and counts as no payment; it takes the place of the one in force; the limits raised for the user stay as they are; plans.manage, audited; 404 for a user or a plan that is not there, 409 for the Free plan, for an end that is not in the future, and for a user who pays for a plan as big already or who would be given the custom plan while they pay (task 17.6)',
+    body: givePlanGrantSchema,
+    response: userPlanGrantsSchema
+  },
+  takeBackUserPlanGrant: {
+    method: 'delete',
+    path: '/admin/users/{userId}/plan-grants/{grantId}',
+    operationId: 'takeBackUserPlanGrant',
+    summary:
+      "Takes back the plan given to a user that is in force, and the user's plan follows what else they hold (a subscription, else Free); plans.manage, audited; 404 when that gift is not the one in force (task 17.6)",
+    response: userPlanGrantsSchema
+  },
+  compareUserSubscriptions: {
+    method: 'post',
+    path: '/admin/users/{userId}/subscription-comparison',
+    operationId: 'compareUserSubscriptions',
+    summary:
+      "Compares the user's subscriptions with the gateway's at once, as the daily pass does, and brings them to the gateway's state by the handlers of a webhook; what it could not read is left as it was; buying.manage, audited; 503 when no gateway is set (task 17.12)",
+    response: comparisonReportSchema
   },
   retryDeadLetter: {
     method: 'post',

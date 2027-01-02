@@ -41,6 +41,9 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
     'Eine Änderung der Nutzungsbedingungen, der Datenschutzerklärung oder des Cookie-Hinweises ist abgesagt',
   [K.ProblemReplied]: 'Es gibt eine Antwort auf Ihr Problem',
   [K.SetupReminder]: 'Eine Erinnerung in Telegram, Ihre Einrichtung abzuschließen',
+  [K.PaymentFailed]: 'Eine Zahlung für Ihren Tarif ist fehlgeschlagen: ändern Sie die Karte',
+  [K.PlanRenewed]: 'Ihr Tarif wurde verlängert',
+  [K.PlanEnded]: 'Ihr bezahlter Tarif ist beendet',
   [K.NewDeviceSignIn]: 'Eine Anmeldung von einem neuen Gerät',
   [K.PasswordChanged]: 'Ihr Passwort wurde geändert',
   [K.EmailChanged]: 'Ihre E-Mail-Adresse wurde geändert',
@@ -71,6 +74,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ResourceNearLimit]: 'Eine Ressource nähert sich ihrem Limit',
   [K.DataRequestBlocked]: 'Eine Datenabfrage wurde blockiert',
   [K.FailedSignIns]: 'Viele fehlgeschlagene Anmeldungen bei einem Konto',
+  [K.SubscriptionsRepaired]: 'Abos wurden mit dem Zahlungsanbieter abgeglichen',
   [K.RolesChanged]: 'Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen',
   [K.EmailBouncesRising]: 'Die Zahl der abgewiesenen E-Mails steigt',
   [K.BackupFailed]: 'Eine Sicherung ist fehlgeschlagen',
@@ -85,5 +89,8 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.ServiceKeyNearCap]: 'Ein Schlüssel des Dienstes nähert sich seiner Obergrenze',
   [K.ServiceKeySpent]: 'Ein Schlüssel des Dienstes hat seine Obergrenze aufgebraucht',
   [K.AlarmEnded]: 'Ein Alarm des Dienstes ist beendet',
+  [K.TrialEnding]: 'Ihre Testphase von Pro endet in 3 Tagen',
+  [K.TrialLastDay]: 'Ihre Testphase von Pro endet heute',
+  [K.PlanChoice]: 'Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt',
   [K.DeletionCancelled]: 'Die Löschung Ihres Kontos ist abgebrochen'
 }

@@ -71,7 +71,7 @@ flowchart LR
 ```
 
 - **Modules by bounded context:** `accounts`, `account-data`, `access`, `bot-access` (what a person is to a bot, and what a route of a bot needs), `bots`, `bots-library`, `bot-images`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
-  `site`, `operations`; `billing`, `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
+  `site`, `operations`, `billing` (the catalog of the plans and their prices, and the port `PaymentGateway`, since 17.2); `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
   `infrastructure`, `interfaces`) with the same direction of imports, and exports one public entry (its facade, events and contracts).
 - A module imports another only through that entry; the apps import only the modules' entries; the kernel is imported by all. A fact another
   module reacts to is an in-process event; one the other process acts on is a job of the queue.
