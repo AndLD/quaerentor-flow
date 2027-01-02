@@ -88,6 +88,13 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
       .parse((await call(user, 'POST', '/notifications/search', {})).body)
       .items.filter(({ kind }) => kind.startsWith('account.p'))
 
+  /** The notices of one kind: two that are made in the same millisecond come in the order of their random ids, so no test takes one by its place. */
+  const toldOf = async (
+    user: SignedInUser,
+    kind: string
+  ): Promise<{ kind: string; params: Record<string, unknown> }[]> =>
+    (await told(user)).filter((notice) => notice.kind === kind)
+
   async function adminWith(email: string, permissions: string[]): Promise<SignedInUser> {
     const user = await signedInWithSecondFactor(url, cognito, email)
     const role = roleSchema.parse(
@@ -155,16 +162,15 @@ describe('the notices of billing and the admins’ page of it (task 17.8)', () =
   it('tells the renewal that mends it once, a delivery that came twice included', async () => {
     await happen('subscription.paid', 2)
 
-    const kinds = (await told(ANN)).map(({ kind }) => kind)
-
-    expect(kinds).toEqual(['account.plan_renewed', 'account.payment_failed'])
+    expect(await toldOf(ANN, 'account.plan_renewed')).toHaveLength(1)
+    expect(await toldOf(ANN, 'account.payment_failed')).toHaveLength(1)
   })
 
   it('tells the end when the tries run out, with why, and nothing to the users it is not about', async () => {
     await happen('subscription.past_due')
     await happen('subscription.canceled')
 
-    const [ended] = await told(ANN)
+    const [ended] = await toldOf(ANN, 'account.plan_ended')
 
     expect(ended).toMatchObject({ kind: 'account.plan_ended', params: { plan: 'plus', cause: 'payment_failed' } })
     expect(await told(BOB)).toEqual([])
