@@ -564,3 +564,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 12:34 — decision D0: 18.9 is merged
 - **18.9** (#965) is merged as 5cc0fc5a with its checks green and the tree that was tested; the version of the privacy policy is 2027-01-02, and the cut moves it if it slips to another day · **Decided by:** orchestrator
+
+### 2027-01-02 12:41 — decision D1: 18.4 is built and pushes, without an assignee; 18.6 is built on it
+- **18.4** (#968): the pages of the reports and of the incidents, the answers, the status, the severity by hand and the clean-up, each change a line of the audit log; one review by Opus with no hole in the rights, its three findings mended. The assignee of a report, which the task's title names and the specification does not, waits for a second admin; an answer has text alone
+- **18.6** is built by the same worker on a branch of 18.4's while that is checked · **Gate:** 5-hour 62% (new at 15:10), weekly 91% · **Decided by:** orchestrator
+
+### 2027-01-02 12:41 — step 5 started
+- **Unit:** 18.6
+- **Executor:** cli, the worker of 18.4 goes on · **Worker:** `f3-18.4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
