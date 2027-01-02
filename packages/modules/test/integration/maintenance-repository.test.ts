@@ -34,16 +34,22 @@ describe('the repository of the maintenance mode', () => {
     const repository = new PrismaMaintenanceRepository(database)
     const later = new Date('2026-12-13T09:00:00Z')
 
-    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: false, setAt: SET })
-    await repository.save({ startsAt: STARTS, expectedEnd: null, startTold: false, setAt: later })
+    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: false, setAt: SET, emailChoice: null })
+    await repository.save({ startsAt: STARTS, expectedEnd: null, startTold: false, setAt: later, emailChoice: null })
 
-    expect(await repository.read()).toEqual({ startsAt: STARTS, expectedEnd: null, startTold: false, setAt: later })
+    expect(await repository.read()).toEqual({
+      startsAt: STARTS,
+      expectedEnd: null,
+      startTold: false,
+      setAt: later,
+      emailChoice: null
+    })
     expect(await database.maintenance.count()).toBe(1)
   })
 
   it('marks the start as told only for the maintenance of that setting', async () => {
     const repository = new PrismaMaintenanceRepository(database)
-    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: false, setAt: SET })
+    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: false, setAt: SET, emailChoice: null })
 
     await repository.markStartTold(new Date('2026-01-01T00:00:00Z'))
     expect(await repository.read()).toMatchObject({ startTold: false })
@@ -53,7 +59,7 @@ describe('the repository of the maintenance mode', () => {
 
   it('clears the maintenance of that setting once, and no other', async () => {
     const repository = new PrismaMaintenanceRepository(database)
-    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: true, setAt: SET })
+    await repository.save({ startsAt: STARTS, expectedEnd: END, startTold: true, setAt: SET, emailChoice: null })
 
     expect(await repository.clear(new Date('2026-01-01T00:00:00Z'), STARTS)).toBe(false)
     expect(await repository.read()).not.toBeNull()

@@ -77,6 +77,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.SubscriptionsRepaired]: 'Abos wurden mit dem Zahlungsanbieter abgeglichen',
   [K.RolesChanged]: 'Eine Rolle des Admin-Bereichs wurde vergeben oder entzogen',
   [K.EmailBouncesRising]: 'Die Zahl der abgewiesenen E-Mails steigt',
+  [K.EmailsCountHigh]: 'Die E-Mails dieses Monats haben die eingestellte Zahl überschritten',
   [K.BackupFailed]: 'Eine Sicherung ist fehlgeschlagen',
   [K.DomainEnding]: 'Die Domain läuft bald aus',
   [K.Deployed]: 'Eine neue Version wurde ausgeliefert',

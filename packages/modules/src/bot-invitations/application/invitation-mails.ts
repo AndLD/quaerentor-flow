@@ -1,6 +1,13 @@
-import { type BotInvitationJob } from '@quaerentor/contracts'
+import { type BotInvitationJob, OTHER_EMAIL_KIND } from '@quaerentor/contracts'
 import { describeError, type EmailSender, type Logger, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
-import { type EmailLog, emailLanguageOf, SERVICE_NAME, titleOf } from '../../notifications/index.js'
+import {
+  type EmailCounts,
+  type EmailLog,
+  type EmailSwitches,
+  emailLanguageOf,
+  SERVICE_NAME,
+  titleOf
+} from '../../notifications/index.js'
 import { BOT_ACCESS } from '../../bot-access/index.js'
 import { INVITATION_WORDS } from './invitation-words.js'
 import { ownerLabelOf } from './bot-invitations.js'
@@ -10,7 +17,7 @@ import type { InvitationStore } from './invitation-store.js'
 export const INVITATION_MAILS = Symbol('InvitationMails')
 
 /** The name an email of an invitation is logged under. */
-export const INVITATION_EMAIL_TEMPLATE = 'bot-invitation'
+export const INVITATION_EMAIL_TEMPLATE = OTHER_EMAIL_KIND.BotInvitation
 
 /**
  * A name that a person typed, as the email may carry it: on one line, and with no address of a page in it, which a mail program would turn into a link from the
@@ -28,7 +35,7 @@ const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => 
 /**
  * What follows an invitation, for the address it is for, in a job apart from the owner's request (task 22.3): the notification of the person who has an
  * account with that address, and the email. The request that made the invitation is the same for every address; everything that tells an address with an
- * account from one without is done here. The email always goes (it is the invitation itself, and no setting of notifications stops it), to the address, in the
+ * account from one without is done here. The email goes (it is the invitation itself, and no setting of a person's notifications stops it; only an admin's switch of the emails to one person does), to the address, in the
  * language of the account, or of the owner for an address that has none; a person who refused the owner's invitations is told nothing and sent nothing.
  */
 export class InvitationMails {
@@ -38,6 +45,8 @@ export class InvitationMails {
     private readonly notifier: Notifier,
     private readonly sender: EmailSender,
     private readonly log: EmailLog,
+    private readonly switches: Pick<EmailSwitches, 'allows'>,
+    private readonly counts: Pick<EmailCounts, 'sent'>,
     private readonly logger: Logger
   ) {}
 
@@ -57,7 +66,8 @@ export class InvitationMails {
         key: `invitation-${invitationId}`
       })
     }
-    if (!email || !this.sender.delivers) {
+    // The admins' switch of the emails to one person: an invitation has its notification and its link to copy, and no email when the switch is off
+    if (!email || !this.sender.delivers || !(await this.switches.allows(INVITATION_EMAIL_TEMPLATE))) {
       this.logger.info(
         { template: INVITATION_EMAIL_TEMPLATE },
         'an invitation was not emailed: the service sends no emails'
@@ -102,5 +112,6 @@ export class InvitationMails {
         'an invitation was emailed, and the log of the emails did not take it'
       )
     }
+    await this.counts.sent(INVITATION_EMAIL_TEMPLATE)
   }
 }

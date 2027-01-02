@@ -44,12 +44,15 @@ describe('the log of the emails and their recipients in the store', () => {
     const [first, second, third] = [email(1), email(2), email(3)]
     for (const each of [first, second, third]) await log.add(each)
 
-    await expect(log.settle('m1', 'delivered', null)).resolves.toBe(true)
-    await expect(log.settle('m2', 'bounced', 'Permanent General')).resolves.toBe(true)
-    await expect(log.settle('m2', 'delivered', null)).resolves.toBe(false)
-    await expect(log.settle('m3', 'complained', 'abuse')).resolves.toBe(true)
-    await expect(log.settle('m3', 'bounced', 'late')).resolves.toBe(false)
-    await expect(log.settle('unknown', 'bounced', null)).resolves.toBe(false)
+    await expect(log.settle('m1', 'delivered', null)).resolves.toMatchObject({ known: true, changed: true })
+    await expect(log.settle('m2', 'bounced', 'Permanent General')).resolves.toMatchObject({
+      known: true,
+      changed: true
+    })
+    await expect(log.settle('m2', 'delivered', null)).resolves.toMatchObject({ known: true, changed: false })
+    await expect(log.settle('m3', 'complained', 'abuse')).resolves.toMatchObject({ known: true, changed: true })
+    await expect(log.settle('m3', 'bounced', 'late')).resolves.toMatchObject({ known: true, changed: false })
+    await expect(log.settle('unknown', 'bounced', null)).resolves.toEqual({ known: false })
 
     expect((await log.page(undefined, 10)).map(({ id }) => id)).toEqual([third.id, second.id, first.id])
     expect((await log.page(undefined, 1, { at: at(3), id: third.id })).map(({ id }) => id)).toEqual([second.id])

@@ -369,6 +369,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Зростає кількість недоставлених листів',
     ru: 'Растёт число недоставленных писем'
   },
+  [K.EmailsCountHigh]: {
+    en: 'The emails of this month passed the number set',
+    uk: 'Листів цього місяця більше за встановлену кількість',
+    ru: 'Писем за этот месяц больше установленного числа'
+  },
   [K.BackupFailed]: {
     en: 'A backup failed',
     uk: 'Резервне копіювання не вдалося',

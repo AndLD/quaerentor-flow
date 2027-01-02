@@ -18,6 +18,7 @@ const UTF8 = 'UTF-8'
 
 /** Sends through Amazon SES (task 15.5): the credentials are the role of the machine, never a setting of the service. */
 export class SesEmailSender implements EmailSender {
+  readonly provider = 'ses'
   readonly delivers = true
 
   constructor(

@@ -97,6 +97,16 @@ describe('the notice to every user', () => {
     expect(repository.kept).toHaveLength(6)
   })
 
+  it('hands the box "Also by email" of the form to the email of each account, and none when the form had none (I-253)', async () => {
+    const { notices, mail } = setUp(2)
+
+    await notices.send(NOTICE, TEXT)
+    await notices.send('00000000-0000-4000-8000-00000000000b', TEXT, true)
+    await notices.send('00000000-0000-4000-8000-00000000000c', TEXT, false)
+
+    expect(mail.sent.map(({ email }) => email)).toEqual([undefined, undefined, true, true, false, false])
+  })
+
   it('sends to a service with no account, and counts the people it reaches now', async () => {
     const { notices, repository } = setUp(0)
 
@@ -130,6 +140,16 @@ describe('the notice to every user', () => {
     expect(audit?.of({ params: {}, body: {}, answer: { users: 4 }, note: {} })).toMatchObject({ id: null })
     for (const method of ['send', 'audience'] as const)
       expect(requiredOf(NoticesController, handlerOf(method))).toEqual([PERMISSION.NoticesSend])
+  })
+
+  it('keeps the box in the line of the audit log, and hands it on to the notice (I-253)', async () => {
+    const { controller, mail } = setUp(1)
+    const note = jest.fn()
+
+    await controller.send({ id: NOTICE, ...TEXT, alsoByEmail: true }, note)
+
+    expect(note).toHaveBeenCalledWith({ id: NOTICE, ...TEXT, alsoByEmail: true })
+    expect(mail.sent.map(({ email }) => email)).toEqual([true])
   })
 
   it('answers the preview with the people it reaches and the send with the people it was handed to', async () => {

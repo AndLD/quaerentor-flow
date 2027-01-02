@@ -457,6 +457,11 @@ run "moves_the_pools_sender_to_ses_by_its_variable" {
   }
 
   assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).configuration_set == aws_sesv2_configuration_set.events[0].configuration_set_name && one(aws_cognito_user_pool.users.email_configuration).configuration_set == "quaerentor-production-events"
+    error_message = "The pool sends through the service's own configuration set (I-253), so that the bounces and deliveries of the codes reach the topic and the page Emails counts them."
+  }
+
+  assert {
     condition     = aws_cognito_user_pool.users.deletion_protection == "ACTIVE" && aws_cognito_user_pool.users.username_attributes == toset(["email"]) && aws_cognito_user_pool.users.name == "quaerentor-production"
     error_message = "The switch changes the sender and nothing that would replace the pool and take its accounts."
   }
@@ -472,6 +477,11 @@ run "keeps_the_sandbox_of_development_by_default" {
   assert {
     condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "COGNITO_DEFAULT"
     error_message = "Development keeps Cognito's sender until its own variable says SES (Q33)."
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).configuration_set == null
+    error_message = "Cognito's own sender has no configuration set: only a pool that sends through SES takes the set (I-253)."
   }
 }
 

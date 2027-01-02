@@ -11,6 +11,8 @@ export const notificationEventSettingSchema = z.object({
   locked: z.boolean(),
   app: z.boolean(),
   email: z.boolean(),
+  /** The switch of the emails of the event's group is off: the service sends no email of it now, whatever the person chose (I-253). */
+  emailOff: z.boolean(),
   /** Whether the event reaches the private chat of Telegram; null where Telegram does not carry the event, so that it has no switch there (I-143). */
   telegram: z.boolean().nullable()
 })

@@ -42,17 +42,21 @@ export class Notices {
     return this.audience.count()
   }
 
-  /** Tells every active account; how many were handed the notice. A notice of the same id told again adds nothing for those who have it. */
-  send(id: string, texts: NoticeText): Promise<number> {
-    return this.tellAll(NOTIFICATION_KIND.AdminNotice, writtenIn({ ...texts }), noticeKeyOf(id))
+  /**
+   * Tells every active account; how many were handed the notice. A notice of the same id told again adds nothing for those who have it. `email` is the box
+   * "Also by email" of the form (I-253): none follows the switch of the emails to every user.
+   */
+  send(id: string, texts: NoticeText, email?: boolean): Promise<number> {
+    return this.tellAll(NOTIFICATION_KIND.AdminNotice, writtenIn({ ...texts }), noticeKeyOf(id), email)
   }
 
   /**
    * Tells every active account an event of the service (the notice of an admin, a maintenance): how many were handed it. The same key told
-   * again adds nothing for those who have it, so that a pass that failed halfway may be run again.
+   * again adds nothing for those who have it, so that a pass that failed halfway may be run again. `email` is what the sending chose of its email
+   * (I-253): true sends it whatever the switch says, false sends none, none follows the switch.
    */
-  async tellAll(kind: NotificationKind, params: NoticeParams, key: string): Promise<number> {
-    const notice = { kind, params, key }
+  async tellAll(kind: NotificationKind, params: NoticeParams, key: string, email?: boolean): Promise<number> {
+    const notice = { kind, params, key, ...(email !== undefined && { email }) }
     let told = 0
     for (let after: string | undefined; ;) {
       const ids = await this.audience.idsAfter(after, NOTICE_PAGE_SIZE)
