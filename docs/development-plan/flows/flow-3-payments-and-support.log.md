@@ -519,3 +519,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:05 — step 5 started
 - **Unit:** 18.9
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-18.9` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 11:20 — decision D0: the bots' first run on `0.3.0` is looked at, and I-256 is recorded
+- **The run of 11:12** was published, with 25 searches by each of its two sources, as on the day before; every service is healthy and the logs of the API and the web have no warning. The other four bots run from 18:06 on
+- **I-256,** found there and older than `0.3.0`: a bot made from a described idea keeps a limit of one search, so Google News leaves it out of each run. The owner is asked whether `0.3.1` takes it in · **Decided by:** orchestrator
