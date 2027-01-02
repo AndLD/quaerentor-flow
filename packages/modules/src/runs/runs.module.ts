@@ -1,11 +1,18 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Notifier, ReaderFeed } from '@quaerentor/kernel'
+import {
+  type Clock,
+  type IncidentReporter,
+  type JobQueue,
+  NO_INCIDENTS,
+  type Notifier,
+  type ReaderFeed
+} from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
+import { CLOCK, DATABASE, INCIDENT_REPORTER, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { createTestPostAudience, TEST_POST_AUDIENCE } from './application/test-post-audience.js'
@@ -25,7 +32,8 @@ const runsProvider = {
     settings: RunSettings,
     limits: UserLimits,
     notifier: Notifier,
-    readers: ReaderFeed
+    readers: ReaderFeed,
+    incidents: IncidentReporter | undefined
   ): Runs =>
     new Runs(
       new PrismaRunRepository(database, readers),
@@ -35,9 +43,21 @@ const runsProvider = {
       randomUUID,
       withStoredTestLimits(database, settings),
       limits,
-      notifier
+      notifier,
+      incidents ?? NO_INCIDENTS
     ),
-  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER, READER_FEED]
+  // The composition root gives the reporter of incidents; a test's module that gives none reports nowhere
+  inject: [
+    DATABASE,
+    BOTS,
+    JOB_QUEUE,
+    CLOCK,
+    RUN_SETTINGS,
+    USER_LIMITS,
+    NOTIFIER,
+    READER_FEED,
+    { token: INCIDENT_REPORTER, optional: true }
+  ]
 }
 
 /** How many readers a test post of a digest reaches, for the line beside its button (I-238). */

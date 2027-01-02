@@ -13,6 +13,7 @@ export interface KeyOfRun {
   /** Whose key it is, with a bot's own named by a failure; a test run's key of the service has none. */
   readonly owner?: OpenedKey['owner']
   readonly named?: OpenedKey['named']
+  readonly fault?: OpenedKey['fault']
   /** For a test run: sends a request with a key of the service, and counts it */
   readonly fetch?: KeyedRequests
 }

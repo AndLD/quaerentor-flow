@@ -41,3 +41,68 @@ export interface IncidentSignal {
 export interface IncidentReporter {
   report(signal: IncidentSignal): void
 }
+
+/** The reporter that reports nowhere: what a module takes where no composition gives it one, as in a test of another matter. */
+export const NO_INCIDENTS: IncidentReporter = { report: () => undefined }
+
+/**
+ * What the user's own setup causes, which is no incident (the specification's page on support): the user is told of it, as they were before.
+ * Each is decided by a kind of error that the code already has, where the failure is seen; this is the one list of them.
+ */
+export const OWN_FAULT = {
+  /** The provider refused the user's or the bot's own key: the key's state was found `invalid` in the run. */
+  KeyInvalid: 'key_invalid',
+  /** The quota of the user's or the bot's own key is used up: the key's state was found `quota_used_up` in the run. */
+  QuotaUsedUp: 'quota_used_up',
+  /** The user has no key of a provider that the bot needs: `SearchFailed` or `WritingFailed` with no key. */
+  NoKey: 'no_key',
+  /** The channel refused the bot, its token or its rights, or put it out: `MessageNotSent` with its access lost, its token refused or it blocked. */
+  ChannelRefused: 'channel_refused'
+} as const
+
+export type OwnFault = (typeof OWN_FAULT)[keyof typeof OWN_FAULT]
+
+const OWN_FAULTS: readonly unknown[] = Object.values(OWN_FAULT)
+
+/**
+ * The user's own fault that an error names by its `fault` (`SearchFailed`, `WritingFailed`, `MessageNotSent`), or none: such a failure is no
+ * incident and no error of the code, so it is reported neither to the board nor to Sentry.
+ */
+export function ownFaultOf(error: unknown): OwnFault | undefined {
+  if (typeof error !== 'object' || error === null || !('fault' in error)) return undefined
+  return OWN_FAULTS.includes(error.fault) ? (error.fault as OwnFault) : undefined
+}
+
+/** The kinds of the failures that mean the service is down, whatever their place: any of them is a critical incident at once (task 18.3). */
+export const SERVICE_DOWN_KIND = {
+  /** The database cannot be reached: the store's client could not connect, or lost its connection. */
+  Database: 'DatabaseUnreachable',
+  /** The sign-in's provider cannot be reached. */
+  Identity: 'IdentityUnavailable'
+} as const
+
+/** The codes of the store's client and of the network for a database that cannot be reached. */
+const DATABASE_UNREACHABLE_CODES: readonly string[] = [
+  'P1001',
+  'P1002',
+  'P1017',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'EHOSTUNREACH'
+]
+
+/**
+ * What failed, as the kind of an incident: the class of the error, or `DatabaseUnreachable` for an error of the store's client that says the
+ * database cannot be reached. Never the error's message, which may hold what a user wrote.
+ */
+export function failureKindOf(error: unknown): string {
+  if (!(error instanceof Error)) return 'Error'
+  const code = 'code' in error && typeof error.code === 'string' ? error.code : undefined
+  if (
+    error.name === 'PrismaClientInitializationError' ||
+    (error.name.startsWith('PrismaClient') && code !== undefined && DATABASE_UNREACHABLE_CODES.includes(code))
+  ) {
+    return SERVICE_DOWN_KIND.Database
+  }
+  return error.name
+}
