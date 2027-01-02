@@ -44,6 +44,7 @@ export const OPTIONAL = Object.freeze([
   'SES_SECRET_ACCESS_KEY',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
+  'SUPPORT_EMAIL',
   'SUPPORT_URL',
   'UMAMI_SCRIPT_URL',
   'UMAMI_WEBSITE_ID'
@@ -156,6 +157,9 @@ export function serviceValues(exampleText, env) {
       'CREEM_LIVE_WEBHOOK_SECRET and CREEM_TEST_WEBHOOK_SECRET are the same: each store signs with its own'
     )
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
+  // The address of support goes to every page and to the bot's answers, so the deployment refuses a value that is no address
+  if (env.SUPPORT_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL))
+    throw new Error('SUPPORT_EMAIL is an email address, such as support@example.com')
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
     throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')

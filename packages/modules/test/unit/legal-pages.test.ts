@@ -7,6 +7,7 @@ import {
   type LegalAcceptanceRepository,
   type NewAcceptance,
   ownerOf,
+  supportAddressOf,
   UNCLAIMED_DAYS
 } from '../../src/accounts/application/legal-pages.js'
 import { AccountCredentials } from '../../src/accounts/application/account-credentials.js'
@@ -45,12 +46,29 @@ const ann = { id: 'u1', email: 'Ann@Example.com' }
 
 describe('the legal pages', () => {
   it('name the owner and the versions in force, and are published only with an owner', async () => {
-    const published = new LegalPages(OWNER, new MemoryAcceptances(), book(), { now: () => NOW })
+    const published = new LegalPages(OWNER, new MemoryAcceptances(), book(), { now: () => NOW }, null)
     expect(published.published).toBe(true)
-    expect(await published.notice()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
-    const closed = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW })
+    expect(await published.notice()).toEqual({ owner: OWNER, support: null, versions: LEGAL_VERSIONS })
+    const closed = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW }, null)
     expect(closed.published).toBe(false)
     expect((await closed.notice()).owner).toBeNull()
+  })
+
+  it('name the address of support beside the owner, and the owner is not needed for it', async () => {
+    const support = 'support@example.test'
+    expect(
+      (await new LegalPages(OWNER, new MemoryAcceptances(), book(), { now: () => NOW }, support).notice()).support
+    ).toBe(support)
+    expect(
+      (await new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW }, support).notice()).support
+    ).toBe(support)
+  })
+
+  it('choose the address of support: the setting of its own, else the contact of the legal pages, else none (18.8)', () => {
+    expect(supportAddressOf(' support@example.test ', 'owner@example.test')).toBe('support@example.test')
+    expect(supportAddressOf('', ' owner@example.test ')).toBe('owner@example.test')
+    expect(supportAddressOf('  ', '')).toBeNull()
+    expect(supportAddressOf('support@example.test', '')).toBe('support@example.test')
   })
 
   it('take the operator when the name and the email are given, trimmed, and the postal address only when it is set', () => {
@@ -67,7 +85,7 @@ describe('the legal pages', () => {
 
   it('keep the versions accepted at the sign-up under the email in lower case, and forget the ones no one took after a month', async () => {
     const acceptances = new MemoryAcceptances()
-    await new LegalPages(OWNER, acceptances, book(), { now: () => NOW }).recordSignUp('Ann@Example.com')
+    await new LegalPages(OWNER, acceptances, book(), { now: () => NOW }, null).recordSignUp('Ann@Example.com')
     expect(
       acceptances.rows.map(({ email, userId, document, version }) => ({ email, userId, document, version }))
     ).toEqual([
@@ -81,7 +99,7 @@ describe('the legal pages', () => {
 
   it('ask a user who accepted nothing, or an older version, and not one who accepted the versions in force', async () => {
     const acceptances = new MemoryAcceptances()
-    const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW })
+    const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW }, null)
     expect(await legal.acceptanceOf(ann)).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
 
     acceptances.rows.push({
@@ -104,7 +122,7 @@ describe('the legal pages', () => {
 
   it('ask a user who accepted an earlier privacy policy for the policy alone, and record the acceptance of the policy alone (I-232)', async () => {
     const acceptances = new MemoryAcceptances()
-    const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW })
+    const legal = new LegalPages(OWNER, acceptances, book(), { now: () => NOW }, null)
     // What a user accepted: the terms in force, and a policy of an earlier day, which is not the one in force
     for (const [document, version] of [
       [LEGAL_DOCUMENT.Terms, LEGAL_VERSIONS.terms],
@@ -134,7 +152,7 @@ describe('the legal pages', () => {
   })
 
   it('cannot be accepted while the owner is not named, and then ask no one', async () => {
-    const legal = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW })
+    const legal = new LegalPages(null, new MemoryAcceptances(), book(), { now: () => NOW }, null)
     await expect(legal.accept(ann)).rejects.toThrow(LegalNotPublished)
     expect(await legal.acceptanceOf(ann)).toMatchObject({ accepted: false, published: false })
   })
@@ -183,10 +201,14 @@ describe('the sign-up while the legal pages are not published', () => {
 describe('the routes of the legal pages', () => {
   const acceptances = new MemoryAcceptances()
   const pages = (owner: typeof OWNER | null): LegalPages =>
-    new LegalPages(owner, acceptances, book(), { now: () => NOW })
+    new LegalPages(owner, acceptances, book(), { now: () => NOW }, null)
 
   it('give the notice to anyone', async () => {
-    expect(await new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
+    expect(await new LegalNoticeController(pages(OWNER)).read()).toEqual({
+      owner: OWNER,
+      support: null,
+      versions: LEGAL_VERSIONS
+    })
   })
 
   it('give the version in force of a page to anyone, and answer 404 for a page the service has not', async () => {

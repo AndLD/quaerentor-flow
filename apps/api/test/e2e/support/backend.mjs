@@ -513,6 +513,7 @@ try {
       LEGAL_OPERATOR_NAME: 'Test Owner',
       LEGAL_CONTACT_EMAIL: 'owner@example.test',
       LEGAL_OPERATOR_ADDRESS: '1 Test Street, Test City',
+      SUPPORT_EMAIL: 'support@example.test',
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
