@@ -463,3 +463,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Always sent beside what the issue names:** a failed payment and an ended plan, since a person who is not told loses what they paid for; buying is closed, so nobody gets one yet. The owner is told and may change it
 - **For the cut of `0.3.1`:** after the pool has its configuration set, an admin ticks "The user pool sends the codes through SES" on the page Emails, or the codes are not counted
 - **18.8** (#958) is pushed with its auto-merge on · **Decided by:** orchestrator
+
+### 2027-01-02 06:29 — decision D0: 18.8 is merged
+- **18.8** (#958) is merged as c075e4f8 with 21 checks green and the tree that was tested; what is looked at after the deployment is in its log. 18.7 and I-253 have the two turns; 18.2 and 18.3 are written · **Decided by:** orchestrator
