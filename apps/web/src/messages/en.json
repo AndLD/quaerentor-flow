@@ -4539,7 +4539,6 @@
   },
   "Legal": {
     "version": "Version of {version}",
-    "draft": "This text is a draft written for the owner of the service to read. It has not been checked by a lawyer.",
     "owner": {
       "title": "Who answers for the service",
       "name": "Name",

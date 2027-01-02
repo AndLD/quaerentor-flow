@@ -4539,7 +4539,6 @@
   },
   "Legal": {
     "version": "Wersja z dnia {version}",
-    "draft": "Ten tekst jest projektem napisanym do przeczytania przez właściciela usługi. Nie został sprawdzony przez prawnika.",
     "owner": {
       "title": "Kto odpowiada za usługę",
       "name": "Nazwa",

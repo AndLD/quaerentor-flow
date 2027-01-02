@@ -4539,7 +4539,6 @@
   },
   "Legal": {
     "version": "Fassung vom {version}",
-    "draft": "Dieser Text ist ein Entwurf, der vom Eigentümer des Dienstes gelesen werden soll. Er wurde nicht von einem Juristen geprüft.",
     "owner": {
       "title": "Wer für den Dienst verantwortlich ist",
       "name": "Name",
