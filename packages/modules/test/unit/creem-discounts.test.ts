@@ -25,6 +25,7 @@ const checkout = (
   period: 'month' | 'year' = PLAN_PERIOD.Month
 ): CheckoutToMake => ({
   checkoutId: '00000000-0000-4000-8000-000000000001',
+  testOffer: null,
   planId: 'plus',
   period,
   amountCents: period === PLAN_PERIOD.Month ? 300 : 1800,

@@ -6,10 +6,9 @@ import { fitsDevice } from './support/device-width'
 
 // The switch of buying and the checkout (task 17.3), in Ukrainian and English, on the desktop and on the phone: closed by default, where the checkout
 // says that payments come later and offers no payment; opened to everyone from the admin area, where a signed-in buyer chooses a period and is sent
-// towards the gateway's page, where the spec stops: the payments themselves are tried on production (17.15, 17.13); and the trial of Pro (task 17.4): none begins
-// while buying is closed, and one is begun by a press once it is open, for the days an admin set. The API's gateway is the stand-in of Creem's API that the
-// backend runs (`creem-route.mjs`), or the owner's test store when its key is in the environment (`CREEM_TEST_API_KEY`). The switch is the service's one state,
-// which every checkout reads, so this spec runs alone, one test after another, and puts the switch back to closed.
+// towards the gateway; and the trial of Pro (task 17.4): none begins while buying is closed, and one is begun by a press once it is open, for the days an admin set. The buyer reaches the page of
+// the backend's stand-in of the gateway's live store (17.15), where the spec stops: the payments themselves are tried on production on the page of test payments (17.15, 17.13). The switch is the
+// service's one state, which every checkout reads, so this spec runs alone, one test after another, and puts the switch back to closed.
 
 test.describe.configure({ mode: 'serial' })
 
@@ -52,11 +51,10 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/checkout?plan=pro`)
         await expect(page.getByRole('status')).toHaveCount(0)
         await page.getByRole('radio', { name: new RegExp(words.Checkout.year.split('{')[0] ?? '') }).check()
-        // The gateway's own page is never loaded: the address is what counts (the stand-in of Creem's API gives one of Creem's, as the test store does)
-        await page.route(/^https:\/\/([a-z-]+\.)?creem\.io\//, (route) => route.fulfill({ body: 'the gateway' }))
         await page.getByRole('button', { name: words.Checkout.pay }).click()
-        // The buyer is sent to the gateway's page, and the spec stops there; no card is ever typed on it
-        await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\//)
+        // The stand-in of the live store: the buyer is sent to its page, and the spec stops there; no card is ever typed anywhere
+        await page.waitForURL(/\/checkout\//)
+        await expect(page.getByRole('button', { name: 'Pay' })).toBeVisible()
       } finally {
         await page.goto(`/${language}/admin/buying`)
         await page.getByRole('radio', { name: words.AdminBuying.positions.closed.name }).check()

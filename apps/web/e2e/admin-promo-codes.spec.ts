@@ -79,11 +79,11 @@ for (const language of LANGUAGES) {
         await expect(page.getByTestId('promo-price')).toContainText('$1.50')
         expect(await fitsDevice(page)).toBe(true)
 
-        // The gateway's own page is never loaded: the address is what counts (the stand-in of Creem's API, or the owner's test store, gives one of Creem's)
-        await page.route(/^https:\/\/([a-z-]+\.)?creem\.io\//, (route) => route.fulfill({ body: 'the gateway' }))
         await page.getByRole('button', { name: words.Checkout.pay }).click()
-        // The buyer is sent to the gateway's page with the discount of the code, and the spec stops there; no card is ever typed on it
-        await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\//)
+        // The buyer is sent to the page of the stand-in of the live store (17.15) with the discount of the code, and the spec stops there; no card is
+        // ever typed anywhere
+        await page.waitForURL(/\/checkout\//)
+        await expect(page.getByRole('button', { name: 'Pay' })).toBeVisible()
       } finally {
         await page.request.delete('/api/session')
         await adminOf(page, language, ['buying.manage'])

@@ -10,12 +10,13 @@ import {
   BUYING,
   myTrialSchema,
   notificationListSchema,
+  PAYMENT_MODE,
   PERMISSION,
   roleSchema,
   TRIAL_STATE
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
-import { BILLING_JOBS, type BillingJobs } from '@quaerentor/modules/billing'
+import { BILLING_JOBS, type BillingJobs, FakePaymentGateway, NoPaymentGateway } from '@quaerentor/modules/billing'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
@@ -85,7 +86,17 @@ describe("the API's trial (task 17.4)", () => {
     database = test.database
     drop = test.drop
     await cognito.start()
-    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito), queue }))
+    // A live store is set, else buying stays closed whatever the switch says (17.15); the trial asks nothing of it
+    const live = new FakePaymentGateway({ now: () => new Date() }, 'live-secret', PAYMENT_MODE.Live)
+    app = await createApp(
+      { logger: false },
+      testServices({
+        database,
+        identity: stubIdentity(cognito),
+        queue,
+        gateways: { live, test: new NoPaymentGateway() }
+      })
+    )
     await app.listen(0)
     url = await app.getUrl()
     OWNER = await signedInWithSecondFactor(url, cognito, 'owner@example.com')

@@ -21,10 +21,10 @@ import type { StoredPromoCode } from '../application/promo-rules.js'
 type Transaction = Prisma.TransactionClient
 
 /**
- * The modes of payment whose uses count against a code's number of uses and in the admin's counts. Both today: 17.15 may leave the test ones out
- * here, and nowhere else, because every use keeps its mode.
+ * The modes of payment whose uses count against a code's number of uses, against a user's one use of it, and in the admin's counts: the live one
+ * alone, since a test payment counts nowhere (17.15). Every use keeps its mode.
  */
-export const USES_COUNTED: readonly PaymentMode[] = [PAYMENT_MODE.Test, PAYMENT_MODE.Live]
+export const USES_COUNTED: readonly PaymentMode[] = [PAYMENT_MODE.Live]
 
 /** The longest a transaction of the codes may take, a lock waited for included. */
 const TRANSACTION_MS = 20_000
@@ -108,7 +108,7 @@ class PrismaPromoUnit implements PromoUnit {
   async tallies(codeId: string, userId: string, now: Date): Promise<PromoTallies> {
     const [uses, usedByUser, holders] = await Promise.all([
       this.transaction.promoUse.count({ where: { codeId, state: USED, mode: { in: [...USES_COUNTED] } } }),
-      this.transaction.promoUse.count({ where: { codeId, state: USED, userId } }),
+      this.transaction.promoUse.count({ where: { codeId, state: USED, userId, mode: { in: [...USES_COUNTED] } } }),
       holdersOf(this.transaction, codeId, now, userId)
     ])
     return { uses, usedByUser: usedByUser > 0, reservedByOthers: holders }

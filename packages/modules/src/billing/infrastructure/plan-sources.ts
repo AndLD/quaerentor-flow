@@ -1,23 +1,32 @@
-import { TRIAL_PLAN } from '@quaerentor/contracts'
+import { PAYMENT_MODE, TRIAL_PLAN } from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { PLAN } from '../../plans/index.js'
 import { planSize, planToHold } from '../application/plan-rule.js'
 
 type Transaction = Prisma.TransactionClient
 
-/**
- * One source of the plans a user holds: the ids of the plans they hold from it at a time, in the transaction that writes the column. A new source
- * (the trial of 17.4) is one more function in `PLAN_SOURCES`, and nothing else changes.
- */
-export type PlanSource = (transaction: Transaction, userId: string, at: Date) => Promise<readonly string[]>
+/** A plan a user holds, and whether it comes from a test of the page of test payments (17.15): a test subscription or a test trial. */
+export interface HeldPlan {
+  readonly planId: string
+  readonly test: boolean
+}
 
-/** The plans of the subscriptions at the gateway that hold a plan: every one but an ended one (17.3). */
+/**
+ * One source of the plans a user holds: the plans they hold from it at a time, in the transaction that writes the column. A new source (the trial
+ * of 17.4) is one more function in `PLAN_SOURCES`, and nothing else changes.
+ */
+export type PlanSource = (transaction: Transaction, userId: string, at: Date) => Promise<readonly HeldPlan[]>
+
+/**
+ * The plans of the subscriptions at the gateway that hold a plan: every one but an ended one (17.3). A test subscription holds its plan the same,
+ * for the admin who bought it alone (17.15).
+ */
 const subscriptionPlans: PlanSource = async (transaction, userId) => {
   const rows = await transaction.subscription.findMany({
     where: { userId, state: { not: 'ended' } },
-    select: { planId: true }
+    select: { planId: true, mode: true }
   })
-  return rows.map(({ planId }) => planId)
+  return rows.map(({ planId, mode }) => ({ planId, test: mode === PAYMENT_MODE.Test }))
 }
 
 /** The plan an admin gave, while it is in force: not taken back, not replaced, and its end, if any, not come (17.6). */
@@ -26,13 +35,16 @@ const givenPlans: PlanSource = async (transaction, userId, at) => {
     where: { userId, endedAt: null, OR: [{ endsAt: null }, { endsAt: { gt: at } }] },
     select: { planId: true }
   })
-  return rows.map(({ planId }) => planId)
+  return rows.map(({ planId }) => ({ planId, test: false }))
 }
 
 /** The plan a trial gives while it runs: not ended, and its end not come (17.4). A trial of an admin's own try (`test`) holds it the same. */
 const trialPlans: PlanSource = async (transaction, userId, at) => {
-  const running = await transaction.trial.count({ where: { userId, endedAt: null, endsAt: { gt: at } } })
-  return running > 0 ? [TRIAL_PLAN] : []
+  const rows = await transaction.trial.findMany({
+    where: { userId, endedAt: null, endsAt: { gt: at } },
+    select: { kind: true }
+  })
+  return rows.map(({ kind }) => ({ planId: TRIAL_PLAN, test: kind === 'test' }))
 }
 
 /** Every source of the plans a user holds. */
@@ -45,15 +57,24 @@ export const PLAN_SOURCES: readonly PlanSource[] = [subscriptionPlans, givenPlan
  */
 export async function followPlan(transaction: Transaction, userId: string, at: Date): Promise<string> {
   const [before] = await transaction.$queryRaw<
-    { plan: string }[]
-  >`select plan from users where id = ${userId}::uuid for update`
-  const held: string[] = []
-  for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
-  const plan = planToHold(held)
-  await transaction.user.updateMany({ where: { id: userId }, data: { plan } })
-  if (before !== undefined && before.plan !== PLAN.Custom && planSize(plan) < planSize(before.plan))
-    await markShrink(transaction, userId, before.plan, plan, at)
+    { plan_without_tests: string }[]
+  >`select plan_without_tests from users where id = ${userId}::uuid for update`
+  const held = await heldPlans(transaction, userId, at)
+  const plan = planToHold(held.map(({ planId }) => planId))
+  // The plan without the tests is kept beside it: the page of test payments shows it, and a shrink is judged on it, so that a test's start, change
+  // or end pauses nothing (17.15); what is paused follows the limits the account holds, the test's included
+  const planWithoutTests = planToHold(held.filter(({ test }) => !test).map(({ planId }) => planId))
+  await transaction.user.updateMany({ where: { id: userId }, data: { plan, planWithoutTests } })
+  const from = before?.plan_without_tests
+  if (from !== undefined && from !== PLAN.Custom && planSize(planWithoutTests) < planSize(from))
+    await markShrink(transaction, userId, from, planWithoutTests, at)
   return plan
+}
+
+async function heldPlans(transaction: Transaction, userId: string, at: Date): Promise<HeldPlan[]> {
+  const held: HeldPlan[] = []
+  for (const source of PLAN_SOURCES) held.push(...(await source(transaction, userId, at)))
+  return held
 }
 
 /**

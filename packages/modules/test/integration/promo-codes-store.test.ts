@@ -1,11 +1,19 @@
 import { randomUUID } from 'node:crypto'
-import { BUYING, PERMISSION, PLAN_PERIOD, PROMO_KIND, PROMO_SPAN, type CreatePromoCode } from '@quaerentor/contracts'
+import {
+  BUYING,
+  PAYMENT_MODE,
+  PERMISSION,
+  PLAN_PERIOD,
+  PROMO_KIND,
+  PROMO_SPAN,
+  type CreatePromoCode
+} from '@quaerentor/contracts'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { PromoCodes } from '../../src/billing/application/promo-codes.js'
 import { PROMO_HOLD_GRACE_MS, PROMO_RESERVATION_MS } from '../../src/billing/application/promo-rules.js'
 import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
-import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
+import { FAKE_GATEWAY, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { PrismaBillingStore } from '../../src/billing/infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from '../../src/billing/infrastructure/prisma-catalog-store.js'
 import { PrismaPromoStore } from '../../src/billing/infrastructure/prisma-promo-store.js'
@@ -60,7 +68,7 @@ describe('the promo codes in the store (task 17.5)', () => {
     await database.user.create({
       data: { id: admin, email: 'admin@example.com', language: 'en', timeZone: 'Europe/Kyiv', createdAt: now }
     })
-    const store = new PrismaBillingStore(database)
+    const store = new PrismaBillingStore(database, { gateway: FAKE_GATEWAY, mode: PAYMENT_MODE.Live })
     await store.saveBuying(BUYING.Everyone, null, admin, now)
     const catalog = new PlanCatalog(
       new PrismaCatalogStore(database),
@@ -70,7 +78,7 @@ describe('the promo codes in the store (task 17.5)', () => {
       randomUUID,
       () => Promise.resolve()
     )
-    fake = new FakePaymentGateway(clock, 'secret')
+    fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
       .sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 300)
       .sell({ planId: 'pro', period: PLAN_PERIOD.Month }, 700)
     promos = new PromoCodes(new PrismaPromoStore(database), clock, randomUUID, fake.lowestPaymentCents)
@@ -79,8 +87,8 @@ describe('the promo codes in the store (task 17.5)', () => {
       store,
       fake,
       catalog,
-      new BuyingSwitch(store, tags, clock),
-      { returnUrl: 'https://quaerentor.test/plans' },
+      new BuyingSwitch(store, tags, clock, true),
+      { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
       clock,
       randomUUID,
       { warn: () => undefined },
@@ -153,7 +161,7 @@ describe('the promo codes in the store (task 17.5)', () => {
     const subscription = await database.subscription.findFirstOrThrow({ where: { userId: buyer.id } })
     expect(await database.promoUse.findUnique({ where: { id: checkoutId } })).toMatchObject({
       state: 'used',
-      mode: 'test',
+      mode: 'live',
       subscriptionId: subscription.id,
       userId: buyer.id
     })
@@ -164,6 +172,22 @@ describe('the promo codes in the store (task 17.5)', () => {
     })
     const other = await person()
     expect((await promos.check(other.id, 'half', { period: PLAN_PERIOD.Month, amountCents: 300 })).ok).toBe(true)
+  })
+
+  it('counts a use by a test payment nowhere: not against the code’s uses, not as the user’s one use (17.15)', async () => {
+    await promos.create(codeOf({ code: 'TESTED', maxUses: 1 }), admin)
+    const tester = await person()
+    expect((await checkout(tester, 'tested')).ok).toBe(true)
+    const use = await database.promoUse.findUniqueOrThrow({ where: { id: fake.checkoutIds().at(-1) ?? '' } })
+    // Paid in the test store: the use keeps its mode
+    await database.promoUse.update({
+      where: { id: use.id },
+      data: { state: 'used', mode: PAYMENT_MODE.Test, usedAt: now }
+    })
+
+    expect((await promos.list()).codes.find(({ code }) => code === 'TESTED')).toMatchObject({ uses: 0, reserved: 0 })
+    expect((await promos.check(tester.id, 'tested', { period: PLAN_PERIOD.Month, amountCents: 300 })).ok).toBe(true)
+    expect((await checkout(await person(), 'tested')).ok).toBe(true)
   })
 
   it('does not use a code up by a checkout that was left, and a use given back frees it at once', async () => {

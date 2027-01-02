@@ -3,13 +3,15 @@ import { BUYING } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import type {
+  BillingScope,
   BillingStore,
   BillingUnit,
   EventKey,
   EventOutcome,
   EventToKeep,
   StoredBuying,
-  StoredCheckout
+  StoredCheckout,
+  StoredEvent
 } from '../application/billing-store.js'
 import type { GatewayEvent, GatewaySubscription } from '../application/payment-gateway.js'
 import type { EndReason, StoredSubscription } from '../application/subscription-rules.js'
@@ -72,7 +74,10 @@ function eventOf(json: Prisma.JsonValue): GatewayEvent {
 
 /** One handling of an event, in a transaction of PostgreSQL. */
 class PrismaBillingUnit implements BillingUnit {
-  constructor(private readonly transaction: Transaction) {}
+  constructor(
+    private readonly transaction: Transaction,
+    private readonly scope: BillingScope
+  ) {}
 
   async lockSubscription(gateway: string, gatewaySubscriptionId: string): Promise<void> {
     await this.transaction
@@ -114,7 +119,7 @@ class PrismaBillingUnit implements BillingUnit {
 
   async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     const rows = await this.transaction.subscription.findMany({
-      where: { userId, state: HOLDING },
+      where: { userId, state: HOLDING, mode: this.scope.mode },
       orderBy: { startedAt: 'desc' }
     })
     return rows.map(subscriptionOf)
@@ -145,9 +150,15 @@ class PrismaBillingUnit implements BillingUnit {
   }
 }
 
-/** The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `subscriptions` and `buying_switch`. */
+/**
+ * The store of the billing in PostgreSQL: the tables `billing_checkouts`, `billing_events`, `subscriptions` and `buying_switch`, as one store of the
+ * gateway reads them (its scope: the subscriptions of its mode, the events and the waiting plans of its gateway).
+ */
 export class PrismaBillingStore implements BillingStore {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly scope: BillingScope
+  ) {}
 
   async keepCheckout(checkout: StoredCheckout): Promise<void> {
     await this.database.billingCheckout.create({ data: checkout })
@@ -173,7 +184,7 @@ export class PrismaBillingStore implements BillingStore {
 
   async unhandledEvents(receivedBefore: Date, most: number): Promise<readonly EventKey[]> {
     return this.database.billingEvent.findMany({
-      where: { handledAt: null, receivedAt: { lt: receivedBefore } },
+      where: { gateway: this.scope.gateway, handledAt: null, receivedAt: { lt: receivedBefore } },
       orderBy: { occurredAt: 'asc' },
       take: most,
       select: { gateway: true, id: true }
@@ -182,10 +193,47 @@ export class PrismaBillingStore implements BillingStore {
 
   async heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     const rows = await this.database.subscription.findMany({
-      where: { userId, state: HOLDING },
+      where: { userId, state: HOLDING, mode: this.scope.mode },
       orderBy: { startedAt: 'desc' }
     })
     return rows.map(subscriptionOf)
+  }
+
+  async eventsOf(userId: string, most: number): Promise<readonly StoredEvent[]> {
+    const { gateway } = this.scope
+    const [subscriptions, checkouts] = await Promise.all([
+      this.database.subscription.findMany({ where: { userId, gateway }, select: { gatewaySubscriptionId: true } }),
+      this.database.billingCheckout.findMany({ where: { userId, gateway }, select: { id: true } })
+    ])
+    const ids = subscriptions.map(({ gatewaySubscriptionId }) => gatewaySubscriptionId)
+    const checkoutIds = checkouts.map(({ id }) => id)
+    if (ids.length === 0 && checkoutIds.length === 0) return []
+    const rows = await this.database.$queryRaw<
+      {
+        id: string
+        gateway_kind: string
+        kind: string
+        occurred_at: Date
+        received_at: Date
+        outcome: string | null
+        raw_body: string
+        event: Prisma.JsonValue
+      }[]
+    >`select id, gateway_kind, kind, occurred_at, received_at, outcome, raw_body, event from billing_events
+      where gateway = ${gateway}
+        and (event->'subscription'->>'subscriptionId' = any(${ids}) or event->'subscription'->>'checkoutId' = any(${checkoutIds}))
+      order by received_at desc, id limit ${most}`
+    // The outcome is written only from `EVENT_OUTCOME`
+    return rows.map((row) => ({
+      id: row.id,
+      gatewayKind: row.gateway_kind,
+      kind: row.kind,
+      occurredAt: row.occurred_at,
+      receivedAt: row.received_at,
+      outcome: row.outcome as EventOutcome | null,
+      rawBody: row.raw_body,
+      event: eventOf(row.event)
+    }))
   }
 
   async givenPlanOf(userId: string, at: Date): Promise<string | null> {
@@ -198,7 +246,12 @@ export class PrismaBillingStore implements BillingStore {
 
   async withNextDue(periodEndAfter: Date, periodEndBefore: Date, most: number): Promise<readonly StoredSubscription[]> {
     const rows = await this.database.subscription.findMany({
-      where: { state: 'active', nextPriceId: { not: null }, periodEnd: { gt: periodEndAfter, lt: periodEndBefore } },
+      where: {
+        gateway: this.scope.gateway,
+        state: 'active',
+        nextPriceId: { not: null },
+        periodEnd: { gt: periodEndAfter, lt: periodEndBefore }
+      },
       orderBy: { periodEnd: 'asc' },
       take: most
     })
@@ -229,7 +282,7 @@ export class PrismaBillingStore implements BillingStore {
 
   transaction<T>(work: (unit: BillingUnit) => Promise<T>): Promise<T> {
     // The catalog is read on the way, on another connection, and a lock may be waited for: more than Prisma's 5 seconds
-    return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction)), {
+    return this.database.$transaction((transaction) => work(new PrismaBillingUnit(transaction, this.scope)), {
       timeout: TRANSACTION_MS
     })
   }

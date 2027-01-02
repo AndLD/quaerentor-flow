@@ -6,12 +6,18 @@ import { createHmac, randomUUID } from 'node:crypto'
 // "Cancel subscription", "Get subscription", "Search products", read on 2027-01-01), not from a call of the test store. They are replaced by the
 // payloads that the test payments of 17.1 record, once the owner has made them (the log of 17.3 lists what waits for them).
 
-/** The products of the test store, by their keys, as 17.1 made them (`deploy/creem/creem.catalog.json`). */
+/**
+ * The products of the test store, by their keys, as 17.1 made them (`deploy/creem/creem.catalog.json`), and its daily products alone
+ * (`creem.test-only.catalog.json`), which a stub of the live store does not sell.
+ */
 export const CREEM_PRODUCTS = [
   { id: 'prod_plus_monthly', external_id: 'plus-monthly', price: 300, billing_period: 'every-month' },
   { id: 'prod_plus_yearly', external_id: 'plus-yearly', price: 1800, billing_period: 'every-year' },
   { id: 'prod_pro_monthly', external_id: 'pro-monthly', price: 700, billing_period: 'every-month' },
-  { id: 'prod_pro_yearly', external_id: 'pro-yearly', price: 4200, billing_period: 'every-year' }
+  { id: 'prod_pro_yearly', external_id: 'pro-yearly', price: 4200, billing_period: 'every-year' },
+  { id: 'prod_test_daily_small', external_id: 'test-daily-small', price: 100, billing_period: 'every-day' },
+  { id: 'prod_test_daily_big', external_id: 'test-daily-big', price: 200, billing_period: 'every-day' },
+  { id: 'prod_test_daily_trial', external_id: 'test-daily-trial', price: 100, billing_period: 'every-day' }
 ].map((product) => ({
   ...product,
   object: 'product',
@@ -22,6 +28,11 @@ export const CREEM_PRODUCTS = [
   mode: 'test'
 }))
 
+/** The mode a stub answers in: the test store's, or the live store's for the tests of the other mode. */
+type Mode = 'test' | 'live'
+
+const isDaily = (product: { billing_period: string }): boolean => product.billing_period === 'every-day'
+
 type Product = (typeof CREEM_PRODUCTS)[number]
 
 interface Subscription {
@@ -29,12 +40,12 @@ interface Subscription {
   object: 'subscription'
   status: string
   product: Product
-  customer: { id: string; object: 'customer'; email: string; mode: 'test' }
+  customer: { id: string; object: 'customer'; email: string; mode: Mode }
   current_period_start_date: string
   current_period_end_date: string
   canceled_at: string | null
   metadata: Record<string, unknown>
-  mode: 'test'
+  mode: Mode
 }
 
 interface Checkout {
@@ -101,10 +112,21 @@ export class CreemStub {
   // No parameter property: the end-to-end backend loads this file as Node strips its types, which takes none
   readonly secret: string
   private readonly now: () => Date
+  /** The mode it answers in; field by field, so that Node runs the file by type stripping in the end-to-end backend (17.15). */
+  readonly mode: Mode
 
-  constructor(secret: string, now: () => Date = () => new Date()) {
+  constructor(secret: string, now: () => Date = () => new Date(), mode: Mode = 'test') {
     this.secret = secret
     this.now = now
+    this.mode = mode
+  }
+
+  /** The products this store sells: a live store has no daily product. */
+  private get products(): Product[] {
+    return CREEM_PRODUCTS.filter((product) => this.mode === 'test' || !isDaily(product)).map((product) => ({
+      ...product,
+      mode: this.mode
+    }))
   }
 
   /** The stub as `fetch`, for the adapter. */
@@ -129,8 +151,14 @@ export class CreemStub {
     if (method === 'GET' && url.pathname === '/v1/products/search') {
       const key = url.searchParams.get('external_id')
       return answer(200, {
-        items: CREEM_PRODUCTS.filter((product) => key === null || product.external_id === key),
-        pagination: { total_records: 4, total_pages: 1, current_page: 1, next_page: null, prev_page: null }
+        items: this.products.filter((product) => key === null || product.external_id === key),
+        pagination: {
+          total_records: this.products.length,
+          total_pages: 1,
+          current_page: 1,
+          next_page: null,
+          prev_page: null
+        }
       })
     }
     if (method === 'POST' && url.pathname === '/v1/discounts') {
@@ -140,7 +168,7 @@ export class CreemStub {
       return answer(200, { ...discount, id: `dis_${randomUUID()}`, object: 'discount', status: 'active', mode: 'test' })
     }
     if (method === 'POST' && url.pathname === '/v1/checkouts') {
-      const product = CREEM_PRODUCTS.find(({ id }) => id === body['product_id'])
+      const product = this.products.find(({ id }) => id === body['product_id'])
       if (product === undefined) return answer(404, { message: 'Product not found' })
       const code = typeof body['discount_code'] === 'string' ? body['discount_code'] : null
       const discount = code === null ? undefined : this.discounts.get(code)
@@ -160,11 +188,11 @@ export class CreemStub {
       return answer(200, {
         id,
         object: 'checkout',
-        mode: 'test',
+        mode: this.mode,
         status: 'pending',
         request_id: body['request_id'],
         product,
-        checkout_url: `https://creem.io/test/checkout/${product.id}/${id}`,
+        checkout_url: `https://creem.io/${this.mode === 'test' ? 'test/' : ''}checkout/${product.id}/${id}`,
         success_url: body['success_url'],
         metadata: body['metadata']
       })
@@ -174,7 +202,7 @@ export class CreemStub {
       const subscription = this.subscriptions.get(decodeURIComponent(change[1] ?? ''))
       if (subscription === undefined) return answer(404, { message: 'Subscription not found' })
       if (change[2] === 'upgrade') {
-        const product = CREEM_PRODUCTS.find(({ id }) => id === body['product_id'])
+        const product = this.products.find(({ id }) => id === body['product_id'])
         if (product === undefined) return answer(404, { message: 'Product not found' })
         subscription.product = product
       } else if (subscription.status !== 'canceled') {
@@ -191,7 +219,7 @@ export class CreemStub {
         return answer(404, { message: 'Customer not found' })
       }
       return answer(200, {
-        customer_portal_link: `https://creem.io/test/my-orders/login/${subscription.customer.id}`,
+        customer_portal_link: `https://creem.io/${this.mode === 'test' ? 'test/' : ''}my-orders/login/${subscription.customer.id}`,
         expires_at: new Date(this.now().getTime() + 60 * 60 * 1000).toISOString()
       })
     }
@@ -225,7 +253,7 @@ export class CreemStub {
     return answer(200, {
       items: all.slice(from, from + this.transactionsPerPage).map((each) => ({
         ...each,
-        mode: 'test',
+        mode: this.mode,
         status: this.transactionStatus.get(String(each.subscription)) ?? 'paid'
       })),
       pagination: {
@@ -263,18 +291,18 @@ export class CreemStub {
       this.checkouts.get(checkoutId) ?? [...this.checkouts.values()].find((each) => each.request_id === checkoutId)
     if (checkout === undefined) throw new Error(`No checkout ${checkoutId}`)
     const now = this.now()
-    const days = checkout.product.billing_period === 'every-year' ? 365 : 30
+    const days = daysOf(checkout.product)
     const subscription: Subscription = {
       id: `sub_${randomUUID()}`,
       object: 'subscription',
       status: 'active',
       product: checkout.product,
-      customer: { id: `cust_${checkout.email}`, object: 'customer', email: checkout.email, mode: 'test' },
+      customer: { id: `cust_${checkout.email}`, object: 'customer', email: checkout.email, mode: this.mode },
       current_period_start_date: now.toISOString(),
       current_period_end_date: new Date(now.getTime() + days * DAY_MS).toISOString(),
       canceled_at: null,
       metadata: checkout.metadata,
-      mode: 'test'
+      mode: this.mode
     }
     this.subscriptions.set(subscription.id, subscription)
     return this.deliver('checkout.completed', {
@@ -295,7 +323,7 @@ export class CreemStub {
       custom_fields: [],
       status: 'completed',
       metadata: checkout.metadata,
-      mode: 'test'
+      mode: this.mode
     })
   }
 
@@ -314,7 +342,7 @@ export class CreemStub {
     const status = STATUS_AFTER[eventType]
     if (status !== undefined) subscription.status = status
     if (eventType === 'subscription.paid') {
-      const days = subscription.product.billing_period === 'every-year' ? 365 : 30
+      const days = daysOf(subscription.product)
       subscription.current_period_start_date = subscription.current_period_end_date
       subscription.current_period_end_date = new Date(
         new Date(subscription.current_period_end_date).getTime() + days * DAY_MS
@@ -341,7 +369,7 @@ export class CreemStub {
           checkout: { id: 'ch_any', object: 'checkout', metadata: subscription.metadata },
           customer: subscription.customer,
           created_at: (at ?? this.now()).getTime(),
-          mode: 'test'
+          mode: this.mode
         },
         at
       )
@@ -369,6 +397,9 @@ const STATUS_AFTER: Readonly<Record<string, string>> = {
   'subscription.canceled': 'canceled',
   'subscription.unpaid': 'unpaid'
 }
+
+/** The days of a product's period, as the stub counts them. */
+const daysOf = (product: Product): number => (product.billing_period === 'every-year' ? 365 : isDaily(product) ? 1 : 30)
 
 function answer(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })

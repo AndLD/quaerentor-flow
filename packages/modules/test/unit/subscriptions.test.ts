@@ -1,9 +1,18 @@
-import { BUYING, PAYMENT_MODE, PLAN_PERIOD, type PlanPeriod, SUBSCRIPTION_STATE } from '@quaerentor/contracts'
+import {
+  BUYING,
+  PAYMENT_MODE,
+  type PaymentMode,
+  PLAN_PERIOD,
+  type PlanPeriod,
+  SUBSCRIPTION_STATE,
+  TEST_EVENT,
+  TEST_OFFER
+} from '@quaerentor/contracts'
 import { EVENT_OUTCOME, type EventOutcome } from '../../src/billing/application/billing-store.js'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { GATEWAY_EVENT, GatewayRefused } from '../../src/billing/application/payment-gateway.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
-import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
+import { BILLING_REFUSAL, endingInBothStores, Subscriptions } from '../../src/billing/application/subscriptions.js'
 import { END_REASON, isBigger, SMALLER_PLAN_LEAD_MS } from '../../src/billing/application/subscription-rules.js'
 import { type FakeDelivery, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { NoPaymentGateway } from '../../src/billing/infrastructure/no-payment-gateway.js'
@@ -58,7 +67,8 @@ interface Setup {
   readonly later: (ms: number) => void
 }
 
-function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
+function setup(options: { gateway?: 'fake' | 'none'; mode?: PaymentMode } = {}): Setup {
+  const mode = options.mode ?? PAYMENT_MODE.Test
   let now = START
   const clock = { now: () => now }
   const store = new MemoryBilling()
@@ -76,10 +86,10 @@ function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
       ),
     priceById: (id: string) => catalog.priceById(id)
   }
-  const fake = new FakePaymentGateway(clock, 'secret')
+  const fake = new FakePaymentGateway(clock, 'secret', mode)
   for (const price of catalog.prices) fake.sell(price, price.amountCents)
   const tags = new Tags()
-  const buying = new BuyingSwitch(store, tags, clock)
+  const buying = new BuyingSwitch(store, tags, clock, true)
   const warnings: string[] = []
   let ids = 0
   const subscriptions = new Subscriptions(
@@ -87,7 +97,7 @@ function setup(options: { gateway?: 'fake' | 'none' } = {}): Setup {
     options.gateway === 'none' ? new NoPaymentGateway() : fake,
     prices,
     buying,
-    { returnUrl: 'https://quaerentor.test/plans?checkout=done' },
+    { mode, returnUrl: 'https://quaerentor.test/plans?checkout=done' },
     clock,
     () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
     { warn: (message) => void warnings.push(message) }
@@ -175,7 +185,8 @@ describe('the switch of buying (task 17.3)', () => {
       tag: { id: tag.id, title: 'Reviewers' },
       tags: [{ id: tag.id, title: 'Reviewers' }],
       changedAt: START.toISOString(),
-      changedBy: { id: ADMIN, email: null }
+      changedBy: { id: ADMIN, email: null },
+      liveStore: true
     })
   })
 })
@@ -652,14 +663,26 @@ describe('the cancellation (task 17.3)', () => {
     expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Deletion })
   })
 
-  it('stops the deletion when the gateway refuses, and the subscription is kept', async () => {
-    const { subscriptions, fake, open, buy, store } = setup()
+  it('stops the deletion when the live store refuses, and the subscription is kept', async () => {
+    const { subscriptions, fake, open, buy, store } = setup({ mode: PAYMENT_MODE.Live })
     await open()
     await buy()
     fake.refuseWith('down')
 
     await expect(subscriptions.endForDeletion(ANN.id)).rejects.toBeInstanceOf(GatewayRefused)
     expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+  })
+
+  it('never holds a deletion back for the test store, which charges no real money (17.15)', async () => {
+    const { subscriptions, fake, open, buy, store, warnings } = setup()
+    await open()
+    await buy()
+    fake.refuseWith('down')
+
+    await subscriptions.endForDeletion(ANN.id)
+
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Deletion })
+    expect(warnings.some((warning) => warning.includes('was not cancelled at the test store'))).toBe(true)
   })
 })
 
@@ -854,6 +877,110 @@ describe('the edges of the subscriptions (task 17.3)', () => {
   })
 })
 
+describe('the subscriptions of the test store (task 17.15)', () => {
+  it('sells a daily product of the test store for a monthly plan, and none in live or for a year', async () => {
+    const { subscriptions, fake, open } = setup()
+    await open()
+
+    expect(
+      (
+        await subscriptions.startCheckout(
+          ANN,
+          { planId: 'plus', period: PLAN_PERIOD.Month },
+          undefined,
+          TEST_OFFER.Daily
+        )
+      ).ok
+    ).toBe(true)
+    expect(fake.calls).toContain('startCheckout')
+    expect(
+      await subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Year }, undefined, TEST_OFFER.Daily)
+    ).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+
+    const live = setup({ mode: PAYMENT_MODE.Live })
+    await live.open()
+    expect(
+      await live.subscriptions.startCheckout(
+        ANN,
+        { planId: 'plus', period: PLAN_PERIOD.Month },
+        undefined,
+        TEST_OFFER.Daily
+      )
+    ).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
+    expect([subscriptions.mode, live.subscriptions.mode]).toEqual([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
+  })
+
+  it('ends a test subscription at once and the plan follows, even when the test store refuses; never in live', async () => {
+    const { subscriptions, fake, open, buy, store, warnings } = setup()
+    await open()
+    await buy('pro')
+    expect(store.plans.get(ANN.id)).toBe('pro')
+    fake.refuseWith('down')
+
+    const ended = await subscriptions.endTest(ANN.id)
+
+    expect(ended).toEqual({ ok: true, value: { subscription: null, given: null } })
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.TestEnded })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    expect(warnings.some((warning) => warning.includes('was not cancelled at the test store'))).toBe(true)
+    expect(await setup({ mode: PAYMENT_MODE.Live }).subscriptions.endTest(ANN.id)).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+  })
+
+  it('takes an event made for a test subscription through the handling of a webhook: failed, renewed, tries ended', async () => {
+    const { subscriptions, open, buy, store } = setup()
+    await open()
+    await buy('pro')
+
+    expect(await subscriptions.sendTestEvent(ANN.id, TEST_EVENT.Failed)).toEqual({
+      ok: true,
+      value: EVENT_OUTCOME.Applied
+    })
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.PastDue)
+    expect(store.plans.get(ANN.id)).toBe('pro')
+    await subscriptions.sendTestEvent(ANN.id, TEST_EVENT.Renewal)
+    expect(store.only(ANN.id).state).toBe(SUBSCRIPTION_STATE.Active)
+    await subscriptions.sendTestEvent(ANN.id, TEST_EVENT.TriesEnded)
+    expect(store.only(ANN.id)).toMatchObject({ state: SUBSCRIPTION_STATE.Ended, endReason: END_REASON.Gateway })
+    expect(store.plans.get(ANN.id)).toBe('free')
+    // Nothing is held any more, so nothing is sent
+    expect(await subscriptions.sendTestEvent(ANN.id, TEST_EVENT.Renewal)).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+  })
+
+  it('sends no event for a live subscription, and tells a refusal of the test store', async () => {
+    const live = setup({ mode: PAYMENT_MODE.Live })
+    await live.open()
+    await live.buy()
+    expect(await live.subscriptions.sendTestEvent(ANN.id, TEST_EVENT.Refund)).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.NotFound
+    })
+
+    const { subscriptions, fake, open, buy } = setup()
+    await open()
+    await buy()
+    fake.refuseWith('down')
+    expect(await subscriptions.sendTestEvent(ANN.id, TEST_EVENT.Refund)).toEqual({
+      ok: false,
+      error: BILLING_REFUSAL.GatewayRefused
+    })
+  })
+
+  it('keeps buying closed whatever the switch says when no live store is set', async () => {
+    const store = new MemoryBilling()
+    const buying = new BuyingSwitch(store, new Tags(), { now: () => START }, false)
+    await store.saveBuying(BUYING.Everyone, null, ADMIN, START)
+
+    expect(await buying.isOpenFor(ANN.id)).toBe(false)
+    expect(await buying.forAdmin()).toMatchObject({ position: BUYING.Everyone, liveStore: false })
+  })
+})
+
 describe('the billing page of the cabinet (task 17.7)', () => {
   it('tells the price the subscription holds, and the price of a smaller plan that waits, whatever the catalog holds now', async () => {
     const { subscriptions, open, buy, catalog } = setup()
@@ -932,5 +1059,25 @@ describe('the billing page of the cabinet (task 17.7)', () => {
     expect(await subscriptions.mine(BOB.id)).toEqual({ subscription: null, given: { planId: 'pro' } })
     store.grants.set('g1', { ...gift, endedAt: START, endReason: 'taken-back' })
     expect((await subscriptions.mine(BOB.id)).given).toBeNull()
+  })
+})
+
+describe('the deletion of an account in both stores (task 17.15)', () => {
+  it('ends the live store’s subscriptions first, whose refusal refuses the deletion, then the test store’s', async () => {
+    const ended: string[] = []
+    const store = (name: string, refuse = false): Pick<Subscriptions, 'endForDeletion'> => ({
+      endForDeletion: (userId) => {
+        ended.push(`${name} ${userId}`)
+        return refuse ? Promise.reject(new GatewayRefused('down')) : Promise.resolve()
+      }
+    })
+
+    await endingInBothStores(store('live'), store('test')).endForDeletion(ANN.id)
+    expect(ended).toEqual([`live ${ANN.id}`, `test ${ANN.id}`])
+
+    await expect(endingInBothStores(store('live', true), store('test')).endForDeletion(BOB.id)).rejects.toBeInstanceOf(
+      GatewayRefused
+    )
+    expect(ended).toEqual([`live ${ANN.id}`, `test ${ANN.id}`, `live ${BOB.id}`])
   })
 })

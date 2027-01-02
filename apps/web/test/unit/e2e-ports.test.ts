@@ -16,10 +16,10 @@ describe('the ports of an end-to-end run', () => {
     expect(own.filter((port) => other.includes(port))).toEqual([])
   })
 
-  it('are nine different ports below the range of outgoing connections', () => {
+  it('are ten different ports below the range of outgoing connections', () => {
     const ports = Object.values(portsOf(WORKTREE))
 
-    expect(new Set(ports).size).toBe(9)
+    expect(new Set(ports).size).toBe(10)
     expect(Math.min(...ports)).toBeGreaterThanOrEqual(20000)
     expect(Math.max(...ports)).toBeLessThan(49152)
   })

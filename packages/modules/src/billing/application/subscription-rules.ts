@@ -19,7 +19,9 @@ export const END_REASON = {
   /** The user asked to delete the account: cancelled at once (and a checkout paid after that). */
   Deletion: 'deletion',
   /** A second checkout of an account that holds a subscription was paid: ended at once, its payment given back by an admin. */
-  Duplicate: 'duplicate'
+  Duplicate: 'duplicate',
+  /** An admin ended their own test subscription at once on the page of test payments (17.15). */
+  TestEnded: 'test-ended'
 } as const
 export type EndReason = (typeof END_REASON)[keyof typeof END_REASON]
 

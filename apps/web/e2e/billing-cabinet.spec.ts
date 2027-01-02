@@ -8,7 +8,7 @@ import { ADMIN_URL } from './support/ports'
 // Billing in the cabinet (task 17.7), in Ukrainian and English, on the desktop and on the phone: the plan, the next payment, the change of the plan with what
 // it charges said before the press, a smaller plan that waits and is taken back, the cancellation in two presses, and the way to the customer's page at the
 // gateway. A subscription is brought in as Creem would bring it, by a signed event that the backend makes and posts to the API's webhook, and the API then
-// calls the stand-in of Creem's API for the change and the cancellation (`apps/api/test/e2e/support/creem-route.mjs`). Nobody types a card, as the
+// calls the stand-in of Creem's live store for the change and the cancellation (`apps/api/test/e2e/support/creem-stand-in.mjs`). Nobody types a card, as the
 // gateway's own page is never loaded: what is left to the test payments on production (17.15) is the gateway's own behaviour, named in the log of 17.7.
 // The switch of buying is the service's one state, so this spec runs alone, one test after another, and puts the switch back to closed.
 
@@ -115,7 +115,8 @@ for (const language of LANGUAGES) {
 
       await page.getByRole('button', { name: words.Billing.customerPage.open }).click()
 
-      await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\/test\/my-orders\//)
+      // The live store's customer page (the stand-in gives Creem's address of it, as the live store does)
+      await page.waitForURL(/^https:\/\/([a-z-]+\.)?creem\.io\/my-orders\//)
     })
 
     test('changes to a bigger plan at once once buying is open, after saying what is charged now and from the next period; then buying is closed again', async ({

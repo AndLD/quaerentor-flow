@@ -12,7 +12,7 @@ import {
 } from '@quaerentor/modules/admin-dashboard'
 import { BullMqJobQueue, KEY_PREFIX, RedisResourceSamples } from '@quaerentor/modules/queue'
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
-import { BILLING_JOBS, type BillingJobs, createPaymentGateway } from '@quaerentor/modules/billing'
+import { BILLING_JOBS, type BillingJobs, createPaymentGateways } from '@quaerentor/modules/billing'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
 import { AddressLimit, addressLimitsOf, proxyTrustOf } from '@quaerentor/modules/http'
@@ -85,8 +85,8 @@ try {
       siteUrl: environment.SITE_URL ?? '',
       emailEventsSecret: emailEvents.secret,
       emailEventsTopic: emailEvents.topicArn,
-      // One of Creem's two values without the other is refused here, before anything starts
-      gateway: createPaymentGateway(environment)
+      // One of a store's two values without the other, or a key in the other store's place, is refused here, before anything starts
+      gateways: createPaymentGateways(environment)
     }
   )
   // The queue mirrors the schedules of the store: a lost Redis is a restart (record 0004)

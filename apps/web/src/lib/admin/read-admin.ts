@@ -2,6 +2,7 @@ import type {
   AdminPlans,
   SalesRequests,
   AdminBuying,
+  AdminTestPayments,
   AdminPromoCodes,
   AdminTrial,
   AlarmSwitches,
@@ -411,6 +412,12 @@ export async function readOutletSettings(): Promise<OutletSettings> {
 export async function readTrialSetting(): Promise<AdminTrial> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/billing/trial'), 'the length of the trial')
+}
+
+/** The page of test payments of the signed-in admin (task 17.15), asked of the API on the server. */
+export async function readTestPayments(): Promise<AdminTestPayments> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/billing/test'), 'the test payments')
 }
 
 /** The switch of buying with the tags to choose from (task 17.3), asked of the API on the server. */

@@ -1,3 +1,4 @@
+import { PAYMENT_MODE } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { PlanGrantStore, PlanGrantUnit, StoredGrant, GrantEnd } from '../application/plan-grants.js'
@@ -40,7 +41,9 @@ class PrismaPlanGrantUnit implements PlanGrantUnit {
   }
 
   async subscriptionsOf(userId: string): Promise<readonly StoredSubscription[]> {
-    const rows = await this.transaction.subscription.findMany({ where: { userId, state: { not: 'ended' } } })
+    const rows = await this.transaction.subscription.findMany({
+      where: { userId, state: { not: 'ended' }, mode: PAYMENT_MODE.Live }
+    })
     return rows.map(subscriptionOf)
   }
 

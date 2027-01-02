@@ -1,4 +1,4 @@
-import { BUYING, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
+import { BUYING, PAYMENT_MODE, PLAN_PERIOD, type PlanPeriod } from '@quaerentor/contracts'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { GRANT_END, GRANT_FAILURE, PlanGrants } from '../../src/billing/application/plan-grants.js'
 import type { StoredPrice } from '../../src/billing/application/plan-catalog.js'
@@ -42,7 +42,7 @@ function setup(): {
       Promise.resolve(catalog.prices.find((price) => price.planId === planId && price.period === period) ?? null),
     priceById: (id: string) => catalog.priceById(id)
   }
-  const fake = new FakePaymentGateway(clock, 'secret')
+  const fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
   for (const price of catalog.prices) fake.sell(price, price.amountCents)
   const tags = { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) } as unknown as UserTagReader
   let ids = 0
@@ -51,8 +51,8 @@ function setup(): {
     store,
     fake,
     prices,
-    new BuyingSwitch(store, tags, clock),
-    { returnUrl: 'https://quaerentor.test/plans' },
+    new BuyingSwitch(store, tags, clock, true),
+    { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
     clock,
     newId,
     { warn: () => undefined }

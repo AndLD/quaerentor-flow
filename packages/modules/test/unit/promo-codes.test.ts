@@ -90,7 +90,7 @@ function setup(options: { lowest?: number; withPromos?: boolean } = {}): Setup {
       Promise.resolve(catalog.prices.find((price) => price.planId === planId && price.period === period) ?? null),
     priceById: (id: string) => catalog.priceById(id)
   }
-  const fake = new FakePaymentGateway(clock, 'secret')
+  const fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
   for (const price of catalog.prices) fake.sell(price, price.amountCents)
   let ids = 0
   const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`
@@ -100,8 +100,8 @@ function setup(options: { lowest?: number; withPromos?: boolean } = {}): Setup {
     store,
     fake,
     prices,
-    new BuyingSwitch(store, noTags, clock),
-    { returnUrl: 'https://quaerentor.test/plans?checkout=done' },
+    new BuyingSwitch(store, noTags, clock, true),
+    { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans?checkout=done' },
     clock,
     newId,
     { warn: (message) => void warnings.push(message) },
@@ -267,7 +267,7 @@ describe('a checkout with a promo code', () => {
     await subscriptions.handle(key)
     await subscriptions.handle(key)
     expect((await promos.list()).codes[0]).toMatchObject({ uses: 1, reserved: 0 })
-    expect([...store.promoConfirmed.values()]).toMatchObject([{ mode: PAYMENT_MODE.Test }])
+    expect([...store.promoConfirmed.values()]).toMatchObject([{ mode: PAYMENT_MODE.Live }])
   })
 
   it('takes no use for a checkout at the price shown, nor for one the gateway refused, and gives back what a refused one held', async () => {

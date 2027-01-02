@@ -9,20 +9,32 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
-import { useApiForm } from '@/lib/forms/use-api-form'
+import type { BillingStoreOfCard } from '@/lib/billing/change-terms'
+import { type ApiOutcome, useApiForm } from '@/lib/forms/use-api-form'
 
 /**
  * The cancellation of the plan (task 17.7), in two presses: the first says what it does and the day the plan ends, the second does it. A dispute
  * costs more than a plan, so nothing is cancelled by one press. The plan stays to the end of the paid period, then the account is on the Free plan.
  */
-export function CancelCard({ plan, when }: { plan: string; when: string | null }): JSX.Element {
+export function CancelCard({
+  plan,
+  when,
+  store = 'live'
+}: {
+  plan: string
+  when: string | null
+  /** The store of the subscription: the user's own, or the admin's test one on the page of test payments (task 17.15). */
+  store?: BillingStoreOfCard
+}): JSX.Element {
   const t = useTranslations('Billing.cancel')
   const router = useRouter()
   const [asked, setAsked] = useState(false)
   const [api] = useState(() => createApiClient())
   const form = useApiForm({
     schema: z.object({}),
-    send: () => api.DELETE('/billing/subscription'),
+    // Either answer only makes the page read itself again
+    send: (): Promise<ApiOutcome> =>
+      store === 'test' ? api.DELETE('/admin/billing/test/subscription') : api.DELETE('/billing/subscription'),
     onSuccess: () => {
       setAsked(false)
       router.refresh()

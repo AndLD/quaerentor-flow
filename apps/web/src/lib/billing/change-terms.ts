@@ -21,12 +21,32 @@ export const choiceKey = ({ planId, period }: { planId: string; period: PlanPeri
 
 const PERIODS: readonly PlanPeriod[] = [PLAN_PERIOD.Month, PLAN_PERIOD.Year]
 
-/** The price of a month of a plan of the list: its monthly price, else a twelfth of its yearly one; nothing for a plan that is not in the list. */
-function monthCentsOfPlan(plans: Plans, planId: string): number | null {
-  const prices = plans.plans.find(({ id }) => id === planId)?.prices
-  if (prices === undefined) return null
-  return monthCentsOf({ month: prices.month?.amountCents ?? null, year: prices.year?.amountCents ?? null })
+/** The store of a subscription that the cards of the change and the cancellation act on: the user's own, or an admin's test one (task 17.15). */
+export type BillingStoreOfCard = 'live' | 'test'
+
+/** A price of a plan for a period, as a list of plans or the page of test payments has it. */
+export interface PlanPrice {
+  readonly planId: string
+  readonly period: PlanPeriod
+  readonly amountCents: number
 }
+
+/** The price of a month of a plan of the list: its monthly price, else a twelfth of its yearly one; nothing for a plan that is not in the list. */
+function monthCentsOfPlan(prices: readonly PlanPrice[], planId: string): number | null {
+  const of = (period: PlanPeriod): number | null =>
+    prices.find((price) => price.planId === planId && price.period === period)?.amountCents ?? null
+  if (!prices.some((price) => price.planId === planId)) return null
+  return monthCentsOf({ month: of(PLAN_PERIOD.Month), year: of(PLAN_PERIOD.Year) })
+}
+
+/** Every price of the paid plans of the list, each period it has one for. */
+export const pricesOf = (plans: Plans): PlanPrice[] =>
+  plans.plans.flatMap((plan) =>
+    PERIODS.flatMap((period) => {
+      const price = plan.prices[period]
+      return price === null ? [] : [{ planId: plan.id, period, amountCents: price.amountCents }]
+    })
+  )
 
 /**
  * The plans a subscription may be changed to (task 17.7): every paid plan of the list, each period it has a price for, but the one held. Which is
@@ -34,23 +54,24 @@ function monthCentsOfPlan(plans: Plans, planId: string): number | null {
  * otherwise; a smaller one always.
  */
 export function choicesOf(plans: Plans, held: Subscription, buyingOpen: boolean): PlanChoice[] {
+  return choicesAmong(pricesOf(plans), held, buyingOpen)
+}
+
+/** The same choices among a list of prices: the page of test payments offers its own (task 17.15). */
+export function choicesAmong(prices: readonly PlanPrice[], held: Subscription, buyingOpen: boolean): PlanChoice[] {
   // A plan that an admin hid since is not in the list: its month is sized by the price the subscription pays
   const paid =
     held.period === PLAN_PERIOD.Month
       ? { month: held.price.amountCents, year: null }
       : { month: null, year: held.price.amountCents }
-  const heldMonth = monthCentsOfPlan(plans, held.planId) ?? monthCentsOf(paid)
+  const heldMonth = monthCentsOfPlan(prices, held.planId) ?? monthCentsOf(paid)
   const choices: PlanChoice[] = []
-  for (const plan of plans.plans) {
-    if (plan.id === CUSTOM_PLAN_ID) continue
-    const month = monthCentsOfPlan(plans, plan.id) ?? 0
-    for (const period of PERIODS) {
-      const price = plan.prices[period]
-      if (price === null || (plan.id === held.planId && period === held.period)) continue
-      const bigger = isBigger({ monthCents: heldMonth, period: held.period }, { monthCents: month, period })
-      if (bigger && !buyingOpen) continue
-      choices.push({ planId: plan.id, period, amountCents: price.amountCents, bigger })
-    }
+  for (const price of prices) {
+    if (price.planId === CUSTOM_PLAN_ID || (price.planId === held.planId && price.period === held.period)) continue
+    const month = monthCentsOfPlan(prices, price.planId) ?? 0
+    const bigger = isBigger({ monthCents: heldMonth, period: held.period }, { monthCents: month, period: price.period })
+    if (bigger && !buyingOpen) continue
+    choices.push({ planId: price.planId, period: price.period, amountCents: price.amountCents, bigger })
   }
   return choices
 }

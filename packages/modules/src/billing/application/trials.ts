@@ -58,6 +58,8 @@ export interface TrialStore {
   overdue(at: Date, most: number): Promise<readonly StoredTrial[]>
   /** Takes the end of a trial once: marks it, and follows the user's plan; nothing when another pass took it. */
   end(trialId: string, at: Date): Promise<StoredTrial | null>
+  /** Ends at once every `test` trial of a user that runs, in one transaction that follows the user's plan (17.15); answers how many ended. */
+  endTests(userId: string, at: Date): Promise<number>
   /** The real trials that run and have a notice to send, the oldest first. */
   running(at: Date, most: number): Promise<readonly StoredTrial[]>
   noticed(trialId: string, notice: 'ending' | 'lastDay', at: Date): Promise<void>
@@ -128,6 +130,20 @@ export class Trials {
     return this.begin(userId, 'test')
   }
 
+  /** Ends the admin's running test trial at once, from the page of test payments: the account is back on the plan it holds without it (17.15). */
+  async endTest(userId: string): Promise<void> {
+    await this.store.endTests(userId, this.clock.now())
+  }
+
+  /** The end of the admin's test trial that runs, for the page of test payments; nothing when none runs. */
+  async testEndsAt(userId: string): Promise<Date | null> {
+    const now = this.clock.now()
+    const running = (await this.store.of(userId)).find(
+      ({ kind, endedAt, endsAt }) => kind === 'test' && endedAt === null && endsAt > now
+    )
+    return running?.endsAt ?? null
+  }
+
   private async begin(userId: string, kind: StoredTrial['kind']): Promise<Result<MyTrial, TrialRefusal>> {
     const days = await this.days()
     const startedAt = this.clock.now()
@@ -162,7 +178,8 @@ export class Trials {
     const now = this.clock.now()
     for (const due of await this.store.overdue(now, PASS_SIZE)) {
       const ended = await this.store.end(due.id, now)
-      if (ended !== null) await this.afterEnd(ended, now)
+      // A test trial's end asks for nothing: a test pauses nothing of the admin's (17.15)
+      if (ended?.kind === 'real') await this.afterEnd(ended, now)
     }
     for (const trial of await this.store.running(now, PASS_SIZE)) await this.notify(trial, now)
   }

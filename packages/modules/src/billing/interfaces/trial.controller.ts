@@ -11,6 +11,7 @@ import {
   UseGuards
 } from '@nestjs/common'
 import { API_ERROR_CODE, type MyTrial } from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer } from '../../nest/index.js'
 import { TRIAL_REFUSAL, TRIALS, type TrialRefusal, type Trials } from '../application/trials.js'
@@ -35,6 +36,12 @@ function refusalOf(refusal: TrialRefusal): HttpException {
   }
 }
 
+/** The trial begun, or its refusal as the routes tell it. */
+export function trialAnswerOf<T>(result: Result<T, TrialRefusal>): T {
+  if (!result.ok) throw refusalOf(result.error)
+  return result.value
+}
+
 /** The trial of the signed-in user (task 17.4): where they stand with it, and its start by a press. */
 @Controller('billing/trial')
 @UseGuards(SignedIn)
@@ -50,9 +57,6 @@ export class TrialController {
   @Post()
   @HttpCode(200)
   start(@CurrentUser() user: User): Answer<MyTrial> {
-    return this.trials.start(user.id).then((result) => {
-      if (!result.ok) throw refusalOf(result.error)
-      return result.value
-    })
+    return this.trials.start(user.id).then(trialAnswerOf)
   }
 }

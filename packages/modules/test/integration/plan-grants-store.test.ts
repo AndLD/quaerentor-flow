@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { PLAN_PERIOD } from '@quaerentor/contracts'
+import { PAYMENT_MODE, PLAN_PERIOD } from '@quaerentor/contracts'
 import { BuyingSwitch } from '../../src/billing/application/buying-switch.js'
 import { GATEWAY_EVENT } from '../../src/billing/application/payment-gateway.js'
 import { PlanCatalog } from '../../src/billing/application/plan-catalog.js'
 import { GRANT_END, GRANT_FAILURE, PlanGrants } from '../../src/billing/application/plan-grants.js'
 import { BILLING_REFUSAL, Subscriptions } from '../../src/billing/application/subscriptions.js'
-import { FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
+import { FAKE_GATEWAY, FakePaymentGateway } from '../../src/billing/infrastructure/fake-gateway.js'
 import { followPlan } from '../../src/billing/infrastructure/plan-sources.js'
 import { PrismaBillingStore } from '../../src/billing/infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from '../../src/billing/infrastructure/prisma-catalog-store.js'
@@ -66,17 +66,17 @@ describe('the free subscription in the store (task 17.6)', () => {
       randomUUID,
       () => Promise.resolve()
     )
-    fake = new FakePaymentGateway(clock, 'secret')
+    fake = new FakePaymentGateway(clock, 'secret', PAYMENT_MODE.Live)
       .sell({ planId: 'plus', period: PLAN_PERIOD.Month }, 300)
       .sell({ planId: 'pro', period: PLAN_PERIOD.Month }, 700)
-    const store = new PrismaBillingStore(database)
+    const store = new PrismaBillingStore(database, { gateway: FAKE_GATEWAY, mode: PAYMENT_MODE.Live })
     const tags = { tagsOf: () => Promise.resolve([]), all: () => Promise.resolve([]) }
     subscriptions = new Subscriptions(
       store,
       fake,
       catalog,
-      new BuyingSwitch(store, tags, clock),
-      { returnUrl: 'https://quaerentor.test/plans' },
+      new BuyingSwitch(store, tags, clock, true),
+      { mode: PAYMENT_MODE.Live, returnUrl: 'https://quaerentor.test/plans' },
       clock,
       randomUUID,
       { warn: () => undefined }

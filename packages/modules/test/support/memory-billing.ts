@@ -7,7 +7,8 @@ import type {
   EventOutcome,
   EventToKeep,
   StoredBuying,
-  StoredCheckout
+  StoredCheckout,
+  StoredEvent
 } from '../../src/billing/application/billing-store.js'
 import type { GatewayEvent } from '../../src/billing/application/payment-gateway.js'
 import { inForceAt, type StoredGrant } from '../../src/billing/application/plan-grants.js'
@@ -64,6 +65,36 @@ export class MemoryBilling implements BillingStore {
 
   heldBy(userId: string): Promise<readonly StoredSubscription[]> {
     return Promise.resolve(this.held(userId))
+  }
+
+  eventsOf(userId: string, most: number): Promise<readonly StoredEvent[]> {
+    const ids = new Set(
+      [...this.subscriptions.values()]
+        .filter((each) => each.userId === userId)
+        .map((each) => each.gatewaySubscriptionId)
+    )
+    const checkouts = new Set([...this.checkouts.values()].filter((each) => each.userId === userId).map(({ id }) => id))
+    return Promise.resolve(
+      // Newest first: the later stored first where the times are the same
+      [...this.events.values()]
+        .reverse()
+        .filter(
+          ({ event }) =>
+            ids.has(event.subscription?.subscriptionId ?? '') || checkouts.has(event.subscription?.checkoutId ?? '')
+        )
+        .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime())
+        .slice(0, most)
+        .map(({ event, rawBody, receivedAt, outcome }) => ({
+          id: event.id,
+          gatewayKind: event.gatewayKind,
+          kind: event.kind,
+          occurredAt: event.occurredAt,
+          receivedAt,
+          outcome,
+          rawBody,
+          event
+        }))
+    )
   }
 
   givenPlanOf(userId: string, at: Date): Promise<string | null> {
