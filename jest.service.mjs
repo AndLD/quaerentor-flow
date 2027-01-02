@@ -18,6 +18,9 @@ export const serviceJestConfig = ({ coverageExclusions = [], ...containers } = {
   roots: ['<rootDir>/src', '<rootDir>/test'],
   testMatch: ['**/*.test.ts'],
   testTimeout: 30000,
+  // A worker keeps the modules of every file it ran (native ES modules are never let go), until it ends at its heap's limit of 4 GB: so one
+  // that holds more than this after a file is replaced by a fresh one
+  workerIdleMemoryLimit: '1536MB',
   clearMocks: true,
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts', ...coverageExclusions.map((path) => `!${path}`)],
   coverageReporters: ['json', 'json-summary', 'text-summary'],
