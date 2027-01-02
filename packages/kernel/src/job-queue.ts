@@ -45,6 +45,8 @@ export interface DeadLetterSeen {
   /** The name of the error's class, as `TypeError`, or of the failure that the queue wrapped. */
   readonly kind: string
   readonly at: Date
+  /** Sentry's event of the error, when the queue reported it and Sentry is set (task 18.7). */
+  readonly event?: string
 }
 
 /** How many jobs of a queue wait, work, wait for their time and have failed for good, and how many workers take them. */

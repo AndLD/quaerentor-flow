@@ -1,4 +1,4 @@
-import { type DeadLetterSeen, PassingFailure, type QueueDefinition } from '@quaerentor/kernel'
+import { type DeadLetterSeen, OWN_FAULT, PassingFailure, type QueueDefinition } from '@quaerentor/kernel'
 import { BullMqJobQueue } from '../../src/queue/index.js'
 
 const jobs = (name: string): QueueDefinition<unknown> => ({ name, parse: (value) => value })
@@ -86,5 +86,49 @@ describe('the dead letters of the queue on Redis, as the incidents watch them (t
     )
 
     await expect(queue.deadLetters(flaky)).resolves.toEqual([])
+  })
+
+  it('gives the incident Sentry’s event of a dead letter, reported once, and reports nothing that the user’s own setup caused', async () => {
+    const reported: unknown[] = []
+    const sentry = new BullMqJobQueue(
+      process.env['TEST_REDIS_URL'] ?? '',
+      `incident-sentry-${String(number)}`,
+      undefined,
+      {
+        report: (error) => {
+          reported.push(error)
+          return 'fedcba9876543210fedcba9876543210'
+        },
+        flush: () => Promise.resolve()
+      }
+    )
+    const letters: DeadLetterSeen[] = []
+    sentry.watchDeadLetters((letter) => letters.push(letter))
+    const failing = jobs('with-sentry')
+    await sentry.consume(failing, (delivery) =>
+      Promise.reject(
+        (delivery.payload as { own: boolean }).own
+          ? Object.assign(new Error('the channel refused the bot'), { fault: OWN_FAULT.ChannelRefused })
+          : new TypeError('x')
+      )
+    )
+
+    await sentry.send(failing, { own: true }, { id: 'own' })
+    await sentry.send(failing, { own: false }, { id: 'code' })
+    await eventually(
+      () => sentry.deadLetters(failing),
+      (dead) => dead.length === 2
+    )
+    await sentry.close()
+
+    expect(reported).toHaveLength(1)
+    expect(letters).toEqual([
+      {
+        queue: 'with-sentry',
+        kind: 'TypeError',
+        at: expect.any(Date) as Date,
+        event: 'fedcba9876543210fedcba9876543210'
+      }
+    ])
   })
 })

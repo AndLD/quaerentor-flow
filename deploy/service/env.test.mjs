@@ -69,6 +69,22 @@ describe('the values of the service', () => {
   })
 })
 
+describe('the address of support (18.8)', () => {
+  it('is optional and passes on as it is', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SUPPORT_EMAIL/)
+    assert.match(
+      serviceValues(example, { ...full, SUPPORT_EMAIL: 'support@example.test' }),
+      /^SUPPORT_EMAIL=support@example\.test$/m
+    )
+  })
+
+  for (const address of ['support', 'support@', '@example.test', 'a b@example.test', 'support@example']) {
+    it(`refuses ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, SUPPORT_EMAIL: address }), /SUPPORT_EMAIL/)
+    })
+  }
+})
+
 describe('the address of the "Support us" link (14.8)', () => {
   it('is optional and passes on as it is', () => {
     assert.doesNotMatch(serviceValues(example, full), /SUPPORT_URL/)
@@ -81,6 +97,32 @@ describe('the address of the "Support us" link (14.8)', () => {
   for (const address of ['http://donate.example.test', 'donate.example.test', 'https://', 'javascript:alert(1)']) {
     it(`refuses ${address}`, () => {
       assert.throws(() => serviceValues(example, { ...full, SUPPORT_URL: address }), /SUPPORT_URL/)
+    })
+  }
+})
+
+describe("Sentry's address (18.7)", () => {
+  const dsn = 'https://0123456789abcdef0123456789abcdef@o1234.ingest.de.sentry.io/4500000000000001'
+
+  it('is optional, and passes on as it is when it is an address of the EU region', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SENTRY_DSN/)
+    assert.match(serviceValues(example, { ...full, SENTRY_DSN: dsn }), new RegExp(`^SENTRY_DSN=${dsn}$`, 'm'))
+  })
+
+  for (const address of [
+    'https://0123456789abcdef@o1234.ingest.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.us.sentry.io/1',
+    'http://0123456789abcdef@o1234.ingest.de.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.de.sentry.io.example.test/1',
+    'https://0123456789abcdef:secret@o1234.ingest.de.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.de.sentry.io/1?x=1',
+    'nonsense-value'
+  ]) {
+    it(`refuses ${address}, and never prints it`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, SENTRY_DSN: address }),
+        (error) => /SENTRY_DSN is an address of Sentry/.test(error.message) && !error.message.includes(address)
+      )
     })
   }
 })

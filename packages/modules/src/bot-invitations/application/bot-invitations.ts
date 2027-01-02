@@ -99,16 +99,16 @@ export class BotInvitations {
     private readonly notifier: Notifier,
     private readonly queue: JobQueue,
     private readonly clock: Clock,
-    /** Whether the service sends emails at all (it sends none before 16.7). */
-    private readonly emailsGoOut: () => boolean,
+    /** Whether an invitation's email goes out: the service has a sender, and an admin has not switched off the emails to one person (I-253). */
+    private readonly emailsGoOut: () => boolean | Promise<boolean>,
     private readonly newId: () => string,
     private readonly log: Logger,
     /** What the accepting of the offer of a bot does (task 22.6). */
     private readonly handover: Pick<BotHandover, 'accept'>
   ) {}
 
-  /** Whether the service sends emails at all: the same for every address. */
-  emailGoesOut(): boolean {
+  /** Whether the email of an invitation goes out: the same for every address. */
+  async emailGoesOut(): Promise<boolean> {
     return this.emailsGoOut()
   }
 
@@ -173,7 +173,7 @@ export class BotInvitations {
     // One job for every address: what depends on whether it has an account (the notification, the email's language) is done there, so that nothing of it shows
     await this.queue.send(
       botInvitationEmailQueue,
-      { invitationId: invitation.id, email: this.emailsGoOut() },
+      { invitationId: invitation.id, email: await this.emailsGoOut() },
       emailSendOptions(botInvitationJobId(invitation.id))
     )
     return invitation

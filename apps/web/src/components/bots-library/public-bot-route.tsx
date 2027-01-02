@@ -7,7 +7,7 @@ import { readLikeViewer } from '@/lib/bots-library/likes'
 import { LIKE_PLACE, THUMB, thumbOf } from '@/lib/bots-library/thumb'
 import { LibraryBusyError } from '@/lib/bots-library/library-busy'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
-import { readLegalNotice } from '@/lib/legal/read-legal'
+import { readSupportAddress } from '@/lib/legal/read-legal'
 import { LibraryBusy } from './library-busy'
 import { LikeControl } from './like-control'
 import { botPagePath } from './bot-card'
@@ -49,7 +49,7 @@ export async function PublicBotRoute({
   if (page instanceof LibraryBusyError) return <LibraryBusy seconds={page.retryAfterSeconds} />
   if (page === null) notFound()
   const thumb = thumbOf(await readLikeViewer([page.bot.id]), page.bot.id)
-  const { owner } = await readLegalNotice()
+  const support = await readSupportAddress()
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
@@ -70,7 +70,7 @@ export async function PublicBotRoute({
           )
         }
         copyAction={<CopyBotAction botId={page.bot.id} />}
-        reportAction={<ReportBotLink botId={page.bot.id} contactEmail={owner === null ? null : owner.email} />}
+        reportAction={<ReportBotLink botId={page.bot.id} contactEmail={support} />}
       />
     </div>
   )

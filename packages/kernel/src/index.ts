@@ -83,6 +83,24 @@ export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from './limit-
 export { currentContext, runInContext, type LogContext } from './log-context.js'
 export { runUntilStop, StopRequested, stopSignal, throwIfStopping } from './stop.js'
 export type { Logger } from './logger.js'
+export {
+  cleanedForReport,
+  errorForReport,
+  isEuSentryDsn,
+  isOfOrigin,
+  NO_DATA_COLLECTION,
+  NO_ERROR_REPORTER,
+  reportEnvironment,
+  REPORT_FLUSH_MS,
+  REPORT_PART,
+  REPORT_PLACE,
+  REPORT_TAG,
+  reducedEvent,
+  type ErrorReporter,
+  type ReportEvent,
+  type ReportPart,
+  type ReportPlace
+} from './error-reporting.js'
 export { REDACTED, secretCleaner, type CleanSecrets } from './secrets.js'
 export { hintOf, SecretRefused, type SecretCipher, type SecretEncrypter, type SecretPlace } from './secret-cipher.js'
 export {

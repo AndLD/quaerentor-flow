@@ -14,7 +14,7 @@ import {
   type Logger,
   NOTIFICATION_KIND,
   type Notifier,
-  OWN_FAULT,
+  ownFaultOf,
   describeError,
   PassingFailure,
   type ReaderFeed,
@@ -76,13 +76,7 @@ import type { SnapshotFollower } from '../../bot-versions/index.js'
 import type { RunEraser } from './run-eraser.js'
 
 /** A channel that refused the bot, its token or its rights, or put it out, is the user's own setup and no incident (task 18.3). */
-export const publishingFailureOf = (error: unknown): RunFailureCause =>
-  stageFailureOf(
-    error,
-    error instanceof MessageNotSent && (error.accessLost || error.botRefused || error.blocked)
-      ? OWN_FAULT.ChannelRefused
-      : undefined
-  )
+export const publishingFailureOf = (error: unknown): RunFailureCause => stageFailureOf(error, ownFaultOf(error))
 
 /** The token of `PublishingStage` among the providers. */
 export const PUBLISHING_STAGE = Symbol('PublishingStage')

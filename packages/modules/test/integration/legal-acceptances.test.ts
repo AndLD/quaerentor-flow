@@ -29,7 +29,8 @@ describe('the acceptance of the legal pages in the store', () => {
       OWNER,
       new PrismaLegalAcceptanceRepository(database),
       new LegalVersionBook(new PrismaLegalVersionStore(database), { now: () => now }),
-      { now: () => now }
+      { now: () => now },
+      null
     )
 
   beforeAll(async () => {

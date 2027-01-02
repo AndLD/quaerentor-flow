@@ -2,6 +2,7 @@ import {
   currentContext,
   describeError,
   failureKindOf,
+  ownFaultOf,
   PassingFailure,
   runInContext,
   type DeadLetter,
@@ -24,6 +25,8 @@ interface Waiting {
 }
 
 interface State {
+  /** The queue's name, which the watch of the dead letters tells. */
+  readonly name: string
   readonly ids: Set<string>
   /** The ids of the jobs that a handler works now. */
   readonly active: Set<string>
@@ -127,12 +130,11 @@ export class InMemoryJobQueue implements JobQueue {
   /** Runs every sent job of the consumed queues, with its retries, and those that the handlers send meanwhile. */
   async runPending(): Promise<void> {
     for (;;) {
-      const [name, state] =
-        [...this.states.entries()].find(([, candidate]) => candidate.handle && candidate.waiting.length > 0) ?? []
+      const state = [...this.states.values()].find((candidate) => candidate.handle && candidate.waiting.length > 0)
       const job = state?.waiting.shift()
-      if (name === undefined || !state?.handle || !job) return
+      if (!state?.handle || !job) return
       state.active.add(job.id)
-      await this.run(name, state, job, state.handle)
+      await this.run(state, job, state.handle)
       state.active.delete(job.id)
     }
   }
@@ -151,7 +153,6 @@ export class InMemoryJobQueue implements JobQueue {
   }
 
   private async run(
-    name: string,
     state: State,
     job: Waiting,
     handle: (job: Waiting, attempt: number) => Promise<void>
@@ -165,7 +166,7 @@ export class InMemoryJobQueue implements JobQueue {
           const reason = describeError(error)
           state.dead.push({ id: job.id, payload: job.payload, reason, failedAt: new Date() })
           state.failed.set(job.id, job)
-          this.tellDeadLetter(name, error)
+          this.tellDeadLetter(state.name, error)
           return
         }
       }
@@ -174,6 +175,7 @@ export class InMemoryJobQueue implements JobQueue {
 
   /** Tells the watcher of a dead letter; what it throws stays with it. */
   private tellDeadLetter(queue: string, error: unknown): void {
+    if (ownFaultOf(error) !== undefined) return
     try {
       this.deadLettered({ queue, kind: failureKindOf(error), at: new Date() })
     } catch {
@@ -185,6 +187,7 @@ export class InMemoryJobQueue implements JobQueue {
     const existing = this.states.get(name)
     if (existing) return existing
     const state: State = {
+      name,
       ids: new Set(),
       active: new Set(),
       waiting: [],

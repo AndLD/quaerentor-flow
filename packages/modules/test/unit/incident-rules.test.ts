@@ -1,5 +1,5 @@
 import { INCIDENT_RULES, INCIDENT_SEVERITY } from '@quaerentor/contracts'
-import { failureKindOf, INCIDENT_SOURCE, SERVICE_DOWN_KIND } from '@quaerentor/kernel'
+import { failureKindOf, INCIDENT_SOURCE, OWN_FAULT, ownFaultOf, SERVICE_DOWN_KIND } from '@quaerentor/kernel'
 import {
   cleanedBefore,
   fingerprintOf,
@@ -58,6 +58,19 @@ describe('the kind of a failure (task 18.3)', () => {
     )
     expect(failureKindOf(storeError('P2002'))).toBe('PrismaClientKnownRequestError')
     expect(failureKindOf(Object.assign(new Error('x'), { code: 'ECONNREFUSED' }))).toBe('Error')
+  })
+})
+
+describe('the user’s own fault that an error names (task 18.3)', () => {
+  it.each(Object.values(OWN_FAULT))('reads %s from the error’s fault', (fault) => {
+    expect(ownFaultOf(Object.assign(new Error('x'), { fault }))).toBe(fault)
+  })
+
+  it('reads none from an error with no fault, with one of another word, or from what is no error', () => {
+    expect(ownFaultOf(new Error('x'))).toBeUndefined()
+    expect(ownFaultOf(Object.assign(new Error('x'), { fault: 'anything' }))).toBeUndefined()
+    expect(ownFaultOf('text')).toBeUndefined()
+    expect(ownFaultOf(null)).toBeUndefined()
   })
 })
 

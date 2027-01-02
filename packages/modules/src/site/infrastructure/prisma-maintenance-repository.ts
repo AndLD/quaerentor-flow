@@ -11,14 +11,20 @@ export class PrismaMaintenanceRepository implements MaintenanceRepository {
     const row = await this.database.maintenance.findUnique({ where: { id: ROW_ID } })
     return row?.startsAt == null
       ? null
-      : { startsAt: row.startsAt, expectedEnd: row.expectedEnd, startTold: row.startTold, setAt: row.updatedAt }
+      : {
+          startsAt: row.startsAt,
+          expectedEnd: row.expectedEnd,
+          startTold: row.startTold,
+          setAt: row.updatedAt,
+          emailChoice: row.emailChoice
+        }
   }
 
-  async save({ startsAt, expectedEnd, startTold, setAt }: Maintenance): Promise<void> {
+  async save({ startsAt, expectedEnd, startTold, setAt, emailChoice }: Maintenance): Promise<void> {
     await this.database.maintenance.upsert({
       where: { id: ROW_ID },
-      create: { id: ROW_ID, startsAt, expectedEnd, startTold, updatedAt: setAt },
-      update: { startsAt, expectedEnd, startTold, updatedAt: setAt }
+      create: { id: ROW_ID, startsAt, expectedEnd, startTold, updatedAt: setAt, emailChoice },
+      update: { startsAt, expectedEnd, startTold, updatedAt: setAt, emailChoice }
     })
   }
 
@@ -32,7 +38,7 @@ export class PrismaMaintenanceRepository implements MaintenanceRepository {
   async clear(setAt: Date, at: Date): Promise<boolean> {
     const { count } = await this.database.maintenance.updateMany({
       where: { id: ROW_ID, updatedAt: setAt, startsAt: { not: null } },
-      data: { startsAt: null, expectedEnd: null, startTold: false, updatedAt: at }
+      data: { startsAt: null, expectedEnd: null, startTold: false, updatedAt: at, emailChoice: null }
     })
     return count > 0
   }

@@ -353,6 +353,15 @@ import {
   unsubscribeSchema
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import {
+  emailCountSchema,
+  emailKindsSchema,
+  emailSendingSchema,
+  emailSettingsSchema,
+  emailSwitchSchema,
+  setEmailSettingsSchema,
+  setEmailSwitchSchema
+} from './notifications/emails-admin.js'
 import { adminGuestEndedSchema, adminGuestListSchema, adminSharedBotListSchema } from './admin/guests.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 import {
@@ -1150,6 +1159,48 @@ export const API_ROUTES = {
       'The emails the service sent, the newest first, a page at a time, with their bounces and complaints, by a status; no address and no text (permission emails.view)',
     body: emailLogSearchSchema,
     response: emailLogListSchema
+  },
+  getEmailCount: {
+    method: 'get',
+    path: '/admin/emails/count',
+    operationId: 'getEmailCount',
+    summary:
+      "The emails given to the provider in this month and the twelve before, by kind, with what bounced or was complained of, the provider's name and an estimate of the cost; kept as sums by day with no person in them (permission emails.view)",
+    response: emailCountSchema
+  },
+  getEmailKinds: {
+    method: 'get',
+    path: '/admin/emails/kinds',
+    operationId: 'getEmailKinds',
+    summary:
+      'The kinds of email in their groups (to every user, to one person, always sent), the switch of the first two, and the price and the warning of the count (permission emails.manage)',
+    response: emailKindsSchema
+  },
+  setEmailSwitch: {
+    method: 'put',
+    path: '/admin/emails/switches/{group}',
+    operationId: 'setEmailSwitch',
+    summary:
+      'Switches the emails of a group (everyone or one) on or off: a kind that is off is sent to nobody, whatever a person chose, and the website keeps its notification; 404 for another group (permission emails.manage, audited)',
+    body: setEmailSwitchSchema,
+    response: emailSwitchSchema
+  },
+  setEmailSettings: {
+    method: 'put',
+    path: '/admin/emails/settings',
+    operationId: 'setEmailSettings',
+    summary:
+      'Sets the price of 1,000 emails that the estimate uses, the number of the month at which the admins are warned, and whether the user pool sends the codes through SES (permission emails.manage, audited)',
+    body: setEmailSettingsSchema,
+    response: emailSettingsSchema
+  },
+  getEmailSending: {
+    method: 'get',
+    path: '/admin/emails/sending',
+    operationId: 'getEmailSending',
+    summary:
+      'What the box "Also by email" of a sending to every user shows: its value from the switch, how many people it would reach and the emails of the month (permission notices.send, maintenance.manage or legal.manage)',
+    response: emailSendingSchema
   },
   getNoticeAudience: {
     method: 'get',

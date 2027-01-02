@@ -1,5 +1,13 @@
 import type { LegalOwner } from '@quaerentor/contracts'
-import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
+import type {
+  Clock,
+  EmailSender,
+  ErrorReporter,
+  JobQueue,
+  Logger,
+  ResourceSamples,
+  SecretEncrypter
+} from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
@@ -18,6 +26,8 @@ export interface ApiServices {
   readonly files: FileStorage
   readonly clock: Clock
   readonly log: Logger
+  /** Where the errors that nothing expected are reported (record 0010); it reports nowhere when the deployment has no address for it. */
+  readonly reporter: ErrorReporter
   /** The public key's encrypter of the secrets (record 0008), or null when none is configured: saving a secret is refused then. */
   readonly encrypter: SecretEncrypter | null
   /** The address of Telegram's Bot API, which checks a destination's token. */
@@ -34,6 +44,8 @@ export interface ApiServices {
   readonly serviceBotName: string
   /** The owner the legal pages name (task 14.5), or none where the deployment has not set the details. */
   readonly legalOwner: LegalOwner | null
+  /** The address of support (task 18.8): the deployment's own, else the contact of the legal pages, or none. */
+  readonly supportAddress: string | null
   /** How many sign-ups a window lets through for an address and for an email (I-153). */
   readonly signUpLimits: SignUpLimitSettings
   /** The proxies in front of the API, whose `X-Forwarded-For` gives the address of a request (I-161). */

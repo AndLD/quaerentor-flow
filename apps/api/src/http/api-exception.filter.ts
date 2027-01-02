@@ -2,10 +2,14 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpSta
 import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
 import {
   type Clock,
+  type ErrorReporter,
   failureKindOf,
   INCIDENT_SOURCE,
   type IncidentReporter,
+  NO_ERROR_REPORTER,
   NO_INCIDENTS,
+  ownFaultOf,
+  REPORT_PLACE,
   SERVICE_DOWN_KIND
 } from '@quaerentor/kernel'
 import { UnreadableBotError } from '@quaerentor/modules/bots'
@@ -80,29 +84,40 @@ function codeOf(response: unknown): ApiErrorCode | undefined {
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name)
 
-  /** Without a reporter, as in a test of the shape of the errors, a failed request tells of no incident. */
+  /**
+   * `reporter` gets the errors that nothing expected (record 0010); the refusals of the API's own rules are not errors of the code. Without
+   * `incidents`, as in a test of the shape of the errors, a failed request tells of no incident.
+   */
   constructor(
+    private readonly reporter: ErrorReporter = NO_ERROR_REPORTER,
     private readonly incidents: IncidentReporter = NO_INCIDENTS,
     private readonly clock: Pick<Clock, 'now'> = { now: () => new Date() }
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const { status, body } = this.describe(exception)
-    if (INCIDENT_CODES.includes(body.code)) {
-      // The reporter waits for nothing and never throws: the answer goes out as it would have
-      this.incidents.report(
-        incidentOfRequest(exception, host.switchToHttp().getRequest<FailedRequest>(), this.clock.now())
-      )
-    }
+    const { status, body, event, own = false } = this.describe(exception)
+    if (INCIDENT_CODES.includes(body.code) && !own) this.tellIncident(exception, host, event)
     host.switchToHttp().getResponse<Reply>().status(status).json(body)
   }
 
-  private describe(exception: unknown): { status: number; body: ApiError } {
+  /** The incident of the request, with Sentry's event when there is one; nothing of it can fail the answer, which goes out as it would have. */
+  private tellIncident(exception: unknown, host: ArgumentsHost, event: string | null): void {
+    try {
+      const incident = incidentOfRequest(exception, host.switchToHttp().getRequest<FailedRequest>(), this.clock.now())
+      this.incidents.report(event === null ? incident : { ...incident, sentryIssue: event })
+    } catch {
+      // A request that cannot be read tells of no incident
+    }
+  }
+
+  /** The answer, and Sentry's event of an error that nothing expected: none for a refusal, or where Sentry is not set. */
+  private describe(exception: unknown): { status: number; body: ApiError; event: string | null; own?: boolean } {
     if (exception instanceof ZodError) {
       const issues = exception.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }))
       return {
         status: HttpStatus.BAD_REQUEST,
-        body: { code: API_ERROR_CODE.ValidationFailed, message: 'The request is not valid', issues }
+        body: { code: API_ERROR_CODE.ValidationFailed, message: 'The request is not valid', issues },
+        event: null
       }
     }
     if (exception instanceof UnreadableBotError) {
@@ -110,7 +125,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
       this.logger.warn(exception.message)
       return {
         status: HttpStatus.CONFLICT,
-        body: { code: API_ERROR_CODE.BotUnreadable, message: 'The stored settings of this bot cannot be read' }
+        body: { code: API_ERROR_CODE.BotUnreadable, message: 'The stored settings of this bot cannot be read' },
+        event: null
       }
     }
     if (exception instanceof HttpException) {
@@ -140,13 +156,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
           message: exception.message,
           ...(address !== undefined && { address }),
           ...(limits !== undefined && { limits })
-        }
+        },
+        event: null
       }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
+    // What the user's own setup caused is no error of the code, and no incident: Sentry's month is kept for the others (task 18.3)
+    const own = ownFaultOf(exception) !== undefined
     return {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
-      body: { code: API_ERROR_CODE.Internal, message: 'The request failed' }
+      body: { code: API_ERROR_CODE.Internal, message: 'The request failed' },
+      event: own ? null : this.reporter.report(exception, REPORT_PLACE.Request),
+      own
     }
   }
 }

@@ -250,4 +250,14 @@ describe('each source of incidents, from the module that tells of it to the stor
       { status: 'closed', closedAt: now }
     ])
   })
+
+  it('sweeps with nothing to close or to clean up, and logs nothing of it', async () => {
+    const { queue } = await setUp()
+
+    await queue.send(supportQueue, { task: SUPPORT_TASK.Sweep }, { id: 'an-empty-sweep' })
+    await queue.runPending()
+
+    await expect(queue.deadLetters(supportQueue)).resolves.toEqual([])
+    await expect(stored()).resolves.toEqual([])
+  })
 })

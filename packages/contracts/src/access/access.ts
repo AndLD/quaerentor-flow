@@ -56,6 +56,8 @@ export const PERMISSION = {
   LegalManage: 'legal.manage',
   NoticesSend: 'notices.send',
   EmailsView: 'emails.view',
+  /** Switches the emails to every user and to one person on and off, and sets the price and the warning of the month's count; the super-admin role alone holds it at first (I-253). */
+  EmailsManage: 'emails.manage',
   AnalyticsView: 'analytics.view',
   AuditView: 'audit.view',
   RolesManage: 'roles.manage',
@@ -126,6 +128,7 @@ export const SECTION_OF_PERMISSION: Readonly<Record<Permission, PermissionSectio
   [PERMISSION.LegalManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.NoticesSend]: PERMISSION_SECTION.Communication,
   [PERMISSION.EmailsView]: PERMISSION_SECTION.Communication,
+  [PERMISSION.EmailsManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.SupportView]: PERMISSION_SECTION.Communication,
   [PERMISSION.SupportManage]: PERMISSION_SECTION.Communication,
   [PERMISSION.PromoManage]: PERMISSION_SECTION.Growth,

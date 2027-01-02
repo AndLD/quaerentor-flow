@@ -1,3 +1,4 @@
+import { isEuSentryDsn } from '@quaerentor/contracts'
 import { z } from 'zod'
 
 const environmentSchema = z
@@ -18,6 +19,13 @@ const environmentSchema = z
       .url({ protocol: /^https$/ })
       .refine((address) => new URL(address).origin === address, 'an origin has no path, query or trailing slash')
       .optional(),
+    /** Sentry's EU region for the errors of the code (record 0010, task 18.7): the server and the pages report there; unset, nowhere. */
+    SENTRY_DSN: z
+      .string()
+      .refine(isEuSentryDsn, 'an address of Sentry’s EU region: https://<key>@<host>.ingest.de.sentry.io/<project id>')
+      .optional(),
+    /** The version of the release, which the image carries. */
+    APP_VERSION: z.string().default('unknown'),
     /** The token of Google's Search Console, the part of its DNS record after `google-site-verification=`: it is also the content of the verification tag. */
     SEARCH_CONSOLE_CODE: z
       .string()

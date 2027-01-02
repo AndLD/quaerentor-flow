@@ -8,9 +8,16 @@ import { IncidentQueueReporter } from './incident-queue-reporter.js'
  * out: a job that records an incident and fails would tell of itself again and again.
  */
 export function watchDeadLettersOf(queue: JobQueue, reporter: IncidentReporter): void {
-  queue.watchDeadLetters(({ queue: name, kind, at }) => {
+  queue.watchDeadLetters(({ queue: name, kind, at, event }) => {
     if (name === supportQueue.name) return
-    reporter.report({ source: INCIDENT_SOURCE.Job, kind, place: name, at })
+    // The queue reported the error to Sentry already: the incident keeps its event, and reports nothing again
+    reporter.report({
+      source: INCIDENT_SOURCE.Job,
+      kind,
+      place: name,
+      at,
+      ...(event !== undefined && { sentryIssue: event })
+    })
   })
 }
 

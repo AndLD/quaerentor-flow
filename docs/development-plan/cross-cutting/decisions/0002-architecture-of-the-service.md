@@ -133,7 +133,7 @@ owner's rule; the lint rule that holds it is [10.9](../../phases/phase-10-servic
 | `JobQueue` | kernel, every stage | BullMQ (record 0004) |
 | `FileStorage` | accounts, site | Oracle's Object Storage through its S3 interface (record 0006) |
 | `SecretCipher` | accounts, bots | the hybrid post-quantum scheme (record 0008) |
-| `ErrorReporter` | kernel | Sentry, from 0.3.0 |
+| `ErrorReporter` | kernel | Sentry's EU region, from 0.3.1 (task 18.7): `modules/errors` for the API and the runner, `apps/web/src/lib/errors` for the website |
 | `PaymentGateway` | billing | Paddle, from 0.3.0 |
 
 A run calls the outside services with its user's keys and token, which only the runner decrypts (record 0008).

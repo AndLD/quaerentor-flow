@@ -14,7 +14,7 @@ import { BOT_API_KEYS, BotApiKeys } from './application/bot-api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
-import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
+import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages, SUPPORT_ADDRESS } from './application/legal-pages.js'
 import { LEGAL_VERSION_BOOK, LegalVersionBook } from './application/legal-versions.js'
 import { FAILED_SIGN_INS, FailedSignIns } from './application/failed-sign-ins.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
@@ -84,9 +84,14 @@ export const IDENTITY = Symbol('Identity')
     },
     {
       provide: LEGAL_PAGES,
-      useFactory: (owner: LegalOwner | null, database: Database, book: LegalVersionBook, clock: Clock) =>
-        new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), book, clock),
-      inject: [LEGAL_OPERATOR, DATABASE, LEGAL_VERSION_BOOK, CLOCK]
+      useFactory: (
+        owner: LegalOwner | null,
+        database: Database,
+        book: LegalVersionBook,
+        clock: Clock,
+        support: string | null
+      ) => new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), book, clock, support),
+      inject: [LEGAL_OPERATOR, DATABASE, LEGAL_VERSION_BOOK, CLOCK, SUPPORT_ADDRESS]
     },
     {
       provide: GOOGLE_SIGN_IN,

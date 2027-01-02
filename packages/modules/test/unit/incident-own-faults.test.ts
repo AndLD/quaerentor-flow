@@ -1,5 +1,5 @@
 import { API_KEY_STATE } from '@quaerentor/contracts'
-import { type Logger, OWN_FAULT, RUN_TRIGGER } from '@quaerentor/kernel'
+import { type Logger, OWN_FAULT, ownFaultOf, RUN_TRIGGER } from '@quaerentor/kernel'
 import { ApiKeys, UserKeys } from '../../src/accounts/index.js'
 import { MessageNotSent, SEND_FAILURE } from '../../src/publishing/index.js'
 import { publishingFailureOf } from '../../src/publishing/application/publishing-stage.js'
@@ -83,6 +83,14 @@ describe('the user’s own faults, one test for each kind (task 18.3)', () => {
       kind: 'MessageNotSent',
       ownFault: OWN_FAULT.ChannelRefused
     })
+  })
+
+  it('names the channel’s refusal on the error itself, so that the queue and the filter report it nowhere', () => {
+    expect(ownFaultOf(new MessageNotSent(SEND_FAILURE.Lasting, 'no rights', undefined, true))).toBe(
+      OWN_FAULT.ChannelRefused
+    )
+    expect(ownFaultOf(new MessageNotSent(SEND_FAILURE.Lasting, 'other'))).toBeUndefined()
+    expect(ownFaultOf(new SearchFailed('no key', undefined, OWN_FAULT.NoKey))).toBe(OWN_FAULT.NoKey)
   })
 
   it('a message that the network did not take for another reason is the service’s incident', () => {

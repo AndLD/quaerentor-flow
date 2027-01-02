@@ -12,6 +12,12 @@ describe('the queue of the emails', () => {
     expect(emailQueue.parse({ userId, template: 'approval' })).toEqual({ userId, template: 'approval', params: {} })
   })
 
+  it('takes the box of the sending that made the job, and nothing but a flag', () => {
+    expect(emailQueue.parse({ userId, template: 'service.notice', byEmail: true })).toMatchObject({ byEmail: true })
+    expect(emailQueue.parse({ userId, template: 'service.notice' })).not.toHaveProperty('byEmail')
+    expect(() => emailQueue.parse({ userId, template: 'service.notice', byEmail: 'yes' })).toThrow('Invalid')
+  })
+
   it('refuses a user that is not an id and a template that is neither', () => {
     expect(() => emailQueue.parse({ userId: 'ann@example.com', template: 'run.failed' })).toThrow('Invalid')
     expect(() => emailQueue.parse({ userId, template: 'anything' })).toThrow('Invalid')

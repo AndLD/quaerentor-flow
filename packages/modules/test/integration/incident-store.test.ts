@@ -91,6 +91,8 @@ describe('the incidents in the store (task 18.3)', () => {
       }
     })
     await expect(database.incidentHit.count()).resolves.toBe(1)
+    const third = await incidents.record(signal('grouping', { userId: ann, sentryIssue: 'sentry-2' }))
+    expect(third.incident.sentryIssue).toBe('sentry-1')
   })
 
   it('makes one incident of one failure that two processes count at once', async () => {
@@ -207,6 +209,21 @@ describe('the incidents in the store (task 18.3)', () => {
     const reopened = await incidents.record(signal('late', { at: seenAt }))
     expect(reopened.incident).toMatchObject({ status: 'open', lastAt: now })
     expect((await incidents.sweep()).closed).toEqual([])
+  })
+
+  it('keeps the first event of Sentry of an incident, a new one or one opened again, and none when Sentry is off', async () => {
+    const first = await incidents.record(signal('sentry-new', { sentryIssue: 'event-1' }))
+    expect(first.incident.sentryIssue).toBe('event-1')
+    const off = await incidents.record(signal('sentry-off'))
+    expect(off.incident.sentryIssue).toBeNull()
+    later(25 * HOUR)
+    await incidents.sweep()
+
+    const kept = await incidents.record(signal('sentry-new', { sentryIssue: 'event-2' }))
+    const given = await incidents.record(signal('sentry-off', { sentryIssue: 'event-3' }))
+
+    expect(kept.incident).toMatchObject({ status: 'open', sentryIssue: 'event-1' })
+    expect(given.incident).toMatchObject({ status: 'open', sentryIssue: 'event-3' })
   })
 
   it('cleans up a closed incident 90 days after its end at first, with its hits, and never an open one', async () => {

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { LegalPanel } from '@/components/admin/legal/legal-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readLegalAdmin } from '@/lib/admin/read-admin'
+import { readEmailSending, readLegalAdmin } from '@/lib/admin/read-admin'
 import { readLegalTextsInForce } from '@/lib/legal/read-legal'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
@@ -24,13 +24,14 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
   await requireAdminPage(locale, adminPageAt('/legal'))
   const timeZone = await adminTimeZone(locale)
   const legal = await readLegalAdmin()
+  const sending = await readEmailSending()
   const inForce = await Promise.all(
     LEGAL_DOCUMENTS.map(async (document) => ({ document, texts: await readLegalTextsInForce(document) }))
   )
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <LegalTitle />
-      <LegalPanel legal={legal} inForce={inForce} timeZone={timeZone} />
+      <LegalPanel legal={legal} inForce={inForce} timeZone={timeZone} sending={sending} />
     </div>
   )
 }

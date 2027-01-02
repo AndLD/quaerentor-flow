@@ -1,9 +1,15 @@
 import { jest } from '@jest/globals'
 import { SUPPORT_TASK, supportQueue } from '@quaerentor/contracts'
-import { INCIDENT_SOURCE, type IncidentSignal, type JobQueue, type Logger } from '@quaerentor/kernel'
+import {
+  type DeadLetterSeen,
+  INCIDENT_SOURCE,
+  type IncidentSignal,
+  type JobQueue,
+  type Logger
+} from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { IncidentQueueReporter } from '../../src/support/infrastructure/incident-queue-reporter.js'
-import { watchDeadLettersOf } from '../../src/support/infrastructure/incident-composition.js'
+import { incidentReporterProvider, watchDeadLettersOf } from '../../src/support/infrastructure/incident-composition.js'
 
 const at = new Date(Date.UTC(2027, 0, 10, 12, 0))
 const signal = {
@@ -99,6 +105,48 @@ describe('the watch of the dead letters (task 18.3)', () => {
     })
   })
 
+  it('keeps Sentry’s event of the dead letter on its incident', async () => {
+    const queue = new InMemoryJobQueue()
+    const report = jest.fn<(signal: IncidentSignal) => void>()
+    watchDeadLettersOf(
+      {
+        watchDeadLetters: (listener: (letter: DeadLetterSeen) => void) => {
+          listener({ queue: 'a-queue', kind: 'TypeError', at, event: 'event-1' })
+        }
+      } as unknown as JobQueue,
+      { report }
+    )
+
+    expect(report).toHaveBeenCalledWith({
+      source: 'job',
+      kind: 'TypeError',
+      place: 'a-queue',
+      at,
+      sentryIssue: 'event-1'
+    })
+    await queue.close()
+  })
+
+  it('is what the composition gives: the reporter of the process, with the dead letters of its queue watched', async () => {
+    const queue = new InMemoryJobQueue()
+    const recorded: unknown[] = []
+    await queue.consume(supportQueue, ({ payload }) => {
+      recorded.push(payload)
+      return Promise.resolve()
+    })
+    const reporter = incidentReporterProvider.useFactory(queue, recordingLog())
+    await queue.consume(failing, () => Promise.reject(new TypeError('x')))
+    await queue.send(failing, {}, { id: 'one' })
+    await queue.runPending()
+    await new Promise((resolve) => setImmediate(resolve))
+    await queue.runPending()
+
+    expect(reporter).toBeInstanceOf(IncidentQueueReporter)
+    expect(recorded).toMatchObject([
+      { task: SUPPORT_TASK.Record, signal: { source: 'job', kind: 'TypeError', place: 'a-queue' } }
+    ])
+  })
+
   it('leaves out the queue support, whose own failure would tell of itself again and again', async () => {
     const queue = new InMemoryJobQueue()
     const report = jest.fn<(signal: IncidentSignal) => void>()
@@ -109,6 +157,20 @@ describe('the watch of the dead letters (task 18.3)', () => {
 
     expect(report).not.toHaveBeenCalled()
     await expect(queue.deadLetters(supportQueue)).resolves.toHaveLength(1)
+  })
+
+  it('tells of no dead letter that the user’s own setup caused', async () => {
+    const queue = new InMemoryJobQueue()
+    const report = jest.fn<(signal: IncidentSignal) => void>()
+    watchDeadLettersOf(queue, { report })
+    await queue.consume(failing, () =>
+      Promise.reject(Object.assign(new Error('refused'), { fault: 'channel_refused' }))
+    )
+    await queue.send(failing, {}, { id: 'one' })
+    await queue.runPending()
+
+    expect(report).not.toHaveBeenCalled()
+    await expect(queue.deadLetters(failing)).resolves.toHaveLength(1)
   })
 
   it('lets nothing that the watcher throws fail the queue', async () => {

@@ -62,6 +62,17 @@ export const OWN_FAULT = {
 
 export type OwnFault = (typeof OWN_FAULT)[keyof typeof OWN_FAULT]
 
+const OWN_FAULTS: readonly unknown[] = Object.values(OWN_FAULT)
+
+/**
+ * The user's own fault that an error names by its `fault` (`SearchFailed`, `WritingFailed`, `MessageNotSent`), or none: such a failure is no
+ * incident and no error of the code, so it is reported neither to the board nor to Sentry.
+ */
+export function ownFaultOf(error: unknown): OwnFault | undefined {
+  if (typeof error !== 'object' || error === null || !('fault' in error)) return undefined
+  return OWN_FAULTS.includes(error.fault) ? (error.fault as OwnFault) : undefined
+}
+
 /** The kinds of the failures that mean the service is down, whatever their place: any of them is a critical incident at once (task 18.3). */
 export const SERVICE_DOWN_KIND = {
   /** The database cannot be reached: the store's client could not connect, or lost its connection. */

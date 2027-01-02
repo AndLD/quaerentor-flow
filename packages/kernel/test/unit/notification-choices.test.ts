@@ -28,12 +28,17 @@ describe('the groups of the notifications', () => {
 })
 
 describe('what cannot be switched off', () => {
-  it('is the security events, an account blocked, the terms changed, a planned maintenance and a service down', () => {
+  it('is the security events, an account blocked, its erasure, a payment that failed or a plan that ended, the terms changed, a planned maintenance and a service down', () => {
     const locked = Object.values(NOTIFICATION_KIND).filter(isLockedNotification)
     expect(locked).toEqual([
       NOTIFICATION_KIND.AccountBlocked,
+      NOTIFICATION_KIND.DeletionScheduled,
+      NOTIFICATION_KIND.DeletionReminder,
+      NOTIFICATION_KIND.DeletionCancelled,
       NOTIFICATION_KIND.TermsChanged,
       NOTIFICATION_KIND.TermsChangeCancelled,
+      NOTIFICATION_KIND.PaymentFailed,
+      NOTIFICATION_KIND.PlanEnded,
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Security],
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service].filter((kind) => kind !== NOTIFICATION_KIND.AdminNotice),
       NOTIFICATION_KIND.ServiceDown

@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { SUPPORT_TASK, supportQueue, type SupportJob } from '@quaerentor/contracts'
-import type { Logger } from '@quaerentor/kernel'
+import { type ErrorReporter, type Logger, OWN_FAULT } from '@quaerentor/kernel'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { IncidentQueueReporter } from '@quaerentor/modules/support'
 import { configureApp } from '../../src/create-app.js'
@@ -21,6 +21,16 @@ const BOT = '00000000-0000-4000-8000-0000000000b1'
 const at = new Date(Date.UTC(2027, 0, 10, 12, 0))
 const log: Logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
 const queue = new InMemoryJobQueue()
+/** Sentry's event of each error reported, as the reporter of 18.7 gives it. */
+const EVENT = '0123456789abcdef0123456789abcdef'
+const errors: ErrorReporter & { readonly reported: unknown[] } = {
+  reported: [],
+  report(error) {
+    this.reported.push(error)
+    return EVENT
+  },
+  flush: () => Promise.resolve()
+}
 
 /** Puts Ann on the request, as the guard of a signed-in user does. */
 @Injectable()
@@ -55,6 +65,11 @@ class ProbeController {
     throw new HttpException({ code: 'identity_unavailable', message: 'No one can sign in now' }, 503)
   }
 
+  @Get('own-fault')
+  ownFault(): never {
+    throw Object.assign(new Error('the channel refused the bot'), { fault: OWN_FAULT.ChannelRefused })
+  }
+
   @Get('refused')
   refused(): never {
     throw new HttpException('Not allowed', 403)
@@ -72,7 +87,7 @@ describe('the incidents of the failed requests (task 18.3)', () => {
   beforeAll(async () => {
     app = await NestFactory.create(ProbeModule)
     app.useLogger(false)
-    configureApp(app, { reporter: new IncidentQueueReporter(queue, log), clock: { now: () => at } })
+    configureApp(app, errors, { reporter: new IncidentQueueReporter(queue, log), clock: { now: () => at } })
     await app.listen(0)
     url = `${await app.getUrl()}/api/bots`
     await queue.consume(supportQueue, ({ payload }) => {
@@ -107,6 +122,7 @@ describe('the incidents of the failed requests (task 18.3)', () => {
           place: 'GET:/api/bots/:botId/broken',
           userId: ANN,
           botId: BOT,
+          sentryIssue: EVENT,
           at
         }
       }
@@ -117,7 +133,7 @@ describe('the incidents of the failed requests (task 18.3)', () => {
     await expect(failures('/not-an-id/thrown-text')).resolves.toEqual([
       {
         task: SUPPORT_TASK.Record,
-        signal: { source: 'request', kind: 'Error', place: 'GET:/api/bots/:botId/thrown-text', at }
+        signal: { source: 'request', kind: 'Error', place: 'GET:/api/bots/:botId/thrown-text', sentryIssue: EVENT, at }
       }
     ])
   })
@@ -127,6 +143,12 @@ describe('the incidents of the failed requests (task 18.3)', () => {
     ['/sign-in-down', 'IdentityUnavailable']
   ])('tells of the service down by its own kind (%s)', async (path, kind) => {
     await expect(failures(`/${BOT}${path}`)).resolves.toMatchObject([{ signal: { source: 'request', kind } }])
+  })
+
+  it('tells of no failure that the user’s own setup caused, and reports it to Sentry no more', async () => {
+    const before = errors.reported.length
+    await expect(failures(`/${BOT}/own-fault`)).resolves.toEqual([])
+    expect(errors.reported).toHaveLength(before)
   })
 
   it.each(['/refused', '/nothing'])('tells of no refusal and of no route that is not found (%s)', async (path) => {

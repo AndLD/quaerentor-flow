@@ -1,6 +1,6 @@
 import { EMAIL_STATUS, type EmailStatus } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
-import type { EmailLogCursor, EmailLogRepository, StoredEmail } from '../application/email-log.js'
+import type { EmailLogCursor, EmailLogRepository, SettledEmail, StoredEmail } from '../application/email-log.js'
 
 export class PrismaEmailLogRepository implements EmailLogRepository {
   constructor(private readonly database: Database) {}
@@ -9,14 +9,19 @@ export class PrismaEmailLogRepository implements EmailLogRepository {
     await this.database.emailLog.create({ data: email })
   }
 
-  async settle(messageId: string, status: EmailStatus, detail: string | null): Promise<boolean> {
-    // A delivery never takes back a bounce or a complaint that came before it
+  async settle(messageId: string, status: EmailStatus, detail: string | null): Promise<SettledEmail> {
+    const found = await this.database.emailLog.findUnique({
+      where: { messageId },
+      select: { template: true, at: true }
+    })
+    if (found === null) return { known: false }
+    // A delivery never takes back a bounce or a complaint that came before it, and the same word twice (or at once) changes one row once
     const settled =
       status === EMAIL_STATUS.Delivered
         ? { messageId, status: EMAIL_STATUS.Sent }
-        : { messageId, status: { not: EMAIL_STATUS.Complained } }
+        : { messageId, status: { notIn: [status, EMAIL_STATUS.Complained] } }
     const { count } = await this.database.emailLog.updateMany({ where: settled, data: { status, detail } })
-    return count > 0
+    return { known: true, template: found.template, at: found.at, changed: count > 0 }
   }
 
   async page(status: EmailStatus | undefined, size: number, after?: EmailLogCursor): Promise<readonly StoredEmail[]> {

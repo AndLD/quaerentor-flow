@@ -102,10 +102,11 @@ export class PrismaIncidentStore implements IncidentStore {
     fingerprint: string,
     { reopensAfter, now }: IncidentTimes
   ): Promise<{ id: string; counted: IncidentCounted; before: IncidentSeverity | null }> {
-    // One statement, so that the sweep, which takes no lock of the fingerprint, either closes the incident before it or sees it seen again
+    // One statement, so that the sweep, which takes no lock of the fingerprint, either closes the incident before it or sees it seen again.
+    // Sentry's event is the first one: a repeat is the same failure, and its own event is found by the same issue in Sentry
     const [open] = await transaction.$queryRaw<{ id: string; severity: string }[]>`
       update incidents set count = count + 1, last_at = greatest(last_at, ${at}),
-        sentry_issue = coalesce(${sentryIssue ?? null}, sentry_issue)
+        sentry_issue = coalesce(sentry_issue, ${sentryIssue ?? null})
       where fingerprint = ${fingerprint} and status = ${INCIDENT_STATUS.Open}
       returning id, severity`
     if (open !== undefined) {
@@ -126,7 +127,7 @@ export class PrismaIncidentStore implements IncidentStore {
             closedAt: null,
             count: { increment: 1 },
             lastAt: at > now ? at : now,
-            ...(sentryIssue !== undefined && { sentryIssue })
+            ...(closed.sentryIssue === null && sentryIssue !== undefined && { sentryIssue })
           }
         })
       ).count === 1
@@ -173,20 +174,21 @@ export class PrismaIncidentStore implements IncidentStore {
   }
 
   private async usersSince(transaction: Transaction, incidentId: string, since: Date): Promise<number> {
-    const [row] = await transaction.$queryRaw<{ users: number }[]>`
+    // A count gives one row, whatever it counts
+    const [row] = await transaction.$queryRaw<[{ users: number }]>`
       select count(distinct user_id)::int as users from incident_hits where incident_id = ${incidentId}::uuid and last_at >= ${since}`
-    return row?.users ?? 0
+    return row.users
   }
 
   /** Whether the user has two bots or more that are not paused, and an open incident hit each of them since `since`. */
   private async everyBotFails(transaction: Transaction, userId: string, since: Date): Promise<boolean> {
-    const [row] = await transaction.$queryRaw<{ bots: number; failing: number }[]>`
+    const [row] = await transaction.$queryRaw<[{ bots: number; failing: number }]>`
       select count(*)::int as bots, count(*) filter (where exists (
         select 1 from incident_hits join incidents on incidents.id = incident_hits.incident_id
         where incident_hits.bot_id = bots.id and incidents.status = ${INCIDENT_STATUS.Open} and incident_hits.last_at >= ${since}
       ))::int as failing
       from bots where bots.user_id = ${userId}::uuid and bots.deleted_at is null and bots.state = ${BOT_STATE.Active}`
-    return row !== undefined && row.bots >= 2 && row.failing === row.bots
+    return row.bots >= 2 && row.failing === row.bots
   }
 
   async closeQuiet(before: Date, at: Date): Promise<StoredIncident[]> {
@@ -252,9 +254,9 @@ export class PrismaIncidentStore implements IncidentStore {
   }
 
   private async reachOf(transaction: Transaction, id: string): Promise<Reach> {
-    const [row] = await transaction.$queryRaw<Reach[]>`
+    const [row] = await transaction.$queryRaw<[Reach]>`
       select count(distinct user_id)::int as users, count(distinct bot_id)::int as bots
       from incident_hits where incident_id = ${id}::uuid`
-    return row ?? NO_REACH
+    return row
   }
 }

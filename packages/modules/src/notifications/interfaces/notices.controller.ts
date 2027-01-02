@@ -36,10 +36,11 @@ export class NoticesController {
     }
   }))
   send(
-    @Body(new ZodValidationPipe(sendNoticeSchema)) { id, ...texts }: SendNotice,
+    @Body(new ZodValidationPipe(sendNoticeSchema)) { id, alsoByEmail, ...texts }: SendNotice,
     @AuditNote() note: AuditNoter
   ): Answer<NoticeSent> {
-    note({ id, ...texts })
-    return this.notices.send(id, texts).then((users) => ({ users }))
+    // The box is a line of the log with the words: whether the notice went by email as well is what an admin answers for
+    note({ id, ...texts, ...(alsoByEmail !== undefined && { alsoByEmail }) })
+    return this.notices.send(id, texts, alsoByEmail).then((users) => ({ users }))
   }
 }
