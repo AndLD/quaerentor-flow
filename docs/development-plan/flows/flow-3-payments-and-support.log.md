@@ -561,3 +561,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 12:32 — decision D0: 18.5 is built and pushes; 18.9 and I-256 are in the checks of the host
 - **18.5** (#967): five kinds of the alarm chat, once for an incident and once more when it rises; a new report is told with its id and kind alone. No review by Opus: no new permission, and the messages hold ids, kinds and classes of errors only
 - **Gate:** 5-hour 58% (new at 15:10), weekly 90% · **Decided by:** orchestrator
+
+### 2027-01-02 12:34 — decision D0: 18.9 is merged
+- **18.9** (#965) is merged as 5cc0fc5a with its checks green and the tree that was tested; the version of the privacy policy is 2027-01-02, and the cut moves it if it slips to another day · **Decided by:** orchestrator
