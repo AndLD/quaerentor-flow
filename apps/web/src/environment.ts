@@ -1,4 +1,4 @@
-import { isEuSentryDsn } from '@quaerentor/kernel/error-reporting'
+import { isEuSentryDsn } from '@quaerentor/contracts'
 import { z } from 'zod'
 
 const environmentSchema = z

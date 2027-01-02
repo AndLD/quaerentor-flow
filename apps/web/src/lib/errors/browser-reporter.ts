@@ -6,7 +6,7 @@ import {
   REPORT_TAG,
   reducedEvent,
   reportEnvironment
-} from '@quaerentor/kernel/error-reporting'
+} from '@quaerentor/contracts'
 import * as Sentry from '@sentry/browser'
 
 export interface BrowserReportingSettings {

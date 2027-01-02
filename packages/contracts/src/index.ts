@@ -546,6 +546,21 @@ export {
   type ShownReaderLink
 } from './admin/readers.js'
 export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+// What the website's reports of errors share with the service (task 18.7): the website reaches the kernel only through the contracts
+export {
+  errorForReport,
+  isEuSentryDsn,
+  isOfOrigin,
+  NO_DATA_COLLECTION,
+  REPORT_FLUSH_MS,
+  REPORT_PART,
+  REPORT_PLACE,
+  REPORT_TAG,
+  reducedEvent,
+  reportEnvironment,
+  type ReportEvent,
+  type ReportPlace
+} from '@quaerentor/kernel/error-reporting'
 export {
   limitSchema,
   limitsSchema,

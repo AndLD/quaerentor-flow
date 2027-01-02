@@ -1,4 +1,4 @@
-import { REPORT_PLACE } from '@quaerentor/kernel/error-reporting'
+import { REPORT_PLACE } from '@quaerentor/contracts'
 import { readWebEnvironment } from './environment'
 
 /** Next.js calls it once when the server starts: a wrong value stops the start, not the first request. */

@@ -8,7 +8,7 @@ import {
   REPORT_TAG,
   type ReportEvent,
   type ReportPlace
-} from '@quaerentor/kernel/error-reporting'
+} from '@quaerentor/contracts'
 import { defaultStackParser, linkedErrorsIntegration, makeNodeTransport, NodeClient, Scope } from '@sentry/node'
 import { readWebEnvironment } from '@/environment'
 

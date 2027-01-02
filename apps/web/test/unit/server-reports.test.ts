@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { REPORT_PLACE } from '@quaerentor/kernel/error-reporting'
+import { REPORT_PLACE } from '@quaerentor/contracts'
 import { readReporting } from '../../src/lib/errors/read-reporting'
 
 const mockReporter = { report: jest.fn(), flush: jest.fn(() => Promise.resolve()) }
