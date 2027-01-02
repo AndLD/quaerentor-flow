@@ -47,7 +47,10 @@ model Bot {
   /// The times the bot was handed over (task 22.6)
   handovers      BotHandover[]
   /// The topics and fixed items the plan leaves out for now (task 17.9)
-  planRests      PlanRest[]     @relation("PlanRestOfBot")
+  planRests      PlanRest[]         @relation("PlanRestOfBot")
+  /// The users' reports about the bot, and the incidents that hit it (task 18.1)
+  reports        SupportReport[]    @relation("SupportReportBot")
+  incidentHits   IncidentHit[]      @relation("IncidentHitBot")
 
   @@index([userId])
   @@index([tagKeys], type: Gin)

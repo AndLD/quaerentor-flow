@@ -36,6 +36,8 @@ model Run {
   testAddress   TestRunAddress?
   /// Where the post stands in its review, for a run whose bot asked for one (task 24.1)
   review        RunReview?
+  /// The users' reports about the run (task 18.1)
+  reports       SupportReport[] @relation("SupportReportRun")
 
   @@index([userId, createdAt])
   @@index([botId, createdAt])
