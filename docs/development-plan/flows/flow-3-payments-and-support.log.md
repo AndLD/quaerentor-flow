@@ -362,3 +362,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **AWS:** the production access of SES in `eu-central-1` is granted (50,000 emails a day, 14 a second, nothing sent yet); the domain, its DKIM and its MAIL FROM are verified. So 16.7 is complete in `0.3.1`, and the provider that was kept for a refusal is not needed
 - **Sentry:** the organization is in the EU region, its one project `quaerentor` is there, and the connector gives its address for the errors, which 18.7 needs. The address goes into the settings of the deployment and into no file of the repository
 - **Left for 16.7:** steps 7 to 11 of the [list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). They go by Terraform on the owner's machine, which needs their sign-in to AWS there, and their word on the plans. The pool stays with Cognito's sender until then · **Decided by:** orchestrator
+
+### 2027-01-02 02:55 — decision D3: the two plans of AWS for the emails may be applied without a question
+- **By the owner, on 2027-01-02:** "Yes, apply both", to the question "May I apply these two AWS changes on production myself during 0.3.1, the delivery reports connection and the new sender of the sign-up codes, once you've signed in?"
+- **What it covers:** step 9 (1 to add, the subscription) and step 11 (1 to change, the pool's sender) of the [list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167), each only when its plan says exactly that, with 0 to destroy and nothing replaced. Any other plan is shown to the owner first
+- **What it needs:** the owner's `aws login` on their machine, asked for near the end of `0.3.1`. Without it the cut does not wait · **Decided by:** owner
