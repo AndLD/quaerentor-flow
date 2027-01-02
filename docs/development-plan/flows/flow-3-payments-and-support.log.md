@@ -409,3 +409,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Looked at on production:** the prices on the plans page in the six languages; the checkout says that payments come later and offers no payment; no page is wider than a phone at 360 px (Russian); `buying` says `open: false`; an unsigned webhook gets 503 at the live address and 401 at the test one, with no row in `billing_events`; nine migrations; four plans, three shown, four prices, and every new table empty; the super-admin role holds the four permissions; no bot paused, 7 active as before; the two jobs of the billing are there and the first `settle` ended; no warning or error in the API's log; the way back leads to `0.2.17`
 - **Settings seen as set or not, no value:** the test store's two and the two of the reset are set, the live ones and `EMAIL_FROM` are not
 - **Not looked at:** the admin pages and "Plan and payments", which need the owner's sign-in; the bots' runs, the next at 11:12 · **Decided by:** owner (the release), orchestrator (the rest)
+
+### 2027-01-02 05:14 — decision D0: wave 8 started: 18.1, 18.7, 18.8, I-253
+- **Units:** 18.1, 18.7, 18.8, I-253 · **Gate:** 5-hour 0% (new at 10:10), weekly 70%; all four fit
+- **The app refused the start of a session** on a turn that a timer began, so the cli executor runs the row, as the procedure says and the owner agreed on 2026-12-19; each worker has its own worktree from `develop` at b63f9b65 and ends its turn before the whole tests
+
+### 2027-01-02 05:14 — step 5 started
+- **Unit:** 18.1
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f3-18.1` · **Account:** account 1 · **Model:** Opus 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 05:14 — step 5 started
+- **Unit:** 18.7
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f3-18.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 05:14 — step 5 started
+- **Unit:** 18.8
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f3-18.8` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 05:14 — step 5b started
+- **Unit:** I-253
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f3-I-253` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 05:14 — decision D1: the tests' workers get a limit of memory
+- **Found** by the checks of #956, which brings `main` back after `0.3.0`: one of the three workers of `packages/modules` ended at its heap's limit of 4 GB, with every test that ran green; the check is run again
+- **Measured on the owner's machine, with three workers as in the CI:** 4.7 GB for the biggest and 13.9 GB together without a limit, 2.3 and 6.4 GB with one of 1.5 GB, in 312 and 290 seconds, 5170 tests passed in both. With the nine workers of that machine one run takes 17 GB either way
+- **Choice:** `workerIdleMemoryLimit` in `jest.service.mjs`, a pull request of its own (`chore/test-worker-memory`), since it would stop the merges of `0.3.1` · **Decided by:** orchestrator
