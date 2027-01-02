@@ -81,6 +81,32 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await noOverflow(person)
     })
 
+    test('switches the emails to every user on and off again on the page Emails, which the API holds and the audit log records (I-253)', async ({
+      page
+    }) => {
+      await adminOf(page, language, ['emails.view', 'emails.manage', 'audit.view'])
+      await page.goto(`/${language}/admin/emails`)
+      const box = page.getByTestId('email-group-everyone').getByRole('switch')
+      const enabledOf = async (): Promise<boolean | null | undefined> =>
+        (
+          (await (await page.request.get('/api/admin/emails/kinds')).json()) as {
+            groups: { group: string; enabled: boolean | null }[]
+          }
+        ).groups.find(({ group }) => group === 'everyone')?.enabled
+
+      await box.click()
+      await expect(box).toBeChecked()
+      expect(await enabledOf()).toBe(true)
+
+      await box.click()
+      await expect(box).not.toBeChecked()
+      expect(await enabledOf()).toBe(false)
+      const audit = await page.request.post('/api/admin/audit/search', {
+        data: { action: 'email_switch.set', target: 'everyone' }
+      })
+      expect(((await audit.json()) as { entries: unknown[] }).entries.length).toBeGreaterThanOrEqual(2)
+    })
+
     test('is closed to an admin without notices.send', async ({ page }) => {
       await adminOf(page, language, ['emails.view'])
 

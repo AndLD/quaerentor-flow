@@ -5,14 +5,10 @@ import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
 
 // The page Emails of the admin area (I-253), in the six languages, on the desktop and on the phone: the count of the month for `emails.view`, the kinds
-// with the two switches for `emails.manage`, a switch that holds with its line of the audit log, and who may open the page. The specs share one API,
-// so a spec leaves the switches as it found them.
+// with the two switches for `emails.manage`, and who may open the page. The switch that holds is tried in `notices.spec.ts`, which runs by itself: the specs here share one API and read the
+// switches as they are at first.
 
 const LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const satisfies readonly AccountLanguage[]
-
-interface Kinds {
-  readonly groups: readonly { readonly group: string; readonly enabled: boolean | null }[]
-}
 
 for (const language of LANGUAGES) {
   const words = messages[language]
@@ -33,29 +29,6 @@ for (const language of LANGUAGES) {
       await expect(page.getByTestId('email-price')).toBeVisible()
       await expect(page.getByTestId('email-warn-at')).toHaveText('3000')
       expect(await fitsDevice(page)).toBe(true)
-    })
-
-    test('switches the emails to every user on and off again, which the API holds and the audit log records', async ({
-      page
-    }) => {
-      await adminOf(page, language, ['emails.view', 'emails.manage', 'audit.view'])
-      await page.goto(`/${language}/admin/emails`)
-      const box = page.getByTestId('email-group-everyone').getByRole('switch')
-
-      await box.click()
-
-      await expect(box).toBeChecked()
-      const on = (await (await page.request.get('/api/admin/emails/kinds')).json()) as Kinds
-      expect(on.groups.find(({ group }) => group === 'everyone')?.enabled).toBe(true)
-
-      await box.click()
-      await expect(box).not.toBeChecked()
-      const off = (await (await page.request.get('/api/admin/emails/kinds')).json()) as Kinds
-      expect(off.groups.find(({ group }) => group === 'everyone')?.enabled).toBe(false)
-      const audit = await page.request.post('/api/admin/audit/search', {
-        data: { action: 'email_switch.set', target: 'everyone' }
-      })
-      expect(((await audit.json()) as { entries: unknown[] }).entries.length).toBeGreaterThanOrEqual(2)
     })
 
     test('shows only the count to an admin who may view, and the API refuses them the kinds', async ({ page }) => {
