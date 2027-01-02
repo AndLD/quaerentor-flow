@@ -482,3 +482,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 07:48 — step 5b ended: done
 - **Unit:** I-253 · **Result:** #960 is merged as e3ed13ce with 21 checks green and the tree that was tested
 - **For the cut of `0.3.1`, in this order:** the migration note names `email_settings`, `email_counts`, `email_choice` on `site_maintenance` and `legal_versions`, and the permission `emails.manage`; the pool's configuration set (1 to change, 0 to add, 0 to destroy); the deployment with the sender's values, which turns the service's own emails on; the tick of the codes on the page Emails; the switches of the emails to everyone stay off until the owner turns them on
+
+### 2027-01-02 08:13 — decision D0: 18.7 is merged; the row waits for the new 5-hour limit
+- **18.7** (#961) is merged as 37e5e38c with 21 checks green and the tree that was tested. Two tests failed once under load and passed after: the limit of addresses of the bots library (I-198) and `google-news-tries`
+- **For 18.3:** an event's id is kept once for an incident and linked by a search; what a user's own setup causes should not reach Sentry, whose free plan has 5,000 errors a month; a dead letter is not reported twice
+- **For the cut of `0.3.1`:** `SENTRY_DSN` and the project's switch against IP addresses, then the list in the log of 18.7
+
+### 2027-01-02 08:13 — stop: usage
+- **Gate:** 5-hour 94% (new at 10:10), weekly 83%. 18.2 is stopped while it adds tests for its coverage, its files as they are in its worktree and its commits not pushed; 18.3 waits with its two commits. Both go on at 10:11, by themselves
