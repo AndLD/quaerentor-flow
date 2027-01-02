@@ -347,3 +347,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **For the cut:** the migration `20270119120000_test_payments` is the newest that the API requires: it adds `users.plan_without_tests` and puts `billing.test` in the super-admin role. The API refuses to start when one value of a store's pair is set without the other
 - **Not verified:** a payment in the gateway's test store, which is the owner's on production after the release; the prefix of a live key
 - **Next:** 17.8 and 17.14 take `develop` in and push, two at once at most; then the cut
+
+### 2027-01-02 02:50 — decision D3: `0.3.1` is approved, to start after `0.3.0`
+- **By the owner, on 2027-01-02:** "after 0.3.0 finished, you started and cut off 0.3.1 without asking me as well. Check all open questions related to 0.3.1 are resolved." It extends their word for `0.3.0`, so it has the same terms: complete as planned, with the merge into `main` and the deployment. It does not cover `0.3.2`
+- **The open questions, read again:** none of the product is open: record 0010 is accepted, the rules of the support and of the emails are written (18.2 to 18.9, I-253), the address of support receives emails, and it becomes the contact of the legal pages at the cut, as decided on 2026-12-31
+- **What is left is two connections:** Sentry's connector is not connected in this session, and 18.7 reads the address of the project from it; AWS's connector has lost its sign-in, so the answer of AWS on the emails could not be read
+- **If AWS has not granted it by then,** the cut does not wait (the rule of 16.7): I-253 goes out, and the codes stay with Cognito's sender. Its steps after a grant need the owner's sign-in to AWS · **Decided by:** owner (the approval), orchestrator (the reading)
+
+### 2027-01-02 02:50 — decision D2: the rows of `0.3.1`
+- **Choice:** 18.1, 18.7, 18.8, I-253 · 18.2, 18.3 · 18.4, 18.5, 18.9 · 18.6, 16.7 · the cut, by what the tasks need and not by the steps: step 5b needs step 4 now, since I-253 needs nothing of the support. The first row starts once `0.3.0` is on production · **Decided by:** orchestrator

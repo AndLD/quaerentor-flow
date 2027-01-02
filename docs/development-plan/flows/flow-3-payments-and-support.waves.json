@@ -9,8 +9,10 @@
     ["17.8", "17.9", "17.15"],
     ["17.14"],
     ["4"],
-    ["5"],
-    ["5b"],
+    ["18.1", "18.7", "18.8", "I-253"],
+    ["18.2", "18.3"],
+    ["18.4", "18.5", "18.9"],
+    ["18.6", "16.7"],
     ["6"],
     ["7"],
     ["8"],
@@ -27,6 +29,17 @@
     "17.12": ["modules: comparison with the gateway"],
     "17.8": ["modules: notices of billing", "web: admin subscriptions"],
     "17.9": ["modules: a smaller plan", "web: choice of what stays"],
-    "17.15": ["modules: test payments", "web: admin test payments"]
+    "17.15": ["modules: test payments", "web: admin test payments"],
+    "18.1": ["modules: support contracts"],
+    "18.7": ["api: error reporter", "web: error reporter"],
+    "18.8": ["api: address of support", "web: legal contact"],
+    "I-253": ["modules: choice of emails", "web: admin emails"],
+    "18.2": ["modules: reports of users", "web: report a problem"],
+    "18.3": ["modules: incidents"],
+    "18.4": ["web: admin support board"],
+    "18.5": ["modules: alarm chat of support"],
+    "18.9": ["api: privacy policy"],
+    "18.6": ["modules: notices of support"],
+    "16.7": ["deploy: emails"]
   }
 }
