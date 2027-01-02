@@ -610,3 +610,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Found:** a test of the notices of billing failed once in the checks of the release and passed again on the same code; recorded as I-262
 - **Left for the owner:** the tick for the codes on the page Emails, the key of the support's mailbox, a test report with its answer
 - **The flow stops here:** the owner's word of 2027-01-02 covers `0.3.1`; `0.3.2` and `0.3.3` wait for theirs
+
+### 2027-01-02 16:11 — decision D1: I-262 goes into `0.3.2`
+- **By the owner, on 2027-01-02:** "I think you should add it to 0.3.2". It stands in step 7 (14 SP now), since it is to be settled before buying is opened. Nothing is started
