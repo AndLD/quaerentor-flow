@@ -14,6 +14,7 @@ import type { SeverityFacts } from '../application/incident-rules.js'
 import {
   INCIDENT_COUNTED,
   type IncidentCounted,
+  type IncidentTimes,
   type IncidentQuery,
   type IncidentStore,
   type RecordedIncident,
@@ -69,20 +70,22 @@ export class PrismaIncidentStore implements IncidentStore {
   record(
     signal: IncidentSignal,
     fingerprint: string,
-    times: { readonly reopensAfter: Date; readonly manyUsersSince: Date },
+    times: IncidentTimes,
     severityOf: (facts: SeverityFacts, current: IncidentSeverity | null, byHand: boolean) => IncidentSeverity
   ): Promise<RecordedIncident> {
     return this.database.$transaction(async (transaction) => {
       // One writer counts a fingerprint at a time: two runners that see one failure at once make one incident
       await transaction.$executeRaw`select pg_advisory_xact_lock(${FINGERPRINT_LOCKS}::int, hashtext(${fingerprint}))`
-      const { id, counted, before } = await this.counted(transaction, signal, fingerprint, times.reopensAfter)
-      if (signal.userId !== undefined) await this.hit(transaction, id, signal.userId, signal.botId ?? null, signal.at)
+      const { id, counted, before } = await this.counted(transaction, signal, fingerprint, times)
+      // A bot counts only when the hit kept it: the bot of a route is the caller's word, and one of another user is left out
+      const botKept =
+        signal.userId !== undefined && (await this.hit(transaction, id, signal.userId, signal.botId ?? null, signal.at))
       const facts: SeverityFacts = {
         kind: signal.kind,
         usersWithinHour: await this.usersSince(transaction, id, times.manyUsersSince),
         everyBotOfAUser:
           signal.userId !== undefined && (await this.everyBotFails(transaction, signal.userId, times.manyUsersSince)),
-        botHit: signal.botId !== undefined
+        botHit: botKept
       }
       const row = await transaction.incident.findUniqueOrThrow({ where: { id } })
       const severity = severityOf(facts, before, row.severityByHand)
@@ -97,16 +100,37 @@ export class PrismaIncidentStore implements IncidentStore {
     transaction: Transaction,
     { source, kind, place, sentryIssue, at }: IncidentSignal,
     fingerprint: string,
-    reopensAfter: Date
+    { reopensAfter, now }: IncidentTimes
   ): Promise<{ id: string; counted: IncidentCounted; before: IncidentSeverity | null }> {
-    const open = await transaction.incident.findFirst({ where: { fingerprint, status: INCIDENT_STATUS.Open } })
-    const found =
-      open ??
-      (await transaction.incident.findFirst({
-        where: { fingerprint, status: INCIDENT_STATUS.Closed, closedAt: { gte: reopensAfter } },
-        orderBy: { closedAt: 'desc' }
-      }))
-    if (found === null) {
+    // One statement, so that the sweep, which takes no lock of the fingerprint, either closes the incident before it or sees it seen again
+    const [open] = await transaction.$queryRaw<{ id: string; severity: string }[]>`
+      update incidents set count = count + 1, last_at = greatest(last_at, ${at}),
+        sentry_issue = coalesce(${sentryIssue ?? null}, sentry_issue)
+      where fingerprint = ${fingerprint} and status = ${INCIDENT_STATUS.Open}
+      returning id, severity`
+    if (open !== undefined) {
+      return { id: open.id, counted: INCIDENT_COUNTED.Repeated, before: open.severity as IncidentSeverity }
+    }
+    const closed = await transaction.incident.findFirst({
+      where: { fingerprint, status: INCIDENT_STATUS.Closed, closedAt: { gte: reopensAfter } },
+      orderBy: { closedAt: 'desc' }
+    })
+    // Seen now, though a job that waited in its queue may tell of an older failure: a last time past the quiet hours would close it at once
+    const reopened =
+      closed !== null &&
+      (
+        await transaction.incident.updateMany({
+          where: { id: closed.id, status: INCIDENT_STATUS.Closed },
+          data: {
+            status: INCIDENT_STATUS.Open,
+            closedAt: null,
+            count: { increment: 1 },
+            lastAt: at > now ? at : now,
+            ...(sentryIssue !== undefined && { sentryIssue })
+          }
+        })
+      ).count === 1
+    if (closed === null || !reopened) {
       const id = randomUUID()
       await transaction.incident.create({
         data: {
@@ -124,38 +148,28 @@ export class PrismaIncidentStore implements IncidentStore {
       })
       return { id, counted: INCIDENT_COUNTED.New, before: null }
     }
-    await transaction.incident.update({
-      where: { id: found.id },
-      data: {
-        status: INCIDENT_STATUS.Open,
-        closedAt: null,
-        count: { increment: 1 },
-        // A job that waited in its queue may tell of a failure older than the last one counted
-        lastAt: at > found.lastAt ? at : found.lastAt,
-        ...(sentryIssue !== undefined && { sentryIssue })
-      }
-    })
-    return {
-      id: found.id,
-      counted: open === null ? INCIDENT_COUNTED.Reopened : INCIDENT_COUNTED.Repeated,
-      before: found.severity as IncidentSeverity
-    }
+    return { id: closed.id, counted: INCIDENT_COUNTED.Reopened, before: closed.severity as IncidentSeverity }
   }
 
-  /** The user and the bot it hit, once each, when they are still there: a bot deleted meanwhile leaves the hit to its user alone. */
+  /**
+   * The user and the bot it hit, once each, when they are still there: a bot deleted meanwhile, or one of another user, leaves the hit to its
+   * user alone. Whether the hit kept a bot.
+   */
   private async hit(
     transaction: Transaction,
     incidentId: string,
     userId: string,
     botId: string | null,
     at: Date
-  ): Promise<void> {
-    await transaction.$executeRaw`
+  ): Promise<boolean> {
+    const kept = await transaction.$queryRaw<{ botId: string | null }[]>`
       insert into incident_hits (id, incident_id, user_id, bot_id, first_at, last_at)
       select ${randomUUID()}::uuid, ${incidentId}::uuid, users.id, bots.id, ${at}, ${at}
       from users left join bots on bots.id = ${botId}::uuid and bots.user_id = users.id
       where users.id = ${userId}::uuid
-      on conflict (incident_id, user_id, bot_id) do update set last_at = greatest(incident_hits.last_at, excluded.last_at)`
+      on conflict (incident_id, user_id, bot_id) do update set last_at = greatest(incident_hits.last_at, excluded.last_at)
+      returning bot_id as "botId"`
+    return kept.some(({ botId }) => botId !== null)
   }
 
   private async usersSince(transaction: Transaction, incidentId: string, since: Date): Promise<number> {

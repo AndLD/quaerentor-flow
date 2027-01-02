@@ -36,7 +36,7 @@ export class Incidents {
     return this.store.record(
       signal,
       fingerprintOf(signal),
-      { reopensAfter: reopensAfter(now), manyUsersSince: manyUsersSince(now) },
+      { now, reopensAfter: reopensAfter(now), manyUsersSince: manyUsersSince(now) },
       (facts, current, byHand) => raisedSeverity(current ?? INCIDENT_SEVERITY.Low, severityByRules(facts), byHand)
     )
   }

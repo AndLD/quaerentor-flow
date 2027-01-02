@@ -2,6 +2,7 @@ import {
   AT_STOP,
   currentContext,
   describeError,
+  failureKindOf,
   PassingFailure,
   runInContext,
   runUntilStop,
@@ -113,7 +114,7 @@ async function deliver<Payload>(
 
 /** The name of the error that failed a job for good: its own, not that of the wrapper that tells BullMQ not to try it again. */
 const nameOfFailure = (error: Error): string =>
-  error instanceof UnrecoverableError && error.cause instanceof Error ? error.cause.name : error.name
+  failureKindOf(error instanceof UnrecoverableError && error.cause instanceof Error ? error.cause : error)
 
 /** The adapter of `JobQueue` on BullMQ and Redis: the only code that imports them (record 0004). */
 export class BullMqJobQueue implements JobQueue {

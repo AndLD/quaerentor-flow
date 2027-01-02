@@ -89,9 +89,9 @@ export class SearchStage {
       await this.runs.recordCandidates(runId, found)
       await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']), named)
       await this.tellOfSources(run, sources)
-      await this.runs.complete(runId, STAGE.Search)
-      // The watch of what the bot's runs find fails nothing of the run: a store that fails here fails its next stage, which the queue tries again
-      await this.runs.watchFound(run).catch(() => undefined)
+      // The watch of what the bot's runs find fails nothing of the run: a store that fails here fails its next stage, which the queue tries again.
+      // A delivery again of a search that ended already watches nothing again
+      if (await this.runs.complete(runId, STAGE.Search)) await this.runs.watchFound(run).catch(() => undefined)
     } catch (error) {
       const clean = secretCleaner(key === null ? [] : [key])
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue

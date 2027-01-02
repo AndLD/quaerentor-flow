@@ -1,5 +1,5 @@
 import { INCIDENT_RULES, INCIDENT_SEVERITY } from '@quaerentor/contracts'
-import { INCIDENT_SOURCE } from '@quaerentor/kernel'
+import { failureKindOf, INCIDENT_SOURCE, SERVICE_DOWN_KIND } from '@quaerentor/kernel'
 import {
   cleanedBefore,
   fingerprintOf,
@@ -33,6 +33,31 @@ describe('the fingerprint of an incident (task 18.3)', () => {
     expect(fingerprintOf({ ...signal, kind: 'a', place: 'bc' })).not.toBe(
       fingerprintOf({ ...signal, kind: 'ab', place: 'c' })
     )
+  })
+})
+
+describe('the kind of a failure (task 18.3)', () => {
+  const storeError = (code: string): Error =>
+    Object.assign(new Error('the query'), { name: 'PrismaClientKnownRequestError', code })
+
+  it('is the class of the error, never its message', () => {
+    expect(failureKindOf(new TypeError('what a user wrote'))).toBe('TypeError')
+    expect(failureKindOf('a thrown text')).toBe('Error')
+  })
+
+  it.each(['P1001', 'P1002', 'P1017', 'ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH'])(
+    'names a database that cannot be reached (%s)',
+    (code) => {
+      expect(failureKindOf(storeError(code))).toBe(SERVICE_DOWN_KIND.Database)
+    }
+  )
+
+  it('names the client that could not start so too, and leaves any other error of the store by its class', () => {
+    expect(failureKindOf(Object.assign(new Error('x'), { name: 'PrismaClientInitializationError' }))).toBe(
+      SERVICE_DOWN_KIND.Database
+    )
+    expect(failureKindOf(storeError('P2002'))).toBe('PrismaClientKnownRequestError')
+    expect(failureKindOf(Object.assign(new Error('x'), { code: 'ECONNREFUSED' }))).toBe('Error')
   })
 })
 

@@ -160,6 +160,7 @@ describe('the incidents in the store (task 18.3)', () => {
     const bobsBot = await bot(bob)
 
     const recorded = await incidents.record(signal('foreign-bot', { userId: ann, botId: bobsBot }))
+    expect(recorded.incident.severity).toBe(INCIDENT_SEVERITY.Low)
     const gone = await incidents.record(signal('foreign-bot', { userId: randomUUID() }))
 
     expect(gone.incident).toMatchObject({ count: 2, users: 1, bots: 0 })
@@ -195,6 +196,17 @@ describe('the incidents in the store (task 18.3)', () => {
     const fresh = await incidents.record(signal('back'))
     expect(fresh).toMatchObject({ counted: INCIDENT_COUNTED.New, incident: { count: 1 } })
     expect(fresh.incident.id).not.toBe(incident.id)
+  })
+
+  it('keeps open an incident that a late failure opened again, though the failure is older than the quiet hours', async () => {
+    const seenAt = now
+    await incidents.record(signal('late'))
+    later(25 * HOUR)
+    await incidents.sweep()
+
+    const reopened = await incidents.record(signal('late', { at: seenAt }))
+    expect(reopened.incident).toMatchObject({ status: 'open', lastAt: now })
+    expect((await incidents.sweep()).closed).toEqual([])
   })
 
   it('cleans up a closed incident 90 days after its end at first, with its hits, and never an open one', async () => {

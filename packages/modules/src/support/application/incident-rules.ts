@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { INCIDENT_RULES, INCIDENT_SEVERITY, type IncidentSeverity } from '@quaerentor/contracts'
-import type { IncidentSignal } from '@quaerentor/kernel'
+import { type IncidentSignal, SERVICE_DOWN_KIND } from '@quaerentor/kernel'
 
 // The fixed rules of an incident (record 0010, the specification's page on support): its fingerprint, its severity, when it closes, when it
 // opens again and when the clean-up deletes it. Pure, with the time given, so that a test holds each rule with a clock of its own.
@@ -14,11 +14,8 @@ export function fingerprintOf({ source, kind, place }: Pick<IncidentSignal, 'sou
   return createHash('sha256').update(`${source}\n${kind}\n${place}`).digest('hex')
 }
 
-/**
- * The kinds of failures that mean the service is down, whatever their place: the database or the sign-in cannot be reached. Any of them is
- * critical at once.
- */
-export const SERVICE_DOWN_KINDS: readonly string[] = ['PrismaClientInitializationError', 'IdentityUnavailable']
+/** The kinds of failures that mean the service is down, whatever their place (`failureKindOf` of the kernel names them): critical at once. */
+export const SERVICE_DOWN_KINDS: readonly string[] = Object.values(SERVICE_DOWN_KIND)
 
 /** What the rules of the severity read of an incident once a failure is counted on it. */
 export interface SeverityFacts {

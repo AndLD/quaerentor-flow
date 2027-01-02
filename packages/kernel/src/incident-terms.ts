@@ -61,3 +61,37 @@ export const OWN_FAULT = {
 } as const
 
 export type OwnFault = (typeof OWN_FAULT)[keyof typeof OWN_FAULT]
+
+/** The kinds of the failures that mean the service is down, whatever their place: any of them is a critical incident at once (task 18.3). */
+export const SERVICE_DOWN_KIND = {
+  /** The database cannot be reached: the store's client could not connect, or lost its connection. */
+  Database: 'DatabaseUnreachable',
+  /** The sign-in's provider cannot be reached. */
+  Identity: 'IdentityUnavailable'
+} as const
+
+/** The codes of the store's client and of the network for a database that cannot be reached. */
+const DATABASE_UNREACHABLE_CODES: readonly string[] = [
+  'P1001',
+  'P1002',
+  'P1017',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'EHOSTUNREACH'
+]
+
+/**
+ * What failed, as the kind of an incident: the class of the error, or `DatabaseUnreachable` for an error of the store's client that says the
+ * database cannot be reached. Never the error's message, which may hold what a user wrote.
+ */
+export function failureKindOf(error: unknown): string {
+  if (!(error instanceof Error)) return 'Error'
+  const code = 'code' in error && typeof error.code === 'string' ? error.code : undefined
+  if (
+    error.name === 'PrismaClientInitializationError' ||
+    (error.name.startsWith('PrismaClient') && code !== undefined && DATABASE_UNREACHABLE_CODES.includes(code))
+  ) {
+    return SERVICE_DOWN_KIND.Database
+  }
+  return error.name
+}

@@ -45,6 +45,16 @@ class ProbeController {
     throw 'a secret detail'
   }
 
+  @Get('database')
+  database(): never {
+    throw Object.assign(new Error('the query'), { name: 'PrismaClientKnownRequestError', code: 'P1001' })
+  }
+
+  @Get('sign-in-down')
+  signInDown(): never {
+    throw new HttpException({ code: 'identity_unavailable', message: 'No one can sign in now' }, 503)
+  }
+
   @Get('refused')
   refused(): never {
     throw new HttpException('Not allowed', 403)
@@ -110,6 +120,13 @@ describe('the incidents of the failed requests (task 18.3)', () => {
         signal: { source: 'request', kind: 'Error', place: 'GET:/api/bots/:botId/thrown-text', at }
       }
     ])
+  })
+
+  it.each([
+    ['/database', 'DatabaseUnreachable'],
+    ['/sign-in-down', 'IdentityUnavailable']
+  ])('tells of the service down by its own kind (%s)', async (path, kind) => {
+    await expect(failures(`/${BOT}${path}`)).resolves.toMatchObject([{ signal: { source: 'request', kind } }])
   })
 
   it.each(['/refused', '/nothing'])('tells of no refusal and of no route that is not found (%s)', async (path) => {

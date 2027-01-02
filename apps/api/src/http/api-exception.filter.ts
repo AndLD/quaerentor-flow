@@ -1,6 +1,13 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
-import { type Clock, INCIDENT_SOURCE, type IncidentReporter, NO_INCIDENTS } from '@quaerentor/kernel'
+import {
+  type Clock,
+  failureKindOf,
+  INCIDENT_SOURCE,
+  type IncidentReporter,
+  NO_INCIDENTS,
+  SERVICE_DOWN_KIND
+} from '@quaerentor/kernel'
 import { UnreadableBotError } from '@quaerentor/modules/bots'
 import { ZodError } from 'zod'
 
@@ -23,6 +30,15 @@ const NOT_OF_A_FINGERPRINT = /[^\w.:/{}-]/g
 const idOf = (value: unknown): string | undefined =>
   typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : undefined
 
+/** The sign-in that cannot be reached comes as the contract's answer 503; any other failure is named by its error. */
+const kindOfRequestFailure = (exception: unknown): string =>
+  exception instanceof HttpException && codeOf(exception.getResponse()) === API_ERROR_CODE.IdentityUnavailable
+    ? SERVICE_DOWN_KIND.Identity
+    : failureKindOf(exception)
+
+/** The answers that tell of an incident: an error of the server, and the sign-in that cannot be reached. */
+const INCIDENT_CODES: readonly ApiErrorCode[] = [API_ERROR_CODE.Internal, API_ERROR_CODE.IdentityUnavailable]
+
 /**
  * The incident of a request that failed with an error of the server (task 18.3): the error's class at the method and the pattern of the route,
  * with the signed-in user and the bot of the route, when there are. Never the address, the body or a value of the query.
@@ -37,7 +53,7 @@ export function incidentOfRequest(
   const botId = idOf(request.params?.botId)
   return {
     source: INCIDENT_SOURCE.Request,
-    kind: exception instanceof Error ? exception.name.replace(NOT_OF_A_FINGERPRINT, '_') : 'Error',
+    kind: kindOfRequestFailure(exception).replace(NOT_OF_A_FINGERPRINT, '_'),
     place: `${request.method ?? 'ANY'}:${path}`.replace(NOT_OF_A_FINGERPRINT, '_'),
     ...(userId !== undefined && { userId }),
     ...(botId !== undefined && { botId }),
@@ -72,7 +88,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, body } = this.describe(exception)
-    if (body.code === API_ERROR_CODE.Internal) {
+    if (INCIDENT_CODES.includes(body.code)) {
       // The reporter waits for nothing and never throws: the answer goes out as it would have
       this.incidents.report(
         incidentOfRequest(exception, host.switchToHttp().getRequest<FailedRequest>(), this.clock.now())

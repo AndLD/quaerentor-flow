@@ -10,6 +10,7 @@ import {
 import {
   type Clock,
   failed,
+  failureKindOf,
   INCIDENT_SOURCE,
   type IncidentReporter,
   NO_INCIDENTS,
@@ -128,7 +129,7 @@ export interface RunFailureCause {
 /** The cause of a stage's failure by its error: the error's class, and the user's own fault when the stage found one. */
 export const stageFailureOf = (error: unknown, ownFault?: OwnFault): RunFailureCause => ({
   source: INCIDENT_SOURCE.Stage,
-  kind: error instanceof Error ? error.name : 'Error',
+  kind: failureKindOf(error),
   ...(ownFault !== undefined && { ownFault })
 })
 

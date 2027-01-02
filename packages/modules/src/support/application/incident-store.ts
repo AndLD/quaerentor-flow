@@ -35,6 +35,13 @@ export interface RecordedIncident {
   readonly incident: StoredIncident
 }
 
+/** The times that a failure is counted by: now, where the closed incidents that open again begin, and the hour of many users. */
+export interface IncidentTimes {
+  readonly now: Date
+  readonly reopensAfter: Date
+  readonly manyUsersSince: Date
+}
+
 /** What the admins' board asks of the incidents (task 18.4), the newest seen first. */
 export interface IncidentQuery {
   readonly status?: IncidentStatus
@@ -46,13 +53,13 @@ export interface IncidentQuery {
 export interface IncidentStore {
   /**
    * Counts a failure on the open incident of its fingerprint, else on the closed one that ended after `reopensAfter`, opened again, else on a
-   * new one; the user and the bot it hit with it, when they are still there. The severity is then `severityOf` the facts. One fingerprint is
+   * new one, seen at `now` at the latest; the user and the bot it hit with it, when they are still there. The severity is then `severityOf` the facts. One fingerprint is
    * counted by one writer at a time, so two processes that see the same failure at once make one incident.
    */
   record(
     signal: IncidentSignal,
     fingerprint: string,
-    times: { readonly reopensAfter: Date; readonly manyUsersSince: Date },
+    times: IncidentTimes,
     severityOf: (facts: SeverityFacts, current: IncidentSeverity | null, byHand: boolean) => IncidentSeverity
   ): Promise<RecordedIncident>
   /** Closes the open incidents last seen before `before`, at `at`; the closed ones. */

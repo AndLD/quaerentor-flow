@@ -1,6 +1,7 @@
 import {
   currentContext,
   describeError,
+  failureKindOf,
   PassingFailure,
   runInContext,
   type DeadLetter,
@@ -174,7 +175,7 @@ export class InMemoryJobQueue implements JobQueue {
   /** Tells the watcher of a dead letter; what it throws stays with it. */
   private tellDeadLetter(queue: string, error: unknown): void {
     try {
-      this.deadLettered({ queue, kind: error instanceof Error ? error.name : 'Error', at: new Date() })
+      this.deadLettered({ queue, kind: failureKindOf(error), at: new Date() })
     } catch {
       // The watcher's failure fails nothing of the queue
     }
