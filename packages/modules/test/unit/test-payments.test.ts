@@ -307,13 +307,14 @@ describe('the routes of the page of test payments (task 17.15)', () => {
     const actionOf = (name: string): string | undefined =>
       auditedOf(Reflect.get(TestPaymentsController.prototype, name) as object)?.action
 
-    expect(['checkout', 'change', 'cancel', 'end', 'sendEvent', 'startTrial'].map(actionOf)).toEqual([
+    expect(['checkout', 'change', 'cancel', 'end', 'sendEvent', 'startTrial', 'customerPage'].map(actionOf)).toEqual([
       AUDIT_ACTION.TestCheckout,
       AUDIT_ACTION.TestChange,
       AUDIT_ACTION.TestCancel,
       AUDIT_ACTION.TestEnd,
       AUDIT_ACTION.TestEvent,
-      AUDIT_ACTION.TestTrial
+      AUDIT_ACTION.TestTrial,
+      AUDIT_ACTION.TestCustomerPage
     ])
     expect(audited('checkout', { planId: 'pro', period: 'month', offer: 'daily' })).toEqual({
       type: AUDIT_TARGET.TestPayments,
@@ -321,6 +322,10 @@ describe('the routes of the page of test payments (task 17.15)', () => {
       change: { planId: 'pro', period: 'month', offer: 'daily' }
     })
     expect(audited('end', {})).toEqual({ type: AUDIT_TARGET.TestPayments, id: null })
+    expect(audited('change', { planId: 'plus', period: 'year' })).toMatchObject({
+      change: { planId: 'plus', period: 'year' }
+    })
+    expect(audited('sendEvent', { kind: TEST_EVENT.Refund })).toMatchObject({ change: { kind: TEST_EVENT.Refund } })
   })
 
   it('hands each call to the page, and refuses as the routes of a user do', async () => {

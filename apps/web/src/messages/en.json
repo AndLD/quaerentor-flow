@@ -376,6 +376,11 @@
     "testPaymentsPage": {
       "title": "Test payments",
       "lead": "Buy, change and end plans in the gateway’s test store, with no real money and whatever the switch of buying says. A test plan holds for your own account until you end it."
+    },
+    "promoCodes": "Promo codes",
+    "promoCodesPage": {
+      "title": "Promo codes",
+      "lead": "Discounts and free months that buyers enter before the checkout. The codes and their uses are kept by the service; the payment gateway only gets a one-time discount for each checkout."
     }
   },
   "AdminBotsLibrary": {
@@ -1475,6 +1480,9 @@
     "subscriptionExists": "You have a subscription already: change its plan instead.",
     "subscriptionBusy": "The subscription cannot be changed now: it is ending, or a renewal of it is being tried again.",
     "gatewayRefused": "The payment gateway did not answer or refused; nothing was changed. Try again later.",
+    "promoCodeInvalid": "This promo code does not work.",
+    "promoCodeUsed": "You have used this promo code already.",
+    "discountActive": "The plan cannot be changed while a promo discount lasts. Cancel at the end of the period and buy again, or wait until the discount ends.",
     "planGiven": "You have been given a plan as big as this one for nothing, so it is not bought.",
     "planGrantFreePlan": "The Free plan is what every user has: giving it gives nothing.",
     "planGrantEndPast": "The end must be later than now.",
@@ -3600,13 +3608,16 @@
       "sales_request_delete": "A request of Contact sales deleted",
       "user_plan_give": "A user given a plan for nothing",
       "user_plan_take_back": "The plan given to a user taken back",
+      "promo_code_create": "A promo code made",
+      "promo_code_change": "A promo code changed",
       "billing_compare": "A user’s subscriptions compared with the gateway’s",
       "test_payment_checkout": "Test checkout made",
       "test_payment_change": "Test plan changed",
       "test_payment_cancel": "Test subscription cancelled at the end of its period",
       "test_payment_end": "Test ended",
       "test_payment_event": "Test event sent",
-      "test_payment_trial": "Test trial begun"
+      "test_payment_trial": "Test trial begun",
+      "test_payment_customer_page": "Test store’s customer page opened"
     }
   },
   "AdminPosts": {
@@ -4570,7 +4581,18 @@
       "UA-09": "Luhansk region (Ukraine)",
       "UA-65": "Kherson region (Ukraine)",
       "UA-23": "Zaporizhzhia region (Ukraine)"
-    }
+    },
+    "promoTitle": "Promo code",
+    "promoHint": "Have a promo code? Enter it here: the payment page cannot take it.",
+    "promoLabel": "Your code",
+    "promoApply": "Apply",
+    "promoApplying": "Checking…",
+    "promoRemove": "Remove the code",
+    "promoFirst": "First payment: {pay} instead of {price}.",
+    "promoPayments": "The first {count} payments cost {pay} each instead of {price}.",
+    "promoForever": "Every payment costs {pay} instead of {price}.",
+    "promoThen": "After that, {price}.",
+    "promoCut": "The payment gateway takes no payment below {lowest}, so the discount stops at that price."
   },
   "Billing": {
     "title": "Plan and payments",
@@ -6187,6 +6209,11 @@
         "text": "Plans bought and ended in the gateway’s test store, with no real money",
         "words": "test payments sandbox gateway card renewal refund dispute trial subscription"
       },
+      "admin-promo-codes": {
+        "name": "Promo codes",
+        "text": "Make discounts and free months for the checkout, and switch them off",
+        "words": "promo codes coupons discount percent free months voucher checkout"
+      },
       "admin-notices": {
         "name": "Notice",
         "text": "Send a notice to every user",
@@ -6649,6 +6676,70 @@
       "sentenceLength": "Longest sentence of a bot",
       "guestsPerBot": "People a bot is shared with"
     }
+  },
+  "AdminPromoCodes": {
+    "title": "Promo codes",
+    "lead": "A code gives a percent off, an amount off or free months, for the first payment, a number of payments or every one. A buyer enters it on the checkout page; the service keeps the codes, counts each use when its payment is confirmed and lets a user use a code once.",
+    "lowest": "The payment gateway takes no payment below {lowest}: a code that would take a payment lower is cut at that price, and the buyer is told the price before paying. A discount never changes once made; to stop a code, switch it off.",
+    "newTitle": "Make a code",
+    "code": "Code",
+    "codeHint": "Letters, digits, a hyphen and an underscore; the case does not matter.",
+    "kind": "It gives",
+    "kinds": {
+      "percent": "A percent off",
+      "amount": "An amount off",
+      "months": "Free months"
+    },
+    "valuePercent": "Percent off (1 to 100)",
+    "valueAmount": "Amount off, in US dollars",
+    "valueMonths": "Free months (1 to {most})",
+    "span": "It applies to",
+    "spans": {
+      "first": "The first payment",
+      "payments": "A number of payments",
+      "forever": "Every payment"
+    },
+    "monthsSpan": "The first payments, as many as the months (a yearly plan: that share of its first year)",
+    "payments": "Number of payments (2 or more)",
+    "expires": "Ends on (empty: no end)",
+    "maxUses": "Number of uses (empty: no limit)",
+    "note": "Note for the admins (optional)",
+    "create": "Make the code",
+    "creating": "Making…",
+    "exists": "A code of that name exists already.",
+    "listTitle": "The codes",
+    "empty": "There are no promo codes yet.",
+    "rules": {
+      "percent": "{value}% off",
+      "amount": "{value} off",
+      "months": "{value} free months"
+    },
+    "appliesTo": {
+      "first": "the first payment",
+      "payments": "the first {count} payments",
+      "forever": "every payment",
+      "months": "the first {count} months (a yearly plan: that share of the first year)"
+    },
+    "states": {
+      "active": "Works",
+      "disabled": "Switched off",
+      "expired": "Expired",
+      "used_up": "Used up"
+    },
+    "uses": "Used {uses} of {max}",
+    "usesNoLimit": "Used {uses}, no limit",
+    "held": "{count} held by checkouts not paid yet",
+    "endsOn": "Ends {when}",
+    "noEnd": "No end",
+    "madeBy": "Made by {who} on {when}",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "working": "Saving…",
+    "testNote": "The counts include the test payments of the payment gateway.",
+    "zone": "Times are in your time zone: {zone}.",
+    "timeError": "Enter a date and a time.",
+    "amountError": "Enter an amount in dollars, such as 2.50.",
+    "freeMonthsNote": "A free month costs {lowest} for now: the payment gateway takes no payment below that, so the free months are cut there until a test payment shows that it takes a free one."
   },
   "PlanChoice": {
     "title": "What stays active",

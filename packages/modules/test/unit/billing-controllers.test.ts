@@ -16,6 +16,7 @@ import type { SubscriptionComparison } from '../../src/billing/application/subsc
 import { EventRefused } from '../../src/billing/application/payment-gateway.js'
 import type { PlanChoices } from '../../src/billing/application/plan-choices.js'
 import type { PlanGrants } from '../../src/billing/application/plan-grants.js'
+import type { TestPayments } from '../../src/billing/application/test-payments.js'
 import type { Trials } from '../../src/billing/application/trials.js'
 import {
   BILLING_REFUSAL,
@@ -36,7 +37,7 @@ const refused = (error: BillingRefusal): Promise<{ ok: false; error: BillingRefu
   Promise.resolve({ ok: false as const, error })
 
 /** The ending of the tests of the admins who may test no more, which finds none. */
-const TESTS_ENDED = { endWithoutPermission: (): Promise<number> => Promise.resolve(0) }
+const TESTS_ENDED = { endWithoutPermission: (): Promise<number> => Promise.resolve(0) } as unknown as TestPayments
 
 /** What the job only noted. */
 const warned: string[] = []

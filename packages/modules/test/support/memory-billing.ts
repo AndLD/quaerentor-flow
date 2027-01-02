@@ -1,4 +1,5 @@
 import { BUYING, type BuyingPosition, type PaymentMode } from '@quaerentor/contracts'
+import type { MemoryPromos } from './memory-promos.js'
 import type {
   BillingStore,
   BillingUnit,
@@ -30,6 +31,10 @@ export class MemoryBilling implements BillingStore {
   readonly events = new Map<string, KeptEvent>()
   readonly subscriptions = new Map<string, StoredSubscription>()
   readonly plans = new Map<string, string>()
+  /** The promo uses that payments confirmed, by checkout (task 17.5). */
+  readonly promoConfirmed = new Map<string, { subscriptionId: string; mode: PaymentMode; at: Date }>()
+  /** The promo codes whose uses the payments confirm, when a test holds them (task 17.5). */
+  promos: MemoryPromos | null = null
   /** The plans given by an admin, by id. */
   readonly grants = new Map<string, StoredGrant>()
   /** The accounts erased or being deleted. */
@@ -143,6 +148,7 @@ export class MemoryBilling implements BillingStore {
     const events = new Map([...this.events].map(([key, event]) => [key, { ...event }]))
     const subscriptions = new Map(this.subscriptions)
     const plans = new Map(this.plans)
+    const confirmed = new Map(this.promoConfirmed)
     const unit: BillingUnit = {
       lockSubscription: () => Promise.resolve(),
       current: ({ id }) => {
@@ -172,6 +178,10 @@ export class MemoryBilling implements BillingStore {
         return Promise.resolve()
       },
       heldBy: (userId) => Promise.resolve(this.held(userId, subscriptions)),
+      confirmPromoUse: (checkoutId, subscriptionId, mode, at) => {
+        if (!confirmed.has(checkoutId)) confirmed.set(checkoutId, { subscriptionId, mode, at })
+        return Promise.resolve()
+      },
       accountOpen: (userId) => Promise.resolve(!this.deleting.has(userId)),
       followPlan: (userId, at) => {
         plans.set(userId, this.planHeld(userId, at, subscriptions))
@@ -185,6 +195,13 @@ export class MemoryBilling implements BillingStore {
     subscriptions.forEach((subscription, key) => this.subscriptions.set(key, subscription))
     this.plans.clear()
     plans.forEach((plan, key) => this.plans.set(key, plan))
+    confirmed.forEach((use, key) => {
+      const subscription = subscriptions.get(use.subscriptionId)
+      if (!this.promoConfirmed.has(key) && subscription !== undefined) {
+        this.promos?.confirm(key, use.subscriptionId, use.mode, use.at, subscription.period)
+      }
+      this.promoConfirmed.set(key, use)
+    })
     return result
   }
 

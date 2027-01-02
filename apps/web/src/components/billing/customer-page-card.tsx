@@ -21,7 +21,7 @@ export function CustomerPageCard({
 }: {
   /** The store of the subscription: the user's own, or the admin's test one on the page of test payments (task 17.15). */
   store?: BillingStoreOfCard
-} = {}): JSX.Element {
+}): JSX.Element {
   const t = useTranslations('Billing.customerPage')
   const [api] = useState(() => createApiClient())
   const form = useApiForm({

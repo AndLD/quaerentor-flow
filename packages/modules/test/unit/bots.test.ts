@@ -1,5 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
-import { BILLING_SETTINGS, NoPaymentGateway, PAYMENT_GATEWAY } from '../../src/billing/index.js'
+import { BILLING_SETTINGS, NoPaymentGateway, PAYMENT_GATEWAY, TEST_PAYMENT_GATEWAY } from '../../src/billing/index.js'
 import { NO_IMAGES } from '../support/no-images.js'
 import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
@@ -673,7 +673,11 @@ describe('the Nest modules of the bots and the accounts', () => {
         { provide: FILE_STORAGE, useValue: createFileStorage(NO_FILES) },
         // The deletion of an account cancels its subscriptions (task 17.3): the billing with no gateway
         { provide: PAYMENT_GATEWAY, useValue: new NoPaymentGateway() },
-        { provide: BILLING_SETTINGS, useValue: { returnUrl: 'http://localhost/plans' } },
+        { provide: TEST_PAYMENT_GATEWAY, useValue: new NoPaymentGateway() },
+        {
+          provide: BILLING_SETTINGS,
+          useValue: { returnUrl: 'http://localhost/plans', testReturnUrl: 'http://localhost/admin/test-payments' }
+        },
         { provide: SECRET_ENCRYPTER, useValue: new FakeCipher() },
         { provide: SECRET_CIPHER, useValue: new FakeCipher() },
         { provide: TELEGRAM_API_URL, useValue: 'http://localhost:9' },
@@ -712,6 +716,7 @@ describe('the Nest modules of the bots and the accounts', () => {
         TAVILY_API_URL,
         GEMINI_SETTINGS,
         PAYMENT_GATEWAY,
+        TEST_PAYMENT_GATEWAY,
         BILLING_SETTINGS
       ]
     })

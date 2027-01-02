@@ -883,17 +883,29 @@ describe('the subscriptions of the test store (task 17.15)', () => {
     await open()
 
     expect(
-      (await subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month }, TEST_OFFER.Daily)).ok
+      (
+        await subscriptions.startCheckout(
+          ANN,
+          { planId: 'plus', period: PLAN_PERIOD.Month },
+          undefined,
+          TEST_OFFER.Daily
+        )
+      ).ok
     ).toBe(true)
     expect(fake.calls).toContain('startCheckout')
     expect(
-      await subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Year }, TEST_OFFER.Daily)
+      await subscriptions.startCheckout(BOB, { planId: 'plus', period: PLAN_PERIOD.Year }, undefined, TEST_OFFER.Daily)
     ).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
 
     const live = setup({ mode: PAYMENT_MODE.Live })
     await live.open()
     expect(
-      await live.subscriptions.startCheckout(ANN, { planId: 'plus', period: PLAN_PERIOD.Month }, TEST_OFFER.Daily)
+      await live.subscriptions.startCheckout(
+        ANN,
+        { planId: 'plus', period: PLAN_PERIOD.Month },
+        undefined,
+        TEST_OFFER.Daily
+      )
     ).toEqual({ ok: false, error: BILLING_REFUSAL.NotFound })
     expect([subscriptions.mode, live.subscriptions.mode]).toEqual([PAYMENT_MODE.Test, PAYMENT_MODE.Live])
   })

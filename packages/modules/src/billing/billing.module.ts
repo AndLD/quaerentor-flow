@@ -7,7 +7,7 @@ import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import { GuestRoom, PrismaInvitationStore } from '../bot-invitations/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
-import { PLAN, PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
+import { PlansModule, planOf, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { savePlanLimits } from '../service-defaults/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BUYING_SWITCH, BuyingSwitch } from './application/buying-switch.js'
@@ -19,6 +19,7 @@ import {
   TEST_PAYMENT_GATEWAY
 } from './application/payment-gateway.js'
 import { PLAN_CATALOG, PlanCatalog } from './application/plan-catalog.js'
+import { PROMO_CODES, PromoCodes } from './application/promo-codes.js'
 import { SALES_REQUESTS, SalesRequests } from './application/sales-requests.js'
 import {
   type ComparisonTell,
@@ -40,6 +41,7 @@ import { TRIALS, Trials } from './application/trials.js'
 import type { BillingScope } from './application/billing-store.js'
 import { PrismaBillingStore } from './infrastructure/prisma-billing-store.js'
 import { PrismaCatalogStore } from './infrastructure/prisma-catalog-store.js'
+import { PrismaPromoStore } from './infrastructure/prisma-promo-store.js'
 import { PrismaSalesRequestStore } from './infrastructure/prisma-sales-request-store.js'
 import { PrismaPlanGrantStore } from './infrastructure/prisma-plan-grant-store.js'
 import { PrismaPlanChoiceStore } from './infrastructure/prisma-plan-choice-store.js'
@@ -51,6 +53,8 @@ import { AdminBuyingController } from './interfaces/buying-admin.controller.js'
 import { TrialController } from './interfaces/trial.controller.js'
 import { AdminTrialController } from './interfaces/trial-admin.controller.js'
 import { AdminPlansController } from './interfaces/plans-admin.controller.js'
+import { AdminPromoCodesController } from './interfaces/promo-admin.controller.js'
+import { PromoController } from './interfaces/promo.controller.js'
 import { PlanChoiceController } from './interfaces/plan-choice.controller.js'
 import { PlanGrantsController } from './interfaces/plan-grants.controller.js'
 import { PublicPlansController } from './interfaces/public-plans.controller.js'
@@ -100,14 +104,19 @@ export const createBuyingSwitch = (
 /** The test store's subscriptions ask no switch: the page of test payments alone reaches them, whatever the switch says (17.15). */
 const OPEN_FOR_TESTS = { isOpenFor: (): Promise<boolean> => Promise.resolve(true) }
 
-/** The subscriptions of one store over the store, its gateway, the catalog and the switch (task 17.3), in the store's mode (17.15). */
+/** The promo codes over their store, each payment held to the lowest price the gateway takes (task 17.5). */
+export const createPromoCodes = (database: Database, gateway: PaymentGateway, clock: Clock): PromoCodes =>
+  new PromoCodes(new PrismaPromoStore(database), clock, randomUUID, gateway.lowestPaymentCents)
+
+/** The subscriptions of one store over the store, its gateway, the catalog, the switch and the promo codes (tasks 17.3, 17.5), in the store's mode (17.15). */
 export const createSubscriptions = (
   database: Database,
   gateway: PaymentGateway,
   catalog: PlanCatalog,
   buying: Pick<BuyingSwitch, 'isOpenFor'>,
   settings: StoreSettings,
-  clock: Clock
+  clock: Clock,
+  promos: PromoCodes | null = null
 ): Subscriptions =>
   new Subscriptions(
     new PrismaBillingStore(database, scopeOf(gateway, settings.mode)),
@@ -117,7 +126,8 @@ export const createSubscriptions = (
     settings,
     clock,
     randomUUID,
-    new Logger(Subscriptions.name)
+    new Logger(Subscriptions.name),
+    promos
   )
 
 /** The daily comparison of the subscriptions with the gateway's over the store, the gateway and the handlers of the webhook (task 17.12). */
@@ -153,6 +163,8 @@ export const createSubscriptionComparison = (
     WebhookController,
     TestPaymentsController,
     AdminBuyingController,
+    PromoController,
+    AdminPromoCodesController,
     TrialController,
     AdminTrialController,
     PlanChoiceController,
@@ -169,6 +181,7 @@ export const createSubscriptionComparison = (
       useFactory: createBuyingSwitch,
       inject: [DATABASE, USER_TAG_READER, CLOCK, PAYMENT_GATEWAY]
     },
+    { provide: PROMO_CODES, useFactory: createPromoCodes, inject: [DATABASE, PAYMENT_GATEWAY, CLOCK] },
     {
       provide: SUBSCRIPTIONS,
       useFactory: (
@@ -177,7 +190,8 @@ export const createSubscriptionComparison = (
         catalog: PlanCatalog,
         buying: BuyingSwitch,
         settings: BillingSettings,
-        clock: Clock
+        clock: Clock,
+        promos: PromoCodes
       ): Subscriptions =>
         createSubscriptions(
           database,
@@ -185,9 +199,10 @@ export const createSubscriptionComparison = (
           catalog,
           buying,
           { mode: PAYMENT_MODE.Live, returnUrl: settings.returnUrl },
-          clock
+          clock,
+          promos
         ),
-      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK]
+      inject: [DATABASE, PAYMENT_GATEWAY, PLAN_CATALOG, BUYING_SWITCH, BILLING_SETTINGS, CLOCK, PROMO_CODES]
     },
     {
       provide: TEST_SUBSCRIPTIONS,
@@ -198,13 +213,15 @@ export const createSubscriptionComparison = (
         settings: BillingSettings,
         clock: Clock
       ): Subscriptions =>
+        // The same promo codes as a user's; a use by a test payment counts nowhere (`USES_COUNTED`)
         createSubscriptions(
           database,
           test,
           catalog,
           OPEN_FOR_TESTS,
           { mode: PAYMENT_MODE.Test, returnUrl: settings.testReturnUrl },
-          clock
+          clock,
+          createPromoCodes(database, test, clock)
         ),
       inject: [DATABASE, TEST_PAYMENT_GATEWAY, PLAN_CATALOG, BILLING_SETTINGS, CLOCK]
     },
@@ -224,11 +241,12 @@ export const createSubscriptionComparison = (
           new PrismaBillingStore(database, scopeOf(test, PAYMENT_MODE.Test)),
           trials,
           {
-            plansOf: async (userId) =>
-              (await database.user.findUnique({
+            // The admin is signed in: their record is there
+            plansOf: (userId) =>
+              database.user.findUniqueOrThrow({
                 where: { id: userId },
                 select: { plan: true, planWithoutTests: true }
-              })) ?? { plan: PLAN.Free, planWithoutTests: PLAN.Free },
+              }),
             limitsOfPlan: (planId) => limits.limitsOfPlan(planOf(planId)),
             listPublic: () => catalog.listPublic()
           },
@@ -242,9 +260,8 @@ export const createSubscriptionComparison = (
                 }),
                 database.trial.findMany({ where: { kind: 'test', endedAt: null }, select: { userId: true } })
               ])
-              return [
-                ...new Set([...subscriptions, ...trials].flatMap(({ userId }) => (userId === null ? [] : [userId])))
-              ]
+              const ids = [...subscriptions, ...trials].map(({ userId }) => userId)
+              return [...new Set(ids.filter((id): id is string => id !== null))]
             },
             mayTest: async (userId) => (await access.permissionsOf(userId)).includes(PERMISSION.BillingTest)
           }
@@ -318,6 +335,7 @@ export const createSubscriptionComparison = (
   ],
   exports: [
     PLAN_CATALOG,
+    PROMO_CODES,
     SUBSCRIPTIONS,
     TEST_SUBSCRIPTIONS,
     BILLING_JOBS,

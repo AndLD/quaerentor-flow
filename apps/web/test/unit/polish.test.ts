@@ -30,6 +30,8 @@ const SAME_AS_ENGLISH = new Set([
   'Common.menu',
   'Site.nav.menu',
   'Landing.plans.plus.title',
+  // The name of the plan on the page of test payments (17.15)
+  'AdminTestPayments.plans.plus',
   'AdminUsers.columns.plan',
   'AdminUsers.columns.admin',
   'Site.footer',

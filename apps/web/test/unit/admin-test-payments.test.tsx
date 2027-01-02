@@ -11,6 +11,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import TestPaymentsPage from '../../src/app/[locale]/admin/test-payments/page'
 import { browser, TestPaymentsPanel } from '../../src/components/admin/test-payments-panel'
+import { browser as customerPageBrowser } from '../../src/components/plans/checkout-button'
 import { LOCALES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
@@ -132,12 +133,13 @@ describe('the page of test payments (task 17.15)', () => {
     expect(screen.getByTestId('test-plan-now')).toHaveTextContent('Your plan now: Free')
     expect(screen.queryByRole('button', { name: 'End the test now' })).not.toBeInTheDocument()
 
+    fireEvent.change(screen.getByLabelText('Promo code'), { target: { value: ' HALF ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Buy: Pro, yearly' }))
 
     await waitFor(() => {
       expect(goTo).toHaveBeenCalledWith('https://creem.io/test/checkout/x')
     })
-    expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year', offer: null })
+    expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year', offer: null, promoCode: 'HALF' })
     goTo.mockRestore()
   })
 
@@ -147,7 +149,8 @@ describe('the page of test payments (task 17.15)', () => {
         json({ ...HOLDING, subscription: { ...HOLDING.subscription, planId: 'plus' } }),
       'POST /api/admin/billing/test/events': () =>
         json({ ...HOLDING, subscription: { ...HOLDING.subscription, state: 'pastDue' } }),
-      'POST /api/admin/billing/test/end': () => json(NOTHING_YET)
+      'POST /api/admin/billing/test/end': () => json(NOTHING_YET),
+      'POST /api/admin/billing/test/customer-page': () => json({ url: 'https://creem.io/test/my-orders/login/cust' })
     })
     const { rerender } = renderIn('en', <TestPaymentsPanel initial={HOLDING} timeZone={ZONE} returned={false} />)
 
@@ -160,13 +163,18 @@ describe('the page of test payments (task 17.15)', () => {
     expect(screen.getByTestId('waiting-change')).toBeInTheDocument()
 
     // The test store's customer page, by the cabinet's card
-    expect(screen.getByRole('button', { name: 'Open the gateway’s page' })).toBeInTheDocument()
+    const goTo = jest.spyOn(customerPageBrowser, 'goTo').mockImplementation(() => undefined)
+    fireEvent.click(screen.getByRole('button', { name: 'Open the gateway’s page' }))
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalledWith('https://creem.io/test/my-orders/login/cust')
+    })
+    goTo.mockRestore()
 
     fireEvent.click(screen.getByRole('radio', { name: 'Pro: $42 a year' }))
     expect(screen.getByTestId('change-terms')).toHaveTextContent('It begins at once')
     fireEvent.click(screen.getByRole('button', { name: 'Change my plan' }))
     await waitFor(() => {
-      expect(asked[0]?.body).toEqual({ planId: 'pro', period: 'year' })
+      expect(asked.find(({ method }) => method === 'PUT')?.body).toEqual({ planId: 'pro', period: 'year' })
     })
     // The page is read again, and the panel shows what the server read
     const yearly: AdminTestPayments = {
@@ -186,7 +194,7 @@ describe('the page of test payments (task 17.15)', () => {
     await waitFor(() => {
       expect(screen.getByTestId('test-subscription-state')).toHaveTextContent('A renewal failed')
     })
-    expect(asked[1]?.body).toEqual({ kind: TEST_EVENT.Failed })
+    expect(asked.find(({ path }) => path.endsWith('/events'))?.body).toEqual({ kind: TEST_EVENT.Failed })
     expect(screen.queryByRole('button', { name: 'Change my plan' })).not.toBeInTheDocument()
 
     await waitFor(() => {

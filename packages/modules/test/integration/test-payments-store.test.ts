@@ -129,13 +129,20 @@ describe('the test store beside the live one (task 17.15)', () => {
     await drop()
   })
 
-  it('puts billing.test in the super-admin role alone, after buying.manage', async () => {
+  it('puts billing.test in the super-admin role alone, after promos.manage', async () => {
     const roles = await database.role.findMany({ select: { id: true, permissions: true } })
     const holding = roles.filter(({ permissions }) => permissions.includes(PERMISSION.BillingTest))
 
     expect(holding.map(({ id }) => id)).toEqual(['00000000-0000-4000-8000-000000000001'])
     const permissions = holding[0]?.permissions ?? []
-    expect(permissions.indexOf(PERMISSION.BillingTest)).toBe(permissions.indexOf(PERMISSION.BuyingManage) + 1)
+    expect(permissions.indexOf(PERMISSION.BillingTest)).toBe(permissions.indexOf(PERMISSION.PromosManage) + 1)
+  })
+
+  it('shows an admin with no test yet no event, and counts none of theirs among those who hold a test', async () => {
+    const view = await page.view(ada)
+
+    expect(view).toMatchObject({ events: [], subscription: null, trialEndsAt: null, plan: 'free' })
+    expect(await page.endWithoutPermission()).toBe(0)
   })
 
   it('keeps a test subscription and a live one apart: each store sees its own, and the plan is the bigger of both', async () => {
