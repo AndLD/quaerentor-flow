@@ -514,3 +514,92 @@ run "refuses_a_domain_that_is_not_a_name" {
 
   expect_failures = [var.email_domain]
 }
+
+run "makes_no_mailbox_user_until_its_variable_says_so" {
+  command = plan
+
+  variables {
+    environment  = "production"
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = length(aws_iam_user.support_mailbox) == 0 && length(aws_iam_user_policy.support_mailbox) == 0
+    error_message = "The owner's mailbox has no user by default, with a domain too."
+  }
+}
+
+run "gives_the_owners_mailbox_a_user_that_sends_as_support_and_does_nothing_else" {
+  command = apply
+
+  variables {
+    environment            = "production"
+    email_domain           = "example.com"
+    support_mailbox_sender = true
+  }
+
+  assert {
+    condition     = length(jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement) == 1 && jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Effect == "Allow"
+    error_message = "One allowing statement, and no other right."
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Action == "ses:SendRawEmail"
+    error_message = "The mailbox sends by SMTP (SendRawEmail), nothing else of SES or of the account."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Resource == aws_sesv2_email_identity.domain[0].arn &&
+      jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "support@example.com"
+    )
+    error_message = "The mailbox sends through the domain's identity, from the address of support alone."
+  }
+
+  assert {
+    condition     = aws_iam_user.support_mailbox[0].name == "quaerentor-production-support-mailbox"
+    error_message = "The user is named for the environment."
+  }
+
+  assert {
+    condition     = length(aws_iam_user.email_sender) == 1 && length(aws_iam_access_key.email_sender) == 1
+    error_message = "The API's user and key stay as they were."
+  }
+}
+
+run "takes_the_address_of_support_from_its_own_variable" {
+  command = plan
+
+  variables {
+    environment            = "production"
+    email_domain           = "example.com"
+    support_mailbox_sender = true
+    support_sender         = "help"
+  }
+
+  assert {
+    condition     = jsondecode(aws_iam_user_policy.support_mailbox[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "help@example.com"
+    error_message = "The condition follows the variable."
+  }
+}
+
+run "needs_a_domain_for_the_mailbox" {
+  command = plan
+
+  variables {
+    support_mailbox_sender = true
+  }
+
+  expect_failures = [var.support_mailbox_sender]
+}
+
+run "keeps_the_address_of_support_apart_from_the_services" {
+  command = plan
+
+  variables {
+    email_domain   = "example.com"
+    support_sender = "no-reply"
+  }
+
+  expect_failures = [var.support_sender]
+}
