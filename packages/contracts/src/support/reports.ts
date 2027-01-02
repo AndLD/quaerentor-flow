@@ -35,7 +35,13 @@ export type ReportAuthor = z.infer<typeof reportAuthorSchema>
  * The numbers of the specification: pictures in one message, the days a closed report may be opened again, new reports a day, the days of an answer, and
  * (beside the specification, so that no one fills the storage) the messages a user writes in a day, all reports together.
  */
-export const REPORT_RULES = { picturesPerMessage: 3, reopenDays: 14, reportsPerDay: 10, answerWorkingDays: 3, messagesPerDay: 30 } as const
+export const REPORT_RULES = {
+  picturesPerMessage: 3,
+  reopenDays: 14,
+  reportsPerDay: 10,
+  answerWorkingDays: 3,
+  messagesPerDay: 30
+} as const
 
 /** The longest text of a report or of a message, in characters. */
 export const REPORT_TEXT_MAX = 4000

@@ -172,7 +172,7 @@ describe('the reports of the users', () => {
     )
 
     expect(results.filter(({ ok }) => ok)).toHaveLength(10)
-    expect(results.filter((each) => !each.ok).map((each) => (each.ok ? null : each.error))).toEqual([
+    expect(results.flatMap((each) => (each.ok ? [] : [each.error]))).toEqual([
       REPORT_FAILURE.ReportsUsed,
       REPORT_FAILURE.ReportsUsed,
       REPORT_FAILURE.ReportsUsed
@@ -242,9 +242,9 @@ describe('the reports of the users', () => {
 
     // Two of the thirty were the first messages of the reports
     expect(written.filter(({ ok }) => ok)).toHaveLength(REPORT_RULES.messagesPerDay - 2)
-    expect(
-      written.filter((each) => !each.ok).every((each) => !each.ok && each.error === REPORT_FAILURE.MessagesUsed)
-    ).toBe(true)
+    expect(new Set(written.flatMap((each) => (each.ok ? [] : [each.error])))).toEqual(
+      new Set([REPORT_FAILURE.MessagesUsed])
+    )
     expect(await reports.reply(BOB, first, { text: 'Not mine', pictures: [] })).toEqual({
       ok: false,
       error: REPORT_FAILURE.NotFound
