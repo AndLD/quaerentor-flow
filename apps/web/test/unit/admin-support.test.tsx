@@ -8,7 +8,7 @@ import {
   type SupportIncident,
   type SupportReport
 } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import SupportPage from '../../src/app/[locale]/admin/support/page'
 import SupportReportPage from '../../src/app/[locale]/admin/support/reports/[reportId]/page'
 import SupportIncidentPage from '../../src/app/[locale]/admin/support/incidents/[incidentId]/page'
@@ -403,5 +403,119 @@ describe('the board of support (task 18.4)', () => {
       'https://de.sentry.io/issues/?project=7&query=id%3Aabc123'
     )
     expect(screen.getByRole('button', { name: 'Save the severity' })).toBeInTheDocument()
+  })
+
+  it('draws the page of a report for an admin who may read, and for one who may change', async () => {
+    mockReport.mockResolvedValue(report())
+
+    renderIn('en', await SupportReportPage(params({ reportId: REPORT_ID })))
+    expect(screen.getByTestId('report-account')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send the answer' })).not.toBeInTheDocument()
+    cleanup()
+
+    mockAccess.mockResolvedValue(access(PERMISSION.SupportManage))
+    renderIn('en', await SupportReportPage(params({ reportId: REPORT_ID })))
+    expect(screen.getByRole('button', { name: 'Send the answer' })).toBeInTheDocument()
+  })
+
+  it('draws a report that has no name, no bot and no run, and one that was closed', () => {
+    renderIn(
+      'en',
+      <SupportReportPanel
+        report={report({
+          account: { id: USER, email: null, name: null },
+          bot: null,
+          runId: null,
+          status: 'wont_fix',
+          closedAt: AT,
+          lastAuthor: 'admin'
+        })}
+        canManage={false}
+        timeZone={ZONE}
+      />
+    )
+
+    expect(screen.getByTestId('report-account')).toHaveTextContent(USER)
+    expect(screen.queryByRole('link', { name: 'News' })).not.toBeInTheDocument()
+    expect(screen.getByText(/^Closed /)).toBeInTheDocument()
+  })
+
+  it('draws an incident that was closed, with a user of no address and no bot', () => {
+    renderIn(
+      'en',
+      <SupportIncidentPanel
+        incident={incident({
+          status: 'closed',
+          closedAt: AT,
+          severityByHand: true,
+          reach: [{ user: { id: USER, email: null, name: null }, bot: null, firstAt: AT, lastAt: AT }]
+        })}
+        sentryUrl={null}
+        canManage={false}
+        timeZone={ZONE}
+      />
+    )
+
+    expect(screen.getByText('Closed', { selector: 'dt' })).toBeInTheDocument()
+    expect(within(screen.getByTestId('incident-reach')).getByRole('link', { name: USER })).toBeInTheDocument()
+    expect(screen.getByText('no bot', { exact: false })).toBeInTheDocument()
+    expect(screen.getByTestId('incident-severity-origin')).toHaveTextContent('Set by hand')
+  })
+
+  it('asks for a status and a kind together, and a status and a severity together', async () => {
+    const asked = stubApi({
+      'POST /api/admin/support/reports/search': () => json({ reports: [] }),
+      'POST /api/admin/support/incidents/search': () => json({ incidents: [] })
+    })
+    renderIn('en', <SupportBoardPanel timeZone={ZONE} reports={{ reports: [] }} incidents={{ incidents: [] }} />)
+
+    fireEvent.change(screen.getByLabelText('Status', { selector: '[name="report-status"]' }), {
+      target: { value: 'new' }
+    })
+    fireEvent.change(screen.getByLabelText('Kind', { selector: '[name="report-kind"]' }), { target: { value: 'idea' } })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show' })[0] as HTMLElement)
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Show' })).toHaveLength(2)
+    })
+    fireEvent.change(screen.getByLabelText('Status', { selector: '[name="incident-status"]' }), {
+      target: { value: 'closed' }
+    })
+    fireEvent.change(screen.getByLabelText('Severity', { selector: '[name="incident-severity"]' }), {
+      target: { value: 'low' }
+    })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show' })[1] as HTMLElement)
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(2)
+    })
+    expect(asked[0]?.body).toEqual({ status: 'new', kind: 'idea' })
+    expect(asked[1]?.body).toEqual({ status: 'closed', severity: 'low' })
+  })
+
+  it('lists a report the support wrote last, and one of no address', () => {
+    renderIn(
+      'en',
+      <SupportBoardPanel
+        timeZone={ZONE}
+        reports={{
+          reports: [
+            {
+              id: REPORT_ID,
+              kind: 'idea',
+              status: 'in_progress',
+              createdAt: AT,
+              updatedAt: AT,
+              title: 'An idea',
+              lastAuthor: 'admin',
+              account: { id: USER, email: null, name: null }
+            }
+          ]
+        }}
+        incidents={{ incidents: [] }}
+      />
+    )
+
+    expect(screen.getByTestId('reports-list')).toHaveTextContent('The support wrote last')
+    expect(screen.getByTestId('reports-list')).toHaveTextContent(USER)
   })
 })

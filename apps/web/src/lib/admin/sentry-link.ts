@@ -8,9 +8,8 @@ const DSN = /^https:\/\/[^@/]+@o\d+\.ingest\.de\.sentry\.io\/(\d+)$/
  */
 export function sentryEventUrl(dsn: string | null | undefined, eventId: string | null): string | null {
   if (dsn === null || dsn === undefined || eventId === null) return null
-  const match = DSN.exec(dsn)
-  if (match === null) return null
-  const [, project] = match
-  const query = new URLSearchParams({ project: project ?? '', query: `id:${eventId}` })
+  const project = DSN.exec(dsn)?.[1]
+  if (project === undefined) return null
+  const query = new URLSearchParams({ project, query: `id:${eventId}` })
   return `https://de.sentry.io/issues/?${query.toString()}`
 }
