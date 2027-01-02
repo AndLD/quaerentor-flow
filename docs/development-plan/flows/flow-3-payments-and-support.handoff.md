@@ -6,9 +6,9 @@ Written on 2027-01-01, when the owner approved `0.3.0`. Take a line out when it 
 
 The orchestrator's ways, the cut of a release and the points still open after `0.2.17` stand in the [handoff file of flow 6](./flow-6-service-opened-to-everyone.handoff.md).
 
-## Two heavy runs at once, three at most
+## Two heavy runs at once
 
-The owner's machine (32 GB, 12 of them for Docker) stopped by itself twice in flow 6, under several whole test runs. So the units of a row are written at once, and only two of them at a time go through the whole tests to their merge (the owner's word of 2027-01-01: two, three at most). A third begins only while `memory_pressure` shows more than 60% free and the swap is under 2 GB:
+The owner's machine (32 GB, 12 of them for Docker) stopped by itself twice in flow 6, under several whole test runs. So the units of a row are written at once, and only two of them at a time go through the whole tests to their merge (the owner's word of 2027-01-01: two, three at most). The owner allows a third, but it does not pay: on 2027-01-01 three whole runs began with 81% of the memory free, and all three failed by timeouts of the database tests. And a worker never judges for itself whether there is room, since several begin within the same minutes. **A message reaches a worker only when its turn ends,** so a worker at work cannot be told to wait: its first brief must say that it ends its turn before the whole tests. A third push that began all the same is paused before its tests (the first 4 minutes are the documents, the types and the lint) with SIGSTOP on its processes, and goes on with SIGCONT when one of the two is through:
 
 1. A worker claims its task, writes it with its tests, runs lint, typecheck and single test files, has it reviewed where its brief asks for it, and commits. It runs **no** whole test run, no chain of end-to-end specs and no push with the full hook before its turn; the claim's empty commit may be pushed.
 2. With only those left it ends its turn with "Ready to push" and what is left to verify.

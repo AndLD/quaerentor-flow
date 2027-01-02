@@ -2,7 +2,7 @@
 
 # Phase 18 — Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry (23 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Users report a problem or ask for a feature from the cabinet; the service collects its own problems (failed requests, failed runs and stages,
 dead letters, strange results) as incidents, grouped and given a severity; admins handle both on one board, and the serious ones reach the admin
