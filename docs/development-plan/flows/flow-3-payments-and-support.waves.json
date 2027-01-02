@@ -16,6 +16,9 @@
     ["6"],
     ["7"],
     ["8"],
+    ["I-257", "I-258", "I-259", "I-261"],
+    ["I-260"],
+    ["12"],
     ["9"],
     ["10"]
   ],
@@ -41,6 +44,11 @@
     "18.9": ["api: privacy policy"],
     "18.6": ["modules: notices of support"],
     "16.7": ["deploy: emails"],
-    "I-256": ["contracts: searches of a source", "modules: saving of a bot"]
+    "I-256": ["contracts: searches of a source", "modules: saving of a bot"],
+    "I-257": ["web: search of the header"],
+    "I-258": ["modules: limits of a user", "web: admin limits of a user"],
+    "I-259": ["web: admin outside sources"],
+    "I-260": ["web: admin bots library"],
+    "I-261": ["web: admin menu"]
   }
 }

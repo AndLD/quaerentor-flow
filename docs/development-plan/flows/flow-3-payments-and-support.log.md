@@ -587,3 +587,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 14:47 — step 6 started
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-cut` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
 - **Gate:** 5-hour 71% (new at 15:10), weekly 92% at 14:21 · **Approved by:** the owner on 2027-01-02, start and cut without asking
+
+### 2027-01-02 15:35 — decision D2: a release `0.3.3` with five findings of the owner
+- **By the owner, on 2027-01-02:** "Add these tasks/fixes to new 0.3.3 release in flow 3", five points about the admin area and the search of the header
+- **Choice:** each is an issue, I-257 to I-261 (8 SP), in the steps 11 and 12 after `0.3.2`. The number of bots from a sentence is raised for a user by a number and is never unlimited, since it guards the service's own keys; the group of the menu is named "Payments"
+- **Nothing is started:** the owner's word covers `0.3.1` alone, so `0.3.2` and `0.3.3` wait for theirs
