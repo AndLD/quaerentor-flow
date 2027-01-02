@@ -18,7 +18,8 @@ import {
   type IncidentQuery,
   type IncidentStore,
   type RecordedIncident,
-  type StoredIncident
+  type StoredIncident,
+  type StoredIncidentReach
 } from '../application/incident-store.js'
 
 /** The first key of the locks of the incidents' fingerprints, apart from every other advisory lock of the service. */
@@ -219,6 +220,33 @@ export class PrismaIncidentStore implements IncidentStore {
       update: data
     })
     return { enabled: row.enabled, days: row.days }
+  }
+
+  async setSeverity(id: string, severity: IncidentSeverity): Promise<StoredIncident | null> {
+    const changed = await this.database.incident.updateMany({ where: { id }, data: { severity, severityByHand: true } })
+    return changed.count === 0 ? null : this.find(id)
+  }
+
+  async hitsOf(id: string, limit: number): Promise<StoredIncidentReach[]> {
+    const hits = await this.database.incidentHit.findMany({
+      where: { incidentId: id },
+      orderBy: [{ lastAt: 'desc' }, { id: 'asc' }],
+      take: limit,
+      select: {
+        firstAt: true,
+        lastAt: true,
+        user: { select: { id: true, email: true, name: true } },
+        bot: { select: { id: true, name: true } }
+      }
+    })
+    return hits.map(({ user, bot, firstAt, lastAt }) => ({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      bot,
+      firstAt,
+      lastAt
+    }))
   }
 
   async list({ status, severity, limit }: IncidentQuery): Promise<StoredIncident[]> {

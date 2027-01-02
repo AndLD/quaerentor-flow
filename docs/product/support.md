@@ -40,6 +40,15 @@ The severity of an incident is given by rules:
 
 **Many users** are 3 or more within an hour. An incident that reaches more users is raised to the severity of the rule. An admin may change it by hand. The language model never sets it; a summary by a model is in the [backlog](./backlog.md).
 
+## The admins' board
+
+The admins read the support on one page, "Support" (`/admin/support`), in the group "Users" of the admin area. `support.view` reads it and `support.manage` changes what is on it; an admin with neither finds no page and no route there.
+
+- **Reports:** the list, the last changed first, filtered by status and kind, each row with the account that sent it. A report opens at `/admin/support/reports/{id}` with the account (and its link to the user's page), the page, the browser, the bot (linked) and the run it came from, the whole conversation with its pictures, the **status** (new, in progress, resolved, won't fix) and the **answer**. An answer is the service's support's: **no admin is named to the user**, and a text that looks like a key or a token is refused as the user's is. A closed status takes the time of its closing, from which the user's 14 days run. An answer carries text only.
+- **Incidents:** the list, the last seen first, filtered by status and severity, with the counter and how many users and bots each hit. An incident opens at `/admin/support/incidents/{id}` with its times, the users and bots it hit (linked, the last 50), a link that finds its event in the project of Sentry's EU region (the project read from `SENTRY_DSN`, the organization that of the admin signed in to Sentry, so none is in the code; none while Sentry is off), and its **severity**, which an admin may set by hand: the rules leave it alone from then on.
+- **The clean-up** card sets the switch and the days of [the clean-up](#an-incident); with it off every incident is kept.
+- Each answer, status, severity and clean-up change is a line of the audit log, naming the report or the incident and never a word of an answer. The admin who handles a report is not kept: one admin works the board, and a second one would use the columns that are there.
+
 ## What reaches the alarm chat
 
 By default the **critical** and the **high** incidents at once, and a short line for each **new report**, with no name and no word of it. The medium and the low ones stay on the admin page. Each of the five is a kind of the page "Alarm chat" ([administration](./administration.md#the-alarm-chat)), where an admin switches it on or off; the medium and the low are off at first.

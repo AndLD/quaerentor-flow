@@ -44,6 +44,9 @@ interface Fixture {
   readonly failedBot: string
   readonly failedRun: string
   readonly user: string
+  /** A report of a user of a long address with a long text, and an incident with a long name (task 18.4). */
+  readonly supportReport: string
+  readonly incident: string
 }
 
 interface Visit {
@@ -119,6 +122,9 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   admin: [at('admin', '/admin')],
   'admin/admins': [at('admin', '/admin/admins')],
   'admin/alarm-chat': [at('admin', '/admin/alarm-chat')],
+  'admin/support': [at('admin', '/admin/support')],
+  'admin/support/reports/[reportId]': [by('admin', (f) => `/admin/support/reports/${f.supportReport}`)],
+  'admin/support/incidents/[incidentId]': [by('admin', (f) => `/admin/support/incidents/${f.incident}`)],
   'admin/analytics': [at('admin', '/admin/analytics')],
   'admin/audit': [at('admin', '/admin/audit')],
   'admin/billing': [at('admin', '/admin/billing')],
@@ -406,7 +412,9 @@ const NO_FIXTURE: Fixture = {
   run: '',
   failedBot: '',
   failedRun: '',
-  user: ''
+  user: '',
+  supportReport: '',
+  incident: ''
 }
 
 /**
@@ -611,6 +619,22 @@ export function widthPass(languages: readonly AccountLanguage[]): void {
         const there = await other.newPage()
         await signInThroughApi(there, long)
         const { id: user } = (await (await there.request.get('/api/account')).json()) as { id: string }
+        // A report of that person, of a long unbroken word, for the admins' board of support (task 18.4), and an incident of a long name
+        const sent = await there.request.post('/api/support/reports', {
+          data: {
+            kind: 'problem',
+            text: `${UNBROKEN[language].repeat(8)} does not come, and the text goes on for a while longer so that it wraps`,
+            pictures: [],
+            context: { page: '/app/bots', browser: 'Firefox on Linux', botId: null, runId: null }
+          }
+        })
+        expect(sent.ok()).toBe(true)
+        const { id: supportReport } = (await sent.json()) as { id: string }
+        const made = await page.request.post(
+          `${ADMIN_URL}/?makeIncident=${encodeURIComponent(`${'Unbroken'.repeat(8)}Error`)}&place=${encodeURIComponent('POST:/bots/:botId/a-very-long-route-of-the-service/that-goes-on')}`
+        )
+        expect(made.ok()).toBe(true)
+        const { id: incident } = (await made.json()) as { id: string }
         // The same person asks to delete the account, so that the admin's page of the pending deletions lists a long address (task 13.11)
         expect((await there.request.post('/api/account/deletion', { data: { password: long.password } })).ok()).toBe(
           true
@@ -629,7 +653,9 @@ export function widthPass(languages: readonly AccountLanguage[]): void {
           run,
           failedBot: failing.id,
           failedRun: failed.id,
-          user
+          user,
+          supportReport,
+          incident
         }
         await lookAtAll(page, language, 'admin', fixture)
         await lookAtNavigation(page, language, 'admin', wordsOf(language).users, 'users')

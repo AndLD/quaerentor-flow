@@ -25,6 +25,10 @@ const polish = flat(written.pl)
 const SAME_AS_ENGLISH = new Set([
   'AdminBilling.columns.plan',
   'AdminBilling.planLabel',
+  // The word of a status, and the name of Sentry, which Polish writes as English does (task 18.4)
+  'AdminSupport.statusLabel',
+  'AdminSupport.report.statusTitle',
+  'AdminSupport.incident.sentry',
   'Finder.entries.cabinet-settings-telegram.name',
   'Finder.entries.cabinet-bot-channels-digest.name',
   'Finder.entries.cabinet-bot-post.name',

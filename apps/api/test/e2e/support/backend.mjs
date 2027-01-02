@@ -266,6 +266,33 @@ try {
       )
       return
     }
+    // An incident that the service found (18.4): the board's specs read it, and set its severity; the fingerprint is its own, so that no failure of a spec is counted on it
+    const incidentKind = query.get('makeIncident')
+    if (incidentKind !== null) {
+      const id = randomUUID()
+      const at = new Date()
+      db.incident
+        .create({
+          data: {
+            id,
+            source: 'stage',
+            kind: incidentKind,
+            place: query.get('place') ?? 'search',
+            fingerprint: `stage:${incidentKind}:${id}`,
+            status: 'open',
+            severity: query.get('severity') ?? 'medium',
+            count: 2,
+            firstAt: at,
+            lastAt: at,
+            sentryIssue: query.get('sentry')
+          }
+        })
+        .then(
+          () => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ id })),
+          () => response.writeHead(500).end()
+        )
+      return
+    }
     // What an admin does on the board of the reports (18.4), for the specs of the user's side: an answer and a status, which closes the report for the two that close it
     const answered = query.get('answerReport')
     if (answered !== null) {

@@ -2,3 +2,5 @@
 export { SupportModule } from './support.module.js'
 export * from './reports.module.js'
 export * from './incidents.module.js'
+export * from './support-admin.module.js'
+export { SUPPORT_ADMIN_REPORTS, SupportAdminReports } from './application/support-admin-reports.js'

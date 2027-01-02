@@ -50,13 +50,13 @@ export interface ReportWarnings {
 /** The characters of the first message that the list shows. */
 const TITLE_LENGTH = 80
 
-const titleOf = (text: string): string => {
+export const titleOf = (text: string): string => {
   const line = text.replace(/\s+/g, ' ').trim()
   return line.length > TITLE_LENGTH ? `${line.slice(0, TITLE_LENGTH - 1)}…` : line
 }
 
 /** The address a picture is served at: by its key, so that no address of the storage is ever kept or told (the route `getReportPicture`). */
-const pictureUrlOf = (key: string): string => `/${API_PREFIX}/files/${key}`
+export const pictureUrlOf = (key: string): string => `/${API_PREFIX}/files/${key}`
 
 /** The key of a new picture in the file storage, beside the avatars' folder. */
 const keyOf = (id: string): string => `${REPORT_PICTURE_FOLDER}/${id}.jpg`

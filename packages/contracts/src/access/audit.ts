@@ -151,7 +151,15 @@ export const AUDIT_ACTION = {
   TestEvent: 'test_payment.event',
   TestTrial: 'test_payment.trial',
   /** The test store's customer page opened for the admin's own test subscription (task 17.15). */
-  TestCustomerPage: 'test_payment.customer_page'
+  TestCustomerPage: 'test_payment.customer_page',
+  /** An admin answered a report of a user: the entry names the report and never a word of the answer (task 18.4). */
+  SupportAnswer: 'support.answer',
+  /** An admin set the status of a report (task 18.4). */
+  SupportReportStatus: 'support.report_status',
+  /** An admin set the severity of an incident by hand (task 18.4). */
+  SupportIncidentSeverity: 'support.incident_severity',
+  /** An admin switched the clean-up of the closed incidents on or off, or set its days (task 18.4). */
+  SupportCleanup: 'support.cleanup'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -205,7 +213,12 @@ export const AUDIT_TARGET = {
   /** A request of the form "Contact sales", by its id (task 17.10). */
   SalesRequest: 'sales_request',
   /** The admin's own test payments, by the admin's id (task 17.15). */
-  TestPayments: 'test_payments'
+  TestPayments: 'test_payments',
+  /** A report of a user, by its id (task 18.4). */
+  SupportReport: 'support_report',
+  /** An incident, by its id, and the settings of their clean-up as a whole (task 18.4). */
+  Incident: 'incident',
+  IncidentCleanup: 'incident_cleanup'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

@@ -1,4 +1,4 @@
-import { INCIDENT_SEVERITY, type IncidentCleanup } from '@quaerentor/contracts'
+import { INCIDENT_SEVERITY, type IncidentCleanup, type IncidentSeverity } from '@quaerentor/contracts'
 import {
   type Clock,
   type IncidentSignal,
@@ -21,7 +21,8 @@ import {
   type IncidentQuery,
   type IncidentStore,
   type RecordedIncident,
-  type StoredIncident
+  type StoredIncident,
+  type StoredIncidentReach
 } from './incident-store.js'
 
 /** What a sweep did: the incidents it closed, which the alarm chat is told of as ended (task 18.5), and how many the clean-up deleted. */
@@ -115,6 +116,15 @@ export class Incidents {
 
   find(id: string): Promise<StoredIncident | null> {
     return this.store.find(id)
+  }
+
+  /** What the admins' board sets (task 18.4): the severity by hand; the rules leave it alone from then on. */
+  setSeverity(id: string, severity: IncidentSeverity): Promise<StoredIncident | null> {
+    return this.store.setSeverity(id, severity)
+  }
+
+  reach(id: string, limit: number): Promise<StoredIncidentReach[]> {
+    return this.store.hitsOf(id, limit)
   }
 
   cleanup(): Promise<IncidentCleanup> {
