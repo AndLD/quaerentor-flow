@@ -7,6 +7,7 @@ import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { REPORT_FAILURE, Reports } from '../../src/support/application/reports.js'
+import { REPORT_WRITE } from '../../src/support/application/report-store.js'
 import { PrismaReportStore } from '../../src/support/infrastructure/prisma-report-store.js'
 import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { createUser } from '../support/accounts/create-user.js'
@@ -323,6 +324,34 @@ describe('the reports of the users', () => {
     expect(await database.supportPicture.findMany({ select: { key: true } })).toEqual([{ key: bobKey }])
     for (const key of annKeys) expect(files.files.has(key)).toBe(false)
     expect(files.files.has(bobKey)).toBe(true)
+  })
+
+  it('tells the store’s own refusals: a report that is not the user’s, a key that is no picture’s, a report with no message yet', async () => {
+    const store = new PrismaReportStore(database)
+    const id = await created(ANN, 'The run fails')
+
+    expect(
+      await store.addMessage(BOB, id, { id: randomUUID(), text: 'Mine', pictures: [] }, now, {
+        perDay: 30,
+        since: new Date(now.getTime() - DAY_MS),
+        reopenSince: new Date(now.getTime() - 14 * DAY_MS)
+      })
+    ).toBe(REPORT_WRITE.NotFound)
+    expect(await store.pictureOwnerOf('support/nothing.jpg')).toBeNull()
+    // A row that an admin's tool made with no message: the list still reads it
+    await database.supportReport.create({
+      data: {
+        id: randomUUID(),
+        userId: BOB,
+        kind: 'question',
+        status: 'new',
+        page: '/app',
+        browser: '',
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    expect((await reports.list(BOB)).reports.map(({ title, answered }) => [title, answered])).toEqual([['', false]])
   })
 
   it('keeps what an admin wrote, with no name, when the admin’s account is erased', async () => {

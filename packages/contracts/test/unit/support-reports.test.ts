@@ -35,6 +35,7 @@ describe('the text that looks like a key or a token (task 18.2)', () => {
     ['a plain sentence', 'The bot found nothing for three days, and I do not know why.'],
     ['an id of a run with its hyphens', 'Run 9d4e3c2a-1b0f-4e8d-9a7c-5f6e7d8c9b0a failed'],
     ['a long word of letters only', 'Pneumonoultramicroscopicsilicovolcanoconiosis is the longest'],
+    ['a long word of letters and digits of few kinds', 'a1'.repeat(20)],
     ['a long number', 'The order 123456789012345678901234567890123 is not there'],
     ['a long link of an article', 'https://news.google.com/articles/CBMiWkFVX3lxTE1fQ1pPcW5iSGxWdjN4TlRUYk9wZGhvRXR6'],
     ['an address of a page', 'https://example.com/news/the-article-about-bikes-2026'],

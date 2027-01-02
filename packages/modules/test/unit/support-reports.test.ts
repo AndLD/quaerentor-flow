@@ -225,6 +225,34 @@ describe('the reports of a user (task 18.2)', () => {
     expect(await reply()).toEqual({ ok: false, error: REPORT_FAILURE.NotFound })
   })
 
+  it('deletes the pictures again when the store fails to write a message', async () => {
+    const { reports, store, files } = reportsOf()
+    store.found = stored('00000000-0000-4000-8000-0000000003aa', ['First'])
+    store.failing = true
+
+    await expect(
+      reports.reply(USER, '00000000-0000-4000-8000-0000000003aa', { text: 'More', pictures: [PICTURE] })
+    ).rejects.toThrow('the database is down')
+
+    expect(files.files.size).toBe(0)
+  })
+
+  it('cuts a long first message to a title for the list, and reads a report with no message as it is', async () => {
+    const { reports, store } = reportsOf()
+    store.found = stored('00000000-0000-4000-8000-0000000003aa', ['A very long report. '.repeat(10)])
+
+    const long = await reports.report(USER, '00000000-0000-4000-8000-0000000003aa')
+
+    expect(long?.title).toHaveLength(80)
+    expect(long?.title.endsWith('…')).toBe(true)
+    store.found = { ...stored('00000000-0000-4000-8000-0000000003aa', []), closedAt: at }
+    expect(await reports.report(USER, '00000000-0000-4000-8000-0000000003aa')).toMatchObject({
+      title: '',
+      answered: false,
+      closedAt: at.toISOString()
+    })
+  })
+
   it('reads a picture for the user of its report only, and for an admin by the route that checked the permission', async () => {
     const { reports, store, files } = reportsOf()
     const key = 'support/00000000-0000-4000-8000-000000000999.jpg'

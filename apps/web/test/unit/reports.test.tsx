@@ -1,4 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { renderToString } from 'react-dom/server'
+import { messages } from '../../src/i18n/messages'
 import { ReplyForm } from '../../src/components/reports/reply-form'
 import { ReportConversation } from '../../src/components/reports/report-conversation'
 import { ReportForm } from '../../src/components/reports/report-form'
@@ -58,6 +61,8 @@ describe('the words a report carries about the page and the browser (task 18.2)'
       )
     ).toBe('Edge 131 on Windows')
     expect(browserOf('curl/8.0')).toBe('')
+    expect(browserOf('Mozilla/5.0 (X11; Linux x86_64) Gecko')).toBe('Browser on Linux')
+    expect(browserOf('Firefox/131.0')).toBe('Firefox 131')
   })
 
   it('fits a picture to its longer side, in its proportions, and never makes it larger', () => {
@@ -142,6 +147,18 @@ describe('the form "Report a problem" (task 18.2)', () => {
   })
 })
 
+describe('the form in a page that the server draws first', () => {
+  it('names no browser until the page is in the person’s own', () => {
+    const html = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <ReportForm context={context} left={10} pictures />
+      </NextIntlClientProvider>
+    )
+    expect(html).toContain('/app/bots/x')
+    expect(html).not.toContain('Browser')
+  })
+})
+
 describe('the conversation of a report and the answer to it (task 18.2)', () => {
   it('shows the user’s messages as theirs and the answers as the support’s, naming no admin, with the pictures as links', () => {
     renderIn(
@@ -195,6 +212,24 @@ describe('the conversation of a report and the answer to it (task 18.2)', () => 
     expect(screen.getByRole('link', { name: 'A wish' })).toHaveAttribute('href', `/en/app/reports/${ID}`)
     expect(screen.getByText('In progress')).toBeInTheDocument()
     expect(screen.getByText('There is an answer')).toBeInTheDocument()
+  })
+
+  it('sends a message to an open report as it is, and warns of a key first', async () => {
+    const asked = stubApi({ [`POST /api/support/reports/${ID}/messages`]: () => json(reportOf('The run fails')) })
+    renderIn('en', <ReplyForm reportId={ID} reopens={false} pictures={false} />)
+
+    fireEvent.change(screen.getByLabelText('Your message'), { target: { value: SECRET } })
+    expect(screen.getByText(/looks like a key or a token/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('The message was not sent')
+    expect(asked).toEqual([])
+
+    fireEvent.change(screen.getByLabelText('Your message'), { target: { value: 'More' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(screen.queryByRole('button', { name: /Add pictures/ })).toBeNull()
   })
 
   it('writes one more message, and opens a closed report again with the words that say so', async () => {

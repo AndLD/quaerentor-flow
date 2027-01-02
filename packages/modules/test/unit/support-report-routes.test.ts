@@ -2,7 +2,8 @@ import 'reflect-metadata'
 import { HttpException, NotFoundException } from '@nestjs/common'
 import { API_ERROR_CODE, PERMISSION, type Permission, SESSION_COOKIE } from '@quaerentor/contracts'
 import type { AccessControl } from '../../src/access/index.js'
-import type { Sessions, User } from '../../src/accounts/index.js'
+import { ImageRefused, type Sessions, type User } from '../../src/accounts/index.js'
+import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
 import { REPORT_FAILURE, REPORTS, type Reports } from '../../src/support/application/reports.js'
 import { reportRefusal } from '../../src/support/interfaces/report-error.js'
 import { ReportFilesController } from '../../src/support/interfaces/report-files.controller.js'
@@ -63,7 +64,10 @@ describe('the routes of the users’ reports (task 18.2)', () => {
         ),
       list: () => Promise.resolve({ reports: [] }),
       report: (_user: string, id: string) => Promise.resolve(id === REPORT ? report : null),
-      reply: () => Promise.resolve({ ok: false, error: REPORT_FAILURE.Closed })
+      reply: (_user: string, _id: string, input: { text: string }) =>
+        Promise.resolve(
+          input.text === 'More' ? { ok: false, error: REPORT_FAILURE.Closed } : { ok: true, value: report }
+        )
     } as unknown as Reports
     const controller = new ReportsController(reports)
 
@@ -77,6 +81,52 @@ describe('the routes of the users’ reports (task 18.2)', () => {
     expect(await controller.read(USER, REPORT)).toBe(report)
     await expect(controller.read(USER, 'other')).rejects.toBeInstanceOf(NotFoundException)
     expect((await statusOf(() => controller.reply(USER, REPORT, { text: 'More', pictures: [] }))).status).toBe(409)
+    expect(await controller.reply(USER, REPORT, { text: 'Again', pictures: [] })).toBe(report)
+  })
+
+  it('tells a picture that is refused, or cannot be kept, as the accounts do, for a report and for a message', async () => {
+    const reports = {
+      create: () => Promise.reject(new ImageRefused()),
+      reply: () => Promise.reject(new FileStorageUnavailable('down'))
+    } as unknown as Reports
+    const controller = new ReportsController(reports)
+
+    expect(await statusOf(() => controller.create(USER, body))).toEqual({
+      status: 422,
+      code: API_ERROR_CODE.ImageRefused
+    })
+    expect(await statusOf(() => controller.reply(USER, REPORT, { text: 'More', pictures: [] }))).toEqual({
+      status: 503,
+      code: API_ERROR_CODE.FilesUnavailable
+    })
+  })
+
+  it('warns in the log, with no text of a report, when a picture of a refused report cannot be deleted', async () => {
+    const provider = (
+      Reflect.getMetadata('providers', SupportReportsModule) as { useFactory: (...a: unknown[]) => Reports }[]
+    )[0]
+    const files = new MemoryFiles()
+    files.failing.add('delete')
+    const transaction = {
+      $executeRaw: () => Promise.resolve(0),
+      supportReport: { count: () => Promise.resolve(10) }
+    }
+    const database = {
+      $transaction: (run: (tx: unknown) => Promise<unknown>) => run(transaction),
+      supportReport: { count: () => Promise.resolve(0) },
+      run: { findFirst: () => Promise.resolve(null) },
+      bot: { findFirst: () => Promise.resolve(null) }
+    }
+    const reports = provider?.useFactory(database, files, { now: () => new Date() })
+
+    const result = await reports?.create(USER.id, {
+      kind: 'problem',
+      text: 'It fails',
+      pictures: [JPEG.toString('base64')],
+      context: { page: '/app', browser: '', botId: null, runId: null }
+    })
+
+    expect(result).toEqual({ ok: false, error: REPORT_FAILURE.ReportsUsed })
   })
 
   it('serves a picture to the user of its report, and to an admin of the support with the second factor, and to no one else', async () => {

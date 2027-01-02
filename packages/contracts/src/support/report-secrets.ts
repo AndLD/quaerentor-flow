@@ -27,14 +27,11 @@ const KNOWN_SECRETS: readonly RegExp[] = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/i
 ]
 
-/** A word of this many characters or more, of letters and digits in a mix, is taken for a key even with no mark (an id with its hyphens is never one word). */
-const LEAST_KEY_LENGTH = 32
-
+/** A word of 32 characters or more, of letters and digits in a mix, is taken for a key even with no mark (an id with its hyphens is never one word). */
 const WORD = /[A-Za-z0-9_]{32,}/g
 
 /** A long word of letters and digits, of many different characters: no word of a language is one. */
 function looksLikeRandomWord(word: string): boolean {
-  if (word.length < LEAST_KEY_LENGTH) return false
   return /\d/.test(word) && /[A-Za-z]/.test(word) && new Set(word).size >= 12
 }
 

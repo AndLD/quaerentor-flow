@@ -105,6 +105,38 @@ describe('the pictures a person attaches (task 18.2)', () => {
     expect(screen.getByText('3 pictures is the most there is in one message.')).toBeInTheDocument()
   })
 
+  it('takes a change with no file list as none, and holds the form while a picture is drawn', async () => {
+    let done: (image: string) => void = () => undefined
+    mockImage.mockReturnValue(new Promise((resolve) => (done = resolve)))
+    const reading: boolean[] = []
+    const changes: string[][] = []
+    const view = renderIn(
+      'en',
+      <PicturePicker
+        pictures={[]}
+        disabled={false}
+        onChange={(next) => changes.push(next)}
+        onReading={(now) => reading.push(now)}
+      />
+    )
+    const input = view.container.querySelector('input[type="file"]') as HTMLInputElement
+
+    Object.defineProperty(input, 'files', { value: null, configurable: true })
+    fireEvent.change(input)
+    await waitFor(() => {
+      expect(reading).toEqual([true, false])
+    })
+    expect(changes).toEqual([[]])
+
+    Object.defineProperty(input, 'files', { value: [new File(['a'], 'a.png')], configurable: true })
+    fireEvent.change(input)
+    expect(reading.at(-1)).toBe(true)
+    done('AAAA')
+    await waitFor(() => {
+      expect(reading.at(-1)).toBe(false)
+    })
+  })
+
   it('says so, and keeps what there was, when a file is no picture', async () => {
     mockImage.mockRejectedValue(new Error('no'))
     const changes: string[][] = []
