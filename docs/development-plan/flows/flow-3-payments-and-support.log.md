@@ -572,3 +572,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 12:41 — step 5 started
 - **Unit:** 18.6
 - **Executor:** cli, the fallback of session: the app refuses a start on this turn, and the worker of 18.4 goes on · **Worker:** `f3-18.4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 12:54 — step 5b ended: done
+- **Unit:** I-256 · **Result:** #966 is merged as 16560492 with 21 checks green and the tree that was tested; how the bot of 2026-12-23 came to the small number is not known, and it is mended as the others
+- **AWS:** the owner signed in again at 12:48, for the subscription of the topic after the deployment
