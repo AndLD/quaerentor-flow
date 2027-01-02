@@ -6527,6 +6527,16 @@
         "name": "Facturation",
         "text": "Les abonnements et les paiements des utilisateurs, avec les totaux du mode réel",
         "words": "facturation abonnements paiements totaux revenu payants renouvellement échoué remboursement litige remise code promo passerelle comparer réel test"
+      },
+      "cabinet-reports": {
+        "name": "Mes signalements",
+        "text": "Vos signalements au support et les réponses",
+        "words": "support aide problème signalement réponse question idée"
+      },
+      "cabinet-reports-new": {
+        "name": "Signaler un problème",
+        "text": "Écrire au support à propos d’un problème, d’une idée, d’un paiement ou d’une question",
+        "words": "support aide problème erreur idée paiement question"
       }
     }
   },
@@ -6973,12 +6983,12 @@
       "textHint": "Une réponse arrive en général sous {days} jours ouvrés.",
       "textError": "Écrivez ce qui s’est passé ou ce que vous souhaitez, en {max} caractères au plus.",
       "lead": "Dites-nous ce qui s’est passé ou ce que vous souhaitez. Une réponse arrive en général sous {days} jours ouvrés.",
-      "secret": "Cela ressemble à une clé ou à un jeton. Retirez-le : le support n’en a jamais besoin.",
-      "secretRefused": "Le message n’a pas été envoyé : il semble contenir une clé ou un jeton. Retirez-le et envoyez-le de nouveau.",
+      "secret": "Cela ressemble à une clé ou à un jeton. Retirez-le : le support n’en a jamais besoin.",
+      "secretRefused": "Le message n’a pas été envoyé : il semble contenir une clé ou un jeton. Retirez-le et envoyez-le de nouveau.",
       "send": "Envoyer",
       "sending": "Envoi…",
       "used": "Vous avez envoyé le nombre maximal de signalements par jour ({count}). Réessayez demain.",
-      "left": "Signalements que vous pouvez encore envoyer aujourd’hui : {count}"
+      "left": "Signalements que vous pouvez encore envoyer aujourd’hui : {count}"
     },
     "context": {
       "title": "Ce qui accompagne votre message",
@@ -7002,7 +7012,7 @@
       "reopenHint": "Un message de plus rouvre le signalement.",
       "send": "Envoyer",
       "reopen": "Rouvrir",
-      "tooLate": "Ce signalement a été clos il y a plus de {days} jours : il ne peut plus être rouvert.",
+      "tooLate": "Ce signalement a été clos il y a plus de {days} jours : il ne peut plus être rouvert.",
       "newReport": "Envoyer un nouveau signalement"
     },
     "link": {

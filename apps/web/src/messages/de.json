@@ -6527,6 +6527,16 @@
         "name": "Abrechnung",
         "text": "Die Abos und die Zahlungen der Nutzer, mit den Summen des Echtmodus",
         "words": "abrechnung abos zahlungen summen einnahmen zahlende verlängerung fehlgeschlagen erstattung streit rabatt aktionscode anbieter abgleich echt test"
+      },
+      "cabinet-reports": {
+        "name": "Meine Meldungen",
+        "text": "Ihre Meldungen an den Support und die Antworten",
+        "words": "support hilfe problem meldung antwort frage idee"
+      },
+      "cabinet-reports-new": {
+        "name": "Ein Problem melden",
+        "text": "Dem Support ein Problem, eine Idee, eine Zahlung oder eine Frage schreiben",
+        "words": "support hilfe problem fehler idee zahlung frage"
       }
     }
   },

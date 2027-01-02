@@ -6527,6 +6527,16 @@
         "name": "Rozliczenia",
         "text": "Subskrypcje i płatności użytkowników, z sumami trybu rzeczywistego",
         "words": "rozliczenia subskrypcje płatności sumy dochód płacący odnowienie nieudane zwrot spór rabat kod promocyjny bramka porównanie rzeczywisty testowy"
+      },
+      "cabinet-reports": {
+        "name": "Moje zgłoszenia",
+        "text": "Twoje zgłoszenia do wsparcia i odpowiedzi",
+        "words": "wsparcie pomoc problem zgłoszenie odpowiedź pytanie pomysł"
+      },
+      "cabinet-reports-new": {
+        "name": "Zgłoś problem",
+        "text": "Napisz do wsparcia o problemie, pomyśle, płatności lub pytaniu",
+        "words": "wsparcie pomoc problem błąd pomysł płatność pytanie"
       }
     }
   },

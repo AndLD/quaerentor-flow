@@ -6527,6 +6527,16 @@
         "name": "Billing",
         "text": "The subscriptions and the payments of the users, with the totals of the live mode",
         "words": "billing subscriptions payments totals income paying users renewal failed refund dispute discount promo gateway compare live test"
+      },
+      "cabinet-reports": {
+        "name": "My reports",
+        "text": "Your reports to the support and their answers",
+        "words": "support help problem report answer question idea"
+      },
+      "cabinet-reports-new": {
+        "name": "Report a problem",
+        "text": "Write to the support about a problem, an idea, a payment or a question",
+        "words": "support help problem report bug idea feature payment question"
       }
     }
   },

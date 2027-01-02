@@ -92,7 +92,8 @@ export class Reports {
    */
   async create(userId: string, input: CreateReport): Promise<Result<Report, ReportFailure>> {
     // The page and the browser are the form's, but the route takes any: a key is never in them either
-    if ([input.text, input.context.page, input.context.browser].some(looksLikeSecret)) return failed(REPORT_FAILURE.Secret)
+    if ([input.text, input.context.page, input.context.browser].some(looksLikeSecret))
+      return failed(REPORT_FAILURE.Secret)
     const at = this.clock.now()
     // Before a file is kept: a refused picture leaves nothing behind
     const bytes = this.bytesOf(input.pictures)
