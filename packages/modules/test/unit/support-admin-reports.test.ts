@@ -1,4 +1,6 @@
 import { REPORT_AUTHOR, REPORT_KIND, REPORT_STATUS, type ReportStatus } from '@quaerentor/contracts'
+import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { ANSWER_FAILURE, SupportAdminReports } from '../../src/support/application/support-admin-reports.js'
 import type {
   AdminReportQuery,
@@ -38,6 +40,7 @@ const stored = (id: string): StoredAdminReport => ({
 })
 
 function setUp(): {
+  notifier: RecordingNotifier
   desk: SupportAdminReports
   store: SupportAdminStore & { queries: AdminReportQuery[]; answers: string[]; statuses: ReportStatus[] }
 } {
@@ -65,7 +68,8 @@ function setUp(): {
       return Promise.resolve(REPORT_STATUS.New)
     }
   }
-  return { desk: new SupportAdminReports(store, { now: () => AT }, () => 'new-id'), store }
+  const notifier = new RecordingNotifier()
+  return { desk: new SupportAdminReports(store, { now: () => AT }, notifier, () => 'new-id'), store, notifier }
 }
 
 describe("the admins' side of the reports (task 18.4)", () => {
@@ -123,12 +127,60 @@ describe("the admins' side of the reports (task 18.4)", () => {
       },
       find: () => Promise.resolve(null)
     }
-    const desk = new SupportAdminReports(vanishing, { now: () => AT })
+    const desk = new SupportAdminReports(vanishing, { now: () => AT }, new RecordingNotifier())
 
     await expect(desk.answer(ADMIN, 'known', { text: 'Hello' })).resolves.toEqual({
       ok: false,
       error: ANSWER_FAILURE.NotFound
     })
     expect(written[0]).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('tells the user of an answer once, by the report’s id and never a word of the answer', async () => {
+    const { desk, notifier } = setUp()
+
+    await desk.answer(ADMIN, 'known', { text: 'A private word of the answer' })
+
+    expect(notifier.told).toEqual([
+      {
+        userId: '00000000-0000-4000-8000-0000000000b2',
+        kind: NOTIFICATION_KIND.ProblemReplied,
+        params: { reportId: 'known' },
+        key: 'account.problem_replied:new-id'
+      }
+    ])
+    expect(JSON.stringify(notifier.told)).not.toContain('private word')
+  })
+
+  it('tells once of an answer that also sets the status, naming the status, and nothing of a status that stayed', async () => {
+    const { desk, notifier, store } = setUp()
+
+    await desk.answer(ADMIN, 'known', { text: 'Fixed', status: REPORT_STATUS.Resolved })
+    await desk.answer(ADMIN, 'known', { text: 'Still new', status: REPORT_STATUS.New })
+
+    expect(store.statuses).toEqual([REPORT_STATUS.Resolved, REPORT_STATUS.New])
+    expect(notifier.told.map(({ kind, params }) => [kind, params])).toEqual([
+      [NOTIFICATION_KIND.ProblemReplied, { reportId: 'known', status: REPORT_STATUS.Resolved }],
+      [NOTIFICATION_KIND.ProblemReplied, { reportId: 'known' }]
+    ])
+  })
+
+  it('tells the user of a change of the status, and of no other: not of one that stayed, not of a key, not of a missing report', async () => {
+    const { desk, notifier } = setUp()
+
+    await desk.setStatus('known', REPORT_STATUS.Resolved)
+    await desk.setStatus('known', REPORT_STATUS.New)
+    await desk.setStatus('gone', REPORT_STATUS.Resolved)
+    await desk.answer(ADMIN, 'known', { text: 'sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789' })
+    await desk.answer(ADMIN, 'gone', { text: 'Hello' })
+
+    expect(notifier.told).toEqual([
+      {
+        userId: '00000000-0000-4000-8000-0000000000b2',
+        kind: NOTIFICATION_KIND.ReportStatusChanged,
+        params: { reportId: 'known', status: REPORT_STATUS.Resolved },
+        key: `account.report_status:known:resolved:${String(AT.getTime())}`
+      }
+    ])
   })
 })

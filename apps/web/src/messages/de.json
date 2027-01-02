@@ -4074,7 +4074,8 @@
         "plan_ended": "Ihr bezahlter Tarif ist beendet",
         "trial_ending": "Ihre Testphase von Pro endet in 3 Tagen",
         "trial_last_day": "Ihre Testphase von Pro endet heute",
-        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt"
+        "plan_choice": "Ihr Tarif ist kleiner geworden: Wählen Sie, was aktiv bleibt",
+        "report_status": "Der Status Ihrer Meldung hat sich geändert"
       },
       "security": {
         "new_device": "Eine Anmeldung von einem neuen Gerät",
@@ -4250,7 +4251,21 @@
       "openBilling": "Tarif und Zahlungen",
       "withDiscount": "Rabatt {code} angewendet."
     },
-    "emailsCountHigh": "{count} E-Mails in diesem Monat, die Grenze ist {limit}; Anbieter {provider}, etwa {estimate} Dollar."
+    "emailsCountHigh": "{count} E-Mails in diesem Monat, die Grenze ist {limit}; Anbieter {provider}, etwa {estimate} Dollar.",
+    "openReport": "Die Meldung öffnen",
+    "openIncident": "Den Vorfall öffnen",
+    "reportStatus": {
+      "new": "Status: Neu",
+      "in_progress": "Status: In Bearbeitung",
+      "resolved": "Status: Gelöst",
+      "wont_fix": "Status: Wird nicht behoben"
+    },
+    "incidentSeverity": {
+      "critical": "Schweregrad: Kritisch",
+      "high": "Schweregrad: Hoch",
+      "medium": "Schweregrad: Mittel",
+      "low": "Schweregrad: Niedrig"
+    }
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -7220,7 +7235,9 @@
       "answerLabel": "Ihre Antwort",
       "answerError": "Schreiben Sie die Antwort, bis zu {max} Zeichen.",
       "answerSend": "Antwort senden",
-      "answerSending": "Wird gesendet…"
+      "answerSending": "Wird gesendet…",
+      "alsoStatus": "Den Status mit der Antwort setzen",
+      "keepStatus": "Status unverändert lassen"
     },
     "incident": {
       "byHand": "Von Hand gesetzt: Die Regeln lassen ihn in Ruhe",

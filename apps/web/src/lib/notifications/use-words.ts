@@ -3,9 +3,11 @@
 import {
   type BotLanguage,
   DATA_REQUEST_REASON,
+  INCIDENT_SEVERITY,
   isPlanEndCause,
   LEGAL_DOCUMENTS,
   type Notification,
+  REPORT_STATUS,
   textInLanguage
 } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
@@ -170,8 +172,14 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       discount,
       bots,
       topics,
-      fixedItems
+      fixedItems,
+      reportId,
+      status,
+      incidentId,
+      severity
     } = params
+    const reportStatus = oneOf(Object.values(REPORT_STATUS), status)
+    const incidentSeverity = oneOf(Object.values(INCIDENT_SEVERITY), severity)
     const invited = oneOf(SHARED_ACCESS, access)
     const answered = oneOf(SHARED_ANSWERS, answer)
     const changed = oneOf(SHARED_CHANGES, change)
@@ -214,6 +222,11 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
       kind === 'account.plan_choice' &&
         t('planChoiceLine', { bots: Number(bots), topics: Number(topics), items: Number(fixedItems) }),
+      // The status of a report that an admin set, and the severity of an incident
+      (kind === 'account.problem_replied' || kind === 'account.report_status') &&
+        reportStatus !== undefined &&
+        t(`reportStatus.${reportStatus}`),
+      kind === 'admin.incident' && incidentSeverity !== undefined && t(`incidentSeverity.${incidentSeverity}`),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,
@@ -262,6 +275,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     const toLanding = kind === 'bot.library_on_landing'
     const toAdminBot = kind === 'admin.placed_bot_changed' && typeof botId === 'string'
     const toInvitation = kind === 'shared.invitation' && typeof invitationId === 'string'
+    const toReport =
+      (kind === 'account.problem_replied' || kind === 'account.report_status') && typeof reportId === 'string'
+    const toIncident = kind === 'admin.incident' && typeof incidentId === 'string'
     const toCard = kind === 'account.payment_failed'
     const toBilling = kind === 'account.plan_ended'
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
@@ -279,6 +295,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       ...(toAdminBot && {
         link: { href: `/admin/bots-library?search=${encodeURIComponent(botId)}`, label: t('openAdminBot') }
       }),
+      ...(toReport && { link: { href: `/app/reports/${reportId}`, label: t('openReport') } }),
+      ...(toIncident && { link: { href: `/admin/support/incidents/${incidentId}`, label: t('openIncident') } }),
       ...(toCard && { link: { href: '/app/settings/billing', label: t('billing.changeCard') } }),
       ...(toBilling && { link: { href: '/app/settings/billing', label: t('billing.openBilling') } }),
       ...(toInvitation && { link: { href: `/app/invitations/${invitationId}`, label: t('openInvitation') } }),

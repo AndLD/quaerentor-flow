@@ -51,7 +51,10 @@ export const NOTIFICATION_KIND = {
   TermsChanged: 'account.terms_changed',
   /** A version that was told is cancelled before it took effect (I-154). */
   TermsChangeCancelled: 'account.terms_change_cancelled',
+  /** An admin answered the user's report; when the answer also set the status, the notice names it, so that the user is told once (task 18.6). */
   ProblemReplied: 'account.problem_replied',
+  /** An admin set the status of the user's report, with no answer (task 18.6). */
+  ReportStatusChanged: 'account.report_status',
   /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
   SetupReminder: 'account.setup_reminder',
   /** A renewal of the paid plan failed and the gateway tries again, with the way to change the card (task 17.8). */
@@ -185,6 +188,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.TermsChanged]: G.Account,
   [K.TermsChangeCancelled]: G.Account,
   [K.ProblemReplied]: G.Account,
+  [K.ReportStatusChanged]: G.Account,
   [K.SetupReminder]: G.Account,
   [K.PaymentFailed]: G.Account,
   [K.PlanRenewed]: G.Account,

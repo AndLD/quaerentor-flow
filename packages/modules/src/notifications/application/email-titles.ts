@@ -208,6 +208,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Є відповідь на ваше повідомлення про проблему',
     ru: 'Есть ответ на ваше сообщение о проблеме'
   },
+  [K.ReportStatusChanged]: {
+    en: 'The status of your report changed',
+    uk: 'Змінився статус вашого звернення',
+    ru: 'Изменился статус вашего обращения'
+  },
   [K.SetupReminder]: {
     en: 'A reminder in Telegram to finish your setup',
     uk: 'Нагадування в Telegram завершити налаштування',

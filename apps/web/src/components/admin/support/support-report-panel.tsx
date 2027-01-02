@@ -43,6 +43,8 @@ export function SupportReportPanel({
   const [status, setStatus] = useState<string>(first.status)
   const [text, setText] = useState('')
   const [warned, setWarned] = useState(false)
+  // The status to set with the answer: none leaves it as it is
+  const [alsoStatus, setAlsoStatus] = useState('')
   const reportId = report.id
   const statusForm = useApiForm({
     schema: setReportStatusSchema,
@@ -56,7 +58,9 @@ export function SupportReportPanel({
     send: (body) => api.POST('/admin/support/reports/{reportId}/messages', { params: { path: { reportId } }, body }),
     onSuccess: (_body, answer) => {
       setReport(answer)
+      setStatus(answer.status)
       setText('')
+      setAlsoStatus('')
     }
   })
   const secret = looksLikeSecret(text)
@@ -156,7 +160,7 @@ export function SupportReportPanel({
               onSubmit={(event) => {
                 event.preventDefault()
                 setWarned(secret)
-                if (!secret) void answerForm.run({ text })
+                if (!secret) void answerForm.run({ text, ...(alsoStatus !== '' && { status: alsoStatus }) })
               }}
             >
               <TextAreaField
@@ -174,6 +178,21 @@ export function SupportReportPanel({
                   setWarned(false)
                 }}
               />
+              <SelectField
+                name="also-status"
+                label={t('report.alsoStatus')}
+                value={alsoStatus}
+                onChange={(event) => {
+                  setAlsoStatus(event.target.value)
+                }}
+              >
+                <option value="">{t('report.keepStatus')}</option>
+                {Object.values(REPORT_STATUS).map((each) => (
+                  <option key={each} value={each}>
+                    {reports(`status.${each}`)}
+                  </option>
+                ))}
+              </SelectField>
               {warned && (
                 <p role="alert" className="text-sm text-destructive">
                   {reports('form.secretRefused')}

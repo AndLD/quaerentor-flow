@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, Notifier } from '@quaerentor/kernel'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE } from '../nest/index.js'
+import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
 import { SUPPORT_ADMIN_REPORTS, SupportAdminReports } from './application/support-admin-reports.js'
 import { SUPPORT_ADMIN_STORE, type SupportAdminStore } from './application/support-admin-store.js'
 import { PrismaSupportAdminStore } from './infrastructure/prisma-support-admin-store.js'
@@ -23,8 +23,9 @@ import { IncidentsModule } from './incidents.module.js'
     },
     {
       provide: SUPPORT_ADMIN_REPORTS,
-      useFactory: (store: SupportAdminStore, clock: Clock) => new SupportAdminReports(store, clock),
-      inject: [SUPPORT_ADMIN_STORE, CLOCK]
+      useFactory: (store: SupportAdminStore, clock: Clock, notifier: Notifier) =>
+        new SupportAdminReports(store, clock, notifier),
+      inject: [SUPPORT_ADMIN_STORE, CLOCK, NOTIFIER]
     }
   ],
   exports: [SUPPORT_ADMIN_REPORTS]

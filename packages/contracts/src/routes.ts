@@ -1397,7 +1397,7 @@ export const API_ROUTES = {
     path: '/admin/support/reports/{reportId}/messages',
     operationId: 'answerSupportReport',
     summary:
-      "Answers a report in the name of the service's support, never of an admin: the text is never logged, and the audit entry names the report only; support.manage, audited; 422 report_secret for a text that looks like a key or a token, 404 for no such report",
+      "Answers a report in the name of the service's support, never of an admin, and sets a status with the answer when one is given (the user is told once, in the app and by email): the text is never logged, and the audit entry names the report only; support.manage, audited; 422 report_secret for a text that looks like a key or a token, 404 for no such report",
     body: answerReportSchema,
     response: supportReportSchema
   },
