@@ -178,7 +178,9 @@ export function serviceValues(exampleText, env) {
   // The errors of the code go to Sentry's EU region only (record 0010): the three processes refuse any other address at their start, so the deployment
   // refuses it first, and never prints it
   if (env.SENTRY_DSN && !EU_SENTRY_DSN.test(env.SENTRY_DSN))
-    throw new Error('SENTRY_DSN is an address of Sentry’s EU region: https://<key>@<host>.ingest.de.sentry.io/<project id>')
+    throw new Error(
+      'SENTRY_DSN is an address of Sentry’s EU region: https://<key>@<host>.ingest.de.sentry.io/<project id>'
+    )
   if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
   if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
     throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')

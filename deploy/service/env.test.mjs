@@ -85,6 +85,32 @@ describe('the address of the "Support us" link (14.8)', () => {
   }
 })
 
+describe("Sentry's address (18.7)", () => {
+  const dsn = 'https://0123456789abcdef0123456789abcdef@o1234.ingest.de.sentry.io/4500000000000001'
+
+  it('is optional, and passes on as it is when it is an address of the EU region', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SENTRY_DSN/)
+    assert.match(serviceValues(example, { ...full, SENTRY_DSN: dsn }), new RegExp(`^SENTRY_DSN=${dsn}$`, 'm'))
+  })
+
+  for (const address of [
+    'https://0123456789abcdef@o1234.ingest.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.us.sentry.io/1',
+    'http://0123456789abcdef@o1234.ingest.de.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.de.sentry.io.example.test/1',
+    'https://0123456789abcdef:secret@o1234.ingest.de.sentry.io/1',
+    'https://0123456789abcdef@o1234.ingest.de.sentry.io/1?x=1',
+    'nonsense-value'
+  ]) {
+    it(`refuses ${address}, and never prints it`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, SENTRY_DSN: address }),
+        (error) => /SENTRY_DSN is an address of Sentry/.test(error.message) && !error.message.includes(address)
+      )
+    })
+  }
+})
+
 describe("Umami's values (14.12, I-162)", () => {
   const umami = {
     UMAMI_SCRIPT_URL: 'https://analytics.example.test/script.js',

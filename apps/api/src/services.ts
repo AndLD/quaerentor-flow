@@ -1,5 +1,13 @@
 import type { LegalOwner } from '@quaerentor/contracts'
-import type { Clock, EmailSender, ErrorReporter, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
+import type {
+  Clock,
+  EmailSender,
+  ErrorReporter,
+  JobQueue,
+  Logger,
+  ResourceSamples,
+  SecretEncrypter
+} from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
