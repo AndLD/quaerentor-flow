@@ -33,6 +33,8 @@ const bare = (sources: CreateBot['configuration']['sources']['sources'] = []): C
     ...named,
     // Within what the Free plan allows a bot: two topics, no fixed item, no retention
     topics: ownerConfiguration.topics.slice(0, 2).map((topic) => ({ ...topic, fixedItems: [] })),
+    // One query, so that the first budget of a new source is the one that the rule gives it (I-256); the tests of the rule ask for more
+    include: ownerConfiguration.include.slice(0, 1).map((entry) => ({ ...entry, queries: entry.queries.slice(0, 1) })),
     retention: { enabled: false, days: 14 },
     sources: { ...ownerConfiguration.sources, sources }
   }
@@ -76,6 +78,69 @@ describe('the sources that a new bot starts with (28.7)', () => {
     expect(await sourcesOf(bots, { name: 'One', configuration: bare() })).toEqual([
       googleNewsSourceOf('uk'),
       { ...bingNewsSourceOf('uk'), enabled: false }
+    ])
+  })
+
+  /** The criteria of a bot with `counts` queries, one topic to each count. */
+  const askingFor = (...counts: number[]): CreateBot['configuration'] => {
+    const configuration = bare()
+    return {
+      ...configuration,
+      topics: counts.map((_, index) => ({
+        ...(configuration.topics[0] as (typeof configuration.topics)[number]),
+        id: `t${String(index)}`
+      })),
+      include: counts.map((count, index) => ({
+        topicId: `t${String(index)}`,
+        words: ['word'],
+        queries: Array.from({ length: count }, (_unused, query) => `query ${String(index)}.${String(query)}`)
+      }))
+    }
+  }
+  const budgetsOf = (sources: unknown[]): unknown[] =>
+    (sources as { id: string; searchesPerRun?: number; maxCandidates: number }[]).map(
+      ({ id, searchesPerRun, maxCandidates }) => ({ id, searchesPerRun, maxCandidates })
+    )
+
+  it('gives the searches of a bot made with its queries at once, as of an idea, the room for each of them (I-256)', async () => {
+    const { bots } = setup()
+    const made = await sourcesOf(bots, { name: 'Idea', configuration: askingFor(4, 7) })
+
+    expect(budgetsOf(made)).toEqual([
+      { id: 'google-news', searchesPerRun: 11, maxCandidates: 220 },
+      { id: 'bing-news', searchesPerRun: 11, maxCandidates: 220 }
+    ])
+  })
+
+  it('leaves a bot with no query the first budget, and never lowers one that the request sets (I-256)', async () => {
+    const { bots } = setup()
+    const roomy = [{ ...googleNewsSourceOf('uk'), searchesPerRun: 20, maxCandidates: 300 }]
+
+    expect(budgetsOf(await sourcesOf(bots, { name: 'Empty', configuration: askingFor() }))[0]).toEqual({
+      id: 'google-news',
+      searchesPerRun: 1,
+      maxCandidates: 30
+    })
+    expect(
+      budgetsOf(
+        await sourcesOf(bots, {
+          name: 'Roomy',
+          configuration: { ...askingFor(3), sources: { ...bare().sources, sources: roomy } }
+        })
+      )
+    ).toEqual([{ id: 'google-news', searchesPerRun: 20, maxCandidates: 300 }])
+  })
+
+  it('gives a copy of a public bot and a copy of a bot of the user the room for the queries it brings (I-256)', async () => {
+    const { bots } = setup()
+    const own = [googleNewsSourceOf('uk')]
+    const copied = await bots.createCopy(ANN, COPY_ID, {
+      name: 'Copy',
+      configuration: { ...askingFor(9), sources: { ...bare().sources, sources: own } }
+    })
+
+    expect(copied.ok && budgetsOf(copied.value.configuration.sources.sources)).toEqual([
+      { id: 'google-news', searchesPerRun: 9, maxCandidates: 180 }
     ])
   })
 

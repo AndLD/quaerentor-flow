@@ -90,7 +90,8 @@ describe("the choice of a bot's sources from the library", () => {
         id: 'rss',
         kind: 'rss',
         enabled: true,
-        maxCandidates: 30,
+        // The save gives the source the share of each query of the bot (I-256)
+        maxCandidates: 240,
         feeds: [{ domain: 'grid.example', url: 'https://grid.example/rss' }]
       }
     ])
@@ -113,7 +114,10 @@ describe("the choice of a bot's sources from the library", () => {
     const botId = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [off] } })
     const added = await controller.add(ANN, botId, feed('https://grid.example/rss'))
 
-    expect(await sourcesOf(botId)).toEqual([off, expect.objectContaining({ id: 'rss-2', enabled: true })])
+    expect(await sourcesOf(botId)).toEqual([
+      { ...off, maxCandidates: 240 },
+      expect.objectContaining({ id: 'rss-2', enabled: true })
+    ])
     expect(added.sources.map((source) => [source.address, source.off])).toEqual([
       ['https://old.example/rss', true],
       ['https://grid.example/rss', false]
@@ -129,7 +133,7 @@ describe("the choice of a bot's sources from the library", () => {
 
     // The feed itself, asked for again, is switched on where it is
     await controller.add(ANN, botId, feed('https://old.example/rss'))
-    expect((await sourcesOf(botId))[0]).toEqual({ ...off, enabled: true })
+    expect((await sourcesOf(botId))[0]).toEqual({ ...off, maxCandidates: 240, enabled: true })
   })
 
   it('refuses a second feed of a site from the library too', async () => {
@@ -732,7 +736,8 @@ describe("the choice of a bot's sources from the library", () => {
     expect((await sourcesOf(botId)).map((source) => source.id)).toEqual(['rss', 'rss-2'])
     await controller.remove(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
     await controller.remove(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
-    expect((await sourcesOf(botId))[0]).toEqual(taken)
+    // The bot's queries give a source the room for each of them (I-256)
+    expect((await sourcesOf(botId))[0]).toEqual({ ...taken, maxCandidates: 240, searchesPerRun: 12 })
   })
 
   it('refuses a change over a version that was saved meanwhile', async () => {

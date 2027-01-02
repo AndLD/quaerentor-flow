@@ -148,7 +148,17 @@ describe("the outlets that a bot's runs find", () => {
     web = new FakeWeb()
     queue = new RecordingQueue()
     const limits = largeLimits()
-    bots = new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, randomUUID, limits)
+    // The search services of a new bot are off: with the room that a new bot has for its queries (I-256) Google News would search, which these tests do not look at
+    bots = new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      randomUUID,
+      limits,
+      undefined,
+      undefined,
+      () => Promise.resolve({ googleNews: false, bingNews: false })
+    )
     runs = new Runs(
       new PrismaRunRepository(database),
       bots,
