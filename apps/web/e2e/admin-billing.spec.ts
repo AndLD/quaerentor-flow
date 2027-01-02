@@ -7,8 +7,8 @@ import { ADMIN_URL } from './support/ports'
 
 // What a user is told of their paid plan, and the admins' page of the subscriptions and the payments with the comparison with the gateway (task 17.8), in Ukrainian and English, on the desktop
 // and on the phone. A subscription is brought in as Creem would bring it, by a signed event that the backend makes and posts to the API's webhook, and what
-// happens next to it (a failed renewal, a renewal, an end) the same way (`creemHappen`); the stand-in of Creem's API answers for the rest. The gateway is in
-// its test mode, so every subscription here is a test one and the list of the live ones is empty. Nobody types a card: the service holds none.
+// happens next to it (a failed renewal, a renewal, an end) the same way (`creemHappen`); the stand-in of Creem's API answers for the rest. The specs' gateway is the
+// stand-in of the live store, so the subscriptions here are live ones and the test store has none of them. Nobody types a card: the service holds none.
 
 test.describe.configure({ mode: 'serial' })
 
@@ -94,31 +94,28 @@ for (const language of LANGUAGES) {
 
       await page.goto(`/${language}/admin/billing`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(page_.title)
-      // The live ones first: the gateway is in its test mode, so none is live
+      // The live ones first
       await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.live)
-      await expect(page.getByText(page_.none)).toBeVisible()
       // The totals of the live mode are at the top, each with what it counts, and an invoice and a refund are said to be made at the gateway
       await expect(page.getByTestId('total-payingUsers')).toContainText(page_.totals.payingUsers.counts)
       await expect(page.getByTestId('total-monthlyIncome')).toContainText(page_.totals.monthlyIncome.counts)
       await expect(page.getByTestId('total-failedOpen')).toContainText(page_.totals.failedOpen.counts)
       await expect(page.getByText(page_.gatewayNote)).toBeVisible()
 
-      await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
-      await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.test)
       await page.getByLabel(page_.userLabel, { exact: true }).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
-      const table = page.getByRole('table', { name: page_.table.replace('{mode}', page_.modes.test) })
+      const table = page.getByRole('table', { name: page_.table.replace('{mode}', page_.modes.live) })
       await expect(table.getByRole('rowheader', { name: person.email })).toBeVisible()
       await expect(table.getByText(page_.states.active).first()).toBeVisible()
-      await expect(table.locator('[data-mode="test"]').first()).toBeVisible()
+      await expect(table.locator('[data-mode="live"]').first()).toBeVisible()
       expect(await fitsDevice(page)).toBe(true)
 
       await table.getByRole('button', { name: page_.open }).click()
       const user = page.getByTestId('billing-user')
       await expect(user).toBeVisible()
-      // The live and the test ones are in sections of their own
-      await expect(page.getByTestId('billing-live')).toContainText(page_.user.noSubscriptions)
-      await expect(page.getByTestId('billing-test').getByText(page_.event.kinds.paid)).toBeVisible()
+      // The live and the test ones are in sections of their own: the person's subscription is a live one, and the test store has none of theirs
+      await expect(page.getByTestId('billing-test')).toContainText(page_.user.noSubscriptions)
+      await expect(page.getByTestId('billing-live').getByText(page_.event.kinds.paid)).toBeVisible()
       await expect(user).not.toContainText(/card|secret|whsec/i)
       expect(await fitsDevice(page)).toBe(true)
 
@@ -128,12 +125,17 @@ for (const language of LANGUAGES) {
       await expect(page.locator('p[role="alert"]')).toHaveCount(0)
       expect(await fitsDevice(page)).toBe(true)
 
-      // The payments: the first payment of the person, at what the gateway says it charged, in the test mode
-      await page.getByRole('button', { name: page_.tabs.payments, exact: true }).click()
+      // The test ones are apart: the test mode lists none of the person's, and says which mode it shows
       await page.getByRole('button', { name: page_.modes.test, exact: true }).click()
+      await expect(page.getByTestId('billing-mode-note')).toHaveText(page_.modeNote.test)
+      await expect(page.getByText(page_.none)).toBeVisible()
+      await page.getByRole('button', { name: page_.modes.live, exact: true }).click()
+
+      // The payments: the first payment of the person, at what the gateway says it charged
+      await page.getByRole('button', { name: page_.tabs.payments, exact: true }).click()
       await page.getByLabel(page_.userLabel, { exact: true }).fill(person.email)
       await page.getByRole('button', { name: page_.search }).click()
-      const payments = page.getByRole('table', { name: page_.payments.table.replace('{mode}', page_.modes.test) })
+      const payments = page.getByRole('table', { name: page_.payments.table.replace('{mode}', page_.modes.live) })
       await expect(payments.getByRole('rowheader').first()).toBeVisible()
       await expect(payments.getByText(page_.payments.reasons.first).first()).toBeVisible()
       await expect(payments.getByText(page_.payments.results.paid).first()).toBeVisible()
