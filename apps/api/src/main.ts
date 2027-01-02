@@ -1,6 +1,12 @@
 import { readEnvironment, systemClock } from '@quaerentor/kernel'
 import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
-import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
+import {
+  createFileStorage,
+  createIdentity,
+  ownerOf,
+  signUpLimitsOf,
+  supportAddressOf
+} from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { createAlarmChannel, createEmailSender, emailEventsOf } from '@quaerentor/modules/notifications'
@@ -54,6 +60,7 @@ try {
         environment.LEGAL_CONTACT_EMAIL,
         environment.LEGAL_OPERATOR_ADDRESS
       ),
+      supportAddress: supportAddressOf(environment.SUPPORT_EMAIL, environment.LEGAL_CONTACT_EMAIL),
       signUpLimits: signUpLimitsOf(environment),
       proxies: proxyTrustOf(environment),
       addressLimit: new AddressLimit(systemClock, addressLimitsOf(environment)),

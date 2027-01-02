@@ -5,6 +5,7 @@ import {
   FILE_STORAGE,
   IDENTITY,
   LEGAL_OPERATOR,
+  SUPPORT_ADDRESS,
   SIGN_UP_LIMIT_SETTINGS
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
@@ -114,6 +115,7 @@ export class AppModule {
       telegramApiUrl,
       serviceBotName,
       legalOwner,
+      supportAddress,
       signUpLimits,
       proxies,
       addressLimit,
@@ -140,6 +142,7 @@ export class AppModule {
       { provide: TELEGRAM_API_URL, useValue: telegramApiUrl },
       { provide: SERVICE_BOT_NAME, useValue: serviceBotName },
       { provide: LEGAL_OPERATOR, useValue: legalOwner },
+      { provide: SUPPORT_ADDRESS, useValue: supportAddress },
       { provide: SIGN_UP_LIMIT_SETTINGS, useValue: signUpLimits },
       { provide: PROXY_TRUST, useValue: proxies },
       { provide: ADDRESS_LIMIT, useValue: addressLimit },

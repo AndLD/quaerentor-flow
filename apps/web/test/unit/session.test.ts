@@ -7,6 +7,7 @@ import { firstLegalView } from '../../src/lib/legal/legal-content'
 import {
   readLegalAcceptance,
   readLegalNotice,
+  readSupportAddress,
   readLegalPage,
   readLegalTextsInForce
 } from '../../src/lib/legal/read-legal'
@@ -206,6 +207,7 @@ describe('who answers for the service, asked of the API on the server', () => {
   it('gives what the API says', async () => {
     const notice = {
       owner: { name: 'Test Owner', address: '1 Test Street', email: 'owner@example.test' },
+      support: 'support@example.test',
       versions: { terms: '2026-12-22', privacy: '2026-12-22' }
     }
     reply = () => Promise.resolve(answer(200, notice))
@@ -215,9 +217,19 @@ describe('who answers for the service, asked of the API on the server', () => {
 
   it('names no owner when the API does not say, so that the page says the service is not open', async () => {
     reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
-    expect(await readLegalNotice()).toMatchObject({ owner: null })
+    expect(await readLegalNotice()).toMatchObject({ owner: null, support: null })
     reply = () => Promise.reject(new TypeError('fetch failed'))
-    expect(await readLegalNotice()).toMatchObject({ owner: null })
+    expect(await readLegalNotice()).toMatchObject({ owner: null, support: null })
+  })
+
+  it('gives the address of support from the same notice, none when the API does not answer (18.8)', async () => {
+    reply = () =>
+      Promise.resolve(
+        answer(200, { owner: null, support: 'support@example.test', versions: { terms: '1', privacy: '1' } })
+      )
+    expect(await readSupportAddress()).toBe('support@example.test')
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await readSupportAddress()).toBeNull()
   })
 })
 

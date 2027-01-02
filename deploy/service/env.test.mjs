@@ -69,6 +69,22 @@ describe('the values of the service', () => {
   })
 })
 
+describe('the address of support (18.8)', () => {
+  it('is optional and passes on as it is', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SUPPORT_EMAIL/)
+    assert.match(
+      serviceValues(example, { ...full, SUPPORT_EMAIL: 'support@example.test' }),
+      /^SUPPORT_EMAIL=support@example\.test$/m
+    )
+  })
+
+  for (const address of ['support', 'support@', '@example.test', 'a b@example.test', 'support@example']) {
+    it(`refuses ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, SUPPORT_EMAIL: address }), /SUPPORT_EMAIL/)
+    })
+  }
+})
+
 describe('the address of the "Support us" link (14.8)', () => {
   it('is optional and passes on as it is', () => {
     assert.doesNotMatch(serviceValues(example, full), /SUPPORT_URL/)
