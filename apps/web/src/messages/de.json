@@ -7008,6 +7008,7 @@
     "link": {
       "run": "Ein Problem mit diesem Lauf melden",
       "bot": "Ein Problem mit diesem Bot melden"
-    }
+    },
+    "byEmail": "Sie können auch an <address></address> schreiben. Die Antwort kommt per E-Mail und erscheint nicht auf dieser Seite."
   }
 }
