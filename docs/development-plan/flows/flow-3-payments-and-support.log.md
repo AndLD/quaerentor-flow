@@ -375,3 +375,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The deploy test that did not pass** is skipped on macOS, which has no `flock`, and runs in the CI
 - **Not verified:** anything on production; the French, German and Polish words by a person
 - **Next:** 17.8 pushes, the last unit before the cut
+
+### 2027-01-02 03:03 — decision D1: the codes of the accounts go through Amazon SES, before the rest of `0.3.1`
+- **By the owner's word of the same night** ("Yes, apply both") and their sign-in to AWS: step 11 of the sitting needs no release, so it did not wait for `0.3.0`. What was done and checked is in the [log of 16.7](../phases/phase-16-service-hosting/16.7.log.md)
+- **The plan was held to what was approved:** the whole one showed 3 changes in place, two of them values that AWS fills in by itself; it was made again for the pool alone, and showed 1 to change, 0 to add and 0 to destroy
+- **Left of 16.7:** the values to production with `0.3.1` and not before (the service's own emails wait for I-253), then the subscription (step 9), which needs a sign-in to AWS again if this one has ended · **Decided by:** owner (the plan), orchestrator (the time)
