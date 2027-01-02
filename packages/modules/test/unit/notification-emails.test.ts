@@ -757,7 +757,7 @@ describe('the parts of the emails over a store', () => {
     const counts = createEmailCounts(
       database,
       switches,
-      { tellAdmins: () => Promise.resolve() },
+      { raise: () => Promise.resolve() },
       clock,
       out,
       new RecordingSender()

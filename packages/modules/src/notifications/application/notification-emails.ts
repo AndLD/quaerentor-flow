@@ -67,8 +67,6 @@ export class NotificationEmails {
       this.logger.info({ template }, 'an email was not sent: the service has no sender yet')
       return
     }
-    // The count takes what the provider took, whatever becomes of the log; it never throws
-    await this.counts.sent(template)
     try {
       await this.log.record(userId, template, messageId)
     } catch (error) {
@@ -78,6 +76,8 @@ export class NotificationEmails {
         'an email was sent, and the log of the emails did not take it'
       )
     }
+    // The count takes what the provider took, whatever becomes of the log; it never throws. It follows the log, so that an event of SES for this email finds its row
+    await this.counts.sent(template)
   }
 
   private unsubscribeOf(userId: string, kind: NotificationKind, language: string): { page: string; oneClick: string } {

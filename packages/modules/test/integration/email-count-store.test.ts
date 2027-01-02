@@ -97,7 +97,7 @@ describe('the count and the settings of the emails in the store (I-253)', () => 
 
   it('keeps the count when the log is cleaned up and when the account is erased, since no person is in it', async () => {
     const switches = new EmailSwitches(settings, clock)
-    const total = new EmailCounts(counts, switches, { tellAdmins: () => Promise.resolve() }, clock, console, 'ses')
+    const total = new EmailCounts(counts, switches, { raise: () => Promise.resolve() }, clock, console, 'ses')
     const log = new EmailLog(new PrismaEmailLogRepository(database), clock, randomUUID)
     await total.sent('run.failed')
     await log.record(ann, 'run.failed', 'm1')

@@ -33,7 +33,7 @@ export const createEmailSwitches = (database: Database, clock: Clock): EmailSwit
 export const createEmailCounts = (
   database: Database,
   switches: EmailSwitches,
-  notifier: Pick<Notifier, 'tellAdmins'>,
+  notifier: Pick<Notifier, 'raise'>,
   clock: Clock,
   logger: Logger,
   sender: EmailSender

@@ -275,6 +275,19 @@ describe('the count of the emails (I-253)', () => {
     expect(controls.told.map(({ key }) => key)).toEqual(['emails-count-ses-2027-01', 'emails-count-ses-2027-02'])
   })
 
+  it('tells the admins when the number is set at or below a count that was passed already', async () => {
+    const { emails, controls } = setUp()
+    for (let each = 0; each < 4; each += 1) await send(emails, K.RunFailed)
+    expect(controls.told).toHaveLength(0)
+
+    await controls.switches.setSettings({ warnAt: 2 })
+    await send(emails, K.RunFailed)
+    await send(emails, K.RunFailed)
+
+    expect(controls.told).toHaveLength(1)
+    expect(controls.told[0]).toMatchObject({ params: { count: 5, limit: 2 } })
+  })
+
   it('does not fail an email for a warning that was not told, and logs it', async () => {
     const { emails, controls } = setUp()
     await controls.switches.setSettings({ warnAt: 1 })

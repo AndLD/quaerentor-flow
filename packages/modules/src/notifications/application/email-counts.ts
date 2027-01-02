@@ -67,7 +67,7 @@ export class EmailCounts {
   constructor(
     private readonly store: EmailCountStore,
     private readonly switches: Pick<EmailSwitches, 'settings'>,
-    private readonly notifier: Pick<Notifier, 'tellAdmins'>,
+    private readonly notifier: Pick<Notifier, 'raise'>,
     private readonly clock: Clock,
     private readonly logger: Logger,
     /** The provider of now: the sender's name. */
@@ -146,15 +146,16 @@ export class EmailCounts {
     }
   }
 
-  // Once in a month: when this email is the one that takes the month's count to the number, the admins are told, and the key keeps a second look from telling twice
+  // Once in a month: the first look that finds the month's count at the number or above it tells the admins; the name of the alarm, which holds the provider and the month, keeps any later look from telling twice
   private async warn(at: Date): Promise<void> {
     const [{ warnAt, pricePer1000E4 }, total] = await Promise.all([this.switches.settings(), this.monthTotal(at)])
-    if (total < warnAt || total - 1 >= warnAt) return
+    if (total < warnAt) return
     const month = monthOf(at)
-    await this.notifier.tellAdmins({
+    const name = `emails-count-${this.provider}-${month}`
+    await this.notifier.raise(name, {
       kind: NOTIFICATION_KIND.EmailsCountHigh,
       params: { count: total, limit: warnAt, provider: this.provider, month, estimate: costOf(total, pricePer1000E4) },
-      key: `emails-count-${this.provider}-${month}`
+      key: name
     })
   }
 }

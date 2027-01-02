@@ -35,7 +35,7 @@ const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => 
 /**
  * What follows an invitation, for the address it is for, in a job apart from the owner's request (task 22.3): the notification of the person who has an
  * account with that address, and the email. The request that made the invitation is the same for every address; everything that tells an address with an
- * account from one without is done here. The email always goes (it is the invitation itself, and no setting of notifications stops it), to the address, in the
+ * account from one without is done here. The email goes (it is the invitation itself, and no setting of a person's notifications stops it; only an admin's switch of the emails to one person does), to the address, in the
  * language of the account, or of the owner for an address that has none; a person who refused the owner's invitations is told nothing and sent nothing.
  */
 export class InvitationMails {
@@ -103,7 +103,6 @@ export class InvitationMails {
         `<p><a href="${escapeHtml(url)}">${escapeHtml(words.open)}</a></p>`
       ].join('\n')
     })
-    await this.counts.sent(INVITATION_EMAIL_TEMPLATE)
     try {
       await this.log.record(account?.id ?? null, INVITATION_EMAIL_TEMPLATE, messageId)
     } catch (error) {
@@ -113,5 +112,6 @@ export class InvitationMails {
         'an invitation was emailed, and the log of the emails did not take it'
       )
     }
+    await this.counts.sent(INVITATION_EMAIL_TEMPLATE)
   }
 }

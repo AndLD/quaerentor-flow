@@ -140,12 +140,17 @@ export function emailControls(logger: Logger, clock: Clock, provider = 'ses'): E
   const countStore = new MemoryEmailCountStore()
   const switches = new EmailSwitches(settings, clock)
   const told: Notice[] = []
+  const raised = new Set<string>()
   const counts = new EmailCounts(
     countStore,
     switches,
     {
-      tellAdmins: (notice) => {
-        told.push(notice)
+      // Once for a name, as the alarms are
+      raise: (name, notice) => {
+        if (!raised.has(name)) {
+          raised.add(name)
+          told.push(notice)
+        }
         return Promise.resolve()
       }
     },

@@ -12,16 +12,16 @@ export class PrismaEmailLogRepository implements EmailLogRepository {
   async settle(messageId: string, status: EmailStatus, detail: string | null): Promise<SettledEmail> {
     const found = await this.database.emailLog.findUnique({
       where: { messageId },
-      select: { template: true, at: true, status: true }
+      select: { template: true, at: true }
     })
     if (found === null) return { known: false }
-    // A delivery never takes back a bounce or a complaint that came before it
+    // A delivery never takes back a bounce or a complaint that came before it, and the same word twice (or at once) changes one row once
     const settled =
       status === EMAIL_STATUS.Delivered
         ? { messageId, status: EMAIL_STATUS.Sent }
-        : { messageId, status: { not: EMAIL_STATUS.Complained } }
+        : { messageId, status: { notIn: [status, EMAIL_STATUS.Complained] } }
     const { count } = await this.database.emailLog.updateMany({ where: settled, data: { status, detail } })
-    return { known: true, template: found.template, at: found.at, changed: count > 0 && found.status !== status }
+    return { known: true, template: found.template, at: found.at, changed: count > 0 }
   }
 
   async page(status: EmailStatus | undefined, size: number, after?: EmailLogCursor): Promise<readonly StoredEmail[]> {
