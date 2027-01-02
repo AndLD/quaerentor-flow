@@ -493,3 +493,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2027-01-02 10:11 — decision D0: 18.2 and 18.3 go on
 - **Gate:** 5-hour 0%, weekly 83% (new at 2027-01-05 09:00) · 18.2 finishes its coverage and pushes; 18.3 takes in 18.7 and pushes beside it · **Decided by:** orchestrator
+
+### 2027-01-02 10:12 — decision D1: the pool's configuration set waits for a plan of one change, and 16.7 begins before its row
+- **The plan** of I-253's change in AWS had two: the pool's configuration set, which the owner approved, and `delivery_options` taken out of the configuration set, a setting of 0 seconds that SES gives by itself. The owner approved plans of exactly one change, so nothing was applied
+- **16.7** tells Terraform to leave that setting alone, and brings the sender of the owner's mailbox as code. It needs nothing of the rows before it, and the owner's sign-in to AWS lasts until about 15:00, so it does not wait for row 11 · **Decided by:** orchestrator
+
+### 2027-01-02 10:12 — step 5 started
+- **Unit:** 16.7
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
