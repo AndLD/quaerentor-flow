@@ -538,3 +538,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 11:36 — decision D0: 18.9 is built and pushes beside 18.3
 - **18.9** (#965): the privacy policy of 2027-01-02 in six languages, one review by Opus; the incidents' ids of a user are added to it in its turn. The terms and the cookie notice stay
 - **For the cut of `0.3.1`:** the policy says that Sentry's project stores no IP address, so the owner turns that switch on before the cut; the connector does not show it · **Decided by:** orchestrator
+
+### 2027-01-02 11:48 — decision D0: I-256 is built and pushes beside 18.9
+- **I-256** (#966): one rule in the contracts for the searches of a source, applied where a bot is made or saved and where a run reads its sources, so the bots that have the small number are mended without a migration; a bot of an idea and a stored one search with every query, and both tests fail without the fix
+- **Gate:** 5-hour 42% (new at 15:10), weekly 88%, the stop at 98% · 18.3 (#963) is in the checks of the host · **Decided by:** orchestrator
