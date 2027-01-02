@@ -501,3 +501,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2027-01-02 10:12 — step 5 started
 - **Unit:** 16.7
 - **Executor:** cli, the fallback of session: the app refuses a start on a turn that no message of the owner began · **Worker:** `f3-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto
+
+### 2027-01-02 10:22 — decision D0: 16.7 is built and pushes
+- **16.7** (#964): a user of IAM for the owner's mailbox that may send as the address of support alone, its key made outside Terraform; the configuration set's `delivery_options` left alone. One review by Opus without a flaw in the rights. The worker's tests ran on OpenTofu, since `terraform test` failed in its worktree
+- **Planned from the branch and not applied:** the pool's set is 1 to change, `email_configuration` alone; the mailbox's user is 2 to add, the user and its policy. Both are applied from `develop` after the merge
+- **Left open by the worker:** whether SES judges the sender of the envelope when it differs from the address of the mail; the guide has the test, and the key is taken back if such a mail goes out · **Decided by:** orchestrator
